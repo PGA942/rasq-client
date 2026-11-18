@@ -210,6 +210,8 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 restricted: restricted,
                 onShowRestricted: () => setState(() => _showRestricted = true),
                 // アイコン / バナーのタップで全画面表示 (D-177)。
+                // アイコンの角丸 (テーマの予約ビット。TL の PostRow と同じく、出す範囲の設定に関わらず枠の形だけは従う)。
+                avatarRounded: p.summary.avatarUrl == null ? false : ref.watch(iconThemeProvider(p.summary.avatarUrl.toString())).value?.basic.hints?.roundedFrame ?? false,
                 onAvatarTap: p.summary.avatarUrl == null ? null : () => context.openImage(p.summary.avatarUrl!, title: p.summary.displayName),
                 onBannerTap: p.bannerUrl == null ? null : () => context.openImage(p.bannerUrl!, title: p.summary.displayName),
                 bio: p.description == null ? null : RasqRichText(InlineSpans.parse(p.description!, emojis: ref.watch(emojiCacheProvider), onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication), onHashtag: (t) => context.pushTrend(t)), style: RasqTypography.body),

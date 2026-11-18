@@ -85,13 +85,14 @@ void main() {
       expect(shown(), 'shown');
     });
 
-    testWidgets('着せ替えを選んでいる間は、既定では出さない(優先をオンにすれば出す)', (tester) async {
+    testWidgets('着せ替えを選んでいる間: Atmos 以外は既定で色を上書きして出す(優先をオフにすれば出さない)。Atmos は既定で出さない', (tester) async {
       final c = await probe(tester, overrides: [activeSkinProvider.overrideWithValue(const RasqSkin(id: 'p', name: 'p'))]);
-      expect(shown(), 'hidden');
-      await setThemeOverPlugin(tester.element(find.byType(Consumer)) as WidgetRef, ThemeOrigin.icon, true);
-      await tester.pump();
       expect(shown(), 'shown');
-      expect(c.read(themeOverPluginProvider(ThemeOrigin.atmos)), isFalse, reason: '種類ごと');
+      await setThemeOverPlugin(tester.element(find.byType(Consumer)) as WidgetRef, ThemeOrigin.icon, false);
+      await tester.pump();
+      expect(shown(), 'hidden');
+      expect(c.read(themeOverPluginProvider(ThemeOrigin.atmos)), isFalse, reason: 'Atmos は既定で着せ替えを優先');
+      expect(c.read(themeOverPluginProvider(ThemeOrigin.community)), isTrue, reason: '種類ごと');
     });
 
     testWidgets('「フォローしている人だけ」: フォローしていれば出す。分からない / していない人と、持ち主のいないタグのページ', (tester) async {
