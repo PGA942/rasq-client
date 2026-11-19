@@ -14810,6 +14810,88 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMuteBlockMutingButton => 'ミュート中';
 
   @override
+  String get settingsMuteBlockWordsHint => 'ワードを足す(空白で区切ると全部を含むもの、/…/ は正規表現)';
+
+  @override
+  String get settingsMuteBlockWordsAdd => '足す';
+
+  @override
+  String get settingsMuteBlockWordsNote =>
+      '当たる投稿は、タイムライン・検索・通知に出しません(この端末の全アカウント)。';
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => 'SNS のミュートワードにも反映';
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle =>
+      '足す / 外すたびに、対応している SNS(いまは Misskey)のアカウントにも';
+
+  @override
+  String get settingsMuteBlockWordsImport => 'SNS のミュートワードを取り込む';
+
+  @override
+  String get settingsMuteBlockWordsEmpty => 'ブロックしたワードはありません';
+
+  @override
+  String get settingsMuteBlockWordsRemove => '外す';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => 'ブロック中です';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint =>
+      'このリスト / クリップはブロックしています。解除すると中身を見られます。';
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => 'ブロックを解除';
+
+  @override
+  String get settingsMuteBlockCollectionBlock => 'ブロック';
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => 'ブロックしたリスト / クリップはありません';
+
+  @override
+  String get settingsMuteBlockCollectionsHint =>
+      'リストやクリップの「…」からブロックできます。ブロックしたものは一覧に出さず、開いても中身を出しません。SNS にこの機能が無いため、ブロックはこの端末だけです。';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => 'RASQ リスト';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => 'RASQ クリップ';
+
+  @override
+  String settingsMuteBlockWordsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件取り込みました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) {
+    return 'SNS に反映できませんでした: $accounts';
+  }
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) {
+    return '「$title」をブロックしました(設定の「ミュート/ブロック」で解除できます)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) {
+    return 'SNS のリスト($server)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) {
+    return 'SNS のクリップ($server)';
+  }
+
+  @override
   String get settingsNotifyTokenTitle => '通知専用のアクセストークン';
 
   @override

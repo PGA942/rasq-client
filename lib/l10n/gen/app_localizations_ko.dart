@@ -14868,6 +14868,88 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMuteBlockMutingButton => '뮤트 중';
 
   @override
+  String get settingsMuteBlockWordsHint => '단어 추가(공백으로 구분하면 모두 포함, /…/ 는 정규식)';
+
+  @override
+  String get settingsMuteBlockWordsAdd => '추가';
+
+  @override
+  String get settingsMuteBlockWordsNote =>
+      '해당 게시물은 타임라인·검색·알림에 표시하지 않습니다(이 기기의 모든 계정).';
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => 'SNS 뮤트 단어에도 반영';
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle =>
+      '추가/제거할 때마다 지원하는 SNS(현재 Misskey) 계정에도';
+
+  @override
+  String get settingsMuteBlockWordsImport => 'SNS 뮤트 단어 가져오기';
+
+  @override
+  String get settingsMuteBlockWordsEmpty => '차단한 단어가 없습니다';
+
+  @override
+  String get settingsMuteBlockWordsRemove => '제거';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => '차단 중입니다';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint =>
+      '이 리스트/클립을 차단했습니다. 해제하면 내용을 볼 수 있습니다.';
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => '차단 해제';
+
+  @override
+  String get settingsMuteBlockCollectionBlock => '차단';
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => '차단한 리스트/클립이 없습니다';
+
+  @override
+  String get settingsMuteBlockCollectionsHint =>
+      '리스트나 클립의 「…」에서 차단할 수 있습니다. 차단한 것은 목록에 표시하지 않고, 열어도 내용을 보여 주지 않습니다. SNS에 이 기능이 없어 차단은 이 기기에만 적용됩니다.';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => 'RASQ 리스트';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => 'RASQ 클립';
+
+  @override
+  String settingsMuteBlockWordsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개를 가져왔습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) {
+    return 'SNS에 반영하지 못했습니다: $accounts';
+  }
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) {
+    return '「$title」을(를) 차단했습니다(설정의 「뮤트/차단」에서 해제할 수 있습니다)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) {
+    return 'SNS 리스트($server)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) {
+    return 'SNS 클립($server)';
+  }
+
+  @override
   String get settingsNotifyTokenTitle => '알림 전용 액세스 토큰';
 
   @override

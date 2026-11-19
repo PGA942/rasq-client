@@ -141,6 +141,18 @@ class MisskeySession extends SnsSessionBase {
     return MisskeyAccountSettings.read(await api.callMap('i/update', MisskeyAccountSettings.update(key, value)));
   }
 
+  // ミュートワード (D-615): Misskey の `mutedWords` は「語の並び(全部を含む)」か「正規表現の文字列(/…/)」の並び。
+  @override
+  bool get supportsMutedWords => true;
+
+  @override
+  Future<List<String>> mutedWords() async => misskeyMutedWordsToLines((await api.callMap('i'))['mutedWords']);
+
+  @override
+  Future<void> setMutedWords(List<String> lines) async {
+    await api.callMap('i/update', {'mutedWords': misskeyMutedWordsFromLines(lines)});
+  }
+
   String? _cachedMyId;
   Future<String> _myId() async => _cachedMyId ??= (await api.callMap('i'))['id'] as String;
 
@@ -757,3 +769,19 @@ class MisskeySession extends SnsSessionBase {
   @override
   Future<void> close() async => api.close();
 }
+
+/// Misskey の `mutedWords`(`[["a","b"], "/re/"]`)→ 1 行 = 1 件(`a b` / `/re/`)。
+List<String> misskeyMutedWordsToLines(Object? raw) {
+  final out = <String>[];
+  for (final e in raw is List ? raw : const []) {
+    final line = e is List ? e.whereType<String>().map((w) => w.trim()).where((w) => w.isNotEmpty).join(' ') : (e is String ? e.trim() : '');
+    if (line.isNotEmpty) out.add(line);
+  }
+  return out;
+}
+
+/// 1 行 = 1 件 → Misskey の `mutedWords`。`/…/` はそのまま(正規表現)、ほかは空白で区切って語の並び。
+List<Object> misskeyMutedWordsFromLines(List<String> lines) => [
+      for (final l in lines.map((x) => x.trim()).where((x) => x.isNotEmpty))
+        if (l.length > 2 && l.startsWith('/') && l.lastIndexOf('/') > 0) l else l.split(RegExp(r'\s+')),
+    ];

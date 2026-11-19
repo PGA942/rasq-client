@@ -24455,6 +24455,132 @@ abstract class AppLocalizations {
   /// **'ミュート中'**
   String get settingsMuteBlockMutingButton;
 
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ワードを足す(空白で区切ると全部を含むもの、/…/ は正規表現)'**
+  String get settingsMuteBlockWordsHint;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'足す'**
+  String get settingsMuteBlockWordsAdd;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'当たる投稿は、タイムライン・検索・通知に出しません(この端末の全アカウント)。'**
+  String get settingsMuteBlockWordsNote;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS のミュートワードにも反映'**
+  String get settingsMuteBlockWordsSyncTitle;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'足す / 外すたびに、対応している SNS(いまは Misskey)のアカウントにも'**
+  String get settingsMuteBlockWordsSyncSubtitle;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS のミュートワードを取り込む'**
+  String get settingsMuteBlockWordsImport;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックしたワードはありません'**
+  String get settingsMuteBlockWordsEmpty;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'外す'**
+  String get settingsMuteBlockWordsRemove;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロック中です'**
+  String get settingsMuteBlockCollectionBlockedTitle;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'このリスト / クリップはブロックしています。解除すると中身を見られます。'**
+  String get settingsMuteBlockCollectionBlockedHint;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックを解除'**
+  String get settingsMuteBlockCollectionUnblock;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロック'**
+  String get settingsMuteBlockCollectionBlock;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックしたリスト / クリップはありません'**
+  String get settingsMuteBlockCollectionsEmpty;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'リストやクリップの「…」からブロックできます。ブロックしたものは一覧に出さず、開いても中身を出しません。SNS にこの機能が無いため、ブロックはこの端末だけです。'**
+  String get settingsMuteBlockCollectionsHint;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ リスト'**
+  String get settingsMuteBlockCollectionKindRasqList;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ クリップ'**
+  String get settingsMuteBlockCollectionKindRasqClip;
+
+  /// No description provided for @settingsMuteBlockWordsImported.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count} 件取り込みました}}'**
+  String settingsMuteBlockWordsImported(int count);
+
+  /// No description provided for @settingsMuteBlockWordsSyncFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS に反映できませんでした: {accounts}'**
+  String settingsMuteBlockWordsSyncFailed(String accounts);
+
+  /// No description provided for @settingsMuteBlockCollectionBlockedSnack.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」をブロックしました(設定の「ミュート/ブロック」で解除できます)'**
+  String settingsMuteBlockCollectionBlockedSnack(String title);
+
+  /// No description provided for @settingsMuteBlockCollectionKindSnsList.
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS のリスト({server})'**
+  String settingsMuteBlockCollectionKindSnsList(String server);
+
+  /// No description provided for @settingsMuteBlockCollectionKindSnsClip.
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS のクリップ({server})'**
+  String settingsMuteBlockCollectionKindSnsClip(String server);
+
   /// No description provided for @settingsNotifyTokenTitle.
   ///
   /// In ja, this message translates to:

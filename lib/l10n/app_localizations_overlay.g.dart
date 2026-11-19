@@ -4059,6 +4059,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsMuteBlockBlockedUsers': [],
     'settingsMuteBlockBlockedWords': [],
     'settingsMuteBlockBlockingButton': [],
+    'settingsMuteBlockCollectionBlock': [],
+    'settingsMuteBlockCollectionBlockedHint': [],
+    'settingsMuteBlockCollectionBlockedSnack': ['title'],
+    'settingsMuteBlockCollectionBlockedTitle': [],
+    'settingsMuteBlockCollectionKindRasqClip': [],
+    'settingsMuteBlockCollectionKindRasqList': [],
+    'settingsMuteBlockCollectionKindSnsClip': ['server'],
+    'settingsMuteBlockCollectionKindSnsList': ['server'],
+    'settingsMuteBlockCollectionUnblock': [],
+    'settingsMuteBlockCollectionsEmpty': [],
+    'settingsMuteBlockCollectionsHint': [],
     'settingsMuteBlockComingSoonDetail': [],
     'settingsMuteBlockComingSoonHint': [],
     'settingsMuteBlockMuteButton': [],
@@ -4068,6 +4079,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsMuteBlockNoMutedUsers': [],
     'settingsMuteBlockRetryButton': [],
     'settingsMuteBlockTitle': [],
+    'settingsMuteBlockWordsAdd': [],
+    'settingsMuteBlockWordsEmpty': [],
+    'settingsMuteBlockWordsHint': [],
+    'settingsMuteBlockWordsImport': [],
+    'settingsMuteBlockWordsImported': ['count'],
+    'settingsMuteBlockWordsNote': [],
+    'settingsMuteBlockWordsRemove': [],
+    'settingsMuteBlockWordsSyncFailed': ['accounts'],
+    'settingsMuteBlockWordsSyncSubtitle': [],
+    'settingsMuteBlockWordsSyncTitle': [],
     'settingsNotifyTokenCaption': [],
     'settingsNotifyTokenCaptionDetail': [],
     'settingsNotifyTokenChildIssued': [],
@@ -18129,6 +18150,39 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsMuteBlockBlockingButton => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockBlockingButton') ?? base.settingsMuteBlockBlockingButton;
 
   @override
+  String get settingsMuteBlockCollectionBlock => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionBlock') ?? base.settingsMuteBlockCollectionBlock;
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionBlockedHint') ?? base.settingsMuteBlockCollectionBlockedHint;
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionBlockedSnack', {'title': title}) ?? base.settingsMuteBlockCollectionBlockedSnack(title);
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionBlockedTitle') ?? base.settingsMuteBlockCollectionBlockedTitle;
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionKindRasqClip') ?? base.settingsMuteBlockCollectionKindRasqClip;
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionKindRasqList') ?? base.settingsMuteBlockCollectionKindRasqList;
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionKindSnsClip', {'server': server}) ?? base.settingsMuteBlockCollectionKindSnsClip(server);
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionKindSnsList', {'server': server}) ?? base.settingsMuteBlockCollectionKindSnsList(server);
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionUnblock') ?? base.settingsMuteBlockCollectionUnblock;
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionsEmpty') ?? base.settingsMuteBlockCollectionsEmpty;
+
+  @override
+  String get settingsMuteBlockCollectionsHint => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionsHint') ?? base.settingsMuteBlockCollectionsHint;
+
+  @override
   String get settingsMuteBlockComingSoonDetail => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockComingSoonDetail') ?? base.settingsMuteBlockComingSoonDetail;
 
   @override
@@ -18154,6 +18208,36 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsMuteBlockTitle => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockTitle') ?? base.settingsMuteBlockTitle;
+
+  @override
+  String get settingsMuteBlockWordsAdd => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsAdd') ?? base.settingsMuteBlockWordsAdd;
+
+  @override
+  String get settingsMuteBlockWordsEmpty => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsEmpty') ?? base.settingsMuteBlockWordsEmpty;
+
+  @override
+  String get settingsMuteBlockWordsHint => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsHint') ?? base.settingsMuteBlockWordsHint;
+
+  @override
+  String get settingsMuteBlockWordsImport => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsImport') ?? base.settingsMuteBlockWordsImport;
+
+  @override
+  String settingsMuteBlockWordsImported(int count) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsImported', {'count': count}) ?? base.settingsMuteBlockWordsImported(count);
+
+  @override
+  String get settingsMuteBlockWordsNote => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsNote') ?? base.settingsMuteBlockWordsNote;
+
+  @override
+  String get settingsMuteBlockWordsRemove => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsRemove') ?? base.settingsMuteBlockWordsRemove;
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsSyncFailed', {'accounts': accounts}) ?? base.settingsMuteBlockWordsSyncFailed(accounts);
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsSyncSubtitle') ?? base.settingsMuteBlockWordsSyncSubtitle;
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsSyncTitle') ?? base.settingsMuteBlockWordsSyncTitle;
 
   @override
   String get settingsNotifyTokenCaption => RasqLangOverride.text(localeName, domain, 'settingsNotifyTokenCaption') ?? base.settingsNotifyTokenCaption;

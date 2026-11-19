@@ -14663,6 +14663,86 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMuteBlockMutingButton => '已静音';
 
   @override
+  String get settingsMuteBlockWordsHint => '添加词语(空格分隔 = 全部包含，/…/ = 正则)';
+
+  @override
+  String get settingsMuteBlockWordsAdd => '添加';
+
+  @override
+  String get settingsMuteBlockWordsNote => '匹配的帖子不会显示在时间线、搜索和通知中(此设备的所有账号)。';
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => '同时应用到 SNS 的屏蔽词';
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle =>
+      '每次添加/移除时，也更新支持的 SNS(目前为 Misskey)账号';
+
+  @override
+  String get settingsMuteBlockWordsImport => '导入 SNS 的屏蔽词';
+
+  @override
+  String get settingsMuteBlockWordsEmpty => '没有屏蔽的词语';
+
+  @override
+  String get settingsMuteBlockWordsRemove => '移除';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => '已屏蔽';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint => '你已屏蔽此列表/便签。解除后可查看内容。';
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => '解除屏蔽';
+
+  @override
+  String get settingsMuteBlockCollectionBlock => '屏蔽';
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => '没有屏蔽的列表/便签';
+
+  @override
+  String get settingsMuteBlockCollectionsHint =>
+      '可从列表或便签的「…」屏蔽。已屏蔽的不会出现在列表中，打开也不显示内容。SNS 没有此功能，因此仅在本设备生效。';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => 'RASQ 列表';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => 'RASQ 便签';
+
+  @override
+  String settingsMuteBlockWordsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已导入 $count 个',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) {
+    return '无法应用到 SNS：$accounts';
+  }
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) {
+    return '已屏蔽「$title」(可在设置的「静音/屏蔽」中解除)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) {
+    return 'SNS 列表($server)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) {
+    return 'SNS 便签($server)';
+  }
+
+  @override
   String get settingsNotifyTokenTitle => '仅用于通知的访问令牌';
 
   @override
@@ -35471,6 +35551,86 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsMuteBlockMutingButton => '已靜音';
+
+  @override
+  String get settingsMuteBlockWordsHint => '新增詞語(空格分隔 = 全部包含，/…/ = 正規表示式)';
+
+  @override
+  String get settingsMuteBlockWordsAdd => '新增';
+
+  @override
+  String get settingsMuteBlockWordsNote => '符合的貼文不會顯示在時間軸、搜尋和通知中(此裝置的所有帳號)。';
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => '同時套用到 SNS 的靜音詞';
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle =>
+      '每次新增/移除時，也更新支援的 SNS(目前為 Misskey)帳號';
+
+  @override
+  String get settingsMuteBlockWordsImport => '匯入 SNS 的靜音詞';
+
+  @override
+  String get settingsMuteBlockWordsEmpty => '沒有封鎖的詞語';
+
+  @override
+  String get settingsMuteBlockWordsRemove => '移除';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => '已封鎖';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint => '你已封鎖此清單/便籤。解除後可查看內容。';
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => '解除封鎖';
+
+  @override
+  String get settingsMuteBlockCollectionBlock => '封鎖';
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => '沒有封鎖的清單/便籤';
+
+  @override
+  String get settingsMuteBlockCollectionsHint =>
+      '可從清單或便籤的「…」封鎖。已封鎖的不會出現在列表中，開啟也不顯示內容。SNS 沒有此功能，因此僅在本裝置生效。';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => 'RASQ 清單';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => 'RASQ 便籤';
+
+  @override
+  String settingsMuteBlockWordsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已匯入 $count 個',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) {
+    return '無法套用到 SNS：$accounts';
+  }
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) {
+    return '已封鎖「$title」(可在設定的「靜音/封鎖」中解除)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) {
+    return 'SNS 清單($server)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) {
+    return 'SNS 便籤($server)';
+  }
 
   @override
   String get settingsNotifyTokenTitle => '僅用於通知的存取權杖';

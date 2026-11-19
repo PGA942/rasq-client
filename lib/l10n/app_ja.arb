@@ -15423,6 +15423,110 @@
   "settingsMuteBlockMuteButton": "ミュート",
   "settingsMuteBlockBlockingButton": "ブロック中",
   "settingsMuteBlockMutingButton": "ミュート中",
+  "settingsMuteBlockWordsHint": "ワードを足す(空白で区切ると全部を含むもの、/…/ は正規表現)",
+  "@settingsMuteBlockWordsHint": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsAdd": "足す",
+  "@settingsMuteBlockWordsAdd": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsNote": "当たる投稿は、タイムライン・検索・通知に出しません(この端末の全アカウント)。",
+  "@settingsMuteBlockWordsNote": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsSyncTitle": "SNS のミュートワードにも反映",
+  "@settingsMuteBlockWordsSyncTitle": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsSyncSubtitle": "足す / 外すたびに、対応している SNS(いまは Misskey)のアカウントにも",
+  "@settingsMuteBlockWordsSyncSubtitle": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsImport": "SNS のミュートワードを取り込む",
+  "@settingsMuteBlockWordsImport": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsEmpty": "ブロックしたワードはありません",
+  "@settingsMuteBlockWordsEmpty": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsRemove": "外す",
+  "@settingsMuteBlockWordsRemove": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionBlockedTitle": "ブロック中です",
+  "@settingsMuteBlockCollectionBlockedTitle": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionBlockedHint": "このリスト / クリップはブロックしています。解除すると中身を見られます。",
+  "@settingsMuteBlockCollectionBlockedHint": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionUnblock": "ブロックを解除",
+  "@settingsMuteBlockCollectionUnblock": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionBlock": "ブロック",
+  "@settingsMuteBlockCollectionBlock": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionsEmpty": "ブロックしたリスト / クリップはありません",
+  "@settingsMuteBlockCollectionsEmpty": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionsHint": "リストやクリップの「…」からブロックできます。ブロックしたものは一覧に出さず、開いても中身を出しません。SNS にこの機能が無いため、ブロックはこの端末だけです。",
+  "@settingsMuteBlockCollectionsHint": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionKindRasqList": "RASQ リスト",
+  "@settingsMuteBlockCollectionKindRasqList": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionKindRasqClip": "RASQ クリップ",
+  "@settingsMuteBlockCollectionKindRasqClip": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsImported": "{count, plural, other{{count} 件取り込みました}}",
+  "@settingsMuteBlockWordsImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMuteBlockWordsSyncFailed": "SNS に反映できませんでした: {accounts}",
+  "@settingsMuteBlockWordsSyncFailed": {
+    "placeholders": {
+      "accounts": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMuteBlockCollectionBlockedSnack": "「{title}」をブロックしました(設定の「ミュート/ブロック」で解除できます)",
+  "@settingsMuteBlockCollectionBlockedSnack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMuteBlockCollectionKindSnsList": "SNS のリスト({server})",
+  "@settingsMuteBlockCollectionKindSnsList": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMuteBlockCollectionKindSnsClip": "SNS のクリップ({server})",
+  "@settingsMuteBlockCollectionKindSnsClip": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
   "settingsNotifyTokenTitle": "通知専用のアクセストークン",
   "settingsNotifyTokenError": "できませんでした — {error}",
   "@settingsNotifyTokenError": {

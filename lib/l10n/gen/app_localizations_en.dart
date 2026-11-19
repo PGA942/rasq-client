@@ -15425,6 +15425,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMuteBlockMutingButton => 'Muted';
 
   @override
+  String get settingsMuteBlockWordsHint =>
+      'Add a word (space-separated = all of them; /…/ = regex)';
+
+  @override
+  String get settingsMuteBlockWordsAdd => 'Add';
+
+  @override
+  String get settingsMuteBlockWordsNote =>
+      'Matching posts are hidden from timelines, search and notifications (all accounts on this device).';
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => 'Also apply to SNS muted words';
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle =>
+      'Each add/remove also updates accounts on supported SNS (currently Misskey)';
+
+  @override
+  String get settingsMuteBlockWordsImport => 'Import muted words from SNS';
+
+  @override
+  String get settingsMuteBlockWordsEmpty => 'No blocked words';
+
+  @override
+  String get settingsMuteBlockWordsRemove => 'Remove';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => 'Blocked';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint =>
+      'You have blocked this list / clip. Unblock it to see its contents.';
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => 'Unblock';
+
+  @override
+  String get settingsMuteBlockCollectionBlock => 'Block';
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => 'No blocked lists or clips';
+
+  @override
+  String get settingsMuteBlockCollectionsHint =>
+      'Block a list or clip from its \"…\" menu. Blocked ones are hidden from listings and their contents aren\'t shown when opened. The SNS has no such feature, so blocks stay on this device.';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => 'RASQ list';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => 'RASQ clip';
+
+  @override
+  String settingsMuteBlockWordsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imported $count words',
+      one: 'Imported 1 word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) {
+    return 'Couldn\'t apply to SNS: $accounts';
+  }
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) {
+    return 'Blocked \"$title\" (you can unblock it in Settings > Mute/Block)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) {
+    return 'SNS list ($server)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) {
+    return 'SNS clip ($server)';
+  }
+
+  @override
   String get settingsNotifyTokenTitle => 'Notification-only access token';
 
   @override

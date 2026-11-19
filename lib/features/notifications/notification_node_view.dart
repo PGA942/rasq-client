@@ -18,6 +18,7 @@ import '../users/user_list.dart';
 import 'notification_nodes.dart';
 import 'notification_prefs.dart';
 import 'notifications_screen.dart';
+import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
 
 /// 通知のノードの実行 (D-590)。ノードの構成は**画面の表示だけ**に使う(push の受け取り・出す / 出さないには関わらない)。
 
@@ -31,7 +32,9 @@ final accountNotificationsProvider = FutureProvider.family<Page<NotificationItem
   final gate = ref.watch(childGateProvider);
   final page = await s.notifications(limit: 40);
   await ref.read(userListHelperProvider).primeRelationships(page.items.expand((n) => n.actors.map((a) => a.id)), account: key);
-  return gate.supervised ? Page(items: gate.filterNotifications(page.items), nextCursor: page.nextCursor) : page;
+  // ブロックしたワード (D-615)。
+  final items = ref.watch(blockedWordMatcherProvider).filterNotifications(gate.supervised ? gate.filterNotifications(page.items) : page.items);
+  return identical(items, page.items) ? page : Page(items: items, nextCursor: page.nextCursor);
 });
 
 /// 読み込みの口: '' = いまのアカウント([notificationsProvider])、それ以外 = そのアカウント。

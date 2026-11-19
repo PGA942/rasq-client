@@ -32,6 +32,7 @@ import '../nodeprog/tl_sections_view.dart';
 import '../theme/tag_themes/atmos.dart';
 import '../theme/tag_themes/tag_themes.dart';
 import '../theme/theme_display.dart';
+import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
 
 /// トレンドTL(検索結果): ∨ノート / フォロー中 / ユーザー.
 /// ノート = 「フォロー中の反応」 + 「トレンド」(タグTL)。
@@ -125,7 +126,9 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
 
     // チャイルドセーフ (D-307): 検索結果も TL と同じ絞り込み。
     final gate = ref.watch(childGateProvider);
-    List<Post> apply(List<Post> posts) => gate.filterPosts(applySearchFilter(posts, filter, query: widget.tag));
+    // ブロックしたワード (D-615) も検索の結果から外す。
+    final words = ref.watch(blockedWordMatcherProvider);
+    List<Post> apply(List<Post> posts) => words.filter(gate.filterPosts(applySearchFilter(posts, filter, query: widget.tag)));
 
     // 並び (D-442)。前の版の構成(セクションを並びに持てなかった)には、既定の「フォロー中の反応」を前に足す。
     final saved = ref.watch(tlViewConfigProvider('trend'));

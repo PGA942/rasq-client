@@ -32,6 +32,7 @@ import 'notification_node_view.dart';
 import 'notification_nodes.dart';
 import 'notification_prefs.dart';
 import 'notification_seen.dart';
+import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
 
 final notificationsProvider = FutureProvider<Page<NotificationItem>>((ref) async {
   ref.watch(currentAccountProvider);
@@ -44,7 +45,10 @@ final notificationsProvider = FutureProvider<Page<NotificationItem>>((ref) async
   await ref.read(userListHelperProvider).primeRelationships(page.items.expand((n) => n.actors.map((a) => a.id)));
   // 名前の絵文字 (D-560): 閲覧中のサーバーの絵文字を取りに行く(リモートの人の絵文字は UserSummary.emojis)。
   ref.read(emojiCacheProvider.notifier).request({for (final n in page.items) for (final a in n.actors) ...InlineSpans.emojiShortcodes(a.displayName)});
-  return gate.supervised ? Page(items: gate.filterNotifications(page.items), nextCursor: page.nextCursor) : page;
+  // ブロックしたワード (D-615): 届いた投稿(メンション / 返信 / 引用 / リノート)が当たる通知は外す。
+  final words = ref.watch(blockedWordMatcherProvider);
+  final items = words.filterNotifications(gate.supervised ? gate.filterNotifications(page.items) : page.items);
+  return identical(items, page.items) ? page : Page(items: items, nextCursor: page.nextCursor);
 });
 
 /// 未読の通知数(現在の SNS アカウント分)。RASQ アカウント FOW の左端バッジ

@@ -29,6 +29,8 @@ import '../plugins/slot_plugins.dart' show rootMessengerKeyProvider;
 import '../servers/server_info_tile.dart';
 import 'rasq_collections.dart';
 import 'rasq_list_picker.dart';
+import '../settings/blocked_collections.dart';
+import '../settings/blocked_collection_ui.dart';
 
 /// RASQ リスト / 公開した RASQ クリップのページ (D-343/D-344)。`/rasq-collections/:ref`(id か共有コード)。
 /// 開いたとき、見ている人に資格があれば(作った人 / 条件に合うフォロワー)Central がその人の AsTell のトークンで取り直してから返す。
@@ -70,6 +72,9 @@ class RasqCollectionScreen extends ConsumerWidget {
           return RasqErrorView(code: ErrorCode.internalServerError.copyWith(message: _errorText(e)), onRetry: () => ref.invalidate(rasqCollectionProvider(idOrCode)), retryLabel: l10n.collectionsReload);
         },
         data: (d) {
+          // ブロックしたリスト / クリップ (D-616): 中身は出さず、解除の口だけ。
+          final blockedKey = blockedCollectionKey(blockedKindOfRasq(d.collection.kind), d.collection.id);
+          if (ref.watch(blockedCollectionKeysProvider).contains(blockedKey)) return BlockedCollectionView(entryKey: blockedKey);
           // チャイルドセーフ (D-407、指摘 #26): 端末のクリップ / リストと同じく、止める例に近い中身(名前 + 説明 / 投稿)なら
           // 開かない(見出し / 話題の目次も出さない)。開くときも、見せない投稿は外す。
           final guarded = childSafeRasqCollection(ref.watch(childGateProvider), d);
@@ -98,7 +103,13 @@ class RasqCollectionScreen extends ConsumerWidget {
       if (d.isOwner && isList) RasqDropdownItem(l10n.collectionsMenuRename, 'rename'),
       if (d.isOwner && isList) RasqDropdownItem(l10n.collectionsMenuDelete, 'delete', destructive: true),
       if (d.isOwner && !isList) RasqDropdownItem(l10n.collectionsMenuUnpublish, 'unpublish', destructive: true),
+      // ブロック (D-616): 人のリスト / クリップ。
+      if (!d.isOwner) RasqDropdownItem(l10n.settingsMuteBlockCollectionBlock, 'block', destructive: true),
     ]);
+    if (pick == 'block' && context.mounted) {
+      final nav = Navigator.of(context);
+      return blockCollection(ref, BlockedCollection(kind: blockedKindOfRasq(c.kind), id: c.id, title: c.name), onBlocked: () => nav.maybePop());
+    }
     if (pick == null || api == null) return;
     try {
       switch (pick) {

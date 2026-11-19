@@ -32,6 +32,7 @@ import '../vc/astell_models.dart';
 import '../vc/astell_providers.dart';
 import 'fetch_shape_telemetry.dart';
 import 'sideload_trust.dart';
+import '../settings/blocked_words.dart' show blockedWordsArea, blockedWordsKey;
 
 /// スロットプラグイン (D-167、契約 = `plugin-sample/CONTRACT.md`)。
 ///
@@ -452,8 +453,9 @@ class SlotPlugin {
 const slotPluginsStorageKey = 'plugins.slots.v1';
 
 /// ミュート語の設定領域/キー (D-167: `mute.add`)。
-const muteWordsArea = 'mute';
-const muteWordsKey = 'words';
+/// ブロックしたワード (D-615) と同じ所。
+const muteWordsArea = blockedWordsArea;
+const muteWordsKey = blockedWordsKey;
 
 /// 登録済みプラグイン一覧。
 final slotPluginsProvider = NotifierProvider<SlotPluginsNotifier, List<SlotPlugin>>(SlotPluginsNotifier.new);
