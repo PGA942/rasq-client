@@ -6,15 +6,18 @@
 
 - iOS   `ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png`(Contents.json の一覧どおり、白地・不透明)
 - Android 従来の `mipmap-*/ic_launcher.png`(白地)+ アダプティブ(`mipmap-anydpi-v26/ic_launcher.xml`:
-          背景 = 白、前景 = `ic_launcher_foreground.png` にマークを 108dp 中の 52% で。円マスクで欠けない大きさ)
+          背景 = 白、前景 = `ic_launcher_foreground.png` にマークを 108dp 中の 44% で(D-596 で 52% → 44%。ランチャーで
+          ほかのアプリより大きく見えたため)。従来のアイコンはマーク 5 割(ほかのプラットフォームは 6 割のまま))
 - macOS `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_*.png`(Big Sur 風: 1 割の余白 + 角丸の白い板)
 - Web   `web/icons/Icon-*.png`(maskable は円の安全域に収まるようマークを 50% に)、`web/favicon.png`
 - Windows `windows/runner/resources/app_icon.ico`(16〜256)
 
-使い方: `python3 tool/app_icon/make_icons.py`(Pillow が要る)。
+使い方: `python3 tool/app_icon/make_icons.py`(Pillow が要る)。`--only android` のように、書き出すプラットフォームを絞れる。
+Android の割合は `--android-foreground` / `--android-legacy` で変えられる。
 """
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -83,12 +86,17 @@ def ios(master: Image.Image) -> None:
         save_png(master, d / name, size=px, opaque=True)
 
 
-def android(master: Image.Image, mark: Image.Image) -> None:
+ANDROID_FOREGROUND = 0.44
+ANDROID_LEGACY = 0.5
+
+
+def android(mark: Image.Image, *, foreground: float = ANDROID_FOREGROUND, legacy: float = ANDROID_LEGACY) -> None:
     res = ROOT / 'android/app/src/main/res'
     dpi = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
+    master = compose(1024, legacy, mark=mark)
     for name, k in dpi.items():
         save_png(master, res / f'mipmap-{name}/ic_launcher.png', size=round(48 * k), opaque=True)
-        fg = compose(round(108 * k), 0.52, background=None, mark=mark)
+        fg = compose(round(108 * k), foreground, background=None, mark=mark)
         save_png(fg, res / f'mipmap-{name}/ic_launcher_foreground.png', size=round(108 * k), opaque=False)
     (res / 'mipmap-anydpi-v26').mkdir(exist_ok=True)
     (res / 'mipmap-anydpi-v26/ic_launcher.xml').write_text(
@@ -125,15 +133,30 @@ def windows(master: Image.Image) -> None:
     flat.resize((256, 256), Image.LANCZOS).save(path, format='ICO', sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
 
 
+PLATFORMS = ('ios', 'android', 'macos', 'web', 'windows')
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser(description='アプリアイコンを書き出す (D-325 / D-596)')
+    ap.add_argument('--only', choices=PLATFORMS, action='append', help='書き出すプラットフォーム(何度でも。省略 = 全部)')
+    ap.add_argument('--android-foreground', type=float, default=ANDROID_FOREGROUND, help='アダプティブの前景のマークの割合(108dp 中)')
+    ap.add_argument('--android-legacy', type=float, default=ANDROID_LEGACY, help='従来の ic_launcher.png のマークの割合')
+    args = ap.parse_args()
+    only = set(args.only or PLATFORMS)
     mark = mark_rgba()
     master = compose(1024, 0.6, mark=mark)
-    save_png(master, Path(__file__).with_name('app_icon_1024.png'), size=1024, opaque=True)
-    ios(master)
-    android(master, mark)
-    macos()
-    web(master, mark)
-    windows(master)
+    if only == set(PLATFORMS):
+        save_png(master, Path(__file__).with_name('app_icon_1024.png'), size=1024, opaque=True)
+    if 'ios' in only:
+        ios(master)
+    if 'android' in only:
+        android(mark, foreground=args.android_foreground, legacy=args.android_legacy)
+    if 'macos' in only:
+        macos()
+    if 'web' in only:
+        web(master, mark)
+    if 'windows' in only:
+        windows(master)
     print('ok')
 
 

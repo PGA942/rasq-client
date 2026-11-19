@@ -1443,6 +1443,9 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
         // メディアは各アカウントのサーバーへ上げ直す(id は流用できない)。
         final ids = <String>[];
         for (final (f, sensitive) in files) {
+          // 各添付を上げる直前にも確かめ直す (D-595、Codex Security 2026-11-18 #8): 前の添付を上げている間に見守りの制限が
+          // 変わった / このアカウントが使えなくなったなら、残りを連動先の SNS へ上げない。
+          if (childComposeFeatureBlock(ref.read(childGateProvider), media: true) != null || _usableSession(s.account.key) == null) throw StateError('blocked while uploading');
           ids.add((await session.uploadMedia(f.bytes, f.name, mimeType: f.mimeType, sensitive: sensitive)).id);
         }
         if (childComposeFeatureBlock(ref.read(childGateProvider), media: files.isNotEmpty) != null || _usableSession(s.account.key) == null) throw StateError('blocked while uploading');

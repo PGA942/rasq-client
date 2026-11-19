@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
@@ -30,6 +31,10 @@ class _PausedUploadPlugin extends FakeSnsPlugin {
   final gate = Completer<void>();
   int uploads = 0;
 
+  /// 上げ始めたとき(待ちの前)に呼ぶ。どのアカウントへ何枚目か。
+  void Function(AccountId account, int nth)? onUpload;
+  final uploadsBy = <String, int>{};
+
   @override
   SnsSession open(AccountSession session) {
     final s = _PausedUploadSession(this, session, posts(session.account));
@@ -45,6 +50,8 @@ class _PausedUploadSession extends FakeSnsSession {
   @override
   Future<MediaItem> uploadMedia(Uint8List bytes, String filename, {String? mimeType, bool sensitive = false, String? alt}) async {
     final n = ++plugin.uploads;
+    final nth = plugin.uploadsBy[account.key] = (plugin.uploadsBy[account.key] ?? 0) + 1;
+    plugin.onUpload?.call(account, nth);
     await plugin.gate.future;
     return MediaItem(id: 'm$n', type: MediaType.image, url: Uri.parse('https://example.test/m$n.png'), sensitive: sensitive);
   }
@@ -67,7 +74,7 @@ void main() {
   final image = ComposerInitialFile(
       bytes: base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='), name: 'a.png', mimeType: 'image/png');
 
-  Future<(ProviderContainer, _PausedUploadPlugin)> pumpApp(WidgetTester tester, {List<AccountSession>? sessions, Map<String, String> storage = const {}}) async {
+  Future<(ProviderContainer, _PausedUploadPlugin)> pumpApp(WidgetTester tester, {List<AccountSession>? sessions, Map<String, String> storage = const {}, Override? gate}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -80,7 +87,7 @@ void main() {
           ...storage,
         })),
         pluginRegistryProvider.overrideWithValue(registry),
-        childGateProvider.overrideWithValue(kid),
+        gate ?? childGateProvider.overrideWithValue(kid),
       ],
       child: const RasqApp(),
     ));
@@ -155,6 +162,40 @@ void main() {
     expect(plugin.uploads, 0);
   });
 
+  testWidgets('連動先の添付は 1 枚ごとに確かめ直す: 1 枚目を上げている間に見守りでメディアを止めたら、2 枚目は上げず、その連動先へは送らない (D-595)', (tester) async {
+    final gateBox = NotifierProvider<_GateBox, ChildGate>(() => _GateBox(kid));
+    final (c, plugin) = await pumpApp(tester, sessions: [me, second], gate: childGateProvider.overrideWith((ref) => ref.watch(gateBox)));
+    plugin.gate.complete(); // 上げるのは止めない
+    plugin.onUpload = (account, nth) {
+      if (account.key == second.account.key && nth == 1) {
+        c.read(gateBox.notifier).set(ChildGate(
+          state: ChildSafeState(managed: true, state: 'active', policy: ChildSafePolicy(composer: denyHorror, allow: const ChildSafeAllow(features: {'post.media': false}))),
+          now: DateTime(2026, 10, 21, 12),
+        ));
+      }
+    };
+    unawaited(showComposerWith(const ComposeNormal(), manager: c.read(overlayManagerProvider), router: c.read(routerProvider), initialFiles: [image, image]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('投稿先を選ぶ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('${me.account}'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('投稿先を選ぶ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('複数選択モード'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('${second.account}'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('composer.input')), 'ねこの話');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('composer.send')));
+    await tester.pumpAndSettle();
+    expect(plugin.uploadsBy[me.account.key], 2, reason: '主投稿は送る前に確かめて、2 枚とも上げた');
+    expect(sessionOf(plugin, me).lastDraft?.text, 'ねこの話');
+    expect(plugin.uploadsBy[second.account.key], 1, reason: '止めたあとの 2 枚目は上げない');
+    expect(sessionOf(plugin, second).lastDraft, isNull, reason: 'その連動先へは送らない');
+  });
+
   testWidgets('連動先には、連動先ごとに判定した加工のあとの本文をそのまま送る(途中の書き換えは届かない)', (tester) async {
     // second 宛てだけ「ねこ」→「ネコ」に加工する。
     final regex = builtinNodeCatalog.firstWhere((e) => e.type == 'composer.regex').instantiate('rx0', Offset.zero);
@@ -206,4 +247,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(sessionOf(plugin, me).lastDraft?.text, 'これみて https://example.test/a');
   });
+}
+
+/// 変えられる見守りの関所。
+class _GateBox extends Notifier<ChildGate> {
+  _GateBox(this.initial);
+  final ChildGate initial;
+  @override
+  ChildGate build() => initial;
+  void set(ChildGate g) => state = g;
 }
