@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import '../../l10n/l10n.dart';
+import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
 
 import '../home/plugin_actions.dart';
 import '../media/viewer_plugin_overlay.dart';
@@ -42,7 +43,21 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
   Widget build(BuildContext context) {
     // アイコンの全画面表示にはテーマを付けない (D-587。テーマはその人のユーザーページとスレッドのページに出す)。
     const fg = Colors.white;
-    final Widget picture = Image.network(webHtmlElementStrategy: rasqWebImageStrategy, widget.url.toString(), fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: fg, size: 48));
+    final Widget image = Image.network(webHtmlElementStrategy: rasqWebImageStrategy, widget.url.toString(), fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: fg, size: 48));
+    // テーマを埋め込んだアイコンは、角の画素(テーマの符号)を隠す (2026-11-19 ユーザー指定): 基本の領域だけなら角丸、
+    // 拡張の領域も使っていて「円」の指定なら円。テーマの無い画像(ヘッダーなど)はそのまま。
+    final spec = ref.watch(iconThemeProvider(widget.url.toString())).value;
+    final Widget picture = spec == null
+        ? image
+        : Center(
+            child: AspectRatio(
+              key: ValueKey('imageViewer.iconMask.${spec.ext != null && !(spec.basic.hints?.roundedFrame ?? false) ? 'circle' : 'rounded'}'),
+              aspectRatio: 1,
+              child: spec.ext != null && !(spec.basic.hints?.roundedFrame ?? false)
+                  ? ClipOval(child: image)
+                  : LayoutBuilder(builder: (_, c) => ClipRRect(borderRadius: BorderRadius.circular(c.maxWidth * 0.2), child: image)),
+            ),
+          );
     final content = Stack(children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,

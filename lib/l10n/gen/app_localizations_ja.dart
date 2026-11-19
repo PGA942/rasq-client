@@ -10385,6 +10385,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postMenuShare => '共有';
 
   @override
+  String get postMenuSelectText => 'テキストを選択';
+
+  @override
+  String get postSelectTextTitle => 'テキストを選択';
+
+  @override
   String get postMenuEditActionBar => 'アクションバーを編集';
 
   @override
@@ -13273,6 +13279,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchSettingsComingSoon => 'この設定は準備中です。';
+
+  @override
+  String get searchSettingsClearHistory => '最近の検索を消す';
+
+  @override
+  String get searchFilterSummarySemantics => '絞り込みの項目。押すと開く';
 
   @override
   String get searchSortRelevance => '関連順';

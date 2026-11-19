@@ -52,8 +52,12 @@ final themeDisplayScopeProvider = Provider.family<ThemeDisplayScope, ThemeOrigin
   return ThemeDisplayScope.values.asNameMap()[v] ?? ThemeDisplayScope.all;
 });
 
-/// 着せ替えより優先するか(既定 false = 着せ替えを選んでいる間は出さない)。
-final themeOverPluginProvider = Provider.family<bool, ThemeOrigin>((ref, o) => ref.watch(settingsAreaProvider(themeSettingsArea)).value?[_overPluginKey(o)] == true);
+/// 着せ替えより優先するか。既定は、Atmos 以外(アイコン・コミュハッシュタグ)は true = 着せ替えの色を上書きする、
+/// Atmos は false = 着せ替えを選んでいる間は出さない (2026-11-18 ユーザー指定)。設定で切り替えた値があればそれに従う。
+final themeOverPluginProvider = Provider.family<bool, ThemeOrigin>((ref, o) {
+  final v = ref.watch(settingsAreaProvider(themeSettingsArea)).value?[_overPluginKey(o)];
+  return v is bool ? v : o != ThemeOrigin.atmos;
+});
 
 Future<void> setThemeDisplayScope(WidgetRef ref, ThemeOrigin o, ThemeDisplayScope s) => ref.read(settingsAreaProvider(themeSettingsArea).notifier).set(_scopeKey(o), s.name);
 Future<void> setThemeOverPlugin(WidgetRef ref, ThemeOrigin o, bool v) => ref.read(settingsAreaProvider(themeSettingsArea).notifier).set(_overPluginKey(o), v);

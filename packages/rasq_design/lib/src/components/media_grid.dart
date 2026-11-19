@@ -90,7 +90,7 @@ class _RasqMediaGridState extends State<RasqMediaGrid> {
 
     const gap = SizedBox.square(dimension: RasqSpacing.mediaGap);
     if (widget.arrangement != RasqMediaArrangement.auto && visible > 1) {
-      return ClipRRect(borderRadius: radius, child: _arranged(widget.arrangement, items, visible, tile));
+      return ClipRRect(borderRadius: radius, child: _arranged(widget.arrangement, items, visible, tile, radius: widget.borderRadius));
     }
     final Widget body = switch (visible) {
       1 => AspectRatio(aspectRatio: items.first.aspectRatio?.clamp(0.6, 2.2) ?? widget.singleAspectRatio, child: tile(0)),
@@ -186,7 +186,7 @@ Widget _packedColumns(List<MediaItem> items, int visible, Widget Function(int) t
   );
 }
 
-Widget _arranged(RasqMediaArrangement a, List<MediaItem> items, int visible, Widget Function(int) tile) {
+Widget _arranged(RasqMediaArrangement a, List<MediaItem> items, int visible, Widget Function(int) tile, {double radius = 0}) {
   const g = RasqSpacing.mediaGap;
   double ratio(int i) => (items[i].aspectRatio ?? 1).clamp(0.4, 2.5);
   switch (a) {
@@ -230,19 +230,31 @@ Widget _arranged(RasqMediaArrangement a, List<MediaItem> items, int visible, Wid
         cols[c].add(i);
         heights[c] += 1 / ratio(i);
       }
-      return Row(key: const ValueKey('media.arranged.verticalPacked'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final (k, col) in cols.indexed) ...[
-          if (k == 1) const SizedBox(width: g),
-          Expanded(
-            child: Column(children: [
-              for (final (j, i) in col.indexed) ...[
-                if (j > 0) const SizedBox(height: g),
-                AspectRatio(aspectRatio: ratio(i), child: tile(i)),
-              ],
-            ]),
-          ),
-        ],
-      ]);
+      // 列の下端が揃わないとき (2026-11-18 ユーザー指定): 短いほうの列の下の角が、外側の角丸から外れて尖って見える。
+      // 列ごとに下の 2 つの角を丸める(揃っていれば外側の ClipRRect だけ = 今までどおり)。
+      return LayoutBuilder(key: const ValueKey('media.arranged.verticalPacked'), builder: (context, c) {
+        final colW = (c.maxWidth - g) / 2;
+        double px(List<int> col) => col.fold(0.0, (h, i) => h + colW / ratio(i)) + g * (col.length - 1).clamp(0, col.length);
+        final ragged = (px(cols[0]) - px(cols[1])).abs() > 0.5;
+        final bottom = BorderRadius.vertical(bottom: Radius.circular(ragged ? radius : 0));
+        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final (k, col) in cols.indexed) ...[
+            if (k == 1) const SizedBox(width: g),
+            Expanded(
+              child: ClipRRect(
+                key: ValueKey('media.packedColumn.$k.${ragged ? 'rounded' : 'flat'}'),
+                borderRadius: bottom,
+                child: Column(children: [
+                  for (final (j, i) in col.indexed) ...[
+                    if (j > 0) const SizedBox(height: g),
+                    AspectRatio(aspectRatio: ratio(i), child: tile(i)),
+                  ],
+                ]),
+              ),
+            ),
+          ],
+        ]);
+      });
   }
 }
 

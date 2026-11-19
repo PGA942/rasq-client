@@ -58,10 +58,14 @@ class RasqUserTileLarge extends StatelessWidget {
     this.onBannerTap,
     this.nameSpans,
     this.onMentionTap,
+    this.avatarRounded = false,
   });
 
   final UserProfile profile;
   final bool isSelf;
+
+  /// アイコンを角丸四角で切る(アイコンに埋め込んだテーマの予約ビット「角丸の枠」。既定は円)。
+  final bool avatarRounded;
   final bool? following;
   final bool followedBy;
   final bool requested;
@@ -117,8 +121,9 @@ class RasqUserTileLarge extends StatelessWidget {
           bottom: -avatarSize / 2,
           child: Container(
             padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(color: scheme.surface, shape: BoxShape.circle),
-            child: RasqAvatar(imageUrl: u.avatarUrl, size: avatarSize, presence: u.presence, fallbackLabel: u.displayName, onTap: onAvatarTap),
+            // 縁の形もアイコンに合わせる(角丸のアイコンの外に円の縁が覗かないように)。
+            decoration: avatarRounded ? BoxDecoration(color: scheme.surface, borderRadius: BorderRadius.circular(avatarSize * 0.2 + 3)) : BoxDecoration(color: scheme.surface, shape: BoxShape.circle),
+            child: RasqAvatar(imageUrl: u.avatarUrl, size: avatarSize, presence: u.presence, fallbackLabel: u.displayName, onTap: onAvatarTap, rounded: avatarRounded),
           ),
         ),
       ]),

@@ -10428,6 +10428,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postMenuShare => '공유';
 
   @override
+  String get postMenuSelectText => '텍스트 선택';
+
+  @override
+  String get postSelectTextTitle => '텍스트 선택';
+
+  @override
   String get postMenuEditActionBar => '액션 바 편집';
 
   @override
@@ -13323,6 +13329,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchSettingsComingSoon => '이 설정은 준비 중입니다.';
+
+  @override
+  String get searchSettingsClearHistory => '최근 검색 지우기';
+
+  @override
+  String get searchFilterSummarySemantics => '적용된 필터. 눌러서 펼치기';
 
   @override
   String get searchSortRelevance => '관련순';

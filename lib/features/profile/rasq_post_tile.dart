@@ -28,6 +28,7 @@ import '../home/plugin_actions.dart';
 import '../home/post_action_auto.dart';
 import '../home/post_row.dart';
 import '../plugins/slot_plugins.dart';
+import '../post/select_text_sheet.dart';
 import '../post/share_fow.dart';
 import '../vc/astell_post_share.dart';
 import 'rasq_queue_prediction.dart';
@@ -111,6 +112,8 @@ class RasqPostTileView extends ConsumerWidget {
     final pick = await ref.read(overlayManagerProvider).showDropdown<String>(id: 'rasq.post.more', anchor: anchor, dense: true, tetherAnchorChild: tethered ? const Icon(Icons.more_horiz, size: 20) : null, items: [
       RasqDropdownItem(l10n.profilePostMenuReactions, 'reactions'),
       RasqDropdownItem(l10n.profilePostMenuCopyLink, 'copy'),
+      // 本文だけを選べるシート (D-599)。
+      if (post.body.trim().isNotEmpty) RasqDropdownItem(l10n.postMenuSelectText, 'selectText'),
       RasqDropdownItem(l10n.profilePostMenuOpenBrowser, 'open'),
       RasqDropdownItem(l10n.profilePostMenuEditActions, 'editActions'),
       if (onTogglePin != null) RasqDropdownItem(pinned ? l10n.profilePostMenuUnpin : l10n.profilePostMenuPin, 'pin'),
@@ -125,6 +128,8 @@ class RasqPostTileView extends ConsumerWidget {
         if (link == null) return;
         await Clipboard.setData(ClipboardData(text: link.toString()));
         if (context.mounted) _toast(context, l10n.profilePostLinkCopied);
+      case 'selectText':
+        await showSelectTextSheet(ref, post.body);
       case 'editActions':
         // RASQ アカウントのバー(全画面 = Swing / 投稿)を編集する (D-446)。
         await showActionBarEditSheet(ref, column: fowColumnOf(context), rasq: true);
@@ -165,13 +170,16 @@ class RasqPostTileView extends ConsumerWidget {
     );
   }
 
+  /// スレッドの主役は本文を直接選べる (D-599)。選ぶ範囲は押すのも取るので、タイルのタップは本文の上で受け直す。
+  Widget _selectableIfFocused(Widget text) => !focused ? text : SelectionArea(key: const ValueKey('rasqPost.body.selectable'), child: onOpen == null ? text : GestureDetector(onTap: onOpen, child: text));
+
   /// 本文 + 投票(+ 注釈つきのときはメディアも)。
   Widget _body(BuildContext context, WidgetRef ref) {
     final p = post.poll;
     final media = post.cw.isNotEmpty ? _media(context, ref) : null;
     final q = post.quote;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (post.body.isNotEmpty) _RasqBodyText(post: post, style: focused ? RasqTypography.body.copyWith(fontSize: 16) : RasqTypography.body),
+      if (post.body.isNotEmpty) _selectableIfFocused(_RasqBodyText(post: post, style: focused ? RasqTypography.body.copyWith(fontSize: 16) : RasqTypography.body)),
       if (media != null) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: media),
       if (p != null)
         Padding(

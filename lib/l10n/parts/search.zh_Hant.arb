@@ -12,6 +12,8 @@
   "searchSettingsTrendPlugins": "趨勢外掛設定",
   "searchSettingsCacheNetwork": "快取網路設定",
   "searchSettingsComingSoon": "此設定正在準備中。",
+  "searchSettingsClearHistory": "清除最近的搜尋",
+  "searchFilterSummarySemantics": "已啟用的篩選。點按展開",
   "searchSortRelevance": "相關度",
   "searchSortNewest": "最新",
   "searchSortOldest": "最舊",

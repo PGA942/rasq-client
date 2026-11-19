@@ -84,7 +84,7 @@ class _DmRoomScreenState extends ConsumerState<DmRoomScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   itemCount: s.posts.length,
                   separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (context, i) => PostRow(post: s.posts[i], actions: actions, onAction: (a, {args = const {}}) => notifier.perform(s.posts[i], a, args: args), onTap: () => context.pushPost(s.posts[i])),
+                  itemBuilder: (context, i) => PostRow(post: s.posts[i], actions: actions, onAction: (a, {args = const {}}) => notifier.perform(s.posts[i], a, args: args), onTap: () => context.pushPost(s.posts[i]), selectableBody: true),
                 ),
         ),
       ),

@@ -2867,6 +2867,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postMenuMute': [],
     'postMenuPin': [],
     'postMenuReport': [],
+    'postMenuSelectText': [],
     'postMenuShare': [],
     'postMenuUnblock': [],
     'postMenuUnfavorite': [],
@@ -2896,6 +2897,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postSaveToFilesIosSubtitle': [],
     'postSaveToFilesSubtitle': [],
     'postSaveToPhotosSubtitle': [],
+    'postSelectTextTitle': [],
     'postShareAccountFixedTooltip': [],
     'postShareAccountTooltip': [],
     'postShareAstellShared': ['room'],
@@ -3647,6 +3649,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'searchAgoMinutes': ['count'],
     'searchChildSafePostsBlocked': [],
     'searchChildSafeTrendBlocked': [],
+    'searchFilterSummarySemantics': [],
     'searchHint': [],
     'searchPeriodAll': [],
     'searchPeriodChip': [],
@@ -3655,6 +3658,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'searchPeriodWeek': [],
     'searchSettings': [],
     'searchSettingsCacheNetwork': [],
+    'searchSettingsClearHistory': [],
     'searchSettingsComingSoon': [],
     'searchSettingsTendency': [],
     'searchSettingsTrendPlugins': [],
@@ -14513,6 +14517,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postMenuReport => RasqLangOverride.text(localeName, domain, 'postMenuReport') ?? base.postMenuReport;
 
   @override
+  String get postMenuSelectText => RasqLangOverride.text(localeName, domain, 'postMenuSelectText') ?? base.postMenuSelectText;
+
+  @override
   String get postMenuShare => RasqLangOverride.text(localeName, domain, 'postMenuShare') ?? base.postMenuShare;
 
   @override
@@ -14598,6 +14605,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get postSaveToPhotosSubtitle => RasqLangOverride.text(localeName, domain, 'postSaveToPhotosSubtitle') ?? base.postSaveToPhotosSubtitle;
+
+  @override
+  String get postSelectTextTitle => RasqLangOverride.text(localeName, domain, 'postSelectTextTitle') ?? base.postSelectTextTitle;
 
   @override
   String get postShareAccountFixedTooltip => RasqLangOverride.text(localeName, domain, 'postShareAccountFixedTooltip') ?? base.postShareAccountFixedTooltip;
@@ -16853,6 +16863,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get searchChildSafeTrendBlocked => RasqLangOverride.text(localeName, domain, 'searchChildSafeTrendBlocked') ?? base.searchChildSafeTrendBlocked;
 
   @override
+  String get searchFilterSummarySemantics => RasqLangOverride.text(localeName, domain, 'searchFilterSummarySemantics') ?? base.searchFilterSummarySemantics;
+
+  @override
   String get searchHint => RasqLangOverride.text(localeName, domain, 'searchHint') ?? base.searchHint;
 
   @override
@@ -16875,6 +16888,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get searchSettingsCacheNetwork => RasqLangOverride.text(localeName, domain, 'searchSettingsCacheNetwork') ?? base.searchSettingsCacheNetwork;
+
+  @override
+  String get searchSettingsClearHistory => RasqLangOverride.text(localeName, domain, 'searchSettingsClearHistory') ?? base.searchSettingsClearHistory;
 
   @override
   String get searchSettingsComingSoon => RasqLangOverride.text(localeName, domain, 'searchSettingsComingSoon') ?? base.searchSettingsComingSoon;

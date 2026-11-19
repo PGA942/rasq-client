@@ -85,13 +85,14 @@ void main() {
       expect(shown(), 'shown');
     });
 
-    testWidgets('着せ替えを選んでいる間は、既定では出さない(優先をオンにすれば出す)', (tester) async {
+    testWidgets('着せ替えを選んでいる間: Atmos 以外は既定で色を上書きして出す(優先をオフにすれば出さない)。Atmos は既定で出さない', (tester) async {
       final c = await probe(tester, overrides: [activeSkinProvider.overrideWithValue(const RasqSkin(id: 'p', name: 'p'))]);
-      expect(shown(), 'hidden');
-      await setThemeOverPlugin(tester.element(find.byType(Consumer)) as WidgetRef, ThemeOrigin.icon, true);
-      await tester.pump();
       expect(shown(), 'shown');
-      expect(c.read(themeOverPluginProvider(ThemeOrigin.atmos)), isFalse, reason: '種類ごと');
+      await setThemeOverPlugin(tester.element(find.byType(Consumer)) as WidgetRef, ThemeOrigin.icon, false);
+      await tester.pump();
+      expect(shown(), 'hidden');
+      expect(c.read(themeOverPluginProvider(ThemeOrigin.atmos)), isFalse, reason: 'Atmos は既定で着せ替えを優先');
+      expect(c.read(themeOverPluginProvider(ThemeOrigin.community)), isTrue, reason: '種類ごと');
     });
 
     testWidgets('「フォローしている人だけ」: フォローしていれば出す。分からない / していない人と、持ち主のいないタグのページ', (tester) async {
@@ -270,6 +271,7 @@ void main() {
       });
       final picked = (bytes: Uint8List.fromList([1, 2, 3]), name: 'pick.jpg', mime: 'image/jpeg');
       final edited = <ProfileImagePick>[];
+      final ratios = <double?>[];
       ProfileImagePick? answer;
       await tester.pumpWidget(ProviderScope(
         overrides: [
@@ -279,8 +281,9 @@ void main() {
           centralBaseUrlProvider.overrideWithValue(Uri.parse('https://central.test')),
           orgateBaseUrlProvider.overrideWithValue(Uri.parse('https://central.test')),
           profileImagePickerProvider.overrideWithValue(() async => picked),
-          profileImageEditorProvider.overrideWithValue((_, img) async {
+          profileImageEditorProvider.overrideWithValue((_, img, ratio) async {
             edited.add(img);
+            ratios.add(ratio);
             return answer;
           }),
         ],
@@ -313,6 +316,16 @@ void main() {
       expect((tester.widget<Image>(memoryIn('rasqProfile.banner.change')).image as MemoryImage).bytes, _png1x1);
       // 名前の欄はアイコンの段の下。
       expect(tester.getRect(find.byKey(const ValueKey('rasqProfile.name'))).top, greaterThan(tester.getRect(find.byKey(const ValueKey('rasqProfile.avatar.change'))).bottom));
+      // D-598: 切り抜きの比率はアイコン 1:1、RASQ アカウントのヘッダー 3:1。
+      expect(ratios, [1.0, 1.0, 3.0]);
+      // D-598: アイコンは左(ボタンはその右)、ヘッダーの小ボタンは右下。
+      final avatar = tester.getRect(find.byKey(const ValueKey('rasqProfile.avatar')));
+      final change = tester.getRect(find.byKey(const ValueKey('rasqProfile.avatar.change')));
+      expect(avatar.right, lessThanOrEqualTo(change.left));
+      final banner = tester.getRect(find.byKey(const ValueKey('rasqProfile.banner.change')));
+      final theme = tester.getRect(find.byKey(const ValueKey('rasqProfile.banner.theme')));
+      expect(theme.center.dx, greaterThan(banner.center.dx));
+      expect(theme.center.dy, greaterThan(banner.center.dy));
     });
   });
 }

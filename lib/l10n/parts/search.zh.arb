@@ -12,6 +12,8 @@
   "searchSettingsTrendPlugins": "趋势插件设置",
   "searchSettingsCacheNetwork": "缓存网络设置",
   "searchSettingsComingSoon": "此设置正在准备中。",
+  "searchSettingsClearHistory": "清除最近的搜索",
+  "searchFilterSummarySemantics": "已启用的筛选。点按展开",
   "searchSortRelevance": "相关度",
   "searchSortNewest": "最新",
   "searchSortOldest": "最早",

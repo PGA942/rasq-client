@@ -126,9 +126,10 @@ extension RasqNavigation on BuildContext {
   /// プロフィールのアイコン / バナーを全画面で (D-177)。
   void openImage(Uri url, {String? title}) => push(Routes.imageViewer, extra: (url: url, title: title));
 
-  /// 添付の加工 (D-173): 基本 = pro_image_editor、プラグインはそこからバイパス。
-  Future<MediaEditResult?> pushProMediaEditor({required Uint8List bytes, required String name, required String mimeType, List<ProEditorExtraAction> extraActions = const []}) =>
-      push<MediaEditResult>(Routes.mediaEditorPro, extra: ProMediaEditorArgs(bytes: bytes, name: name, mimeType: mimeType, extraActions: extraActions));
+  /// 添付の加工 (D-173): 基本 = pro_image_editor、プラグインはそこからバイパス。[cropAspectRatio](幅 / 高さ、D-598)を渡すと
+  /// 切り抜きをその比率に固定する(プロフィールのアイコン / ヘッダー)。null = 今まで通り(自由)。
+  Future<MediaEditResult?> pushProMediaEditor({required Uint8List bytes, required String name, required String mimeType, List<ProEditorExtraAction> extraActions = const [], double? cropAspectRatio}) =>
+      push<MediaEditResult>(Routes.mediaEditorPro, extra: ProMediaEditorArgs(bytes: bytes, name: name, mimeType: mimeType, extraActions: extraActions, cropAspectRatio: cropAspectRatio));
 
   /// トレンドTL。[account] (D-397) = そのアカウント(`AccountId.key`)で開く(トレンドを出したアカウント /
   /// 「別のアカウントで開く」)。null = 現在のアカウント。

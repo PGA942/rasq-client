@@ -15,6 +15,7 @@ import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
 import '../search/search_filter.dart';
 import '../search/search_filter_bar_view.dart';
+import '../search/search_history.dart' show searchChipsProvider;
 import '../users/user_list.dart';
 import 'tendency_fows.dart';
 import '../../shell/header_account_button.dart';
@@ -101,14 +102,19 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
     // ノードグラフ実配線 (D-113): trend.following / trend.users スコープ。
     final following = ref.watch(trendFollowingPostsProvider(_q));
     final rankedUsers = ref.watch(trendUsersProvider(_q));
+    // その言葉で探した人 (D-602): トレンドの人の後ろに(重複は外す)。RASQ アカウントは印を付けて一番後ろ。
+    final foundUsers = ref.watch(trendFoundUsersProvider(_q)).value;
     final notifier = ref.read(_tl.notifier);
     final manager = ref.watch(overlayManagerProvider);
     final filter = ref.watch(searchFilterProvider);
     final trends = ref.watch(trendingTagsProvider);
+    // ジャンルのチップ = 同時検索の履歴 (D-600、検索ホームと同じ並び)。この画面の言葉は出さない。
+    ref.watch(searchChipsProvider);
+    final trendWords = [for (final t in trends.value ?? const <TrendTag>[]) t.tag].take(maxGenreChips).toList();
     final genreCandidates = [
-      for (final t in trends.value ?? const <TrendTag>[])
-        if (t.tag != widget.tag) t.tag,
-    ].take(maxGenreChips).toList();
+      for (final t in ref.read(searchChipsProvider.notifier).chipsFor(trendWords))
+        if (t != widget.tag) t,
+    ];
     final opened = _account == null ? null : ref.watch(sessionsProvider).value?.allSessions.where((x) => x.account.key == _account).firstOrNull?.account;
     // 選ぶ一覧の印: このトレンドを出したアカウント (D-388)。
     final sources = ref.watch(sourcedTrendsProvider).value?.sources[trendKey(widget.tag)] ?? const <AccountId>[];
@@ -173,6 +179,7 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
                   genreCandidates: genreCandidates,
                   onSubmitted: (q) {
                     final tag = q.trim().replaceFirst(RegExp(r'^#'), '');
+                    if (tag.isNotEmpty) ref.read(searchChipsProvider.notifier).record(tag, trendWords);
                     if (tag.isNotEmpty && tag != widget.tag) context.replaceTrend(tag, account: _account);
                   },
                 ),
@@ -205,6 +212,7 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
                   ref.invalidate(trendFollowingPostsProvider(_q));
                   ref.invalidate(trendFollowingActivityProvider(widget.tag));
                   ref.invalidate(trendUsersProvider(_q));
+                  ref.invalidate(trendFoundUsersProvider(_q));
                   await notifier.refresh();
                 },
                 child: ListView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), children: [
@@ -249,11 +257,29 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
                 data: (users) {
                   // ユーザーはリアクション合計順(古い順のみ昇順に反転)。
                   final ranked = [...users]..sort((x, y) => filter.sort == SearchSort.oldest ? x.$2.compareTo(y.$2) : y.$2.compareTo(x.$2));
-                  return ranked.isEmpty
-                      ? RasqEmptyView(title: l10n.trendUsersEmpty)
-                      // このページを開いたアカウント (D-397) の一覧として(フォロー状態はそのアカウントから)。
-                      // 行のタップも、このアカウントでプロフィールを開く(UserList が `pushUser(user, account:)` へ渡す、D-469 / D-472)。
-                      : UserList(users: [for (final e in ranked) e.$1.summary], subtitles: {for (final e in ranked) e.$1.summary.id: l10n.trendUserReactions(e.$2)}, account: _account);
+                  // 探した人 (D-602) はトレンドの人の後ろ(同じ人は 1 つ)。
+                  final seen = {for (final e in ranked) e.$1.summary.key};
+                  final found = [for (final u in foundUsers?.sns ?? const <UserSummary>[]) if (seen.add(u.key)) u];
+                  final rasq = foundUsers?.rasq ?? const [];
+                  if (ranked.isEmpty && found.isEmpty && rasq.isEmpty) return RasqEmptyView(title: l10n.trendUsersEmpty);
+                  // このページを開いたアカウント (D-397) の一覧として(フォロー状態はそのアカウントから)。
+                  // 行のタップも、このアカウントでプロフィールを開く(UserList が `pushUser(user, account:)` へ渡す、D-469 / D-472)。
+                  final list = UserList(users: [for (final e in ranked) e.$1.summary, ...found], subtitles: {for (final e in ranked) e.$1.summary.id: l10n.trendUserReactions(e.$2)}, account: _account, shrinkWrap: rasq.isNotEmpty);
+                  if (rasq.isEmpty) return list;
+                  return ListView(key: const ValueKey('trend.users.withRasq'), children: [
+                    list,
+                    const Divider(),
+                    for (final a in rasq)
+                      ListTile(
+                        key: ValueKey('trend.users.rasq.${a.handle}'),
+                        leading: RasqAvatar(imageUrl: a.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: a.label),
+                        title: Text(a.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        subtitle: Text('@${a.handle}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        // RASQ アカウントの印 (§5 Q8)。
+                        trailing: const RasqPill(label: 'RASQ', outlined: true),
+                        onTap: () => context.pushRasqAccount(a.handle),
+                      ),
+                  ]);
                 },
               ),
             ]),

@@ -12,6 +12,8 @@
   "searchSettingsTrendPlugins": "Trend plugin settings",
   "searchSettingsCacheNetwork": "Cache network settings",
   "searchSettingsComingSoon": "This setting is coming soon.",
+  "searchSettingsClearHistory": "Clear recent searches",
+  "searchFilterSummarySemantics": "Active filters. Tap to expand",
   "searchSortRelevance": "Most relevant",
   "searchSortNewest": "Newest",
   "searchSortOldest": "Oldest",

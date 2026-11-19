@@ -70,7 +70,7 @@ import 'svg_paint_editor.dart';
 ///   SVG で `media.edit` に渡し、返った SVG(消毒する)で紙を描き直す。閉じると `media.editor.open` なら [SvgPaintResult](保存)か
 ///   null(やめた)、添付の SVG なら [MediaEditResult]。ページ型プラグインの「みんなで落書き」(plugin-sample custom-plugin-paint)が使う。
 class ProMediaEditorArgs {
-  const ProMediaEditorArgs({required this.bytes, required this.name, required this.mimeType, this.extraActions = const [], this.avoidFows = false})
+  const ProMediaEditorArgs({required this.bytes, required this.name, required this.mimeType, this.extraActions = const [], this.avoidFows = false, this.cropAspectRatio})
       : svgAspect = null,
         svg = null,
         svgTitle = null;
@@ -82,6 +82,7 @@ class ProMediaEditorArgs {
         mimeType = 'image/svg+xml',
         extraActions = const [],
         avoidFows = false,
+        cropAspectRatio = null,
         svgAspect = aspect,
         svgTitle = title;
 
@@ -106,6 +107,10 @@ class ProMediaEditorArgs {
 
   /// 下段バーの先頭に足すボタン(呼んだ画面が決める。Swing の「プラグイン」「背景を変える」、D-386)。
   final List<ProEditorExtraAction> extraActions;
+
+  /// 切り抜きの縦横比(幅 / 高さ、D-598)。渡すと切り抜きの初期比率にし、比率の選択肢をこれ 1 つにする(プロフィールの
+  /// アイコン 1:1 / ヘッダー = SNS の既定)。null = 今まで通り(自由)。
+  final double? cropAspectRatio;
 }
 
 /// 下段バーに足すボタン。キーは `media.pro.bar.extra:<id>`。
@@ -222,6 +227,24 @@ I18n rasqEditorI18nOf(AppLocalizations l) => I18n(
       stickerEditor: I18nStickerEditor(bottomNavigationBarText: l.pluginsEditorSticker),
       emojiEditor: I18nEmojiEditor(bottomNavigationBarText: l.pluginsEditorEmoji, search: l.pluginsEditorEmojiSearch, categoryRecent: l.pluginsEditorEmojiRecent, categorySmileys: l.pluginsEditorEmojiSmileys, categoryAnimals: l.pluginsEditorEmojiAnimals, categoryFood: l.pluginsEditorEmojiFood, categoryActivities: l.pluginsEditorEmojiActivities, categoryTravel: l.pluginsEditorEmojiTravel, categoryObjects: l.pluginsEditorEmojiObjects, categorySymbols: l.pluginsEditorEmojiSymbols, categoryFlags: l.pluginsEditorEmojiFlags),
     );
+
+/// 切り抜きの設定 (D-598): [aspect](幅 / 高さ)を渡すと、その比率で始めて固定する(比率の選択肢 1 つ、比率の道具なし)。
+/// null = pro_image_editor の既定(自由)。
+CropRotateEditorConfigs proCropRotateConfigsFor(double? aspect) => aspect == null
+    ? const CropRotateEditorConfigs()
+    : CropRotateEditorConfigs(
+        initAspectRatio: aspect,
+        aspectRatios: [AspectRatioItem(text: _aspectLabel(aspect), value: aspect)],
+        tools: const [CropRotateTool.rotate, CropRotateTool.flip, CropRotateTool.tilt, CropRotateTool.reset],
+      );
+
+String _aspectLabel(double a) {
+  for (var h = 1; h <= 16; h++) {
+    final w = a * h;
+    if ((w - w.roundToDouble()).abs() < 1e-6) return '${w.round()}:$h';
+  }
+  return a.toStringAsFixed(2);
+}
 
 class ProMediaEditorScreen extends StatelessWidget {
   const ProMediaEditorScreen({super.key, required this.args});
@@ -592,6 +615,16 @@ bool _shownInShell(BuildContext context) {
 
 class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
   final _editorKey = GlobalKey<ProImageEditorState>();
+
+  /// 比率の指定 (D-598) で、切り抜きを開いたか(最初の 1 回だけ)。
+  bool _cropOpened = false;
+  void _openCropOnce() {
+    if (_cropOpened) return;
+    _cropOpened = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _editorKey.currentState?.openCropRotateEditor();
+    });
+  }
   final _barScroll = ScrollController();
   bool _closing = false;
   bool _bypassing = false;
@@ -1591,7 +1624,12 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       widget.args.bytes,
       key: _editorKey,
       callbacks: ProImageEditorCallbacks(
-        mainEditorCallbacks: MainEditorCallbacks(onLayerTapUp: _editObject, onRemoveLayer: (l) => _objectPlayerHolders[l.meta?['rasqObject']]?.value?.pause()),
+        mainEditorCallbacks: MainEditorCallbacks(
+          onLayerTapUp: _editObject,
+          onRemoveLayer: (l) => _objectPlayerHolders[l.meta?['rasqObject']]?.value?.pause(),
+          // 比率の指定 (D-598): 読めたら切り抜きから始める(その比率で切ってから決める)。
+          onImageDecoded: widget.args.cropAspectRatio == null ? null : _openCropOnce,
+        ),
         onImageEditingStarted: () => _objectsLive.value = false,
         onImageEditingComplete: _complete,
         onCloseEditor: (mode) {
@@ -1615,6 +1653,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         ),
         // 出力は PNG(バイパスの往復で劣化させない。添付の差し替えも PNG)。
         imageGeneration: const ImageGenerationConfigs(outputFormat: OutputFormat.png),
+        // 比率の指定 (D-598): 初期比率にして、選択肢をその 1 つに(比率の道具は出さない)。
+        cropRotateEditor: proCropRotateConfigsFor(widget.args.cropAspectRatio),
         mainEditor: MainEditorConfigs(
           widgets: MainEditorWidgets(
             bottomBar: (editor, rebuildStream, key) => ReactiveWidget(stream: rebuildStream, builder: (_) => _bar(editor, key)),

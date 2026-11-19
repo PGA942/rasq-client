@@ -127,7 +127,8 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
 
   /// アイコン / ヘッダーの変更 (D-587): 画像を選ぶ → 全画面の加工画面 → 決めたものを使う(どちらかでやめたら何も変えない)。
   Future<void> _change(bool banner) async {
-    final x = await pickAndEditProfileImage(ref, context);
+    // 切り抜きの比率 (D-598): アイコン 1:1、RASQ アカウントのヘッダー 3:1。
+    final x = await pickAndEditProfileImage(ref, context, cropAspectRatio: banner ? profileHeaderAspectOf(null) : profileAvatarAspect);
     if (x == null || !mounted) return;
     final v = (bytes: x.bytes, contentType: profileImageContentType(x.name, x.mime));
     setState(() {

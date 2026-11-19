@@ -98,6 +98,7 @@ class PluginManifest {
     this.verified = false,
     this.official = false,
     this.locales = ManifestLocales.none,
+    this.profileHeaderAspect,
   })  : baseName = name,
         baseDescription = description,
         baseActions = actions,
@@ -149,6 +150,10 @@ class PluginManifest {
   final bool verified;
   final bool official;
 
+  /// SNS プラグイン: そのサービスのプロフィールのヘッダーの縦横比(幅 / 高さ、D-598)。マニフェストの
+  /// `profileImages.header`(`"3:1"` か数)。null = 宣言なし(ホストの表の既定)。
+  final double? profileHeaderAspect;
+
   Map<String, Object?> toJson() => {
         'id': id,
         'name': baseName,
@@ -163,6 +168,7 @@ class PluginManifest {
         if (baseTermsOfService != null) 'termsOfService': baseTermsOfService,
         'verified': verified,
         'official': official,
+        if (profileHeaderAspect != null) 'profileImages': {'header': profileHeaderAspect},
         ...locales.toJson(),
       };
 
@@ -181,5 +187,23 @@ class PluginManifest {
         verified: json['verified'] as bool? ?? false,
         official: json['official'] as bool? ?? false,
         locales: ManifestLocales.fromManifest(json),
+        profileHeaderAspect: json['profileImages'] is Map ? parseAspectRatio((json['profileImages'] as Map)['header']) : null,
       );
+}
+
+/// 縦横比(幅 / 高さ)を読む: `"3:1"` / `"3/1"` / 数。読めない・0 以下は null (D-598)。
+double? parseAspectRatio(Object? v) {
+  double? r;
+  if (v is num) {
+    r = v.toDouble();
+  } else if (v is String) {
+    final m = RegExp(r'^\s*(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)\s*$').firstMatch(v);
+    if (m != null) {
+      final h = double.parse(m.group(2)!);
+      if (h > 0) r = double.parse(m.group(1)!) / h;
+    } else {
+      r = double.tryParse(v.trim());
+    }
+  }
+  return r != null && r.isFinite && r > 0 ? r : null;
 }

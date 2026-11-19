@@ -10280,6 +10280,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postMenuShare => '分享';
 
   @override
+  String get postMenuSelectText => '选择文本';
+
+  @override
+  String get postSelectTextTitle => '选择文本';
+
+  @override
   String get postMenuEditActionBar => '编辑操作栏';
 
   @override
@@ -13143,6 +13149,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchSettingsComingSoon => '此设置正在准备中。';
+
+  @override
+  String get searchSettingsClearHistory => '清除最近的搜索';
+
+  @override
+  String get searchFilterSummarySemantics => '已启用的筛选。点按展开';
 
   @override
   String get searchSortRelevance => '相关度';
@@ -30987,6 +30999,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get postMenuShare => '分享';
 
   @override
+  String get postMenuSelectText => '選取文字';
+
+  @override
+  String get postSelectTextTitle => '選取文字';
+
+  @override
   String get postMenuEditActionBar => '編輯動作列';
 
   @override
@@ -33840,6 +33858,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get searchSettingsComingSoon => '此設定正在準備中。';
+
+  @override
+  String get searchSettingsClearHistory => '清除最近的搜尋';
+
+  @override
+  String get searchFilterSummarySemantics => '已啟用的篩選。點按展開';
 
   @override
   String get searchSortRelevance => '相關度';

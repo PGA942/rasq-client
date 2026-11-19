@@ -7,6 +7,7 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import '../app/navigation.dart';
 import '../app/providers.dart';
+import '../app/release_name.dart';
 import '../app/router.dart';
 import '../backend/rasq_account.dart';
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
@@ -76,8 +77,19 @@ class RasqSidebar extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.sm, 0),
               child: Row(children: [
-                const RasqLogo(height: 22),
-                const Spacer(),
+                // RASQ の文字バナー (D-597 で 22 → 32 に拡大) と、その下に版の名前 (lib/app/release_name.dart)。
+                Expanded(
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const RasqLogo(height: 32),
+                    Text(
+                      rasqReleaseName,
+                      key: const ValueKey('sidebar.releaseName'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ]),
+                ),
                 // … の左横 (D-272 → D-291): **いま使っていない RASQ アカウント**(ゲスト = 「この端末のみ」のバンドルも含む)を、2 つまで。
                 // 押すと、そのアカウントに切り替える(開いたアカウントページの履歴を出すのは、やめた)。
                 for (final r in others.take(2))

@@ -26,7 +26,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
         android:requestLegacyExternalStorage="true"
-        android:label="rasq_client"
+        android:label="RASQ"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- AdMob (google_mobile_ads、書き出し中の広告枠): アプリ ID が無いと起動時に落ちる (D-352)。いまは Google 公式のテスト用アプリ ID。

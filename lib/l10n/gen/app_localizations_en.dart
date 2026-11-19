@@ -10821,6 +10821,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postMenuShare => 'Share';
 
   @override
+  String get postMenuSelectText => 'Select text';
+
+  @override
+  String get postSelectTextTitle => 'Select text';
+
+  @override
   String get postMenuEditActionBar => 'Edit action bar';
 
   @override
@@ -13819,6 +13825,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchSettingsComingSoon => 'This setting is coming soon.';
+
+  @override
+  String get searchSettingsClearHistory => 'Clear recent searches';
+
+  @override
+  String get searchFilterSummarySemantics => 'Active filters. Tap to expand';
 
   @override
   String get searchSortRelevance => 'Most relevant';

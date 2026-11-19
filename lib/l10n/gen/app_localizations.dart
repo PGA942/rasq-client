@@ -17432,6 +17432,18 @@ abstract class AppLocalizations {
   /// **'共有'**
   String get postMenuShare;
 
+  /// 投稿のメニューの項目: 本文だけを選べるシートを開く (D-599)
+  ///
+  /// In ja, this message translates to:
+  /// **'テキストを選択'**
+  String get postMenuSelectText;
+
+  /// 本文だけを選べるシートの見出し (D-599)
+  ///
+  /// In ja, this message translates to:
+  /// **'テキストを選択'**
+  String get postSelectTextTitle;
+
   /// 投稿のメニューの項目: 投稿の下のボタンの並び(アクションバー)を編集する
   ///
   /// In ja, this message translates to:
@@ -21943,6 +21955,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'この設定は準備中です。'**
   String get searchSettingsComingSoon;
+
+  /// 検索の設定のシートの行: 最近の検索を全部消す。ジャンルのチップ(同時検索の履歴)もトレンドに戻る (D-600)
+  ///
+  /// In ja, this message translates to:
+  /// **'最近の検索を消す'**
+  String get searchSettingsClearHistory;
+
+  /// 読み上げ: 畳んだ検索欄の右端の、有効な絞り込みの小さいチップ。押すと絞り込みが開く (D-601)
+  ///
+  /// In ja, this message translates to:
+  /// **'絞り込みの項目。押すと開く'**
+  String get searchFilterSummarySemantics;
 
   /// 検索の並び替え: 関連の強い順
   ///

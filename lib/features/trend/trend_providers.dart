@@ -6,7 +6,10 @@ import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import '../../app/providers.dart';
-import '../child_safe/child_safe_providers.dart' show childGateProvider;
+import '../../backend/rasq_account.dart' show currentCentralAccountIdProvider;
+import '../../backend/rasq_account_page_api.dart' show RasqPostAuthor, rasqAccountPageApiProvider;
+import '../child_safe/child_gate.dart' show ChildGate;
+import '../child_safe/child_safe_providers.dart' show childGateProvider, childSafeSearchUsers, childSafeUserSearch;
 import '../home/timeline_providers.dart';
 import '../nodeprog/node_executor.dart';
 import '../nodeprog/node_graph.dart';
@@ -134,6 +137,32 @@ final trendUsersProvider = FutureProvider.autoDispose.family<List<(UserProfile, 
   final ranked = [for (final u in a.users) if (score.containsKey(u.$1.summary.id)) (u.$1, score[u.$1.summary.id]!)];
   ranked.sort((x, y) => y.$2.compareTo(x.$2));
   return ranked;
+});
+
+/// ユーザータブに足す人 (D-602): その言葉で SNS の `searchUsers` を引いた人と、RASQ アカウントにログイン中なら Central の
+/// `searchAccounts`(§5 Q8、画面では RASQ の印を付ける)。どちらも見守りの口([childSafeSearchUsers] / [childSafeUserSearch])を
+/// 通す(止めていれば空)。読めなかった方は空。トレンドの人との重複は画面が外す(トレンドの人が先)。
+typedef TrendFoundUsers = ({List<UserSummary> sns, List<RasqPostAuthor> rasq});
+
+final trendFoundUsersProvider = FutureProvider.autoDispose.family<TrendFoundUsers, TrendQuery>((ref, q) async {
+  final term = q.tag.trim().replaceFirst(RegExp(r'^#'), '');
+  if (term.isEmpty) return (sns: const <UserSummary>[], rasq: const <RasqPostAuthor>[]);
+  ChildGate gate() => ref.read(childGateProvider);
+  final s = ref.watch(sessionForAccountProvider(q.account));
+  final api = ref.watch(currentCentralAccountIdProvider) == null ? null : ref.watch(rasqAccountPageApiProvider);
+  Future<List<T>> quiet<T>(Future<List<T>> Function() f) async {
+    try {
+      return await f();
+    } catch (_) {
+      return <T>[];
+    }
+  }
+
+  final found = await Future.wait<Object>([
+    s == null ? Future.value(const <UserSummary>[]) : quiet(() => childSafeSearchUsers(gate, s, term)),
+    api == null ? Future.value(const <RasqPostAuthor>[]) : quiet(() => childSafeUserSearch(gate, () => api.searchAccounts(term, limit: 10))),
+  ]);
+  return (sns: found[0] as List<UserSummary>, rasq: found[1] as List<RasqPostAuthor>);
 });
 
 /// トレンドタイルの並び (D-113 → D-431)。上から:

@@ -72,19 +72,29 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
   /// アイコン / ヘッダーの変更 (D-587): 画像を選ぶ → 全画面の加工画面 → 決めたものを使う(どちらかでやめたら何も変えない)。
   Future<void> _change(bool banner) async {
-    final x = await pickAndEditProfileImage(ref, context);
+    final x = await pickAndEditProfileImage(ref, context, cropAspectRatio: banner ? _headerAspect() : profileAvatarAspect);
     if (x == null || !mounted) return;
     if (!banner) return setState(() => _avatar = x);
     setState(() => _banner = _bannerRaw = x);
     await _applyHint();
   }
 
+  /// このアカウントのサービスのヘッダーの比率 (D-598): SNS プラグインのマニフェスト → アプリの中の表。
+  double _headerAspect() {
+    final s = ref.read(currentAccountSessionProvider);
+    final manifest = s == null ? null : ref.read(pluginRegistryProvider).plugin(s.pluginId)?.manifest;
+    return profileHeaderAspectOf(s?.account.kind ?? ref.read(currentUserProvider).account.kind, manifest: manifest);
+  }
+
+  /// 手がかり(D-591)は 3:1 に切ったヘッダーに書くので、ほかの比率のサービスでは書かない (D-598、§5 Q4)。
+  bool get _hintFits => _headerAspect() == profileHeaderHintAspect;
+
   /// 選んだヘッダーに手がかりを書く / 書かない (D-591)。書けないとき(対象でない / 読めない画像)は、選んだまま。
   Future<void> _applyHint() async {
     final raw = _bannerRaw;
     if (raw == null) return;
     final account = ref.read(currentUserProvider).account.key;
-    final handle = _hintOn ? await ref.read(headerHintTargetProvider(account).future) : null;
+    final handle = _hintOn && _hintFits ? await ref.read(headerHintTargetProvider(account).future) : null;
     if (handle == null) {
       if (mounted) setState(() => _banner = raw);
       return;
@@ -141,7 +151,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   /// ヘッダーに入れる」)。書けないとき: いまのヘッダーに自分の手がかりが入っていれば「消す」だけ。どちらでもなければ出さない。
   Widget _headerHintSection(UserProfile p, String account) {
     final l10n = context.l10n;
-    final target = ref.watch(headerHintTargetProvider(account)).value;
+    final target = _hintFits ? ref.watch(headerHintTargetProvider(account)).value : null;
     final current = p.bannerUrl;
     final present = current == null ? null : ref.watch(headerHintProvider(current.toString())).value;
     final mine = present != null && present.writtenFor(account) ? present : null;

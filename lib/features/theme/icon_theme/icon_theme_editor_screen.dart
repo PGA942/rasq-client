@@ -79,9 +79,9 @@ class _IconThemeEditorScreenState extends ConsumerState<IconThemeEditorScreen> {
   int _shape = 0; // 0 = そのまま / 1 = 角丸 / 2 = 円形
   bool _zones = false;
 
-  // サーバーの再圧縮の見本 (D-587 で段を外した。既定のまま読み戻しを確かめる)。
-  static const _quality = 75;
-  static const _size = 400;
+  // サーバーの再圧縮の見本 (D-587 で段を外した後、アイコンの見本の下にドロップダウンだけ戻した)。
+  int _quality = 75;
+  int _size = 400;
   static const Uint8List? _external = null;
 
   IconThemeRun? _run;
@@ -362,6 +362,11 @@ class _IconThemeEditorScreenState extends ConsumerState<IconThemeEditorScreen> {
       ),
       Center(child: _seg<int>([(0, l.iconThemeShapeRaw), (1, l.iconThemeShapeRound), (2, l.iconThemeShapeCircle)], _shape, (v) => setState(() => _shape = v))),
       CheckboxListTile(contentPadding: EdgeInsets.zero, dense: true, value: _zones, onChanged: (v) => setState(() => _zones = v ?? false), title: Text(l.iconThemeShowZones, style: RasqTypography.caption)),
+      // 再圧縮の見本(品質と大きさ)。変えると、その条件で読み戻しを確かめ直す。
+      Wrap(spacing: 16, runSpacing: 8, children: [
+        _dropdown<int>(l.iconThemeRecompress, _quality, [for (final q in const [85, 75, 60, 40]) (q, l.iconThemeQuality(q))], (v) => _changed(() => _quality = v), key: const ValueKey('iconTheme.quality')),
+        _dropdown<int>(l.iconThemeResize, _size, [for (final s in const [512, 400, 300, 256, 200, 128]) (s, l.iconThemeResizePx(s))], (v) => _changed(() => _size = v), key: const ValueKey('iconTheme.size')),
+      ]),
       Wrap(spacing: 16, runSpacing: 8, children: [
         _field(l.iconThemeBackground, _seg<bool>([(false, l.iconThemeBgSolid), (true, l.iconThemeBgGradient)], _gradient, (v) => _changed(() => _gradient = v), key: const ValueKey('iconTheme.bgMode'))),
         if (_gradient)
