@@ -1,0 +1,59 @@
+{
+  "settingsSearchCdnTitle": "キャッシュネットワークの設定",
+  "@settingsSearchCdnTitle": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnCaption": "検索とトレンドを CDN(キャッシュネットワーク)から読みます。CDN にメディアの口があれば、検索欄の + から画像・音声・動画でも探せます。CDN には誰が探したかを送りません。",
+  "@settingsSearchCdnCaption": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnUrl": "CDN の URL",
+  "@settingsSearchCdnUrl": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnSave": "保存",
+  "@settingsSearchCdnSave": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnStatus": "状態",
+  "@settingsSearchCdnStatus": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnNotSet": "未設定(各 SNS から直接読みます)",
+  "@settingsSearchCdnNotSet": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnUnreachable": "つながりません(各 SNS から直接読みます)",
+  "@settingsSearchCdnUnreachable": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnProtocol": "取り決め",
+  "@settingsSearchCdnProtocol": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnMedia": "メディアで探す",
+  "@settingsSearchCdnMedia": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnMediaNone": "なし",
+  "@settingsSearchCdnMediaNone": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnPlugins": "メディアで探すプラグイン",
+  "@settingsSearchCdnPlugins": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnPluginsNone": "入っていません(スロット search.media)",
+  "@settingsSearchCdnPluginsNone": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnConnected": "つながっています: {name}",
+  "@settingsSearchCdnConnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  }
+}

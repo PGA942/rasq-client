@@ -13413,6 +13413,58 @@ class AppLocalizationsKo extends AppLocalizations {
   String get searchWordTrend => '트렌드';
 
   @override
+  String get searchMediaImage => '이미지';
+
+  @override
+  String get searchMediaAudio => '음성';
+
+  @override
+  String get searchMediaVideo => '동영상';
+
+  @override
+  String get searchMediaNoCdn => '미디어로 검색할 수 있는 캐시 네트워크가 설정되지 않았습니다';
+
+  @override
+  String get searchMediaTooLarge => '파일이 너무 큽니다';
+
+  @override
+  String get searchMediaPickTitle => '첨부할 미디어';
+
+  @override
+  String get searchMediaByPlugin => '플러그인';
+
+  @override
+  String get searchMediaSearch => '검색';
+
+  @override
+  String get searchMediaRemove => '첨부 제거';
+
+  @override
+  String get searchMediaAdd => '미디어로 검색';
+
+  @override
+  String get searchMediaResultsTitle => '미디어 검색 결과';
+
+  @override
+  String get searchMediaErrorTitle => '검색하지 못했습니다';
+
+  @override
+  String get searchMediaRetry => '다시 시도';
+
+  @override
+  String get searchMediaEmpty => '비슷한 게시물을 찾지 못했습니다';
+
+  @override
+  String searchMediaFailed(String message) {
+    return '검색하지 못했습니다: $message';
+  }
+
+  @override
+  String searchMediaScore(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get searchFilterSummarySemantics => '적용된 필터. 눌러서 펼치기';
 
   @override
@@ -15976,6 +16028,48 @@ class AppLocalizationsKo extends AppLocalizations {
       '세로로 채우기';
 
   @override
+  String get settingsSearchCdnTitle => '캐시 네트워크 설정';
+
+  @override
+  String get settingsSearchCdnCaption =>
+      '검색과 트렌드를 CDN(캐시 네트워크)에서 읽습니다. CDN에 미디어 검색이 있으면 검색창의 + 에서 이미지·음성·동영상으로도 찾을 수 있습니다. 누가 검색했는지는 CDN에 보내지 않습니다.';
+
+  @override
+  String get settingsSearchCdnUrl => 'CDN URL';
+
+  @override
+  String get settingsSearchCdnSave => '저장';
+
+  @override
+  String get settingsSearchCdnStatus => '상태';
+
+  @override
+  String get settingsSearchCdnNotSet => '미설정(각 SNS에서 직접 읽습니다)';
+
+  @override
+  String get settingsSearchCdnUnreachable => '연결할 수 없습니다(각 SNS에서 직접 읽습니다)';
+
+  @override
+  String get settingsSearchCdnProtocol => '프로토콜';
+
+  @override
+  String get settingsSearchCdnMedia => '미디어 검색';
+
+  @override
+  String get settingsSearchCdnMediaNone => '없음';
+
+  @override
+  String get settingsSearchCdnPlugins => '미디어 검색 플러그인';
+
+  @override
+  String get settingsSearchCdnPluginsNone => '설치된 것이 없습니다(슬롯 search.media)';
+
+  @override
+  String settingsSearchCdnConnected(String name) {
+    return '연결됨: $name';
+  }
+
+  @override
   String get settingsSectionsPluginsTitle => '플러그인 구성';
 
   @override
@@ -16271,10 +16365,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionsTrendCdnTitle => '캐시 네트워크 설정';
 
   @override
-  String get settingsSectionsTrendCdnSubtitle => '준비 중';
+  String get settingsSectionsTrendCdnSubtitle => 'CDN URL과 미디어 검색';
 
   @override
-  String get settingsSectionsTrendCdnDetail => '미제공(2단계)';
+  String get settingsSectionsTrendCdnDetail =>
+      '검색과 트렌드를 CDN에서 읽습니다. CDN에 미디어 검색이 있으면 이미지·음성·동영상으로도 찾을 수 있습니다(RASQ Search CDN v1)';
 
   @override
   String get settingsSectionsRaiTitle => 'RAi(어시스턴트)';

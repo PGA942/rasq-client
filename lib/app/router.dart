@@ -101,6 +101,7 @@ import 'providers.dart';
 import 'rasq_links.dart';
 import '../features/theme/tag_themes/community_tag_screen.dart';
 import '../features/settings/rasq_key_screen.dart';
+import '../features/settings/search_cdn_screen.dart';
 import '../features/settings/tokens_screen.dart';
 
 /// Route names (keep in sync with deep links: Push通知→投稿詳細, ブックマーク等).
@@ -212,6 +213,9 @@ abstract final class Routes {
 
   /// アクセストークンの管理 (D-617)。
   static const settingsTokens = '/settings/tokens';
+
+  /// 検索 / トレンドの CDN (D-620)。
+  static const settingsSearchCdn = '/settings/search-cdn';
 
   /// RASQ 向けの別の鍵を取って預ける (D-618)。[accountKey] = `AccountId.key`。
   static String settingsRasqKey(String accountKey) => '/settings/rasq-key/${Uri.encodeComponent(accountKey)}';
@@ -494,6 +498,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: 'notify-token', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const NotifyTokenScreen()),
             // アクセストークンの管理 (D-617) と、RASQ 向けの別の鍵を取る画面 (D-618)。
             GoRoute(path: 'tokens', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const TokensScreen()),
+            // 検索 / トレンドの CDN (D-620)。
+            GoRoute(path: 'search-cdn', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const SearchCdnScreen()),
             GoRoute(path: 'rasq-key/:key', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqKeyScreen(accountKey: s.pathParameters['key']!)),
             GoRoute(path: 'rasq-profile', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const RasqProfileEditScreen()),
             GoRoute(path: 'rasq-verify/:key', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqSnsVerifyScreen(accountKey: s.pathParameters['key']!)),

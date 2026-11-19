@@ -1,0 +1,15 @@
+{
+  "settingsSearchCdnTitle": "快取網路設定",
+  "settingsSearchCdnCaption": "從 CDN(快取網路)讀取搜尋和趨勢。若 CDN 提供媒體搜尋，可在搜尋框的 + 中依圖片、音訊、影片搜尋。不會向 CDN 傳送是誰在搜尋。",
+  "settingsSearchCdnUrl": "CDN 網址",
+  "settingsSearchCdnSave": "儲存",
+  "settingsSearchCdnStatus": "狀態",
+  "settingsSearchCdnNotSet": "未設定(直接從各 SNS 讀取)",
+  "settingsSearchCdnUnreachable": "無法連線(直接從各 SNS 讀取)",
+  "settingsSearchCdnProtocol": "協定",
+  "settingsSearchCdnMedia": "媒體搜尋",
+  "settingsSearchCdnMediaNone": "無",
+  "settingsSearchCdnPlugins": "媒體搜尋外掛",
+  "settingsSearchCdnPluginsNone": "未安裝(插槽 search.media)",
+  "settingsSearchCdnConnected": "已連線：{name}"
+}

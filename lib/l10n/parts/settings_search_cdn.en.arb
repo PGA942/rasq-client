@@ -1,0 +1,15 @@
+{
+  "settingsSearchCdnTitle": "Cache network",
+  "settingsSearchCdnCaption": "Read search and trends from a CDN (cache network). If the CDN offers media search, you can also search by image, audio or video from the + in the search box. Who searched is never sent to the CDN.",
+  "settingsSearchCdnUrl": "CDN URL",
+  "settingsSearchCdnSave": "Save",
+  "settingsSearchCdnStatus": "Status",
+  "settingsSearchCdnNotSet": "Not set (reading directly from each SNS)",
+  "settingsSearchCdnUnreachable": "Can't connect (reading directly from each SNS)",
+  "settingsSearchCdnProtocol": "Protocol",
+  "settingsSearchCdnMedia": "Media search",
+  "settingsSearchCdnMediaNone": "None",
+  "settingsSearchCdnPlugins": "Media search plugins",
+  "settingsSearchCdnPluginsNone": "None installed (slot search.media)",
+  "settingsSearchCdnConnected": "Connected: {name}"
+}

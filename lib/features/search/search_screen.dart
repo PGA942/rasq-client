@@ -171,6 +171,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   genreCandidates: genreCandidates,
                   // 検索ホームだけ、検索のタイムラインからアクションした人を並べる (D-608)。
                   showRecentUsers: true,
+                  // メディアで探す (D-620): CDN にメディアの口があれば +。
+                  showMediaSearch: true,
                   onSubmitted: (q) {
                     final tag = q.trim().replaceFirst(RegExp(r'^#'), '');
                     if (tag.isEmpty) return;

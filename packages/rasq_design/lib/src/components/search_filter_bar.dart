@@ -97,6 +97,7 @@ class RasqExpandableSearchBox extends StatelessWidget {
     this.barTrailing,
     this.below,
     this.onClear,
+    this.barBelow,
   });
 
   final bool expanded;
@@ -131,6 +132,9 @@ class RasqExpandableSearchBox extends StatelessWidget {
 
   /// 入力欄に字があるときだけ出す × (D-608)。押すと消す。null = 出さない。
   final VoidCallback? onClear;
+
+  /// 入力欄のすぐ下に、開いていなくても出すもの(添付したファイルの行、D-620)。
+  final Widget? barBelow;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +200,7 @@ class RasqExpandableSearchBox extends StatelessWidget {
             barTrailing ?? (onClear != null && controller != null ? ListenableBuilder(listenable: controller!, builder: (context, _) => SizedBox(width: controller!.text.isEmpty ? RasqSizes.minTap : 0)) : const SizedBox(width: RasqSizes.minTap)),
           ]),
         ),
+        ?barBelow,
         AnimatedSize(
           duration: const Duration(milliseconds: 160),
           curve: Curves.easeOutCubic,

@@ -13910,6 +13910,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchWordTrend => 'Trend';
 
   @override
+  String get searchMediaImage => 'Image';
+
+  @override
+  String get searchMediaAudio => 'Audio';
+
+  @override
+  String get searchMediaVideo => 'Video';
+
+  @override
+  String get searchMediaNoCdn => 'No cache network for media search is set up';
+
+  @override
+  String get searchMediaTooLarge => 'The file is too large';
+
+  @override
+  String get searchMediaPickTitle => 'Media to attach';
+
+  @override
+  String get searchMediaByPlugin => 'Plugin';
+
+  @override
+  String get searchMediaSearch => 'Search';
+
+  @override
+  String get searchMediaRemove => 'Remove attachment';
+
+  @override
+  String get searchMediaAdd => 'Search by media';
+
+  @override
+  String get searchMediaResultsTitle => 'Media search results';
+
+  @override
+  String get searchMediaErrorTitle => 'Couldn\'t search';
+
+  @override
+  String get searchMediaRetry => 'Try again';
+
+  @override
+  String get searchMediaEmpty => 'No similar posts found';
+
+  @override
+  String searchMediaFailed(String message) {
+    return 'Couldn\'t search: $message';
+  }
+
+  @override
+  String searchMediaScore(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get searchFilterSummarySemantics => 'Active filters. Tap to expand';
 
   @override
@@ -16580,6 +16632,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'In a column, packed';
 
   @override
+  String get settingsSearchCdnTitle => 'Cache network';
+
+  @override
+  String get settingsSearchCdnCaption =>
+      'Read search and trends from a CDN (cache network). If the CDN offers media search, you can also search by image, audio or video from the + in the search box. Who searched is never sent to the CDN.';
+
+  @override
+  String get settingsSearchCdnUrl => 'CDN URL';
+
+  @override
+  String get settingsSearchCdnSave => 'Save';
+
+  @override
+  String get settingsSearchCdnStatus => 'Status';
+
+  @override
+  String get settingsSearchCdnNotSet =>
+      'Not set (reading directly from each SNS)';
+
+  @override
+  String get settingsSearchCdnUnreachable =>
+      'Can\'t connect (reading directly from each SNS)';
+
+  @override
+  String get settingsSearchCdnProtocol => 'Protocol';
+
+  @override
+  String get settingsSearchCdnMedia => 'Media search';
+
+  @override
+  String get settingsSearchCdnMediaNone => 'None';
+
+  @override
+  String get settingsSearchCdnPlugins => 'Media search plugins';
+
+  @override
+  String get settingsSearchCdnPluginsNone =>
+      'None installed (slot search.media)';
+
+  @override
+  String settingsSearchCdnConnected(String name) {
+    return 'Connected: $name';
+  }
+
+  @override
   String get settingsSectionsPluginsTitle => 'Plugin setup';
 
   @override
@@ -16906,10 +17003,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionsTrendCdnTitle => 'Cache network settings';
 
   @override
-  String get settingsSectionsTrendCdnSubtitle => 'Coming soon';
+  String get settingsSectionsTrendCdnSubtitle => 'CDN URL and media search';
 
   @override
-  String get settingsSectionsTrendCdnDetail => 'Not available yet (phase 2)';
+  String get settingsSectionsTrendCdnDetail =>
+      'Read search and trends from a CDN. If the CDN offers media search, you can search by image, audio or video too (RASQ Search CDN v1)';
 
   @override
   String get settingsSectionsRaiTitle => 'RAi (assistant)';

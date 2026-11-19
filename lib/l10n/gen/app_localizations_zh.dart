@@ -13231,6 +13231,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchWordTrend => '趋势';
 
   @override
+  String get searchMediaImage => '图片';
+
+  @override
+  String get searchMediaAudio => '音频';
+
+  @override
+  String get searchMediaVideo => '视频';
+
+  @override
+  String get searchMediaNoCdn => '未设置可按媒体搜索的缓存网络';
+
+  @override
+  String get searchMediaTooLarge => '文件太大';
+
+  @override
+  String get searchMediaPickTitle => '要附加的媒体';
+
+  @override
+  String get searchMediaByPlugin => '插件';
+
+  @override
+  String get searchMediaSearch => '搜索';
+
+  @override
+  String get searchMediaRemove => '移除附件';
+
+  @override
+  String get searchMediaAdd => '按媒体搜索';
+
+  @override
+  String get searchMediaResultsTitle => '媒体搜索结果';
+
+  @override
+  String get searchMediaErrorTitle => '无法搜索';
+
+  @override
+  String get searchMediaRetry => '重试';
+
+  @override
+  String get searchMediaEmpty => '没有找到相似的帖子';
+
+  @override
+  String searchMediaFailed(String message) {
+    return '无法搜索：$message';
+  }
+
+  @override
+  String searchMediaScore(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get searchFilterSummarySemantics => '已启用的筛选。点按展开';
 
   @override
@@ -15731,6 +15783,48 @@ class AppLocalizationsZh extends AppLocalizations {
       '纵向紧凑';
 
   @override
+  String get settingsSearchCdnTitle => '缓存网络设置';
+
+  @override
+  String get settingsSearchCdnCaption =>
+      '从 CDN(缓存网络)读取搜索和趋势。若 CDN 提供媒体搜索，可在搜索框的 + 中按图片、音频、视频搜索。不会向 CDN 发送是谁在搜索。';
+
+  @override
+  String get settingsSearchCdnUrl => 'CDN 网址';
+
+  @override
+  String get settingsSearchCdnSave => '保存';
+
+  @override
+  String get settingsSearchCdnStatus => '状态';
+
+  @override
+  String get settingsSearchCdnNotSet => '未设置(直接从各 SNS 读取)';
+
+  @override
+  String get settingsSearchCdnUnreachable => '无法连接(直接从各 SNS 读取)';
+
+  @override
+  String get settingsSearchCdnProtocol => '协议';
+
+  @override
+  String get settingsSearchCdnMedia => '媒体搜索';
+
+  @override
+  String get settingsSearchCdnMediaNone => '无';
+
+  @override
+  String get settingsSearchCdnPlugins => '媒体搜索插件';
+
+  @override
+  String get settingsSearchCdnPluginsNone => '未安装(插槽 search.media)';
+
+  @override
+  String settingsSearchCdnConnected(String name) {
+    return '已连接：$name';
+  }
+
+  @override
   String get settingsSectionsPluginsTitle => '插件配置';
 
   @override
@@ -16021,10 +16115,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsTrendCdnTitle => '缓存网络设置';
 
   @override
-  String get settingsSectionsTrendCdnSubtitle => '即将推出';
+  String get settingsSectionsTrendCdnSubtitle => 'CDN 网址与媒体搜索';
 
   @override
-  String get settingsSectionsTrendCdnDetail => '暂未提供（第二期）';
+  String get settingsSectionsTrendCdnDetail =>
+      '从 CDN 读取搜索和趋势。若 CDN 提供媒体搜索，也可按图片、音频、视频搜索(RASQ Search CDN v1)';
 
   @override
   String get settingsSectionsRaiTitle => 'RAi（助手）';
@@ -34261,6 +34356,58 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get searchWordTrend => '趨勢';
 
   @override
+  String get searchMediaImage => '圖片';
+
+  @override
+  String get searchMediaAudio => '音訊';
+
+  @override
+  String get searchMediaVideo => '影片';
+
+  @override
+  String get searchMediaNoCdn => '未設定可依媒體搜尋的快取網路';
+
+  @override
+  String get searchMediaTooLarge => '檔案太大';
+
+  @override
+  String get searchMediaPickTitle => '要附加的媒體';
+
+  @override
+  String get searchMediaByPlugin => '外掛';
+
+  @override
+  String get searchMediaSearch => '搜尋';
+
+  @override
+  String get searchMediaRemove => '移除附件';
+
+  @override
+  String get searchMediaAdd => '依媒體搜尋';
+
+  @override
+  String get searchMediaResultsTitle => '媒體搜尋結果';
+
+  @override
+  String get searchMediaErrorTitle => '無法搜尋';
+
+  @override
+  String get searchMediaRetry => '重試';
+
+  @override
+  String get searchMediaEmpty => '沒有找到相似的貼文';
+
+  @override
+  String searchMediaFailed(String message) {
+    return '無法搜尋：$message';
+  }
+
+  @override
+  String searchMediaScore(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get searchFilterSummarySemantics => '已啟用的篩選。點按展開';
 
   @override
@@ -36728,6 +36875,48 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '縱向緊湊';
 
   @override
+  String get settingsSearchCdnTitle => '快取網路設定';
+
+  @override
+  String get settingsSearchCdnCaption =>
+      '從 CDN(快取網路)讀取搜尋和趨勢。若 CDN 提供媒體搜尋，可在搜尋框的 + 中依圖片、音訊、影片搜尋。不會向 CDN 傳送是誰在搜尋。';
+
+  @override
+  String get settingsSearchCdnUrl => 'CDN 網址';
+
+  @override
+  String get settingsSearchCdnSave => '儲存';
+
+  @override
+  String get settingsSearchCdnStatus => '狀態';
+
+  @override
+  String get settingsSearchCdnNotSet => '未設定(直接從各 SNS 讀取)';
+
+  @override
+  String get settingsSearchCdnUnreachable => '無法連線(直接從各 SNS 讀取)';
+
+  @override
+  String get settingsSearchCdnProtocol => '協定';
+
+  @override
+  String get settingsSearchCdnMedia => '媒體搜尋';
+
+  @override
+  String get settingsSearchCdnMediaNone => '無';
+
+  @override
+  String get settingsSearchCdnPlugins => '媒體搜尋外掛';
+
+  @override
+  String get settingsSearchCdnPluginsNone => '未安裝(插槽 search.media)';
+
+  @override
+  String settingsSearchCdnConnected(String name) {
+    return '已連線：$name';
+  }
+
+  @override
   String get settingsSectionsPluginsTitle => '外掛配置';
 
   @override
@@ -37018,10 +37207,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsSectionsTrendCdnTitle => '快取網路設定';
 
   @override
-  String get settingsSectionsTrendCdnSubtitle => '即將推出';
+  String get settingsSectionsTrendCdnSubtitle => 'CDN 網址與媒體搜尋';
 
   @override
-  String get settingsSectionsTrendCdnDetail => '尚未提供（第二期）';
+  String get settingsSectionsTrendCdnDetail =>
+      '從 CDN 讀取搜尋和趨勢。若 CDN 提供媒體搜尋，也可依圖片、音訊、影片搜尋(RASQ Search CDN v1)';
 
   @override
   String get settingsSectionsRaiTitle => 'RAi（助理）';

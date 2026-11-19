@@ -13363,6 +13363,58 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchWordTrend => 'トレンド';
 
   @override
+  String get searchMediaImage => '画像';
+
+  @override
+  String get searchMediaAudio => '音声';
+
+  @override
+  String get searchMediaVideo => '動画';
+
+  @override
+  String get searchMediaNoCdn => 'メディアで探せるキャッシュネットワークが設定されていません';
+
+  @override
+  String get searchMediaTooLarge => 'ファイルが大きすぎます';
+
+  @override
+  String get searchMediaPickTitle => '添付するメディア';
+
+  @override
+  String get searchMediaByPlugin => 'プラグイン';
+
+  @override
+  String get searchMediaSearch => '探す';
+
+  @override
+  String get searchMediaRemove => '添付を外す';
+
+  @override
+  String get searchMediaAdd => 'メディアで探す';
+
+  @override
+  String get searchMediaResultsTitle => 'メディアで探した結果';
+
+  @override
+  String get searchMediaErrorTitle => '探せませんでした';
+
+  @override
+  String get searchMediaRetry => 'もう一度';
+
+  @override
+  String get searchMediaEmpty => '似ている投稿は見つかりませんでした';
+
+  @override
+  String searchMediaFailed(String message) {
+    return '探せませんでした: $message';
+  }
+
+  @override
+  String searchMediaScore(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get searchFilterSummarySemantics => '絞り込みの項目。押すと開く';
 
   @override
@@ -15912,6 +15964,48 @@ class AppLocalizationsJa extends AppLocalizations {
       '縦に詰める';
 
   @override
+  String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';
+
+  @override
+  String get settingsSearchCdnCaption =>
+      '検索とトレンドを CDN(キャッシュネットワーク)から読みます。CDN にメディアの口があれば、検索欄の + から画像・音声・動画でも探せます。CDN には誰が探したかを送りません。';
+
+  @override
+  String get settingsSearchCdnUrl => 'CDN の URL';
+
+  @override
+  String get settingsSearchCdnSave => '保存';
+
+  @override
+  String get settingsSearchCdnStatus => '状態';
+
+  @override
+  String get settingsSearchCdnNotSet => '未設定(各 SNS から直接読みます)';
+
+  @override
+  String get settingsSearchCdnUnreachable => 'つながりません(各 SNS から直接読みます)';
+
+  @override
+  String get settingsSearchCdnProtocol => '取り決め';
+
+  @override
+  String get settingsSearchCdnMedia => 'メディアで探す';
+
+  @override
+  String get settingsSearchCdnMediaNone => 'なし';
+
+  @override
+  String get settingsSearchCdnPlugins => 'メディアで探すプラグイン';
+
+  @override
+  String get settingsSearchCdnPluginsNone => '入っていません(スロット search.media)';
+
+  @override
+  String settingsSearchCdnConnected(String name) {
+    return 'つながっています: $name';
+  }
+
+  @override
   String get settingsSectionsPluginsTitle => 'プラグインの構成';
 
   @override
@@ -16206,10 +16300,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSectionsTrendCdnTitle => 'キャッシュネットワークの設定';
 
   @override
-  String get settingsSectionsTrendCdnSubtitle => '準備中';
+  String get settingsSectionsTrendCdnSubtitle => 'CDN の URL とメディアで探す';
 
   @override
-  String get settingsSectionsTrendCdnDetail => '未提供(第二期)';
+  String get settingsSectionsTrendCdnDetail =>
+      '検索とトレンドを CDN から読みます。CDN にメディアの口があれば、画像・音声・動画でも探せます(取り決めは RASQ Search CDN v1)';
 
   @override
   String get settingsSectionsRaiTitle => 'RAi(アシスタント)';

@@ -233,6 +233,10 @@ abstract final class SlotIds {
   static const postShare = 'post.share';
   static const postAction = 'post.action';
   static const page = 'page';
+
+  /// 検索欄の「メディアで探す」(D-620、docs/SEARCH_CDN.md §4): `search.media.types` で種類を足し、`search.media.prepare` で
+  /// 送る前に整える。有効 / 無効は設定の CDN の画面。
+  static const searchMedia = 'search.media';
 }
 
 /// 未審査の Swing のプラグイン (D-379) の登録元: `swing:<swingId>`。段は [SideloadTrust.swing](制限モード + GPU)。

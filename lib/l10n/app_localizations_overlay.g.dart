@@ -3669,6 +3669,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'searchChildSafeTrendBlocked': [],
     'searchFilterSummarySemantics': [],
     'searchHint': [],
+    'searchMediaAdd': [],
+    'searchMediaAudio': [],
+    'searchMediaByPlugin': [],
+    'searchMediaEmpty': [],
+    'searchMediaErrorTitle': [],
+    'searchMediaFailed': ['message'],
+    'searchMediaImage': [],
+    'searchMediaNoCdn': [],
+    'searchMediaPickTitle': [],
+    'searchMediaRemove': [],
+    'searchMediaResultsTitle': [],
+    'searchMediaRetry': [],
+    'searchMediaScore': ['percent'],
+    'searchMediaSearch': [],
+    'searchMediaTooLarge': [],
+    'searchMediaVideo': [],
     'searchPeriodAll': [],
     'searchPeriodChip': [],
     'searchPeriodDay': [],
@@ -4380,6 +4396,19 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesTrendCdnTitle': [],
     'settingsPagesTrendCdnValueRow1Title': [],
     'settingsPagesTrendCdnValueRow1Value': [],
+    'settingsSearchCdnCaption': [],
+    'settingsSearchCdnConnected': ['name'],
+    'settingsSearchCdnMedia': [],
+    'settingsSearchCdnMediaNone': [],
+    'settingsSearchCdnNotSet': [],
+    'settingsSearchCdnPlugins': [],
+    'settingsSearchCdnPluginsNone': [],
+    'settingsSearchCdnProtocol': [],
+    'settingsSearchCdnSave': [],
+    'settingsSearchCdnStatus': [],
+    'settingsSearchCdnTitle': [],
+    'settingsSearchCdnUnreachable': [],
+    'settingsSearchCdnUrl': [],
     'settingsSectionsAboutAstellTermsTitle': [],
     'settingsSectionsAboutBillingTitle': [],
     'settingsSectionsAboutCommerceTitle': [],
@@ -17017,6 +17046,54 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get searchHint => RasqLangOverride.text(localeName, domain, 'searchHint') ?? base.searchHint;
 
   @override
+  String get searchMediaAdd => RasqLangOverride.text(localeName, domain, 'searchMediaAdd') ?? base.searchMediaAdd;
+
+  @override
+  String get searchMediaAudio => RasqLangOverride.text(localeName, domain, 'searchMediaAudio') ?? base.searchMediaAudio;
+
+  @override
+  String get searchMediaByPlugin => RasqLangOverride.text(localeName, domain, 'searchMediaByPlugin') ?? base.searchMediaByPlugin;
+
+  @override
+  String get searchMediaEmpty => RasqLangOverride.text(localeName, domain, 'searchMediaEmpty') ?? base.searchMediaEmpty;
+
+  @override
+  String get searchMediaErrorTitle => RasqLangOverride.text(localeName, domain, 'searchMediaErrorTitle') ?? base.searchMediaErrorTitle;
+
+  @override
+  String searchMediaFailed(String message) => RasqLangOverride.text(localeName, domain, 'searchMediaFailed', {'message': message}) ?? base.searchMediaFailed(message);
+
+  @override
+  String get searchMediaImage => RasqLangOverride.text(localeName, domain, 'searchMediaImage') ?? base.searchMediaImage;
+
+  @override
+  String get searchMediaNoCdn => RasqLangOverride.text(localeName, domain, 'searchMediaNoCdn') ?? base.searchMediaNoCdn;
+
+  @override
+  String get searchMediaPickTitle => RasqLangOverride.text(localeName, domain, 'searchMediaPickTitle') ?? base.searchMediaPickTitle;
+
+  @override
+  String get searchMediaRemove => RasqLangOverride.text(localeName, domain, 'searchMediaRemove') ?? base.searchMediaRemove;
+
+  @override
+  String get searchMediaResultsTitle => RasqLangOverride.text(localeName, domain, 'searchMediaResultsTitle') ?? base.searchMediaResultsTitle;
+
+  @override
+  String get searchMediaRetry => RasqLangOverride.text(localeName, domain, 'searchMediaRetry') ?? base.searchMediaRetry;
+
+  @override
+  String searchMediaScore(int percent) => RasqLangOverride.text(localeName, domain, 'searchMediaScore', {'percent': percent}) ?? base.searchMediaScore(percent);
+
+  @override
+  String get searchMediaSearch => RasqLangOverride.text(localeName, domain, 'searchMediaSearch') ?? base.searchMediaSearch;
+
+  @override
+  String get searchMediaTooLarge => RasqLangOverride.text(localeName, domain, 'searchMediaTooLarge') ?? base.searchMediaTooLarge;
+
+  @override
+  String get searchMediaVideo => RasqLangOverride.text(localeName, domain, 'searchMediaVideo') ?? base.searchMediaVideo;
+
+  @override
   String get searchPeriodAll => RasqLangOverride.text(localeName, domain, 'searchPeriodAll') ?? base.searchPeriodAll;
 
   @override
@@ -19148,6 +19225,45 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesTrendCdnValueRow1Value => RasqLangOverride.text(localeName, domain, 'settingsPagesTrendCdnValueRow1Value') ?? base.settingsPagesTrendCdnValueRow1Value;
+
+  @override
+  String get settingsSearchCdnCaption => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnCaption') ?? base.settingsSearchCdnCaption;
+
+  @override
+  String settingsSearchCdnConnected(String name) => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnConnected', {'name': name}) ?? base.settingsSearchCdnConnected(name);
+
+  @override
+  String get settingsSearchCdnMedia => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnMedia') ?? base.settingsSearchCdnMedia;
+
+  @override
+  String get settingsSearchCdnMediaNone => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnMediaNone') ?? base.settingsSearchCdnMediaNone;
+
+  @override
+  String get settingsSearchCdnNotSet => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnNotSet') ?? base.settingsSearchCdnNotSet;
+
+  @override
+  String get settingsSearchCdnPlugins => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnPlugins') ?? base.settingsSearchCdnPlugins;
+
+  @override
+  String get settingsSearchCdnPluginsNone => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnPluginsNone') ?? base.settingsSearchCdnPluginsNone;
+
+  @override
+  String get settingsSearchCdnProtocol => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnProtocol') ?? base.settingsSearchCdnProtocol;
+
+  @override
+  String get settingsSearchCdnSave => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnSave') ?? base.settingsSearchCdnSave;
+
+  @override
+  String get settingsSearchCdnStatus => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnStatus') ?? base.settingsSearchCdnStatus;
+
+  @override
+  String get settingsSearchCdnTitle => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnTitle') ?? base.settingsSearchCdnTitle;
+
+  @override
+  String get settingsSearchCdnUnreachable => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnUnreachable') ?? base.settingsSearchCdnUnreachable;
+
+  @override
+  String get settingsSearchCdnUrl => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnUrl') ?? base.settingsSearchCdnUrl;
 
   @override
   String get settingsSectionsAboutAstellTermsTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAboutAstellTermsTitle') ?? base.settingsSectionsAboutAstellTermsTitle;

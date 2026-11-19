@@ -96,7 +96,7 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     SettingsRow(l.settingsSectionsTrendTendencyTitle, warning: true, route: settingsActionTrendTendency),
     SettingsRow(l.settingsSectionsTrendEmomTitle, subtitle: l.settingsSectionsTrendEmomSubtitle, detail: l.settingsSectionsTrendEmomDetail, route: Routes.settingsEmom),
     SettingsRow(l.settingsSectionsTrendPluginsTitle, route: '/settings/dsl/plugins.trend'),
-    SettingsRow(l.settingsSectionsTrendCdnTitle, subtitle: l.settingsSectionsTrendCdnSubtitle, detail: l.settingsSectionsTrendCdnDetail, route: '/settings/dsl/trend.cdn'),
+    SettingsRow(l.settingsSectionsTrendCdnTitle, subtitle: l.settingsSectionsTrendCdnSubtitle, detail: l.settingsSectionsTrendCdnDetail, route: Routes.settingsSearchCdn),
   ]),
   'rai': SettingsSection(l.settingsSectionsRaiTitle, [
     SettingsRow(l.settingsSectionsRaiGraphTitle, route: '/settings/dsl/rai'),

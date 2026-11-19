@@ -14229,6 +14229,80 @@
     "description": "検索欄の言葉の行の印の読み上げ: 最近の検索から (D-608)"
   },
   "searchWordTrend": "トレンド",
+  "searchMediaImage": "画像",
+  "@searchMediaImage": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaAudio": "音声",
+  "@searchMediaAudio": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaVideo": "動画",
+  "@searchMediaVideo": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaNoCdn": "メディアで探せるキャッシュネットワークが設定されていません",
+  "@searchMediaNoCdn": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaTooLarge": "ファイルが大きすぎます",
+  "@searchMediaTooLarge": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaPickTitle": "添付するメディア",
+  "@searchMediaPickTitle": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaByPlugin": "プラグイン",
+  "@searchMediaByPlugin": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaSearch": "探す",
+  "@searchMediaSearch": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaRemove": "添付を外す",
+  "@searchMediaRemove": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaAdd": "メディアで探す",
+  "@searchMediaAdd": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaResultsTitle": "メディアで探した結果",
+  "@searchMediaResultsTitle": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaErrorTitle": "探せませんでした",
+  "@searchMediaErrorTitle": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaRetry": "もう一度",
+  "@searchMediaRetry": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaEmpty": "似ている投稿は見つかりませんでした",
+  "@searchMediaEmpty": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaFailed": "探せませんでした: {message}",
+  "@searchMediaFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    },
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaScore": "{percent}%",
+  "@searchMediaScore": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    },
+    "description": "検索欄のメディアで探す (D-620)"
+  },
   "@searchWordTrend": {
     "description": "検索欄の言葉の行の印の読み上げ: トレンドから (D-608)"
   },
@@ -16643,6 +16717,63 @@
   "@settingsPagesAppearanceTimelineMediaLimitFourDetail": {
     "description": "設定のページ「タイムラインの表示」のスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない"
   },
+  "settingsSearchCdnTitle": "キャッシュネットワークの設定",
+  "@settingsSearchCdnTitle": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnCaption": "検索とトレンドを CDN(キャッシュネットワーク)から読みます。CDN にメディアの口があれば、検索欄の + から画像・音声・動画でも探せます。CDN には誰が探したかを送りません。",
+  "@settingsSearchCdnCaption": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnUrl": "CDN の URL",
+  "@settingsSearchCdnUrl": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnSave": "保存",
+  "@settingsSearchCdnSave": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnStatus": "状態",
+  "@settingsSearchCdnStatus": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnNotSet": "未設定(各 SNS から直接読みます)",
+  "@settingsSearchCdnNotSet": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnUnreachable": "つながりません(各 SNS から直接読みます)",
+  "@settingsSearchCdnUnreachable": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnProtocol": "取り決め",
+  "@settingsSearchCdnProtocol": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnMedia": "メディアで探す",
+  "@settingsSearchCdnMedia": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnMediaNone": "なし",
+  "@settingsSearchCdnMediaNone": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnPlugins": "メディアで探すプラグイン",
+  "@settingsSearchCdnPlugins": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnPluginsNone": "入っていません(スロット search.media)",
+  "@settingsSearchCdnPluginsNone": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnConnected": "つながっています: {name}",
+  "@settingsSearchCdnConnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
   "settingsSectionsPluginsTitle": "プラグインの構成",
   "settingsSectionsPluginsProxyTitle": "RASQプラグインプロキシの購読",
   "settingsSectionsPluginsProxySubtitle": "準備中",
@@ -16736,8 +16867,8 @@
   "settingsSectionsTrendEmomDetail": "EmoM の閾値(0〜100、既定 50)と「閾値を公開する」(既定オフ)。運営の制限の点数がこの値より大きいトレンドを一覧に出さない (D-404)",
   "settingsSectionsTrendPluginsTitle": "プラグインの詳細設定",
   "settingsSectionsTrendCdnTitle": "キャッシュネットワークの設定",
-  "settingsSectionsTrendCdnSubtitle": "準備中",
-  "settingsSectionsTrendCdnDetail": "未提供(第二期)",
+  "settingsSectionsTrendCdnSubtitle": "CDN の URL とメディアで探す",
+  "settingsSectionsTrendCdnDetail": "検索とトレンドを CDN から読みます。CDN にメディアの口があれば、画像・音声・動画でも探せます(取り決めは RASQ Search CDN v1)",
   "settingsSectionsRaiTitle": "RAi(アシスタント)",
   "settingsSectionsRaiGraphTitle": "工程グラフの自動表示",
   "settingsSectionsNotificationsTitle": "通知",

@@ -4,8 +4,11 @@ import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../../app/providers.dart';
+import '../../app/router.dart';
 import 'search_filter.dart';
 import 'search_history.dart' show searchHistoryProvider;
+import 'media_search.dart';
+import 'search_cdn.dart';
 import 'search_recent_users.dart';
 import '../../l10n/l10n.dart';
 
@@ -16,7 +19,7 @@ import '../../l10n/l10n.dart';
 /// 展開部はソート・期間チップ + 入れ子のスタジアム形ジャンルボタン + ⚙。
 /// 検索ホーム(avatar 横)とトレンドTL(← 横、編集可で検索を続けられる)で共用。
 class SearchFilterBox extends ConsumerStatefulWidget {
-  const SearchFilterBox({super.key, this.controller, this.focusNode, this.hintText, this.onSubmitted, this.genreCandidates = const [], this.showRecentUsers = false, this.filterProvider, this.sortOptions = SearchSort.values, this.showSettings = true});
+  const SearchFilterBox({super.key, this.controller, this.focusNode, this.hintText, this.onSubmitted, this.genreCandidates = const [], this.showRecentUsers = false, this.filterProvider, this.sortOptions = SearchSort.values, this.showSettings = true, this.showMediaSearch = false});
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -39,6 +42,9 @@ class SearchFilterBox extends ConsumerStatefulWidget {
 
   /// 「検索の設定 ∨」(D-608) を出すか(DM の検索では出さない)。
   final bool showSettings;
+
+  /// メディアで探す (D-620): CDN にメディアの口があれば、入力欄の右に +。添付すると欄が広がり、添付で探す。
+  final bool showMediaSearch;
 
   @override
   ConsumerState<SearchFilterBox> createState() => _SearchFilterBoxState();
@@ -106,7 +112,19 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
     final manager = ref.watch(overlayManagerProvider);
     void update(SearchFilterState next) => ref.read(_filterProvider.notifier).set(next);
 
-    final expanded = _toggled || _focus.hasFocus;
+    // メディアで探す (D-620)。添付があれば欄は開いたまま。
+    final mediaTypes = widget.showMediaSearch ? ref.watch(searchMediaTypesProvider) : const <SearchMediaType>[];
+    final attachment = widget.showMediaSearch ? ref.watch(searchAttachmentProvider) : null;
+    void submit(String q) {
+      if (attachment != null) return openMediaSearch(context, attachment, q);
+      widget.onSubmitted?.call(q);
+    }
+
+    final expanded = _toggled || _focus.hasFocus || attachment != null;
+    final summary = !expanded && filter.dirty;
+    final plus = mediaTypes.isEmpty
+        ? null
+        : RasqIconButton(key: const ValueKey('search.media.add'), icon: Icons.add_circle_outline, size: 20, tooltip: context.l10n.searchMediaAdd, onPressed: () => pickSearchMedia(ref));
     // 欄の中(チップ・∨・歯車)を押すのは「外」ではない(入力欄のフォーカスも外さない)。
     return TextFieldTapRegion(
       onTapOutside: _onTapOutside,
@@ -116,12 +134,16 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
           controller: _controller,
           focusNode: _focus,
           hintText: widget.hintText ?? context.l10n.searchHint,
-          onSubmitted: widget.onSubmitted,
+          onSubmitted: submit,
           onDropdownTap: () => setState(() => _toggled = !_toggled),
-          // 畳んだ絞り込み中 (D-601): 有効な項目だけを右詰めの小さいチップで。押すと開く。
-          barTrailing: !expanded && filter.dirty
-              ? _ActiveFilterSummary(filter: filter, maxWidth: box.maxWidth.isFinite ? box.maxWidth * 0.55 : 200, onTap: () => setState(() => _toggled = true))
+          // 畳んだ絞り込み中 (D-601): 有効な項目だけを右詰めの小さいチップで。押すと開く。メディアの口があれば右端に + (D-620)。
+          barTrailing: summary || plus != null
+              ? Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (summary) Flexible(child: _ActiveFilterSummary(filter: filter, maxWidth: box.maxWidth.isFinite ? box.maxWidth * 0.55 : 200, onTap: () => setState(() => _toggled = true))),
+                  ?plus,
+                ])
               : null,
+          barBelow: attachment == null ? null : SearchAttachmentRow(attachment: attachment, onSearch: () => submit(_controller.text)),
           filterChips: buildSortPeriodChips(
             filter: filter,
             onSortTap: (rect) async {
@@ -177,7 +199,7 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
                       final text = _controller.text.trim();
                       if (text.isEmpty && !filter.genres.contains(w)) {
                         _collapse();
-                        widget.onSubmitted?.call(w);
+                        submit(w);
                       } else {
                         update(ref.read(_filterProvider).toggleGenre(w));
                       }
@@ -320,7 +342,15 @@ Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor) {
         children: [
           RasqWarningListTile(title: ctx.l10n.searchSettingsTendency, onTap: () => placeholder(ctx.l10n.searchSettingsTendency)),
           RasqListTile(title: ctx.l10n.searchSettingsTrendPlugins, onTap: () => placeholder(ctx.l10n.searchSettingsTrendPlugins)),
-          RasqListTile(title: ctx.l10n.searchSettingsCacheNetwork, onTap: () => placeholder(ctx.l10n.searchSettingsCacheNetwork)),
+          // キャッシュネットワーク (D-620): 設定の CDN の画面へ。
+            RasqListTile(
+              key: const ValueKey('search.settings.cdn'),
+              title: ctx.l10n.searchSettingsCacheNetwork,
+              onTap: () {
+                handle.close();
+                ref.read(routerProvider).push(Routes.settingsSearchCdn);
+              },
+            ),
           // 最近の検索を消す。ジャンルのチップ(同時検索の履歴、D-600)もトレンドに戻る。
           RasqListTile(
             key: const ValueKey('search.settings.clearHistory'),

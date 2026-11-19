@@ -184,6 +184,7 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
                 child: SearchFilterBox(
                   controller: _searchController,
                   genreCandidates: genreCandidates,
+                  showMediaSearch: true,
                   onSubmitted: (q) {
                     final tag = q.trim().replaceFirst(RegExp(r'^#'), '');
                     if (tag.isNotEmpty) ref.read(searchChipsProvider.notifier).record(tag, trendWords);

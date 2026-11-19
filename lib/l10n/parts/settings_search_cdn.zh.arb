@@ -1,0 +1,15 @@
+{
+  "settingsSearchCdnTitle": "缓存网络设置",
+  "settingsSearchCdnCaption": "从 CDN(缓存网络)读取搜索和趋势。若 CDN 提供媒体搜索，可在搜索框的 + 中按图片、音频、视频搜索。不会向 CDN 发送是谁在搜索。",
+  "settingsSearchCdnUrl": "CDN 网址",
+  "settingsSearchCdnSave": "保存",
+  "settingsSearchCdnStatus": "状态",
+  "settingsSearchCdnNotSet": "未设置(直接从各 SNS 读取)",
+  "settingsSearchCdnUnreachable": "无法连接(直接从各 SNS 读取)",
+  "settingsSearchCdnProtocol": "协议",
+  "settingsSearchCdnMedia": "媒体搜索",
+  "settingsSearchCdnMediaNone": "无",
+  "settingsSearchCdnPlugins": "媒体搜索插件",
+  "settingsSearchCdnPluginsNone": "未安装(插槽 search.media)",
+  "settingsSearchCdnConnected": "已连接：{name}"
+}

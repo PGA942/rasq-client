@@ -22100,6 +22100,102 @@ abstract class AppLocalizations {
   /// **'トレンド'**
   String get searchWordTrend;
 
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'画像'**
+  String get searchMediaImage;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'音声'**
+  String get searchMediaAudio;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'動画'**
+  String get searchMediaVideo;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探せるキャッシュネットワークが設定されていません'**
+  String get searchMediaNoCdn;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルが大きすぎます'**
+  String get searchMediaTooLarge;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'添付するメディア'**
+  String get searchMediaPickTitle;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグイン'**
+  String get searchMediaByPlugin;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'探す'**
+  String get searchMediaSearch;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'添付を外す'**
+  String get searchMediaRemove;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探す'**
+  String get searchMediaAdd;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探した結果'**
+  String get searchMediaResultsTitle;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'探せませんでした'**
+  String get searchMediaErrorTitle;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度'**
+  String get searchMediaRetry;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'似ている投稿は見つかりませんでした'**
+  String get searchMediaEmpty;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'探せませんでした: {message}'**
+  String searchMediaFailed(String message);
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'{percent}%'**
+  String searchMediaScore(int percent);
+
   /// 読み上げ: 畳んだ検索欄の右端の、有効な絞り込みの小さいチップ。押すと絞り込みが開く (D-601)
   ///
   /// In ja, this message translates to:
@@ -26327,6 +26423,84 @@ abstract class AppLocalizations {
   /// **'縦に詰める'**
   String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked;
 
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'キャッシュネットワークの設定'**
+  String get settingsSearchCdnTitle;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'検索とトレンドを CDN(キャッシュネットワーク)から読みます。CDN にメディアの口があれば、検索欄の + から画像・音声・動画でも探せます。CDN には誰が探したかを送りません。'**
+  String get settingsSearchCdnCaption;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'CDN の URL'**
+  String get settingsSearchCdnUrl;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get settingsSearchCdnSave;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'状態'**
+  String get settingsSearchCdnStatus;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'未設定(各 SNS から直接読みます)'**
+  String get settingsSearchCdnNotSet;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'つながりません(各 SNS から直接読みます)'**
+  String get settingsSearchCdnUnreachable;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'取り決め'**
+  String get settingsSearchCdnProtocol;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探す'**
+  String get settingsSearchCdnMedia;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get settingsSearchCdnMediaNone;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探すプラグイン'**
+  String get settingsSearchCdnPlugins;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'入っていません(スロット search.media)'**
+  String get settingsSearchCdnPluginsNone;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'つながっています: {name}'**
+  String settingsSearchCdnConnected(String name);
+
   /// No description provided for @settingsSectionsPluginsTitle.
   ///
   /// In ja, this message translates to:
@@ -26888,13 +27062,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionsTrendCdnSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'準備中'**
+  /// **'CDN の URL とメディアで探す'**
   String get settingsSectionsTrendCdnSubtitle;
 
   /// No description provided for @settingsSectionsTrendCdnDetail.
   ///
   /// In ja, this message translates to:
-  /// **'未提供(第二期)'**
+  /// **'検索とトレンドを CDN から読みます。CDN にメディアの口があれば、画像・音声・動画でも探せます(取り決めは RASQ Search CDN v1)'**
   String get settingsSectionsTrendCdnDetail;
 
   /// No description provided for @settingsSectionsRaiTitle.
