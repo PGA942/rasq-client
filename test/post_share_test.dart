@@ -116,6 +116,19 @@ void main() {
     expect(pill.account, acc1);
     expect(pill.onTap, isNull);
     expect(pill.tooltip, '受け取ったアカウントだけで共有できます');
+    // 限定公開の投稿は、他のアプリ(OS の共有シート)へは出さない (D-603、§5 Q10)。
+    expect(find.byKey(const ValueKey('post.share.external')), findsNothing);
+  });
+
+  testWidgets('他のアプリで共有 (D-603 / D-604): 共有 FOW のチップ → 文面(URL・表示名とサービス名・本文)と、投稿タイルの見本 + 帯', (tester) async {
+    await pump(tester, postOf: (a) => post(a, body: '外へ共有する本文'));
+    await openShare(tester);
+    await tester.tap(find.byKey(const ValueKey('post.share.external')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(postShareAccountKey), findsNothing, reason: '共有 FOW は閉じて、他のアプリの FOW へ');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('share.external.text'))).data,
+        'https://example.test/notes/p1\n作者 p1 さんはMisskeyを利用しています。\n「外へ共有する本文」');
+    expect(find.byKey(const ValueKey('share.external.bandView')), findsOneWidget);
   });
 
   testWidgets('プラグイン (§2.8): post.share を宣言しただけで並ぶ → post.share {post, account, link} → 子 FOW がインライン → composer.open でコンポーザー(文面 + 画像)→ 閉じると post.share.close', (tester) async {

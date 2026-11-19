@@ -1,4 +1,12 @@
 {
+  "postShareExtUses": "{name} 님은 {service}를 이용하고 있습니다.",
+  "postShareExtQuote": "\"{body}\"",
+  "postShareExtTitle": "다른 앱으로 공유",
+  "postShareExtBand": "이미지 아래에 \"Share by RASQ\" 띠 붙이기",
+  "postShareExtBandNoQr": "RASQ 서버가 설정되지 않아 QR은 붙지 않습니다",
+  "postShareExtTextOnly": "텍스트만",
+  "postShareExtShare": "공유",
+  "postShareExternal": "다른 앱",
   "@@locale": "ko",
   "postThreadSortRelevance": "관련순",
   "postThreadSortReactions": "리액션 수",

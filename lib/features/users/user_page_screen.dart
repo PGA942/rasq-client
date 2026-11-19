@@ -15,6 +15,7 @@ import '../../app/navigation.dart';
 import '../../app/router.dart';
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
+import '../post/share_out.dart' show showExternalProfileShare;
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../../shell/headers.dart';
 import '../../shell/third_column.dart' show fowColumnOf;
@@ -272,6 +273,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
     final via = viewer;
     final pick = await manager.showDropdown<String>(id: 'user.menu', anchor: anchor, items: [
       RasqDropdownItem(l10n.usersMenuCopyLink, 'copy'),
+      if (p != null) RasqDropdownItem(l10n.usersMenuShareExternal, 'shareExternal'),
       if (via != null && ref.read(hasRasqAccountProvider)) RasqDropdownItem(l10n.usersMenuAddToRasqList, 'rasqList'),
       if (u.account.kind != SnsKind.bluesky) RasqDropdownItem(l10n.usersMenuServerInfo, 'server'),
       RasqDropdownItem(st.muted ? l10n.usersMenuUnmute : l10n.usersMenuMute, 'mute', accent: true),
@@ -284,6 +286,11 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
     // SNS の操作ではないもの (D-343 / D-345)。
     if (pick == 'rasqList' && via != null) return showAddToRasqListSheet(ref, u, via: via);
     if (pick == 'server') return showServerInfoFow(ref, u.account.instance);
+    // 他のアプリで共有 (D-603 / D-604): プロフィールのタイル + 帯。文面の 3 行目なし。
+    if (pick == 'shareExternal' && p != null) {
+      final rounded = p.summary.avatarUrl == null ? false : ref.read(iconThemeProvider(p.summary.avatarUrl.toString())).value?.basic.hints?.roundedFrame ?? false;
+      return showExternalProfileShare(ref, p, avatarRounded: rounded);
+    }
     final s = ref.read(sessionForAccountProvider(acct));
     if (pick == null || s == null || viewer == null) return;
     final store = ref.read(followStateProvider.notifier);

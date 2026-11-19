@@ -10085,6 +10085,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginsPaintNibBrush => '毛笔笔尖';
 
   @override
+  String postShareExtUses(String name, String service) {
+    return '$name 正在使用 $service。';
+  }
+
+  @override
+  String postShareExtQuote(String body) {
+    return '“$body”';
+  }
+
+  @override
+  String get postShareExtTitle => '分享到其他应用';
+
+  @override
+  String get postShareExtBand => '在图片下方添加“Share by RASQ”横条';
+
+  @override
+  String get postShareExtBandNoQr => '未设置 RASQ 服务器，因此不附加二维码';
+
+  @override
+  String get postShareExtTextOnly => '仅文字';
+
+  @override
+  String get postShareExtShare => '分享';
+
+  @override
+  String get postShareExternal => '其他应用';
+
+  @override
   String get postThreadSortRelevance => '按相关性';
 
   @override
@@ -19961,6 +19989,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get userPageViewEmptyHint => '再次点击标签页，更改或重置显示设置';
+
+  @override
+  String get usersMenuShareExternal => '分享到其他应用';
 
   @override
   String get usersImageViewerBack => '返回';
@@ -30808,6 +30839,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginsPaintNibBrush => '毛筆筆尖';
 
   @override
+  String postShareExtUses(String name, String service) {
+    return '$name 正在使用 $service。';
+  }
+
+  @override
+  String postShareExtQuote(String body) {
+    return '「$body」';
+  }
+
+  @override
+  String get postShareExtTitle => '分享到其他 App';
+
+  @override
+  String get postShareExtBand => '在圖片下方加上「Share by RASQ」橫條';
+
+  @override
+  String get postShareExtBandNoQr => '未設定 RASQ 伺服器，因此不附加 QR 碼';
+
+  @override
+  String get postShareExtTextOnly => '僅文字';
+
+  @override
+  String get postShareExtShare => '分享';
+
+  @override
+  String get postShareExternal => '其他 App';
+
+  @override
   String get postThreadSortRelevance => '依關聯性';
 
   @override
@@ -40589,6 +40648,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get userPageViewEmptyHint => '再次點擊分頁，變更或重設顯示設定';
+
+  @override
+  String get usersMenuShareExternal => '分享到其他 App';
 
   @override
   String get usersImageViewerBack => '返回';

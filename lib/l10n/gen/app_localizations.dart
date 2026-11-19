@@ -17060,6 +17060,54 @@ abstract class AppLocalizations {
   /// **'ブラシニブ'**
   String get pluginsPaintNibBrush;
 
+  /// 他のアプリへ共有する文面の 2 行目(ユーザー指定の形)。name は表示名、service は SNS の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} さんは{service}を利用しています。'**
+  String postShareExtUses(String name, String service);
+
+  /// 他のアプリへ共有する文面の 3 行目。本文を括弧で囲む
+  ///
+  /// In ja, this message translates to:
+  /// **'「{body}」'**
+  String postShareExtQuote(String body);
+
+  /// No description provided for @postShareExtTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'他のアプリで共有'**
+  String get postShareExtTitle;
+
+  /// No description provided for @postShareExtBand.
+  ///
+  /// In ja, this message translates to:
+  /// **'画像の下に「Share by RASQ」の帯を付ける'**
+  String get postShareExtBand;
+
+  /// No description provided for @postShareExtBandNoQr.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ サーバーが未設定なので、QR は付きません'**
+  String get postShareExtBandNoQr;
+
+  /// No description provided for @postShareExtTextOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'文字だけ'**
+  String get postShareExtTextOnly;
+
+  /// No description provided for @postShareExtShare.
+  ///
+  /// In ja, this message translates to:
+  /// **'共有する'**
+  String get postShareExtShare;
+
+  /// 共有 FOW の上段のチップ(OS の共有シートへ)
+  ///
+  /// In ja, this message translates to:
+  /// **'他のアプリ'**
+  String get postShareExternal;
+
   /// 投稿の詳細の返信欄の並び順(ドロップダウンの項目と、欄の帯の右の小さい字)。元の投稿との関連の強い順
   ///
   /// In ja, this message translates to:
@@ -33351,6 +33399,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'タブをもう一度押して、表示の設定を変えるかリセットしてください'**
   String get userPageViewEmptyHint;
+
+  /// No description provided for @usersMenuShareExternal.
+  ///
+  /// In ja, this message translates to:
+  /// **'他のアプリで共有'**
+  String get usersMenuShareExternal;
 
   /// プロフィールのアイコン / バナーの全画面表示の左上の戻るボタンのツールチップ
   ///

@@ -1,4 +1,12 @@
 {
+  "postShareExtUses": "{name} is on {service}.",
+  "postShareExtQuote": "\"{body}\"",
+  "postShareExtTitle": "Share to other apps",
+  "postShareExtBand": "Add a \"Share by RASQ\" band under the image",
+  "postShareExtBandNoQr": "No QR code, because no RASQ server is set",
+  "postShareExtTextOnly": "Text only",
+  "postShareExtShare": "Share",
+  "postShareExternal": "Other apps",
   "@@locale": "en",
   "postThreadSortRelevance": "Relevance",
   "postThreadSortReactions": "Reactions",
