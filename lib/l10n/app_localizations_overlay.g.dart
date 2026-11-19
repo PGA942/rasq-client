@@ -60,6 +60,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'backendOauthHint': [],
     'backendOauthNoToken': [],
     'backendOauthNoUrl': [],
+    'backendOauthReturnToApp': [],
     'backendOauthServerRequired': ['service'],
     'backendPaidFeaturesDisabled': [],
     'backendResponseTooLarge': ['maxBytes'],
@@ -6094,6 +6095,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get backendOauthNoUrl => RasqLangOverride.text(localeName, domain, 'backendOauthNoUrl') ?? base.backendOauthNoUrl;
+
+  @override
+  String get backendOauthReturnToApp => RasqLangOverride.text(localeName, domain, 'backendOauthReturnToApp') ?? base.backendOauthReturnToApp;
 
   @override
   String backendOauthServerRequired(String service) => RasqLangOverride.text(localeName, domain, 'backendOauthServerRequired', {'service': service}) ?? base.backendOauthServerRequired(service);

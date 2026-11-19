@@ -32,6 +32,7 @@
   "appNavShortcutGuardianPending": "Unavailable until your guardian finishes the settings",
   "appNavShortcutLoginHint": "Log in to an SNS account to use this",
   "atmosThreadCaption": "Promoted · Theme for this thread only",
+  "backendOauthReturnToApp": "After allowing access in the browser, come back to the app (tap \"Open RASQ\" in the browser).",
   "backendOauthNoToken": "Couldn't get an access token",
   "backendOauthServerRequired": "Logging in to {service} requires a RASQ server. Set the server in Settings → \"RASQ server\".",
   "backendOauthNoUrl": "Couldn't get the authorization URL",

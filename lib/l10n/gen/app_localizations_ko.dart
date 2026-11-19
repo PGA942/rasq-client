@@ -114,6 +114,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override
+  String get backendOauthReturnToApp =>
+      '브라우저에서 허용한 뒤 앱으로 돌아와 주세요(브라우저의 「RASQ 열기」를 누르면 돌아올 수 있습니다).';
+
+  @override
   String get backendOauthNoToken => '액세스 토큰을 가져올 수 없습니다';
 
   @override

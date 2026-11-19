@@ -31,6 +31,7 @@
   "appNavShortcutAskRai": "和 RAi 一起找",
   "appNavShortcutGuardianPending": "在監護人完成設定之前無法使用",
   "appNavShortcutLoginHint": "登入 SNS 帳號後即可使用",
+  "backendOauthReturnToApp": "在瀏覽器中允許後，請返回 App（點按瀏覽器中的「開啟 RASQ」即可返回）。",
   "backendOauthNoToken": "無法取得存取權杖",
   "backendOauthServerRequired": "登入 {service} 需要 RASQ 伺服器。請在設定 →「RASQ 伺服器」中設定連線目標。",
   "backendOauthNoUrl": "無法取得認證 URL",

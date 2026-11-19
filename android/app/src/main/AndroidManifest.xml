@@ -93,6 +93,14 @@
                 <data android:scheme="rasq" android:host="account"/>
                 <data android:scheme="rasq" android:host="custom-invite"/>
             </intent-filter>
+            <!-- Mastodon の連携の戻り (D-593 / ORGATE O-026): ORGATE の着地ページが rasq://oauth?state=…&receipt=… を開く。
+                 受領証は待っている連携にだけ渡す(画面は変えない。lib/backend/oauth_return.dart)。 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="rasq" android:host="oauth"/>
+            </intent-filter>
         </activity>
         <!-- 画面共有の前面サービス (D-317, flutter_background)。種類は mediaProjection。 -->
         <service

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
+import 'oauth_return.dart';
 import 'orgate_client.dart';
 import '../l10n/l10n.dart';
 
@@ -16,9 +19,12 @@ import '../l10n/l10n.dart';
 ///
 /// ```text
 ///   begin  → {state, authorizeUrl, hint}   ブラウザで authorizeUrl を開く
-///   (ユーザーが許可 → サーバーの callback がディープリンクでアプリへ戻す)
-///   complete {state} → {token, me}         ← トークンはここで初めて端末へ
+///   (ユーザーが許可 → サーバーの callback がディープリンク rasq://oauth?state&receipt でアプリへ戻す)
+///   complete {state, receipt} → {token, me}   ← トークンはここで初めて端末へ
 /// ```
+///
+/// **受領証 (D-593、ORGATE O-026)**: state は連携を始めたこの端末が持っているだけなので、state だけでは引き換えない。
+/// 同意したブラウザーが開くリンクで届く一回限りの受領証([pendingOAuthReceipts])を待ってから `complete` を送る。
 ///
 /// **サーバーはトークンを保存しない。** 受け取ったトークンはそのまま
 /// [AccountSession] に載り、ホストのセキュアストレージにのみ残る。
@@ -45,6 +51,13 @@ class BrokeredOAuthFlow extends BrowserAuthFlow {
   /// ワンタイムの state。`complete` の引き当てキー。
   final String state;
 
+  /// 「認証を確認」を押したとき、受領証がまだ届いていなければ、この間だけ待つ(リンクとほぼ同時に押したとき)。
+  @visibleForTesting
+  static Duration receiptGrace = const Duration(seconds: 2);
+
+  /// 受領証が届いた(ブラウザから戻ってきた)。ログイン画面はこれで「認証を確認」を自動で進める。
+  Future<void> get receiptArrived => pendingOAuthReceipts.waitFor(state);
+
   @override
   final Uri url;
 
@@ -53,9 +66,18 @@ class BrokeredOAuthFlow extends BrowserAuthFlow {
 
   @override
   Future<AuthResult> complete() async {
+    final String receipt;
+    try {
+      receipt = await pendingOAuthReceipts.waitFor(state).timeout(receiptGrace);
+    } on TimeoutException {
+      // ブラウザから戻っていない(受領証が無い)。state だけでは送らない。
+      throw SnsApiException(ErrorCode.unauthorized.copyWith(message: appL10n.backendOauthReturnToApp));
+    }
     final Map<String, Object?> res;
     try {
-      res = await client.postJson('/auth/sns/$provider/complete', {'state': state});
+      // 受領証は送るだけで、画面にもログにも出さない。
+      res = await client.postJson('/auth/sns/$provider/complete', {'state': state, 'receipt': receipt});
+      pendingOAuthReceipts.forget(state);
     } on OrgateException catch (e) {
       // ブローカーのエラーコードは CONTRACT §9 の体系なので、そのまま
       // ホストの認証画面が読めるかたちに載せ替える。
@@ -117,8 +139,9 @@ Future<AuthFlow> Function(String host, {Uri? callback}) brokeredAuthFactory(
     try {
       res = await client.postJson('/auth/sns/$provider/begin', {
         'host': host,
-        // Web 版 (D-296): 戻すアプリのリンクが無い。着地ページは「このタブを閉じて、認証を確認」と案内する (S-032)。
-        'appCallback': ?(kIsWeb ? 'web' : callback?.toString()),
+        // アプリは rasq://oauth(受領証を受ける host、D-593)。Web 版 (D-296) は `web` = ORGATE の着地ページが
+        // Central の /app/oauth-return.html へ受領証を渡し、そこから同じオリジンのこのタブへ届く。
+        'appCallback': kIsWeb ? 'web' : (callback?.toString() ?? '$rasqOAuthScheme://$oauthLinkHost'),
       });
     } on OrgateException catch (e) {
       throw SnsApiException(e.code.copyWith(message: e.message));
@@ -128,13 +151,16 @@ Future<AuthFlow> Function(String host, {Uri? callback}) brokeredAuthFactory(
       throw SnsApiException(ErrorCode.internalServerError.copyWith(message: appL10n.backendOauthNoUrl));
     }
     debugPrint('oauth: $provider@$host → $url');
+    final state = res['state'] as String? ?? '';
+    // 受領証を受ける口を、ブラウザを開く前に用意する。
+    if (state.isNotEmpty) unawaited(pendingOAuthReceipts.waitFor(state));
     return BrokeredOAuthFlow(
       client: client,
       provider: provider,
       pluginId: pluginId,
       kind: kind,
       host: res['host'] as String? ?? host,
-      state: res['state'] as String? ?? '',
+      state: state,
       url: url,
       hint: res['hint'] as String? ?? appL10n.backendOauthHint,
     );

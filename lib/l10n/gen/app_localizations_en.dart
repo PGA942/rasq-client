@@ -120,6 +120,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get atmosThreadCaption => 'Promoted · Theme for this thread only';
 
   @override
+  String get backendOauthReturnToApp =>
+      'After allowing access in the browser, come back to the app (tap \"Open RASQ\" in the browser).';
+
+  @override
   String get backendOauthNoToken => 'Couldn\'t get an access token';
 
   @override

@@ -1,4 +1,5 @@
 {
+  "backendOauthReturnToApp": "After allowing access in the browser, come back to the app (tap \"Open RASQ\" in the browser).",
   "@@locale": "en",
   "backendOauthNoToken": "Couldn't get an access token",
   "backendOauthServerRequired": "Logging in to {service} requires a RASQ server. Set the server in Settings → \"RASQ server\".",
