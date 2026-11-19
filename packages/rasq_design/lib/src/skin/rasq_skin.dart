@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/rasq_theme.dart';
+
 /// 着せ替え (D-335、契約 v0.16 §2.12 `kind: "theme"`)。
 ///
 /// 着せ替えパック(wasm を持たない配布物)のマニフェストの `theme` を読んだもの。ホストで同時に効くのは 1 つ。
@@ -112,8 +114,8 @@ class RasqSkin {
     final scheme = applyColors(base.colorScheme);
     final app = surfaces[RasqSkinSurfaceId.app];
     final see = app != null && (app.layers.any((l) => !l.above) || app.color != null);
-    return base.copyWith(
-      colorScheme: scheme,
+    // 部品のテーマ(見出し・タブ・本文の文字色など)も新しい色で塗り直す。
+    return RasqTheme.recolor(base, scheme).copyWith(
       scaffoldBackgroundColor: see ? Colors.transparent : (colors[base.brightness]?['surface'] ?? base.scaffoldBackgroundColor),
       canvasColor: colors[base.brightness]?['surface'] ?? base.canvasColor,
     );

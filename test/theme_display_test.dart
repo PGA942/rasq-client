@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -158,6 +159,39 @@ void main() {
       await tester.pump();
       expect(find.text('2'), findsOneWidget);
       expect(taps, 2);
+    });
+  });
+
+  group('文字色', () {
+    testWidgets('マークアップの無い文字・見出し・タブ・アイコンはテーマの文字色。外側の Scaffold の中に置いても同じ', (tester) async {
+      const white = Color(0xFFFFFFFF);
+      Color? colorOf(String text) => tester.renderObject<RenderParagraph>(find.text(text)).text.style?.color;
+      await tester.pumpWidget(app(
+        ThemedSurface(
+          spec: spec,
+          child: DefaultTabController(
+            length: 2,
+            child: Scaffold(
+              appBar: AppBar(title: const Text('見出し'), bottom: const TabBar(tabs: [Tab(text: '選んだタブ'), Tab(text: '他のタブ')])),
+              body: Column(children: [
+                const Text('本文'),
+                Text('名前', style: RasqTypography.displayName),
+                const Icon(Icons.star, key: ValueKey('icon')),
+              ]),
+            ),
+          ),
+        ),
+      ));
+      expect(colorOf('見出し'), white);
+      expect(colorOf('本文'), white);
+      expect(colorOf('名前'), white);
+      expect(colorOf('他のタブ'), white.withValues(alpha: 0.72));
+      expect(tester.widget<RichText>(find.descendant(of: find.byKey(const ValueKey('icon')), matching: find.byType(RichText))).text.style?.color, white);
+
+      // ページの中の一部だけにテーマを付けたとき(外側の Material が既定の文字色を決めている)。
+      await tester.pumpWidget(app(Scaffold(body: ThemedSurface(spec: spec, child: Column(children: [const Text('一部'), Text('名前2', style: RasqTypography.displayName)])))));
+      expect(colorOf('一部'), white);
+      expect(colorOf('名前2'), white);
     });
   });
 

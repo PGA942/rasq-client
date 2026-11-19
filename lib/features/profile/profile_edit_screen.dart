@@ -235,6 +235,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     final scheme = Theme.of(context).colorScheme;
     final tokens = RasqTokens.of(context);
     final l10n = context.l10n;
+    // Bluesky のプロフィールには誕生日・場所・リンクの欄が無い(書いても保存されない)ので出さない。
+    final plain = me.account.kind == SnsKind.bluesky;
     profile.whenData(_fill);
     return Scaffold(
       appBar: RasqPageHeader(
@@ -275,10 +277,14 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   RasqInput(controller: _name, hintText: l10n.profileEditNameHint, suffix: IconButton(icon: const Icon(Icons.cancel, size: 18), onPressed: () => _name.clear())),
                   Row(children: [
-                    const Icon(Icons.cake_outlined, size: 16),
-                    const SizedBox(width: 4),
-                    Expanded(child: RasqInput(controller: _birthday, hintText: l10n.profileEditBirthdayHintSns, keyboardType: TextInputType.datetime)),
-                    const SizedBox(width: 12),
+                    if (plain)
+                      const Spacer()
+                    else ...[
+                      const Icon(Icons.cake_outlined, size: 16),
+                      const SizedBox(width: 4),
+                      Expanded(child: RasqInput(key: const ValueKey('profileEdit.birthday'), controller: _birthday, hintText: l10n.profileEditBirthdayHintSns, keyboardType: TextInputType.datetime)),
+                      const SizedBox(width: 12),
+                    ],
                     const Icon(Icons.calendar_today_outlined, size: 16),
                     const SizedBox(width: 4),
                     Text(p.createdAt == null ? '' : RasqDateFormat.yearMonth(p.createdAt!), style: RasqTypography.bodySmall),
@@ -287,8 +293,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           ),
           _headerHintSection(p, me.account.key),
           _Labeled(l10n.profileEditBioLabel, RasqInput(controller: _bio, maxLines: 5, hintText: l10n.profileEditBioLabel)),
-          _Labeled(l10n.profileEditLocationLabel, RasqInput(controller: _location, hintText: l10n.profileEditLocationLabel)),
-          _Labeled(
+          if (!plain) _Labeled(l10n.profileEditLocationLabel, RasqInput(key: const ValueKey('profileEdit.location'), controller: _location, hintText: l10n.profileEditLocationLabel)),
+          if (!plain) _Labeled(
             l10n.profileEditLinksLabel,
             Column(children: [
               for (var i = 0; i < _links.length; i++)

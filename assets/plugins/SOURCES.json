@@ -10,9 +10,9 @@
     },
     "bluesky_wasm.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/rasq-sdk-sample.git",
-      "commit": "b8a83cfa7342bf7c817a3d085b20e3d18e4315a7",
+      "commit": "f2b5baf734f06e5795497cdb75b4119b4f69456d",
       "version": "0.1.0",
-      "sha256": "54ec283ee4d988b09b9a24ea9896d0613e26166fc63506009c40ba8ae7a6d420"
+      "sha256": "ba9913fe7376fd55bedf5acf6d674745273c2e1f2926c9996baa2182a69100c9"
     },
     "composer_media_plugin.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/plugin-sample/composer-media-plugin.git",

@@ -36,6 +36,8 @@ void main() {
       if (body['password'] != 'app-pass') return json({'error': 'AuthenticationRequired', 'message': 'Invalid identifier or password'}, status: 401);
       return json({'did': 'did:plc:me', 'handle': 'me.bsky.social', 'accessJwt': 'access-1', 'refreshJwt': 'refresh-1'});
     }
+    if (p.endsWith('com.atproto.repo.getRecord')) return json({'uri': 'at://did:plc:me/app.bsky.actor.profile/self', 'cid': 'cid-self', 'value': {r'$type': 'app.bsky.actor.profile', 'displayName': 'わたし', 'description': '前'}});
+    if (p.endsWith('com.atproto.repo.putRecord')) return json({'uri': 'at://did:plc:me/app.bsky.actor.profile/self', 'cid': 'cid-new'});
     if (p.endsWith('app.bsky.actor.getProfile')) return json({'did': 'did:plc:me', 'handle': 'me.bsky.social', 'displayName': 'わたし', 'avatar': 'https://cdn/me.jpg'});
     if (p.endsWith('com.atproto.server.refreshSession')) return json({'did': 'did:plc:me', 'handle': 'me.bsky.social', 'accessJwt': 'access-2', 'refreshJwt': 'refresh-2'});
     if (p.endsWith('app.bsky.feed.getTimeline')) {
@@ -84,6 +86,20 @@ void main() {
     expect(requests.any((r) => r.url.path.endsWith('com.atproto.server.refreshSession')), isTrue);
     expect(requests.last.headers['Authorization'], 'Bearer access-2');
     expect(storage.values.any((v) => '$v'.contains('access-2')), isTrue, reason: '$storage');
+    c.dispose();
+  });
+
+  test('sns.updateProfile: 自分の profile/self を読み、表示名・自己紹介を差し替えて putRecord(swapRecord 付き)', () {
+    final env = RasqHostEnvironment(permissions: _samplePermissions, fetchHosts: _sampleHosts, fetch: handler, storage: <String, Object?>{});
+    final c = WasmPluginController(wasmBytes: f.readAsBytesSync(), env: env)..load();
+    final token = jsonEncode({'did': 'did:plc:me', 'handle': 'me.bsky.social', 'accessJwt': 'access-1', 'refreshJwt': 'refresh-1'});
+    requests.clear();
+    final r = value(c.invoke('sns.updateProfile', {'host': 'bsky.social', 'token': token, 'update': {'displayName': 'みささぎ06', 'description': 'なんか色々', 'location': '', 'birthday': '', 'fields': []}}));
+    expect(((r['profile'] as Map)['user'] as Map)['displayName'], 'みささぎ06');
+    final put = requests.singleWhere((r) => r.url.path.endsWith('com.atproto.repo.putRecord'));
+    final body = jsonDecode(put.body!) as Map;
+    expect(body['swapRecord'], 'cid-self');
+    expect(body['record'], {r'$type': 'app.bsky.actor.profile', 'displayName': 'みささぎ06', 'description': 'なんか色々'});
     c.dispose();
   });
 }
