@@ -3858,6 +3858,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsComposerAutoAccountDetail': [],
     'settingsComposerAutoAccountSubtitle': [],
     'settingsComposerAutoAccountTitle': [],
+    'settingsComposerDefaultVisibilityLast': [],
+    'settingsComposerDefaultVisibilityNote': [],
+    'settingsComposerDefaultVisibilityTitle': [],
     'settingsComposerRasqLinkedDetail': [],
     'settingsComposerRasqLinkedSubtitle': [],
     'settingsComposerRasqLinkedTitle': [],
@@ -4179,6 +4182,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceTimelineEdgeTilesDetail': [],
     'settingsPagesAppearanceTimelineEdgeTilesSubtitle': [],
     'settingsPagesAppearanceTimelineEdgeTilesTitle': [],
+    'settingsPagesAppearanceTimelineHintDefaultsText': [],
+    'settingsPagesAppearanceTimelineHintDefaultsTitle': [],
+    'settingsPagesAppearanceTimelineIconShapeCircle': [],
+    'settingsPagesAppearanceTimelineIconShapeRounded': [],
+    'settingsPagesAppearanceTimelineIconShapeTitle': [],
+    'settingsPagesAppearanceTimelineMediaArrangementAuto': [],
+    'settingsPagesAppearanceTimelineMediaArrangementHorizontal': [],
+    'settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked': [],
+    'settingsPagesAppearanceTimelineMediaArrangementTitle': [],
+    'settingsPagesAppearanceTimelineMediaArrangementVertical': [],
+    'settingsPagesAppearanceTimelineMediaArrangementVerticalPacked': [],
     'settingsPagesAppearanceTimelineMediaLimitFourDetail': [],
     'settingsPagesAppearanceTimelineMediaLimitFourSubtitle': [],
     'settingsPagesAppearanceTimelineMediaLimitFourTitle': [],
@@ -17512,6 +17526,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsComposerAutoAccountTitle => RasqLangOverride.text(localeName, domain, 'settingsComposerAutoAccountTitle') ?? base.settingsComposerAutoAccountTitle;
 
   @override
+  String get settingsComposerDefaultVisibilityLast => RasqLangOverride.text(localeName, domain, 'settingsComposerDefaultVisibilityLast') ?? base.settingsComposerDefaultVisibilityLast;
+
+  @override
+  String get settingsComposerDefaultVisibilityNote => RasqLangOverride.text(localeName, domain, 'settingsComposerDefaultVisibilityNote') ?? base.settingsComposerDefaultVisibilityNote;
+
+  @override
+  String get settingsComposerDefaultVisibilityTitle => RasqLangOverride.text(localeName, domain, 'settingsComposerDefaultVisibilityTitle') ?? base.settingsComposerDefaultVisibilityTitle;
+
+  @override
   String get settingsComposerRasqLinkedDetail => RasqLangOverride.text(localeName, domain, 'settingsComposerRasqLinkedDetail') ?? base.settingsComposerRasqLinkedDetail;
 
   @override
@@ -18473,6 +18496,39 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceTimelineEdgeTilesTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineEdgeTilesTitle') ?? base.settingsPagesAppearanceTimelineEdgeTilesTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineHintDefaultsText') ?? base.settingsPagesAppearanceTimelineHintDefaultsText;
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineHintDefaultsTitle') ?? base.settingsPagesAppearanceTimelineHintDefaultsTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineIconShapeCircle') ?? base.settingsPagesAppearanceTimelineIconShapeCircle;
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineIconShapeRounded') ?? base.settingsPagesAppearanceTimelineIconShapeRounded;
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineIconShapeTitle') ?? base.settingsPagesAppearanceTimelineIconShapeTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementAuto') ?? base.settingsPagesAppearanceTimelineMediaArrangementAuto;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementHorizontal') ?? base.settingsPagesAppearanceTimelineMediaArrangementHorizontal;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked') ?? base.settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementTitle') ?? base.settingsPagesAppearanceTimelineMediaArrangementTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementVertical') ?? base.settingsPagesAppearanceTimelineMediaArrangementVertical;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementVerticalPacked') ?? base.settingsPagesAppearanceTimelineMediaArrangementVerticalPacked;
 
   @override
   String get settingsPagesAppearanceTimelineMediaLimitFourDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaLimitFourDetail') ?? base.settingsPagesAppearanceTimelineMediaLimitFourDetail;

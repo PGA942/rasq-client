@@ -4,7 +4,9 @@
   "title": "@l10n:settingsPagesAppearanceTimelineTitle",
   "defaults": {
     "newPostsPill": true,
-    "mediaLimitFour": false
+    "mediaLimitFour": false,
+    "defaultIconShape": "circle",
+    "defaultMediaArrangement": "auto"
   },
   "root": {
     "t": "Column",
@@ -49,6 +51,116 @@
           "subtitle": "@l10n:settingsPagesAppearanceTimelineMediaLimitFourSubtitle",
           "value": "$.settings.mediaLimitFour",
           "detail": "@l10n:settingsPagesAppearanceTimelineMediaLimitFourDetail"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineHintDefaultsTitle"
+        }
+      },
+      {
+        "t": "Text",
+        "p": {
+          "text": "@l10n:settingsPagesAppearanceTimelineHintDefaultsText",
+          "pad": 16,
+          "size": 13
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineIconShapeTitle"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "defaultIconShape",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineIconShapeCircle",
+          "value": "circle",
+          "group": "$.settings.defaultIconShape"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "defaultIconShape",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineIconShapeRounded",
+          "value": "rounded",
+          "group": "$.settings.defaultIconShape"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineMediaArrangementTitle"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "defaultMediaArrangement",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineMediaArrangementAuto",
+          "value": "auto",
+          "group": "$.settings.defaultMediaArrangement"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "defaultMediaArrangement",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineMediaArrangementHorizontal",
+          "value": "horizontal",
+          "group": "$.settings.defaultMediaArrangement"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "defaultMediaArrangement",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked",
+          "value": "horizontalPacked",
+          "group": "$.settings.defaultMediaArrangement"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "defaultMediaArrangement",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineMediaArrangementVertical",
+          "value": "vertical",
+          "group": "$.settings.defaultMediaArrangement"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "defaultMediaArrangement",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineMediaArrangementVerticalPacked",
+          "value": "verticalPacked",
+          "group": "$.settings.defaultMediaArrangement"
         },
         "on": {
           "change": "settings.set"

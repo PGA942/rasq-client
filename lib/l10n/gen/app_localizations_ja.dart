@@ -14081,6 +14081,16 @@ class AppLocalizationsJa extends AppLocalizations {
       '複数選択モードで、RASQ アカウントの行も選べるようになります(通常投稿 / ノード連動)。届け方と絞り込みは「投稿先のカスタマイズ」の RASQ のタブで決めます。RASQ の上限(1000 文字 / 添付 6 つ / 投票 6 個 / 投稿 3 件)を超える投稿は、RASQ へは送られません';
 
   @override
+  String get settingsComposerDefaultVisibilityTitle => '公開範囲の既定';
+
+  @override
+  String get settingsComposerDefaultVisibilityLast => '前回の選択(アプリを開いている間)';
+
+  @override
+  String get settingsComposerDefaultVisibilityNote =>
+      '投稿コンポーザーを開いたときの公開範囲です。その SNS で選べない範囲は、選べる範囲になります。返信と DM は今まで通りです。';
+
+  @override
   String get settingsEmomTitle => 'EmoM の閾値';
 
   @override
@@ -15763,6 +15773,46 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineMediaLimitFourDetail =>
       '添付の既定の並びは横(5 枚以上は 4:3 の窓に 2 枚ずつの列を横に送る)。オンにすると 4 枚目に「+N」。縦の並び(作者のアイコンのテーマ)はいつも 4 枚まで、スレッドの展開はいつも全部。投稿のバーの切り替え(長押しでアクションバーの編集へ)と同じ設定です';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle =>
+      'アイコンに設定が無い人の表示';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText =>
+      'アイコンに枠の形と画像の並びを埋め込んでいる人は、その人の設定で表示します。埋め込んでいない人には、ここで選んだ形と並びを使います。';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => 'アイコンの形';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => '丸';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded => '角丸';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle => '画像の並び';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto =>
+      '自動(枚数で決める)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal =>
+      '横に並べる(形はそのまま)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked =>
+      '横に詰める';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical =>
+      '縦に並べる(形はそのまま)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
+      '縦に詰める';
 
   @override
   String get settingsSectionsPluginsTitle => 'プラグインの構成';

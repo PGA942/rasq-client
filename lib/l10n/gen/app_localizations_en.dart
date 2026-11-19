@@ -14664,6 +14664,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'In multi-select mode, the RASQ account row also becomes selectable (normal post / Node-linked). Delivery and filters are set on the RASQ tab of \"Customize post targets\". Posts exceeding RASQ\'s limits (1000 characters / 6 attachments / 6 poll options / 3 posts) aren\'t sent to RASQ';
 
   @override
+  String get settingsComposerDefaultVisibilityTitle => 'Default visibility';
+
+  @override
+  String get settingsComposerDefaultVisibilityLast =>
+      'Last used (while the app is open)';
+
+  @override
+  String get settingsComposerDefaultVisibilityNote =>
+      'The visibility the composer starts with. If the SNS doesn\'t offer it, the closest available option is used. Replies and DMs work as before.';
+
+  @override
   String get settingsEmomTitle => 'EmoM threshold';
 
   @override
@@ -16426,6 +16437,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineMediaLimitFourDetail =>
       'Attachments are laid out horizontally by default (5 or more scroll sideways in a 4:3 window, two per column). When on, the 4th shows \"+N\". Vertical layouts (from the author\'s icon theme) always show up to 4, and expanded threads always show all. Same setting as the toggle on the post bar (long-press it to edit the action bar)';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle =>
+      'People without icon settings';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText =>
+      'If someone has embedded a frame shape and image layout in their icon, their choice is used. For everyone else, the shape and layout chosen here are used.';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => 'Icon shape';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => 'Circle';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded =>
+      'Rounded square';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle =>
+      'Image layout';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto =>
+      'Automatic (by count)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal =>
+      'In a row (original shape)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked =>
+      'In a row, packed';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical =>
+      'In a column (original shape)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
+      'In a column, packed';
 
   @override
   String get settingsSectionsPluginsTitle => 'Plugin setup';

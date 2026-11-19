@@ -4,6 +4,7 @@ import 'package:rasq_models/rasq_models.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
+import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import 'compose_target.dart';
 
 /// Custom emoji of the current instance (絵文字ピッカー「独自の絵文字」).
@@ -53,9 +54,30 @@ class ComposeOptions {
       );
 }
 
+/// 公開範囲の既定 (D-614、設定「投稿コンポーザー」の `defaultVisibility`): `last` = 前回の選択(アプリ起動中、今まで通り)、
+/// `public` / `home` / `followers` = コンポーザーを開くたびにそれ。
+const composeDefaultVisibilityKey = 'defaultVisibility';
+const composeDefaultVisibilityLast = 'last';
+
+String composeDefaultVisibilityOf(Map<String, Object?>? prefs) {
+  final v = prefs?[composeDefaultVisibilityKey];
+  return v is String && (v == composeDefaultVisibilityLast || composeAllVisibilities.contains(v)) ? v : composeDefaultVisibilityLast;
+}
+
 class ComposeOptionsStore extends Notifier<ComposeOptions> {
   @override
-  ComposeOptions build() => const ComposeOptions();
+  ComposeOptions build() {
+    final d = composeDefaultVisibilityOf(ref.read(settingsAreaProvider('composer.prefs')).value);
+    return ComposeOptions(visibility: d == composeDefaultVisibilityLast ? 'public' : d);
+  }
+
+  /// コンポーザーを開いた (D-614): 既定が「前回の選択」でなければ、公開範囲をその既定に戻す。
+  Future<void> applyDefaultVisibility() async {
+    final d = composeDefaultVisibilityOf(await ref.read(settingsAreaProvider('composer.prefs').future));
+    if (!ref.mounted || d == composeDefaultVisibilityLast || state.visibility == d) return;
+    state = state.copyWith(visibility: d);
+  }
+
   void setVisibility(String v) => state = state.copyWith(visibility: v);
   void setLocalOnly(bool v) => state = state.copyWith(localOnly: v);
   void setReactionAcceptance(String? v) => state = state.copyWith(reactionAcceptance: () => v);

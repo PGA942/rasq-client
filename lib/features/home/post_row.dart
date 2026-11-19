@@ -47,6 +47,7 @@ import 'material_icons.dart';
 import 'media_limit.dart';
 import 'post_duplicates.dart';
 import '../../l10n/l10n.dart';
+import '../theme/icon_theme/icon_hint_defaults.dart' show iconHintDefaultsProvider, resolveIconHints;
 import '../search/search_recent_users.dart' show SearchActionScope;
 
 /// Action handler: `args` carries e.g. `{'reaction': '🎉'}` from the picker.
@@ -303,7 +304,9 @@ class _PostRowState extends ConsumerState<PostRow> {
     // 読めないうち / 読めないアイコンは既定の並び(横、D-589)。
     final authorAvatar = post.author.avatarUrl;
     final hints = authorAvatar == null ? null : ref.watch(iconThemeProvider(authorAvatar.toString())).value?.basic.hints;
-    final arrangement = hints == null ? RasqMediaArrangement.auto : RasqMediaArrangement.of(vertical: hints.verticalMedia, packed: hints.packMedia);
+    // 3 ビットの無い人は、見る側の既定 (D-613、設定「タイムラインの表示」)。
+    final resolved = resolveIconHints(hints, ref.watch(iconHintDefaultsProvider));
+    final arrangement = resolved.arrangement;
     // 横に送る並びでは、既定では 4 枚までにしない (D-589)。スレッドの展開では縦に全部。
     final limitFour = ref.watch(mediaLimitFourProvider);
 
@@ -411,7 +414,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       author: post.author,
       createdAt: post.createdAt,
       nameSpans: nameSpans,
-      avatarRounded: hints?.roundedFrame ?? false,
+      avatarRounded: resolved.rounded,
       repostedBy: post.repostedBy,
       bannerIcon: widget.bannerIcon,
       bannerText: widget.bannerText,

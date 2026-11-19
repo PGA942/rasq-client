@@ -23208,6 +23208,24 @@ abstract class AppLocalizations {
   /// **'複数選択モードで、RASQ アカウントの行も選べるようになります(通常投稿 / ノード連動)。届け方と絞り込みは「投稿先のカスタマイズ」の RASQ のタブで決めます。RASQ の上限(1000 文字 / 添付 6 つ / 投票 6 個 / 投稿 3 件)を超える投稿は、RASQ へは送られません'**
   String get settingsComposerRasqLinkedDetail;
 
+  /// 設定「投稿コンポーザー」: 公開範囲の既定 (D-614)
+  ///
+  /// In ja, this message translates to:
+  /// **'公開範囲の既定'**
+  String get settingsComposerDefaultVisibilityTitle;
+
+  /// 設定「投稿コンポーザー」: 公開範囲の既定 (D-614)
+  ///
+  /// In ja, this message translates to:
+  /// **'前回の選択(アプリを開いている間)'**
+  String get settingsComposerDefaultVisibilityLast;
+
+  /// 設定「投稿コンポーザー」: 公開範囲の既定 (D-614)
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿コンポーザーを開いたときの公開範囲です。その SNS で選べない範囲は、選べる範囲になります。返信と DM は今まで通りです。'**
+  String get settingsComposerDefaultVisibilityNote;
+
   /// No description provided for @settingsEmomTitle.
   ///
   /// In ja, this message translates to:
@@ -26092,6 +26110,72 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'添付の既定の並びは横(5 枚以上は 4:3 の窓に 2 枚ずつの列を横に送る)。オンにすると 4 枚目に「+N」。縦の並び(作者のアイコンのテーマ)はいつも 4 枚まで、スレッドの展開はいつも全部。投稿のバーの切り替え(長押しでアクションバーの編集へ)と同じ設定です'**
   String get settingsPagesAppearanceTimelineMediaLimitFourDetail;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンに設定が無い人の表示'**
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンに枠の形と画像の並びを埋め込んでいる人は、その人の設定で表示します。埋め込んでいない人には、ここで選んだ形と並びを使います。'**
+  String get settingsPagesAppearanceTimelineHintDefaultsText;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンの形'**
+  String get settingsPagesAppearanceTimelineIconShapeTitle;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'丸'**
+  String get settingsPagesAppearanceTimelineIconShapeCircle;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'角丸'**
+  String get settingsPagesAppearanceTimelineIconShapeRounded;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'画像の並び'**
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'自動(枚数で決める)'**
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'横に並べる(形はそのまま)'**
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'横に詰める'**
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'縦に並べる(形はそのまま)'**
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'縦に詰める'**
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked;
 
   /// No description provided for @settingsSectionsPluginsTitle.
   ///

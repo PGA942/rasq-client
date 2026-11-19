@@ -15,6 +15,7 @@ import '../../app/navigation.dart';
 import '../../app/router.dart';
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
+import '../theme/icon_theme/icon_hint_defaults.dart' show readAvatarRounded, watchAvatarRounded;
 import '../post/share_out.dart' show showExternalProfileShare;
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../../shell/headers.dart';
@@ -212,7 +213,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 onShowRestricted: () => setState(() => _showRestricted = true),
                 // アイコン / バナーのタップで全画面表示 (D-177)。
                 // アイコンの角丸 (テーマの予約ビット。TL の PostRow と同じく、出す範囲の設定に関わらず枠の形だけは従う)。
-                avatarRounded: p.summary.avatarUrl == null ? false : ref.watch(iconThemeProvider(p.summary.avatarUrl.toString())).value?.basic.hints?.roundedFrame ?? false,
+                avatarRounded: watchAvatarRounded(ref, p.summary.avatarUrl),
                 onAvatarTap: p.summary.avatarUrl == null ? null : () => context.openImage(p.summary.avatarUrl!, title: p.summary.displayName),
                 onBannerTap: p.bannerUrl == null ? null : () => context.openImage(p.bannerUrl!, title: p.summary.displayName),
                 // 自己紹介は直接選べる (D-599)。
@@ -288,7 +289,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
     if (pick == 'server') return showServerInfoFow(ref, u.account.instance);
     // 他のアプリで共有 (D-603 / D-604): プロフィールのタイル + 帯。文面の 3 行目なし。
     if (pick == 'shareExternal' && p != null) {
-      final rounded = p.summary.avatarUrl == null ? false : ref.read(iconThemeProvider(p.summary.avatarUrl.toString())).value?.basic.hints?.roundedFrame ?? false;
+      final rounded = readAvatarRounded(ref, p.summary.avatarUrl);
       return showExternalProfileShare(ref, p, avatarRounded: rounded);
     }
     final s = ref.read(sessionForAccountProvider(acct));

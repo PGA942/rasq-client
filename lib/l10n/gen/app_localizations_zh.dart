@@ -13944,6 +13944,16 @@ class AppLocalizationsZh extends AppLocalizations {
       '在多选模式下，也可以选择 RASQ 账号这一行（普通帖子 / 节点联动）。发送方式和筛选在“自定义发布目标”的 RASQ 标签页中设置。超出 RASQ 上限（1000 字 / 6 个附件 / 6 个投票选项 / 3 条帖子）的帖子不会发送到 RASQ';
 
   @override
+  String get settingsComposerDefaultVisibilityTitle => '默认公开范围';
+
+  @override
+  String get settingsComposerDefaultVisibilityLast => '上次的选择(应用打开期间)';
+
+  @override
+  String get settingsComposerDefaultVisibilityNote =>
+      '打开发帖窗口时的公开范围。该 SNS 不支持的范围会改为可选的范围。回复和私信与以前相同。';
+
+  @override
   String get settingsEmomTitle => 'EmoM 阈值';
 
   @override
@@ -15587,6 +15597,44 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineMediaLimitFourDetail =>
       '添付の既定の並びは横(5 枚以上は 4:3 の窓に 2 枚ずつの列を横に送る)。オンにすると 4 枚目に「+N」。縦の並び(作者のアイコンのテーマ)はいつも 4 枚まで、スレッドの展開はいつも全部。投稿のバーの切り替え(長押しでアクションバーの編集へ)と同じ設定です';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle => '头像未设置的人的显示';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText =>
+      '在头像中嵌入了边框形状和图片排列的人，按其设置显示。其他人使用这里选择的形状和排列。';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => '头像形状';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => '圆形';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded => '圆角方形';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle => '图片排列';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto => '自动(按数量)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal =>
+      '横向排列(保持形状)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked =>
+      '横向紧凑';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical =>
+      '纵向排列(保持形状)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
+      '纵向紧凑';
 
   @override
   String get settingsSectionsPluginsTitle => '插件配置';
@@ -34706,6 +34754,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '在多選模式下，也可以選擇 RASQ 帳號這一列（一般貼文 / 節點連動）。傳送方式與篩選在「自訂發布目標」的 RASQ 分頁中設定。超出 RASQ 上限（1000 字 / 6 個附件 / 6 個投票選項 / 3 則貼文）的貼文不會傳送到 RASQ';
 
   @override
+  String get settingsComposerDefaultVisibilityTitle => '預設公開範圍';
+
+  @override
+  String get settingsComposerDefaultVisibilityLast => '上次的選擇(應用程式開啟期間)';
+
+  @override
+  String get settingsComposerDefaultVisibilityNote =>
+      '開啟發文視窗時的公開範圍。該 SNS 不支援的範圍會改為可選的範圍。回覆和私訊與以前相同。';
+
+  @override
   String get settingsEmomTitle => 'EmoM 閾值';
 
   @override
@@ -36338,6 +36396,44 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsPagesTrendCdnText1Detail =>
       '從 CDN（快取網路）讀取趨勢取得結果的機制，將與 RASQ 伺服器的發布平台同時推出。目前直接從各 SNS 取得。快取網路：未提供。';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle => '頭像未設定的人的顯示';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText =>
+      '在頭像中嵌入了邊框形狀和圖片排列的人，依其設定顯示。其他人使用這裡選擇的形狀和排列。';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => '頭像形狀';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => '圓形';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded => '圓角方形';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle => '圖片排列';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto => '自動(依數量)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal =>
+      '橫向排列(保持形狀)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked =>
+      '橫向緊湊';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical =>
+      '縱向排列(保持形狀)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
+      '縱向緊湊';
 
   @override
   String get settingsSectionsPluginsTitle => '外掛配置';

@@ -14135,6 +14135,16 @@ class AppLocalizationsKo extends AppLocalizations {
       '복수 선택 모드에서 RASQ 계정 행도 선택할 수 있게 됩니다(일반 게시 / 노드 연동). 전달 방식과 필터는 \'게시 대상 맞춤 설정\'의 RASQ 탭에서 정합니다. RASQ 제한(1000자 / 첨부 6개 / 투표 6개 / 게시물 3개)을 넘는 게시물은 RASQ로 보내지지 않습니다';
 
   @override
+  String get settingsComposerDefaultVisibilityTitle => '공개 범위 기본값';
+
+  @override
+  String get settingsComposerDefaultVisibilityLast => '마지막 선택(앱이 열려 있는 동안)';
+
+  @override
+  String get settingsComposerDefaultVisibilityNote =>
+      '작성 창을 열 때의 공개 범위입니다. 그 SNS에서 고를 수 없는 범위는 고를 수 있는 범위로 바뀝니다. 답글과 DM은 이전과 같습니다.';
+
+  @override
   String get settingsEmomTitle => 'EmoM 임계값';
 
   @override
@@ -15827,6 +15837,46 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineMediaLimitFourDetail =>
       '添付の既定の並びは横(5 枚以上は 4:3 の窓に 2 枚ずつの列を横に送る)。オンにすると 4 枚目に「+N」。縦の並び(作者のアイコンのテーマ)はいつも 4 枚まで、スレッドの展開はいつも全部。投稿のバーの切り替え(長押しでアクションバーの編集へ)と同じ設定です';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle =>
+      '아이콘 설정이 없는 사람의 표시';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText =>
+      '아이콘에 테두리 모양과 이미지 배치를 넣어 둔 사람은 그 설정으로 표시합니다. 넣지 않은 사람에게는 여기서 고른 모양과 배치를 씁니다.';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => '아이콘 모양';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => '원';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded => '둥근 사각형';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle => '이미지 배치';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto =>
+      '자동(장 수로 결정)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal =>
+      '가로로 나열(모양 그대로)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked =>
+      '가로로 채우기';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical =>
+      '세로로 나열(모양 그대로)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
+      '세로로 채우기';
 
   @override
   String get settingsSectionsPluginsTitle => '플러그인 구성';

@@ -5,5 +5,11 @@
   "settingsComposerAutoAccountDetail": "下書きの内容がポスト先の絞り込みに合うアカウントへ、投稿先を自動で切り替えます(手動選択が常に優先)",
   "settingsComposerRasqLinkedTitle": "RASQ アカウントへも連動投稿する",
   "settingsComposerRasqLinkedSubtitle": "複数のアカウントに投稿するとき、RASQ アカウントも選べます",
-  "settingsComposerRasqLinkedDetail": "複数選択モードで、RASQ アカウントの行も選べるようになります(通常投稿 / ノード連動)。届け方と絞り込みは「投稿先のカスタマイズ」の RASQ のタブで決めます。RASQ の上限(1000 文字 / 添付 6 つ / 投票 6 個 / 投稿 3 件)を超える投稿は、RASQ へは送られません"
+  "settingsComposerRasqLinkedDetail": "複数選択モードで、RASQ アカウントの行も選べるようになります(通常投稿 / ノード連動)。届け方と絞り込みは「投稿先のカスタマイズ」の RASQ のタブで決めます。RASQ の上限(1000 文字 / 添付 6 つ / 投票 6 個 / 投稿 3 件)を超える投稿は、RASQ へは送られません",
+  "settingsComposerDefaultVisibilityTitle": "公開範囲の既定",
+  "@settingsComposerDefaultVisibilityTitle": {"description": "設定「投稿コンポーザー」: 公開範囲の既定 (D-614)"},
+  "settingsComposerDefaultVisibilityLast": "前回の選択(アプリを開いている間)",
+  "@settingsComposerDefaultVisibilityLast": {"description": "設定「投稿コンポーザー」: 公開範囲の既定 (D-614)"},
+  "settingsComposerDefaultVisibilityNote": "投稿コンポーザーを開いたときの公開範囲です。その SNS で選べない範囲は、選べる範囲になります。返信と DM は今まで通りです。",
+  "@settingsComposerDefaultVisibilityNote": {"description": "設定「投稿コンポーザー」: 公開範囲の既定 (D-614)"}
 }

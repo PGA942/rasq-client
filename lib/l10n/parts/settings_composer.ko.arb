@@ -6,5 +6,8 @@
   "settingsComposerAutoAccountDetail": "초안 내용이 게시 대상 필터에 맞는 계정으로 게시 대상을 자동 전환합니다(수동 선택이 항상 우선)",
   "settingsComposerRasqLinkedTitle": "RASQ 계정에도 연동 게시",
   "settingsComposerRasqLinkedSubtitle": "여러 계정에 게시할 때 RASQ 계정도 선택할 수 있습니다",
-  "settingsComposerRasqLinkedDetail": "복수 선택 모드에서 RASQ 계정 행도 선택할 수 있게 됩니다(일반 게시 / 노드 연동). 전달 방식과 필터는 '게시 대상 맞춤 설정'의 RASQ 탭에서 정합니다. RASQ 제한(1000자 / 첨부 6개 / 투표 6개 / 게시물 3개)을 넘는 게시물은 RASQ로 보내지지 않습니다"
+  "settingsComposerRasqLinkedDetail": "복수 선택 모드에서 RASQ 계정 행도 선택할 수 있게 됩니다(일반 게시 / 노드 연동). 전달 방식과 필터는 '게시 대상 맞춤 설정'의 RASQ 탭에서 정합니다. RASQ 제한(1000자 / 첨부 6개 / 투표 6개 / 게시물 3개)을 넘는 게시물은 RASQ로 보내지지 않습니다",
+  "settingsComposerDefaultVisibilityTitle": "공개 범위 기본값",
+  "settingsComposerDefaultVisibilityLast": "마지막 선택(앱이 열려 있는 동안)",
+  "settingsComposerDefaultVisibilityNote": "작성 창을 열 때의 공개 범위입니다. 그 SNS에서 고를 수 없는 범위는 고를 수 있는 범위로 바뀝니다. 답글과 DM은 이전과 같습니다."
 }
