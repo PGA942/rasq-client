@@ -72,5 +72,9 @@
   "profileEditSnsPostsCollectionsConsentTitle": "也将托管的密钥用于 RASQ 列表",
   "profileEditSnsPostsCollectionsConsentMessage": "为显示帖子而托管的密钥，也将用于其他目的。\n\n• 打开 RASQ 列表或便签时，用此密钥向 SNS 查询“是否关注列表中的人”（确认能否查看）。\n• 用此密钥获取列表中成员的公开 / 首页帖子。\n• 不会用于发帖、关注等操作。\n• 关闭此开关后，将立即停止使用。",
   "profileEditSnsPostsCollectionsAgree": "同意并使用",
+  "profileEditSnsKeyTitle": "在 RASQ 中使用此 SNS 密钥",
+  "profileEditSnsKeySubtitle": "用于账户页帖子和 RASQ 列表(开启时会确认)",
+  "profileEditSnsKeyConsentTitle": "RASQ 将使用你的登录密钥",
+  "profileEditSnsKeyConsentMessage": "将 {account} 的登录密钥托管给 RASQ 服务器，用于以下两点：\n\n・让公开和首页帖子在 RASQ 账户页对所有人可见\n・打开 RASQ 列表/便签时确认关注并获取公开帖子\n\n服务器会解密密钥后使用。关闭开关会删除托管的密钥和获取的帖子。",
   "profileEditSnsPostsCollectionsFailed": "无法更改：{message}"
 }

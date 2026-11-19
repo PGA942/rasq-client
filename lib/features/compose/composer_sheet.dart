@@ -633,6 +633,11 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     super.initState();
     _drafts = ref.read(composeDraftsProvider.notifier);
     _focus.addListener(_onFocusChanged);
+    // 公開範囲の既定 (D-614): DM 以外は、開くたびに設定の既定へ(「前回の選択」なら今まで通り)。組み立ての最中には変えない。
+    if (widget.target is! ComposeDm) {
+      final options = ref.read(composeOptionsProvider.notifier);
+      Future.microtask(options.applyDefaultVisibility);
+    }
     // ハンドル / 空いたところのタップで展開 (D-340): 常駐 stick はフォーカスで展開する(ヘッダーと返信先が割り込む)。
     if (widget.spec case final spec?) {
       spec.stickState = () => _collapsible && !_stickExpanded;

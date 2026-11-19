@@ -13,6 +13,7 @@ import 'package:rasq_client/backend/rasq_account.dart';
 import 'package:rasq_design/rasq_design.dart' show RasqSwitchListTile;
 import 'package:rasq_client/features/profile/rasq_profile_edit_screen.dart';
 import 'package:rasq_client/session/session_storage.dart';
+import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
@@ -23,7 +24,7 @@ void main() {
   http.Response json(Object body, [int code = 200]) => http.Response.bytes(utf8.encode(jsonEncode(body)), code, headers: {'content-type': 'application/json'});
   const tile = {'accountKey': 'misskey:mk.example:taro', 'kind': 'misskey', 'instance': 'mk.example', 'handle': 'taro', 'displayName': 'タロ@みすきー', 'visibility': 'auto', 'autoVisible': true, 'visible': true};
 
-  Future<List<Object?>> pump(WidgetTester tester, {required bool hasToken}) async {
+  Future<List<Object?>> pump(WidgetTester tester, {required bool hasToken, bool separate = true}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -33,6 +34,10 @@ void main() {
       final path = req.url.path.replaceFirst('/api/v1', '');
       if (req.method == 'GET' && path == '/me') return json({'id': 'acc-taro', 'handle': 'taro', 'displayName': 'タロ'});
       if (req.method == 'GET' && path == '/me/sns-accounts') return json([tile]);
+      if (req.method == 'PUT' && path.endsWith('/token')) {
+        puts.add('deposit ${(jsonDecode(req.body) as Map)['token']}');
+        return json({'accountKey': tile['accountKey'], 'hasToken': true, 'postCount': 3, 'collectionsAllowed': allowed});
+      }
       if (req.method == 'PUT' && path.endsWith('/token/collections')) {
         final b = jsonDecode(req.body) as Map;
         puts.add(b['allowed']);
@@ -44,8 +49,17 @@ void main() {
       return json({'error': {'code': '404', 'message': 'not found'}}, 404);
     });
     final storage = MemorySessionStorage({
-      SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key}),
+      SessionsNotifier.storageKey: jsonEncode({
+        'sessions': [
+          fakeSession().toJson(),
+          // 預ける SNS アカウントのログイン(1 つにまとめたスイッチのテストだけ)。
+          if (!separate) AccountSession(account: const AccountId(kind: SnsKind.misskey, instance: 'mk.example', handle: 'taro'), pluginId: 'test.fake', token: 'taro-login-token', createdAt: DateTime(2026, 11, 1), displayName: 'タロ').toJson(),
+        ],
+        'current': fakeSession().account.key,
+      }),
       OrgateAccountNotifier.storageKey: jsonEncode({'deviceId': 'd', 'tokens': {'acc-taro': 'tok'}, 'currentAccountId': 'acc-taro'}),
+      // 2 つの同意のスイッチは「RASQ 向けに別の鍵を使う」モードのとき (D-618。既定は 1 つにまとめたスイッチ)。
+      if (separate) 'tokens.v1': jsonEncode({'separate': true, 'introSeen': true}),
     });
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -93,5 +107,22 @@ void main() {
     await tester.tap(find.byKey(key));
     await tester.pumpAndSettle();
     expect(puts, [true, false]);
+  });
+
+  testWidgets('分けるモードでなければ 1 つのスイッチ (D-618): 初めては 2 つのやり方の説明 → 短い同意 → 預けて RASQ リストにも使う', (tester) async {
+    final puts = await pump(tester, hasToken: false, separate: false);
+    final sw = find.byKey(const ValueKey('rasqProfile.snsKey.misskey:mk.example:taro'));
+    await tester.scrollUntilVisible(sw, 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('投稿もアカウントページに出す'), findsNothing, reason: '2 つのスイッチは出さない');
+    await tester.tap(sw);
+    await tester.pumpAndSettle();
+    expect(find.text('RASQ でのアクセストークンの使い方'), findsOneWidget);
+    await tester.tap(find.text('ログインの鍵のまま'));
+    await tester.pumpAndSettle();
+    expect(find.text('ログインの鍵を RASQ で使います'), findsOneWidget);
+    await tester.tap(find.text('同意して預ける'));
+    await tester.pumpAndSettle();
+    expect(puts, ['deposit taro-login-token', true], reason: '預けて、RASQ リストにも使う(同意は 1 つ)');
   });
 }

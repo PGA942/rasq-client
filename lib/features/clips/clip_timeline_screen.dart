@@ -22,7 +22,9 @@ import 'host_clips.dart';
 import 'index_toc.dart';
 import 'virtual_index.dart';
 import '../ads/timeline_ads.dart';
+import '../settings/blocked_collection_ui.dart';
 import '../../l10n/l10n.dart';
+import '../settings/blocked_collections.dart';
 
 /// クリップTL (D-032/D-036)。ネイティブクリップとホスト横断クリップの
 /// 詳細画面 — 中身の投稿列の**最上位に仮想目次**を重ねる。目次の項目を
@@ -89,6 +91,10 @@ class _ClipTimelineScreenState extends ConsumerState<ClipTimelineScreen> {
     // 参加メンバー + 実在語見出し + 説明 + キーワードチップ。
     // チャイルドセーフ (D-314): 止める例に近い中身のクリップは開かない(自分のものは一覧からも外している。他人のクリップは
     // 読んだ中身で決める)。確かめ終わるまでは中身を出さない。
+    // ブロックしたクリップ (D-616): 中身は出さず、解除の口だけ。
+    final blocked = BlockedCollection(kind: BlockedCollectionKind.snsClip, id: widget.clip.id, title: widget.clip.name, scope: ref.watch(currentAccountProvider)?.instance);
+    PreferredSizeWidget header() => RasqPageHeader(title: widget.clip.name, onMore: _isHost ? null : () => showBlockCollectionMenu(ref, context, blocked, onBlocked: () => Navigator.of(context).maybePop()));
+    if (ref.watch(blockedCollectionKeysProvider).contains(blocked.key)) return Scaffold(appBar: header(), body: BlockedCollectionView(entryKey: blocked.key));
     final gate = ref.watch(childGateProvider);
     if (gate.hasDenyExamples) {
       final hidden = ref.watch(childSafeHiddenCollectionsProvider).value;
@@ -110,7 +116,7 @@ class _ClipTimelineScreenState extends ConsumerState<ClipTimelineScreen> {
     final avatars = [for (final u in members) if (u.key != selfKey) u];
 
     return Scaffold(
-      appBar: RasqPageHeader(title: widget.clip.name),
+      appBar: header(),
       body: _error != null
           ? RasqErrorView(code: _error is SnsApiException ? (_error as SnsApiException).code : ErrorCode.internalServerError.copyWith(message: _error is StateError ? (_error as StateError).message : '$_error'), onRetry: _load, retryLabel: context.l10n.clipsRetry)
           : posts.isEmpty && _loading

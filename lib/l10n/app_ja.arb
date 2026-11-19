@@ -11726,6 +11726,26 @@
   "profileEditSnsPostsCollectionsConsentTitle": "預けた鍵を RASQ リストにも使います",
   "profileEditSnsPostsCollectionsConsentMessage": "預けたアクセストークンを、以下の用途にも使います。\n\n・RASQ リストやクリップを開いた際のフォロー状況の確認\n・リスト内の人の公開・ホーム投稿の取得\n\n投稿やフォロー等の操作には使いません。スイッチを切るとすぐ停止します。",
   "profileEditSnsPostsCollectionsAgree": "同意して使う",
+  "profileEditSnsKeyTitle": "この SNS の鍵を RASQ で使う",
+  "@profileEditSnsKeyTitle": {
+    "description": "プロフィール編集: RASQ で使う鍵の統一のスイッチ (D-618)"
+  },
+  "profileEditSnsKeySubtitle": "アカウントページの投稿と RASQ リストに使います(入れるときに確認が出ます)",
+  "@profileEditSnsKeySubtitle": {
+    "description": "プロフィール編集: RASQ で使う鍵の統一のスイッチ (D-618)"
+  },
+  "profileEditSnsKeyConsentTitle": "ログインの鍵を RASQ で使います",
+  "@profileEditSnsKeyConsentTitle": {
+    "description": "プロフィール編集: RASQ で使う鍵の統一のスイッチ (D-618)"
+  },
+  "profileEditSnsKeyConsentMessage": "{account} のログインの鍵を RASQ サーバーに預け、次の 2 つに使います。\n\n・公開とホームの投稿を、RASQ のアカウントページで誰でも見られるようにする\n・RASQ リスト / クリップを開いたとき、フォローの確認と公開の投稿の取得\n\nサーバーは鍵を復号して使います。スイッチを切ると、預けた鍵と取った投稿を消します。",
+  "@profileEditSnsKeyConsentMessage": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "profileEditSnsPostsCollectionsFailed": "変えられませんでした: {message}",
   "@profileEditSnsPostsCollectionsFailed": {
     "placeholders": {
@@ -14209,6 +14229,80 @@
     "description": "検索欄の言葉の行の印の読み上げ: 最近の検索から (D-608)"
   },
   "searchWordTrend": "トレンド",
+  "searchMediaImage": "画像",
+  "@searchMediaImage": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaAudio": "音声",
+  "@searchMediaAudio": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaVideo": "動画",
+  "@searchMediaVideo": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaNoCdn": "メディアで探せるキャッシュネットワークが設定されていません",
+  "@searchMediaNoCdn": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaTooLarge": "ファイルが大きすぎます",
+  "@searchMediaTooLarge": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaPickTitle": "添付するメディア",
+  "@searchMediaPickTitle": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaByPlugin": "プラグイン",
+  "@searchMediaByPlugin": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaSearch": "探す",
+  "@searchMediaSearch": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaRemove": "添付を外す",
+  "@searchMediaRemove": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaAdd": "メディアで探す",
+  "@searchMediaAdd": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaResultsTitle": "メディアで探した結果",
+  "@searchMediaResultsTitle": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaErrorTitle": "探せませんでした",
+  "@searchMediaErrorTitle": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaRetry": "もう一度",
+  "@searchMediaRetry": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaEmpty": "似ている投稿は見つかりませんでした",
+  "@searchMediaEmpty": {
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaFailed": "探せませんでした: {message}",
+  "@searchMediaFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    },
+    "description": "検索欄のメディアで探す (D-620)"
+  },
+  "searchMediaScore": "{percent}%",
+  "@searchMediaScore": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    },
+    "description": "検索欄のメディアで探す (D-620)"
+  },
   "@searchWordTrend": {
     "description": "検索欄の言葉の行の印の読み上げ: トレンドから (D-608)"
   },
@@ -14962,6 +15056,18 @@
   "settingsComposerRasqLinkedTitle": "RASQ アカウントへも連動投稿する",
   "settingsComposerRasqLinkedSubtitle": "複数のアカウントに投稿するとき、RASQ アカウントも選べます",
   "settingsComposerRasqLinkedDetail": "複数選択モードで、RASQ アカウントの行も選べるようになります(通常投稿 / ノード連動)。届け方と絞り込みは「投稿先のカスタマイズ」の RASQ のタブで決めます。RASQ の上限(1000 文字 / 添付 6 つ / 投票 6 個 / 投稿 3 件)を超える投稿は、RASQ へは送られません",
+  "settingsComposerDefaultVisibilityTitle": "公開範囲の既定",
+  "@settingsComposerDefaultVisibilityTitle": {
+    "description": "設定「投稿コンポーザー」: 公開範囲の既定 (D-614)"
+  },
+  "settingsComposerDefaultVisibilityLast": "前回の選択(アプリを開いている間)",
+  "@settingsComposerDefaultVisibilityLast": {
+    "description": "設定「投稿コンポーザー」: 公開範囲の既定 (D-614)"
+  },
+  "settingsComposerDefaultVisibilityNote": "投稿コンポーザーを開いたときの公開範囲です。その SNS で選べない範囲は、選べる範囲になります。返信と DM は今まで通りです。",
+  "@settingsComposerDefaultVisibilityNote": {
+    "description": "設定「投稿コンポーザー」: 公開範囲の既定 (D-614)"
+  },
   "settingsEmomTitle": "EmoM の閾値",
   "settingsEmomBandLow": "控えめ — 運営が制限したトレンドを早めに隠します",
   "settingsEmomBandMiddle": "ふつう",
@@ -15411,6 +15517,110 @@
   "settingsMuteBlockMuteButton": "ミュート",
   "settingsMuteBlockBlockingButton": "ブロック中",
   "settingsMuteBlockMutingButton": "ミュート中",
+  "settingsMuteBlockWordsHint": "ワードを足す(空白で区切ると全部を含むもの、/…/ は正規表現)",
+  "@settingsMuteBlockWordsHint": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsAdd": "足す",
+  "@settingsMuteBlockWordsAdd": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsNote": "当たる投稿は、タイムライン・検索・通知に出しません(この端末の全アカウント)。",
+  "@settingsMuteBlockWordsNote": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsSyncTitle": "SNS のミュートワードにも反映",
+  "@settingsMuteBlockWordsSyncTitle": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsSyncSubtitle": "足す / 外すたびに、対応している SNS(いまは Misskey)のアカウントにも",
+  "@settingsMuteBlockWordsSyncSubtitle": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsImport": "SNS のミュートワードを取り込む",
+  "@settingsMuteBlockWordsImport": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsEmpty": "ブロックしたワードはありません",
+  "@settingsMuteBlockWordsEmpty": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsRemove": "外す",
+  "@settingsMuteBlockWordsRemove": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionBlockedTitle": "ブロック中です",
+  "@settingsMuteBlockCollectionBlockedTitle": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionBlockedHint": "このリスト / クリップはブロックしています。解除すると中身を見られます。",
+  "@settingsMuteBlockCollectionBlockedHint": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionUnblock": "ブロックを解除",
+  "@settingsMuteBlockCollectionUnblock": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionBlock": "ブロック",
+  "@settingsMuteBlockCollectionBlock": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionsEmpty": "ブロックしたリスト / クリップはありません",
+  "@settingsMuteBlockCollectionsEmpty": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionsHint": "リストやクリップの「…」からブロックできます。ブロックしたものは一覧に出さず、開いても中身を出しません。SNS にこの機能が無いため、ブロックはこの端末だけです。",
+  "@settingsMuteBlockCollectionsHint": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionKindRasqList": "RASQ リスト",
+  "@settingsMuteBlockCollectionKindRasqList": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockCollectionKindRasqClip": "RASQ クリップ",
+  "@settingsMuteBlockCollectionKindRasqClip": {
+    "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockWordsImported": "{count, plural, other{{count} 件取り込みました}}",
+  "@settingsMuteBlockWordsImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMuteBlockWordsSyncFailed": "SNS に反映できませんでした: {accounts}",
+  "@settingsMuteBlockWordsSyncFailed": {
+    "placeholders": {
+      "accounts": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMuteBlockCollectionBlockedSnack": "「{title}」をブロックしました(設定の「ミュート/ブロック」で解除できます)",
+  "@settingsMuteBlockCollectionBlockedSnack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMuteBlockCollectionKindSnsList": "SNS のリスト({server})",
+  "@settingsMuteBlockCollectionKindSnsList": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMuteBlockCollectionKindSnsClip": "SNS のクリップ({server})",
+  "@settingsMuteBlockCollectionKindSnsClip": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
   "settingsNotifyTokenTitle": "通知専用のアクセストークン",
   "settingsNotifyTokenError": "できませんでした — {error}",
   "@settingsNotifyTokenError": {
@@ -16460,8 +16670,109 @@
     "description": "設定のページ「タイムラインの表示」のスイッチの補足"
   },
   "settingsPagesAppearanceTimelineMediaLimitFourDetail": "添付の既定の並びは横(5 枚以上は 4:3 の窓に 2 枚ずつの列を横に送る)。オンにすると 4 枚目に「+N」。縦の並び(作者のアイコンのテーマ)はいつも 4 枚まで、スレッドの展開はいつも全部。投稿のバーの切り替え(長押しでアクションバーの編集へ)と同じ設定です",
+  "settingsPagesAppearanceTimelineHintDefaultsTitle": "アイコンに設定が無い人の表示",
+  "@settingsPagesAppearanceTimelineHintDefaultsTitle": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineHintDefaultsText": "アイコンに枠の形と画像の並びを埋め込んでいる人は、その人の設定で表示します。埋め込んでいない人には、ここで選んだ形と並びを使います。",
+  "@settingsPagesAppearanceTimelineHintDefaultsText": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineIconShapeTitle": "アイコンの形",
+  "@settingsPagesAppearanceTimelineIconShapeTitle": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineIconShapeCircle": "丸",
+  "@settingsPagesAppearanceTimelineIconShapeCircle": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineIconShapeRounded": "角丸",
+  "@settingsPagesAppearanceTimelineIconShapeRounded": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineMediaArrangementTitle": "画像の並び",
+  "@settingsPagesAppearanceTimelineMediaArrangementTitle": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineMediaArrangementAuto": "自動(枚数で決める)",
+  "@settingsPagesAppearanceTimelineMediaArrangementAuto": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineMediaArrangementHorizontal": "横に並べる(形はそのまま)",
+  "@settingsPagesAppearanceTimelineMediaArrangementHorizontal": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked": "横に詰める",
+  "@settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineMediaArrangementVertical": "縦に並べる(形はそのまま)",
+  "@settingsPagesAppearanceTimelineMediaArrangementVertical": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
+  "settingsPagesAppearanceTimelineMediaArrangementVerticalPacked": "縦に詰める",
+  "@settingsPagesAppearanceTimelineMediaArrangementVerticalPacked": {
+    "description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"
+  },
   "@settingsPagesAppearanceTimelineMediaLimitFourDetail": {
     "description": "設定のページ「タイムラインの表示」のスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない"
+  },
+  "settingsSearchCdnTitle": "キャッシュネットワークの設定",
+  "@settingsSearchCdnTitle": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnCaption": "検索とトレンドを CDN(キャッシュネットワーク)から読みます。CDN にメディアの口があれば、検索欄の + から画像・音声・動画でも探せます。CDN には誰が探したかを送りません。",
+  "@settingsSearchCdnCaption": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnUrl": "CDN の URL",
+  "@settingsSearchCdnUrl": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnSave": "保存",
+  "@settingsSearchCdnSave": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnStatus": "状態",
+  "@settingsSearchCdnStatus": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnNotSet": "未設定(各 SNS から直接読みます)",
+  "@settingsSearchCdnNotSet": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnUnreachable": "つながりません(各 SNS から直接読みます)",
+  "@settingsSearchCdnUnreachable": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnProtocol": "取り決め",
+  "@settingsSearchCdnProtocol": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnMedia": "メディアで探す",
+  "@settingsSearchCdnMedia": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnMediaNone": "なし",
+  "@settingsSearchCdnMediaNone": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnPlugins": "メディアで探すプラグイン",
+  "@settingsSearchCdnPlugins": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnPluginsNone": "入っていません(スロット search.media)",
+  "@settingsSearchCdnPluginsNone": {
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
+  },
+  "settingsSearchCdnConnected": "つながっています: {name}",
+  "@settingsSearchCdnConnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "設定: 検索 / トレンドの CDN (D-620)"
   },
   "settingsSectionsPluginsTitle": "プラグインの構成",
   "settingsSectionsPluginsProxyTitle": "RASQプラグインプロキシの購読",
@@ -16556,8 +16867,8 @@
   "settingsSectionsTrendEmomDetail": "EmoM の閾値(0〜100、既定 50)と「閾値を公開する」(既定オフ)。運営の制限の点数がこの値より大きいトレンドを一覧に出さない (D-404)",
   "settingsSectionsTrendPluginsTitle": "プラグインの詳細設定",
   "settingsSectionsTrendCdnTitle": "キャッシュネットワークの設定",
-  "settingsSectionsTrendCdnSubtitle": "準備中",
-  "settingsSectionsTrendCdnDetail": "未提供(第二期)",
+  "settingsSectionsTrendCdnSubtitle": "CDN の URL とメディアで探す",
+  "settingsSectionsTrendCdnDetail": "検索とトレンドを CDN から読みます。CDN にメディアの口があれば、画像・音声・動画でも探せます(取り決めは RASQ Search CDN v1)",
   "settingsSectionsRaiTitle": "RAi(アシスタント)",
   "settingsSectionsRaiGraphTitle": "工程グラフの自動表示",
   "settingsSectionsNotificationsTitle": "通知",
@@ -16883,6 +17194,149 @@
   "settingsSnsShareRemoveButton": "外す",
   "settingsSnsShareRemovedCaption": "外した端末は、それまでのログインを持ったままです。心当たりが無ければ SNS 側でもログアウトしてください。",
   "settingsSnsShareRemovedDetail": "「ログイン中の端末」でその端末をログアウトさせると、その端末の鍵も消えます。外した端末は、それまでに受け取ったアクセストークンを持っています(心当たりが無ければ、SNS 側でもログアウトしてください)。",
+  "settingsTokensTitle": "アクセストークンの管理",
+  "@settingsTokensTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensRowSubtitle": "SNS の鍵・RASQ に預けた鍵・通知のトークン",
+  "@settingsTokensRowSubtitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensCaption": "どの鍵がどこにあるかを見渡し、外したり取り直したりできます。",
+  "@settingsTokensCaption": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSeparateTitle": "RASQ 向けに別の鍵を使う",
+  "@settingsTokensSeparateTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSeparateOn": "アカウントページの投稿と RASQ リストには、読むだけに絞った別の鍵を取って預けます",
+  "@settingsTokensSeparateOn": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSeparateOff": "ログインの鍵をそのまま預けます(スイッチは 1 つ)",
+  "@settingsTokensSeparateOff": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSnsSection": "SNS アカウントの鍵",
+  "@settingsTokensSnsSection": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensLoginHere": "ログインの鍵: この端末にあります",
+  "@settingsTokensLoginHere": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensLoginNone": "ログインの鍵: この端末にはありません",
+  "@settingsTokensLoginNone": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultTitle": "RASQ に預けた鍵",
+  "@settingsTokensVaultTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultNone": "なし",
+  "@settingsTokensVaultNone": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultLogin": "ログインの鍵",
+  "@settingsTokensVaultLogin": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultSeparate": "別の鍵(読むだけ)",
+  "@settingsTokensVaultSeparate": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultBluesky": "鍵は預けていません(公開の API で読みます)",
+  "@settingsTokensVaultBluesky": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultUnavailable": "使えません",
+  "@settingsTokensVaultUnavailable": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensGetSeparate": "別の鍵を取って預ける",
+  "@settingsTokensGetSeparate": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensRegetSeparate": "別の鍵を取り直す",
+  "@settingsTokensRegetSeparate": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensWithdraw": "預けた鍵を消す",
+  "@settingsTokensWithdraw": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSeparateDeposited": "別の鍵を預けました",
+  "@settingsTokensSeparateDeposited": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensNotifySection": "通知のトークン",
+  "@settingsTokensNotifySection": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensNotifyIssued": "発行済み",
+  "@settingsTokensNotifyIssued": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensNotifyAdd": "通知のトークンを足す(この端末を登録)",
+  "@settingsTokensNotifyAdd": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensNotifyAddChild": "通知のトークンを足す(マクロ / ASTell 用)",
+  "@settingsTokensNotifyAddChild": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensIntroTitle": "RASQ でのアクセストークンの使い方",
+  "@settingsTokensIntroTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensIntroMessage": "アカウントページに SNS の投稿を出す / RASQ リストを開くとき、RASQ サーバーに SNS の鍵を預けます。やり方は 2 つです。\n\n・ログインの鍵をそのまま: 手間がかかりません。\n・別の鍵: 読むだけの鍵を別に取って預けます。ログインの鍵は端末から出ません。\n\nあとから「設定 → アクセストークンの管理」で変えられます。",
+  "@settingsTokensIntroMessage": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensIntroSeparate": "別の鍵にする",
+  "@settingsTokensIntroSeparate": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensIntroSame": "ログインの鍵のまま",
+  "@settingsTokensIntroSame": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyTitle": "RASQ 向けの別の鍵",
+  "@settingsTokensKeyTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyStart": "ブラウザで許可する",
+  "@settingsTokensKeyStart": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyComplete": "許可したら確認する",
+  "@settingsTokensKeyComplete": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyUnsupported": "この SNS では、別の鍵を取れません",
+  "@settingsTokensKeyUnsupported": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyLead": "{account} に、読むだけに絞った別の鍵を取り、RASQ サーバーに預けます。ログインの鍵は端末から出ません。",
+  "@settingsTokensKeyLead": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTokensKeyWrongAccount": "別のアカウント({got})で許可しました。{want} で許可してください(取った鍵は捨てました)",
+  "@settingsTokensKeyWrongAccount": {
+    "placeholders": {
+      "got": {
+        "type": "String"
+      },
+      "want": {
+        "type": "String"
+      }
+    }
+  },
   "shellColumnSplitSmallFixedLabel": "小型カラムの幅を固定",
   "shellColumnSplitLargeFixedLabel": "大型カラムの幅を固定",
   "shellColumnSplitEvenHint": "同じ幅",

@@ -9,7 +9,10 @@ import 'package:rasq_store/rasq_store.dart';
 final fakeBanners = <String, Uri>{};
 
 class FakeSnsPlugin extends SnsPlugin {
-  FakeSnsPlugin({required this.posts, this.kind = SnsKind.misskey, this.id = 'test.fake', this.feeds = const [], this.settingsPages = const [], this.localEmojis, this.reactionActionId = 'reaction', this.bookmark = false, this.trends, this.ads = const []});
+  FakeSnsPlugin({required this.posts, this.kind = SnsKind.misskey, this.id = 'test.fake', this.feeds = const [], this.settingsPages = const [], this.localEmojis, this.reactionActionId = 'reaction', this.bookmark = false, this.trends, this.ads = const [], this.mutedWords});
+
+  /// SNS のミュートワード (D-615)。渡すと、ミュートワードを読み書きできるセッションになる(アカウントで共有の一覧)。
+  final List<String>? mutedWords;
 
   /// サーバーの広告 (D-438、Misskey の meta.ads 役)。
   final List<ServerAd> ads;
@@ -47,15 +50,29 @@ class FakeSnsPlugin extends SnsPlugin {
   Future<AuthFlow> beginAuth(String host, {Uri? callback}) => throw UnimplementedError();
   @override
   SnsSession open(AccountSession session) {
-    final s = FakeSnsSession(session, posts(session.account), feeds: feeds, kind: kind, localEmojis: localEmojis, reactionActionId: reactionActionId, bookmark: bookmark, trends: trends, ads: ads);
+    final s = FakeSnsSession(session, posts(session.account), feeds: feeds, kind: kind, localEmojis: localEmojis, reactionActionId: reactionActionId, bookmark: bookmark, trends: trends, ads: ads, remoteMutedWords: mutedWords);
     opened.add(s);
     return s;
   }
 }
 
 class FakeSnsSession extends SnsSessionBase {
-  FakeSnsSession(this.session, List<Post> posts, {this.feeds = const [], this.kind = SnsKind.misskey, this.localEmojis, this.reactionActionId = 'reaction', this.bookmark = false, this.trends, this.ads = const []}) : _posts = [...posts];
+  FakeSnsSession(this.session, List<Post> posts, {this.feeds = const [], this.kind = SnsKind.misskey, this.localEmojis, this.reactionActionId = 'reaction', this.bookmark = false, this.trends, this.ads = const [], this.remoteMutedWords}) : _posts = [...posts];
   final List<TrendTag>? trends;
+
+  /// SNS のミュートワード (D-615、プラグインと共有)。null なら対応しない。
+  final List<String>? remoteMutedWords;
+  @override
+  bool get supportsMutedWords => remoteMutedWords != null;
+  @override
+  Future<List<String>> mutedWords() async => remoteMutedWords == null ? super.mutedWords() : [...remoteMutedWords!];
+  @override
+  Future<void> setMutedWords(List<String> lines) async {
+    if (remoteMutedWords == null) return super.setMutedWords(lines);
+    remoteMutedWords!
+      ..clear()
+      ..addAll(lines);
+  }
   final List<ServerAd> ads;
   @override
   Future<List<ServerAd>> serverAds() async => ads;

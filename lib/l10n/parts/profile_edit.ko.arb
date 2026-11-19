@@ -72,5 +72,9 @@
   "profileEditSnsPostsCollectionsConsentTitle": "맡긴 키를 RASQ 리스트에도 사용합니다",
   "profileEditSnsPostsCollectionsConsentMessage": "게시물 표시를 위해 맡긴 키를 다른 목적에도 사용합니다.\n\n• RASQ 리스트나 클립을 열 때 이 키로 SNS에 '리스트의 사람을 팔로우하고 있는지'를 문의합니다(볼 수 있는지 확인).\n• 리스트에 있는 사람의 공개 / 홈 게시물을 이 키로 가져옵니다.\n• 게시·팔로우 등의 조작에는 사용하지 않습니다.\n• 이 스위치를 끄면 바로 사용하지 않게 됩니다.",
   "profileEditSnsPostsCollectionsAgree": "동의하고 사용",
+  "profileEditSnsKeyTitle": "이 SNS 키를 RASQ에서 사용",
+  "profileEditSnsKeySubtitle": "계정 페이지 게시물과 RASQ 리스트에 사용합니다(켤 때 확인이 나옵니다)",
+  "profileEditSnsKeyConsentTitle": "로그인 키를 RASQ에서 사용합니다",
+  "profileEditSnsKeyConsentMessage": "{account}의 로그인 키를 RASQ 서버에 맡겨 다음 두 가지에 사용합니다.\n\n・공개 및 홈 게시물을 RASQ 계정 페이지에서 누구나 볼 수 있게 함\n・RASQ 리스트/클립을 열 때 팔로우 확인과 공개 게시물 가져오기\n\n서버는 키를 복호화해 사용합니다. 스위치를 끄면 맡긴 키와 가져온 게시물을 삭제합니다.",
   "profileEditSnsPostsCollectionsFailed": "변경하지 못했습니다: {message}"
 }

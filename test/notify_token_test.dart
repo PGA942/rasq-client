@@ -24,7 +24,9 @@ import 'support/fakes.dart';
 /// 通知トークンで読み戻す → 配下トークン → 失効。サーバーは MockClient で Central の口をまねる。
 void main() {
   test('設定の行き先は通知トークンの画面、ダミーのプッシュ端末トークンは dummy: で始まる', () {
-    expect(settingsSections['notifications']!.rows[1].route, Routes.settingsNotifyToken);
+    // 通知の節: アクセストークンの管理 (D-617) → 通知トークンの画面の順。
+    expect(settingsSections['notifications']!.rows[1].route, Routes.settingsTokens);
+    expect(settingsSections['notifications']!.rows[2].route, Routes.settingsNotifyToken);
     expect(dummyPushToken(), startsWith('dummy:'));
     expect(dummyPushToken(), isNot(dummyPushToken()));
   });

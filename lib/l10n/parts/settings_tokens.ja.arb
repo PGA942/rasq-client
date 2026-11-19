@@ -1,0 +1,145 @@
+{
+  "settingsTokensTitle": "アクセストークンの管理",
+  "@settingsTokensTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensRowSubtitle": "SNS の鍵・RASQ に預けた鍵・通知のトークン",
+  "@settingsTokensRowSubtitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensCaption": "どの鍵がどこにあるかを見渡し、外したり取り直したりできます。",
+  "@settingsTokensCaption": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSeparateTitle": "RASQ 向けに別の鍵を使う",
+  "@settingsTokensSeparateTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSeparateOn": "アカウントページの投稿と RASQ リストには、読むだけに絞った別の鍵を取って預けます",
+  "@settingsTokensSeparateOn": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSeparateOff": "ログインの鍵をそのまま預けます(スイッチは 1 つ)",
+  "@settingsTokensSeparateOff": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSnsSection": "SNS アカウントの鍵",
+  "@settingsTokensSnsSection": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensLoginHere": "ログインの鍵: この端末にあります",
+  "@settingsTokensLoginHere": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensLoginNone": "ログインの鍵: この端末にはありません",
+  "@settingsTokensLoginNone": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultTitle": "RASQ に預けた鍵",
+  "@settingsTokensVaultTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultNone": "なし",
+  "@settingsTokensVaultNone": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultLogin": "ログインの鍵",
+  "@settingsTokensVaultLogin": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultSeparate": "別の鍵(読むだけ)",
+  "@settingsTokensVaultSeparate": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultBluesky": "鍵は預けていません(公開の API で読みます)",
+  "@settingsTokensVaultBluesky": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensVaultUnavailable": "使えません",
+  "@settingsTokensVaultUnavailable": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensGetSeparate": "別の鍵を取って預ける",
+  "@settingsTokensGetSeparate": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensRegetSeparate": "別の鍵を取り直す",
+  "@settingsTokensRegetSeparate": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensWithdraw": "預けた鍵を消す",
+  "@settingsTokensWithdraw": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensSeparateDeposited": "別の鍵を預けました",
+  "@settingsTokensSeparateDeposited": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensNotifySection": "通知のトークン",
+  "@settingsTokensNotifySection": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensNotifyIssued": "発行済み",
+  "@settingsTokensNotifyIssued": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensNotifyAdd": "通知のトークンを足す(この端末を登録)",
+  "@settingsTokensNotifyAdd": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensNotifyAddChild": "通知のトークンを足す(マクロ / ASTell 用)",
+  "@settingsTokensNotifyAddChild": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensIntroTitle": "RASQ でのアクセストークンの使い方",
+  "@settingsTokensIntroTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensIntroMessage": "アカウントページに SNS の投稿を出す / RASQ リストを開くとき、RASQ サーバーに SNS の鍵を預けます。やり方は 2 つです。\n\n・ログインの鍵をそのまま: 手間がかかりません。\n・別の鍵: 読むだけの鍵を別に取って預けます。ログインの鍵は端末から出ません。\n\nあとから「設定 → アクセストークンの管理」で変えられます。",
+  "@settingsTokensIntroMessage": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensIntroSeparate": "別の鍵にする",
+  "@settingsTokensIntroSeparate": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensIntroSame": "ログインの鍵のまま",
+  "@settingsTokensIntroSame": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyTitle": "RASQ 向けの別の鍵",
+  "@settingsTokensKeyTitle": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyStart": "ブラウザで許可する",
+  "@settingsTokensKeyStart": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyComplete": "許可したら確認する",
+  "@settingsTokensKeyComplete": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyUnsupported": "この SNS では、別の鍵を取れません",
+  "@settingsTokensKeyUnsupported": {
+    "description": "アクセストークンの管理 (D-617) / 別の鍵 (D-618)"
+  },
+  "settingsTokensKeyLead": "{account} に、読むだけに絞った別の鍵を取り、RASQ サーバーに預けます。ログインの鍵は端末から出ません。",
+  "@settingsTokensKeyLead": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTokensKeyWrongAccount": "別のアカウント({got})で許可しました。{want} で許可してください(取った鍵は捨てました)",
+  "@settingsTokensKeyWrongAccount": {
+    "placeholders": {
+      "got": {
+        "type": "String"
+      },
+      "want": {
+        "type": "String"
+      }
+    }
+  }
+}

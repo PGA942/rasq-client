@@ -70,6 +70,20 @@ class MisskeyPlugin extends SnsPlugin {
         client: client,
       );
 
+  /// RASQ 向けの読むだけの鍵 (D-618): 自分の公開の投稿を読む(`read:account`)と、フォローしているかを確かめる(`read:following`)だけ。
+  static const readOnlyPermissions = ['read:account', 'read:following'];
+
+  @override
+  Future<AuthFlow> beginReadOnlyAuth(String host, {Uri? callback}) async => MiAuthFlow(
+        host: normalizeHost(host),
+        pluginId: pluginId,
+        permissions: readOnlyPermissions,
+        appName: appName,
+        iconUrl: iconUrl,
+        callback: callback,
+        client: client,
+      );
+
   @override
   SnsSession open(AccountSession session) => MisskeySession(session, client: client);
 }

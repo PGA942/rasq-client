@@ -10688,6 +10688,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileEditSnsPostsCollectionsAgree => '同意并使用';
 
   @override
+  String get profileEditSnsKeyTitle => '在 RASQ 中使用此 SNS 密钥';
+
+  @override
+  String get profileEditSnsKeySubtitle => '用于账户页帖子和 RASQ 列表(开启时会确认)';
+
+  @override
+  String get profileEditSnsKeyConsentTitle => 'RASQ 将使用你的登录密钥';
+
+  @override
+  String profileEditSnsKeyConsentMessage(String account) {
+    return '将 $account 的登录密钥托管给 RASQ 服务器，用于以下两点：\n\n・让公开和首页帖子在 RASQ 账户页对所有人可见\n・打开 RASQ 列表/便签时确认关注并获取公开帖子\n\n服务器会解密密钥后使用。关闭开关会删除托管的密钥和获取的帖子。';
+  }
+
+  @override
   String profileEditSnsPostsCollectionsFailed(String message) {
     return '无法更改：$message';
   }
@@ -13217,6 +13231,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchWordTrend => '趋势';
 
   @override
+  String get searchMediaImage => '图片';
+
+  @override
+  String get searchMediaAudio => '音频';
+
+  @override
+  String get searchMediaVideo => '视频';
+
+  @override
+  String get searchMediaNoCdn => '未设置可按媒体搜索的缓存网络';
+
+  @override
+  String get searchMediaTooLarge => '文件太大';
+
+  @override
+  String get searchMediaPickTitle => '要附加的媒体';
+
+  @override
+  String get searchMediaByPlugin => '插件';
+
+  @override
+  String get searchMediaSearch => '搜索';
+
+  @override
+  String get searchMediaRemove => '移除附件';
+
+  @override
+  String get searchMediaAdd => '按媒体搜索';
+
+  @override
+  String get searchMediaResultsTitle => '媒体搜索结果';
+
+  @override
+  String get searchMediaErrorTitle => '无法搜索';
+
+  @override
+  String get searchMediaRetry => '重试';
+
+  @override
+  String get searchMediaEmpty => '没有找到相似的帖子';
+
+  @override
+  String searchMediaFailed(String message) {
+    return '无法搜索：$message';
+  }
+
+  @override
+  String searchMediaScore(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get searchFilterSummarySemantics => '已启用的筛选。点按展开';
 
   @override
@@ -13944,6 +14010,16 @@ class AppLocalizationsZh extends AppLocalizations {
       '在多选模式下，也可以选择 RASQ 账号这一行（普通帖子 / 节点联动）。发送方式和筛选在“自定义发布目标”的 RASQ 标签页中设置。超出 RASQ 上限（1000 字 / 6 个附件 / 6 个投票选项 / 3 条帖子）的帖子不会发送到 RASQ';
 
   @override
+  String get settingsComposerDefaultVisibilityTitle => '默认公开范围';
+
+  @override
+  String get settingsComposerDefaultVisibilityLast => '上次的选择(应用打开期间)';
+
+  @override
+  String get settingsComposerDefaultVisibilityNote =>
+      '打开发帖窗口时的公开范围。该 SNS 不支持的范围会改为可选的范围。回复和私信与以前相同。';
+
+  @override
   String get settingsEmomTitle => 'EmoM 阈值';
 
   @override
@@ -14651,6 +14727,86 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMuteBlockMutingButton => '已静音';
+
+  @override
+  String get settingsMuteBlockWordsHint => '添加词语(空格分隔 = 全部包含，/…/ = 正则)';
+
+  @override
+  String get settingsMuteBlockWordsAdd => '添加';
+
+  @override
+  String get settingsMuteBlockWordsNote => '匹配的帖子不会显示在时间线、搜索和通知中(此设备的所有账号)。';
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => '同时应用到 SNS 的屏蔽词';
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle =>
+      '每次添加/移除时，也更新支持的 SNS(目前为 Misskey)账号';
+
+  @override
+  String get settingsMuteBlockWordsImport => '导入 SNS 的屏蔽词';
+
+  @override
+  String get settingsMuteBlockWordsEmpty => '没有屏蔽的词语';
+
+  @override
+  String get settingsMuteBlockWordsRemove => '移除';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => '已屏蔽';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint => '你已屏蔽此列表/便签。解除后可查看内容。';
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => '解除屏蔽';
+
+  @override
+  String get settingsMuteBlockCollectionBlock => '屏蔽';
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => '没有屏蔽的列表/便签';
+
+  @override
+  String get settingsMuteBlockCollectionsHint =>
+      '可从列表或便签的「…」屏蔽。已屏蔽的不会出现在列表中，打开也不显示内容。SNS 没有此功能，因此仅在本设备生效。';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => 'RASQ 列表';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => 'RASQ 便签';
+
+  @override
+  String settingsMuteBlockWordsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已导入 $count 个',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) {
+    return '无法应用到 SNS：$accounts';
+  }
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) {
+    return '已屏蔽「$title」(可在设置的「静音/屏蔽」中解除)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) {
+    return 'SNS 列表($server)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) {
+    return 'SNS 便签($server)';
+  }
 
   @override
   String get settingsNotifyTokenTitle => '仅用于通知的访问令牌';
@@ -15589,6 +15745,86 @@ class AppLocalizationsZh extends AppLocalizations {
       '添付の既定の並びは横(5 枚以上は 4:3 の窓に 2 枚ずつの列を横に送る)。オンにすると 4 枚目に「+N」。縦の並び(作者のアイコンのテーマ)はいつも 4 枚まで、スレッドの展開はいつも全部。投稿のバーの切り替え(長押しでアクションバーの編集へ)と同じ設定です';
 
   @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle => '头像未设置的人的显示';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText =>
+      '在头像中嵌入了边框形状和图片排列的人，按其设置显示。其他人使用这里选择的形状和排列。';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => '头像形状';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => '圆形';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded => '圆角方形';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle => '图片排列';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto => '自动(按数量)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal =>
+      '横向排列(保持形状)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked =>
+      '横向紧凑';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical =>
+      '纵向排列(保持形状)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
+      '纵向紧凑';
+
+  @override
+  String get settingsSearchCdnTitle => '缓存网络设置';
+
+  @override
+  String get settingsSearchCdnCaption =>
+      '从 CDN(缓存网络)读取搜索和趋势。若 CDN 提供媒体搜索，可在搜索框的 + 中按图片、音频、视频搜索。不会向 CDN 发送是谁在搜索。';
+
+  @override
+  String get settingsSearchCdnUrl => 'CDN 网址';
+
+  @override
+  String get settingsSearchCdnSave => '保存';
+
+  @override
+  String get settingsSearchCdnStatus => '状态';
+
+  @override
+  String get settingsSearchCdnNotSet => '未设置(直接从各 SNS 读取)';
+
+  @override
+  String get settingsSearchCdnUnreachable => '无法连接(直接从各 SNS 读取)';
+
+  @override
+  String get settingsSearchCdnProtocol => '协议';
+
+  @override
+  String get settingsSearchCdnMedia => '媒体搜索';
+
+  @override
+  String get settingsSearchCdnMediaNone => '无';
+
+  @override
+  String get settingsSearchCdnPlugins => '媒体搜索插件';
+
+  @override
+  String get settingsSearchCdnPluginsNone => '未安装(插槽 search.media)';
+
+  @override
+  String settingsSearchCdnConnected(String name) {
+    return '已连接：$name';
+  }
+
+  @override
   String get settingsSectionsPluginsTitle => '插件配置';
 
   @override
@@ -15879,10 +16115,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsTrendCdnTitle => '缓存网络设置';
 
   @override
-  String get settingsSectionsTrendCdnSubtitle => '即将推出';
+  String get settingsSectionsTrendCdnSubtitle => 'CDN 网址与媒体搜索';
 
   @override
-  String get settingsSectionsTrendCdnDetail => '暂未提供（第二期）';
+  String get settingsSectionsTrendCdnDetail =>
+      '从 CDN 读取搜索和趋势。若 CDN 提供媒体搜索，也可按图片、音频、视频搜索(RASQ Search CDN v1)';
 
   @override
   String get settingsSectionsRaiTitle => 'RAi（助手）';
@@ -16555,6 +16792,110 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsSnsShareRemovedDetail =>
       '在“已登录的设备”中让该设备退出登录，该设备的密钥也会被删除。被移除的设备仍持有之前收到的访问令牌（若不认识该设备，请同时在 SNS 一侧退出登录）。';
+
+  @override
+  String get settingsTokensTitle => '访问令牌管理';
+
+  @override
+  String get settingsTokensRowSubtitle => 'SNS 密钥、托管给 RASQ 的密钥、通知令牌';
+
+  @override
+  String get settingsTokensCaption => '查看各个密钥的位置，并可移除或重新获取。';
+
+  @override
+  String get settingsTokensSeparateTitle => '为 RASQ 使用单独的密钥';
+
+  @override
+  String get settingsTokensSeparateOn => '账户页帖子和 RASQ 列表使用单独获取的只读密钥';
+
+  @override
+  String get settingsTokensSeparateOff => '直接托管登录密钥(一个开关)';
+
+  @override
+  String get settingsTokensSnsSection => 'SNS 账号密钥';
+
+  @override
+  String get settingsTokensLoginHere => '登录密钥：在此设备上';
+
+  @override
+  String get settingsTokensLoginNone => '登录密钥：不在此设备上';
+
+  @override
+  String get settingsTokensVaultTitle => '托管给 RASQ 的密钥';
+
+  @override
+  String get settingsTokensVaultNone => '无';
+
+  @override
+  String get settingsTokensVaultLogin => '登录密钥';
+
+  @override
+  String get settingsTokensVaultSeparate => '单独密钥(只读)';
+
+  @override
+  String get settingsTokensVaultBluesky => '未托管密钥(通过公开 API 读取)';
+
+  @override
+  String get settingsTokensVaultUnavailable => '不可用';
+
+  @override
+  String get settingsTokensGetSeparate => '获取并托管单独密钥';
+
+  @override
+  String get settingsTokensRegetSeparate => '重新获取单独密钥';
+
+  @override
+  String get settingsTokensWithdraw => '删除托管的密钥';
+
+  @override
+  String get settingsTokensSeparateDeposited => '已托管单独密钥';
+
+  @override
+  String get settingsTokensNotifySection => '通知令牌';
+
+  @override
+  String get settingsTokensNotifyIssued => '已发行';
+
+  @override
+  String get settingsTokensNotifyAdd => '添加通知令牌(注册此设备)';
+
+  @override
+  String get settingsTokensNotifyAddChild => '添加通知令牌(用于宏 / ASTell)';
+
+  @override
+  String get settingsTokensIntroTitle => 'RASQ 如何使用访问令牌';
+
+  @override
+  String get settingsTokensIntroMessage =>
+      '在账户页显示 SNS 帖子或打开 RASQ 列表时，会把 SNS 密钥托管给 RASQ 服务器。有两种方式：\n\n・直接使用登录密钥：无需额外操作。\n・使用单独密钥：另行获取只读密钥并托管。登录密钥不会离开设备。\n\n之后可在「设置 → 访问令牌管理」中更改。';
+
+  @override
+  String get settingsTokensIntroSeparate => '使用单独密钥';
+
+  @override
+  String get settingsTokensIntroSame => '保持登录密钥';
+
+  @override
+  String get settingsTokensKeyTitle => 'RASQ 专用的单独密钥';
+
+  @override
+  String get settingsTokensKeyStart => '在浏览器中允许';
+
+  @override
+  String get settingsTokensKeyComplete => '允许后确认';
+
+  @override
+  String get settingsTokensKeyUnsupported => '此 SNS 无法获取单独密钥';
+
+  @override
+  String settingsTokensKeyLead(String account) {
+    return '为 $account 获取单独的只读密钥并托管给 RASQ 服务器。登录密钥不会离开设备。';
+  }
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) {
+    return '你用其他账号($got)进行了允许。请用 $want 允许(获取的密钥已丢弃)';
+  }
 
   @override
   String get shellColumnSplitSmallFixedLabel => '固定小栏宽度';
@@ -31482,6 +31823,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get profileEditSnsPostsCollectionsAgree => '同意並使用';
 
   @override
+  String get profileEditSnsKeyTitle => '在 RASQ 中使用此 SNS 金鑰';
+
+  @override
+  String get profileEditSnsKeySubtitle => '用於帳號頁貼文和 RASQ 清單(開啟時會確認)';
+
+  @override
+  String get profileEditSnsKeyConsentTitle => 'RASQ 將使用你的登入金鑰';
+
+  @override
+  String profileEditSnsKeyConsentMessage(String account) {
+    return '將 $account 的登入金鑰託管給 RASQ 伺服器，用於以下兩點：\n\n・讓公開和首頁貼文在 RASQ 帳號頁對所有人可見\n・開啟 RASQ 清單/便籤時確認追蹤並取得公開貼文\n\n伺服器會解密金鑰後使用。關閉開關會刪除託管的金鑰和取得的貼文。';
+  }
+
+  @override
   String profileEditSnsPostsCollectionsFailed(String message) {
     return '無法變更：$message';
   }
@@ -34001,6 +34356,58 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get searchWordTrend => '趨勢';
 
   @override
+  String get searchMediaImage => '圖片';
+
+  @override
+  String get searchMediaAudio => '音訊';
+
+  @override
+  String get searchMediaVideo => '影片';
+
+  @override
+  String get searchMediaNoCdn => '未設定可依媒體搜尋的快取網路';
+
+  @override
+  String get searchMediaTooLarge => '檔案太大';
+
+  @override
+  String get searchMediaPickTitle => '要附加的媒體';
+
+  @override
+  String get searchMediaByPlugin => '外掛';
+
+  @override
+  String get searchMediaSearch => '搜尋';
+
+  @override
+  String get searchMediaRemove => '移除附件';
+
+  @override
+  String get searchMediaAdd => '依媒體搜尋';
+
+  @override
+  String get searchMediaResultsTitle => '媒體搜尋結果';
+
+  @override
+  String get searchMediaErrorTitle => '無法搜尋';
+
+  @override
+  String get searchMediaRetry => '重試';
+
+  @override
+  String get searchMediaEmpty => '沒有找到相似的貼文';
+
+  @override
+  String searchMediaFailed(String message) {
+    return '無法搜尋：$message';
+  }
+
+  @override
+  String searchMediaScore(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get searchFilterSummarySemantics => '已啟用的篩選。點按展開';
 
   @override
@@ -34704,6 +35111,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsComposerRasqLinkedDetail =>
       '在多選模式下，也可以選擇 RASQ 帳號這一列（一般貼文 / 節點連動）。傳送方式與篩選在「自訂發布目標」的 RASQ 分頁中設定。超出 RASQ 上限（1000 字 / 6 個附件 / 6 個投票選項 / 3 則貼文）的貼文不會傳送到 RASQ';
+
+  @override
+  String get settingsComposerDefaultVisibilityTitle => '預設公開範圍';
+
+  @override
+  String get settingsComposerDefaultVisibilityLast => '上次的選擇(應用程式開啟期間)';
+
+  @override
+  String get settingsComposerDefaultVisibilityNote =>
+      '開啟發文視窗時的公開範圍。該 SNS 不支援的範圍會改為可選的範圍。回覆和私訊與以前相同。';
 
   @override
   String get settingsEmomTitle => 'EmoM 閾值';
@@ -35413,6 +35830,86 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsMuteBlockMutingButton => '已靜音';
+
+  @override
+  String get settingsMuteBlockWordsHint => '新增詞語(空格分隔 = 全部包含，/…/ = 正規表示式)';
+
+  @override
+  String get settingsMuteBlockWordsAdd => '新增';
+
+  @override
+  String get settingsMuteBlockWordsNote => '符合的貼文不會顯示在時間軸、搜尋和通知中(此裝置的所有帳號)。';
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => '同時套用到 SNS 的靜音詞';
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle =>
+      '每次新增/移除時，也更新支援的 SNS(目前為 Misskey)帳號';
+
+  @override
+  String get settingsMuteBlockWordsImport => '匯入 SNS 的靜音詞';
+
+  @override
+  String get settingsMuteBlockWordsEmpty => '沒有封鎖的詞語';
+
+  @override
+  String get settingsMuteBlockWordsRemove => '移除';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => '已封鎖';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint => '你已封鎖此清單/便籤。解除後可查看內容。';
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => '解除封鎖';
+
+  @override
+  String get settingsMuteBlockCollectionBlock => '封鎖';
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => '沒有封鎖的清單/便籤';
+
+  @override
+  String get settingsMuteBlockCollectionsHint =>
+      '可從清單或便籤的「…」封鎖。已封鎖的不會出現在列表中，開啟也不顯示內容。SNS 沒有此功能，因此僅在本裝置生效。';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => 'RASQ 清單';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => 'RASQ 便籤';
+
+  @override
+  String settingsMuteBlockWordsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已匯入 $count 個',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) {
+    return '無法套用到 SNS：$accounts';
+  }
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) {
+    return '已封鎖「$title」(可在設定的「靜音/封鎖」中解除)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) {
+    return 'SNS 清單($server)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) {
+    return 'SNS 便籤($server)';
+  }
 
   @override
   String get settingsNotifyTokenTitle => '僅用於通知的存取權杖';
@@ -36340,6 +36837,86 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '從 CDN（快取網路）讀取趨勢取得結果的機制，將與 RASQ 伺服器的發布平台同時推出。目前直接從各 SNS 取得。快取網路：未提供。';
 
   @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle => '頭像未設定的人的顯示';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText =>
+      '在頭像中嵌入了邊框形狀和圖片排列的人，依其設定顯示。其他人使用這裡選擇的形狀和排列。';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => '頭像形狀';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => '圓形';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded => '圓角方形';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle => '圖片排列';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto => '自動(依數量)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal =>
+      '橫向排列(保持形狀)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked =>
+      '橫向緊湊';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical =>
+      '縱向排列(保持形狀)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
+      '縱向緊湊';
+
+  @override
+  String get settingsSearchCdnTitle => '快取網路設定';
+
+  @override
+  String get settingsSearchCdnCaption =>
+      '從 CDN(快取網路)讀取搜尋和趨勢。若 CDN 提供媒體搜尋，可在搜尋框的 + 中依圖片、音訊、影片搜尋。不會向 CDN 傳送是誰在搜尋。';
+
+  @override
+  String get settingsSearchCdnUrl => 'CDN 網址';
+
+  @override
+  String get settingsSearchCdnSave => '儲存';
+
+  @override
+  String get settingsSearchCdnStatus => '狀態';
+
+  @override
+  String get settingsSearchCdnNotSet => '未設定(直接從各 SNS 讀取)';
+
+  @override
+  String get settingsSearchCdnUnreachable => '無法連線(直接從各 SNS 讀取)';
+
+  @override
+  String get settingsSearchCdnProtocol => '協定';
+
+  @override
+  String get settingsSearchCdnMedia => '媒體搜尋';
+
+  @override
+  String get settingsSearchCdnMediaNone => '無';
+
+  @override
+  String get settingsSearchCdnPlugins => '媒體搜尋外掛';
+
+  @override
+  String get settingsSearchCdnPluginsNone => '未安裝(插槽 search.media)';
+
+  @override
+  String settingsSearchCdnConnected(String name) {
+    return '已連線：$name';
+  }
+
+  @override
   String get settingsSectionsPluginsTitle => '外掛配置';
 
   @override
@@ -36630,10 +37207,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsSectionsTrendCdnTitle => '快取網路設定';
 
   @override
-  String get settingsSectionsTrendCdnSubtitle => '即將推出';
+  String get settingsSectionsTrendCdnSubtitle => 'CDN 網址與媒體搜尋';
 
   @override
-  String get settingsSectionsTrendCdnDetail => '尚未提供（第二期）';
+  String get settingsSectionsTrendCdnDetail =>
+      '從 CDN 讀取搜尋和趨勢。若 CDN 提供媒體搜尋，也可依圖片、音訊、影片搜尋(RASQ Search CDN v1)';
 
   @override
   String get settingsSectionsRaiTitle => 'RAi（助理）';
@@ -37308,6 +37886,110 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsSnsShareRemovedDetail =>
       '在「已登入的裝置」中讓該裝置登出，該裝置的金鑰也會被刪除。被移除的裝置仍持有先前收到的存取權杖（若不認得該裝置，請同時在 SNS 端登出）。';
+
+  @override
+  String get settingsTokensTitle => '存取權杖管理';
+
+  @override
+  String get settingsTokensRowSubtitle => 'SNS 金鑰、託管給 RASQ 的金鑰、通知權杖';
+
+  @override
+  String get settingsTokensCaption => '查看各個金鑰的位置，並可移除或重新取得。';
+
+  @override
+  String get settingsTokensSeparateTitle => '為 RASQ 使用單獨的金鑰';
+
+  @override
+  String get settingsTokensSeparateOn => '帳號頁貼文和 RASQ 清單使用單獨取得的唯讀金鑰';
+
+  @override
+  String get settingsTokensSeparateOff => '直接託管登入金鑰(一個開關)';
+
+  @override
+  String get settingsTokensSnsSection => 'SNS 帳號金鑰';
+
+  @override
+  String get settingsTokensLoginHere => '登入金鑰：在此裝置上';
+
+  @override
+  String get settingsTokensLoginNone => '登入金鑰：不在此裝置上';
+
+  @override
+  String get settingsTokensVaultTitle => '託管給 RASQ 的金鑰';
+
+  @override
+  String get settingsTokensVaultNone => '無';
+
+  @override
+  String get settingsTokensVaultLogin => '登入金鑰';
+
+  @override
+  String get settingsTokensVaultSeparate => '單獨金鑰(唯讀)';
+
+  @override
+  String get settingsTokensVaultBluesky => '未託管金鑰(透過公開 API 讀取)';
+
+  @override
+  String get settingsTokensVaultUnavailable => '無法使用';
+
+  @override
+  String get settingsTokensGetSeparate => '取得並託管單獨金鑰';
+
+  @override
+  String get settingsTokensRegetSeparate => '重新取得單獨金鑰';
+
+  @override
+  String get settingsTokensWithdraw => '刪除託管的金鑰';
+
+  @override
+  String get settingsTokensSeparateDeposited => '已託管單獨金鑰';
+
+  @override
+  String get settingsTokensNotifySection => '通知權杖';
+
+  @override
+  String get settingsTokensNotifyIssued => '已發行';
+
+  @override
+  String get settingsTokensNotifyAdd => '新增通知權杖(註冊此裝置)';
+
+  @override
+  String get settingsTokensNotifyAddChild => '新增通知權杖(用於巨集 / ASTell)';
+
+  @override
+  String get settingsTokensIntroTitle => 'RASQ 如何使用存取權杖';
+
+  @override
+  String get settingsTokensIntroMessage =>
+      '在帳號頁顯示 SNS 貼文或開啟 RASQ 清單時，會把 SNS 金鑰託管給 RASQ 伺服器。有兩種方式：\n\n・直接使用登入金鑰：不需額外操作。\n・使用單獨金鑰：另行取得唯讀金鑰並託管。登入金鑰不會離開裝置。\n\n之後可在「設定 → 存取權杖管理」中變更。';
+
+  @override
+  String get settingsTokensIntroSeparate => '使用單獨金鑰';
+
+  @override
+  String get settingsTokensIntroSame => '保持登入金鑰';
+
+  @override
+  String get settingsTokensKeyTitle => 'RASQ 專用的單獨金鑰';
+
+  @override
+  String get settingsTokensKeyStart => '在瀏覽器中允許';
+
+  @override
+  String get settingsTokensKeyComplete => '允許後確認';
+
+  @override
+  String get settingsTokensKeyUnsupported => '此 SNS 無法取得單獨金鑰';
+
+  @override
+  String settingsTokensKeyLead(String account) {
+    return '為 $account 取得單獨的唯讀金鑰並託管給 RASQ 伺服器。登入金鑰不會離開裝置。';
+  }
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) {
+    return '你用其他帳號($got)進行了允許。請用 $want 允許(取得的金鑰已捨棄)';
+  }
 
   @override
   String get shellColumnSplitSmallFixedLabel => '固定小欄寬度';

@@ -10801,6 +10801,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileEditSnsPostsCollectionsAgree => '同意して使う';
 
   @override
+  String get profileEditSnsKeyTitle => 'この SNS の鍵を RASQ で使う';
+
+  @override
+  String get profileEditSnsKeySubtitle =>
+      'アカウントページの投稿と RASQ リストに使います(入れるときに確認が出ます)';
+
+  @override
+  String get profileEditSnsKeyConsentTitle => 'ログインの鍵を RASQ で使います';
+
+  @override
+  String profileEditSnsKeyConsentMessage(String account) {
+    return '$account のログインの鍵を RASQ サーバーに預け、次の 2 つに使います。\n\n・公開とホームの投稿を、RASQ のアカウントページで誰でも見られるようにする\n・RASQ リスト / クリップを開いたとき、フォローの確認と公開の投稿の取得\n\nサーバーは鍵を復号して使います。スイッチを切ると、預けた鍵と取った投稿を消します。';
+  }
+
+  @override
   String profileEditSnsPostsCollectionsFailed(String message) {
     return '変えられませんでした: $message';
   }
@@ -13348,6 +13363,58 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchWordTrend => 'トレンド';
 
   @override
+  String get searchMediaImage => '画像';
+
+  @override
+  String get searchMediaAudio => '音声';
+
+  @override
+  String get searchMediaVideo => '動画';
+
+  @override
+  String get searchMediaNoCdn => 'メディアで探せるキャッシュネットワークが設定されていません';
+
+  @override
+  String get searchMediaTooLarge => 'ファイルが大きすぎます';
+
+  @override
+  String get searchMediaPickTitle => '添付するメディア';
+
+  @override
+  String get searchMediaByPlugin => 'プラグイン';
+
+  @override
+  String get searchMediaSearch => '探す';
+
+  @override
+  String get searchMediaRemove => '添付を外す';
+
+  @override
+  String get searchMediaAdd => 'メディアで探す';
+
+  @override
+  String get searchMediaResultsTitle => 'メディアで探した結果';
+
+  @override
+  String get searchMediaErrorTitle => '探せませんでした';
+
+  @override
+  String get searchMediaRetry => 'もう一度';
+
+  @override
+  String get searchMediaEmpty => '似ている投稿は見つかりませんでした';
+
+  @override
+  String searchMediaFailed(String message) {
+    return '探せませんでした: $message';
+  }
+
+  @override
+  String searchMediaScore(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get searchFilterSummarySemantics => '絞り込みの項目。押すと開く';
 
   @override
@@ -14081,6 +14148,16 @@ class AppLocalizationsJa extends AppLocalizations {
       '複数選択モードで、RASQ アカウントの行も選べるようになります(通常投稿 / ノード連動)。届け方と絞り込みは「投稿先のカスタマイズ」の RASQ のタブで決めます。RASQ の上限(1000 文字 / 添付 6 つ / 投票 6 個 / 投稿 3 件)を超える投稿は、RASQ へは送られません';
 
   @override
+  String get settingsComposerDefaultVisibilityTitle => '公開範囲の既定';
+
+  @override
+  String get settingsComposerDefaultVisibilityLast => '前回の選択(アプリを開いている間)';
+
+  @override
+  String get settingsComposerDefaultVisibilityNote =>
+      '投稿コンポーザーを開いたときの公開範囲です。その SNS で選べない範囲は、選べる範囲になります。返信と DM は今まで通りです。';
+
+  @override
   String get settingsEmomTitle => 'EmoM の閾値';
 
   @override
@@ -14798,6 +14875,88 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMuteBlockMutingButton => 'ミュート中';
+
+  @override
+  String get settingsMuteBlockWordsHint => 'ワードを足す(空白で区切ると全部を含むもの、/…/ は正規表現)';
+
+  @override
+  String get settingsMuteBlockWordsAdd => '足す';
+
+  @override
+  String get settingsMuteBlockWordsNote =>
+      '当たる投稿は、タイムライン・検索・通知に出しません(この端末の全アカウント)。';
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => 'SNS のミュートワードにも反映';
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle =>
+      '足す / 外すたびに、対応している SNS(いまは Misskey)のアカウントにも';
+
+  @override
+  String get settingsMuteBlockWordsImport => 'SNS のミュートワードを取り込む';
+
+  @override
+  String get settingsMuteBlockWordsEmpty => 'ブロックしたワードはありません';
+
+  @override
+  String get settingsMuteBlockWordsRemove => '外す';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => 'ブロック中です';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint =>
+      'このリスト / クリップはブロックしています。解除すると中身を見られます。';
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => 'ブロックを解除';
+
+  @override
+  String get settingsMuteBlockCollectionBlock => 'ブロック';
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => 'ブロックしたリスト / クリップはありません';
+
+  @override
+  String get settingsMuteBlockCollectionsHint =>
+      'リストやクリップの「…」からブロックできます。ブロックしたものは一覧に出さず、開いても中身を出しません。SNS にこの機能が無いため、ブロックはこの端末だけです。';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => 'RASQ リスト';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => 'RASQ クリップ';
+
+  @override
+  String settingsMuteBlockWordsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件取り込みました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) {
+    return 'SNS に反映できませんでした: $accounts';
+  }
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) {
+    return '「$title」をブロックしました(設定の「ミュート/ブロック」で解除できます)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) {
+    return 'SNS のリスト($server)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) {
+    return 'SNS のクリップ($server)';
+  }
 
   @override
   String get settingsNotifyTokenTitle => '通知専用のアクセストークン';
@@ -15765,6 +15924,88 @@ class AppLocalizationsJa extends AppLocalizations {
       '添付の既定の並びは横(5 枚以上は 4:3 の窓に 2 枚ずつの列を横に送る)。オンにすると 4 枚目に「+N」。縦の並び(作者のアイコンのテーマ)はいつも 4 枚まで、スレッドの展開はいつも全部。投稿のバーの切り替え(長押しでアクションバーの編集へ)と同じ設定です';
 
   @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle =>
+      'アイコンに設定が無い人の表示';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText =>
+      'アイコンに枠の形と画像の並びを埋め込んでいる人は、その人の設定で表示します。埋め込んでいない人には、ここで選んだ形と並びを使います。';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => 'アイコンの形';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => '丸';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded => '角丸';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle => '画像の並び';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto =>
+      '自動(枚数で決める)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal =>
+      '横に並べる(形はそのまま)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked =>
+      '横に詰める';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical =>
+      '縦に並べる(形はそのまま)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
+      '縦に詰める';
+
+  @override
+  String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';
+
+  @override
+  String get settingsSearchCdnCaption =>
+      '検索とトレンドを CDN(キャッシュネットワーク)から読みます。CDN にメディアの口があれば、検索欄の + から画像・音声・動画でも探せます。CDN には誰が探したかを送りません。';
+
+  @override
+  String get settingsSearchCdnUrl => 'CDN の URL';
+
+  @override
+  String get settingsSearchCdnSave => '保存';
+
+  @override
+  String get settingsSearchCdnStatus => '状態';
+
+  @override
+  String get settingsSearchCdnNotSet => '未設定(各 SNS から直接読みます)';
+
+  @override
+  String get settingsSearchCdnUnreachable => 'つながりません(各 SNS から直接読みます)';
+
+  @override
+  String get settingsSearchCdnProtocol => '取り決め';
+
+  @override
+  String get settingsSearchCdnMedia => 'メディアで探す';
+
+  @override
+  String get settingsSearchCdnMediaNone => 'なし';
+
+  @override
+  String get settingsSearchCdnPlugins => 'メディアで探すプラグイン';
+
+  @override
+  String get settingsSearchCdnPluginsNone => '入っていません(スロット search.media)';
+
+  @override
+  String settingsSearchCdnConnected(String name) {
+    return 'つながっています: $name';
+  }
+
+  @override
   String get settingsSectionsPluginsTitle => 'プラグインの構成';
 
   @override
@@ -16059,10 +16300,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSectionsTrendCdnTitle => 'キャッシュネットワークの設定';
 
   @override
-  String get settingsSectionsTrendCdnSubtitle => '準備中';
+  String get settingsSectionsTrendCdnSubtitle => 'CDN の URL とメディアで探す';
 
   @override
-  String get settingsSectionsTrendCdnDetail => '未提供(第二期)';
+  String get settingsSectionsTrendCdnDetail =>
+      '検索とトレンドを CDN から読みます。CDN にメディアの口があれば、画像・音声・動画でも探せます(取り決めは RASQ Search CDN v1)';
 
   @override
   String get settingsSectionsRaiTitle => 'RAi(アシスタント)';
@@ -16753,6 +16995,111 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsSnsShareRemovedDetail =>
       '「ログイン中の端末」でその端末をログアウトさせると、その端末の鍵も消えます。外した端末は、それまでに受け取ったアクセストークンを持っています(心当たりが無ければ、SNS 側でもログアウトしてください)。';
+
+  @override
+  String get settingsTokensTitle => 'アクセストークンの管理';
+
+  @override
+  String get settingsTokensRowSubtitle => 'SNS の鍵・RASQ に預けた鍵・通知のトークン';
+
+  @override
+  String get settingsTokensCaption => 'どの鍵がどこにあるかを見渡し、外したり取り直したりできます。';
+
+  @override
+  String get settingsTokensSeparateTitle => 'RASQ 向けに別の鍵を使う';
+
+  @override
+  String get settingsTokensSeparateOn =>
+      'アカウントページの投稿と RASQ リストには、読むだけに絞った別の鍵を取って預けます';
+
+  @override
+  String get settingsTokensSeparateOff => 'ログインの鍵をそのまま預けます(スイッチは 1 つ)';
+
+  @override
+  String get settingsTokensSnsSection => 'SNS アカウントの鍵';
+
+  @override
+  String get settingsTokensLoginHere => 'ログインの鍵: この端末にあります';
+
+  @override
+  String get settingsTokensLoginNone => 'ログインの鍵: この端末にはありません';
+
+  @override
+  String get settingsTokensVaultTitle => 'RASQ に預けた鍵';
+
+  @override
+  String get settingsTokensVaultNone => 'なし';
+
+  @override
+  String get settingsTokensVaultLogin => 'ログインの鍵';
+
+  @override
+  String get settingsTokensVaultSeparate => '別の鍵(読むだけ)';
+
+  @override
+  String get settingsTokensVaultBluesky => '鍵は預けていません(公開の API で読みます)';
+
+  @override
+  String get settingsTokensVaultUnavailable => '使えません';
+
+  @override
+  String get settingsTokensGetSeparate => '別の鍵を取って預ける';
+
+  @override
+  String get settingsTokensRegetSeparate => '別の鍵を取り直す';
+
+  @override
+  String get settingsTokensWithdraw => '預けた鍵を消す';
+
+  @override
+  String get settingsTokensSeparateDeposited => '別の鍵を預けました';
+
+  @override
+  String get settingsTokensNotifySection => '通知のトークン';
+
+  @override
+  String get settingsTokensNotifyIssued => '発行済み';
+
+  @override
+  String get settingsTokensNotifyAdd => '通知のトークンを足す(この端末を登録)';
+
+  @override
+  String get settingsTokensNotifyAddChild => '通知のトークンを足す(マクロ / ASTell 用)';
+
+  @override
+  String get settingsTokensIntroTitle => 'RASQ でのアクセストークンの使い方';
+
+  @override
+  String get settingsTokensIntroMessage =>
+      'アカウントページに SNS の投稿を出す / RASQ リストを開くとき、RASQ サーバーに SNS の鍵を預けます。やり方は 2 つです。\n\n・ログインの鍵をそのまま: 手間がかかりません。\n・別の鍵: 読むだけの鍵を別に取って預けます。ログインの鍵は端末から出ません。\n\nあとから「設定 → アクセストークンの管理」で変えられます。';
+
+  @override
+  String get settingsTokensIntroSeparate => '別の鍵にする';
+
+  @override
+  String get settingsTokensIntroSame => 'ログインの鍵のまま';
+
+  @override
+  String get settingsTokensKeyTitle => 'RASQ 向けの別の鍵';
+
+  @override
+  String get settingsTokensKeyStart => 'ブラウザで許可する';
+
+  @override
+  String get settingsTokensKeyComplete => '許可したら確認する';
+
+  @override
+  String get settingsTokensKeyUnsupported => 'この SNS では、別の鍵を取れません';
+
+  @override
+  String settingsTokensKeyLead(String account) {
+    return '$account に、読むだけに絞った別の鍵を取り、RASQ サーバーに預けます。ログインの鍵は端末から出ません。';
+  }
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) {
+    return '別のアカウント($got)で許可しました。$want で許可してください(取った鍵は捨てました)';
+  }
 
   @override
   String get shellColumnSplitSmallFixedLabel => '小型カラムの幅を固定';

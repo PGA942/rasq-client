@@ -109,6 +109,8 @@ final pluginRegistryProvider = Provider<PluginRegistry>((ref) {
       kind: SnsKind.mastodon,
       loadBytes: () async => (await rootBundle.load('assets/plugins/mastodon_wasm.wasm')).buffer.asUint8List(),
       authFlowFactory: brokeredAuthFactory(ref, provider: 'mastodon', pluginId: mastodonPluginId, kind: SnsKind.mastodon),
+      // RASQ 向けの読むだけの鍵 (D-618): 同じブローカーに `purpose: rasq`(Mastodon の `read` だけ)。
+      readOnlyAuthFlowFactory: brokeredAuthFactory(ref, provider: 'mastodon', pluginId: mastodonPluginId, kind: SnsKind.mastodon, purpose: 'rasq'),
       onFetchShape: onFetchShape,
     ))
     // Bluesky (D-175): wasm プラグイン。認証はハンドル + アプリパスワード(`sns.login` = createSession)。

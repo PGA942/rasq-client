@@ -62,6 +62,16 @@ abstract class SnsSession {
   // --- プロフィール編集 ---
   Future<UserProfile> updateProfile(ProfileUpdate update);
 
+  // --- ミュートワード (D-615) ---
+  /// SNS のミュートワードを読み書きできるか。false なら [mutedWords] / [setMutedWords] は unsupported。
+  bool get supportsMutedWords;
+
+  /// SNS のミュートワード。1 行 = 1 件: 空白で区切った語は「全部を含む」、`/…/` は正規表現(Misskey の mutedWords と同じ考え方)。
+  Future<List<String>> mutedWords();
+
+  /// SNS のミュートワードを [lines] で置き換える([mutedWords] と同じ形)。
+  Future<void> setMutedWords(List<String> lines);
+
   // --- リスト / ブックマーク(お気に入り) ---
   Future<List<UserListInfo>> lists();
 
@@ -260,6 +270,12 @@ abstract class SnsSessionBase implements SnsSession {
   Future<void> reportUser(String userId, String comment) => _unsupported('reportUser');
   @override
   Future<UserProfile> updateProfile(ProfileUpdate update) => _unsupported('updateProfile');
+  @override
+  bool get supportsMutedWords => false;
+  @override
+  Future<List<String>> mutedWords() => _unsupported('mutedWords');
+  @override
+  Future<void> setMutedWords(List<String> lines) => _unsupported('setMutedWords');
   @override
   Future<List<UserListInfo>> lists() => _unsupported('lists');
   @override

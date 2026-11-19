@@ -9,6 +9,7 @@ import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
 import '../plugins/slot_plugins.dart' show rootMessengerKeyProvider;
+import '../settings/blocked_collections.dart';
 
 /// RASQ リスト / 公開した RASQ クリップ (D-343/D-344) のプロバイダーと、追加 / 作成のシート。
 
@@ -32,7 +33,7 @@ final followingRasqCollectionsProvider = FutureProvider<List<RasqCollection>>((r
   final api = ref.watch(rasqCollectionsApiProvider);
   if (api == null || !ref.watch(hasRasqAccountProvider)) return const [];
   try {
-    return await api.following();
+    return withoutBlockedRasqCollections(ref.watch(blockedCollectionKeysProvider), await api.following());
   } catch (e) {
     debugPrint('rasq collections following: $e');
     return const [];
@@ -43,7 +44,8 @@ final followingRasqCollectionsProvider = FutureProvider<List<RasqCollection>>((r
 final accountRasqCollectionsProvider = FutureProvider.autoDispose.family<List<RasqCollection>, ({String handle, RasqCollectionKind kind})>((ref, k) async {
   final api = ref.watch(rasqCollectionsApiProvider);
   if (api == null) return const [];
-  return api.ofAccount(k.handle, k.kind);
+  // ブロックしたリスト / クリップ (D-616) は出さない。
+  return withoutBlockedRasqCollections(ref.watch(blockedCollectionKeysProvider), await api.ofAccount(k.handle, k.kind));
 });
 
 /// 詳細(ページを開いたとき)。資格のある人なら、Central がこの読み込みで取り直す。
@@ -184,3 +186,10 @@ Future<void> removeRasqListMember(RasqCollectionsApi api, String id, String key)
   final detail = await api.get(id, refresh: false);
   await api.putItems(id, [for (final i in detail.items) if (i.key != key) i.toJson()]);
 }
+
+/// RASQ のリスト / クリップの、ブロックの種類 (D-616)。
+BlockedCollectionKind blockedKindOfRasq(RasqCollectionKind k) => k == RasqCollectionKind.list ? BlockedCollectionKind.rasqList : BlockedCollectionKind.rasqClip;
+
+/// ブロックした RASQ のリスト / クリップを外す (D-616)。
+List<RasqCollection> withoutBlockedRasqCollections(Set<String> blocked, List<RasqCollection> items) =>
+    blocked.isEmpty ? items : [for (final c in items) if (!blocked.contains(blockedCollectionKey(blockedKindOfRasq(c.kind), c.id))) c];

@@ -1,4 +1,5 @@
 import '../post/post_bookmark_button.dart' show keepKnownBookmarks;
+import '../settings/blocked_words.dart' show blockedWordMatcherProvider, blockedWordsSignatureProvider;
 import '../../backend/orgate_client.dart';
 import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
@@ -188,7 +189,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       }
     }
     out.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return ref.read(childGateProvider).filterPosts(out);
+    return ref.read(blockedWordMatcherProvider).filter(ref.read(childGateProvider).filterPosts(out));
   }
 
   /// 見えなくなった (D-508)。
@@ -229,6 +230,8 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     }
     // チャイルドセーフ (D-307): 判定の強さ / 止める話題 / 見守りの時間が変われば取り直す。
     ref.watch(childGateProvider.select((g) => g.timelineSignature));
+    // ブロックしたワード (D-615): 足す / 外すと取り直す。
+    ref.watch(blockedWordsSignatureProvider);
     // DM / チャットの TL ([21]): DM を止めていれば取りに行かない(止めたら作り直して空に)。
     if (ref.watch(childGateProvider.select((g) => g.timelineKindBlockReason(kind.id))) != null) return const TimelineState();
     if (kind == childSafeWindowKind) return TimelineState(posts: await _fetchChildWindow());
@@ -366,7 +369,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       } catch (_) {}
     }
     _armClock(nodeGraphClockInterval(graph));
-    final folded = ref.read(childGateProvider).filterPosts(_foldDuplicates(result));
+    final folded = ref.read(blockedWordMatcherProvider).filter(ref.read(childGateProvider).filterPosts(_foldDuplicates(result)));
     ref.read(emojiCacheProvider.notifier).request({for (final p in folded) ...InlineSpans.emojiShortcodes(p.body), for (final p in folded) ...InlineSpans.emojiShortcodes(p.author.displayName)});
     return folded;
   }
@@ -450,7 +453,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     _bundleCursors = next;
     out.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     // チャイルドセーフ (D-307): 見せない投稿を落とす。
-    final visible = ref.read(childGateProvider).filterPosts(out);
+    final visible = ref.read(blockedWordMatcherProvider).filter(ref.read(childGateProvider).filterPosts(out));
     if (visible.length != out.length) {
       out
         ..clear()
@@ -480,7 +483,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
         final deco = await session.timelinePlugin.customize(spec.id, composed);
         _applyStates(composed, states);
         ref.read(emojiCacheProvider.notifier).request({for (final p in composed) ...InlineSpans.emojiShortcodes(p.body)});
-        return (Page(items: ref.read(childGateProvider).filterPosts(composed), nextCursor: base.nextCursor), states, deco);
+        return (Page(items: ref.read(blockedWordMatcherProvider).filter(ref.read(childGateProvider).filterPosts(composed)), nextCursor: base.nextCursor), states, deco);
       }
     }
     Page<Post> page;
@@ -604,6 +607,9 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     // チャイルドセーフ (D-307): 判定の強さ / 止める話題で見せない投稿を落とす(全 TL 共通、最後に掛ける)。
     final gate = ref.read(childGateProvider);
     if (gate.supervised) page = Page(items: gate.filterPosts(page.items), nextCursor: page.nextCursor);
+    // ブロックしたワード (D-615): 当たる投稿を落とす(全 TL 共通)。
+    final words = ref.read(blockedWordMatcherProvider);
+    if (!words.isEmpty) page = Page(items: words.filter(page.items), nextCursor: page.nextCursor);
     _applyStates(page.items, states);
     ref.read(emojiCacheProvider.notifier).request({for (final p in page.items) ...InlineSpans.emojiShortcodes(p.body), for (final p in page.items) ...InlineSpans.emojiShortcodes(p.author.displayName)});
     return (page, states, const TimelineDecorations());

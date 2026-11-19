@@ -29,6 +29,7 @@ import '../vc/vc_screen.dart' show searchAstellRooms;
 import 'node_tabs.dart';
 import 'tl_components.dart';
 import 'tl_config_store.dart';
+import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
 import '../media/viewer_sequence.dart';
 
 /// 画面の並び (D-442): TL のカスタマイズの「SNSタイムライン」の並びの順に、
@@ -301,7 +302,8 @@ class TlPostsDisplay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final shown = ref.watch(childGateProvider).filterPosts(posts);
+    // ブロックしたワード (D-615) も。
+    final shown = ref.watch(blockedWordMatcherProvider).filter(ref.watch(childGateProvider).filterPosts(posts));
     final children = switch (mode) {
       TlDisplayMode.timeline => _posts(context, ref, shown),
       TlDisplayMode.relational => _events(ref, shown),

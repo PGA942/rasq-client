@@ -14,6 +14,7 @@ import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
+import '../theme/icon_theme/icon_hint_defaults.dart' show watchAvatarRounded;
 import '../../shell/headers.dart';
 import '../../shell/third_column.dart' show fowColumnOf;
 import '../../session/session_providers.dart';
@@ -236,7 +237,7 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rounded = profile.avatarUrl == null ? false : ref.watch(iconThemeProvider(profile.avatarUrl.toString())).value?.basic.hints?.roundedFrame ?? false;
+    final rounded = watchAvatarRounded(ref, profile.avatarUrl);
     final scheme = Theme.of(context).colorScheme;
     final p = profile;
     final muted = RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant);

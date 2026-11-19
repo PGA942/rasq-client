@@ -37,6 +37,10 @@ abstract class SnsPlugin {
   /// the flow supports returning automatically (may be ignored).
   Future<AuthFlow> beginAuth(String host, {Uri? callback});
 
+  /// RASQ 向けの**読むだけの別の鍵**を取る連携を始める (D-618)。ログインの鍵とは別に、権限を読むだけに絞った鍵を取り、
+  /// RASQ サーバーに預ける(アカウントページの投稿・RASQ リスト)。対応していなければ [UnsupportedError]。
+  Future<AuthFlow> beginReadOnlyAuth(String host, {Uri? callback}) => throw UnsupportedError('${manifest.id} does not support a read-only key');
+
   /// Opens an authenticated session. Cheap; no network.
   SnsSession open(AccountSession session);
 }

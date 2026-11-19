@@ -99,8 +99,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('rasqPage.posts.snsHint.open')));
     await tester.pumpAndSettle();
     expect(find.byType(RasqProfileEditScreen), findsOneWidget);
-    // 預けるスイッチ(S-027)がある画面。
-    expect(find.text('投稿もアカウントページに出す', skipOffstage: false), findsOneWidget);
+    // 預けるスイッチ(S-027)がある画面。分けるモードでなければ、1 つにまとめたスイッチ (D-618)。
+    expect(find.text('この SNS の鍵を RASQ で使う', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('自分のページ: SNS の投稿が出ていれば、案内は出さない', (tester) async {

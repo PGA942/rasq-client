@@ -37,6 +37,8 @@ import '../nodeprog/tl_config_store.dart';
 import '../settings/settings_dsl.dart';
 import '../users/user_list.dart';
 import '../ads/timeline_ads.dart';
+import '../settings/blocked_collection_ui.dart';
+import '../settings/blocked_collections.dart';
 
 /// メンバーの id を返さないプラグイン(Mastodon / Bluesky の wasm は `memberIds: []`)のリストは、一覧の人数が
 /// 「0 ユーザー」になっていた(REC-06、2026-09-28 録画: 一覧 0 人・詳細 3 人)。空のものだけメンバーを取りに行って埋める。
@@ -56,7 +58,8 @@ Future<List<UserListInfo>> withMemberIds(SnsSession s, List<UserListInfo> lists)
 final listsProvider = FutureProvider.autoDispose<List<UserListInfo>>((ref) async {
   final s = ref.watch(currentSnsSessionProvider);
   if (s == null) return const [];
-  final lists = await withMemberIds(s, await s.lists());
+  // ブロックしたリスト (D-616) は出さない。
+  final lists = withoutBlockedCollections(ref.watch(blockedCollectionKeysProvider), await withMemberIds(s, await s.lists()), kind: BlockedCollectionKind.snsList, idOf: (l) => l.id, scope: s.account.instance);
   // チャイルドセーフ (D-314): 保護者の止める例に近い中身のリストは出さない(中身を確かめ終わってから出す)。
   final gate = ref.watch(childGateProvider);
   if (!gate.hasDenyExamples) return lists;
@@ -89,7 +92,7 @@ final listsForAccountProvider = FutureProvider.autoDispose.family<List<UserListI
   if (s == null) return const [];
   final List<UserListInfo> lists;
   try {
-    lists = await withMemberIds(s, await s.lists());
+    lists = withoutBlockedCollections(ref.watch(blockedCollectionKeysProvider), await withMemberIds(s, await s.lists()), kind: BlockedCollectionKind.snsList, idOf: (l) => l.id, scope: s.account.instance);
   } on UnsupportedError {
     return const [];
   }
@@ -105,7 +108,7 @@ final clipsForAccountProvider = FutureProvider.autoDispose.family<List<ClipInfo>
   if (s == null) return const [];
   final List<ClipInfo> clips;
   try {
-    clips = await s.clips();
+    clips = withoutBlockedCollections(ref.watch(blockedCollectionKeysProvider), await s.clips(), kind: BlockedCollectionKind.snsClip, idOf: (c) => c.id, scope: s.account.instance);
   } catch (_) {
     return const [];
   }
@@ -544,6 +547,11 @@ class ListDetailScreen extends ConsumerWidget {
     final topicScope = 'list:$listId';
     final loaded = tl.value?.posts ?? const <Post>[];
     final topics = indexForListTimeline(loaded);
+    // ブロックしたリスト (D-616): 中身は出さず、解除の口だけ。
+    final blocked = BlockedCollection(kind: BlockedCollectionKind.snsList, id: listId, title: info?.name ?? listId, scope: ref.watch(currentAccountProvider)?.instance);
+    if (ref.watch(blockedCollectionKeysProvider).contains(blocked.key)) {
+      return Scaffold(appBar: RasqPageHeader(title: info?.name ?? l10n.listsTitle, onMore: () => showBlockCollectionMenu(ref, context, blocked)), body: BlockedCollectionView(entryKey: blocked.key));
+    }
     // チャイルドセーフ (D-314): 止める例に近い中身のリストは開かない(一覧からも外している。リンクで来たとき)。
     final gate = ref.watch(childGateProvider);
     if (gate.hasDenyExamples) {
@@ -560,7 +568,8 @@ class ListDetailScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: RasqPageHeader(
           title: info?.name ?? l10n.listsTitle,
-          onMore: () {},
+          // ブロック (D-616)。
+          onMore: () => showBlockCollectionMenu(ref, context, blocked, onBlocked: () => Navigator.of(context).maybePop()),
           // リスト TL のカスタマイズ (D-124): TL 系は全部同 UI。デフォルトは
           // このリストの取得ノード(tl.list)から始まる。
           actions: [RasqIconButton(icon: Icons.settings, size: 20, tooltip: l10n.listsTimelineSettingsTooltip, onPressed: () => context.push(Routes.tlConfig('tl.list:$listId')))],

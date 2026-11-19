@@ -669,6 +669,15 @@ void main() {
       await expectLater(api.call('i'), throwsA(isA<SnsApiException>().having((e) => e.code.display, 'display', 'Error:401 Unauthorized')));
     });
   });
+  test('RASQ 向けの読むだけの鍵 (D-618): MiAuth は read:account / read:following だけを求める。ミュートワードの形の変換', () async {
+    final flow = await MisskeyPlugin().beginReadOnlyAuth('https://misskey.example/') as MiAuthFlow;
+    expect(flow.url.host, 'misskey.example');
+    expect(flow.url.queryParameters['permission'], 'read:account,read:following');
+    final login = await MisskeyPlugin().beginAuth('misskey.example') as MiAuthFlow;
+    expect(login.url.queryParameters['permission']!.split(','), contains('write:notes'), reason: 'ログインは今まで通り');
+    expect(misskeyMutedWordsToLines([['a', 'b'], '/x/']), ['a b', '/x/']);
+  });
+
 }
 
 class _Socket implements Exception {

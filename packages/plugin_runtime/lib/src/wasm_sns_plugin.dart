@@ -32,6 +32,7 @@ class WasmSnsPlugin extends SnsPlugin {
     this.fowPermissions = const {'widget'},
     this.nativeFetch = true,
     this.authFlowFactory,
+    this.readOnlyAuthFlowFactory,
     this.onFetchShape,
     this.onSessionToken,
   }) : _loadBytes = loadBytes; // ignore: prefer_initializing_formals
@@ -80,6 +81,9 @@ class WasmSnsPlugin extends SnsPlugin {
 
   /// 認証フローの供給元。null なら [beginAuth] は [UnsupportedError]。
   final Future<AuthFlow> Function(String host, {Uri? callback})? authFlowFactory;
+
+  /// RASQ 向けの読むだけの鍵の連携 (D-618)。無ければ [beginReadOnlyAuth] は未対応。
+  final Future<AuthFlow> Function(String host, {Uri? callback})? readOnlyAuthFlowFactory;
 
   /// テストでは false(ネットワークを持たないワーカーになり、net.fetch は
   /// B01 で返る)。
@@ -232,6 +236,13 @@ class WasmSnsPlugin extends SnsPlugin {
     if (factory == null) {
       throw UnsupportedError(rasqDesignL10n.designRrlNoAuthFlow(manifest.id));
     }
+    return factory(normalizeHost(host), callback: callback);
+  }
+
+  @override
+  Future<AuthFlow> beginReadOnlyAuth(String host, {Uri? callback}) {
+    final factory = readOnlyAuthFlowFactory;
+    if (factory == null) return super.beginReadOnlyAuth(host, callback: callback);
     return factory(normalizeHost(host), callback: callback);
   }
 

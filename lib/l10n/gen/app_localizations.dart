@@ -18116,6 +18116,30 @@ abstract class AppLocalizations {
   /// **'同意して使う'**
   String get profileEditSnsPostsCollectionsAgree;
 
+  /// プロフィール編集: RASQ で使う鍵の統一のスイッチ (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'この SNS の鍵を RASQ で使う'**
+  String get profileEditSnsKeyTitle;
+
+  /// プロフィール編集: RASQ で使う鍵の統一のスイッチ (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントページの投稿と RASQ リストに使います(入れるときに確認が出ます)'**
+  String get profileEditSnsKeySubtitle;
+
+  /// プロフィール編集: RASQ で使う鍵の統一のスイッチ (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵を RASQ で使います'**
+  String get profileEditSnsKeyConsentTitle;
+
+  /// No description provided for @profileEditSnsKeyConsentMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'{account} のログインの鍵を RASQ サーバーに預け、次の 2 つに使います。\n\n・公開とホームの投稿を、RASQ のアカウントページで誰でも見られるようにする\n・RASQ リスト / クリップを開いたとき、フォローの確認と公開の投稿の取得\n\nサーバーは鍵を復号して使います。スイッチを切ると、預けた鍵と取った投稿を消します。'**
+  String profileEditSnsKeyConsentMessage(String account);
+
   /// No description provided for @profileEditSnsPostsCollectionsFailed.
   ///
   /// In ja, this message translates to:
@@ -22076,6 +22100,102 @@ abstract class AppLocalizations {
   /// **'トレンド'**
   String get searchWordTrend;
 
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'画像'**
+  String get searchMediaImage;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'音声'**
+  String get searchMediaAudio;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'動画'**
+  String get searchMediaVideo;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探せるキャッシュネットワークが設定されていません'**
+  String get searchMediaNoCdn;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルが大きすぎます'**
+  String get searchMediaTooLarge;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'添付するメディア'**
+  String get searchMediaPickTitle;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグイン'**
+  String get searchMediaByPlugin;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'探す'**
+  String get searchMediaSearch;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'添付を外す'**
+  String get searchMediaRemove;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探す'**
+  String get searchMediaAdd;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探した結果'**
+  String get searchMediaResultsTitle;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'探せませんでした'**
+  String get searchMediaErrorTitle;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度'**
+  String get searchMediaRetry;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'似ている投稿は見つかりませんでした'**
+  String get searchMediaEmpty;
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'探せませんでした: {message}'**
+  String searchMediaFailed(String message);
+
+  /// 検索欄のメディアで探す (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'{percent}%'**
+  String searchMediaScore(int percent);
+
   /// 読み上げ: 畳んだ検索欄の右端の、有効な絞り込みの小さいチップ。押すと絞り込みが開く (D-601)
   ///
   /// In ja, this message translates to:
@@ -23207,6 +23327,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'複数選択モードで、RASQ アカウントの行も選べるようになります(通常投稿 / ノード連動)。届け方と絞り込みは「投稿先のカスタマイズ」の RASQ のタブで決めます。RASQ の上限(1000 文字 / 添付 6 つ / 投票 6 個 / 投稿 3 件)を超える投稿は、RASQ へは送られません'**
   String get settingsComposerRasqLinkedDetail;
+
+  /// 設定「投稿コンポーザー」: 公開範囲の既定 (D-614)
+  ///
+  /// In ja, this message translates to:
+  /// **'公開範囲の既定'**
+  String get settingsComposerDefaultVisibilityTitle;
+
+  /// 設定「投稿コンポーザー」: 公開範囲の既定 (D-614)
+  ///
+  /// In ja, this message translates to:
+  /// **'前回の選択(アプリを開いている間)'**
+  String get settingsComposerDefaultVisibilityLast;
+
+  /// 設定「投稿コンポーザー」: 公開範囲の既定 (D-614)
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿コンポーザーを開いたときの公開範囲です。その SNS で選べない範囲は、選べる範囲になります。返信と DM は今まで通りです。'**
+  String get settingsComposerDefaultVisibilityNote;
 
   /// No description provided for @settingsEmomTitle.
   ///
@@ -24436,6 +24574,132 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ミュート中'**
   String get settingsMuteBlockMutingButton;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ワードを足す(空白で区切ると全部を含むもの、/…/ は正規表現)'**
+  String get settingsMuteBlockWordsHint;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'足す'**
+  String get settingsMuteBlockWordsAdd;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'当たる投稿は、タイムライン・検索・通知に出しません(この端末の全アカウント)。'**
+  String get settingsMuteBlockWordsNote;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS のミュートワードにも反映'**
+  String get settingsMuteBlockWordsSyncTitle;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'足す / 外すたびに、対応している SNS(いまは Misskey)のアカウントにも'**
+  String get settingsMuteBlockWordsSyncSubtitle;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS のミュートワードを取り込む'**
+  String get settingsMuteBlockWordsImport;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックしたワードはありません'**
+  String get settingsMuteBlockWordsEmpty;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'外す'**
+  String get settingsMuteBlockWordsRemove;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロック中です'**
+  String get settingsMuteBlockCollectionBlockedTitle;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'このリスト / クリップはブロックしています。解除すると中身を見られます。'**
+  String get settingsMuteBlockCollectionBlockedHint;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックを解除'**
+  String get settingsMuteBlockCollectionUnblock;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロック'**
+  String get settingsMuteBlockCollectionBlock;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックしたリスト / クリップはありません'**
+  String get settingsMuteBlockCollectionsEmpty;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'リストやクリップの「…」からブロックできます。ブロックしたものは一覧に出さず、開いても中身を出しません。SNS にこの機能が無いため、ブロックはこの端末だけです。'**
+  String get settingsMuteBlockCollectionsHint;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ リスト'**
+  String get settingsMuteBlockCollectionKindRasqList;
+
+  /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ クリップ'**
+  String get settingsMuteBlockCollectionKindRasqClip;
+
+  /// No description provided for @settingsMuteBlockWordsImported.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count} 件取り込みました}}'**
+  String settingsMuteBlockWordsImported(int count);
+
+  /// No description provided for @settingsMuteBlockWordsSyncFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS に反映できませんでした: {accounts}'**
+  String settingsMuteBlockWordsSyncFailed(String accounts);
+
+  /// No description provided for @settingsMuteBlockCollectionBlockedSnack.
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」をブロックしました(設定の「ミュート/ブロック」で解除できます)'**
+  String settingsMuteBlockCollectionBlockedSnack(String title);
+
+  /// No description provided for @settingsMuteBlockCollectionKindSnsList.
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS のリスト({server})'**
+  String settingsMuteBlockCollectionKindSnsList(String server);
+
+  /// No description provided for @settingsMuteBlockCollectionKindSnsClip.
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS のクリップ({server})'**
+  String settingsMuteBlockCollectionKindSnsClip(String server);
 
   /// No description provided for @settingsNotifyTokenTitle.
   ///
@@ -26093,6 +26357,150 @@ abstract class AppLocalizations {
   /// **'添付の既定の並びは横(5 枚以上は 4:3 の窓に 2 枚ずつの列を横に送る)。オンにすると 4 枚目に「+N」。縦の並び(作者のアイコンのテーマ)はいつも 4 枚まで、スレッドの展開はいつも全部。投稿のバーの切り替え(長押しでアクションバーの編集へ)と同じ設定です'**
   String get settingsPagesAppearanceTimelineMediaLimitFourDetail;
 
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンに設定が無い人の表示'**
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンに枠の形と画像の並びを埋め込んでいる人は、その人の設定で表示します。埋め込んでいない人には、ここで選んだ形と並びを使います。'**
+  String get settingsPagesAppearanceTimelineHintDefaultsText;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンの形'**
+  String get settingsPagesAppearanceTimelineIconShapeTitle;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'丸'**
+  String get settingsPagesAppearanceTimelineIconShapeCircle;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'角丸'**
+  String get settingsPagesAppearanceTimelineIconShapeRounded;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'画像の並び'**
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'自動(枚数で決める)'**
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'横に並べる(形はそのまま)'**
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'横に詰める'**
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'縦に並べる(形はそのまま)'**
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical;
+
+  /// 設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)
+  ///
+  /// In ja, this message translates to:
+  /// **'縦に詰める'**
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'キャッシュネットワークの設定'**
+  String get settingsSearchCdnTitle;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'検索とトレンドを CDN(キャッシュネットワーク)から読みます。CDN にメディアの口があれば、検索欄の + から画像・音声・動画でも探せます。CDN には誰が探したかを送りません。'**
+  String get settingsSearchCdnCaption;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'CDN の URL'**
+  String get settingsSearchCdnUrl;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get settingsSearchCdnSave;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'状態'**
+  String get settingsSearchCdnStatus;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'未設定(各 SNS から直接読みます)'**
+  String get settingsSearchCdnNotSet;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'つながりません(各 SNS から直接読みます)'**
+  String get settingsSearchCdnUnreachable;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'取り決め'**
+  String get settingsSearchCdnProtocol;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探す'**
+  String get settingsSearchCdnMedia;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get settingsSearchCdnMediaNone;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで探すプラグイン'**
+  String get settingsSearchCdnPlugins;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'入っていません(スロット search.media)'**
+  String get settingsSearchCdnPluginsNone;
+
+  /// 設定: 検索 / トレンドの CDN (D-620)
+  ///
+  /// In ja, this message translates to:
+  /// **'つながっています: {name}'**
+  String settingsSearchCdnConnected(String name);
+
   /// No description provided for @settingsSectionsPluginsTitle.
   ///
   /// In ja, this message translates to:
@@ -26654,13 +27062,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionsTrendCdnSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'準備中'**
+  /// **'CDN の URL とメディアで探す'**
   String get settingsSectionsTrendCdnSubtitle;
 
   /// No description provided for @settingsSectionsTrendCdnDetail.
   ///
   /// In ja, this message translates to:
-  /// **'未提供(第二期)'**
+  /// **'検索とトレンドを CDN から読みます。CDN にメディアの口があれば、画像・音声・動画でも探せます(取り決めは RASQ Search CDN v1)'**
   String get settingsSectionsTrendCdnDetail;
 
   /// No description provided for @settingsSectionsRaiTitle.
@@ -27814,6 +28222,204 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'「ログイン中の端末」でその端末をログアウトさせると、その端末の鍵も消えます。外した端末は、それまでに受け取ったアクセストークンを持っています(心当たりが無ければ、SNS 側でもログアウトしてください)。'**
   String get settingsSnsShareRemovedDetail;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'アクセストークンの管理'**
+  String get settingsTokensTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS の鍵・RASQ に預けた鍵・通知のトークン'**
+  String get settingsTokensRowSubtitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'どの鍵がどこにあるかを見渡し、外したり取り直したりできます。'**
+  String get settingsTokensCaption;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ 向けに別の鍵を使う'**
+  String get settingsTokensSeparateTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントページの投稿と RASQ リストには、読むだけに絞った別の鍵を取って預けます'**
+  String get settingsTokensSeparateOn;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵をそのまま預けます(スイッチは 1 つ)'**
+  String get settingsTokensSeparateOff;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS アカウントの鍵'**
+  String get settingsTokensSnsSection;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵: この端末にあります'**
+  String get settingsTokensLoginHere;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵: この端末にはありません'**
+  String get settingsTokensLoginNone;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ に預けた鍵'**
+  String get settingsTokensVaultTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get settingsTokensVaultNone;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵'**
+  String get settingsTokensVaultLogin;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵(読むだけ)'**
+  String get settingsTokensVaultSeparate;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'鍵は預けていません(公開の API で読みます)'**
+  String get settingsTokensVaultBluesky;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'使えません'**
+  String get settingsTokensVaultUnavailable;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵を取って預ける'**
+  String get settingsTokensGetSeparate;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵を取り直す'**
+  String get settingsTokensRegetSeparate;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'預けた鍵を消す'**
+  String get settingsTokensWithdraw;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵を預けました'**
+  String get settingsTokensSeparateDeposited;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'通知のトークン'**
+  String get settingsTokensNotifySection;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'発行済み'**
+  String get settingsTokensNotifyIssued;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'通知のトークンを足す(この端末を登録)'**
+  String get settingsTokensNotifyAdd;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'通知のトークンを足す(マクロ / ASTell 用)'**
+  String get settingsTokensNotifyAddChild;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ でのアクセストークンの使い方'**
+  String get settingsTokensIntroTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントページに SNS の投稿を出す / RASQ リストを開くとき、RASQ サーバーに SNS の鍵を預けます。やり方は 2 つです。\n\n・ログインの鍵をそのまま: 手間がかかりません。\n・別の鍵: 読むだけの鍵を別に取って預けます。ログインの鍵は端末から出ません。\n\nあとから「設定 → アクセストークンの管理」で変えられます。'**
+  String get settingsTokensIntroMessage;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵にする'**
+  String get settingsTokensIntroSeparate;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵のまま'**
+  String get settingsTokensIntroSame;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ 向けの別の鍵'**
+  String get settingsTokensKeyTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブラウザで許可する'**
+  String get settingsTokensKeyStart;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'許可したら確認する'**
+  String get settingsTokensKeyComplete;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'この SNS では、別の鍵を取れません'**
+  String get settingsTokensKeyUnsupported;
+
+  /// No description provided for @settingsTokensKeyLead.
+  ///
+  /// In ja, this message translates to:
+  /// **'{account} に、読むだけに絞った別の鍵を取り、RASQ サーバーに預けます。ログインの鍵は端末から出ません。'**
+  String settingsTokensKeyLead(String account);
+
+  /// No description provided for @settingsTokensKeyWrongAccount.
+  ///
+  /// In ja, this message translates to:
+  /// **'別のアカウント({got})で許可しました。{want} で許可してください(取った鍵は捨てました)'**
+  String settingsTokensKeyWrongAccount(String got, String want);
 
   /// No description provided for @shellColumnSplitSmallFixedLabel.
   ///

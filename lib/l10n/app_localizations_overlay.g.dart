@@ -2984,6 +2984,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profileEditShowOnSnsLabel': [],
     'profileEditShowOnSnsSubtitle': [],
     'profileEditShowOnSnsTitle': [],
+    'profileEditSnsKeyConsentMessage': ['account'],
+    'profileEditSnsKeyConsentTitle': [],
+    'profileEditSnsKeySubtitle': [],
+    'profileEditSnsKeyTitle': [],
     'profileEditSnsPostsAgreeDeposit': [],
     'profileEditSnsPostsAgreeShow': [],
     'profileEditSnsPostsBlueskyConsentMessage': ['account'],
@@ -3665,6 +3669,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'searchChildSafeTrendBlocked': [],
     'searchFilterSummarySemantics': [],
     'searchHint': [],
+    'searchMediaAdd': [],
+    'searchMediaAudio': [],
+    'searchMediaByPlugin': [],
+    'searchMediaEmpty': [],
+    'searchMediaErrorTitle': [],
+    'searchMediaFailed': ['message'],
+    'searchMediaImage': [],
+    'searchMediaNoCdn': [],
+    'searchMediaPickTitle': [],
+    'searchMediaRemove': [],
+    'searchMediaResultsTitle': [],
+    'searchMediaRetry': [],
+    'searchMediaScore': ['percent'],
+    'searchMediaSearch': [],
+    'searchMediaTooLarge': [],
+    'searchMediaVideo': [],
     'searchPeriodAll': [],
     'searchPeriodChip': [],
     'searchPeriodDay': [],
@@ -3858,6 +3878,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsComposerAutoAccountDetail': [],
     'settingsComposerAutoAccountSubtitle': [],
     'settingsComposerAutoAccountTitle': [],
+    'settingsComposerDefaultVisibilityLast': [],
+    'settingsComposerDefaultVisibilityNote': [],
+    'settingsComposerDefaultVisibilityTitle': [],
     'settingsComposerRasqLinkedDetail': [],
     'settingsComposerRasqLinkedSubtitle': [],
     'settingsComposerRasqLinkedTitle': [],
@@ -4056,6 +4079,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsMuteBlockBlockedUsers': [],
     'settingsMuteBlockBlockedWords': [],
     'settingsMuteBlockBlockingButton': [],
+    'settingsMuteBlockCollectionBlock': [],
+    'settingsMuteBlockCollectionBlockedHint': [],
+    'settingsMuteBlockCollectionBlockedSnack': ['title'],
+    'settingsMuteBlockCollectionBlockedTitle': [],
+    'settingsMuteBlockCollectionKindRasqClip': [],
+    'settingsMuteBlockCollectionKindRasqList': [],
+    'settingsMuteBlockCollectionKindSnsClip': ['server'],
+    'settingsMuteBlockCollectionKindSnsList': ['server'],
+    'settingsMuteBlockCollectionUnblock': [],
+    'settingsMuteBlockCollectionsEmpty': [],
+    'settingsMuteBlockCollectionsHint': [],
     'settingsMuteBlockComingSoonDetail': [],
     'settingsMuteBlockComingSoonHint': [],
     'settingsMuteBlockMuteButton': [],
@@ -4065,6 +4099,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsMuteBlockNoMutedUsers': [],
     'settingsMuteBlockRetryButton': [],
     'settingsMuteBlockTitle': [],
+    'settingsMuteBlockWordsAdd': [],
+    'settingsMuteBlockWordsEmpty': [],
+    'settingsMuteBlockWordsHint': [],
+    'settingsMuteBlockWordsImport': [],
+    'settingsMuteBlockWordsImported': ['count'],
+    'settingsMuteBlockWordsNote': [],
+    'settingsMuteBlockWordsRemove': [],
+    'settingsMuteBlockWordsSyncFailed': ['accounts'],
+    'settingsMuteBlockWordsSyncSubtitle': [],
+    'settingsMuteBlockWordsSyncTitle': [],
     'settingsNotifyTokenCaption': [],
     'settingsNotifyTokenCaptionDetail': [],
     'settingsNotifyTokenChildIssued': [],
@@ -4179,6 +4223,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceTimelineEdgeTilesDetail': [],
     'settingsPagesAppearanceTimelineEdgeTilesSubtitle': [],
     'settingsPagesAppearanceTimelineEdgeTilesTitle': [],
+    'settingsPagesAppearanceTimelineHintDefaultsText': [],
+    'settingsPagesAppearanceTimelineHintDefaultsTitle': [],
+    'settingsPagesAppearanceTimelineIconShapeCircle': [],
+    'settingsPagesAppearanceTimelineIconShapeRounded': [],
+    'settingsPagesAppearanceTimelineIconShapeTitle': [],
+    'settingsPagesAppearanceTimelineMediaArrangementAuto': [],
+    'settingsPagesAppearanceTimelineMediaArrangementHorizontal': [],
+    'settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked': [],
+    'settingsPagesAppearanceTimelineMediaArrangementTitle': [],
+    'settingsPagesAppearanceTimelineMediaArrangementVertical': [],
+    'settingsPagesAppearanceTimelineMediaArrangementVerticalPacked': [],
     'settingsPagesAppearanceTimelineMediaLimitFourDetail': [],
     'settingsPagesAppearanceTimelineMediaLimitFourSubtitle': [],
     'settingsPagesAppearanceTimelineMediaLimitFourTitle': [],
@@ -4341,6 +4396,19 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesTrendCdnTitle': [],
     'settingsPagesTrendCdnValueRow1Title': [],
     'settingsPagesTrendCdnValueRow1Value': [],
+    'settingsSearchCdnCaption': [],
+    'settingsSearchCdnConnected': ['name'],
+    'settingsSearchCdnMedia': [],
+    'settingsSearchCdnMediaNone': [],
+    'settingsSearchCdnNotSet': [],
+    'settingsSearchCdnPlugins': [],
+    'settingsSearchCdnPluginsNone': [],
+    'settingsSearchCdnProtocol': [],
+    'settingsSearchCdnSave': [],
+    'settingsSearchCdnStatus': [],
+    'settingsSearchCdnTitle': [],
+    'settingsSearchCdnUnreachable': [],
+    'settingsSearchCdnUrl': [],
     'settingsSectionsAboutAstellTermsTitle': [],
     'settingsSectionsAboutBillingTitle': [],
     'settingsSectionsAboutCommerceTitle': [],
@@ -4628,6 +4696,39 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSnsShareSubtitleUnsupported': [],
     'settingsSnsShareSwitchTitle': [],
     'settingsSnsShareThisDeviceSuffix': [],
+    'settingsTokensCaption': [],
+    'settingsTokensGetSeparate': [],
+    'settingsTokensIntroMessage': [],
+    'settingsTokensIntroSame': [],
+    'settingsTokensIntroSeparate': [],
+    'settingsTokensIntroTitle': [],
+    'settingsTokensKeyComplete': [],
+    'settingsTokensKeyLead': ['account'],
+    'settingsTokensKeyStart': [],
+    'settingsTokensKeyTitle': [],
+    'settingsTokensKeyUnsupported': [],
+    'settingsTokensKeyWrongAccount': ['got', 'want'],
+    'settingsTokensLoginHere': [],
+    'settingsTokensLoginNone': [],
+    'settingsTokensNotifyAdd': [],
+    'settingsTokensNotifyAddChild': [],
+    'settingsTokensNotifyIssued': [],
+    'settingsTokensNotifySection': [],
+    'settingsTokensRegetSeparate': [],
+    'settingsTokensRowSubtitle': [],
+    'settingsTokensSeparateDeposited': [],
+    'settingsTokensSeparateOff': [],
+    'settingsTokensSeparateOn': [],
+    'settingsTokensSeparateTitle': [],
+    'settingsTokensSnsSection': [],
+    'settingsTokensTitle': [],
+    'settingsTokensVaultBluesky': [],
+    'settingsTokensVaultLogin': [],
+    'settingsTokensVaultNone': [],
+    'settingsTokensVaultSeparate': [],
+    'settingsTokensVaultTitle': [],
+    'settingsTokensVaultUnavailable': [],
+    'settingsTokensWithdraw': [],
     'shellAccountActionsTooltip': [],
     'shellAccountAppealCaption': [],
     'shellAccountAppealCaptionDetail': [],
@@ -14890,6 +14991,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get profileEditShowOnSnsTitle => RasqLangOverride.text(localeName, domain, 'profileEditShowOnSnsTitle') ?? base.profileEditShowOnSnsTitle;
 
   @override
+  String profileEditSnsKeyConsentMessage(String account) => RasqLangOverride.text(localeName, domain, 'profileEditSnsKeyConsentMessage', {'account': account}) ?? base.profileEditSnsKeyConsentMessage(account);
+
+  @override
+  String get profileEditSnsKeyConsentTitle => RasqLangOverride.text(localeName, domain, 'profileEditSnsKeyConsentTitle') ?? base.profileEditSnsKeyConsentTitle;
+
+  @override
+  String get profileEditSnsKeySubtitle => RasqLangOverride.text(localeName, domain, 'profileEditSnsKeySubtitle') ?? base.profileEditSnsKeySubtitle;
+
+  @override
+  String get profileEditSnsKeyTitle => RasqLangOverride.text(localeName, domain, 'profileEditSnsKeyTitle') ?? base.profileEditSnsKeyTitle;
+
+  @override
   String get profileEditSnsPostsAgreeDeposit => RasqLangOverride.text(localeName, domain, 'profileEditSnsPostsAgreeDeposit') ?? base.profileEditSnsPostsAgreeDeposit;
 
   @override
@@ -16933,6 +17046,54 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get searchHint => RasqLangOverride.text(localeName, domain, 'searchHint') ?? base.searchHint;
 
   @override
+  String get searchMediaAdd => RasqLangOverride.text(localeName, domain, 'searchMediaAdd') ?? base.searchMediaAdd;
+
+  @override
+  String get searchMediaAudio => RasqLangOverride.text(localeName, domain, 'searchMediaAudio') ?? base.searchMediaAudio;
+
+  @override
+  String get searchMediaByPlugin => RasqLangOverride.text(localeName, domain, 'searchMediaByPlugin') ?? base.searchMediaByPlugin;
+
+  @override
+  String get searchMediaEmpty => RasqLangOverride.text(localeName, domain, 'searchMediaEmpty') ?? base.searchMediaEmpty;
+
+  @override
+  String get searchMediaErrorTitle => RasqLangOverride.text(localeName, domain, 'searchMediaErrorTitle') ?? base.searchMediaErrorTitle;
+
+  @override
+  String searchMediaFailed(String message) => RasqLangOverride.text(localeName, domain, 'searchMediaFailed', {'message': message}) ?? base.searchMediaFailed(message);
+
+  @override
+  String get searchMediaImage => RasqLangOverride.text(localeName, domain, 'searchMediaImage') ?? base.searchMediaImage;
+
+  @override
+  String get searchMediaNoCdn => RasqLangOverride.text(localeName, domain, 'searchMediaNoCdn') ?? base.searchMediaNoCdn;
+
+  @override
+  String get searchMediaPickTitle => RasqLangOverride.text(localeName, domain, 'searchMediaPickTitle') ?? base.searchMediaPickTitle;
+
+  @override
+  String get searchMediaRemove => RasqLangOverride.text(localeName, domain, 'searchMediaRemove') ?? base.searchMediaRemove;
+
+  @override
+  String get searchMediaResultsTitle => RasqLangOverride.text(localeName, domain, 'searchMediaResultsTitle') ?? base.searchMediaResultsTitle;
+
+  @override
+  String get searchMediaRetry => RasqLangOverride.text(localeName, domain, 'searchMediaRetry') ?? base.searchMediaRetry;
+
+  @override
+  String searchMediaScore(int percent) => RasqLangOverride.text(localeName, domain, 'searchMediaScore', {'percent': percent}) ?? base.searchMediaScore(percent);
+
+  @override
+  String get searchMediaSearch => RasqLangOverride.text(localeName, domain, 'searchMediaSearch') ?? base.searchMediaSearch;
+
+  @override
+  String get searchMediaTooLarge => RasqLangOverride.text(localeName, domain, 'searchMediaTooLarge') ?? base.searchMediaTooLarge;
+
+  @override
+  String get searchMediaVideo => RasqLangOverride.text(localeName, domain, 'searchMediaVideo') ?? base.searchMediaVideo;
+
+  @override
   String get searchPeriodAll => RasqLangOverride.text(localeName, domain, 'searchPeriodAll') ?? base.searchPeriodAll;
 
   @override
@@ -17510,6 +17671,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsComposerAutoAccountTitle => RasqLangOverride.text(localeName, domain, 'settingsComposerAutoAccountTitle') ?? base.settingsComposerAutoAccountTitle;
+
+  @override
+  String get settingsComposerDefaultVisibilityLast => RasqLangOverride.text(localeName, domain, 'settingsComposerDefaultVisibilityLast') ?? base.settingsComposerDefaultVisibilityLast;
+
+  @override
+  String get settingsComposerDefaultVisibilityNote => RasqLangOverride.text(localeName, domain, 'settingsComposerDefaultVisibilityNote') ?? base.settingsComposerDefaultVisibilityNote;
+
+  @override
+  String get settingsComposerDefaultVisibilityTitle => RasqLangOverride.text(localeName, domain, 'settingsComposerDefaultVisibilityTitle') ?? base.settingsComposerDefaultVisibilityTitle;
 
   @override
   String get settingsComposerRasqLinkedDetail => RasqLangOverride.text(localeName, domain, 'settingsComposerRasqLinkedDetail') ?? base.settingsComposerRasqLinkedDetail;
@@ -18106,6 +18276,39 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsMuteBlockBlockingButton => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockBlockingButton') ?? base.settingsMuteBlockBlockingButton;
 
   @override
+  String get settingsMuteBlockCollectionBlock => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionBlock') ?? base.settingsMuteBlockCollectionBlock;
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionBlockedHint') ?? base.settingsMuteBlockCollectionBlockedHint;
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionBlockedSnack', {'title': title}) ?? base.settingsMuteBlockCollectionBlockedSnack(title);
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionBlockedTitle') ?? base.settingsMuteBlockCollectionBlockedTitle;
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionKindRasqClip') ?? base.settingsMuteBlockCollectionKindRasqClip;
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionKindRasqList') ?? base.settingsMuteBlockCollectionKindRasqList;
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionKindSnsClip', {'server': server}) ?? base.settingsMuteBlockCollectionKindSnsClip(server);
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionKindSnsList', {'server': server}) ?? base.settingsMuteBlockCollectionKindSnsList(server);
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionUnblock') ?? base.settingsMuteBlockCollectionUnblock;
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionsEmpty') ?? base.settingsMuteBlockCollectionsEmpty;
+
+  @override
+  String get settingsMuteBlockCollectionsHint => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockCollectionsHint') ?? base.settingsMuteBlockCollectionsHint;
+
+  @override
   String get settingsMuteBlockComingSoonDetail => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockComingSoonDetail') ?? base.settingsMuteBlockComingSoonDetail;
 
   @override
@@ -18131,6 +18334,36 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsMuteBlockTitle => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockTitle') ?? base.settingsMuteBlockTitle;
+
+  @override
+  String get settingsMuteBlockWordsAdd => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsAdd') ?? base.settingsMuteBlockWordsAdd;
+
+  @override
+  String get settingsMuteBlockWordsEmpty => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsEmpty') ?? base.settingsMuteBlockWordsEmpty;
+
+  @override
+  String get settingsMuteBlockWordsHint => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsHint') ?? base.settingsMuteBlockWordsHint;
+
+  @override
+  String get settingsMuteBlockWordsImport => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsImport') ?? base.settingsMuteBlockWordsImport;
+
+  @override
+  String settingsMuteBlockWordsImported(int count) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsImported', {'count': count}) ?? base.settingsMuteBlockWordsImported(count);
+
+  @override
+  String get settingsMuteBlockWordsNote => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsNote') ?? base.settingsMuteBlockWordsNote;
+
+  @override
+  String get settingsMuteBlockWordsRemove => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsRemove') ?? base.settingsMuteBlockWordsRemove;
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsSyncFailed', {'accounts': accounts}) ?? base.settingsMuteBlockWordsSyncFailed(accounts);
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsSyncSubtitle') ?? base.settingsMuteBlockWordsSyncSubtitle;
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockWordsSyncTitle') ?? base.settingsMuteBlockWordsSyncTitle;
 
   @override
   String get settingsNotifyTokenCaption => RasqLangOverride.text(localeName, domain, 'settingsNotifyTokenCaption') ?? base.settingsNotifyTokenCaption;
@@ -18473,6 +18706,39 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceTimelineEdgeTilesTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineEdgeTilesTitle') ?? base.settingsPagesAppearanceTimelineEdgeTilesTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineHintDefaultsText') ?? base.settingsPagesAppearanceTimelineHintDefaultsText;
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineHintDefaultsTitle') ?? base.settingsPagesAppearanceTimelineHintDefaultsTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineIconShapeCircle') ?? base.settingsPagesAppearanceTimelineIconShapeCircle;
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineIconShapeRounded') ?? base.settingsPagesAppearanceTimelineIconShapeRounded;
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineIconShapeTitle') ?? base.settingsPagesAppearanceTimelineIconShapeTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementAuto') ?? base.settingsPagesAppearanceTimelineMediaArrangementAuto;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementHorizontal') ?? base.settingsPagesAppearanceTimelineMediaArrangementHorizontal;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked') ?? base.settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementTitle') ?? base.settingsPagesAppearanceTimelineMediaArrangementTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementVertical') ?? base.settingsPagesAppearanceTimelineMediaArrangementVertical;
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaArrangementVerticalPacked') ?? base.settingsPagesAppearanceTimelineMediaArrangementVerticalPacked;
 
   @override
   String get settingsPagesAppearanceTimelineMediaLimitFourDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineMediaLimitFourDetail') ?? base.settingsPagesAppearanceTimelineMediaLimitFourDetail;
@@ -18959,6 +19225,45 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesTrendCdnValueRow1Value => RasqLangOverride.text(localeName, domain, 'settingsPagesTrendCdnValueRow1Value') ?? base.settingsPagesTrendCdnValueRow1Value;
+
+  @override
+  String get settingsSearchCdnCaption => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnCaption') ?? base.settingsSearchCdnCaption;
+
+  @override
+  String settingsSearchCdnConnected(String name) => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnConnected', {'name': name}) ?? base.settingsSearchCdnConnected(name);
+
+  @override
+  String get settingsSearchCdnMedia => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnMedia') ?? base.settingsSearchCdnMedia;
+
+  @override
+  String get settingsSearchCdnMediaNone => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnMediaNone') ?? base.settingsSearchCdnMediaNone;
+
+  @override
+  String get settingsSearchCdnNotSet => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnNotSet') ?? base.settingsSearchCdnNotSet;
+
+  @override
+  String get settingsSearchCdnPlugins => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnPlugins') ?? base.settingsSearchCdnPlugins;
+
+  @override
+  String get settingsSearchCdnPluginsNone => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnPluginsNone') ?? base.settingsSearchCdnPluginsNone;
+
+  @override
+  String get settingsSearchCdnProtocol => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnProtocol') ?? base.settingsSearchCdnProtocol;
+
+  @override
+  String get settingsSearchCdnSave => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnSave') ?? base.settingsSearchCdnSave;
+
+  @override
+  String get settingsSearchCdnStatus => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnStatus') ?? base.settingsSearchCdnStatus;
+
+  @override
+  String get settingsSearchCdnTitle => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnTitle') ?? base.settingsSearchCdnTitle;
+
+  @override
+  String get settingsSearchCdnUnreachable => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnUnreachable') ?? base.settingsSearchCdnUnreachable;
+
+  @override
+  String get settingsSearchCdnUrl => RasqLangOverride.text(localeName, domain, 'settingsSearchCdnUrl') ?? base.settingsSearchCdnUrl;
 
   @override
   String get settingsSectionsAboutAstellTermsTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAboutAstellTermsTitle') ?? base.settingsSectionsAboutAstellTermsTitle;
@@ -19820,6 +20125,105 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSnsShareThisDeviceSuffix => RasqLangOverride.text(localeName, domain, 'settingsSnsShareThisDeviceSuffix') ?? base.settingsSnsShareThisDeviceSuffix;
+
+  @override
+  String get settingsTokensCaption => RasqLangOverride.text(localeName, domain, 'settingsTokensCaption') ?? base.settingsTokensCaption;
+
+  @override
+  String get settingsTokensGetSeparate => RasqLangOverride.text(localeName, domain, 'settingsTokensGetSeparate') ?? base.settingsTokensGetSeparate;
+
+  @override
+  String get settingsTokensIntroMessage => RasqLangOverride.text(localeName, domain, 'settingsTokensIntroMessage') ?? base.settingsTokensIntroMessage;
+
+  @override
+  String get settingsTokensIntroSame => RasqLangOverride.text(localeName, domain, 'settingsTokensIntroSame') ?? base.settingsTokensIntroSame;
+
+  @override
+  String get settingsTokensIntroSeparate => RasqLangOverride.text(localeName, domain, 'settingsTokensIntroSeparate') ?? base.settingsTokensIntroSeparate;
+
+  @override
+  String get settingsTokensIntroTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensIntroTitle') ?? base.settingsTokensIntroTitle;
+
+  @override
+  String get settingsTokensKeyComplete => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyComplete') ?? base.settingsTokensKeyComplete;
+
+  @override
+  String settingsTokensKeyLead(String account) => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyLead', {'account': account}) ?? base.settingsTokensKeyLead(account);
+
+  @override
+  String get settingsTokensKeyStart => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyStart') ?? base.settingsTokensKeyStart;
+
+  @override
+  String get settingsTokensKeyTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyTitle') ?? base.settingsTokensKeyTitle;
+
+  @override
+  String get settingsTokensKeyUnsupported => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyUnsupported') ?? base.settingsTokensKeyUnsupported;
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyWrongAccount', {'got': got, 'want': want}) ?? base.settingsTokensKeyWrongAccount(got, want);
+
+  @override
+  String get settingsTokensLoginHere => RasqLangOverride.text(localeName, domain, 'settingsTokensLoginHere') ?? base.settingsTokensLoginHere;
+
+  @override
+  String get settingsTokensLoginNone => RasqLangOverride.text(localeName, domain, 'settingsTokensLoginNone') ?? base.settingsTokensLoginNone;
+
+  @override
+  String get settingsTokensNotifyAdd => RasqLangOverride.text(localeName, domain, 'settingsTokensNotifyAdd') ?? base.settingsTokensNotifyAdd;
+
+  @override
+  String get settingsTokensNotifyAddChild => RasqLangOverride.text(localeName, domain, 'settingsTokensNotifyAddChild') ?? base.settingsTokensNotifyAddChild;
+
+  @override
+  String get settingsTokensNotifyIssued => RasqLangOverride.text(localeName, domain, 'settingsTokensNotifyIssued') ?? base.settingsTokensNotifyIssued;
+
+  @override
+  String get settingsTokensNotifySection => RasqLangOverride.text(localeName, domain, 'settingsTokensNotifySection') ?? base.settingsTokensNotifySection;
+
+  @override
+  String get settingsTokensRegetSeparate => RasqLangOverride.text(localeName, domain, 'settingsTokensRegetSeparate') ?? base.settingsTokensRegetSeparate;
+
+  @override
+  String get settingsTokensRowSubtitle => RasqLangOverride.text(localeName, domain, 'settingsTokensRowSubtitle') ?? base.settingsTokensRowSubtitle;
+
+  @override
+  String get settingsTokensSeparateDeposited => RasqLangOverride.text(localeName, domain, 'settingsTokensSeparateDeposited') ?? base.settingsTokensSeparateDeposited;
+
+  @override
+  String get settingsTokensSeparateOff => RasqLangOverride.text(localeName, domain, 'settingsTokensSeparateOff') ?? base.settingsTokensSeparateOff;
+
+  @override
+  String get settingsTokensSeparateOn => RasqLangOverride.text(localeName, domain, 'settingsTokensSeparateOn') ?? base.settingsTokensSeparateOn;
+
+  @override
+  String get settingsTokensSeparateTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensSeparateTitle') ?? base.settingsTokensSeparateTitle;
+
+  @override
+  String get settingsTokensSnsSection => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsSection') ?? base.settingsTokensSnsSection;
+
+  @override
+  String get settingsTokensTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensTitle') ?? base.settingsTokensTitle;
+
+  @override
+  String get settingsTokensVaultBluesky => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultBluesky') ?? base.settingsTokensVaultBluesky;
+
+  @override
+  String get settingsTokensVaultLogin => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultLogin') ?? base.settingsTokensVaultLogin;
+
+  @override
+  String get settingsTokensVaultNone => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultNone') ?? base.settingsTokensVaultNone;
+
+  @override
+  String get settingsTokensVaultSeparate => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultSeparate') ?? base.settingsTokensVaultSeparate;
+
+  @override
+  String get settingsTokensVaultTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultTitle') ?? base.settingsTokensVaultTitle;
+
+  @override
+  String get settingsTokensVaultUnavailable => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultUnavailable') ?? base.settingsTokensVaultUnavailable;
+
+  @override
+  String get settingsTokensWithdraw => RasqLangOverride.text(localeName, domain, 'settingsTokensWithdraw') ?? base.settingsTokensWithdraw;
 
   @override
   String get shellAccountActionsTooltip => RasqLangOverride.text(localeName, domain, 'shellAccountActionsTooltip') ?? base.shellAccountActionsTooltip;

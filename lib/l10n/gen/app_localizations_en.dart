@@ -11256,6 +11256,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileEditSnsPostsCollectionsAgree => 'Agree and use';
 
   @override
+  String get profileEditSnsKeyTitle => 'Use this SNS key in RASQ';
+
+  @override
+  String get profileEditSnsKeySubtitle =>
+      'Used for account-page posts and RASQ lists (you\'ll be asked to confirm)';
+
+  @override
+  String get profileEditSnsKeyConsentTitle => 'RASQ will use your login key';
+
+  @override
+  String profileEditSnsKeyConsentMessage(String account) {
+    return 'RASQ will store the login key for $account on its server and use it for two things:\n\n- Show your public and home posts on your RASQ account page, visible to anyone\n- Check follows and fetch public posts when RASQ lists / clips are opened\n\nThe server decrypts the key to use it. Turning the switch off deletes the key and the fetched posts.';
+  }
+
+  @override
   String profileEditSnsPostsCollectionsFailed(String message) {
     return 'Couldn\'t change: $message';
   }
@@ -13895,6 +13910,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchWordTrend => 'Trend';
 
   @override
+  String get searchMediaImage => 'Image';
+
+  @override
+  String get searchMediaAudio => 'Audio';
+
+  @override
+  String get searchMediaVideo => 'Video';
+
+  @override
+  String get searchMediaNoCdn => 'No cache network for media search is set up';
+
+  @override
+  String get searchMediaTooLarge => 'The file is too large';
+
+  @override
+  String get searchMediaPickTitle => 'Media to attach';
+
+  @override
+  String get searchMediaByPlugin => 'Plugin';
+
+  @override
+  String get searchMediaSearch => 'Search';
+
+  @override
+  String get searchMediaRemove => 'Remove attachment';
+
+  @override
+  String get searchMediaAdd => 'Search by media';
+
+  @override
+  String get searchMediaResultsTitle => 'Media search results';
+
+  @override
+  String get searchMediaErrorTitle => 'Couldn\'t search';
+
+  @override
+  String get searchMediaRetry => 'Try again';
+
+  @override
+  String get searchMediaEmpty => 'No similar posts found';
+
+  @override
+  String searchMediaFailed(String message) {
+    return 'Couldn\'t search: $message';
+  }
+
+  @override
+  String searchMediaScore(int percent) {
+    return '$percent%';
+  }
+
+  @override
   String get searchFilterSummarySemantics => 'Active filters. Tap to expand';
 
   @override
@@ -14664,6 +14731,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'In multi-select mode, the RASQ account row also becomes selectable (normal post / Node-linked). Delivery and filters are set on the RASQ tab of \"Customize post targets\". Posts exceeding RASQ\'s limits (1000 characters / 6 attachments / 6 poll options / 3 posts) aren\'t sent to RASQ';
 
   @override
+  String get settingsComposerDefaultVisibilityTitle => 'Default visibility';
+
+  @override
+  String get settingsComposerDefaultVisibilityLast =>
+      'Last used (while the app is open)';
+
+  @override
+  String get settingsComposerDefaultVisibilityNote =>
+      'The visibility the composer starts with. If the SNS doesn\'t offer it, the closest available option is used. Replies and DMs work as before.';
+
+  @override
   String get settingsEmomTitle => 'EmoM threshold';
 
   @override
@@ -15412,6 +15490,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMuteBlockMutingButton => 'Muted';
+
+  @override
+  String get settingsMuteBlockWordsHint =>
+      'Add a word (space-separated = all of them; /…/ = regex)';
+
+  @override
+  String get settingsMuteBlockWordsAdd => 'Add';
+
+  @override
+  String get settingsMuteBlockWordsNote =>
+      'Matching posts are hidden from timelines, search and notifications (all accounts on this device).';
+
+  @override
+  String get settingsMuteBlockWordsSyncTitle => 'Also apply to SNS muted words';
+
+  @override
+  String get settingsMuteBlockWordsSyncSubtitle =>
+      'Each add/remove also updates accounts on supported SNS (currently Misskey)';
+
+  @override
+  String get settingsMuteBlockWordsImport => 'Import muted words from SNS';
+
+  @override
+  String get settingsMuteBlockWordsEmpty => 'No blocked words';
+
+  @override
+  String get settingsMuteBlockWordsRemove => 'Remove';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedTitle => 'Blocked';
+
+  @override
+  String get settingsMuteBlockCollectionBlockedHint =>
+      'You have blocked this list / clip. Unblock it to see its contents.';
+
+  @override
+  String get settingsMuteBlockCollectionUnblock => 'Unblock';
+
+  @override
+  String get settingsMuteBlockCollectionBlock => 'Block';
+
+  @override
+  String get settingsMuteBlockCollectionsEmpty => 'No blocked lists or clips';
+
+  @override
+  String get settingsMuteBlockCollectionsHint =>
+      'Block a list or clip from its \"…\" menu. Blocked ones are hidden from listings and their contents aren\'t shown when opened. The SNS has no such feature, so blocks stay on this device.';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqList => 'RASQ list';
+
+  @override
+  String get settingsMuteBlockCollectionKindRasqClip => 'RASQ clip';
+
+  @override
+  String settingsMuteBlockWordsImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imported $count words',
+      one: 'Imported 1 word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsMuteBlockWordsSyncFailed(String accounts) {
+    return 'Couldn\'t apply to SNS: $accounts';
+  }
+
+  @override
+  String settingsMuteBlockCollectionBlockedSnack(String title) {
+    return 'Blocked \"$title\" (you can unblock it in Settings > Mute/Block)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsList(String server) {
+    return 'SNS list ($server)';
+  }
+
+  @override
+  String settingsMuteBlockCollectionKindSnsClip(String server) {
+    return 'SNS clip ($server)';
+  }
 
   @override
   String get settingsNotifyTokenTitle => 'Notification-only access token';
@@ -16428,6 +16590,93 @@ class AppLocalizationsEn extends AppLocalizations {
       'Attachments are laid out horizontally by default (5 or more scroll sideways in a 4:3 window, two per column). When on, the 4th shows \"+N\". Vertical layouts (from the author\'s icon theme) always show up to 4, and expanded threads always show all. Same setting as the toggle on the post bar (long-press it to edit the action bar)';
 
   @override
+  String get settingsPagesAppearanceTimelineHintDefaultsTitle =>
+      'People without icon settings';
+
+  @override
+  String get settingsPagesAppearanceTimelineHintDefaultsText =>
+      'If someone has embedded a frame shape and image layout in their icon, their choice is used. For everyone else, the shape and layout chosen here are used.';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeTitle => 'Icon shape';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeCircle => 'Circle';
+
+  @override
+  String get settingsPagesAppearanceTimelineIconShapeRounded =>
+      'Rounded square';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementTitle =>
+      'Image layout';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementAuto =>
+      'Automatic (by count)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontal =>
+      'In a row (original shape)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked =>
+      'In a row, packed';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVertical =>
+      'In a column (original shape)';
+
+  @override
+  String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
+      'In a column, packed';
+
+  @override
+  String get settingsSearchCdnTitle => 'Cache network';
+
+  @override
+  String get settingsSearchCdnCaption =>
+      'Read search and trends from a CDN (cache network). If the CDN offers media search, you can also search by image, audio or video from the + in the search box. Who searched is never sent to the CDN.';
+
+  @override
+  String get settingsSearchCdnUrl => 'CDN URL';
+
+  @override
+  String get settingsSearchCdnSave => 'Save';
+
+  @override
+  String get settingsSearchCdnStatus => 'Status';
+
+  @override
+  String get settingsSearchCdnNotSet =>
+      'Not set (reading directly from each SNS)';
+
+  @override
+  String get settingsSearchCdnUnreachable =>
+      'Can\'t connect (reading directly from each SNS)';
+
+  @override
+  String get settingsSearchCdnProtocol => 'Protocol';
+
+  @override
+  String get settingsSearchCdnMedia => 'Media search';
+
+  @override
+  String get settingsSearchCdnMediaNone => 'None';
+
+  @override
+  String get settingsSearchCdnPlugins => 'Media search plugins';
+
+  @override
+  String get settingsSearchCdnPluginsNone =>
+      'None installed (slot search.media)';
+
+  @override
+  String settingsSearchCdnConnected(String name) {
+    return 'Connected: $name';
+  }
+
+  @override
   String get settingsSectionsPluginsTitle => 'Plugin setup';
 
   @override
@@ -16754,10 +17003,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionsTrendCdnTitle => 'Cache network settings';
 
   @override
-  String get settingsSectionsTrendCdnSubtitle => 'Coming soon';
+  String get settingsSectionsTrendCdnSubtitle => 'CDN URL and media search';
 
   @override
-  String get settingsSectionsTrendCdnDetail => 'Not available yet (phase 2)';
+  String get settingsSectionsTrendCdnDetail =>
+      'Read search and trends from a CDN. If the CDN offers media search, you can search by image, audio or video too (RASQ Search CDN v1)';
 
   @override
   String get settingsSectionsRaiTitle => 'RAi (assistant)';
@@ -17489,6 +17739,117 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSnsShareRemovedDetail =>
       'Logging that device out from \"Logged-in devices\" also deletes its key. A removed device still has the access tokens it received before (if you don\'t recognize it, log out on the SNS side as well).';
+
+  @override
+  String get settingsTokensTitle => 'Access tokens';
+
+  @override
+  String get settingsTokensRowSubtitle =>
+      'SNS keys, keys entrusted to RASQ, notification tokens';
+
+  @override
+  String get settingsTokensCaption =>
+      'See which key is where, and remove or re-issue them.';
+
+  @override
+  String get settingsTokensSeparateTitle => 'Use a separate key for RASQ';
+
+  @override
+  String get settingsTokensSeparateOn =>
+      'A separate read-only key is issued for account-page posts and RASQ lists';
+
+  @override
+  String get settingsTokensSeparateOff =>
+      'The login key itself is entrusted (one switch)';
+
+  @override
+  String get settingsTokensSnsSection => 'SNS account keys';
+
+  @override
+  String get settingsTokensLoginHere => 'Login key: on this device';
+
+  @override
+  String get settingsTokensLoginNone => 'Login key: not on this device';
+
+  @override
+  String get settingsTokensVaultTitle => 'Key entrusted to RASQ';
+
+  @override
+  String get settingsTokensVaultNone => 'None';
+
+  @override
+  String get settingsTokensVaultLogin => 'Login key';
+
+  @override
+  String get settingsTokensVaultSeparate => 'Separate key (read-only)';
+
+  @override
+  String get settingsTokensVaultBluesky => 'No key (read via the public API)';
+
+  @override
+  String get settingsTokensVaultUnavailable => 'Unavailable';
+
+  @override
+  String get settingsTokensGetSeparate => 'Get and entrust a separate key';
+
+  @override
+  String get settingsTokensRegetSeparate => 'Re-issue the separate key';
+
+  @override
+  String get settingsTokensWithdraw => 'Remove the entrusted key';
+
+  @override
+  String get settingsTokensSeparateDeposited => 'Separate key entrusted';
+
+  @override
+  String get settingsTokensNotifySection => 'Notification tokens';
+
+  @override
+  String get settingsTokensNotifyIssued => 'Issued';
+
+  @override
+  String get settingsTokensNotifyAdd =>
+      'Add a notification token (register this device)';
+
+  @override
+  String get settingsTokensNotifyAddChild =>
+      'Add a notification token (for macros / ASTell)';
+
+  @override
+  String get settingsTokensIntroTitle => 'How RASQ uses access tokens';
+
+  @override
+  String get settingsTokensIntroMessage =>
+      'To show SNS posts on your account page or open RASQ lists, an SNS key is entrusted to the RASQ server. There are two ways:\n\n- Use the login key: no extra steps.\n- Use a separate key: a read-only key is issued separately. Your login key never leaves the device.\n\nYou can change this later in Settings > Access tokens.';
+
+  @override
+  String get settingsTokensIntroSeparate => 'Use a separate key';
+
+  @override
+  String get settingsTokensIntroSame => 'Keep the login key';
+
+  @override
+  String get settingsTokensKeyTitle => 'Separate key for RASQ';
+
+  @override
+  String get settingsTokensKeyStart => 'Allow in the browser';
+
+  @override
+  String get settingsTokensKeyComplete => 'Confirm after allowing';
+
+  @override
+  String get settingsTokensKeyUnsupported =>
+      'This SNS can\'t issue a separate key';
+
+  @override
+  String settingsTokensKeyLead(String account) {
+    return 'Get a separate read-only key for $account and entrust it to the RASQ server. Your login key never leaves the device.';
+  }
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) {
+    return 'You allowed a different account ($got). Allow $want instead (the key was discarded)';
+  }
 
   @override
   String get shellColumnSplitSmallFixedLabel => 'Fix small column width';

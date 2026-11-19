@@ -6,13 +6,15 @@ import '../child_safe/child_safe_collections.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../settings/settings_dsl.dart';
 import 'host_clips.dart';
+import '../settings/blocked_collections.dart';
 
 /// 自分のネイティブクリップ(SNS 非対応なら空 — タブ/メニューは自動非表示)。
 final myNativeClipsProvider = FutureProvider.autoDispose<List<ClipInfo>>((ref) async {
   final s = ref.watch(currentSnsSessionProvider);
   if (s == null) return const [];
   try {
-    return await s.clips();
+    // ブロックしたクリップ (D-616) は出さない。
+    return withoutBlockedCollections(ref.watch(blockedCollectionKeysProvider), await s.clips(), kind: BlockedCollectionKind.snsClip, idOf: (c) => c.id, scope: s.account.instance);
   } on UnsupportedError {
     return const [];
   }
@@ -23,7 +25,7 @@ final userClipsProvider = FutureProvider.autoDispose.family<List<ClipInfo>?, Str
   final s = ref.watch(currentSnsSessionProvider);
   if (s == null) return const [];
   try {
-    return await s.clips(userId: userId);
+    return withoutBlockedCollections(ref.watch(blockedCollectionKeysProvider), await s.clips(userId: userId), kind: BlockedCollectionKind.snsClip, idOf: (c) => c.id, scope: s.account.instance);
   } on UnsupportedError {
     return null; // 非対応 → タブごと隠す判断に使う
   }

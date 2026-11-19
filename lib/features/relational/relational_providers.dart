@@ -28,6 +28,7 @@ import 'relational_engine.dart';
 import 'post_embeddings.dart';
 import 'relational_ml.dart';
 import 'relational_wasm.dart';
+import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
 import '../trend/tendency_profile.dart';
 
 /// 設定の永続化キー(FOW チューニングの実測値をセッションを跨いで保持)。
@@ -217,7 +218,7 @@ final relationalGuestPostsProvider = FutureProvider<List<Post>>((ref) async {
         return [for (final q in page.items) if (q.createdAt.isAfter(since)) q];
       }).catchError((_) => const <Post>[]),
   ]);
-  return gate.filterPosts([for (final list in fetched) ...list]);
+  return ref.watch(blockedWordMatcherProvider).filter(gate.filterPosts([for (final list in fetched) ...list]));
 });
 
 /// アカウントバンドル供給 (M5f / D-086): 関連TL は「バンドルに含まれる
@@ -261,7 +262,7 @@ final bundleFolloweePostsProvider = FutureProvider<List<Post>>((ref) async {
   if (dropped.isNotEmpty) {
     Future.microtask(() => alternates.recordAll(dropped));
   }
-  return gate.filterPosts(out);
+  return ref.watch(blockedWordMatcherProvider).filter(gate.filterPosts(out));
 });
 
 /// wasm エンジン (M5f / D-084) での構築。ML(SigLIP/Louvain)が効いている

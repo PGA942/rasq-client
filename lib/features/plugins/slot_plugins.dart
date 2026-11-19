@@ -32,6 +32,7 @@ import '../vc/astell_models.dart';
 import '../vc/astell_providers.dart';
 import 'fetch_shape_telemetry.dart';
 import 'sideload_trust.dart';
+import '../settings/blocked_words.dart' show blockedWordsArea, blockedWordsKey;
 
 /// スロットプラグイン (D-167、契約 = `plugin-sample/CONTRACT.md`)。
 ///
@@ -232,6 +233,10 @@ abstract final class SlotIds {
   static const postShare = 'post.share';
   static const postAction = 'post.action';
   static const page = 'page';
+
+  /// 検索欄の「メディアで探す」(D-620、docs/SEARCH_CDN.md §4): `search.media.types` で種類を足し、`search.media.prepare` で
+  /// 送る前に整える。有効 / 無効は設定の CDN の画面。
+  static const searchMedia = 'search.media';
 }
 
 /// 未審査の Swing のプラグイン (D-379) の登録元: `swing:<swingId>`。段は [SideloadTrust.swing](制限モード + GPU)。
@@ -452,8 +457,9 @@ class SlotPlugin {
 const slotPluginsStorageKey = 'plugins.slots.v1';
 
 /// ミュート語の設定領域/キー (D-167: `mute.add`)。
-const muteWordsArea = 'mute';
-const muteWordsKey = 'words';
+/// ブロックしたワード (D-615) と同じ所。
+const muteWordsArea = blockedWordsArea;
+const muteWordsKey = blockedWordsKey;
 
 /// 登録済みプラグイン一覧。
 final slotPluginsProvider = NotifierProvider<SlotPluginsNotifier, List<SlotPlugin>>(SlotPluginsNotifier.new);
