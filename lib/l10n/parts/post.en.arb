@@ -63,6 +63,8 @@
   "postMenuPin": "Pin",
   "postMenuDetail": "Details",
   "postMenuShare": "Share",
+  "postMenuSelectText": "Select text",
+  "postSelectTextTitle": "Select text",
   "postMenuEditActionBar": "Edit action bar",
   "postMenuUnfavorite": "Unfavorite",
   "postMenuFavorite": "Favorite",

@@ -141,7 +141,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           for (final t in list)
             if (!restricted(t.tag, [for (final a in allSources?[trendKey(t.tag)] ?? [?here]) a.instance])) t,
         ]);
-    final genreCandidates = trends.value?.map((t) => t.tag).take(maxGenreChips).toList() ?? const <String>[];
+    // ジャンルのチップ = 同時検索の履歴 (D-600): 検索するまで(と最近の検索を消した直後)はトレンドの先頭、検索ごとに一番古い 1 個を置き換える。
+    ref.watch(searchChipsProvider);
+    final trendWords = trends.value?.map((t) => t.tag).take(maxGenreChips).toList() ?? const <String>[];
+    final genreCandidates = ref.read(searchChipsProvider.notifier).chipsFor(trendWords);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -171,6 +174,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     if (tag.isEmpty) return;
                     // 最近の検索 (D-259): 掛けていたジャンルの絞り込みも一緒に控える。
                     ref.read(searchHistoryProvider.notifier).record(tag, chips: ref.read(searchFilterProvider).genres);
+                    ref.read(searchChipsProvider.notifier).record(tag, trendWords);
                     context.pushTrend(tag);
                   },
                 ),

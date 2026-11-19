@@ -71,7 +71,7 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false});
 
   final Post post;
   final List<ActionDescriptor> actions;
@@ -81,6 +81,10 @@ class PostRow extends ConsumerStatefulWidget {
   /// アクションを実行するためのハンドラ工場。null なら [onAction] のまま。
   final PostActionHandler Function(Post shown)? actionsFor;
   final VoidCallback? onTap;
+
+  /// 本文を直接選べる (D-599、§5 Q6): スレッドの詳細の主役・DM。TL では使わない(押す・長押し・スワイプと取り合うので、
+  /// メニューの「テキストを選択」から)。本文の上のタップは [onTap] のまま。
+  final bool selectableBody;
 
   /// Embedded size (通知の投稿タイル系など): smaller avatar, no outer padding.
   final bool dense;
@@ -243,6 +247,9 @@ class _PostRowState extends ConsumerState<PostRow> {
 
   static const _collapseLines = 3;
 
+  /// タイルのタップ。↓ で別アカウントを選んでいる間は、そのコピーで以降の画面を開く (D-155)。
+  VoidCallback? get _tileTap => _actAs != null && widget.onActAs == null ? () => context.pushPost(_actAs!) : widget.onTap;
+
   @override
   Widget build(BuildContext context) {
     // RASQ の投稿 (D-283。TL のソース「RASQ の投稿」)は、どの画面でも RASQ のタイルで描く(SNS のアクションは効かない)。
@@ -291,6 +298,11 @@ class _PostRowState extends ConsumerState<PostRow> {
       content = RasqCollapsedPost(spans: spans, maxLines: _collapseLines, onExpand: () => setState(() => _expanded = true));
     } else {
       Widget body = post.body.isNotEmpty ? RasqRichText(spans, style: RasqTypography.body) : const SizedBox.shrink();
+      // 本文を直接選べる (D-599)。選ぶ範囲(SelectionArea)は押すのも取るので、本文の上のタップはその中で受け直す。
+      if (widget.selectableBody && post.body.isNotEmpty) {
+        final tap = _tileTap;
+        body = SelectionArea(key: const ValueKey('post.body.selectable'), child: tap == null ? body : GestureDetector(onTap: tap, child: body));
+      }
       // AsTell のリンクを含む投稿 (D-160): 本文の下にルームのタイル(ブックマーク/通知/見てみる)。
       final astellId = astellRoomIdIn(post.body);
       if (astellId != null) body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [body, AstellPostTile(roomId: astellId)]);
@@ -395,7 +407,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       quote: !collapsible && !hasCw && post.quote != null ? (widget.compactQuote ? InlinePostFrame(post: post.quote!) : quoteTile(context, post.quote!, emojis: emojis, safety: safety)) : null,
       actionBar: widget.actionBarAbove != null ? null : bar,
       // ↓ で別アカウントを選んでいる間は、そのコピーで以降の画面を開く (D-155)。
-      onTap: _actAs != null && widget.onActAs == null ? () => context.pushPost(_actAs!) : widget.onTap,
+      onTap: _tileTap,
       // 作者の id は投稿を引いたサーバーのもの (D-469): 作者自身のアカウント(`post.author.account`)ではなく、
       // 投稿が流れてきたアカウント(↓ で選んだコピーならそのアカウント)のセッションでページを引く。
       onAuthorTap: widget.onAuthorTap ?? () => context.pushUser(post.author, account: post.account.key),

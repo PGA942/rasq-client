@@ -18,6 +18,7 @@ import '../media/image_saver.dart';
 import '../settings/settings_dsl.dart';
 import '../plugins/slot_plugins.dart';
 import '../../shell/third_column.dart';
+import 'select_text_sheet.dart';
 import 'share_fow.dart';
 
 /// 投稿コンテキストメニュー(右上の `…` のみで出現 — ワイヤーフレーム注釈).
@@ -69,6 +70,8 @@ Future<void> showPostMenu(BuildContext context, WidgetRef ref, Post post, Rect a
   final pick = await manager.showDropdown<String>(id: 'post.menu', anchor: anchor, tetherAnchorChild: tetherIcon, items: [
     if (media == null) RasqDropdownItem(l10n.postMenuDetail, 'detail') else if (isSavableMedia(media)) RasqDropdownItem(saveMediaLabel(media), 'saveImage'),
     RasqDropdownItem(l10n.postMenuCopyLink, 'copy'),
+    // 本文だけを選べるシート (D-599、§5 Q6): TL のタイルは押す・長押し・スワイプと取り合うので、ここから選ぶ。
+    if (post.body.trim().isNotEmpty) RasqDropdownItem(l10n.postMenuSelectText, 'selectText'),
     RasqDropdownItem(l10n.postMenuShare, 'share'),
     RasqDropdownItem(l10n.postMenuEditActionBar, 'editActions'),
     RasqDropdownItem(fav.done ? l10n.postMenuUnfavorite : l10n.postMenuFavorite, 'favorite'),
@@ -90,6 +93,8 @@ Future<void> showPostMenu(BuildContext context, WidgetRef ref, Post post, Rect a
     case 'copy':
       final url = media?.url ?? post.url ?? Uri.https(post.author.account.instance, '/notes/${post.id}');
       await Clipboard.setData(ClipboardData(text: url.toString()));
+    case 'selectText':
+      await showSelectTextSheet(ref, post.body);
     case 'share':
       await showPostShareFow(ref, post, column: fowColumnOf(context), media: media);
     case 'editActions':

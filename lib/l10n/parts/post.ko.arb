@@ -63,6 +63,8 @@
   "postMenuPin": "고정",
   "postMenuDetail": "상세",
   "postMenuShare": "공유",
+  "postMenuSelectText": "텍스트 선택",
+  "postSelectTextTitle": "텍스트 선택",
   "postMenuEditActionBar": "액션 바 편집",
   "postMenuUnfavorite": "즐겨찾기 해제",
   "postMenuFavorite": "즐겨찾기",

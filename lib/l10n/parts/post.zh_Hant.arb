@@ -63,6 +63,8 @@
   "postMenuPin": "置頂",
   "postMenuDetail": "詳細資料",
   "postMenuShare": "分享",
+  "postMenuSelectText": "選取文字",
+  "postSelectTextTitle": "選取文字",
   "postMenuEditActionBar": "編輯動作列",
   "postMenuUnfavorite": "取消最愛",
   "postMenuFavorite": "加入最愛",

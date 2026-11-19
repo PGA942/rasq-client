@@ -63,6 +63,8 @@
   "postMenuPin": "置顶",
   "postMenuDetail": "详情",
   "postMenuShare": "分享",
+  "postMenuSelectText": "选择文本",
+  "postSelectTextTitle": "选择文本",
   "postMenuEditActionBar": "编辑操作栏",
   "postMenuUnfavorite": "取消收藏",
   "postMenuFavorite": "收藏",

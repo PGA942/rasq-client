@@ -319,7 +319,7 @@ class _ThreadBody extends ConsumerWidget {
       for (final a in ancestors) ReplyParentRow(post: a),
       // スレッド展開はインラインフレームモード (D-156): 引用は小表示。
       // メイン投稿は添付を全部並べる(5 枚目以降も、D-177)。
-      PostRow(post: post, actions: actions, onAction: (d, {args = const {}}) => onAction(post, d, args: args), showReplyParent: ancestors.isEmpty, onActAs: onActAs, compactQuote: true, showAllMedia: true),
+      PostRow(post: post, actions: actions, onAction: (d, {args = const {}}) => onAction(post, d, args: args), showReplyParent: ancestors.isEmpty, onActAs: onActAs, compactQuote: true, showAllMedia: true, selectableBody: true),
       // 返信欄の上の帯は、RASQ の投稿の詳細と共通の部品 (D-292)。
       ThreadSectionBar(
         label: mode.shortLabel,
