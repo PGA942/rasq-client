@@ -72,7 +72,7 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd});
 
   final Post post;
   final List<ActionDescriptor> actions;
@@ -123,6 +123,9 @@ class PostRow extends ConsumerStatefulWidget {
   /// 無ければ null)をこれで包んで投稿の上に置き、タイルの中には出さない。バーは複製ではなく**この投稿の実物のバー**なので、
   /// ピッカー / バンドルはタイムラインと同じく押したボタンにつながって出る。
   final Widget Function(Widget? bar)? actionBarAbove;
+
+  /// 共有の画像の見本 (D-612): 共有のボタンの代わりに、アクションバーの右端に置くもの(「Share by RASQ」)。
+  final Widget? shareEnd;
 
   /// リプライ元の添付サマリー(「N件の添付ファイル」「1件の添付リンク」)。
   static String? attachmentSummaryOf(Post p) {
@@ -397,11 +400,11 @@ class _PostRowState extends ConsumerState<PostRow> {
                     }
                   },
                 ),
-              if (widget.actions.isNotEmpty) RasqActionBar(items: actionItems, trailing: [
+              if (widget.actions.isNotEmpty) RasqActionBar(items: actionItems, end: widget.shareEnd, trailing: [
                 // 添付の「4 枚まで」の切り替え (D-589): 横に送る並びで 5 枚以上のときだけ。長押しでアクションバーの編集へ。
                 if (!widget.hideMedia && ref.watch(mediaLimitButtonProvider) && mediaLimitApplies(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia)) const MediaLimitToggleButton(),
-                // 共有の FOW はふつうのフッター付きの FOW (D-521。D-513 ではボタンにつながった形だった)。
-                RasqActionButton.icon(icon: Icons.ios_share, tooltip: context.l10n.homePostShare, onTap: () => showPostShareFow(ref, post, column: fowColumnOf(context))),
+                // 共有の FOW はふつうのフッター付きの FOW (D-521。D-513 ではボタンにつながった形だった)。共有の画像の見本では出さない (D-612)。
+                if (widget.shareEnd == null) RasqActionButton.icon(icon: Icons.ios_share, tooltip: context.l10n.homePostShare, onTap: () => showPostShareFow(ref, post, column: fowColumnOf(context))),
               ]),
             ]);
     final tile = RasqPostTile(

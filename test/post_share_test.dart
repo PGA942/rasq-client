@@ -158,7 +158,15 @@ void main() {
     expect(find.byKey(postShareAccountKey), findsNothing, reason: '共有 FOW は閉じて、他のアプリの FOW へ');
     expect(tester.widget<Text>(find.byKey(const ValueKey('share.external.text'))).data,
         'https://example.test/notes/p1\n作者 p1 さんはMisskeyを利用しています。\n「外へ共有する本文」');
-    expect(find.byKey(const ValueKey('share.external.bandView')), findsOneWidget);
+    // 見本 (D-612): 投稿タイルの左端に QR(Central 未設定のこのテストでは無し)、アクションバーの右端に Share by、共有のボタンは無し。
+    final card = find.byKey(const ValueKey('share.external.card'));
+    expect(card, findsOneWidget);
+    final shareBy = find.descendant(of: card, matching: find.byKey(const ValueKey('share.external.shareBy')));
+    expect(shareBy, findsOneWidget);
+    expect(find.descendant(of: card, matching: find.byTooltip('共有')), findsNothing);
+    final reply = tester.getRect(find.descendant(of: card, matching: find.byTooltip('返信')).first);
+    expect(tester.getRect(shareBy).left, greaterThan(reply.right), reason: 'ボタンの右、バーの右端');
+    expect((tester.getRect(shareBy).center.dy - reply.center.dy).abs(), lessThan(24), reason: 'アクションバーと同じ行');
   });
 
   testWidgets('プラグイン (§2.8): post.share を宣言しただけで並ぶ → post.share {post, account, link} → 子 FOW がインライン → composer.open でコンポーザー(文面 + 画像)→ 閉じると post.share.close', (tester) async {

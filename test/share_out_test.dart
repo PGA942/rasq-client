@@ -50,9 +50,7 @@ void main() {
       expect(canShareExternally(post(visibility: 'direct')), isFalse);
     });
 
-    test('帯の寸法と QR の中身', () {
-      expect(shareBandHeight(400), 96, reason: '最小 96');
-      expect(shareBandHeight(1200), 144, reason: '幅の 12%');
+    test('QR の中身', () {
       expect(shareQrUrl(Uri.parse('https://rasq.example/api/v1')).toString(), 'https://rasq.example/');
       expect(shareQrUrl(null), isNull);
     });
@@ -75,7 +73,7 @@ void main() {
           locale: const Locale('ja'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: ExternalShareBody(text: '本文', preview: const SizedBox(height: 200, child: ColoredBox(color: Colors.blue)), onDone: () {})),
+          home: Scaffold(body: ExternalShareBody(text: '本文', preview: (qr) => SizedBox(height: 200, child: Row(children: [if (qr != null) ShareQr(url: qr), const Expanded(child: ColoredBox(color: Colors.blue))])), onDone: () {})),
         ),
       ));
       await tester.pumpAndSettle();
@@ -84,12 +82,11 @@ void main() {
 
     Future<ui.Image> decode(WidgetTester tester, Uint8List png) async => (await tester.runAsync(() async => (await (await ui.instantiateImageCodec(png)).getNextFrame()).image))!;
 
-    testWidgets('既定で帯(Share by + RASQ + Central の QR)。共有すると、文面と帯の付いた画像を渡す', (tester) async {
+    testWidgets('見本に Central の QR を渡し、共有すると文面と見本の画像を渡す(3 倍で書き出す)', (tester) async {
       final sent = await pump(tester, central: Uri.parse('https://rasq.example/api/v1'));
-      expect(find.byKey(const ValueKey('share.external.bandView')), findsOneWidget);
-      expect(find.text('Share by'), findsOneWidget);
       expect(find.byKey(const ValueKey('share.external.qr')), findsOneWidget);
-      final preview = tester.getSize(find.ancestor(of: find.byKey(const ValueKey('share.external.bandView')), matching: find.byType(RepaintBoundary)).first);
+      expect(tester.widget<ShareQr>(find.byType(ShareQr)).url.toString(), 'https://rasq.example/');
+      final preview = tester.getSize(find.ancestor(of: find.byKey(const ValueKey('share.external.qr')), matching: find.byType(RepaintBoundary)).first);
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const ValueKey('share.external.share')));
         await Future<void>.delayed(const Duration(milliseconds: 200));
@@ -98,19 +95,56 @@ void main() {
       expect(sent.single.text, '本文');
       final im = await decode(tester, sent.single.png!);
       expect(im.width, (preview.width * 3).round());
-      expect(im.height, ((200 + shareBandHeight(preview.width)) * 3).round(), reason: '見本 + 帯の高さ(3 倍で書き出す)');
+      expect(im.height, (preview.height * 3).round());
     });
 
-    testWidgets('帯を外せば見本だけ。Central が未設定なら QR は付かない。文字だけも送れる', (tester) async {
+    testWidgets('帯の切り替えは押せない(いまは外せない、D-612)。Central が未設定なら QR は付かない。文字だけも送れる', (tester) async {
       final sent = await pump(tester);
       expect(find.byKey(const ValueKey('share.external.qr')), findsNothing);
       expect(find.text('RASQ サーバーが未設定なので、QR は付きません'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('share.external.band')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('share.external.bandView')), findsNothing);
+      final band = tester.widget<SwitchListTile>(find.byKey(const ValueKey('share.external.band')));
+      expect(band.value, isTrue);
+      expect(band.onChanged, isNull);
       await tester.tap(find.byKey(const ValueKey('share.external.textOnly')));
       await tester.pumpAndSettle();
       expect(sent.single.png, isNull);
+    });
+
+    testWidgets('プロフィールの見本 (D-612): ヘッダーの右に QR、アイコンの横に名前(白地)、左下に Share by。場所などは出さない', (tester) async {
+      tester.view.physicalSize = const Size(500, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const acc = AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'hana');
+      const profile = UserProfile(
+        summary: UserSummary(id: 'u1', account: acc, displayName: 'はな'),
+        description: '自己紹介です',
+        location: '東京',
+        followingCount: 12,
+        followersCount: 34,
+      );
+      await tester.pumpWidget(MaterialApp(
+        theme: RasqTheme.dark(),
+        locale: const Locale('ja'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: SingleChildScrollView(child: ProfileShareCard(profile: profile, qr: Uri.parse('https://rasq.example/')))),
+      ));
+      await tester.pumpAndSettle();
+      final card = tester.getRect(find.byKey(const ValueKey('share.external.profileCard')));
+      final qr = tester.getRect(find.byKey(const ValueKey('share.external.qr')));
+      expect(qr.top, lessThan(card.top + 120), reason: 'ヘッダーの中');
+      expect(qr.center.dx, greaterThan(card.center.dx), reason: 'ヘッダーの右');
+      final avatar = tester.getRect(find.byType(RasqAvatar));
+      final name = tester.getRect(find.byKey(const ValueKey('share.external.profileName')));
+      expect(name.left, greaterThan(avatar.right), reason: 'アイコンの横');
+      expect((name.center.dy - avatar.center.dy).abs(), lessThan(avatar.height / 2));
+      expect(tester.widget<Text>(find.text('はな')).style?.color, Colors.black, reason: 'テーマが暗くても白地に黒い字');
+      final shareBy = tester.getRect(find.byKey(const ValueKey('share.external.shareBy')));
+      expect(shareBy.left, lessThan(card.center.dx), reason: '左下');
+      expect(shareBy.bottom, closeTo(card.bottom, 12));
+      expect(find.text('東京'), findsNothing, reason: '場所などは出さない');
+      expect(find.text('自己紹介です'), findsOneWidget);
+      expect(find.text('34'), findsOneWidget);
     });
   });
 }
