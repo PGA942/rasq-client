@@ -25,6 +25,8 @@ import '../home/timeline_providers.dart';
 import '../collections/rasq_collection_tile.dart';
 import '../collections/rasq_collections.dart';
 import '../custom/custom_profile.dart';
+import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
+import '../theme/theme_display.dart' show ThemeOrigin, ThemedSurface, watchThemeVisible;
 import 'rasq_post_tile.dart';
 
 /// RASQ アカウントページ (D-270 / S-021)。
@@ -69,7 +71,13 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
     final page = ref.watch(rasqAccountPageProvider(widget.handle));
     final me = ref.watch(orgateAccountProvider).value;
     final isMine = me != null && me.handle.toLowerCase() == widget.handle.toLowerCase();
-    return Scaffold(
+    // このページのテーマ: RASQ アカウントのアイコンに埋め込まれたテーマ(ユーザーページと同じ。持ち主は SNS の人ではないので author なし)。
+    final avatar = page.value?.profile.avatarUrl;
+    final iconSpec = avatar == null ? null : ref.watch(iconThemeProvider(avatar.toString())).value;
+    final pageTheme = iconSpec != null && watchThemeVisible(ref, origin: ThemeOrigin.icon, spec: iconSpec) ? iconSpec : null;
+    return ThemedSurface(
+      spec: pageTheme,
+      child: Scaffold(
       appBar: RasqPageHeader(
         title: '@${widget.handle}',
         actions: [if (isMine) TextButton(key: const ValueKey('rasqPage.edit'), onPressed: () async {
@@ -129,6 +137,7 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -220,13 +229,14 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_TabBarDelegate old) => old.color != color;
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header({required this.profile, required this.onTile});
   final RasqPublicProfile profile;
   final ValueChanged<RasqSnsTile> onTile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rounded = profile.avatarUrl == null ? false : ref.watch(iconThemeProvider(profile.avatarUrl.toString())).value?.basic.hints?.roundedFrame ?? false;
     final scheme = Theme.of(context).colorScheme;
     final p = profile;
     final muted = RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant);
@@ -241,8 +251,17 @@ class _Header extends StatelessWidget {
           left: RasqSpacing.page,
           bottom: -32,
           child: DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scheme.surface, width: 3)),
-            child: RasqAvatar(imageUrl: p.avatarUrl, size: 72, fallbackLabel: p.displayName.isEmpty ? p.handle : p.displayName),
+            // 縁の形もアイコンに合わせる(テーマの「角丸の枠」)。
+            decoration: rounded
+                ? BoxDecoration(borderRadius: BorderRadius.circular(72 * 0.2 + 3), border: Border.all(color: scheme.surface, width: 3))
+                : BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scheme.surface, width: 3)),
+            child: RasqAvatar(
+              imageUrl: p.avatarUrl,
+              size: 72,
+              rounded: rounded,
+              fallbackLabel: p.displayName.isEmpty ? p.handle : p.displayName,
+              onTap: p.avatarUrl == null ? null : () => context.openImage(p.avatarUrl!, title: p.displayName.isEmpty ? p.handle : p.displayName),
+            ),
           ),
         ),
       ]),

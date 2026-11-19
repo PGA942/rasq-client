@@ -289,6 +289,9 @@ void main() {
       await openMenu(tester, 'ふつうの Bluesky の投稿');
       expect(find.text('削除'), findsOneWidget, reason: '本人の投稿');
       expect(find.text('フォロー'), findsNothing);
+      // D-599 でメニューに「テキストを選択」が増え、「固定する」が画面の外に出ることがある。
+      await tester.ensureVisible(find.text('固定する'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('固定する'));
       await tester.pumpAndSettle();
       expect(puts.single, [
