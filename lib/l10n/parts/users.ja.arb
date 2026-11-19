@@ -1,4 +1,5 @@
 {
+  "usersMenuShareExternal": "他のアプリで共有",
   "usersImageViewerBack": "戻る",
   "@usersImageViewerBack": {"description": "プロフィールのアイコン / バナーの全画面表示の左上の戻るボタンのツールチップ"},
   "usersFollowRequestsTabRelevance": "関連性",

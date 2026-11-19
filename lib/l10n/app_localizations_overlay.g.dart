@@ -2911,6 +2911,14 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postShareDmNoRooms': [],
     'postShareDmSubtitle': [],
     'postShareDmTitle': [],
+    'postShareExtBand': [],
+    'postShareExtBandNoQr': [],
+    'postShareExtQuote': ['body'],
+    'postShareExtShare': [],
+    'postShareExtTextOnly': [],
+    'postShareExtTitle': [],
+    'postShareExtUses': ['name', 'service'],
+    'postShareExternal': [],
     'postShareLinkCopied': [],
     'postShareOpenBrowser': [],
     'postShareOtherAccount': [],
@@ -5578,6 +5586,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'usersMenuMute': [],
     'usersMenuReport': [],
     'usersMenuServerInfo': [],
+    'usersMenuShareExternal': [],
     'usersMenuUnblock': [],
     'usersMenuUnmute': [],
     'usersNotFound': [],
@@ -14650,6 +14659,30 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postShareDmTitle => RasqLangOverride.text(localeName, domain, 'postShareDmTitle') ?? base.postShareDmTitle;
 
   @override
+  String get postShareExtBand => RasqLangOverride.text(localeName, domain, 'postShareExtBand') ?? base.postShareExtBand;
+
+  @override
+  String get postShareExtBandNoQr => RasqLangOverride.text(localeName, domain, 'postShareExtBandNoQr') ?? base.postShareExtBandNoQr;
+
+  @override
+  String postShareExtQuote(String body) => RasqLangOverride.text(localeName, domain, 'postShareExtQuote', {'body': body}) ?? base.postShareExtQuote(body);
+
+  @override
+  String get postShareExtShare => RasqLangOverride.text(localeName, domain, 'postShareExtShare') ?? base.postShareExtShare;
+
+  @override
+  String get postShareExtTextOnly => RasqLangOverride.text(localeName, domain, 'postShareExtTextOnly') ?? base.postShareExtTextOnly;
+
+  @override
+  String get postShareExtTitle => RasqLangOverride.text(localeName, domain, 'postShareExtTitle') ?? base.postShareExtTitle;
+
+  @override
+  String postShareExtUses(String name, String service) => RasqLangOverride.text(localeName, domain, 'postShareExtUses', {'name': name, 'service': service}) ?? base.postShareExtUses(name, service);
+
+  @override
+  String get postShareExternal => RasqLangOverride.text(localeName, domain, 'postShareExternal') ?? base.postShareExternal;
+
+  @override
   String get postShareLinkCopied => RasqLangOverride.text(localeName, domain, 'postShareLinkCopied') ?? base.postShareLinkCopied;
 
   @override
@@ -22649,6 +22682,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get usersMenuServerInfo => RasqLangOverride.text(localeName, domain, 'usersMenuServerInfo') ?? base.usersMenuServerInfo;
+
+  @override
+  String get usersMenuShareExternal => RasqLangOverride.text(localeName, domain, 'usersMenuShareExternal') ?? base.usersMenuShareExternal;
 
   @override
   String get usersMenuUnblock => RasqLangOverride.text(localeName, domain, 'usersMenuUnblock') ?? base.usersMenuUnblock;

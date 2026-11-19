@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
 import 'post_menu.dart';
+import 'share_out.dart';
 import '../compose/account_select.dart';
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
@@ -236,6 +237,19 @@ class _ShareBodyState extends ConsumerState<_ShareBody> {
         _ShareChip(key: const ValueKey('post.share.copyLink'), icon: Icons.link, label: context.l10n.postShareCopyLink, onTap: () => _copy(widget.link, context.l10n.postShareLinkCopied)),
         const SizedBox(width: RasqSpacing.sm),
         _ShareChip(key: const ValueKey('post.share.otherAccount'), icon: Icons.switch_account_outlined, label: context.l10n.postShareOtherAccount, onTap: () => widget.onComposer(widget.link)),
+        // 他のアプリ(OS の共有シート、D-603 / D-604)。限定公開の投稿は外へ出さない。
+        if (widget.media == null && canShareExternally(post)) ...[
+          const SizedBox(width: RasqSpacing.sm),
+          _ShareChip(
+            key: const ValueKey('post.share.external'),
+            icon: Icons.ios_share,
+            label: context.l10n.postShareExternal,
+            onTap: () {
+              _manager.close(postShareFowId);
+              showExternalPostShare(ref, post, column: widget.column);
+            },
+          ),
+        ],
       ]),
       // 「プラグインに共有」(D-178): 参加中の AsTell(ホスト内蔵)+ post.share を宣言したプラグイン。
       // 投稿メニューの「AsTell で共有」はここへ統合。

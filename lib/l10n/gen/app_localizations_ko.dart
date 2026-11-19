@@ -10233,6 +10233,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginsPaintNibBrush => '브러시 닙';
 
   @override
+  String postShareExtUses(String name, String service) {
+    return '$name 님은 $service를 이용하고 있습니다.';
+  }
+
+  @override
+  String postShareExtQuote(String body) {
+    return '\"$body\"';
+  }
+
+  @override
+  String get postShareExtTitle => '다른 앱으로 공유';
+
+  @override
+  String get postShareExtBand => '이미지 아래에 \"Share by RASQ\" 띠 붙이기';
+
+  @override
+  String get postShareExtBandNoQr => 'RASQ 서버가 설정되지 않아 QR은 붙지 않습니다';
+
+  @override
+  String get postShareExtTextOnly => '텍스트만';
+
+  @override
+  String get postShareExtShare => '공유';
+
+  @override
+  String get postShareExternal => '다른 앱';
+
+  @override
   String get postThreadSortRelevance => '관련순';
 
   @override
@@ -20264,6 +20292,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get userPageViewEmptyHint => '탭을 다시 눌러 표시 설정을 변경하거나 초기화하세요';
+
+  @override
+  String get usersMenuShareExternal => '다른 앱으로 공유';
 
   @override
   String get usersImageViewerBack => '뒤로';

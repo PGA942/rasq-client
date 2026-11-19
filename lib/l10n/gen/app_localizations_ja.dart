@@ -10191,6 +10191,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginsPaintNibBrush => 'ブラシニブ';
 
   @override
+  String postShareExtUses(String name, String service) {
+    return '$name さんは$serviceを利用しています。';
+  }
+
+  @override
+  String postShareExtQuote(String body) {
+    return '「$body」';
+  }
+
+  @override
+  String get postShareExtTitle => '他のアプリで共有';
+
+  @override
+  String get postShareExtBand => '画像の下に「Share by RASQ」の帯を付ける';
+
+  @override
+  String get postShareExtBandNoQr => 'RASQ サーバーが未設定なので、QR は付きません';
+
+  @override
+  String get postShareExtTextOnly => '文字だけ';
+
+  @override
+  String get postShareExtShare => '共有する';
+
+  @override
+  String get postShareExternal => '他のアプリ';
+
+  @override
   String get postThreadSortRelevance => '関連順';
 
   @override
@@ -20184,6 +20212,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get userPageViewEmptyHint => 'タブをもう一度押して、表示の設定を変えるかリセットしてください';
+
+  @override
+  String get usersMenuShareExternal => '他のアプリで共有';
 
   @override
   String get usersImageViewerBack => '戻る';

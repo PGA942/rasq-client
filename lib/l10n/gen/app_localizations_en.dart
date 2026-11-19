@@ -10622,6 +10622,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginsPaintNibBrush => 'Brush nib';
 
   @override
+  String postShareExtUses(String name, String service) {
+    return '$name is on $service.';
+  }
+
+  @override
+  String postShareExtQuote(String body) {
+    return '\"$body\"';
+  }
+
+  @override
+  String get postShareExtTitle => 'Share to other apps';
+
+  @override
+  String get postShareExtBand => 'Add a \"Share by RASQ\" band under the image';
+
+  @override
+  String get postShareExtBandNoQr =>
+      'No QR code, because no RASQ server is set';
+
+  @override
+  String get postShareExtTextOnly => 'Text only';
+
+  @override
+  String get postShareExtShare => 'Share';
+
+  @override
+  String get postShareExternal => 'Other apps';
+
+  @override
   String get postThreadSortRelevance => 'Relevance';
 
   @override
@@ -21061,6 +21090,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get userPageViewEmptyHint =>
       'Tap the tab again to change or reset the view settings';
+
+  @override
+  String get usersMenuShareExternal => 'Share to other apps';
 
   @override
   String get usersImageViewerBack => 'Back';

@@ -15,6 +15,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   gal
   livekit_client
   pro_video_editor
+  share_plus
   url_launcher_windows
 )
 

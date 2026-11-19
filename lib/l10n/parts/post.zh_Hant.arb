@@ -1,4 +1,12 @@
 {
+  "postShareExtUses": "{name} 正在使用 {service}。",
+  "postShareExtQuote": "「{body}」",
+  "postShareExtTitle": "分享到其他 App",
+  "postShareExtBand": "在圖片下方加上「Share by RASQ」橫條",
+  "postShareExtBandNoQr": "未設定 RASQ 伺服器，因此不附加 QR 碼",
+  "postShareExtTextOnly": "僅文字",
+  "postShareExtShare": "分享",
+  "postShareExternal": "其他 App",
   "@@locale": "zh_Hant",
   "postThreadSortRelevance": "依關聯性",
   "postThreadSortReactions": "回應數",
