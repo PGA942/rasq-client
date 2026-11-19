@@ -123,6 +123,7 @@ Future<AuthFlow> Function(String host, {Uri? callback}) brokeredAuthFactory(
   required String provider,
   required String pluginId,
   required SnsKind kind,
+  String? purpose,
 }) {
   return (String host, {Uri? callback}) async {
     // 接続先は認証を始める時点のものを読む(構成変更に追随させるため、
@@ -142,6 +143,8 @@ Future<AuthFlow> Function(String host, {Uri? callback}) brokeredAuthFactory(
         // アプリは rasq://oauth(受領証を受ける host、D-593)。Web 版 (D-296) は `web` = ORGATE の着地ページが
         // Central の /app/oauth-return.html へ受領証を渡し、そこから同じオリジンのこのタブへ届く。
         'appCallback': kIsWeb ? 'web' : (callback?.toString() ?? '$rasqOAuthScheme://$oauthLinkHost'),
+        // 連携の目的 (D-618 / ORGATE O-027): `rasq` = RASQ 向けの読むだけの鍵。
+        'purpose': ?purpose,
       });
     } on OrgateException catch (e) {
       throw SnsApiException(e.code.copyWith(message: e.message));

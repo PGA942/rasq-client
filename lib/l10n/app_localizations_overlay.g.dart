@@ -2984,6 +2984,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profileEditShowOnSnsLabel': [],
     'profileEditShowOnSnsSubtitle': [],
     'profileEditShowOnSnsTitle': [],
+    'profileEditSnsKeyConsentMessage': ['account'],
+    'profileEditSnsKeyConsentTitle': [],
+    'profileEditSnsKeySubtitle': [],
+    'profileEditSnsKeyTitle': [],
     'profileEditSnsPostsAgreeDeposit': [],
     'profileEditSnsPostsAgreeShow': [],
     'profileEditSnsPostsBlueskyConsentMessage': ['account'],
@@ -4663,6 +4667,39 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSnsShareSubtitleUnsupported': [],
     'settingsSnsShareSwitchTitle': [],
     'settingsSnsShareThisDeviceSuffix': [],
+    'settingsTokensCaption': [],
+    'settingsTokensGetSeparate': [],
+    'settingsTokensIntroMessage': [],
+    'settingsTokensIntroSame': [],
+    'settingsTokensIntroSeparate': [],
+    'settingsTokensIntroTitle': [],
+    'settingsTokensKeyComplete': [],
+    'settingsTokensKeyLead': ['account'],
+    'settingsTokensKeyStart': [],
+    'settingsTokensKeyTitle': [],
+    'settingsTokensKeyUnsupported': [],
+    'settingsTokensKeyWrongAccount': ['got', 'want'],
+    'settingsTokensLoginHere': [],
+    'settingsTokensLoginNone': [],
+    'settingsTokensNotifyAdd': [],
+    'settingsTokensNotifyAddChild': [],
+    'settingsTokensNotifyIssued': [],
+    'settingsTokensNotifySection': [],
+    'settingsTokensRegetSeparate': [],
+    'settingsTokensRowSubtitle': [],
+    'settingsTokensSeparateDeposited': [],
+    'settingsTokensSeparateOff': [],
+    'settingsTokensSeparateOn': [],
+    'settingsTokensSeparateTitle': [],
+    'settingsTokensSnsSection': [],
+    'settingsTokensTitle': [],
+    'settingsTokensVaultBluesky': [],
+    'settingsTokensVaultLogin': [],
+    'settingsTokensVaultNone': [],
+    'settingsTokensVaultSeparate': [],
+    'settingsTokensVaultTitle': [],
+    'settingsTokensVaultUnavailable': [],
+    'settingsTokensWithdraw': [],
     'shellAccountActionsTooltip': [],
     'shellAccountAppealCaption': [],
     'shellAccountAppealCaptionDetail': [],
@@ -14925,6 +14962,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get profileEditShowOnSnsTitle => RasqLangOverride.text(localeName, domain, 'profileEditShowOnSnsTitle') ?? base.profileEditShowOnSnsTitle;
 
   @override
+  String profileEditSnsKeyConsentMessage(String account) => RasqLangOverride.text(localeName, domain, 'profileEditSnsKeyConsentMessage', {'account': account}) ?? base.profileEditSnsKeyConsentMessage(account);
+
+  @override
+  String get profileEditSnsKeyConsentTitle => RasqLangOverride.text(localeName, domain, 'profileEditSnsKeyConsentTitle') ?? base.profileEditSnsKeyConsentTitle;
+
+  @override
+  String get profileEditSnsKeySubtitle => RasqLangOverride.text(localeName, domain, 'profileEditSnsKeySubtitle') ?? base.profileEditSnsKeySubtitle;
+
+  @override
+  String get profileEditSnsKeyTitle => RasqLangOverride.text(localeName, domain, 'profileEditSnsKeyTitle') ?? base.profileEditSnsKeyTitle;
+
+  @override
   String get profileEditSnsPostsAgreeDeposit => RasqLangOverride.text(localeName, domain, 'profileEditSnsPostsAgreeDeposit') ?? base.profileEditSnsPostsAgreeDeposit;
 
   @override
@@ -19960,6 +20009,105 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSnsShareThisDeviceSuffix => RasqLangOverride.text(localeName, domain, 'settingsSnsShareThisDeviceSuffix') ?? base.settingsSnsShareThisDeviceSuffix;
+
+  @override
+  String get settingsTokensCaption => RasqLangOverride.text(localeName, domain, 'settingsTokensCaption') ?? base.settingsTokensCaption;
+
+  @override
+  String get settingsTokensGetSeparate => RasqLangOverride.text(localeName, domain, 'settingsTokensGetSeparate') ?? base.settingsTokensGetSeparate;
+
+  @override
+  String get settingsTokensIntroMessage => RasqLangOverride.text(localeName, domain, 'settingsTokensIntroMessage') ?? base.settingsTokensIntroMessage;
+
+  @override
+  String get settingsTokensIntroSame => RasqLangOverride.text(localeName, domain, 'settingsTokensIntroSame') ?? base.settingsTokensIntroSame;
+
+  @override
+  String get settingsTokensIntroSeparate => RasqLangOverride.text(localeName, domain, 'settingsTokensIntroSeparate') ?? base.settingsTokensIntroSeparate;
+
+  @override
+  String get settingsTokensIntroTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensIntroTitle') ?? base.settingsTokensIntroTitle;
+
+  @override
+  String get settingsTokensKeyComplete => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyComplete') ?? base.settingsTokensKeyComplete;
+
+  @override
+  String settingsTokensKeyLead(String account) => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyLead', {'account': account}) ?? base.settingsTokensKeyLead(account);
+
+  @override
+  String get settingsTokensKeyStart => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyStart') ?? base.settingsTokensKeyStart;
+
+  @override
+  String get settingsTokensKeyTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyTitle') ?? base.settingsTokensKeyTitle;
+
+  @override
+  String get settingsTokensKeyUnsupported => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyUnsupported') ?? base.settingsTokensKeyUnsupported;
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) => RasqLangOverride.text(localeName, domain, 'settingsTokensKeyWrongAccount', {'got': got, 'want': want}) ?? base.settingsTokensKeyWrongAccount(got, want);
+
+  @override
+  String get settingsTokensLoginHere => RasqLangOverride.text(localeName, domain, 'settingsTokensLoginHere') ?? base.settingsTokensLoginHere;
+
+  @override
+  String get settingsTokensLoginNone => RasqLangOverride.text(localeName, domain, 'settingsTokensLoginNone') ?? base.settingsTokensLoginNone;
+
+  @override
+  String get settingsTokensNotifyAdd => RasqLangOverride.text(localeName, domain, 'settingsTokensNotifyAdd') ?? base.settingsTokensNotifyAdd;
+
+  @override
+  String get settingsTokensNotifyAddChild => RasqLangOverride.text(localeName, domain, 'settingsTokensNotifyAddChild') ?? base.settingsTokensNotifyAddChild;
+
+  @override
+  String get settingsTokensNotifyIssued => RasqLangOverride.text(localeName, domain, 'settingsTokensNotifyIssued') ?? base.settingsTokensNotifyIssued;
+
+  @override
+  String get settingsTokensNotifySection => RasqLangOverride.text(localeName, domain, 'settingsTokensNotifySection') ?? base.settingsTokensNotifySection;
+
+  @override
+  String get settingsTokensRegetSeparate => RasqLangOverride.text(localeName, domain, 'settingsTokensRegetSeparate') ?? base.settingsTokensRegetSeparate;
+
+  @override
+  String get settingsTokensRowSubtitle => RasqLangOverride.text(localeName, domain, 'settingsTokensRowSubtitle') ?? base.settingsTokensRowSubtitle;
+
+  @override
+  String get settingsTokensSeparateDeposited => RasqLangOverride.text(localeName, domain, 'settingsTokensSeparateDeposited') ?? base.settingsTokensSeparateDeposited;
+
+  @override
+  String get settingsTokensSeparateOff => RasqLangOverride.text(localeName, domain, 'settingsTokensSeparateOff') ?? base.settingsTokensSeparateOff;
+
+  @override
+  String get settingsTokensSeparateOn => RasqLangOverride.text(localeName, domain, 'settingsTokensSeparateOn') ?? base.settingsTokensSeparateOn;
+
+  @override
+  String get settingsTokensSeparateTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensSeparateTitle') ?? base.settingsTokensSeparateTitle;
+
+  @override
+  String get settingsTokensSnsSection => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsSection') ?? base.settingsTokensSnsSection;
+
+  @override
+  String get settingsTokensTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensTitle') ?? base.settingsTokensTitle;
+
+  @override
+  String get settingsTokensVaultBluesky => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultBluesky') ?? base.settingsTokensVaultBluesky;
+
+  @override
+  String get settingsTokensVaultLogin => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultLogin') ?? base.settingsTokensVaultLogin;
+
+  @override
+  String get settingsTokensVaultNone => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultNone') ?? base.settingsTokensVaultNone;
+
+  @override
+  String get settingsTokensVaultSeparate => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultSeparate') ?? base.settingsTokensVaultSeparate;
+
+  @override
+  String get settingsTokensVaultTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultTitle') ?? base.settingsTokensVaultTitle;
+
+  @override
+  String get settingsTokensVaultUnavailable => RasqLangOverride.text(localeName, domain, 'settingsTokensVaultUnavailable') ?? base.settingsTokensVaultUnavailable;
+
+  @override
+  String get settingsTokensWithdraw => RasqLangOverride.text(localeName, domain, 'settingsTokensWithdraw') ?? base.settingsTokensWithdraw;
 
   @override
   String get shellAccountActionsTooltip => RasqLangOverride.text(localeName, domain, 'shellAccountActionsTooltip') ?? base.shellAccountActionsTooltip;

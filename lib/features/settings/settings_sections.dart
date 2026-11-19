@@ -49,6 +49,7 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     SettingsRow(l.settingsSectionsSnsChildSafeTitle, subtitle: l.settingsSectionsSnsChildSafeSubtitle, detail: l.settingsSectionsSnsChildSafeDetail, route: Routes.childSafe),
     SettingsRow(l.settingsSectionsSnsListsTitle, route: '/lists'),
     SettingsRow(l.settingsSectionsSnsMuteBlockTitle, route: '/settings/mute-block'),
+    SettingsRow(l.settingsTokensTitle, subtitle: l.settingsTokensRowSubtitle, route: Routes.settingsTokens),
     SettingsRow(l.settingsSectionsSnsPluginButtonsTitle, subtitle: l.settingsSectionsSnsPluginButtonsSubtitle, detail: l.settingsSectionsSnsPluginButtonsDetail, route: Routes.actionBarPlugins),
     SettingsRow(l.settingsSectionsSnsEmojiSearchTitle, subtitle: l.settingsSectionsSnsEmojiSearchSubtitle, detail: l.settingsSectionsSnsEmojiSearchDetail, route: '/settings/dsl/plugins.emoji'),
     SettingsRow(l.settingsSectionsSnsReactionPredictTitle, subtitle: l.settingsSectionsSnsReactionPredictSubtitle, route: '/settings/dsl/plugins.reaction'),
@@ -102,6 +103,8 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
   ]),
   'notifications': SettingsSection(l.settingsSectionsNotificationsTitle, [
     SettingsRow(l.settingsSectionsNotificationsProfileTitle, route: 'notificationPrefs'),
+    // アクセストークンの管理 (D-617): 通知のトークンも、預けた鍵も、ここから。
+    SettingsRow(l.settingsTokensTitle, subtitle: l.settingsTokensRowSubtitle, route: Routes.settingsTokens),
     SettingsRow(l.settingsSectionsNotificationsAccessTokenTitle, subtitle: l.settingsSectionsNotificationsAccessTokenSubtitle, detail: l.settingsSectionsNotificationsAccessTokenDetail, route: Routes.settingsNotifyToken),
     SettingsRow(l.settingsSectionsNotificationsSecurityTitle, subtitle: l.settingsSectionsNotificationsSecuritySubtitle, route: '/settings/dsl/sns.security'),
   ]),

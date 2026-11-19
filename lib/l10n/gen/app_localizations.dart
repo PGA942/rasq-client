@@ -18116,6 +18116,30 @@ abstract class AppLocalizations {
   /// **'同意して使う'**
   String get profileEditSnsPostsCollectionsAgree;
 
+  /// プロフィール編集: RASQ で使う鍵の統一のスイッチ (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'この SNS の鍵を RASQ で使う'**
+  String get profileEditSnsKeyTitle;
+
+  /// プロフィール編集: RASQ で使う鍵の統一のスイッチ (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントページの投稿と RASQ リストに使います(入れるときに確認が出ます)'**
+  String get profileEditSnsKeySubtitle;
+
+  /// プロフィール編集: RASQ で使う鍵の統一のスイッチ (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵を RASQ で使います'**
+  String get profileEditSnsKeyConsentTitle;
+
+  /// No description provided for @profileEditSnsKeyConsentMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'{account} のログインの鍵を RASQ サーバーに預け、次の 2 つに使います。\n\n・公開とホームの投稿を、RASQ のアカウントページで誰でも見られるようにする\n・RASQ リスト / クリップを開いたとき、フォローの確認と公開の投稿の取得\n\nサーバーは鍵を復号して使います。スイッチを切ると、預けた鍵と取った投稿を消します。'**
+  String profileEditSnsKeyConsentMessage(String account);
+
   /// No description provided for @profileEditSnsPostsCollectionsFailed.
   ///
   /// In ja, this message translates to:
@@ -28024,6 +28048,204 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'「ログイン中の端末」でその端末をログアウトさせると、その端末の鍵も消えます。外した端末は、それまでに受け取ったアクセストークンを持っています(心当たりが無ければ、SNS 側でもログアウトしてください)。'**
   String get settingsSnsShareRemovedDetail;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'アクセストークンの管理'**
+  String get settingsTokensTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS の鍵・RASQ に預けた鍵・通知のトークン'**
+  String get settingsTokensRowSubtitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'どの鍵がどこにあるかを見渡し、外したり取り直したりできます。'**
+  String get settingsTokensCaption;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ 向けに別の鍵を使う'**
+  String get settingsTokensSeparateTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントページの投稿と RASQ リストには、読むだけに絞った別の鍵を取って預けます'**
+  String get settingsTokensSeparateOn;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵をそのまま預けます(スイッチは 1 つ)'**
+  String get settingsTokensSeparateOff;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS アカウントの鍵'**
+  String get settingsTokensSnsSection;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵: この端末にあります'**
+  String get settingsTokensLoginHere;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵: この端末にはありません'**
+  String get settingsTokensLoginNone;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ に預けた鍵'**
+  String get settingsTokensVaultTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get settingsTokensVaultNone;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵'**
+  String get settingsTokensVaultLogin;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵(読むだけ)'**
+  String get settingsTokensVaultSeparate;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'鍵は預けていません(公開の API で読みます)'**
+  String get settingsTokensVaultBluesky;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'使えません'**
+  String get settingsTokensVaultUnavailable;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵を取って預ける'**
+  String get settingsTokensGetSeparate;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵を取り直す'**
+  String get settingsTokensRegetSeparate;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'預けた鍵を消す'**
+  String get settingsTokensWithdraw;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵を預けました'**
+  String get settingsTokensSeparateDeposited;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'通知のトークン'**
+  String get settingsTokensNotifySection;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'発行済み'**
+  String get settingsTokensNotifyIssued;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'通知のトークンを足す(この端末を登録)'**
+  String get settingsTokensNotifyAdd;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'通知のトークンを足す(マクロ / ASTell 用)'**
+  String get settingsTokensNotifyAddChild;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ でのアクセストークンの使い方'**
+  String get settingsTokensIntroTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントページに SNS の投稿を出す / RASQ リストを開くとき、RASQ サーバーに SNS の鍵を預けます。やり方は 2 つです。\n\n・ログインの鍵をそのまま: 手間がかかりません。\n・別の鍵: 読むだけの鍵を別に取って預けます。ログインの鍵は端末から出ません。\n\nあとから「設定 → アクセストークンの管理」で変えられます。'**
+  String get settingsTokensIntroMessage;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の鍵にする'**
+  String get settingsTokensIntroSeparate;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインの鍵のまま'**
+  String get settingsTokensIntroSame;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ 向けの別の鍵'**
+  String get settingsTokensKeyTitle;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブラウザで許可する'**
+  String get settingsTokensKeyStart;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'許可したら確認する'**
+  String get settingsTokensKeyComplete;
+
+  /// アクセストークンの管理 (D-617) / 別の鍵 (D-618)
+  ///
+  /// In ja, this message translates to:
+  /// **'この SNS では、別の鍵を取れません'**
+  String get settingsTokensKeyUnsupported;
+
+  /// No description provided for @settingsTokensKeyLead.
+  ///
+  /// In ja, this message translates to:
+  /// **'{account} に、読むだけに絞った別の鍵を取り、RASQ サーバーに預けます。ログインの鍵は端末から出ません。'**
+  String settingsTokensKeyLead(String account);
+
+  /// No description provided for @settingsTokensKeyWrongAccount.
+  ///
+  /// In ja, this message translates to:
+  /// **'別のアカウント({got})で許可しました。{want} で許可してください(取った鍵は捨てました)'**
+  String settingsTokensKeyWrongAccount(String got, String want);
 
   /// No description provided for @shellColumnSplitSmallFixedLabel.
   ///

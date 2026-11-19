@@ -10845,6 +10845,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profileEditSnsPostsCollectionsAgree => '동의하고 사용';
 
   @override
+  String get profileEditSnsKeyTitle => '이 SNS 키를 RASQ에서 사용';
+
+  @override
+  String get profileEditSnsKeySubtitle =>
+      '계정 페이지 게시물과 RASQ 리스트에 사용합니다(켤 때 확인이 나옵니다)';
+
+  @override
+  String get profileEditSnsKeyConsentTitle => '로그인 키를 RASQ에서 사용합니다';
+
+  @override
+  String profileEditSnsKeyConsentMessage(String account) {
+    return '$account의 로그인 키를 RASQ 서버에 맡겨 다음 두 가지에 사용합니다.\n\n・공개 및 홈 게시물을 RASQ 계정 페이지에서 누구나 볼 수 있게 함\n・RASQ 리스트/클립을 열 때 팔로우 확인과 공개 게시물 가져오기\n\n서버는 키를 복호화해 사용합니다. 스위치를 끄면 맡긴 키와 가져온 게시물을 삭제합니다.';
+  }
+
+  @override
   String profileEditSnsPostsCollectionsFailed(String message) {
     return '변경하지 못했습니다: $message';
   }
@@ -16950,6 +16965,111 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsSnsShareRemovedDetail =>
       '\'로그인 중인 기기\'에서 그 기기를 로그아웃시키면 그 기기의 키도 삭제됩니다. 제외한 기기는 그동안 받은 액세스 토큰을 가지고 있습니다(짐작 가는 바가 없다면 SNS 쪽에서도 로그아웃하세요).';
+
+  @override
+  String get settingsTokensTitle => '액세스 토큰 관리';
+
+  @override
+  String get settingsTokensRowSubtitle => 'SNS 키·RASQ에 맡긴 키·알림 토큰';
+
+  @override
+  String get settingsTokensCaption => '어떤 키가 어디에 있는지 확인하고 해제하거나 다시 받을 수 있습니다.';
+
+  @override
+  String get settingsTokensSeparateTitle => 'RASQ용으로 별도 키 사용';
+
+  @override
+  String get settingsTokensSeparateOn =>
+      '계정 페이지 게시물과 RASQ 리스트에는 읽기 전용 별도 키를 받아 맡깁니다';
+
+  @override
+  String get settingsTokensSeparateOff => '로그인 키를 그대로 맡깁니다(스위치 하나)';
+
+  @override
+  String get settingsTokensSnsSection => 'SNS 계정 키';
+
+  @override
+  String get settingsTokensLoginHere => '로그인 키: 이 기기에 있습니다';
+
+  @override
+  String get settingsTokensLoginNone => '로그인 키: 이 기기에 없습니다';
+
+  @override
+  String get settingsTokensVaultTitle => 'RASQ에 맡긴 키';
+
+  @override
+  String get settingsTokensVaultNone => '없음';
+
+  @override
+  String get settingsTokensVaultLogin => '로그인 키';
+
+  @override
+  String get settingsTokensVaultSeparate => '별도 키(읽기 전용)';
+
+  @override
+  String get settingsTokensVaultBluesky => '키를 맡기지 않습니다(공개 API로 읽음)';
+
+  @override
+  String get settingsTokensVaultUnavailable => '사용할 수 없음';
+
+  @override
+  String get settingsTokensGetSeparate => '별도 키를 받아 맡기기';
+
+  @override
+  String get settingsTokensRegetSeparate => '별도 키 다시 받기';
+
+  @override
+  String get settingsTokensWithdraw => '맡긴 키 삭제';
+
+  @override
+  String get settingsTokensSeparateDeposited => '별도 키를 맡겼습니다';
+
+  @override
+  String get settingsTokensNotifySection => '알림 토큰';
+
+  @override
+  String get settingsTokensNotifyIssued => '발행됨';
+
+  @override
+  String get settingsTokensNotifyAdd => '알림 토큰 추가(이 기기 등록)';
+
+  @override
+  String get settingsTokensNotifyAddChild => '알림 토큰 추가(매크로 / ASTell용)';
+
+  @override
+  String get settingsTokensIntroTitle => 'RASQ의 액세스 토큰 사용 방식';
+
+  @override
+  String get settingsTokensIntroMessage =>
+      '계정 페이지에 SNS 게시물을 표시하거나 RASQ 리스트를 열 때 RASQ 서버에 SNS 키를 맡깁니다. 방법은 두 가지입니다.\n\n・로그인 키 그대로: 번거롭지 않습니다.\n・별도 키: 읽기 전용 키를 따로 받아 맡깁니다. 로그인 키는 기기 밖으로 나가지 않습니다.\n\n나중에 「설정 → 액세스 토큰 관리」에서 바꿀 수 있습니다.';
+
+  @override
+  String get settingsTokensIntroSeparate => '별도 키 사용';
+
+  @override
+  String get settingsTokensIntroSame => '로그인 키 그대로';
+
+  @override
+  String get settingsTokensKeyTitle => 'RASQ용 별도 키';
+
+  @override
+  String get settingsTokensKeyStart => '브라우저에서 허용';
+
+  @override
+  String get settingsTokensKeyComplete => '허용한 뒤 확인';
+
+  @override
+  String get settingsTokensKeyUnsupported => '이 SNS에서는 별도 키를 받을 수 없습니다';
+
+  @override
+  String settingsTokensKeyLead(String account) {
+    return '$account에 대해 읽기 전용 별도 키를 받아 RASQ 서버에 맡깁니다. 로그인 키는 기기 밖으로 나가지 않습니다.';
+  }
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) {
+    return '다른 계정($got)으로 허용했습니다. $want(으)로 허용해 주세요(받은 키는 버렸습니다)';
+  }
 
   @override
   String get shellColumnSplitSmallFixedLabel => '소형 칼럼 너비 고정';

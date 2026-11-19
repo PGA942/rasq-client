@@ -10801,6 +10801,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileEditSnsPostsCollectionsAgree => '同意して使う';
 
   @override
+  String get profileEditSnsKeyTitle => 'この SNS の鍵を RASQ で使う';
+
+  @override
+  String get profileEditSnsKeySubtitle =>
+      'アカウントページの投稿と RASQ リストに使います(入れるときに確認が出ます)';
+
+  @override
+  String get profileEditSnsKeyConsentTitle => 'ログインの鍵を RASQ で使います';
+
+  @override
+  String profileEditSnsKeyConsentMessage(String account) {
+    return '$account のログインの鍵を RASQ サーバーに預け、次の 2 つに使います。\n\n・公開とホームの投稿を、RASQ のアカウントページで誰でも見られるようにする\n・RASQ リスト / クリップを開いたとき、フォローの確認と公開の投稿の取得\n\nサーバーは鍵を復号して使います。スイッチを切ると、預けた鍵と取った投稿を消します。';
+  }
+
+  @override
   String profileEditSnsPostsCollectionsFailed(String message) {
     return '変えられませんでした: $message';
   }
@@ -16885,6 +16900,111 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsSnsShareRemovedDetail =>
       '「ログイン中の端末」でその端末をログアウトさせると、その端末の鍵も消えます。外した端末は、それまでに受け取ったアクセストークンを持っています(心当たりが無ければ、SNS 側でもログアウトしてください)。';
+
+  @override
+  String get settingsTokensTitle => 'アクセストークンの管理';
+
+  @override
+  String get settingsTokensRowSubtitle => 'SNS の鍵・RASQ に預けた鍵・通知のトークン';
+
+  @override
+  String get settingsTokensCaption => 'どの鍵がどこにあるかを見渡し、外したり取り直したりできます。';
+
+  @override
+  String get settingsTokensSeparateTitle => 'RASQ 向けに別の鍵を使う';
+
+  @override
+  String get settingsTokensSeparateOn =>
+      'アカウントページの投稿と RASQ リストには、読むだけに絞った別の鍵を取って預けます';
+
+  @override
+  String get settingsTokensSeparateOff => 'ログインの鍵をそのまま預けます(スイッチは 1 つ)';
+
+  @override
+  String get settingsTokensSnsSection => 'SNS アカウントの鍵';
+
+  @override
+  String get settingsTokensLoginHere => 'ログインの鍵: この端末にあります';
+
+  @override
+  String get settingsTokensLoginNone => 'ログインの鍵: この端末にはありません';
+
+  @override
+  String get settingsTokensVaultTitle => 'RASQ に預けた鍵';
+
+  @override
+  String get settingsTokensVaultNone => 'なし';
+
+  @override
+  String get settingsTokensVaultLogin => 'ログインの鍵';
+
+  @override
+  String get settingsTokensVaultSeparate => '別の鍵(読むだけ)';
+
+  @override
+  String get settingsTokensVaultBluesky => '鍵は預けていません(公開の API で読みます)';
+
+  @override
+  String get settingsTokensVaultUnavailable => '使えません';
+
+  @override
+  String get settingsTokensGetSeparate => '別の鍵を取って預ける';
+
+  @override
+  String get settingsTokensRegetSeparate => '別の鍵を取り直す';
+
+  @override
+  String get settingsTokensWithdraw => '預けた鍵を消す';
+
+  @override
+  String get settingsTokensSeparateDeposited => '別の鍵を預けました';
+
+  @override
+  String get settingsTokensNotifySection => '通知のトークン';
+
+  @override
+  String get settingsTokensNotifyIssued => '発行済み';
+
+  @override
+  String get settingsTokensNotifyAdd => '通知のトークンを足す(この端末を登録)';
+
+  @override
+  String get settingsTokensNotifyAddChild => '通知のトークンを足す(マクロ / ASTell 用)';
+
+  @override
+  String get settingsTokensIntroTitle => 'RASQ でのアクセストークンの使い方';
+
+  @override
+  String get settingsTokensIntroMessage =>
+      'アカウントページに SNS の投稿を出す / RASQ リストを開くとき、RASQ サーバーに SNS の鍵を預けます。やり方は 2 つです。\n\n・ログインの鍵をそのまま: 手間がかかりません。\n・別の鍵: 読むだけの鍵を別に取って預けます。ログインの鍵は端末から出ません。\n\nあとから「設定 → アクセストークンの管理」で変えられます。';
+
+  @override
+  String get settingsTokensIntroSeparate => '別の鍵にする';
+
+  @override
+  String get settingsTokensIntroSame => 'ログインの鍵のまま';
+
+  @override
+  String get settingsTokensKeyTitle => 'RASQ 向けの別の鍵';
+
+  @override
+  String get settingsTokensKeyStart => 'ブラウザで許可する';
+
+  @override
+  String get settingsTokensKeyComplete => '許可したら確認する';
+
+  @override
+  String get settingsTokensKeyUnsupported => 'この SNS では、別の鍵を取れません';
+
+  @override
+  String settingsTokensKeyLead(String account) {
+    return '$account に、読むだけに絞った別の鍵を取り、RASQ サーバーに預けます。ログインの鍵は端末から出ません。';
+  }
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) {
+    return '別のアカウント($got)で許可しました。$want で許可してください(取った鍵は捨てました)';
+  }
 
   @override
   String get shellColumnSplitSmallFixedLabel => '小型カラムの幅を固定';

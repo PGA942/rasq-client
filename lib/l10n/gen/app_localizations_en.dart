@@ -11256,6 +11256,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileEditSnsPostsCollectionsAgree => 'Agree and use';
 
   @override
+  String get profileEditSnsKeyTitle => 'Use this SNS key in RASQ';
+
+  @override
+  String get profileEditSnsKeySubtitle =>
+      'Used for account-page posts and RASQ lists (you\'ll be asked to confirm)';
+
+  @override
+  String get profileEditSnsKeyConsentTitle => 'RASQ will use your login key';
+
+  @override
+  String profileEditSnsKeyConsentMessage(String account) {
+    return 'RASQ will store the login key for $account on its server and use it for two things:\n\n- Show your public and home posts on your RASQ account page, visible to anyone\n- Check follows and fetch public posts when RASQ lists / clips are opened\n\nThe server decrypts the key to use it. Turning the switch off deletes the key and the fetched posts.';
+  }
+
+  @override
   String profileEditSnsPostsCollectionsFailed(String message) {
     return 'Couldn\'t change: $message';
   }
@@ -17626,6 +17641,117 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSnsShareRemovedDetail =>
       'Logging that device out from \"Logged-in devices\" also deletes its key. A removed device still has the access tokens it received before (if you don\'t recognize it, log out on the SNS side as well).';
+
+  @override
+  String get settingsTokensTitle => 'Access tokens';
+
+  @override
+  String get settingsTokensRowSubtitle =>
+      'SNS keys, keys entrusted to RASQ, notification tokens';
+
+  @override
+  String get settingsTokensCaption =>
+      'See which key is where, and remove or re-issue them.';
+
+  @override
+  String get settingsTokensSeparateTitle => 'Use a separate key for RASQ';
+
+  @override
+  String get settingsTokensSeparateOn =>
+      'A separate read-only key is issued for account-page posts and RASQ lists';
+
+  @override
+  String get settingsTokensSeparateOff =>
+      'The login key itself is entrusted (one switch)';
+
+  @override
+  String get settingsTokensSnsSection => 'SNS account keys';
+
+  @override
+  String get settingsTokensLoginHere => 'Login key: on this device';
+
+  @override
+  String get settingsTokensLoginNone => 'Login key: not on this device';
+
+  @override
+  String get settingsTokensVaultTitle => 'Key entrusted to RASQ';
+
+  @override
+  String get settingsTokensVaultNone => 'None';
+
+  @override
+  String get settingsTokensVaultLogin => 'Login key';
+
+  @override
+  String get settingsTokensVaultSeparate => 'Separate key (read-only)';
+
+  @override
+  String get settingsTokensVaultBluesky => 'No key (read via the public API)';
+
+  @override
+  String get settingsTokensVaultUnavailable => 'Unavailable';
+
+  @override
+  String get settingsTokensGetSeparate => 'Get and entrust a separate key';
+
+  @override
+  String get settingsTokensRegetSeparate => 'Re-issue the separate key';
+
+  @override
+  String get settingsTokensWithdraw => 'Remove the entrusted key';
+
+  @override
+  String get settingsTokensSeparateDeposited => 'Separate key entrusted';
+
+  @override
+  String get settingsTokensNotifySection => 'Notification tokens';
+
+  @override
+  String get settingsTokensNotifyIssued => 'Issued';
+
+  @override
+  String get settingsTokensNotifyAdd =>
+      'Add a notification token (register this device)';
+
+  @override
+  String get settingsTokensNotifyAddChild =>
+      'Add a notification token (for macros / ASTell)';
+
+  @override
+  String get settingsTokensIntroTitle => 'How RASQ uses access tokens';
+
+  @override
+  String get settingsTokensIntroMessage =>
+      'To show SNS posts on your account page or open RASQ lists, an SNS key is entrusted to the RASQ server. There are two ways:\n\n- Use the login key: no extra steps.\n- Use a separate key: a read-only key is issued separately. Your login key never leaves the device.\n\nYou can change this later in Settings > Access tokens.';
+
+  @override
+  String get settingsTokensIntroSeparate => 'Use a separate key';
+
+  @override
+  String get settingsTokensIntroSame => 'Keep the login key';
+
+  @override
+  String get settingsTokensKeyTitle => 'Separate key for RASQ';
+
+  @override
+  String get settingsTokensKeyStart => 'Allow in the browser';
+
+  @override
+  String get settingsTokensKeyComplete => 'Confirm after allowing';
+
+  @override
+  String get settingsTokensKeyUnsupported =>
+      'This SNS can\'t issue a separate key';
+
+  @override
+  String settingsTokensKeyLead(String account) {
+    return 'Get a separate read-only key for $account and entrust it to the RASQ server. Your login key never leaves the device.';
+  }
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) {
+    return 'You allowed a different account ($got). Allow $want instead (the key was discarded)';
+  }
 
   @override
   String get shellColumnSplitSmallFixedLabel => 'Fix small column width';

@@ -10688,6 +10688,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileEditSnsPostsCollectionsAgree => '同意并使用';
 
   @override
+  String get profileEditSnsKeyTitle => '在 RASQ 中使用此 SNS 密钥';
+
+  @override
+  String get profileEditSnsKeySubtitle => '用于账户页帖子和 RASQ 列表(开启时会确认)';
+
+  @override
+  String get profileEditSnsKeyConsentTitle => 'RASQ 将使用你的登录密钥';
+
+  @override
+  String profileEditSnsKeyConsentMessage(String account) {
+    return '将 $account 的登录密钥托管给 RASQ 服务器，用于以下两点：\n\n・让公开和首页帖子在 RASQ 账户页对所有人可见\n・打开 RASQ 列表/便签时确认关注并获取公开帖子\n\n服务器会解密密钥后使用。关闭开关会删除托管的密钥和获取的帖子。';
+  }
+
+  @override
   String profileEditSnsPostsCollectionsFailed(String message) {
     return '无法更改：$message';
   }
@@ -16683,6 +16697,110 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsSnsShareRemovedDetail =>
       '在“已登录的设备”中让该设备退出登录，该设备的密钥也会被删除。被移除的设备仍持有之前收到的访问令牌（若不认识该设备，请同时在 SNS 一侧退出登录）。';
+
+  @override
+  String get settingsTokensTitle => '访问令牌管理';
+
+  @override
+  String get settingsTokensRowSubtitle => 'SNS 密钥、托管给 RASQ 的密钥、通知令牌';
+
+  @override
+  String get settingsTokensCaption => '查看各个密钥的位置，并可移除或重新获取。';
+
+  @override
+  String get settingsTokensSeparateTitle => '为 RASQ 使用单独的密钥';
+
+  @override
+  String get settingsTokensSeparateOn => '账户页帖子和 RASQ 列表使用单独获取的只读密钥';
+
+  @override
+  String get settingsTokensSeparateOff => '直接托管登录密钥(一个开关)';
+
+  @override
+  String get settingsTokensSnsSection => 'SNS 账号密钥';
+
+  @override
+  String get settingsTokensLoginHere => '登录密钥：在此设备上';
+
+  @override
+  String get settingsTokensLoginNone => '登录密钥：不在此设备上';
+
+  @override
+  String get settingsTokensVaultTitle => '托管给 RASQ 的密钥';
+
+  @override
+  String get settingsTokensVaultNone => '无';
+
+  @override
+  String get settingsTokensVaultLogin => '登录密钥';
+
+  @override
+  String get settingsTokensVaultSeparate => '单独密钥(只读)';
+
+  @override
+  String get settingsTokensVaultBluesky => '未托管密钥(通过公开 API 读取)';
+
+  @override
+  String get settingsTokensVaultUnavailable => '不可用';
+
+  @override
+  String get settingsTokensGetSeparate => '获取并托管单独密钥';
+
+  @override
+  String get settingsTokensRegetSeparate => '重新获取单独密钥';
+
+  @override
+  String get settingsTokensWithdraw => '删除托管的密钥';
+
+  @override
+  String get settingsTokensSeparateDeposited => '已托管单独密钥';
+
+  @override
+  String get settingsTokensNotifySection => '通知令牌';
+
+  @override
+  String get settingsTokensNotifyIssued => '已发行';
+
+  @override
+  String get settingsTokensNotifyAdd => '添加通知令牌(注册此设备)';
+
+  @override
+  String get settingsTokensNotifyAddChild => '添加通知令牌(用于宏 / ASTell)';
+
+  @override
+  String get settingsTokensIntroTitle => 'RASQ 如何使用访问令牌';
+
+  @override
+  String get settingsTokensIntroMessage =>
+      '在账户页显示 SNS 帖子或打开 RASQ 列表时，会把 SNS 密钥托管给 RASQ 服务器。有两种方式：\n\n・直接使用登录密钥：无需额外操作。\n・使用单独密钥：另行获取只读密钥并托管。登录密钥不会离开设备。\n\n之后可在「设置 → 访问令牌管理」中更改。';
+
+  @override
+  String get settingsTokensIntroSeparate => '使用单独密钥';
+
+  @override
+  String get settingsTokensIntroSame => '保持登录密钥';
+
+  @override
+  String get settingsTokensKeyTitle => 'RASQ 专用的单独密钥';
+
+  @override
+  String get settingsTokensKeyStart => '在浏览器中允许';
+
+  @override
+  String get settingsTokensKeyComplete => '允许后确认';
+
+  @override
+  String get settingsTokensKeyUnsupported => '此 SNS 无法获取单独密钥';
+
+  @override
+  String settingsTokensKeyLead(String account) {
+    return '为 $account 获取单独的只读密钥并托管给 RASQ 服务器。登录密钥不会离开设备。';
+  }
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) {
+    return '你用其他账号($got)进行了允许。请用 $want 允许(获取的密钥已丢弃)';
+  }
 
   @override
   String get shellColumnSplitSmallFixedLabel => '固定小栏宽度';
@@ -31610,6 +31728,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get profileEditSnsPostsCollectionsAgree => '同意並使用';
 
   @override
+  String get profileEditSnsKeyTitle => '在 RASQ 中使用此 SNS 金鑰';
+
+  @override
+  String get profileEditSnsKeySubtitle => '用於帳號頁貼文和 RASQ 清單(開啟時會確認)';
+
+  @override
+  String get profileEditSnsKeyConsentTitle => 'RASQ 將使用你的登入金鑰';
+
+  @override
+  String profileEditSnsKeyConsentMessage(String account) {
+    return '將 $account 的登入金鑰託管給 RASQ 伺服器，用於以下兩點：\n\n・讓公開和首頁貼文在 RASQ 帳號頁對所有人可見\n・開啟 RASQ 清單/便籤時確認追蹤並取得公開貼文\n\n伺服器會解密金鑰後使用。關閉開關會刪除託管的金鑰和取得的貼文。';
+  }
+
+  @override
   String profileEditSnsPostsCollectionsFailed(String message) {
     return '無法變更：$message';
   }
@@ -37564,6 +37696,110 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsSnsShareRemovedDetail =>
       '在「已登入的裝置」中讓該裝置登出，該裝置的金鑰也會被刪除。被移除的裝置仍持有先前收到的存取權杖（若不認得該裝置，請同時在 SNS 端登出）。';
+
+  @override
+  String get settingsTokensTitle => '存取權杖管理';
+
+  @override
+  String get settingsTokensRowSubtitle => 'SNS 金鑰、託管給 RASQ 的金鑰、通知權杖';
+
+  @override
+  String get settingsTokensCaption => '查看各個金鑰的位置，並可移除或重新取得。';
+
+  @override
+  String get settingsTokensSeparateTitle => '為 RASQ 使用單獨的金鑰';
+
+  @override
+  String get settingsTokensSeparateOn => '帳號頁貼文和 RASQ 清單使用單獨取得的唯讀金鑰';
+
+  @override
+  String get settingsTokensSeparateOff => '直接託管登入金鑰(一個開關)';
+
+  @override
+  String get settingsTokensSnsSection => 'SNS 帳號金鑰';
+
+  @override
+  String get settingsTokensLoginHere => '登入金鑰：在此裝置上';
+
+  @override
+  String get settingsTokensLoginNone => '登入金鑰：不在此裝置上';
+
+  @override
+  String get settingsTokensVaultTitle => '託管給 RASQ 的金鑰';
+
+  @override
+  String get settingsTokensVaultNone => '無';
+
+  @override
+  String get settingsTokensVaultLogin => '登入金鑰';
+
+  @override
+  String get settingsTokensVaultSeparate => '單獨金鑰(唯讀)';
+
+  @override
+  String get settingsTokensVaultBluesky => '未託管金鑰(透過公開 API 讀取)';
+
+  @override
+  String get settingsTokensVaultUnavailable => '無法使用';
+
+  @override
+  String get settingsTokensGetSeparate => '取得並託管單獨金鑰';
+
+  @override
+  String get settingsTokensRegetSeparate => '重新取得單獨金鑰';
+
+  @override
+  String get settingsTokensWithdraw => '刪除託管的金鑰';
+
+  @override
+  String get settingsTokensSeparateDeposited => '已託管單獨金鑰';
+
+  @override
+  String get settingsTokensNotifySection => '通知權杖';
+
+  @override
+  String get settingsTokensNotifyIssued => '已發行';
+
+  @override
+  String get settingsTokensNotifyAdd => '新增通知權杖(註冊此裝置)';
+
+  @override
+  String get settingsTokensNotifyAddChild => '新增通知權杖(用於巨集 / ASTell)';
+
+  @override
+  String get settingsTokensIntroTitle => 'RASQ 如何使用存取權杖';
+
+  @override
+  String get settingsTokensIntroMessage =>
+      '在帳號頁顯示 SNS 貼文或開啟 RASQ 清單時，會把 SNS 金鑰託管給 RASQ 伺服器。有兩種方式：\n\n・直接使用登入金鑰：不需額外操作。\n・使用單獨金鑰：另行取得唯讀金鑰並託管。登入金鑰不會離開裝置。\n\n之後可在「設定 → 存取權杖管理」中變更。';
+
+  @override
+  String get settingsTokensIntroSeparate => '使用單獨金鑰';
+
+  @override
+  String get settingsTokensIntroSame => '保持登入金鑰';
+
+  @override
+  String get settingsTokensKeyTitle => 'RASQ 專用的單獨金鑰';
+
+  @override
+  String get settingsTokensKeyStart => '在瀏覽器中允許';
+
+  @override
+  String get settingsTokensKeyComplete => '允許後確認';
+
+  @override
+  String get settingsTokensKeyUnsupported => '此 SNS 無法取得單獨金鑰';
+
+  @override
+  String settingsTokensKeyLead(String account) {
+    return '為 $account 取得單獨的唯讀金鑰並託管給 RASQ 伺服器。登入金鑰不會離開裝置。';
+  }
+
+  @override
+  String settingsTokensKeyWrongAccount(String got, String want) {
+    return '你用其他帳號($got)進行了允許。請用 $want 允許(取得的金鑰已捨棄)';
+  }
 
   @override
   String get shellColumnSplitSmallFixedLabel => '固定小欄寬度';

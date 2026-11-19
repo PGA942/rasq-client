@@ -72,5 +72,9 @@
   "profileEditSnsPostsCollectionsConsentTitle": "也將託管的金鑰用於 RASQ 清單",
   "profileEditSnsPostsCollectionsConsentMessage": "為顯示貼文而託管的金鑰，也將用於其他目的。\n\n• 開啟 RASQ 清單或便籤時，用此金鑰向 SNS 查詢「是否追蹤清單中的人」（確認能否查看）。\n• 用此金鑰取得清單中成員的公開 / 首頁貼文。\n• 不會用於發文、追蹤等操作。\n• 關閉此開關後，將立即停止使用。",
   "profileEditSnsPostsCollectionsAgree": "同意並使用",
+  "profileEditSnsKeyTitle": "在 RASQ 中使用此 SNS 金鑰",
+  "profileEditSnsKeySubtitle": "用於帳號頁貼文和 RASQ 清單(開啟時會確認)",
+  "profileEditSnsKeyConsentTitle": "RASQ 將使用你的登入金鑰",
+  "profileEditSnsKeyConsentMessage": "將 {account} 的登入金鑰託管給 RASQ 伺服器，用於以下兩點：\n\n・讓公開和首頁貼文在 RASQ 帳號頁對所有人可見\n・開啟 RASQ 清單/便籤時確認追蹤並取得公開貼文\n\n伺服器會解密金鑰後使用。關閉開關會刪除託管的金鑰和取得的貼文。",
   "profileEditSnsPostsCollectionsFailed": "無法變更：{message}"
 }

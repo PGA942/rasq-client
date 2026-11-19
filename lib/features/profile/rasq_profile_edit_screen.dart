@@ -21,6 +21,7 @@ import 'rasq_account_page_screen.dart' show RasqSnsTileChip;
 import 'rasq_ownership_screens.dart' show rasqVerifiableKinds;
 import 'x_identity_section.dart';
 import '../../shell/headers.dart';
+import '../settings/token_prefs.dart';
 import '../../session/bluesky_auth.dart' show blueskyDidOf;
 
 /// 選んだ画像の content-type(名前か、ピッカーの申告から)。サーバーは中身で判定し直すので、目安でよい。
@@ -476,7 +477,24 @@ class _SnsPostsSwitchState extends ConsumerState<_SnsPostsSwitch> {
     }
   }
 
-  Future<void> _set(bool on) async {
+  /// 統一のスイッチ / 分けるモードの「投稿もアカウントページに出す」(D-618)。初めて触ったときは、2 つのやり方の説明から。
+  Future<void> _setKey(bool on) async {
+    if (_busy) return;
+    final separate = await ensureTokenIntro(ref);
+    if (!mounted) return;
+    if (!on) return _set(false);
+    if (separate) return _openSeparateKey();
+    await _set(true, unified: true);
+  }
+
+  /// 分けるモード (D-618): 鍵を取るページへ。預けたら様子を読み直す。
+  Future<void> _openSeparateKey() async {
+    final ok = await context.push<bool>(Routes.settingsRasqKey(widget.accountKey));
+    if (ok == true && mounted) widget.onMessage(context.l10n.settingsTokensSeparateDeposited);
+    await _load();
+  }
+
+  Future<void> _set(bool on, {bool unified = false}) async {
     final api = ref.read(rasqAccountPageApiProvider);
     if (api == null || _busy) return;
     final l10n = context.l10n;
@@ -484,6 +502,7 @@ class _SnsPostsSwitchState extends ConsumerState<_SnsPostsSwitch> {
       setState(() => _busy = true);
       try {
         await api.withdrawToken(widget.accountKey);
+        await recordSeparateKey(ref, widget.accountKey, deposited: false);
         if (mounted) setState(() => _status = const RasqVaultStatus(hasToken: false));
         widget.onMessage(l10n.profileEditSnsPostsWithdrawn);
       } on OrgateException catch (e) {
@@ -511,16 +530,22 @@ class _SnsPostsSwitchState extends ConsumerState<_SnsPostsSwitch> {
           )
         : await ref.read(overlayManagerProvider).showAlert(
           id: 'rasqProfile.snsPosts.consent',
-          title: l10n.profileEditSnsPostsTokenConsentTitle,
+          // 統一のスイッチ (D-618): アカウントページの投稿と RASQ リストの 2 つの同意を 1 つに(短い文面)。
+          title: unified ? l10n.profileEditSnsKeyConsentTitle : l10n.profileEditSnsPostsTokenConsentTitle,
           // 規約案 02 第 4 項 (D-372): 誰でも見られる状態になること、サーバーが復号できる方式であることを先に。
-          message: l10n.profileEditSnsPostsTokenConsentMessage('${session.account}'),
+          message: unified ? l10n.profileEditSnsKeyConsentMessage('${session.account}') : l10n.profileEditSnsPostsTokenConsentMessage('${session.account}'),
           confirmText: l10n.profileEditSnsPostsAgreeDeposit,
           cancelText: l10n.profileEditCancel,
         );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
     try {
-      final st = await api.depositToken(widget.accountKey, bluesky ? jsonEncode({'did': did, 'handle': session.account.handle}) : session.token);
+      var st = await api.depositToken(widget.accountKey, bluesky ? jsonEncode({'did': did, 'handle': session.account.handle}) : session.token);
+      // 統一のスイッチ (D-618): RASQ リストにも使う(同意は 1 つにまとめた)。ログインの鍵なので、別の鍵の控えは消す。
+      if (unified && !bluesky) {
+        st = await api.setCollectionsAllowed(widget.accountKey, true);
+        await recordSeparateKey(ref, widget.accountKey, deposited: false);
+      }
       if (mounted) setState(() => _status = st);
       widget.onMessage(st.lastError == null ? l10n.profileEditSnsPostsFetched(st.postCount) : l10n.profileEditSnsPostsFetchFailed('${st.lastError}'));
     } on OrgateException catch (e) {
@@ -541,6 +566,19 @@ class _SnsPostsSwitchState extends ConsumerState<_SnsPostsSwitch> {
     if (!_loaded || _status == null) return const SizedBox.shrink();
     final st = _status!;
     final l10n = context.l10n;
+    final bluesky = widget.accountKey.startsWith('bluesky:');
+    // 統一のスイッチ (D-618): 分けるモードでなければ、アカウントページの投稿と RASQ リストを 1 つのスイッチで。
+    if (!bluesky && !ref.watch(tokenSeparateModeProvider)) {
+      return RasqSwitchListTile(
+        key: ValueKey('rasqProfile.snsKey.${widget.accountKey}'),
+        title: l10n.profileEditSnsKeyTitle,
+        subtitle: st.hasToken
+            ? (st.lastError != null ? l10n.profileEditSnsPostsFetchError('${st.lastError}') : l10n.profileEditSnsPostsCount(st.postCount))
+            : l10n.profileEditSnsKeySubtitle,
+        value: st.hasToken,
+        onChanged: _busy ? null : _setKey,
+      );
+    }
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       RasqSwitchListTile(
         title: l10n.profileEditSnsPostsSwitchTitle,
@@ -548,7 +586,8 @@ class _SnsPostsSwitchState extends ConsumerState<_SnsPostsSwitch> {
             ? (st.lastError != null ? l10n.profileEditSnsPostsFetchError('${st.lastError}') : l10n.profileEditSnsPostsCount(st.postCount))
             : (widget.accountKey.startsWith('bluesky:') ? l10n.profileEditSnsPostsBlueskySubtitle : l10n.profileEditSnsPostsTokenSubtitle),
         value: st.hasToken,
-        onChanged: _busy ? null : _set,
+        // 分けるモード (D-618): 入れると鍵を取るページへ(文面は今のまま)。Bluesky は鍵を預けないので今まで通り。
+        onChanged: _busy ? null : (bluesky ? _set : _setKey),
       ),
       // 別の目的は別に選ぶ (D-373 / S-054、規約案 02 第 4 項 / PRIV-02)。預けているときだけ、既定はオフ。
       // Bluesky は鍵を預からないので、RASQ リストに使う鍵も無い(RASQ リストは鍵なしで読む。D-423)。
