@@ -77,16 +77,23 @@ class RasqSidebar extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.sm, 0),
               child: Row(children: [
-                // RASQ の文字バナー (D-597 で 22 → 32 に拡大) と、その下に版の名前 (lib/app/release_name.dart)。
+                // RASQ の文字バナー (D-597 で 22 → 32 → 64 に拡大) と、その横に版の番号だけ (例 β.1.10、lib/app/release_name.dart)。
+                // 版の名前の全体 (RASQ-client 'Unchained' β.1.10) は、版の番号を長押ししたときの説明に出す。
                 Expanded(
-                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const RasqLogo(height: 32),
-                    Text(
-                      rasqReleaseName,
-                      key: const ValueKey('sidebar.releaseName'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    const Flexible(child: RasqLogo(height: 64)),
+                    const SizedBox(width: RasqSpacing.xs),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Tooltip(
+                        message: rasqReleaseName,
+                        child: Text(
+                          rasqReleaseVersion,
+                          key: const ValueKey('sidebar.releaseName'),
+                          maxLines: 1,
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
                     ),
                   ]),
                 ),

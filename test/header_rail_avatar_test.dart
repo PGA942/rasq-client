@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/app/release_name.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_client/features/home/home_header.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/shell/headers.dart';
 import 'package:rasq_client/shell/nav.dart';
 import 'package:rasq_client/shell/sidebar.dart';
+import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
@@ -46,6 +48,12 @@ void main() {
     await tester.tap(rail);
     await tester.pumpAndSettle();
     expect(find.byType(RasqSidebar), findsOneWidget);
+    // D-597: バナーは 64 の高さ、その横に版の番号だけ(全体は長押しの説明)。
+    expect(tester.getSize(find.byType(RasqLogo)).height, 64);
+    final version = find.byKey(const ValueKey('sidebar.releaseName'));
+    expect(tester.widget<Text>(version).data, rasqReleaseVersion);
+    expect(tester.getTopLeft(version).dx, greaterThan(tester.getTopRight(find.byType(RasqLogo)).dx), reason: 'バナーの横');
+    expect(find.byTooltip(rasqReleaseName), findsOneWidget);
   });
 
   testWidgets('狭い画面: これまでどおりヘッダーの左のアイコン(レールは無い)', (tester) async {
