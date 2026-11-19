@@ -1,6 +1,6 @@
 # 版の名前の決まり (D-597)
 
-アプリの中で見せる版の名前は `lib/app/release_name.dart` の `rasqReleaseName` 1 か所で定義する(いまはサイドバーのバナーの下に出す)。
+アプリの中で見せる版の名前は `lib/app/release_name.dart` の `rasqReleaseName` 1 か所で定義する。サイドバーのバナーの横には番号の部分 `rasqReleaseVersion`(例 `β.1.10`)だけを出し、全体は長押しの説明に出す。
 
 ```
 RASQ-client '<形容詞>' <段階>.<メジャーバージョン(16 進数)>.<それ以降>
