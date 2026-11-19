@@ -243,15 +243,24 @@ class _ThemedSurfaceState extends State<ThemedSurface> {
     if (spec == null) return content;
     final skin = themeSpecSkin(spec);
     final app = skin.surfaces[RasqSkinSurfaceId.app]!;
+    final data = skin.applyTo(Theme.of(context));
+    final on = data.colorScheme.onSurface;
     return Theme(
-      data: skin.applyTo(Theme.of(context)),
+      data: data,
       child: RasqSkinScope(
         skin: skin,
-        child: Stack(key: ValueKey('themedSurface.${themeValueHash(spec)}'), fit: StackFit.passthrough, children: [
-          if (app.color != null) Positioned.fill(child: IgnorePointer(child: ColoredBox(color: app.color!))),
-          for (final l in app.layers) l.build(),
-          IconThemeBackdrop.effects(spec: spec, child: content),
-        ]),
+        // マークアップで色を指定していない文字・アイコンは、テーマの文字色に(外側の Material が決めた既定の文字色を上書き)。
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: on),
+          child: IconTheme.merge(
+            data: IconThemeData(color: on),
+            child: Stack(key: ValueKey('themedSurface.${themeValueHash(spec)}'), fit: StackFit.passthrough, children: [
+              if (app.color != null) Positioned.fill(child: IgnorePointer(child: ColoredBox(color: app.color!))),
+              for (final l in app.layers) l.build(),
+              IconThemeBackdrop.effects(spec: spec, child: content),
+            ]),
+          ),
+        ),
       ),
     );
   }

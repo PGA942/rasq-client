@@ -112,6 +112,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override
+  String get backendOauthReturnToApp => '在浏览器中允许后，请返回应用（点按浏览器中的「打开 RASQ」即可返回）。';
+
+  @override
   String get backendOauthNoToken => '无法获取访问令牌';
 
   @override
@@ -21568,6 +21571,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get appNavShortcutLoginHint => '登入 SNS 帳號後即可使用';
+
+  @override
+  String get backendOauthReturnToApp =>
+      '在瀏覽器中允許後，請返回 App（點按瀏覽器中的「開啟 RASQ」即可返回）。';
 
   @override
   String get backendOauthNoToken => '無法取得存取權杖';

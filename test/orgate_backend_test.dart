@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show SocketException;
 import 'dart:typed_data';
@@ -13,6 +14,7 @@ import 'package:rasq_client/backend/rasq_account.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/features/store/http_store_client.dart';
 import 'package:rasq_client/features/store/store_models.dart';
+import 'package:rasq_client/backend/oauth_return.dart';
 import 'package:rasq_client/backend/sns_oauth.dart';
 import 'package:rasq_client/features/store/store_providers.dart';
 import 'package:rasq_client/session/session_providers.dart';
@@ -247,7 +249,13 @@ void main() {
       expect(flow.url.host, 'mastodon.example');
       expect(flow.url.path, '/oauth/authorize');
       expect(flow.hint, contains('戻ってきて'));
+      // アプリへ戻すリンクは rasq://oauth(受領証を受ける host、D-593)。
+      final begin = server.seen.firstWhere((r) => r.url.path.endsWith('/begin')) as http.Request;
+      expect((jsonDecode(begin.body) as Map)['appCallback'], 'rasq://oauth');
 
+      // 同意したブラウザーが開くリンクで受領証が届く(ほかの state のリンクは無視)。
+      expect(pendingOAuthReceipts.deliverLink(Uri.parse('rasq://oauth?state=other&receipt=r-x')), isFalse);
+      expect(pendingOAuthReceipts.deliverLink(Uri.parse('rasq://oauth?state=st-1&receipt=r-1')), isTrue);
       final result = await flow.complete();
       expect(result.session.token, 'mastodon-access-token');
       expect(result.session.pluginId, 'rasq.official.mastodon');
@@ -257,9 +265,35 @@ void main() {
       expect(result.session.account.key, 'mastodon:mastodon.example:yamada');
       expect(result.me.displayName, 'タロ・ヤマダ');
 
-      // complete は state だけを送る(code はサーバーが保持している)。
+      // complete は state と受領証を送る(code はサーバーが保持している)。
       final complete = server.seen.firstWhere((r) => r.url.path.endsWith('/complete')) as http.Request;
-      expect(jsonDecode(complete.body), {'state': 'st-1'});
+      expect(jsonDecode(complete.body), {'state': 'st-1', 'receipt': 'r-1'});
+    });
+
+    test('受領証が届くまで complete を送らない(ブラウザから戻ってきてと出す)。届いたら送る (D-593)', () async {
+      final previous = BrokeredOAuthFlow.receiptGrace;
+      BrokeredOAuthFlow.receiptGrace = const Duration(milliseconds: 10);
+      addTearDown(() => BrokeredOAuthFlow.receiptGrace = previous);
+      final server = fakeServer({
+        'POST /api/v1/auth/sns/mastodon/begin': '{"state":"st-2","authorizeUrl":"https://mastodon.example/oauth/authorize","hint":"h","host":"mastodon.example"}',
+        'POST /api/v1/auth/sns/mastodon/complete': '{"token":"t","host":"mastodon.example","me":{"id":"u1","handle":"yamada"}}',
+      });
+      final container = brokered(server.client);
+      final factory = brokeredAuthFactory(container.read(_refProvider), provider: 'mastodon', pluginId: 'p', kind: SnsKind.mastodon);
+      final flow = await factory('mastodon.example') as BrokeredOAuthFlow;
+      await expectLater(flow.complete(), throwsA(isA<SnsApiException>().having((e) => e.code.message, 'message', contains('アプリに戻って'))));
+      expect(server.seen.where((r) => r.url.path.endsWith('/complete')), isEmpty, reason: 'state だけでは送らない');
+
+      var arrived = false;
+      unawaited(flow.receiptArrived.then((_) => arrived = true));
+      // Web 版の戻りページからの知らせ(fragment の形)。
+      expect(pendingOAuthReceipts.deliverEncoded('state=st-2&receipt=r-2'), isTrue);
+      await Future<void>.delayed(Duration.zero);
+      expect(arrived, isTrue, reason: 'ログイン画面はこれで自動で確かめる');
+      expect(pendingOAuthReceipts.deliverEncoded('state=st-2&receipt=r-again'), isFalse, reason: '受領証は 1 回だけ');
+      await flow.complete();
+      final complete = server.seen.firstWhere((r) => r.url.path.endsWith('/complete')) as http.Request;
+      expect(jsonDecode(complete.body), {'state': 'st-2', 'receipt': 'r-2'});
     });
 
     test('サーバー未設定ならログインを始める前に理由付きで断る', () async {
@@ -297,6 +331,7 @@ void main() {
       final container = brokered(client);
       final factory = brokeredAuthFactory(container.read(_refProvider), provider: 'mastodon', pluginId: 'p', kind: SnsKind.mastodon);
       final flow = await factory('mastodon.example') as BrowserAuthFlow;
+      pendingOAuthReceipts.deliverLink(Uri.parse('rasq://oauth?state=st-1&receipt=r-1'));
       await expectLater(
         flow.complete(),
         throwsA(isA<SnsApiException>().having((e) => e.code.code, 'code', '404')),

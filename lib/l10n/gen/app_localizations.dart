@@ -295,6 +295,12 @@ abstract class AppLocalizations {
   /// **'プロモーション · このスレッドだけのテーマ'**
   String get atmosThreadCaption;
 
+  /// Mastodon の連携で、ブラウザの許可から戻る前に「認証を確認」を押したとき。ブラウザから戻るまで確かめられない(受領証が届いていない)
+  ///
+  /// In ja, this message translates to:
+  /// **'ブラウザで許可したあと、アプリに戻ってきてください(ブラウザの「RASQ を開く」を押すと戻れます)。'**
+  String get backendOauthReturnToApp;
+
   /// SNS のブラウザでの認証のあと、アクセストークンが返らなかったときの誤り
   ///
   /// In ja, this message translates to:

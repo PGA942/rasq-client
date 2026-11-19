@@ -12,6 +12,7 @@ import 'package:sns_misskey/sns_misskey.dart';
 
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../backend/sns_oauth.dart' show BrokeredOAuthFlow;
 import '../onboarding/server_signup.dart';
 import 'login_screen.dart' show popOr;
 import 'server_pick.dart';
@@ -158,6 +159,12 @@ class _SnsLoginScreenState extends ConsumerState<SnsLoginScreen> {
       final flow = await _plugin.beginAuth(_server!.host);
       if (flow is! BrowserAuthFlow) throw StateError('unexpected auth flow');
       setState(() => _flow = flow);
+      // Mastodon (D-593): ブラウザで許可して戻ってきたら(受領証が届いたら)、「認証を確認」を自動で進める。
+      if (flow is BrokeredOAuthFlow) {
+        unawaited(flow.receiptArrived.then((_) {
+          if (mounted && identical(_flow, flow) && !_busy) _complete();
+        }));
+      }
       final ok = await launchUrl(flow.url, mode: LaunchMode.externalApplication);
       if (!ok) setState(() => _error = context.l10n.loginBrowserOpenFailed('${flow.url}'));
     } on SnsApiException catch (e) {

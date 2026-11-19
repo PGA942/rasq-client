@@ -10,6 +10,46 @@ abstract final class RasqTheme {
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark() => _build(Brightness.dark);
 
+  /// [base] の色の組み合わせを [scheme] に替え、部品のテーマに焼き込まれた色(見出し・タブ・ボタン・入力・本文の文字色)も
+  /// 合わせて塗り直す。着せ替えやアイコンのテーマで ColorScheme だけを替えると、文字は元の色のまま残るため。
+  static ThemeData recolor(ThemeData base, ColorScheme scheme) {
+    final on = scheme.onSurface;
+    WidgetStateProperty<Color?> fixed(Color c) => WidgetStatePropertyAll(c);
+    return base.copyWith(
+      colorScheme: scheme,
+      textTheme: base.textTheme.apply(bodyColor: on, displayColor: on),
+      iconTheme: base.iconTheme.copyWith(color: on),
+      appBarTheme: base.appBarTheme.copyWith(
+        foregroundColor: on,
+        titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(color: on),
+        iconTheme: base.appBarTheme.iconTheme?.copyWith(color: on),
+        actionsIconTheme: base.appBarTheme.actionsIconTheme?.copyWith(color: on),
+      ),
+      dividerTheme: base.dividerTheme.copyWith(color: scheme.outlineVariant),
+      tabBarTheme: base.tabBarTheme.copyWith(
+        labelColor: scheme.primary,
+        unselectedLabelColor: scheme.onSurfaceVariant,
+        indicatorColor: scheme.primary,
+        dividerColor: scheme.outlineVariant,
+      ),
+      navigationBarTheme: base.navigationBarTheme.copyWith(
+        iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? on : scheme.onSurfaceVariant)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: (base.filledButtonTheme.style ?? const ButtonStyle()).copyWith(backgroundColor: fixed(scheme.primary), foregroundColor: fixed(scheme.onPrimary)),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: (base.outlinedButtonTheme.style ?? const ButtonStyle()).copyWith(foregroundColor: fixed(scheme.primary), side: WidgetStatePropertyAll(BorderSide(color: scheme.primary))),
+      ),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        border: UnderlineInputBorder(borderSide: BorderSide(color: scheme.outline)),
+        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: scheme.outline)),
+        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: scheme.primary, width: 1.5)),
+        hintStyle: base.inputDecorationTheme.hintStyle?.copyWith(color: scheme.onSurfaceVariant),
+      ),
+    );
+  }
+
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final scheme = ColorScheme(

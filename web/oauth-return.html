@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>RASQ</title>
+  <style>body{font-family:system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#0d1117;color:#e6edf3}main{max-width:32rem;padding:2rem;text-align:center}</style>
+</head>
+<body>
+  <!-- Mastodon の連携の戻りページ (D-593、ORGATE O-026)。ORGATE の着地ページが #state=…&receipt=… を付けてここへ移る。
+       fragment はサーバーへ送られない。同じオリジンの RASQ のタブへ BroadcastChannel で渡し、アドレスから消して、このタブを閉じる。 -->
+  <main><p id="m">RASQ のタブに戻っています… / Returning to the RASQ tab…</p></main>
+  <script>
+    (function () {
+      var h = location.hash.slice(1);
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      if (h.indexOf('state=') >= 0 && h.indexOf('receipt=') >= 0) {
+        try { var c = new BroadcastChannel('rasq-oauth'); c.postMessage(h); c.close(); } catch (e) {}
+      }
+      try { window.close(); } catch (e) {}
+      setTimeout(function () {
+        document.getElementById('m').textContent = 'このタブを閉じて、RASQ のタブに戻ってください。 / Close this tab and return to the RASQ tab.';
+      }, 600);
+    })();
+  </script>
+</body>
+</html>

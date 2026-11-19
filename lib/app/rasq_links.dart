@@ -1,3 +1,4 @@
+import '../backend/oauth_return.dart';
 import 'router.dart';
 
 /// 外から来た `rasq://` のリンク (D-456): Central の Web のページ(AsTell ルームの公開ページ / RASQ アカウントページ /
@@ -6,8 +7,11 @@ import 'router.dart';
 /// - AsTell ルーム: `rasq://astell/<UUID か共有 URL の Base58 コード>` → `/astell/<ref>`([AstellOpenScreen])。
 /// - RASQ アカウント: `rasq://account/<handle>` → `/rasq/<handle>`。
 /// - カスタムプラグインの招待: `rasq://custom-invite/<code>` → `/custom/invite/<code>`。
+/// - Mastodon の連携の戻り (D-593): `rasq://oauth?state=…&receipt=…`。動いているアプリでは `installOAuthReturnListener` が
+///   ルーターより先に受ける(画面は変えない)。アプリが閉じていて、このリンクで起動したときだけここへ来る: 待っている連携は
+///   もう無いので、受領証は捨ててホームへ(ログインしていなければ入口へ)。
 ///
-/// Android は intent-filter にこの 3 つの host だけを載せる(ほかの `rasq://` は受けない。AndroidManifest.xml)。
+/// Android は intent-filter にこれらの host だけを載せる(ほかの `rasq://` は受けない。AndroidManifest.xml)。
 /// iOS は `rasq` の scheme ごと届くので、ここで知らない host は null(ルーターがホームへ)。形の合わない値は
 /// その種類の入口(VC / ホーム / カスタムプラグイン)へ寄せ、画面には渡さない。
 /// Web クライアント(Central の `/app/`、path の URL)はこれと同じアプリの中の場所(`/app/astell/<code>` など)を直接開く。
@@ -35,6 +39,9 @@ String? rasqDeepLinkLocation(Uri uri) {
       return m == null ? Routes.home : Routes.rasqAccount(m.group(1)!);
     case customInviteLinkHost:
       return _inviteCode.hasMatch(first) ? Routes.customInvite(first) : Routes.customPlugins;
+    case oauthLinkHost:
+      pendingOAuthReceipts.deliverLink(uri);
+      return Routes.home;
   }
   return null;
 }
