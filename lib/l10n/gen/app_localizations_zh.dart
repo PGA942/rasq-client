@@ -3833,6 +3833,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dmSettings => '私信设置';
 
   @override
+  String get dmSearchHint => '搜索私信';
+
+  @override
+  String get dmSearchEmpty => '没有找到';
+
+  @override
   String get dmFollowingEmpty => '没有与关注对象的私信';
 
   @override
@@ -7926,6 +7932,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationsAddTab => '通知のタブを足す';
 
   @override
+  String get notificationsNewPill => '新通知';
+
+  @override
+  String get notificationsNewPillSemantics => '跳到新通知';
+
+  @override
   String get notificationsCustomizeTab => 'このタブをカスタマイズ';
 
   @override
@@ -10250,6 +10262,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get postShareClose => '关闭';
+
+  @override
+  String get postShareCancel => '取消';
 
   @override
   String get postShareDmNoRooms => '没有私信对象';
@@ -13183,6 +13198,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchSettingsClearHistory => '清除最近的搜索';
+
+  @override
+  String searchRecentUserRemove(String name) {
+    return '从最近的人中移除 $name';
+  }
+
+  @override
+  String get searchSettingsCancel => '取消';
+
+  @override
+  String get searchSettingsClearUsers => '清除最近的人';
+
+  @override
+  String get searchWordHistory => '最近的搜索';
+
+  @override
+  String get searchWordTrend => '趋势';
 
   @override
   String get searchFilterSummarySemantics => '已启用的筛选。点按展开';
@@ -16582,6 +16614,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shellNavHome => '首页';
+
+  @override
+  String get shellNavBadgeNew => '有新内容';
+
+  @override
+  String shellNavBadgeCount(int count) {
+    return '$count 条未读';
+  }
 
   @override
   String get shellNavSearch => '搜索';
@@ -25149,6 +25189,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dmSettings => '私訊設定';
 
   @override
+  String get dmSearchHint => '搜尋私訊';
+
+  @override
+  String get dmSearchEmpty => '沒有找到';
+
+  @override
   String get dmFollowingEmpty => '沒有與追蹤對象的私訊';
 
   @override
@@ -28792,6 +28838,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notificationsRasqEmptyHint => '收到提及 / 回覆 / 引用 / Swing 邀請時會顯示在這裡';
 
   @override
+  String get notificationsNewPill => '新通知';
+
+  @override
+  String get notificationsNewPillSemantics => '跳到新通知';
+
+  @override
   String get notifyPushChannelName => 'RASQ 通知';
 
   @override
@@ -31004,6 +31056,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get postShareClose => '關閉';
+
+  @override
+  String get postShareCancel => '取消';
 
   @override
   String get postShareDmNoRooms => '沒有私訊對象';
@@ -33927,6 +33982,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get searchSettingsClearHistory => '清除最近的搜尋';
+
+  @override
+  String searchRecentUserRemove(String name) {
+    return '從最近的人中移除 $name';
+  }
+
+  @override
+  String get searchSettingsCancel => '取消';
+
+  @override
+  String get searchSettingsClearUsers => '清除最近的人';
+
+  @override
+  String get searchWordHistory => '最近的搜尋';
+
+  @override
+  String get searchWordTrend => '趨勢';
 
   @override
   String get searchFilterSummarySemantics => '已啟用的篩選。點按展開';
@@ -37295,6 +37367,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shellNavHome => '首頁';
+
+  @override
+  String get shellNavBadgeNew => '有新內容';
+
+  @override
+  String shellNavBadgeCount(int count) {
+    return '$count 則未讀';
+  }
 
   @override
   String get shellNavSearch => '搜尋';

@@ -318,6 +318,9 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
   /// 「{顔}{顔} 新しい投稿」(D-506)。
   final _pill = NewPostsPillController();
 
+  /// フッターのホームの点 (D-611)。
+  late final HomeUnseenTimelines _unseen = ref.read(homeUnseenTimelinesProvider.notifier);
+
   /// このタブがいま見えているか(隠れたタブ = [VisibleTabPage] が TickerMode を切る)。
   bool _visible = true;
 
@@ -343,12 +346,20 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
       if (_pill.showing && _atTop) _pill.hide();
     });
     _pill.addListener(() {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      setState(() {});
+      // フッターのホームの点 (D-611)。
+      _unseen.set(widget.kind.id, _pill.showing);
     });
   }
 
   @override
   void dispose() {
+    // TL が消えたら、フッターの点からも外す(組み立ての最中に変えないよう、あとで)。
+    if (_pill.showing) {
+      final unseen = _unseen, id = widget.kind.id;
+      Future.microtask(() => unseen.set(id, false));
+    }
     _scroll.dispose();
     _jumper.dispose();
     _pill.dispose();

@@ -58,12 +58,15 @@ class RasqHomeHeader extends StatelessWidget implements PreferredSizeWidget {
 /// D-437: レールのある幅の広い画面では、アイコンを浮かべない(レールの一番上のアイコンと 2 つになっていた)。
 /// そのときはレールのアイコンを押すとヘッダーを戻す(`RasqShell` の `_TabletLayout`)。
 class RasqFloatingHomeHeader extends StatelessWidget {
-  const RasqFloatingHomeHeader({super.key, required this.me, this.arrivals, required this.onExpand});
+  const RasqFloatingHomeHeader({super.key, required this.me, this.arrivals, required this.onExpand, this.expandKey = const ValueKey('home.header.expand')});
   final UserSummary me;
   final Widget? arrivals;
 
   /// アイコンを押したとき(ヘッダーを戻す)。
   final VoidCallback onExpand;
+
+  /// 浮かべたアイコンのキー(通知 / DM でも使う、D-609 / D-610)。
+  final Key expandKey;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +80,7 @@ class RasqFloatingHomeHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.sm),
           child: Row(children: [
             if (!RasqRailScope.of(context)) ...[
-              float(Tooltip(message: context.l10n.shellHeaderExpandTooltip, child: RasqHeaderAvatarButton(key: const ValueKey('home.header.expand'), me: me, onTap: onExpand, semanticsLabel: context.l10n.shellHeaderExpandTooltip))),
+              float(Tooltip(message: context.l10n.shellHeaderExpandTooltip, child: RasqHeaderAvatarButton(key: expandKey, me: me, onTap: onExpand, semanticsLabel: context.l10n.shellHeaderExpandTooltip))),
               const SizedBox(width: RasqSpacing.sm),
             ],
             Expanded(child: Align(alignment: Alignment.centerLeft, child: arrivals ?? const SizedBox.shrink())),
@@ -90,7 +93,7 @@ class RasqFloatingHomeHeader extends StatelessWidget {
 
 /// 通知ヘッダー: like home but no VC widget, explicit title.
 class RasqNotificationHeader extends StatelessWidget implements PreferredSizeWidget {
-  const RasqNotificationHeader({super.key, required this.me, this.onAvatarTap, this.onTrailingTap, this.title, this.trailing});
+  const RasqNotificationHeader({super.key, required this.me, this.onAvatarTap, this.onTrailingTap, this.title, this.trailing, this.trailingTooltip, this.trailingKey});
 
   final UserSummary me;
   final VoidCallback? onAvatarTap;
@@ -100,6 +103,10 @@ class RasqNotificationHeader extends StatelessWidget implements PreferredSizeWid
   /// 右端の ↑ の代わりに置く部品(第3カラムの通知では第3カラムの設定ボタン、D-397)。
   final Widget? trailing;
 
+  /// 右端の ↑ の説明とキー(通知 / DM では「ヘッダーをしまう」、D-609 / D-610)。
+  final String? trailingTooltip;
+  final Key? trailingKey;
+
   @override
   Size get preferredSize => const Size.fromHeight(RasqSizes.headerHeight);
 
@@ -107,7 +114,7 @@ class RasqNotificationHeader extends StatelessWidget implements PreferredSizeWid
   Widget build(BuildContext context) => _HeaderBar(
         leading: _leadingAvatar(context, me, onAvatarTap),
         middle: title == null ? const SizedBox.shrink() : Text(title!, style: RasqTypography.title),
-        trailing: trailing ?? RasqIconButton(icon: Icons.keyboard_arrow_up, onPressed: onTrailingTap, tooltip: context.l10n.shellHeaderScrollToTopTooltip),
+        trailing: trailing ?? RasqIconButton(key: trailingKey, icon: Icons.keyboard_arrow_up, onPressed: onTrailingTap, tooltip: trailingTooltip ?? context.l10n.shellHeaderScrollToTopTooltip),
       );
 }
 

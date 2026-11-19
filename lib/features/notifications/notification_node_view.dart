@@ -12,6 +12,8 @@ import '../../shell/scroll_memory.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../nodeprog/tl_components.dart';
 import '../nodeprog/tl_config_store.dart';
+import '../home/new_posts_pill.dart';
+import '../settings/settings_dsl.dart' show timelineNewPostsPillProvider;
 import '../users/user_list.dart';
 import 'notification_nodes.dart';
 import 'notification_prefs.dart';
@@ -146,11 +148,16 @@ class NotificationNodeView extends ConsumerWidget {
       child: RememberScroll(
         // 位置を覚える一覧の名前 (D-504)。前の画面の名前(notifications.all / .following / .rasq)をそのまま使う。
         id: 'notifications.${notifTabIdOf(scope)}',
-        builder: (context, controller) => ListView.builder(
+        // 「{顔} 新しい通知」(D-609): TL の「新しい投稿」(D-506) と同じ札。押すといちばん上へ。
+        builder: (context, controller) => NotifJumpToLatest(
+          items: main,
           controller: controller,
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: entries.length,
-          itemBuilder: (context, i) => entries[i](context),
+          child: ListView.builder(
+            controller: controller,
+            physics: const AlwaysScrollableScrollPhysics(),
+            itemCount: entries.length,
+            itemBuilder: (context, i) => entries[i](context),
+          ),
         ),
       ),
     );
@@ -213,4 +220,87 @@ class _RasqNoticesBlock extends ConsumerWidget {
             ]),
     );
   }
+}
+
+/// 「{顔}{顔} 新しい通知」(D-609): 読み込み直しで、いま見ているところより上に新しい通知が足されたら、TL の「新しい投稿」(D-506) と
+/// 同じ札を一覧の上に出す。押すといちばん上へ送る。いちばん上まで送ったら消す。TL の札を切る設定 (`newPostsPill`) で、これも出さない。
+class NotifJumpToLatest extends ConsumerStatefulWidget {
+  const NotifJumpToLatest({super.key, required this.items, required this.controller, required this.child});
+  final List<NotificationItem> items;
+  final ScrollController controller;
+  final Widget child;
+
+  @override
+  ConsumerState<NotifJumpToLatest> createState() => _NotifJumpToLatestState();
+}
+
+class _NotifJumpToLatestState extends ConsumerState<NotifJumpToLatest> {
+  List<UserSummary> _faces = const [];
+
+  bool get _atTop {
+    final c = widget.controller;
+    return !c.hasClients || c.positions.length != 1 || c.position.pixels <= c.position.minScrollExtent + 1;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_faces.isNotEmpty && _atTop) setState(() => _faces = const []);
+  }
+
+  @override
+  void didUpdateWidget(NotifJumpToLatest old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.controller, widget.controller)) {
+      old.controller.removeListener(_onScroll);
+      widget.controller.addListener(_onScroll);
+    }
+    if (old.items.isEmpty || widget.items.isEmpty || old.items.first.id == widget.items.first.id) return;
+    final had = {for (final n in old.items) n.id};
+    final fresh = widget.items.takeWhile((n) => !had.contains(n.id)).toList();
+    if (fresh.isEmpty) return;
+    // 並べ終えてから、いちばん上が見えているかを確かめる。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _atTop || !ref.read(timelineNewPostsPillProvider)) return;
+      final seen = <String>{};
+      setState(() => _faces = [for (final u in [for (final n in fresh) ...n.actors, ..._faces]) if (seen.add(u.key)) u].take(NewPostsPillController.maxFaces).toList());
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  void _jump() {
+    setState(() => _faces = const []);
+    final c = widget.controller;
+    if (c.hasClients && c.positions.length == 1) c.animateTo(c.position.minScrollExtent, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        Positioned.fill(child: widget.child),
+        if (_faces.isNotEmpty)
+          Positioned(
+            top: RasqSpacing.sm,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: NewPostsPill(
+                key: const ValueKey('notifications.newPill'),
+                authors: _faces,
+                onTap: _jump,
+                label: context.l10n.notificationsNewPill,
+                semanticsLabel: context.l10n.notificationsNewPillSemantics,
+                faceKeyPrefix: 'notifications.newPill.face',
+              ),
+            ),
+          ),
+      ]);
 }

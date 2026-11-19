@@ -95,6 +95,8 @@ class RasqExpandableSearchBox extends StatelessWidget {
     this.onReset,
     this.trailing,
     this.barTrailing,
+    this.below,
+    this.onClear,
   });
 
   final bool expanded;
@@ -124,6 +126,12 @@ class RasqExpandableSearchBox extends StatelessWidget {
   /// 入力欄の右端(既定は左の ∨ と釣り合う空き)。TL の検索の「i / N」と ↑↓ など (D-341)。
   final Widget? barTrailing;
 
+  /// 展開部の、チップの行の下に置くもの(検索欄の最近の人・履歴 / トレンドの言葉、D-608)。
+  final Widget? below;
+
+  /// 入力欄に字があるときだけ出す × (D-608)。押すと消す。null = 出さない。
+  final VoidCallback? onClear;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -133,7 +141,8 @@ class RasqExpandableSearchBox extends StatelessWidget {
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         border: Border.all(color: scheme.onSurface, width: 1.2),
-        borderRadius: BorderRadius.circular(expanded ? RasqSizes.radiusLg : barHeight),
+        // 開いたら角を丸めない (D-608)。畳んでいるときは丸い検索バー。
+        borderRadius: BorderRadius.circular(expanded ? 0 : barHeight),
         color: scheme.surface,
       ),
       clipBehavior: Clip.antiAlias,
@@ -171,7 +180,20 @@ class RasqExpandableSearchBox extends StatelessWidget {
                 ),
               ),
             ),
-            barTrailing ?? const SizedBox(width: RasqSizes.minTap),
+            // × (D-608): 字があるときだけ。
+            if (onClear != null && controller != null)
+              ListenableBuilder(
+                listenable: controller!,
+                builder: (context, _) => controller!.text.isEmpty
+                    ? const SizedBox.shrink()
+                    : SizedBox(
+                        key: const ValueKey('rasq.search.clear'),
+                        width: RasqSizes.minTap,
+                        height: barHeight,
+                        child: InkWell(onTap: onClear, child: Icon(Icons.close, size: 18, color: scheme.onSurfaceVariant, semanticLabel: context.designL10n.designSearchClear)),
+                      ),
+              ),
+            barTrailing ?? (onClear != null && controller != null ? ListenableBuilder(listenable: controller!, builder: (context, _) => SizedBox(width: controller!.text.isEmpty ? RasqSizes.minTap : 0)) : const SizedBox(width: RasqSizes.minTap)),
           ]),
         ),
         AnimatedSize(
@@ -197,6 +219,7 @@ class RasqExpandableSearchBox extends StatelessWidget {
                       ),
                       ?trailing,
                     ]),
+                    if (below case final b?) ...[const SizedBox(height: RasqSpacing.sm), b],
                     if (genreChips.isNotEmpty) ...[
                       const SizedBox(height: RasqSpacing.sm),
                       Wrap(spacing: RasqSpacing.sm, runSpacing: RasqSpacing.xs, children: [

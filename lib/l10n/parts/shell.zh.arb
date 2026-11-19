@@ -19,6 +19,8 @@
   "shellColumnThirdEmptyHint": "可以将打开的页面移到这里",
   "shellColumnThirdEmptyHintDetail": "可以将 FOW 移到这里（M5c）",
   "shellNavHome": "首页",
+  "shellNavBadgeNew": "有新内容",
+  "shellNavBadgeCount": "{count} 条未读",
   "shellNavSearch": "搜索",
   "shellNavNotifications": "通知",
   "shellHeaderTimelineSwitchTooltip": "切换时间线",

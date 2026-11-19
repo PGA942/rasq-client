@@ -4064,6 +4064,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dmSettings => 'DM settings';
 
   @override
+  String get dmSearchHint => 'Search DMs';
+
+  @override
+  String get dmSearchEmpty => 'No matching conversations';
+
+  @override
   String get dmFollowingEmpty => 'No DMs with people you follow';
 
   @override
@@ -8347,6 +8353,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsAddTab => 'Add a notification tab';
 
   @override
+  String get notificationsNewPill => 'New notifications';
+
+  @override
+  String get notificationsNewPillSemantics => 'Jump to new notifications';
+
+  @override
   String get notificationsCustomizeTab => 'Customize this tab';
 
   @override
@@ -10791,6 +10803,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postShareClose => 'Close';
+
+  @override
+  String get postShareCancel => 'Cancel';
 
   @override
   String get postShareDmNoRooms => 'No DM contacts';
@@ -13861,6 +13876,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchSettingsClearHistory => 'Clear recent searches';
+
+  @override
+  String searchRecentUserRemove(String name) {
+    return 'Remove $name from recent people';
+  }
+
+  @override
+  String get searchSettingsCancel => 'Cancel';
+
+  @override
+  String get searchSettingsClearUsers => 'Clear recent people';
+
+  @override
+  String get searchWordHistory => 'Recent search';
+
+  @override
+  String get searchWordTrend => 'Trend';
 
   @override
   String get searchFilterSummarySemantics => 'Active filters. Tap to expand';
@@ -17518,6 +17550,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellNavHome => 'Home';
+
+  @override
+  String get shellNavBadgeNew => 'New';
+
+  @override
+  String shellNavBadgeCount(int count) {
+    return '$count unread';
+  }
 
   @override
   String get shellNavSearch => 'Search';

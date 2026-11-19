@@ -19,6 +19,8 @@
   "shellColumnThirdEmptyHint": "You can move open screens here",
   "shellColumnThirdEmptyHintDetail": "You can move FOWs here (M5c)",
   "shellNavHome": "Home",
+  "shellNavBadgeNew": "New",
+  "shellNavBadgeCount": "{count} unread",
   "shellNavSearch": "Search",
   "shellNavNotifications": "Notifications",
   "shellHeaderTimelineSwitchTooltip": "Switch timeline",

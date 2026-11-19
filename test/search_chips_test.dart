@@ -112,8 +112,9 @@ void main() {
       expect(expanded(tester), isTrue, reason: '絞り込み中でも、フォーカスがあるあいだは開いたまま');
       expect(find.byKey(const ValueKey('search.filter.summary')), findsNothing);
 
-      // 欄の中(ジャンルのチップ)を押しても畳まない。
-      await tester.tap(find.text('#映画'));
+      // 欄の中(言葉の行、D-608)を押しても畳まない。入力中なので、その言葉で絞り込む。
+      await tester.enterText(find.byType(TextField), 'ロケット');
+      await tester.tap(find.byKey(const ValueKey('search.word.映画')));
       await tester.pumpAndSettle();
       expect(expanded(tester), isTrue);
       expect(c.read(searchFilterProvider).genres, {'宇宙', '映画'});

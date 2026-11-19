@@ -78,11 +78,12 @@ class SearchFilterStore extends Notifier<SearchFilterState> {
 final searchFilterProvider = NotifierProvider<SearchFilterStore, SearchFilterState>(SearchFilterStore.new);
 
 /// 並び替えチップの小型ドロップダウン(D-015 と同じ部品)。
-Future<SearchSort?> showSearchSortMenu(OverlayManager manager, Rect anchor, SearchSort current) => manager.showDropdown<SearchSort>(
+/// [options] = 出す並び(DM の検索は「リアクションの多い順」を出さない、D-610)。
+Future<SearchSort?> showSearchSortMenu(OverlayManager manager, Rect anchor, SearchSort current, {List<SearchSort> options = SearchSort.values}) => manager.showDropdown<SearchSort>(
       id: 'search.sort',
       anchor: anchor,
       dense: true,
-      items: [for (final s in SearchSort.values) RasqDropdownItem(s.label, s, checked: s == current)],
+      items: [for (final s in options) RasqDropdownItem(s.label, s, checked: s == current)],
     );
 
 Future<SearchPeriod?> showSearchPeriodMenu(OverlayManager manager, Rect anchor, SearchPeriod current) => manager.showDropdown<SearchPeriod>(

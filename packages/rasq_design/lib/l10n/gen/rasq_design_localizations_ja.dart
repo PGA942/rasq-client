@@ -13,6 +13,9 @@ class RasqDesignLocalizationsJa extends RasqDesignLocalizations {
   String get designSearchHint => '検索';
 
   @override
+  String get designSearchClear => '入力を消す';
+
+  @override
   String get designFilterReset => 'リセット';
 
   @override

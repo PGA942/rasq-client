@@ -53,6 +53,7 @@
   "postShareLinkCopied": "링크를 복사했습니다",
   "postShareDmTitle": "DM으로 공유",
   "postShareClose": "닫기",
+  "postShareCancel": "취소",
   "postShareDmNoRooms": "DM 상대가 없습니다",
   "postShareAstellShared": "'{room}'에 공유했습니다",
   "postShareCopyContent": "내용 복사",

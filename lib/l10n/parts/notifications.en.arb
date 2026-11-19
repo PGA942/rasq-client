@@ -51,6 +51,8 @@
   "notificationsTabMentions": "Mentions",
   "notificationsTabCustomFallback": "Notification tab",
   "notificationsAddTab": "Add a notification tab",
+  "notificationsNewPill": "New notifications",
+  "notificationsNewPillSemantics": "Jump to new notifications",
   "notificationsCustomizeTab": "Customize this tab",
   "notificationsTemplateAccount": "Tab for one account",
   "notificationsTemplateKind": "Tab for one kind",

@@ -63,6 +63,7 @@ class RasqDesignLocalizationsOverlay extends RasqDesignLocalizations {
     'designRrlNoAuthFlow': ['pluginId'],
     'designRrlRange': ['start', 'end', 'unit'],
     'designRrlSend': [],
+    'designSearchClear': [],
     'designSearchHint': [],
     'designSortDefault': [],
     'designSortReactionsAsc': [],
@@ -216,6 +217,9 @@ class RasqDesignLocalizationsOverlay extends RasqDesignLocalizations {
 
   @override
   String get designRrlSend => RasqLangOverride.text(localeName, domain, 'designRrlSend') ?? base.designRrlSend;
+
+  @override
+  String get designSearchClear => RasqLangOverride.text(localeName, domain, 'designSearchClear') ?? base.designSearchClear;
 
   @override
   String get designSearchHint => RasqLangOverride.text(localeName, domain, 'designSearchHint') ?? base.designSearchHint;

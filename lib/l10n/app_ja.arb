@@ -4223,6 +4223,14 @@
     "description": "DM の画面のタブ。フォローしている人との DM"
   },
   "dmSettings": "DM設定",
+  "dmSearchHint": "DM を検索",
+  "@dmSearchHint": {
+    "description": "DM の検索欄の薄い字 (D-610)"
+  },
+  "dmSearchEmpty": "見つかりませんでした",
+  "@dmSearchEmpty": {
+    "description": "DM の検索で当たるルームが無い (D-610)"
+  },
   "@dmSettings": {
     "description": "DM の画面の歯車のボタンのツールチップ(全部の DM に効く表示の設定)"
   },
@@ -9440,6 +9448,14 @@
     "description": "ユーザーが足した通知のタブに名前が無いときの名前"
   },
   "notificationsAddTab": "通知のタブを足す",
+  "notificationsNewPill": "新しい通知",
+  "@notificationsNewPill": {
+    "description": "通知の一覧の上の札: 上に新しい通知が届いた (D-609)"
+  },
+  "notificationsNewPillSemantics": "新しい通知へ移る",
+  "@notificationsNewPillSemantics": {
+    "description": "その札の読み上げ。押すといちばん上へ (D-609)"
+  },
   "@notificationsAddTab": {
     "description": "通知の画面 / カスタマイズの画面のタブ行の「+」のツールチップ"
   },
@@ -11309,6 +11325,10 @@
     "description": "DM の相手を選ぶ画面の見出し"
   },
   "postShareClose": "閉じる",
+  "postShareCancel": "キャンセル",
+  "@postShareCancel": {
+    "description": "共有の FOW(投稿の共有 / 他のアプリで共有)の見出しの左のキャンセル。押すと閉じる (D-607)"
+  },
   "@postShareClose": {
     "description": "共有の画面 / DM の相手を選ぶ画面を閉じるボタン"
   },
@@ -14167,6 +14187,31 @@
     "description": "検索の設定のシートの行を押したときの知らせ(まだ使えない)"
   },
   "searchSettingsClearHistory": "最近の検索を消す",
+  "searchRecentUserRemove": "{name} を最近の人から外す",
+  "@searchRecentUserRemove": {
+    "description": "検索欄の最近の人の右上の × の読み上げ (D-608)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchSettingsCancel": "キャンセル",
+  "@searchSettingsCancel": {
+    "description": "検索の設定 FOW の見出しの左 (D-608)"
+  },
+  "searchSettingsClearUsers": "最近の人を消す",
+  "@searchSettingsClearUsers": {
+    "description": "検索の設定 FOW: 検索欄の最近の人を全部消す (D-608)"
+  },
+  "searchWordHistory": "最近の検索",
+  "@searchWordHistory": {
+    "description": "検索欄の言葉の行の印の読み上げ: 最近の検索から (D-608)"
+  },
+  "searchWordTrend": "トレンド",
+  "@searchWordTrend": {
+    "description": "検索欄の言葉の行の印の読み上げ: トレンドから (D-608)"
+  },
   "@searchSettingsClearHistory": {
     "description": "検索の設定のシートの行: 最近の検索を全部消す。ジャンルのチップ(同時検索の履歴)もトレンドに戻る (D-600)"
   },
@@ -16868,6 +16913,19 @@
   "shellColumnThirdEmptyHint": "開いている画面をここへ移動できます",
   "shellColumnThirdEmptyHintDetail": "FOW をここへ移動できます(M5c)",
   "shellNavHome": "ホーム",
+  "shellNavBadgeNew": "新着あり",
+  "@shellNavBadgeNew": {
+    "description": "フッターのアイコンの点の読み上げ (D-611)"
+  },
+  "shellNavBadgeCount": "未読 {count} 件",
+  "@shellNavBadgeCount": {
+    "description": "フッターのアイコンの数の読み上げ (D-611)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shellNavSearch": "検索",
   "shellNavNotifications": "通知",
   "shellHeaderTimelineSwitchTooltip": "タイムライン切り替え",

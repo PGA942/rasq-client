@@ -17,22 +17,34 @@ class ServerBadge extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final info = ref.watch(serverInfoProvider(account.instance)).value;
-    final icon = info?.iconUrl;
     final style = RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant);
     return Row(key: ValueKey('server.badge.${account.instance}'), mainAxisSize: MainAxisSize.min, children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(iconSize * 0.25),
-        child: SizedBox(
-          width: iconSize,
-          height: iconSize,
-          child: icon == null
-              ? Center(child: RasqSnsPill(account: account, showLabel: false, dotSize: iconSize * 0.7))
-              : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, '$icon', fit: BoxFit.cover, errorBuilder: (_, _, _) => Center(child: RasqSnsPill(account: account, showLabel: false, dotSize: iconSize * 0.7))),
-        ),
-      ),
+      ServerIcon(account: account, size: iconSize),
       const SizedBox(width: 4),
       Flexible(child: Text(info?.displayName ?? account.instance, style: style, maxLines: 1, overflow: TextOverflow.ellipsis)),
       if (more > 0) Text(' +$more', style: style.copyWith(fontWeight: FontWeight.w700)),
     ]);
+  }
+}
+
+/// サーバーのアイコンだけ(Central のサーバー情報、D-345)。取れなければ SNS の色の印。
+/// [ServerBadge] と、検索欄の最近の人の右下の印 (D-608)。
+class ServerIcon extends ConsumerWidget {
+  const ServerIcon({super.key, required this.account, this.size = 16});
+  final AccountId account;
+  final double size;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final icon = ref.watch(serverInfoProvider(account.instance)).value?.iconUrl;
+    Widget fallback() => Center(child: RasqSnsPill(account: account, showLabel: false, dotSize: size * 0.7));
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.25),
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: icon == null ? fallback() : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, '$icon', fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback()),
+      ),
+    );
   }
 }

@@ -220,6 +220,15 @@ class OverlayHost extends StatelessWidget {
           onCancel: (e) => manager.close(e.id, reason: OverlayCloseReason.discard),
           onConfirm: (e) => manager.close(e.id, result: true),
           onShowSwitcher: manager.openFowSwitcher,
+          onOutsideTap: (e) {
+            // 上に別の FOW(子の FOW)/ ドロップダウン / シート / ダイアログがあれば、そこを押したので閉じない (D-607)。
+            final all = manager.entries;
+            final i = all.indexWhere((o) => identical(o, e));
+            if (i < 0) return;
+            if (all.skip(i + 1).any((o) => o.layer == OverlayLayer.fow)) return;
+            if (all.any((o) => o.layer == OverlayLayer.dropdown || o.layer == OverlayLayer.bottomSheet || o.layer == OverlayLayer.modal)) return;
+            manager.close(e.id, reason: OverlayCloseReason.discard);
+          },
         ),
       ),
     ));
@@ -309,8 +318,11 @@ class _FowSwitcher extends StatelessWidget {
 /// 複数の FOW は**重ねて**表示され(最前面のみ影)、切り替えはハンドル
 /// クリックの FOW スイッチャーで行う。
 class _FowColumn extends StatelessWidget {
-  const _FowColumn({required this.entries, this.leaving = const [], this.onLeft, required this.buildContent, required this.onCancel, required this.onConfirm, required this.onShowSwitcher, this.dockInset, this.topInset, this.topClearance, this.columns, this.pinnedWidth = 320, this.suspended, this.onStickReserve});
+  const _FowColumn({required this.entries, this.leaving = const [], this.onLeft, required this.buildContent, required this.onCancel, required this.onConfirm, required this.onShowSwitcher, this.dockInset, this.topInset, this.topClearance, this.columns, this.pinnedWidth = 320, this.suspended, this.onStickReserve, this.onOutsideTap});
   final List<RasqOverlayEntry> entries;
+
+  /// [FowSpec.closeOnOutsideTap] のパネルの外を押した (D-607)。
+  final void Function(RasqOverlayEntry entry)? onOutsideTap;
 
   /// 閉じる動きの途中の FOW (D-476)。閉じたときの重ね順の位置に描き、操作は受けない。動き終えたら [onLeft]。
   final List<FowLeaving> leaving;
@@ -625,7 +637,7 @@ class _FowColumn extends StatelessWidget {
                         )
                   // パネルのテーマ (D-202): 指定があればクロームごと差し替える(ビューワーのダーク FOW)。
                   : Builder(builder: (ctx) {
-                    final panel = _FowPanel(
+                    final inner = _FowPanel(
                       entry: e,
                       height: h,
                       // 最前面(最新)のパネルだけ影付き (D-052: 複数 FOW の判別)。
@@ -637,6 +649,8 @@ class _FowColumn extends StatelessWidget {
                       onShowSwitcher: onShowSwitcher,
                       child: buildContent(e),
                     );
+                    final outside = onOutsideTap;
+                    final Widget panel = s.closeOnOutsideTap && outside != null ? TapRegion(onTapOutside: (_) => outside(e), child: inner) : inner;
                     final theme = s.theme;
                     // 着せ替え (D-337): FOW の面の上の文字色(ハンドル / 見出しも含めて)。FOW 自身のテーマの上に重ねる。
                     final panelTheme = FowPanelSkin.of(ctx)?.theme;
@@ -683,12 +697,10 @@ class _FowTethered extends StatelessWidget {
                   key: const ValueKey('rasqOverlay.fow.header'),
                   height: 40,
                   child: Row(children: [
-                    if (spec.headerLeading != null)
-                      spec.headerLeading!
-                    else if (spec.cancelText != null)
-                      TextButton(onPressed: spec.interceptCancel ?? onCancel, child: Text(spec.cancelText!, style: TextStyle(color: scheme.onSurfaceVariant)))
-                    else
-                      const SizedBox(width: 56),
+                    if (spec.cancelText != null)
+                      TextButton(onPressed: spec.interceptCancel ?? onCancel, child: Text(spec.cancelText!, style: TextStyle(color: scheme.onSurfaceVariant))),
+                    ?spec.headerLeading,
+                    if (spec.cancelText == null && spec.headerLeading == null) const SizedBox(width: 56),
                     Expanded(child: Center(child: Text(spec.title ?? '', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis))),
                     if (spec.headerTrailing != null)
                       spec.headerTrailing!
@@ -836,20 +848,27 @@ class _FowPanelState extends State<_FowPanel> {
               child: Row(children: [
                 // ✕/キャンセル: interceptCancel 指定時は閉じずにそれを呼ぶ
                 // (プラグインの確認ポップアップ、D-066)。
-                if (spec.headerLeading != null)
-                  spec.headerLeading!
-                else if (spec.cancelText != null)
-                  TextButton(onPressed: spec.interceptCancel ?? onCancel, child: Text(spec.cancelText!, style: TextStyle(color: scheme.onSurfaceVariant)))
-                else
-                  const SizedBox(width: 80),
-                Expanded(child: Center(child: Text(spec.title ?? '', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis))),
+                // 左側: キャンセル、headerLeading(共有 FOW のアカウント選択)。両方あればキャンセルを先に (D-607)。
+                if (spec.cancelText != null)
+                  TextButton(onPressed: spec.interceptCancel ?? onCancel, child: Text(spec.cancelText!, style: TextStyle(color: scheme.onSurfaceVariant))),
+                // キャンセルと並ぶときは、狭ければ headerLeading のほうを縮める(題の無い見出しなら、右の空きも取らない)。
+                if (spec.headerLeading case final leading?)
+                  if (spec.cancelText == null)
+                    leading
+                  else if (spec.title == null)
+                    Expanded(child: Align(alignment: Alignment.centerLeft, child: leading))
+                  else
+                    Flexible(child: leading),
+                if (spec.cancelText == null && spec.headerLeading == null) const SizedBox(width: 80),
+                if (spec.title != null || spec.cancelText == null || spec.headerLeading == null)
+                  Expanded(child: Center(child: Text(spec.title ?? '', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis))),
                 // 右側: headerTrailing(D-045: コンポーザーの公開設定など)>
                 // 決定ボタン > 空きスペース。
                 if (spec.headerTrailing != null)
                   spec.headerTrailing!
                 else if (spec.confirmText != null)
                   TextButton(onPressed: onConfirm, child: Text(spec.confirmText!, style: TextStyle(color: scheme.primary)))
-                else
+                else if (spec.title != null || spec.headerLeading == null)
                   const SizedBox(width: 80),
               ]),
             ),

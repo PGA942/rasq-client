@@ -1,0 +1,182 @@
+{
+  "extName": {
+    "message": "RASQ オートリダイレクト"
+  },
+  "extDescription": {
+    "message": "RASQ アカウントにつながっている SNS のページを開いたとき、RASQ のアカウントページへ案内します。見ているページはサーバーに送りません。"
+  },
+  "actionTitle": {
+    "message": "RASQ オートリダイレクト"
+  },
+  "bannerRegion": {
+    "message": "RASQ の案内"
+  },
+  "bannerMessage": {
+    "message": "この SNS アカウントは RASQ の @$1 につながっています"
+  },
+  "bannerOpen": {
+    "message": "RASQ で開く"
+  },
+  "bannerNeverHere": {
+    "message": "このサイトでは出さない"
+  },
+  "bannerClose": {
+    "message": "閉じる"
+  },
+  "popupEnabled": {
+    "message": "オートリダイレクト"
+  },
+  "popupMatch": {
+    "message": "このページは RASQ の @$1 につながっています"
+  },
+  "popupNoMatch": {
+    "message": "このページには、RASQ につながったアカウントはありません"
+  },
+  "popupOpen": {
+    "message": "RASQ で開く"
+  },
+  "popupExcludeHost": {
+    "message": "$1 では飛ばさない"
+  },
+  "popupExcluded": {
+    "message": "$1 は飛ばさないサイトにしました"
+  },
+  "popupOptions": {
+    "message": "設定"
+  },
+  "optTitle": {
+    "message": "RASQ オートリダイレクトの設定"
+  },
+  "optLead": {
+    "message": "Misskey・Mastodon・Bluesky・X で、RASQ アカウントにつながっているアカウントや投稿のページを開いたとき、RASQ のアカウントページへ案内します。"
+  },
+  "optPrivacyTitle": {
+    "message": "見ているページについて"
+  },
+  "optPrivacyBody": {
+    "message": "開いたページの URL はサーバーに送りません。つながっているアカウントの対応表を決まった間隔で手元に取り込み、手元で照らし合わせます(表が大きいときは、ハッシュの先頭 4 桁だけを送って、その範囲の行を受け取ります)。対応表の中身は、そのアカウントのページを開いた人にしか読めない形になっています。"
+  },
+  "optEnabled": {
+    "message": "オートリダイレクトを使う"
+  },
+  "optSectionBehavior": {
+    "message": "動き方"
+  },
+  "optAccountMode": {
+    "message": "アカウントのページを開いたとき"
+  },
+  "optPostMode": {
+    "message": "投稿を開いたとき"
+  },
+  "optPostModeNote": {
+    "message": "RASQ には SNS の投稿ごとのページが無いため、飛ばす先は投稿した人の RASQ アカウントページです。"
+  },
+  "modeRedirect": {
+    "message": "すぐ RASQ へ飛ばす"
+  },
+  "modeBanner": {
+    "message": "ページ上部に「RASQ で開く」の帯を出すだけ"
+  },
+  "modeOff": {
+    "message": "何もしない"
+  },
+  "optOpenIn": {
+    "message": "開く先"
+  },
+  "openInWeb": {
+    "message": "Web のアカウントページ(/@ハンドル)"
+  },
+  "openInWebClient": {
+    "message": "RASQ の Web クライアント(/app/)"
+  },
+  "openInApp": {
+    "message": "RASQ アプリ(rasq://)"
+  },
+  "optSectionKinds": {
+    "message": "SNS ごとの切り替え"
+  },
+  "kindMisskey": {
+    "message": "Misskey 系"
+  },
+  "kindMastodon": {
+    "message": "Mastodon"
+  },
+  "kindBluesky": {
+    "message": "Bluesky"
+  },
+  "kindX": {
+    "message": "X"
+  },
+  "optResolveNotes": {
+    "message": "Misskey のノート(/notes/…)は、作者をそのサーバーに問い合わせて調べる"
+  },
+  "optResolveNotesNote": {
+    "message": "ノートの URL には作者が書かれていないため、見ているノートのサーバー(すでにあなたの閲覧を知っているサーバー)の公開 API に作者を聞きます。RASQ のサーバーには何も送りません。"
+  },
+  "optSectionBanner": {
+    "message": "帯を出すためのサイトの許可"
+  },
+  "optBannerPermission": {
+    "message": "帯をページの上に出すには、サイトに表示を差し込む許可が要ります。許可しない場合は、ツールバーのアイコンに「R」を出し、クリックすると「RASQ で開く」が出ます。"
+  },
+  "optGrant": {
+    "message": "サイトへの表示を許可する"
+  },
+  "optGranted": {
+    "message": "許可されています"
+  },
+  "optRevoke": {
+    "message": "許可を取り消す"
+  },
+  "optSectionExcluded": {
+    "message": "飛ばさないサイト"
+  },
+  "optExcludedEmpty": {
+    "message": "ありません"
+  },
+  "optExcludedAdd": {
+    "message": "追加"
+  },
+  "optExcludedPlaceholder": {
+    "message": "misskey.example"
+  },
+  "optRemove": {
+    "message": "外す"
+  },
+  "optSectionServer": {
+    "message": "RASQ のサーバー"
+  },
+  "optCentralUrl": {
+    "message": "接続先(Central の URL)"
+  },
+  "optCentralInvalid": {
+    "message": "https:// で始まる URL を入れてください"
+  },
+  "optSave": {
+    "message": "保存"
+  },
+  "optIndexStatus": {
+    "message": "対応表"
+  },
+  "optIndexNever": {
+    "message": "まだ取り込んでいません"
+  },
+  "optIndexFull": {
+    "message": "手元に $1 行(取り込み: $2)"
+  },
+  "optIndexPrefix": {
+    "message": "前方一致で引く形(取り込み: $1)"
+  },
+  "optIndexError": {
+    "message": "取り込めませんでした: $1"
+  },
+  "optSyncNow": {
+    "message": "今すぐ取り込む"
+  },
+  "optClearIndex": {
+    "message": "手元の対応表を消す"
+  },
+  "optSaved": {
+    "message": "保存しました"
+  }
+}

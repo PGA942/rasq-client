@@ -13,6 +13,9 @@ class RasqDesignLocalizationsEn extends RasqDesignLocalizations {
   String get designSearchHint => 'Search';
 
   @override
+  String get designSearchClear => 'Clear';
+
+  @override
   String get designFilterReset => 'Reset';
 
   @override

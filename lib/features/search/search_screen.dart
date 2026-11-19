@@ -169,6 +169,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   controller: _controller,
                   focusNode: _focus,
                   genreCandidates: genreCandidates,
+                  // 検索ホームだけ、検索のタイムラインからアクションした人を並べる (D-608)。
+                  showRecentUsers: true,
                   onSubmitted: (q) {
                     final tag = q.trim().replaceFirst(RegExp(r'^#'), '');
                     if (tag.isEmpty) return;

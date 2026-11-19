@@ -6,6 +6,7 @@ import 'package:rasq_store/rasq_store.dart';
 
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
+import '../search/search_recent_users.dart' show SearchActionScope;
 
 /// Helper that primes/sets follow state through the Store (状態はDSLの外).
 ///
@@ -84,7 +85,13 @@ class UserList extends ConsumerWidget {
           followedBy: st.followedBy,
           subtitle: subtitles[u.id],
           leading: leadingFor?.call(u),
-          onFollowTap: isMe ? null : () => ref.read(userListHelperProvider).toggleFollow(u, account: account),
+          onFollowTap: isMe
+              ? null
+              : () {
+                  // 検索のタイムラインからフォローした人は、検索欄の「最近の人」へ (D-608。外すときは入れない)。
+                  if (st.following != true) SearchActionScope.maybeOf(context)?.call(u, account);
+                  ref.read(userListHelperProvider).toggleFollow(u, account: account);
+                },
           onTap: () => context.pushUser(u, account: account), // 行タップでプロフィールへ (D-177)。一覧を引いたアカウントで (D-469)
           onMore: () {},
         );

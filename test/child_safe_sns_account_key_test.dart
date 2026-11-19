@@ -281,7 +281,8 @@ void main() {
     expect(find.byType(UserPageScreen), findsNothing);
     expect(plugin.callsOf(denied), isEmpty, reason: '止めた SNS のセッションで引かない / フォローしない');
     expect(plugin.sessions.containsKey(denied.key), isFalse, reason: 'B のトークンでセッションを開かない');
-    expect(plugin.callsOf(allowed), isEmpty, reason: 'A は ng.example の人に操作できない(別のサーバー)');
+    // フッターの通知のバッジ (D-611) が起動時に A の通知を読み、送ってきた人の関係を引く('relationships')。それ以外は無い。
+    expect(plugin.callsOf(allowed).where((c) => c != 'relationships'), isEmpty, reason: 'A は ng.example の人に操作できない(別のサーバー)');
 
     final ok = find.byKey(const ValueKey('rasqPage.tile.misskey:ok.example:bob'));
     await tester.ensureVisible(ok);

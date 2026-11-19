@@ -1,6 +1,7 @@
 {
   "@@locale": "zh_Hant",
   "designSearchHint": "搜尋",
+  "designSearchClear": "清除",
   "designFilterReset": "重設",
   "designReplyParentSemantics": "{name} 的被回覆貼文",
   "designInlinePostSemantics": "{name} 的貼文（內嵌框架）",

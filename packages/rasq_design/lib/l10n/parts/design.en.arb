@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "designSearchHint": "Search",
+  "designSearchClear": "Clear",
   "designFilterReset": "Reset",
   "designReplyParentSemantics": "Post by {name} being replied to",
   "designInlinePostSemantics": "Post by {name} (inline frame)",

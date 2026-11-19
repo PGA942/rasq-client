@@ -3887,6 +3887,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dmSettings => 'DM 설정';
 
   @override
+  String get dmSearchHint => 'DM 검색';
+
+  @override
+  String get dmSearchEmpty => '일치하는 대화가 없습니다';
+
+  @override
   String get dmFollowingEmpty => '팔로우 중인 사람과의 DM이 없습니다';
 
   @override
@@ -8044,6 +8050,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationsAddTab => '通知のタブを足す';
 
   @override
+  String get notificationsNewPill => '새 알림';
+
+  @override
+  String get notificationsNewPillSemantics => '새 알림으로 이동';
+
+  @override
   String get notificationsCustomizeTab => 'このタブをカスタマイズ';
 
   @override
@@ -10399,6 +10411,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get postShareClose => '닫기';
+
+  @override
+  String get postShareCancel => '취소';
 
   @override
   String get postShareDmNoRooms => 'DM 상대가 없습니다';
@@ -13364,6 +13379,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchSettingsClearHistory => '최근 검색 지우기';
+
+  @override
+  String searchRecentUserRemove(String name) {
+    return '최근 사람에서 $name 제거';
+  }
+
+  @override
+  String get searchSettingsCancel => '취소';
+
+  @override
+  String get searchSettingsClearUsers => '최근 사람 지우기';
+
+  @override
+  String get searchWordHistory => '최근 검색';
+
+  @override
+  String get searchWordTrend => '트렌드';
 
   @override
   String get searchFilterSummarySemantics => '적용된 필터. 눌러서 펼치기';
@@ -16845,6 +16877,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shellNavHome => '홈';
+
+  @override
+  String get shellNavBadgeNew => '새 항목 있음';
+
+  @override
+  String shellNavBadgeCount(int count) {
+    return '읽지 않음 $count개';
+  }
 
   @override
   String get shellNavSearch => '검색';

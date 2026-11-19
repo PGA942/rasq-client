@@ -53,6 +53,7 @@
   "postShareLinkCopied": "Link copied",
   "postShareDmTitle": "Share via DM",
   "postShareClose": "Close",
+  "postShareCancel": "Cancel",
   "postShareDmNoRooms": "No DM contacts",
   "postShareAstellShared": "Shared to \"{room}\"",
   "postShareCopyContent": "Copy content",

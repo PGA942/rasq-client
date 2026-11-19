@@ -47,6 +47,7 @@ import 'material_icons.dart';
 import 'media_limit.dart';
 import 'post_duplicates.dart';
 import '../../l10n/l10n.dart';
+import '../search/search_recent_users.dart' show SearchActionScope;
 
 /// Action handler: `args` carries e.g. `{'reaction': '🎉'}` from the picker.
 typedef PostActionHandler = Future<void> Function(ActionDescriptor action, {Map<String, Object?> args});
@@ -209,7 +210,18 @@ class _PostRowState extends ConsumerState<PostRow> {
       (text, media, mime, name) => showComposer(ref, const ComposeNormal(), initialText: text, column: column, postAs: ref.read(sessionsProvider).value?.allSessions.where((s) => s.account.key == acc.key).firstOrNull, initialFiles: media == null ? null : [ComposerInitialFile(bytes: media, name: name ?? 'plugin.png', mimeType: mime)]);
 
   /// [_actAs] 中はそのコピーでアクションを実行する。
-  PostActionHandler get _onAction => (_actAs != null && widget.actionsFor != null) ? widget.actionsFor!(post) : widget.onAction;
+  /// 検索のタイムラインの中 ([SearchActionScope]、D-608) では、アクションしたらこの投稿の人を検索欄の「最近の人」に入れる
+  /// (取り消しは入れない)。
+  PostActionHandler get _onAction {
+    final handler = (_actAs != null && widget.actionsFor != null) ? widget.actionsFor!(post) : widget.onAction;
+    final record = SearchActionScope.maybeOf(context);
+    if (record == null) return handler;
+    final shown = post;
+    return (a, {args = const {}}) {
+      if (args['forceUndo'] != true) record(shown.author, shown.account.key);
+      return handler(a, args: args);
+    };
+  }
 
   /// いま自分が付けているリアクション (D-281)。投稿の `myReaction` は取得したときのものなので、この画面で付けた / 外したぶんは
   /// アクションの状態から読む: 外していれば null、付け直していれば、ボタンのアイコンと同じ絵文字のチップ。

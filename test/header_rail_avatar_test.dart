@@ -9,6 +9,7 @@ import 'package:rasq_client/app/release_name.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_client/features/home/home_header.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart';
+import 'package:rasq_client/l10n/l10n.dart';
 import 'package:rasq_client/shell/headers.dart';
 import 'package:rasq_client/shell/nav.dart';
 import 'package:rasq_client/shell/sidebar.dart';
@@ -48,12 +49,20 @@ void main() {
     await tester.tap(rail);
     await tester.pumpAndSettle();
     expect(find.byType(RasqSidebar), findsOneWidget);
-    // D-597: バナーは 64 の高さ、その横に版の番号だけ(全体は長押しの説明)。
+    // D-597: バナーは 64 の高さ。版の番号はバナーの横ではなく、いちばん下の「Web コンソール」を引き上げると出る。
     expect(tester.getSize(find.byType(RasqLogo)).height, 64);
+    final reveal = find.byKey(const ValueKey('sidebar.version.reveal'));
+    expect(tester.getSize(reveal).height, 0, reason: 'ふだんは隠れている');
     final version = find.byKey(const ValueKey('sidebar.releaseName'));
     expect(tester.widget<Text>(version).data, rasqReleaseVersion);
-    expect(tester.getTopLeft(version).dx, greaterThan(tester.getTopRight(find.byType(RasqLogo)).dx), reason: 'バナーの横');
+    await tester.drag(find.byKey(const ValueKey('sidebar.version.pull')), const Offset(0, -60));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(reveal).height, greaterThan(30), reason: '引き上げると出たまま');
+    expect(tester.getTopLeft(version).dy, greaterThan(tester.getBottomLeft(find.text(appL10n.shellSidebarWebConsole)).dy), reason: '「Web コンソール」の下');
     expect(find.byTooltip(rasqReleaseName), findsOneWidget);
+    await tester.drag(find.byKey(const ValueKey('sidebar.version.pull')), const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(reveal).height, 0, reason: '下へ引くとしまう');
   });
 
   testWidgets('狭い画面: これまでどおりヘッダーの左のアイコン(レールは無い)', (tester) async {

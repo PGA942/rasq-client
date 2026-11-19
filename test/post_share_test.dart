@@ -74,6 +74,36 @@ void main() {
     expect(find.byKey(postShareAccountKey), findsOneWidget);
   }
 
+  testWidgets('共有 FOW / 他のアプリで共有 (D-607): 見出しの左にキャンセル、外を押すと閉じる。アカウントのドロップダウンを押しても閉じない', (tester) async {
+    await pump(tester, postOf: (a) => post(a));
+    await openShare(tester);
+    // アカウントを選ぶドロップダウン(FOW の外に出る)を開いて選んでも、共有 FOW は閉じない。
+    await tester.tap(find.byKey(postShareAccountKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('second').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(postShareAccountKey), findsOneWidget);
+    // 外を押すと閉じる。
+    await tester.tapAt(const Offset(180, 150));
+    await tester.pumpAndSettle();
+    expect(find.byKey(postShareAccountKey), findsNothing);
+    // 見出しのキャンセルでも閉じる。
+    await openShare(tester);
+    await tester.tap(find.widgetWithText(TextButton, 'キャンセル'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(postShareAccountKey), findsNothing);
+    // 他のアプリで共有も同じ。
+    await openShare(tester);
+    await tester.tap(find.byKey(const ValueKey('post.share.external')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('share.external.text')), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'キャンセル'), findsOneWidget);
+    // 背の高い FOW(8 割)なので、画面のいちばん上を押す。
+    await tester.tapAt(const Offset(180, 40));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('share.external.text')), findsNothing);
+  });
+
   testWidgets('共有 FOW: ヘッダーのアカウントピル、内容 / リンクのコピー、他のアカウントで共有 → そのアカウントのコンポーザーにリンク', (tester) async {
     final (c, registry) = await pump(tester, postOf: (a) => post(a, body: 'コピーされる本文'));
     await openShare(tester);

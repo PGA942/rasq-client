@@ -1,0 +1,182 @@
+{
+  "extName": {
+    "message": "RASQ Auto Redirect"
+  },
+  "extDescription": {
+    "message": "When you open an SNS page linked to a RASQ account, takes you to the RASQ account page. The pages you view are never sent to the server."
+  },
+  "actionTitle": {
+    "message": "RASQ Auto Redirect"
+  },
+  "bannerRegion": {
+    "message": "RASQ notice"
+  },
+  "bannerMessage": {
+    "message": "This SNS account is linked to @$1 on RASQ"
+  },
+  "bannerOpen": {
+    "message": "Open in RASQ"
+  },
+  "bannerNeverHere": {
+    "message": "Not on this site"
+  },
+  "bannerClose": {
+    "message": "Close"
+  },
+  "popupEnabled": {
+    "message": "Auto redirect"
+  },
+  "popupMatch": {
+    "message": "This page is linked to @$1 on RASQ"
+  },
+  "popupNoMatch": {
+    "message": "No RASQ-linked account on this page"
+  },
+  "popupOpen": {
+    "message": "Open in RASQ"
+  },
+  "popupExcludeHost": {
+    "message": "Don't redirect on $1"
+  },
+  "popupExcluded": {
+    "message": "$1 added to the sites not to redirect"
+  },
+  "popupOptions": {
+    "message": "Settings"
+  },
+  "optTitle": {
+    "message": "RASQ Auto Redirect settings"
+  },
+  "optLead": {
+    "message": "When you open an account or post page on Misskey, Mastodon, Bluesky or X that is linked to a RASQ account, takes you to the RASQ account page."
+  },
+  "optPrivacyTitle": {
+    "message": "About the pages you view"
+  },
+  "optPrivacyBody": {
+    "message": "The URLs you open are never sent to the server. The extension downloads the table of linked accounts at a fixed interval and matches it locally (when the table is large, it sends only the first 4 hex digits of a hash and receives the rows in that range). Each row can only be read by someone who opened that account's page."
+  },
+  "optEnabled": {
+    "message": "Use auto redirect"
+  },
+  "optSectionBehavior": {
+    "message": "Behavior"
+  },
+  "optAccountMode": {
+    "message": "When opening an account page"
+  },
+  "optPostMode": {
+    "message": "When opening a post"
+  },
+  "optPostModeNote": {
+    "message": "RASQ has no page for each SNS post, so the destination is the RASQ account page of the post's author."
+  },
+  "modeRedirect": {
+    "message": "Redirect to RASQ immediately"
+  },
+  "modeBanner": {
+    "message": "Only show an \"Open in RASQ\" bar at the top"
+  },
+  "modeOff": {
+    "message": "Do nothing"
+  },
+  "optOpenIn": {
+    "message": "Open in"
+  },
+  "openInWeb": {
+    "message": "Web account page (/@handle)"
+  },
+  "openInWebClient": {
+    "message": "RASQ web client (/app/)"
+  },
+  "openInApp": {
+    "message": "RASQ app (rasq://)"
+  },
+  "optSectionKinds": {
+    "message": "Per-SNS switches"
+  },
+  "kindMisskey": {
+    "message": "Misskey and forks"
+  },
+  "kindMastodon": {
+    "message": "Mastodon"
+  },
+  "kindBluesky": {
+    "message": "Bluesky"
+  },
+  "kindX": {
+    "message": "X"
+  },
+  "optResolveNotes": {
+    "message": "For Misskey notes (/notes/…), ask that server who wrote the note"
+  },
+  "optResolveNotesNote": {
+    "message": "Note URLs do not include the author, so the extension asks the public API of the server you are already viewing. Nothing is sent to the RASQ server."
+  },
+  "optSectionBanner": {
+    "message": "Site access for the bar"
+  },
+  "optBannerPermission": {
+    "message": "Showing the bar on top of pages needs permission to add content to sites. Without it, the toolbar icon shows \"R\" and clicking it offers \"Open in RASQ\"."
+  },
+  "optGrant": {
+    "message": "Allow showing on sites"
+  },
+  "optGranted": {
+    "message": "Allowed"
+  },
+  "optRevoke": {
+    "message": "Revoke"
+  },
+  "optSectionExcluded": {
+    "message": "Sites not to redirect"
+  },
+  "optExcludedEmpty": {
+    "message": "None"
+  },
+  "optExcludedAdd": {
+    "message": "Add"
+  },
+  "optExcludedPlaceholder": {
+    "message": "misskey.example"
+  },
+  "optRemove": {
+    "message": "Remove"
+  },
+  "optSectionServer": {
+    "message": "RASQ server"
+  },
+  "optCentralUrl": {
+    "message": "Server (Central URL)"
+  },
+  "optCentralInvalid": {
+    "message": "Enter a URL starting with https://"
+  },
+  "optSave": {
+    "message": "Save"
+  },
+  "optIndexStatus": {
+    "message": "Link table"
+  },
+  "optIndexNever": {
+    "message": "Not downloaded yet"
+  },
+  "optIndexFull": {
+    "message": "$1 rows stored locally (downloaded $2)"
+  },
+  "optIndexPrefix": {
+    "message": "Looked up by hash prefix (checked $1)"
+  },
+  "optIndexError": {
+    "message": "Could not download: $1"
+  },
+  "optSyncNow": {
+    "message": "Download now"
+  },
+  "optClearIndex": {
+    "message": "Delete the local table"
+  },
+  "optSaved": {
+    "message": "Saved"
+  }
+}

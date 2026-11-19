@@ -119,6 +119,9 @@ Future<void> _showExternalShare(WidgetRef ref, {required String text, required W
     dockAboveFooter: true,
     columnIndex: column,
     title: appL10n.postShareExtTitle,
+    // 見出しの左にキャンセル、外を押しても閉じる (D-607)。
+    cancelText: appL10n.postShareCancel,
+    closeOnOutsideTap: true,
   );
   await manager.showFow<void>(
     id: externalShareFowId,

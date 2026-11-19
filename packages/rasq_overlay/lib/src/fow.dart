@@ -118,6 +118,7 @@ class FowSpec {
     this.hAlign = FowHAlign.center,
     this.aboveSidebar = false,
     this.dimBehind = false,
+    this.closeOnOutsideTap = false,
     this.spanColumnsBelow,
     this.stickCollapse = false,
     this.motion = true,
@@ -211,6 +212,11 @@ class FowSpec {
   /// サイドバーより前に出す (D-274)。サイドバーから開く FOW(RASQ アカウント)用: サイドバーは FOW のレイヤーより前にあるので、
   /// そのままだとサイドバーの下に隠れる。1 つでもこれが立った FOW があれば、FOW 群ごとサイドバーの前に描く。
   final bool aboveSidebar;
+
+  /// パネルの外を押したら閉じる(キャンセルと同じ、D-607)。ふつうの FOW は後ろを触れるまま開いておくが、共有の FOW のように
+  /// 用が済めば閉じるものは外を押して閉じる。上に別の FOW / ドロップダウン / シート / ダイアログが出ている間は閉じない
+  /// (そこを押したのはこのパネルの続き)。
+  final bool closeOnOutsideTap;
 
   /// 後ろを暗くする(インタースティシャルでなくても)。[aboveSidebar] と組にして「ブラックアウトさせながら被さる」。
   final bool dimBehind;

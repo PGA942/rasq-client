@@ -1,6 +1,10 @@
 {
   "@@locale": "ja",
   "designSearchHint": "検索",
+  "designSearchClear": "入力を消す",
+  "@designSearchClear": {
+    "description": "検索欄の × (字があるときだけ出る、D-608)"
+  },
   "designFilterReset": "リセット",
   "designReplyParentSemantics": "{name} のリプライ元投稿",
   "@designReplyParentSemantics": {

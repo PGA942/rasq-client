@@ -99,6 +99,8 @@
   "postShareDmTitle": "DM へ共有",
   "@postShareDmTitle": {"description": "DM の相手を選ぶ画面の見出し"},
   "postShareClose": "閉じる",
+  "postShareCancel": "キャンセル",
+  "@postShareCancel": {"description": "共有の FOW(投稿の共有 / 他のアプリで共有)の見出しの左のキャンセル。押すと閉じる (D-607)"},
   "@postShareClose": {"description": "共有の画面 / DM の相手を選ぶ画面を閉じるボタン"},
   "postShareDmNoRooms": "DM の相手がいません",
   "@postShareDmNoRooms": {"description": "DM の相手を選ぶ画面で、DM の相手が 1 人もいないとき"},
