@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 
 import '../../theme/icon_theme/icon_theme_reader.dart' show iconThemeFetcherProvider;
+import '../../theme/icon_theme/bounded_image.dart';
 import 'header_hint_codec.dart';
 
 /// ヘッダーの「RASQ アカウントの手がかり」を読む / 書く (D-591)。中身の形は [headerHintEncode]。
@@ -27,13 +28,13 @@ HeaderHint? decodeHeaderHintBytes(Uint8List bytes) {
   return headerHintDecode(im.convert(numChannels: 4).getBytes(order: img.ChannelOrder.rgba), im.width, im.height);
 }
 
-img.Image? _decode(Uint8List bytes) {
-  try {
-    return img.decodeImage(bytes);
-  } catch (_) {
-    return null; // 壊れた / 知らない形式
-  }
-}
+/// ヘッダーとして復号してよい最大の寸法 (D-594)。SNS が元の大きさのまま配るものも読めるように、3:1 の 4096 幅まで。
+const maxHeaderWidth = 4096, maxHeaderHeight = 1536;
+
+img.Image? _decode(Uint8List bytes) => decodeBounded(bytes, maxWidth: maxHeaderWidth, maxHeight: maxHeaderHeight);
+
+/// 自分で選んだ画像 / 自分のヘッダーを書き換えるとき(書く・消す)。人の操作の分だけ、上限を広く(8192 四方)。
+img.Image? _decodeOwn(Uint8List bytes) => decodeBounded(bytes, maxWidth: 8192, maxHeight: 8192);
 
 /// [headerHintWriteImage] に渡すもの。
 class HeaderHintWriteJob {
@@ -47,7 +48,7 @@ class HeaderHintWriteJob {
 
 /// ヘッダーの画像 → 3:1 に切って手がかりを書いた JPEG(読めない画像 / 書けないハンドル → null)。
 Uint8List? headerHintWriteImage(HeaderHintWriteJob job) {
-  final im = _decode(job.source);
+  final im = _decodeOwn(job.source);
   if (im == null || !headerHintCanEmbed(job.handle)) return null;
   final sized = _fit3x1(im);
   final d = Uint8List.fromList(sized.convert(numChannels: 4).getBytes(order: img.ChannelOrder.rgba));
@@ -58,7 +59,7 @@ Uint8List? headerHintWriteImage(HeaderHintWriteJob job) {
 
 /// ヘッダーの画像 → 上の縁の手がかりを消したもの(帯のすぐ下を折り返して塗る。大きさは変えない)。読めなければ null。
 Uint8List? headerHintEraseImage(Uint8List bytes) {
-  final im = _decode(bytes);
+  final im = _decodeOwn(bytes);
   if (im == null || im.height < 48) return null;
   final out = im.convert(numChannels: 4);
   // 帯 = 高さの 1/48。縮めたときの滲みも含めて少し多めに。

@@ -4,11 +4,11 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 
 import '../../settings/settings_dsl.dart';
 import '../theme_packs.dart' show themeSettingsArea;
+import 'bounded_image.dart';
 import 'icon_theme_codec.dart';
 import 'icon_theme_library.dart' show iconThemeFramesFor;
 import 'rasq_theme_spec.dart';
@@ -37,23 +37,20 @@ const _maxBytes = 2 * 1024 * 1024;
 /// [iconThemeFetcherProvider] を差し替える)。
 final bool _underFlutterTest = !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
 
+/// アイコン / ヘッダーとして復号してよい最大の寸法 (D-594)。アイコンのテーマは編集画面で 512 以下に縮めて書くので、余裕を持って。
+const maxIconSide = 2048;
+
 Future<Uint8List?> _fetch(Uri url) async {
   if (_underFlutterTest) return null;
-  if (url.scheme != 'https' && url.scheme != 'http') return null;
-  final res = await http.get(url).timeout(const Duration(seconds: 15));
-  if (res.statusCode != 200 || res.bodyBytes.length > _maxBytes) return null;
-  return res.bodyBytes;
+  // 受けながら数えて 2 MiB で切る(長さの分からない応答も、D-594)。
+  return fetchBounded(url, maxBytes: _maxBytes);
 }
 
 /// 画像のバイト列 → テーマ(別の isolate で動く。読めなければ null)。
 IconThemeDecoded? decodeIconThemeBytes(Uint8List bytes) {
   if (bytes.length > _maxBytes) return null;
-  img.Image? im;
-  try {
-    im = img.decodeImage(bytes);
-  } catch (_) {
-    return null; // 壊れた / 知らない形式
-  }
+  // 寸法を見てから先頭のフレームだけを復号する(小さな圧縮画像で巨大な寸法のものを、画素の確保の前に断る、D-594)。
+  final im = decodeBounded(bytes, maxWidth: maxIconSide, maxHeight: maxIconSide);
   if (im == null || im.width < 32 || im.height < 32) return null;
   // 正方形のアイコンだけ(SNS は正方形に切って配る。横長の画像の四隅は別物)。
   if ((im.width - im.height).abs() > im.width * 0.02) return null;
