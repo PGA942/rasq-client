@@ -11,48 +11,110 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../shell/header_collapse.dart';
 import '../../shell/headers.dart';
 import '../../shell/scroll_memory.dart';
 import '../../shell/rasq_shell.dart';
 import '../../text/inline_spans.dart';
 import '../child_safe/child_safe_providers.dart' show ChildSafeUserSearchBlocked, childGateProvider, childSafeSearchUsers, childUserSearchBlockReason;
 import '../child_safe/child_safe_screens.dart' show ChildSafeBlockedView;
+import '../search/search_filter_bar_view.dart' show SearchFilterBox;
 import 'dm_providers.dart';
+import 'dm_search.dart';
 import '../../l10n/l10n.dart';
 
 /// DMホーム (全て / フォロー中): アイテム行コンポーネント(アイコン+右上テキスト+右下テキスト+`>`).
-class DmScreen extends ConsumerWidget {
+///
+/// D-610: ヘッダーはホーム / 通知と同じくしまえる(右上の ↑、浮かべたアイコンで戻す)。検索欄は検索のページと同じ部品で、
+/// 打つたびにルームを絞る(相手の名前 / @ハンドル / 最後のメッセージ)。並び替え・期間のチップも検索のページと同じ。
+class DmScreen extends ConsumerStatefulWidget {
   const DmScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DmScreen> createState() => _DmScreenState();
+}
+
+class _DmScreenState extends ConsumerState<DmScreen> {
+  final _query = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _query.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final me = ref.watch(currentUserProvider);
-    final rooms = ref.watch(dmRoomsProvider);
+    final filter = ref.watch(dmFilterProvider);
+    final rooms = ref.watch(dmRoomsProvider).whenData((list) => filterDmRooms(list, _query.text, filter));
+    final searching = _query.text.trim().isNotEmpty || filter.dirty;
+    final collapsed = ref.watch(headerCollapsedProvider(dmHeaderArea));
     final tabs = [RasqTabItem(context.l10n.dmTabAll), RasqTabItem(context.l10n.dmTabFollowing)];
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
-        appBar: RasqNotificationHeader(me: me, onAvatarTap: () => RasqShell.openSidebar(context, ref)),
-        body: Column(children: [
-          Row(children: [
-            Expanded(child: RasqTabs(items: tabs, showChevron: false)),
-            // DM のカスタマイズ (D-127): メインページの設定 = カスタム未設定の
-            // 全 DM ページに適用される共通設定(tl.dm)。
-            RasqIconButton(icon: Icons.settings, size: 20, onPressed: () => context.push(Routes.tlConfig('tl.dm')), tooltip: context.l10n.dmSettings),
+        appBar: collapsed
+            ? null
+            : RasqNotificationHeader(
+                me: me,
+                onAvatarTap: () => RasqShell.openSidebar(context, ref),
+                trailingKey: const ValueKey('dm.header.collapse'),
+                trailingTooltip: context.l10n.homeHeaderCollapse,
+                onTrailingTap: () => setHeaderCollapsed(ref, dmHeaderArea, true),
+              ),
+        body: Stack(children: [
+          Column(children: [
+            if (!collapsed)
+              Row(children: [
+                Expanded(child: RasqTabs(items: tabs, showChevron: false)),
+                // DM のカスタマイズ (D-127): メインページの設定 = カスタム未設定の
+                // 全 DM ページに適用される共通設定(tl.dm)。
+                RasqIconButton(icon: Icons.settings, size: 20, onPressed: () => context.push(Routes.tlConfig('tl.dm')), tooltip: context.l10n.dmSettings),
+              ]),
+            Padding(
+              // しまったときは、浮かべたアイコンの右に並ぶ(重ならない)。
+              padding: EdgeInsets.fromLTRB(collapsed && !RasqRailScope.of(context) ? RasqSizes.minTap + RasqSpacing.md : RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.sm),
+              child: SearchFilterBox(
+                key: const ValueKey('dm.search'),
+                controller: _query,
+                hintText: context.l10n.dmSearchHint,
+                filterProvider: dmFilterProvider,
+                sortOptions: dmSortOptions,
+                showSettings: false,
+              ),
+            ),
+            Expanded(
+              child: TabBarView(children: [
+                _RoomList(rooms: rooms, searching: searching, onRefresh: () => ref.refresh(dmRoomsProvider.future)),
+                RasqEmptyView(title: context.l10n.dmFollowingEmpty),
+              ]),
+            ),
           ]),
-          const Padding(padding: EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.sm), child: RasqSearchBar()),
-          Expanded(
-            child: TabBarView(children: [
-              _RoomList(rooms: rooms, onRefresh: () => ref.refresh(dmRoomsProvider.future)),
-              RasqEmptyView(title: context.l10n.dmFollowingEmpty),
-            ]),
-          ),
+          if (collapsed)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: RasqFloatingHomeHeader(
+                key: const ValueKey('dm.header.floating'),
+                expandKey: const ValueKey('dm.header.expand'),
+                me: me,
+                onExpand: () => setHeaderCollapsed(ref, dmHeaderArea, false),
+              ),
+            ),
         ]),
         // 新規メッセージ (D-045/D-046): 投稿と同じ + ボタン。ユーザーを選んで
         // コンポーザー付きのルームを開く(既存ルームが無くても始められる)。
         floatingActionButton: FloatingActionButton(
-        // 画面ごとに違う Hero のタグ (D-374): 既定のタグは、タブの画面が同じルームに並ぶと重なる。
-        heroTag: 'fab.dm',
+          // 画面ごとに違う Hero のタグ (D-374): 既定のタグは、タブの画面が同じルームに並ぶと重なる。
+          heroTag: 'fab.dm',
           onPressed: () => _startNewDm(context, ref),
           tooltip: context.l10n.dmNewMessage,
           shape: const CircleBorder(),
@@ -140,9 +202,12 @@ class _UserPickSheetState extends ConsumerState<_UserPickSheet> {
 }
 
 class _RoomList extends StatelessWidget {
-  const _RoomList({required this.rooms, required this.onRefresh});
+  const _RoomList({required this.rooms, required this.onRefresh, this.searching = false});
   final AsyncValue<List<DmRoom>> rooms;
   final Future<void> Function() onRefresh;
+
+  /// 検索中 (D-610): 空なら「見つからない」。
+  final bool searching;
 
   @override
   Widget build(BuildContext context) => rooms.when(
@@ -151,7 +216,10 @@ class _RoomList extends StatelessWidget {
         data: (list) => RefreshIndicator(
           onRefresh: onRefresh,
           child: list.isEmpty
-              ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: [const SizedBox(height: 120), RasqEmptyView(title: context.l10n.dmEmptyTitle, hint: context.l10n.dmEmptyHint)])
+              ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
+                  const SizedBox(height: 120),
+                  if (searching) RasqEmptyView(key: const ValueKey('dm.search.empty'), title: context.l10n.dmSearchEmpty) else RasqEmptyView(title: context.l10n.dmEmptyTitle, hint: context.l10n.dmEmptyHint),
+                ])
               // 位置を覚える (D-504): タブを切り替えて戻っても前の位置から。
               : RememberScroll(
                   id: 'dm.rooms',

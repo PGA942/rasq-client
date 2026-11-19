@@ -112,6 +112,12 @@ abstract class RasqDesignLocalizations {
   /// **'検索'**
   String get designSearchHint;
 
+  /// 検索欄の × (字があるときだけ出る、D-608)
+  ///
+  /// In ja, this message translates to:
+  /// **'入力を消す'**
+  String get designSearchClear;
+
   /// No description provided for @designFilterReset.
   ///
   /// In ja, this message translates to:

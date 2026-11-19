@@ -1,6 +1,8 @@
 {
   "@@locale": "zh",
   "notificationsPrefReaction": "通知回应",
+  "notificationsNewPill": "新通知",
+  "notificationsNewPillSemantics": "跳到新通知",
   "notificationsPrefRepost": "通知转帖",
   "notificationsPrefQuote": "通知引用",
   "notificationsPrefAstell": "通知 ASTell",

@@ -6,6 +6,8 @@
   "dmTabAll": "All",
   "dmTabFollowing": "Following",
   "dmSettings": "DM settings",
+  "dmSearchHint": "Search DMs",
+  "dmSearchEmpty": "No matching conversations",
   "dmFollowingEmpty": "No DMs with people you follow",
   "dmNewMessage": "New message",
   "dmUserSearchHint": "Search by username..",

@@ -13,6 +13,9 @@ class RasqDesignLocalizationsZh extends RasqDesignLocalizations {
   String get designSearchHint => '搜索';
 
   @override
+  String get designSearchClear => '清除';
+
+  @override
   String get designFilterReset => '重置';
 
   @override
@@ -285,6 +288,9 @@ class RasqDesignLocalizationsZhHant extends RasqDesignLocalizationsZh {
 
   @override
   String get designSearchHint => '搜尋';
+
+  @override
+  String get designSearchClear => '清除';
 
   @override
   String get designFilterReset => '重設';

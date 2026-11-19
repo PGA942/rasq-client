@@ -77,26 +77,9 @@ class RasqSidebar extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.sm, 0),
               child: Row(children: [
-                // RASQ の文字バナー (D-597 で 22 → 32 → 64 に拡大) と、その横に版の番号だけ (例 β.1.10、lib/app/release_name.dart)。
-                // 版の名前の全体 (RASQ-client 'Unchained' β.1.10) は、版の番号を長押ししたときの説明に出す。
-                Expanded(
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    const Flexible(child: RasqLogo(height: 64)),
-                    const SizedBox(width: RasqSpacing.xs),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Tooltip(
-                        message: rasqReleaseName,
-                        child: Text(
-                          rasqReleaseVersion,
-                          key: const ValueKey('sidebar.releaseName'),
-                          maxLines: 1,
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                      ),
-                    ),
-                  ]),
-                ),
+                // RASQ の文字バナー (D-597 で 22 → 32 → 64 に拡大)。版の番号は、いちばん下の「Web コンソール」を引き上げると出る
+                // ([_PullUpVersion]。前はバナーの横に出していた)。
+                const Expanded(child: Align(alignment: Alignment.centerLeft, child: RasqLogo(height: 64))),
                 // … の左横 (D-272 → D-291): **いま使っていない RASQ アカウント**(ゲスト = 「この端末のみ」のバンドルも含む)を、2 つまで。
                 // 押すと、そのアカウントに切り替える(開いたアカウントページの履歴を出すのは、やめた)。
                 for (final r in others.take(2))
@@ -208,7 +191,7 @@ class RasqSidebar extends ConsumerWidget {
               RasqListTile(title: context.l10n.shellSidebarDevCatalog, leading: const Icon(Icons.widgets_outlined), chevron: false, divider: false, onTap: () => go(Routes.catalog)),
               RasqListTile(title: context.l10n.shellSidebarDevWasmPlugin, leading: const Icon(Icons.extension_outlined), chevron: false, divider: false, onTap: () => go(Routes.wasmDev)),
             ],
-            RasqListTile(title: context.l10n.shellSidebarWebConsole, leading: const Icon(Icons.language), chevron: false, divider: false, onTap: () {}),
+            _PullUpVersion(child: RasqListTile(title: context.l10n.shellSidebarWebConsole, leading: const Icon(Icons.language), chevron: false, divider: false, onTap: () {})),
           ]),
         ),
       ),
@@ -255,6 +238,68 @@ class RasqSidebar extends ConsumerWidget {
           }),
         ]),
       ),
+    );
+  }
+}
+
+/// いちばん下の「Web コンソール」の下に隠した版の番号 (例 β.1.10、lib/app/release_name.dart)。ふだんは見えず、
+/// 「Web コンソール」の行を上へ引き上げると下から出る(半分を越えて離すと出たまま、下へ引くとしまう)。
+/// 版の名前の全体 (RASQ-client 'Unchained' β.1.10) は、版の番号を長押ししたときの説明に出す。
+class _PullUpVersion extends StatefulWidget {
+  const _PullUpVersion({required this.child});
+  final Widget child;
+
+  @override
+  State<_PullUpVersion> createState() => _PullUpVersionState();
+}
+
+class _PullUpVersionState extends State<_PullUpVersion> with SingleTickerProviderStateMixin {
+  /// 出す欄の高さ(引き上げる量の目安)。
+  static const double _reveal = 36;
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 180));
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _settle(double velocity) {
+    // 速く上へ払った / 半分を越えた → 出す。速く下へ / 半分に届かない → しまう。
+    final open = velocity < -300 || (velocity <= 300 && _c.value > 0.5);
+    open ? _c.forward() : _c.reverse();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return GestureDetector(
+      key: const ValueKey('sidebar.version.pull'),
+      behavior: HitTestBehavior.translucent,
+      onVerticalDragUpdate: (d) => _c.value = (_c.value - (d.primaryDelta ?? 0) / _reveal).clamp(0.0, 1.0),
+      onVerticalDragEnd: (d) => _settle(d.primaryVelocity ?? 0),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        widget.child,
+        SizeTransition(
+          key: const ValueKey('sidebar.version.reveal'),
+          sizeFactor: _c,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            height: _reveal,
+            child: Center(
+              child: Tooltip(
+                message: rasqReleaseName,
+                child: Text(
+                  rasqReleaseVersion,
+                  key: const ValueKey('sidebar.releaseName'),
+                  maxLines: 1,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }

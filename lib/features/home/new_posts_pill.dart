@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 
@@ -56,9 +57,14 @@ class NewPostsPillController extends ChangeNotifier {
 
 /// 「{顔}{顔} 新しい投稿」の丸い札。
 class NewPostsPill extends StatelessWidget {
-  const NewPostsPill({super.key, required this.authors, required this.onTap});
+  const NewPostsPill({super.key, required this.authors, required this.onTap, this.label, this.semanticsLabel, this.faceKeyPrefix = 'tl.newPosts.face'});
   final List<UserSummary> authors;
   final VoidCallback onTap;
+
+  /// 札の文言(既定「新しい投稿」)。通知では「新しい通知」(D-609)。
+  final String? label;
+  final String? semanticsLabel;
+  final String faceKeyPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +73,7 @@ class NewPostsPill extends StatelessWidget {
     const step = 14.0;
     return Semantics(
       button: true,
-      label: context.l10n.homeNewPostsPillSemantics,
+      label: semanticsLabel ?? context.l10n.homeNewPostsPillSemantics,
       child: Material(
         color: scheme.primary,
         elevation: 3,
@@ -89,7 +95,7 @@ class NewPostsPill extends StatelessWidget {
                     Positioned(
                       left: step * i,
                       child: Container(
-                        key: ValueKey('tl.newPosts.face.${authors[i].key}'),
+                        key: ValueKey('$faceKeyPrefix.${authors[i].key}'),
                         decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scheme.primary, width: 1.5)),
                         child: RasqAvatar(imageUrl: authors[i].avatarUrl, size: face - 3, fallbackLabel: authors[i].displayName),
                       ),
@@ -97,7 +103,7 @@ class NewPostsPill extends StatelessWidget {
                 ]),
               ),
               const SizedBox(width: 6),
-              Text(context.l10n.homeNewPostsPill, style: RasqTypography.caption.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w700)),
+              Text(label ?? context.l10n.homeNewPostsPill, style: RasqTypography.caption.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w700)),
             ]),
           ),
         ),
@@ -105,3 +111,19 @@ class NewPostsPill extends StatelessWidget {
     );
   }
 }
+
+/// 「新しい投稿」の札を出している TL(`TimelineKind.id`)。フッターのホームのアイコンの点 (D-611): 届いたのにまだ見ていない投稿がある。
+class HomeUnseenTimelines extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void set(String id, bool unseen) {
+    // TL を消したあとに呼ばれることがある(コンテナごと閉じた後なら何もしない)。
+    if (!ref.mounted) return;
+    if (state.contains(id) == unseen) return;
+    state = unseen ? {...state, id} : ({...state}..remove(id));
+  }
+}
+
+final homeUnseenTimelinesProvider = NotifierProvider<HomeUnseenTimelines, Set<String>>(HomeUnseenTimelines.new);
+

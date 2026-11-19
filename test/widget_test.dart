@@ -237,14 +237,10 @@ void main() {
     await tester.tap(find.byTooltip('戻る'));
     await tester.pumpAndSettle();
 
-    // Notifications → prefs sheet.
+    // Notifications: 通知プロファイル設定は設定の画面だけ (D-609)。
     await tester.tap(find.byTooltip('通知'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('通知プロファイル設定'));
-    await tester.pumpAndSettle();
-    expect(find.text('リアクションを通知する'), findsOneWidget);
-    await tester.tap(find.text('閉じる'));
-    await tester.pumpAndSettle();
+    expect(find.byTooltip('通知プロファイル設定'), findsNothing);
 
     // Sidebar → settings → ミュート/ブロック.
     await tester.tap(find.bySemanticsLabel('サイドバーを開く'));

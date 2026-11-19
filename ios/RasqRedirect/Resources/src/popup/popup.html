@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="actionTitle">RASQ</title>
+  <link rel="stylesheet" href="../ui.css">
+</head>
+<body class="popup">
+  <label class="switch-row">
+    <input type="checkbox" id="enabled">
+    <span data-i18n="popupEnabled"></span>
+  </label>
+  <p id="match" class="match"></p>
+  <button type="button" id="open" class="primary" hidden data-i18n="popupOpen"></button>
+  <button type="button" id="exclude" hidden></button>
+  <p id="done" class="ok" hidden></p>
+  <a href="#" id="options" class="link" data-i18n="popupOptions"></a>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

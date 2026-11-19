@@ -75,6 +75,9 @@ Future<void> showPostShareFow(WidgetRef ref, Post post, {int column = 0, MediaIt
     maxHeightFactor: 0.92,
     dockAboveFooter: true,
     columnIndex: column,
+    // 見出しの左にキャンセル、外を押しても閉じる (D-607。前はハンドルで下げるか、下の「閉じる」しか無かった)。
+    cancelText: appL10n.postShareCancel,
+    closeOnOutsideTap: true,
     headerLeading: Padding(
       padding: const EdgeInsets.only(left: RasqSpacing.sm),
       child: ValueListenableBuilder<AccountSession?>(

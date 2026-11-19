@@ -53,6 +53,7 @@
   "postShareLinkCopied": "已复制链接",
   "postShareDmTitle": "分享到私信",
   "postShareClose": "关闭",
+  "postShareCancel": "取消",
   "postShareDmNoRooms": "没有私信对象",
   "postShareAstellShared": "已分享到“{room}”",
   "postShareCopyContent": "复制内容",

@@ -1,0 +1,201 @@
+// サービスワーカー: 開いたページを見て、RASQ へ飛ばす / 帯を出す。
+//
+// 閲覧中の URL はどこにも送らない。手元で SNS のアカウントの正規形(cid)にして、手元の対応表を引く
+// (表が大きいときだけ、ハッシュの先頭 4 桁を送る。src/lib/redirect-index.js)。
+
+import { normalizeSettings, updateSettings, normalizeHost } from './lib/settings.js';
+import { RedirectIndex, chromeStorageAdapter } from './lib/redirect-index.js';
+import { decide, bypassKey } from './lib/decide.js';
+import { showRasqBanner } from './content/banner.js';
+
+const SETTINGS_KEY = 'settings';
+const ALARM = 'redirect-index-sync';
+const BADGE_COLOR = '#F09937';
+
+let settingsCache = null;
+
+async function getSettings() {
+  if (!settingsCache) settingsCache = normalizeSettings((await chrome.storage.local.get(SETTINGS_KEY))[SETTINGS_KEY]);
+  return settingsCache;
+}
+
+async function saveSettings(next) {
+  settingsCache = normalizeSettings(next);
+  await chrome.storage.local.set({ [SETTINGS_KEY]: settingsCache });
+  return settingsCache;
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes[SETTINGS_KEY]) settingsCache = normalizeSettings(changes[SETTINGS_KEY].newValue);
+});
+
+const index = new RedirectIndex({
+  storage: chromeStorageAdapter(chrome.storage.local),
+  centralUrl: () => (settingsCache ?? normalizeSettings(null)).centralUrl,
+});
+
+// ── タブごとの状態(chrome.storage.session: ブラウザを閉じれば消える。サービスワーカーが止まっても残る)──
+const tabKey = (tabId) => `tab.${tabId}`;
+const bypassStoreKey = (tabId) => `bypass.${tabId}`;
+
+async function getBypass(tabId) {
+  return (await chrome.storage.session.get(bypassStoreKey(tabId)))[bypassStoreKey(tabId)] ?? [];
+}
+
+async function addBypass(tabId, url) {
+  const list = await getBypass(tabId);
+  const k = bypassKey(url);
+  if (!list.includes(k)) list.push(k);
+  await chrome.storage.session.set({ [bypassStoreKey(tabId)]: list.slice(-50) });
+}
+
+async function setTabState(tabId, state) {
+  if (state) await chrome.storage.session.set({ [tabKey(tabId)]: state });
+  else await chrome.storage.session.remove(tabKey(tabId));
+  try {
+    await chrome.action.setBadgeText({ tabId, text: state ? 'R' : '' });
+    if (state) await chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLOR });
+  } catch { /* タブが閉じた */ }
+}
+
+async function getTabState(tabId) {
+  return (await chrome.storage.session.get(tabKey(tabId)))[tabKey(tabId)] ?? null;
+}
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  chrome.storage.session.remove([tabKey(tabId), bypassStoreKey(tabId)]).catch(() => {});
+  navSeq.delete(tabId);
+});
+
+// ── 帯 ──
+function bannerText(handle) {
+  const m = (k, s) => chrome.i18n.getMessage(k, s) || k;
+  return { region: m('bannerRegion'), message: m('bannerMessage', [handle]), open: m('bannerOpen'), neverHere: m('bannerNeverHere'), close: m('bannerClose') };
+}
+
+async function canInject(url) {
+  try {
+    const origin = new URL(url).origin;
+    return await chrome.permissions.contains({ origins: [`${origin}/*`] });
+  } catch {
+    return false;
+  }
+}
+
+async function injectBanner(tabId, state) {
+  if (!(await canInject(state.url))) return false; // サイトの許可が無ければ、ツールバーのバッジとポップアップだけ
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, func: showRasqBanner, args: [{ target: state.target, text: bannerText(state.handle) }] });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ── ページの移動 ──
+const navSeq = new Map();
+
+async function onNavigate(tabId, url, kind) {
+  const seq = (navSeq.get(tabId) ?? 0) + 1;
+  navSeq.set(tabId, seq);
+  const settings = await getSettings();
+  let result;
+  try {
+    result = await decide(url, { settings, lookup: (cid) => index.lookup(cid), bypass: await getBypass(tabId) });
+  } catch {
+    result = { action: 'none', reason: 'error' };
+  }
+  if (navSeq.get(tabId) !== seq) return; // 決めている間に別のページへ移った
+  if (result.action === 'none') {
+    await setTabState(tabId, null);
+    return;
+  }
+  const state = { url, target: result.target, handle: result.handle, kind: result.kind, page: result.page };
+  if (result.action === 'redirect') {
+    await addBypass(tabId, url); // 戻るボタンで戻ってきたら、飛ばさずに帯だけ
+    await setTabState(tabId, null);
+    await chrome.tabs.update(tabId, { url: result.target });
+    return;
+  }
+  await setTabState(tabId, state);
+  if (kind === 'spa') {
+    await injectBanner(tabId, state);
+  } else {
+    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    if (tab?.status === 'complete') await injectBanner(tabId, state); // 読み込みが先に終わっていた
+  }
+}
+
+// (返す Promise は Chrome では使われない。テストで終わりを待つため)
+chrome.webNavigation.onBeforeNavigate.addListener((d) => (d.frameId === 0 ? onNavigate(d.tabId, d.url, 'load').catch(() => {}) : undefined));
+
+chrome.webNavigation.onHistoryStateUpdated.addListener((d) => (d.frameId === 0 ? onNavigate(d.tabId, d.url, 'spa').catch(() => {}) : undefined));
+
+chrome.webNavigation.onCompleted.addListener(async (d) => {
+  if (d.frameId !== 0) return;
+  const state = await getTabState(d.tabId);
+  if (state && bypassKey(state.url) === bypassKey(d.url)) await injectBanner(d.tabId, state);
+});
+
+// ── ポップアップ / オプション画面 / 帯 からの用事 ──
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (sender.id !== chrome.runtime.id) return false;
+  handleMessage(msg, sender).then(reply, (e) => reply({ ok: false, error: String(e?.message ?? e) }));
+  return true;
+});
+
+async function handleMessage(msg, sender) {
+  switch (msg?.type) {
+    case 'getTabState':
+      return { ok: true, state: await getTabState(msg.tabId), settings: await getSettings() };
+    case 'openInRasq': {
+      const state = await getTabState(msg.tabId);
+      if (!state) return { ok: false };
+      await addBypass(msg.tabId, state.url);
+      await chrome.tabs.update(msg.tabId, { url: state.target });
+      return { ok: true };
+    }
+    case 'excludeHost': {
+      // 帯から: 送ってきたタブのホスト(メッセージの中身は信じない)。ポップアップから: msg.host。
+      const host = normalizeHost(sender.tab?.url ? new URL(sender.tab.url).hostname : msg.host);
+      if (!host) return { ok: false };
+      const s = await getSettings();
+      await saveSettings(updateSettings(s, { excludedHosts: [...s.excludedHosts, host] }));
+      if (sender.tab?.id != null) await setTabState(sender.tab.id, null);
+      if (msg.tabId != null) {
+        await setTabState(msg.tabId, null);
+        await chrome.scripting.executeScript({ target: { tabId: msg.tabId }, func: showRasqBanner, args: [{ remove: true }] }).catch(() => {});
+      }
+      return { ok: true, host };
+    }
+    case 'setSettings':
+      return { ok: true, settings: await saveSettings(updateSettings(await getSettings(), msg.patch)) };
+    case 'syncNow':
+      return { ok: true, result: await index.sync({ force: true }), meta: await index.meta() };
+    case 'indexStatus':
+      return { ok: true, meta: await index.meta() };
+    case 'clearIndex':
+      await index.clear();
+      return { ok: true };
+    default:
+      return { ok: false, error: 'unknown message' };
+  }
+}
+
+// ── 対応表の取り直し(閲覧とは関係なく、決まった間隔で)──
+chrome.alarms.onAlarm.addListener((a) => {
+  if (a.name === ALARM) getSettings().then(() => index.sync()).catch(() => {});
+});
+
+chrome.runtime.onInstalled.addListener(async (details) => {
+  await saveSettings(await getSettings());
+  await chrome.alarms.create(ALARM, { periodInMinutes: 60, delayInMinutes: 1 });
+  index.sync().catch(() => {});
+  if (details.reason === 'install') chrome.runtime.openOptionsPage();
+});
+
+chrome.runtime.onStartup.addListener(async () => {
+  await getSettings();
+  if (!(await chrome.alarms.get(ALARM))) await chrome.alarms.create(ALARM, { periodInMinutes: 60, delayInMinutes: 1 });
+  index.sync().catch(() => {});
+});

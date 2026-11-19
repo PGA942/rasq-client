@@ -6,6 +6,8 @@
   "dmTabAll": "全部",
   "dmTabFollowing": "追蹤中",
   "dmSettings": "私訊設定",
+  "dmSearchHint": "搜尋私訊",
+  "dmSearchEmpty": "沒有找到",
   "dmFollowingEmpty": "沒有與追蹤對象的私訊",
   "dmNewMessage": "新訊息",
   "dmUserSearchHint": "依使用者名稱搜尋..",

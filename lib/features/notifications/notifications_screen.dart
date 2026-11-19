@@ -16,7 +16,9 @@ import '../settings/settings_dsl.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../shell/header_collapse.dart';
 import '../../shell/headers.dart';
+import '../home/create_fow.dart' show RadialCreateFab;
 import '../../shell/rasq_shell.dart';
 import '../../text/inline_spans.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
@@ -29,7 +31,6 @@ import '../vc/astell_links.dart';
 import 'notification_node_view.dart';
 import 'notification_nodes.dart';
 import 'notification_prefs.dart';
-import 'notification_tab_actions.dart';
 import 'notification_seen.dart';
 
 final notificationsProvider = FutureProvider<Page<NotificationItem>>((ref) async {
@@ -120,58 +121,73 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final startFollowing = settingValue(ref, 'appearance.notifications', 'defaultTab', 'all') == 'following';
     final showReminders = settingValue(ref, 'appearance.notifications', 'showReminders', true) != false;
     final initial = startFollowing ? tabs.indexWhere((t) => t.id == 'following') : 0;
+    // ヘッダーをしまう (D-609): ホームと同じ。右上の ↑ でしまい、浮かべたアイコンで戻す。第3カラムの通知(右端が設定ボタン)ではしまわない。
+    final collapsed = headerTrailing == null && ref.watch(headerCollapsedProvider(notificationsHeaderArea));
     return DefaultTabController(
       // タブが増える / 減る / 並びが変わったら作り直す。
       key: ValueKey('notifications.tabs.${tabs.map((t) => t.id).join(',')}'),
       length: tabs.length,
       initialIndex: initial < 0 ? 0 : initial,
       child: Scaffold(
-        appBar: RasqNotificationHeader(me: me, onAvatarTap: () => RasqShell.openSidebar(context, ref), trailing: headerTrailing),
-        body: Column(children: [
-          Row(children: [
-            Expanded(child: RasqTabs(items: [for (final t in tabs) RasqTabItem(t.title(l10n))], showChevron: false)),
-            Builder(
-              builder: (bctx) => RasqIconButton(
-                key: const ValueKey('notifications.addTab'),
-                icon: Icons.add,
-                size: 20,
-                tooltip: l10n.notificationsAddTab,
-                onPressed: () async {
-                  final box = bctx.findRenderObject() as RenderBox;
-                  final scope = await addNotificationTab(ref, context, box.localToGlobal(Offset.zero) & box.size);
-                  if (scope != null && context.mounted) await ref.read(routerProvider).push(Routes.tlConfig(scope));
-                },
+        appBar: collapsed
+            ? null
+            : RasqNotificationHeader(
+                me: me,
+                onAvatarTap: () => RasqShell.openSidebar(context, ref),
+                trailing: headerTrailing,
+                trailingKey: const ValueKey('notifications.header.collapse'),
+                trailingTooltip: l10n.homeHeaderCollapse,
+                onTrailingTap: () => setHeaderCollapsed(ref, notificationsHeaderArea, true),
               ),
-            ),
-            Builder(
-              builder: (bctx) => RasqIconButton(
-                key: const ValueKey('notifications.customize'),
-                icon: Icons.tune,
-                size: 20,
-                tooltip: l10n.notificationsCustomizeTab,
-                onPressed: () {
-                  final i = DefaultTabController.of(bctx).index;
-                  ref.read(routerProvider).push(Routes.tlConfig(tabs[i.clamp(0, tabs.length - 1)].scope));
-                },
-              ),
-            ),
-            RasqIconButton(icon: Icons.settings, size: 20, onPressed: () => showNotificationPrefs(ref), tooltip: l10n.notificationsPrefsTitle),
-          ]),
-          // 登録した開始通知 (D-160): 端末のローカル通知に入れた予定。
-          if (showReminders) const AstellRemindersBlock(),
-          Expanded(
-            child: TabBarView(children: [
-              for (final t in tabs)
-                NotificationNodeView(
-                  key: ValueKey('notifications.view.${t.id}'),
-                  scope: t.scope,
-                  highlight: highlight,
-                  onPage: _onPage,
-                  emptyTitle: t.id == 'following' ? l10n.notificationsEmptyFollowing : null,
+        body: Stack(children: [
+          Column(children: [
+            // 「通知のタブを足す」と「通知プロファイル設定」は設定の画面だけに (D-609)。ここはタブの中身のカスタマイズだけ。
+            if (!collapsed)
+              Row(children: [
+                Expanded(child: RasqTabs(items: [for (final t in tabs) RasqTabItem(t.title(l10n))], showChevron: false)),
+                Builder(
+                  builder: (bctx) => RasqIconButton(
+                    key: const ValueKey('notifications.customize'),
+                    icon: Icons.tune,
+                    size: 20,
+                    tooltip: l10n.notificationsCustomizeTab,
+                    onPressed: () {
+                      final i = DefaultTabController.of(bctx).index;
+                      ref.read(routerProvider).push(Routes.tlConfig(tabs[i.clamp(0, tabs.length - 1)].scope));
+                    },
+                  ),
                 ),
-            ]),
-          ),
+              ]),
+            // 登録した開始通知 (D-160): 端末のローカル通知に入れた予定。
+            if (showReminders && !collapsed) const AstellRemindersBlock(),
+            Expanded(
+              child: TabBarView(children: [
+                for (final t in tabs)
+                  NotificationNodeView(
+                    key: ValueKey('notifications.view.${t.id}'),
+                    scope: t.scope,
+                    highlight: highlight,
+                    onPage: _onPage,
+                    emptyTitle: t.id == 'following' ? l10n.notificationsEmptyFollowing : null,
+                  ),
+              ]),
+            ),
+          ]),
+          if (collapsed)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: RasqFloatingHomeHeader(
+                key: const ValueKey('notifications.header.floating'),
+                expandKey: const ValueKey('notifications.header.expand'),
+                me: me,
+                onExpand: () => setHeaderCollapsed(ref, notificationsHeaderArea, false),
+              ),
+            ),
         ]),
+        // 投稿の ＋ (D-609): ホームと同じ動き(タップ = 投稿、上下のスワイプ = Swing / AsTell)。
+        floatingActionButton: const RadialCreateFab(scope: 'notifications', heroTag: 'fab.notifications'),
       ),
     );
   }

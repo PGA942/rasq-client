@@ -74,6 +74,36 @@ void main() {
     expect(find.byKey(postShareAccountKey), findsOneWidget);
   }
 
+  testWidgets('共有 FOW / 他のアプリで共有 (D-607): 見出しの左にキャンセル、外を押すと閉じる。アカウントのドロップダウンを押しても閉じない', (tester) async {
+    await pump(tester, postOf: (a) => post(a));
+    await openShare(tester);
+    // アカウントを選ぶドロップダウン(FOW の外に出る)を開いて選んでも、共有 FOW は閉じない。
+    await tester.tap(find.byKey(postShareAccountKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('second').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(postShareAccountKey), findsOneWidget);
+    // 外を押すと閉じる。
+    await tester.tapAt(const Offset(180, 150));
+    await tester.pumpAndSettle();
+    expect(find.byKey(postShareAccountKey), findsNothing);
+    // 見出しのキャンセルでも閉じる。
+    await openShare(tester);
+    await tester.tap(find.widgetWithText(TextButton, 'キャンセル'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(postShareAccountKey), findsNothing);
+    // 他のアプリで共有も同じ。
+    await openShare(tester);
+    await tester.tap(find.byKey(const ValueKey('post.share.external')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('share.external.text')), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'キャンセル'), findsOneWidget);
+    // 背の高い FOW(8 割)なので、画面のいちばん上を押す。
+    await tester.tapAt(const Offset(180, 40));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('share.external.text')), findsNothing);
+  });
+
   testWidgets('共有 FOW: ヘッダーのアカウントピル、内容 / リンクのコピー、他のアカウントで共有 → そのアカウントのコンポーザーにリンク', (tester) async {
     final (c, registry) = await pump(tester, postOf: (a) => post(a, body: 'コピーされる本文'));
     await openShare(tester);
@@ -128,7 +158,15 @@ void main() {
     expect(find.byKey(postShareAccountKey), findsNothing, reason: '共有 FOW は閉じて、他のアプリの FOW へ');
     expect(tester.widget<Text>(find.byKey(const ValueKey('share.external.text'))).data,
         'https://example.test/notes/p1\n作者 p1 さんはMisskeyを利用しています。\n「外へ共有する本文」');
-    expect(find.byKey(const ValueKey('share.external.bandView')), findsOneWidget);
+    // 見本 (D-612): 投稿タイルの左端に QR(Central 未設定のこのテストでは無し)、アクションバーの右端に Share by、共有のボタンは無し。
+    final card = find.byKey(const ValueKey('share.external.card'));
+    expect(card, findsOneWidget);
+    final shareBy = find.descendant(of: card, matching: find.byKey(const ValueKey('share.external.shareBy')));
+    expect(shareBy, findsOneWidget);
+    expect(find.descendant(of: card, matching: find.byTooltip('共有')), findsNothing);
+    final reply = tester.getRect(find.descendant(of: card, matching: find.byTooltip('返信')).first);
+    expect(tester.getRect(shareBy).left, greaterThan(reply.right), reason: 'ボタンの右、バーの右端');
+    expect((tester.getRect(shareBy).center.dy - reply.center.dy).abs(), lessThan(24), reason: 'アクションバーと同じ行');
   });
 
   testWidgets('プラグイン (§2.8): post.share を宣言しただけで並ぶ → post.share {post, account, link} → 子 FOW がインライン → composer.open でコンポーザー(文面 + 画像)→ 閉じると post.share.close', (tester) async {

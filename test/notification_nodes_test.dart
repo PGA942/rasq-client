@@ -13,6 +13,8 @@ import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/nodeprog/node_tabs.dart' show nodeprogAreaFor;
 import 'package:rasq_client/features/nodeprog/timeline_config_screen.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart';
+import 'package:rasq_client/features/settings/settings_section_screen.dart' show openSettingsRow;
+import 'package:rasq_client/features/settings/settings_sections.dart' show SettingsRow;
 import 'package:rasq_client/mock/mock_data.dart';
 import 'package:rasq_client/features/nodeprog/tl_components.dart';
 import 'package:rasq_design/rasq_design.dart' show RasqTabs;
@@ -21,6 +23,9 @@ import 'package:rasq_client/features/notifications/notification_node_view.dart';
 import 'package:rasq_client/features/notifications/notification_nodes.dart';
 import 'package:rasq_client/features/notifications/notification_prefs.dart';
 import 'package:rasq_client/features/notifications/notifications_screen.dart';
+import 'package:rasq_client/features/notifications/notification_tab_actions.dart';
+import 'package:rasq_client/features/home/create_fow.dart' show RadialCreateFab;
+import 'package:rasq_client/shell/header_collapse.dart';
 import 'package:rasq_client/notify/local_notifier.dart';
 import 'package:rasq_client/notify/push_fcm.dart';
 import 'package:rasq_client/session/session_providers.dart';
@@ -116,7 +121,7 @@ void main() {
   });
 
   group('通知の画面', () {
-    Future<ProviderContainer> pump(WidgetTester tester, {List<Override> extra = const [], List<NotificationItem>? items}) async {
+    Future<ProviderContainer> pump(WidgetTester tester, {List<Override> extra = const [], List<NotificationItem>? items, bool addButton = false, bool prefsButton = false}) async {
       tester.view.physicalSize = const Size(420, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -129,7 +134,35 @@ void main() {
         ],
         child: Consumer(builder: (context, ref, _) {
           c = ProviderScope.containerOf(context);
-          return MaterialApp(home: OverlayHost(manager: ref.watch(overlayManagerProvider), child: const NotificationsScreen()));
+          return MaterialApp(
+            home: OverlayHost(
+              manager: ref.watch(overlayManagerProvider),
+              child: Column(children: [
+                // 通知のタブを足すのは設定(カスタマイズ)の画面から (D-609)。同じ口を呼ぶ。
+                if (addButton)
+                  Builder(
+                    builder: (bctx) => TextButton(
+                      key: const ValueKey('test.addTab'),
+                      onPressed: () {
+                        final box = bctx.findRenderObject() as RenderBox;
+                        addNotificationTab(ref, bctx, box.localToGlobal(Offset.zero) & box.size);
+                      },
+                      child: const Text('add'),
+                    ),
+                  ),
+                // 通知プロファイル設定は設定の画面の行から (D-609)。同じ口を呼ぶ。
+                if (prefsButton)
+                  Builder(
+                    builder: (bctx) => TextButton(
+                      key: const ValueKey('test.prefs'),
+                      onPressed: () => openSettingsRow(bctx, ref, SettingsRow('プロファイル', route: 'notificationPrefs')),
+                      child: const Text('prefs'),
+                    ),
+                  ),
+                const Expanded(child: NotificationsScreen()),
+              ]),
+            ),
+          );
         }),
       ));
       await tester.pumpAndSettle();
@@ -180,11 +213,11 @@ void main() {
     });
 
     testWidgets('「+」でアカウントごとのタブを足すと、そのアカウントの通知だけのタブができる', (tester) async {
-      final c = await pump(tester, extra: [
+      final c = await pump(tester, addButton: true, extra: [
         usableSessionsProvider.overrideWithValue([_session(_other)]),
         accountNotificationsProvider(_other.key).overrideWith((ref) async => Page(items: [_n('o1', NotificationKind.mention, 9, account: _other)])),
       ]);
-      await tester.tap(find.byKey(const ValueKey('notifications.addTab')));
+      await tester.tap(find.byKey(const ValueKey('test.addTab')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('アカウントごとのタブ'));
       // 足したらカスタマイズの画面へ進む(ルーターはこのテストに無いので、タブだけ確かめる)。
@@ -196,6 +229,55 @@ void main() {
       await tester.tap(tab('@me2'));
       await tester.pumpAndSettle();
       expect(shownIds(tester), ['o1']);
+    });
+
+    testWidgets('画面には「通知のタブを足す」「通知プロファイル設定」を出さない(設定の画面だけ)。投稿の ＋ がある (D-609)', (tester) async {
+      await pump(tester);
+      expect(find.byKey(const ValueKey('notifications.addTab')), findsNothing);
+      expect(find.byTooltip('通知のタブを足す'), findsNothing);
+      expect(find.byTooltip('通知プロファイル設定'), findsNothing);
+      expect(find.byKey(const ValueKey('notifications.customize')), findsOneWidget);
+      expect(find.byType(RadialCreateFab), findsOneWidget);
+    });
+
+    testWidgets('通知プロファイル設定は設定の画面の行から開く (D-609)', (tester) async {
+      await pump(tester, prefsButton: true);
+      await tester.tap(find.byKey(const ValueKey('test.prefs')));
+      await tester.pumpAndSettle();
+      expect(find.text('リアクションを通知する'), findsOneWidget);
+    });
+
+    testWidgets('ヘッダーをしまう / 戻す (D-609): ↑ でバーとタブの行を無くしてアイコンだけ浮かべ、アイコンで戻す', (tester) async {
+      final c = await pump(tester);
+      await tester.tap(find.byKey(const ValueKey('notifications.header.collapse')));
+      await tester.pumpAndSettle();
+      expect(c.read(headerCollapsedProvider(notificationsHeaderArea)), isTrue);
+      expect(find.byType(RasqTabs), findsNothing);
+      expect(find.byKey(const ValueKey('notifications.header.floating')), findsOneWidget);
+      expect(shownIds(tester), ['m1', 'r1', 'f1'], reason: '中身はそのまま');
+      await tester.tap(find.byKey(const ValueKey('notifications.header.expand')));
+      await tester.pumpAndSettle();
+      expect(c.read(headerCollapsedProvider(notificationsHeaderArea)), isFalse);
+      expect(find.byType(RasqTabs), findsOneWidget);
+    });
+
+    testWidgets('「新しい通知」(D-609): 下を見ているときに上へ通知が足されたら札を出し、押すといちばん上へ', (tester) async {
+      // 同じ一覧を書き換えて読み直す(上に 1 件足す)。
+      final items = [for (var i = 0; i < 30; i++) _n('n$i', NotificationKind.mention, 58 - i, name: '人$i')];
+      final c = await pump(tester, items: items);
+      await tester.drag(find.byType(NotificationTile).first, const Offset(0, -1500));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('notifications.newPill')), findsNothing);
+      items.insert(0, _n('new1', NotificationKind.follow, 59, name: '新しい人'));
+      c.invalidate(notificationsProvider);
+      await tester.pumpAndSettle();
+      final pill = find.byKey(const ValueKey('notifications.newPill'));
+      expect(pill, findsOneWidget);
+      expect(find.descendant(of: pill, matching: find.text('新しい通知')), findsOneWidget);
+      await tester.tap(pill);
+      await tester.pumpAndSettle();
+      expect(pill, findsNothing);
+      expect(find.byWidgetPredicate((w) => w is NotificationTile && w.item.id == 'new1'), findsOneWidget, reason: 'いちばん上が見えている');
     });
   });
 

@@ -3861,6 +3861,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dmSettings => 'DM設定';
 
   @override
+  String get dmSearchHint => 'DM を検索';
+
+  @override
+  String get dmSearchEmpty => '見つかりませんでした';
+
+  @override
   String get dmFollowingEmpty => 'フォロー中のDMはありません';
 
   @override
@@ -8006,6 +8012,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsAddTab => '通知のタブを足す';
 
   @override
+  String get notificationsNewPill => '新しい通知';
+
+  @override
+  String get notificationsNewPillSemantics => '新しい通知へ移る';
+
+  @override
   String get notificationsCustomizeTab => 'このタブをカスタマイズ';
 
   @override
@@ -10356,6 +10368,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get postShareClose => '閉じる';
+
+  @override
+  String get postShareCancel => 'キャンセル';
 
   @override
   String get postShareDmNoRooms => 'DM の相手がいません';
@@ -13314,6 +13329,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchSettingsClearHistory => '最近の検索を消す';
+
+  @override
+  String searchRecentUserRemove(String name) {
+    return '$name を最近の人から外す';
+  }
+
+  @override
+  String get searchSettingsCancel => 'キャンセル';
+
+  @override
+  String get searchSettingsClearUsers => '最近の人を消す';
+
+  @override
+  String get searchWordHistory => '最近の検索';
+
+  @override
+  String get searchWordTrend => 'トレンド';
 
   @override
   String get searchFilterSummarySemantics => '絞り込みの項目。押すと開く';
@@ -16780,6 +16812,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shellNavHome => 'ホーム';
+
+  @override
+  String get shellNavBadgeNew => '新着あり';
+
+  @override
+  String shellNavBadgeCount(int count) {
+    return '未読 $count 件';
+  }
 
   @override
   String get shellNavSearch => '検索';

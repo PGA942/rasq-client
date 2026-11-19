@@ -19,6 +19,8 @@
   "shellColumnThirdEmptyHint": "可以將開啟的畫面移到這裡",
   "shellColumnThirdEmptyHintDetail": "可以將 FOW 移到這裡（M5c）",
   "shellNavHome": "首頁",
+  "shellNavBadgeNew": "有新內容",
+  "shellNavBadgeCount": "{count} 則未讀",
   "shellNavSearch": "搜尋",
   "shellNavNotifications": "通知",
   "shellHeaderTimelineSwitchTooltip": "切換時間軸",

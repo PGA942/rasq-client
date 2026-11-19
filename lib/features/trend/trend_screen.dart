@@ -13,6 +13,7 @@ import '../../l10n/l10n.dart';
 import '../../shell/third_column.dart' show paneBack;
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
+import '../search/search_recent_users.dart' show SearchActionScope, recentSearchUsersProvider;
 import '../search/search_filter.dart';
 import '../search/search_filter_bar_view.dart';
 import '../search/search_history.dart' show searchChipsProvider;
@@ -144,6 +145,9 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
     final pageTheme = community != null && watchThemeVisible(ref, origin: ThemeOrigin.community, spec: community.spec) ? community.spec : null;
     return ThemedSurface(
       spec: pageTheme,
+      // 検索のタイムライン (D-608): ここでアクションした人を、検索欄の「最近の人」に入れる。
+      child: SearchActionScope(
+      onAction: (user, via) => ref.read(recentSearchUsersProvider.notifier).record(user, via: via),
       child: DefaultTabController(
       length: tabs.length,
       child: Scaffold(
@@ -288,7 +292,7 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
         ),
       ),
     ),
+    ),
     );
   }
 }
-

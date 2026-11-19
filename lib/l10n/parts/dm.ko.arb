@@ -6,6 +6,8 @@
   "dmTabAll": "전체",
   "dmTabFollowing": "팔로잉",
   "dmSettings": "DM 설정",
+  "dmSearchHint": "DM 검색",
+  "dmSearchEmpty": "일치하는 대화가 없습니다",
   "dmFollowingEmpty": "팔로우 중인 사람과의 DM이 없습니다",
   "dmNewMessage": "새 메시지",
   "dmUserSearchHint": "사용자 이름으로 검색..",

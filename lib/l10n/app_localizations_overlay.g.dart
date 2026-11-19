@@ -1075,6 +1075,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'dmRetry': [],
     'dmRoomEmpty': [],
     'dmRoomSettings': [],
+    'dmSearchEmpty': [],
+    'dmSearchHint': [],
     'dmSettings': [],
     'dmTabAll': [],
     'dmTabFollowing': [],
@@ -2208,6 +2210,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'notificationsGroupReposts': [],
     'notificationsGroupSystem': [],
     'notificationsMenuTooltip': [],
+    'notificationsNewPill': [],
+    'notificationsNewPillSemantics': [],
     'notificationsNodeAllKinds': [],
     'notificationsNodeDescription': ['kinds'],
     'notificationsNodeDescriptionFollowing': ['kinds'],
@@ -2904,6 +2908,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postShareAstellShared': ['room'],
     'postShareAstellSubtitle': ['room'],
     'postShareAstellTitle': [],
+    'postShareCancel': [],
     'postShareClose': [],
     'postShareContentCopied': [],
     'postShareCopyContent': [],
@@ -3665,9 +3670,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'searchPeriodDay': [],
     'searchPeriodMonth': [],
     'searchPeriodWeek': [],
+    'searchRecentUserRemove': ['name'],
     'searchSettings': [],
     'searchSettingsCacheNetwork': [],
+    'searchSettingsCancel': [],
     'searchSettingsClearHistory': [],
+    'searchSettingsClearUsers': [],
     'searchSettingsComingSoon': [],
     'searchSettingsTendency': [],
     'searchSettingsTrendPlugins': [],
@@ -3679,6 +3687,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'searchTrendMenu': [],
     'searchTrendPage': [],
     'searchTrendSettings': [],
+    'searchWordHistory': [],
+    'searchWordTrend': [],
     'serversCountHundredMillions': ['value'],
     'serversCountTenThousands': ['value'],
     'serversInfoTitle': [],
@@ -4712,6 +4722,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellHeaderScrollToTopTooltip': [],
     'shellHeaderSearchHint': [],
     'shellHeaderTimelineSwitchTooltip': [],
+    'shellNavBadgeCount': ['count'],
+    'shellNavBadgeNew': [],
     'shellNavHome': [],
     'shellNavNotifications': [],
     'shellNavSearch': [],
@@ -9151,6 +9163,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get dmRoomSettings => RasqLangOverride.text(localeName, domain, 'dmRoomSettings') ?? base.dmRoomSettings;
 
   @override
+  String get dmSearchEmpty => RasqLangOverride.text(localeName, domain, 'dmSearchEmpty') ?? base.dmSearchEmpty;
+
+  @override
+  String get dmSearchHint => RasqLangOverride.text(localeName, domain, 'dmSearchHint') ?? base.dmSearchHint;
+
+  @override
   String get dmSettings => RasqLangOverride.text(localeName, domain, 'dmSettings') ?? base.dmSettings;
 
   @override
@@ -12550,6 +12568,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get notificationsMenuTooltip => RasqLangOverride.text(localeName, domain, 'notificationsMenuTooltip') ?? base.notificationsMenuTooltip;
 
   @override
+  String get notificationsNewPill => RasqLangOverride.text(localeName, domain, 'notificationsNewPill') ?? base.notificationsNewPill;
+
+  @override
+  String get notificationsNewPillSemantics => RasqLangOverride.text(localeName, domain, 'notificationsNewPillSemantics') ?? base.notificationsNewPillSemantics;
+
+  @override
   String get notificationsNodeAllKinds => RasqLangOverride.text(localeName, domain, 'notificationsNodeAllKinds') ?? base.notificationsNodeAllKinds;
 
   @override
@@ -14636,6 +14660,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get postShareAstellTitle => RasqLangOverride.text(localeName, domain, 'postShareAstellTitle') ?? base.postShareAstellTitle;
+
+  @override
+  String get postShareCancel => RasqLangOverride.text(localeName, domain, 'postShareCancel') ?? base.postShareCancel;
 
   @override
   String get postShareClose => RasqLangOverride.text(localeName, domain, 'postShareClose') ?? base.postShareClose;
@@ -16921,13 +16948,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get searchPeriodWeek => RasqLangOverride.text(localeName, domain, 'searchPeriodWeek') ?? base.searchPeriodWeek;
 
   @override
+  String searchRecentUserRemove(String name) => RasqLangOverride.text(localeName, domain, 'searchRecentUserRemove', {'name': name}) ?? base.searchRecentUserRemove(name);
+
+  @override
   String get searchSettings => RasqLangOverride.text(localeName, domain, 'searchSettings') ?? base.searchSettings;
 
   @override
   String get searchSettingsCacheNetwork => RasqLangOverride.text(localeName, domain, 'searchSettingsCacheNetwork') ?? base.searchSettingsCacheNetwork;
 
   @override
+  String get searchSettingsCancel => RasqLangOverride.text(localeName, domain, 'searchSettingsCancel') ?? base.searchSettingsCancel;
+
+  @override
   String get searchSettingsClearHistory => RasqLangOverride.text(localeName, domain, 'searchSettingsClearHistory') ?? base.searchSettingsClearHistory;
+
+  @override
+  String get searchSettingsClearUsers => RasqLangOverride.text(localeName, domain, 'searchSettingsClearUsers') ?? base.searchSettingsClearUsers;
 
   @override
   String get searchSettingsComingSoon => RasqLangOverride.text(localeName, domain, 'searchSettingsComingSoon') ?? base.searchSettingsComingSoon;
@@ -16961,6 +16997,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get searchTrendSettings => RasqLangOverride.text(localeName, domain, 'searchTrendSettings') ?? base.searchTrendSettings;
+
+  @override
+  String get searchWordHistory => RasqLangOverride.text(localeName, domain, 'searchWordHistory') ?? base.searchWordHistory;
+
+  @override
+  String get searchWordTrend => RasqLangOverride.text(localeName, domain, 'searchWordTrend') ?? base.searchWordTrend;
 
   @override
   String serversCountHundredMillions(String value) => RasqLangOverride.text(localeName, domain, 'serversCountHundredMillions', {'value': value}) ?? base.serversCountHundredMillions(value);
@@ -20060,6 +20102,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get shellHeaderTimelineSwitchTooltip => RasqLangOverride.text(localeName, domain, 'shellHeaderTimelineSwitchTooltip') ?? base.shellHeaderTimelineSwitchTooltip;
+
+  @override
+  String shellNavBadgeCount(int count) => RasqLangOverride.text(localeName, domain, 'shellNavBadgeCount', {'count': count}) ?? base.shellNavBadgeCount(count);
+
+  @override
+  String get shellNavBadgeNew => RasqLangOverride.text(localeName, domain, 'shellNavBadgeNew') ?? base.shellNavBadgeNew;
 
   @override
   String get shellNavHome => RasqLangOverride.text(localeName, domain, 'shellNavHome') ?? base.shellNavHome;

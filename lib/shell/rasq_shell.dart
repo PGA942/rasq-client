@@ -9,6 +9,8 @@ import '../backend/rasq_account.dart';
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../features/child_safe/child_safe_screens.dart' show ChildSafeWindowBanner;
 import '../features/home/home_header.dart' show homeHeaderCollapsedProvider, setHomeHeaderCollapsed;
+import 'header_collapse.dart';
+import 'nav_badges.dart';
 import '../features/plugins/sideload_trust.dart' show ownDevKeyFingerprintsProvider;
 import '../session/sns_share.dart' show snsShareProvider;
 import '../features/notifications/notifications_screen.dart';
@@ -112,8 +114,9 @@ class _MobileLayout extends ConsumerWidget {
           destinations: [
             for (final t in RasqNavTab.values)
               NavigationDestination(
-                icon: _greyed(_tabBlocked(ref, t) != null, _LongPressable(tab: t, child: _navIcon(t, selected: false))),
-                selectedIcon: _LongPressable(tab: t, child: _navIcon(t, selected: true)),
+                // バッジ (D-611): 未読の数 / 新着の点。
+                icon: _greyed(_tabBlocked(ref, t) != null, _LongPressable(tab: t, child: RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: false)))),
+                selectedIcon: _LongPressable(tab: t, child: RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: true))),
                 label: t.label,
                 tooltip: _tabBlocked(ref, t) ?? t.label,
               ),
@@ -196,9 +199,18 @@ class _TabletLayout extends ConsumerWidget {
                     key: const ValueKey('rail.avatar'),
                     me: ref.watch(bundleViewProvider) ? ref.watch(rasqAccountProvider) : ref.watch(currentUserProvider),
                     // ホームのヘッダーをしまっている間(ホームを見ているとき)は、押すとヘッダーを戻す (D-437。浮かべたアイコンの代わり)。
-                    onTap: () => shell.currentIndex == RasqNavTab.home.index && ref.read(homeHeaderCollapsedProvider)
-                        ? setHomeHeaderCollapsed(ref, false)
-                        : RasqShell.openSidebar(context, ref),
+                    // 通知 / DM のヘッダーも同じ (D-609 / D-610)。
+                    onTap: () {
+                      final tab = RasqNavTab.values[shell.currentIndex];
+                      final area = switch (tab) { RasqNavTab.notifications => notificationsHeaderArea, RasqNavTab.dm => dmHeaderArea, _ => null };
+                      if (tab == RasqNavTab.home && ref.read(homeHeaderCollapsedProvider)) {
+                        setHomeHeaderCollapsed(ref, false);
+                      } else if (area != null && ref.read(headerCollapsedProvider(area))) {
+                        setHeaderCollapsed(ref, area, false);
+                      } else {
+                        RasqShell.openSidebar(context, ref);
+                      }
+                    },
                   ),
                   // アイコンとタブの間、タブどうしの間を広く取って、押し間違えにくくする。
                   const SizedBox(height: RasqSpacing.xl),
@@ -209,8 +221,8 @@ class _TabletLayout extends ConsumerWidget {
                         tooltip: _tabBlocked(ref, t) ?? t.label,
                         isSelected: shell.currentIndex == t.index,
                         onPressed: () => _goTab(ref, shell, t.index),
-                        icon: _greyed(_tabBlocked(ref, t) != null, _navIcon(t, selected: false)),
-                        selectedIcon: _navIcon(t, selected: true),
+                        icon: _greyed(_tabBlocked(ref, t) != null, RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: false))),
+                        selectedIcon: RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: true)),
                       ),
                     ),
                 ]),

@@ -13,6 +13,9 @@ class RasqDesignLocalizationsKo extends RasqDesignLocalizations {
   String get designSearchHint => '검색';
 
   @override
+  String get designSearchClear => '지우기';
+
+  @override
   String get designFilterReset => '초기화';
 
   @override

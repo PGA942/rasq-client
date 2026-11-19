@@ -6,6 +6,7 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import '../../app/providers.dart';
 import 'search_filter.dart';
 import 'search_history.dart' show searchHistoryProvider;
+import 'search_recent_users.dart';
 import '../../l10n/l10n.dart';
 
 /// 検索ボックス(一体型展開タイル, D-021 改)の配線。
@@ -15,21 +16,29 @@ import '../../l10n/l10n.dart';
 /// 展開部はソート・期間チップ + 入れ子のスタジアム形ジャンルボタン + ⚙。
 /// 検索ホーム(avatar 横)とトレンドTL(← 横、編集可で検索を続けられる)で共用。
 class SearchFilterBox extends ConsumerStatefulWidget {
-  const SearchFilterBox({
-    super.key,
-    this.controller,
-    this.focusNode,
-    this.hintText,
-    this.onSubmitted,
-    this.genreCandidates = const [],
-  });
+  const SearchFilterBox({super.key, this.controller, this.focusNode, this.hintText, this.onSubmitted, this.genreCandidates = const [], this.showRecentUsers = false, this.filterProvider, this.sortOptions = SearchSort.values, this.showSettings = true});
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
+
   /// null = 「検索」。
   final String? hintText;
   final ValueChanged<String>? onSubmitted;
+
+  /// 履歴 / トレンドの言葉 (D-600)。開いた欄に 1 行ずつ並べる (D-608)。
   final List<String> genreCandidates;
+
+  /// 開いた欄に「最近の人」(検索のタイムラインからアクションした人、D-608) を出すか。検索ホームだけ(検索のタイムラインでは出さない)。
+  final bool showRecentUsers;
+
+  /// 絞り込みの状態。null = 検索の [searchFilterProvider](検索ホーム → トレンド TL で共有)。DM の検索は自分の状態 (D-610)。
+  final NotifierProvider<SearchFilterStore, SearchFilterState>? filterProvider;
+
+  /// 並び替えの選択肢(DM は「リアクションの多い順」が無い、D-610)。
+  final List<SearchSort> sortOptions;
+
+  /// 「検索の設定 ∨」(D-608) を出すか(DM の検索では出さない)。
+  final bool showSettings;
 
   @override
   ConsumerState<SearchFilterBox> createState() => _SearchFilterBoxState();
@@ -42,7 +51,13 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
   /// 並び替え / 期間のドロップダウンを開いている間(そこを押すのは「外」ではない)。
   bool _menuOpen = false;
 
+  NotifierProvider<SearchFilterStore, SearchFilterState> get _filterProvider => widget.filterProvider ?? searchFilterProvider;
+
   FocusNode get _focus => widget.focusNode ?? (_ownedFocus ??= FocusNode());
+
+  /// 入力欄の字(× と、言葉を押したときに未入力かを見る、D-608)。渡されなければ自分で持つ。
+  TextEditingController? _ownedController;
+  TextEditingController get _controller => widget.controller ?? (_ownedController ??= TextEditingController());
 
   @override
   void initState() {
@@ -51,13 +66,13 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
   }
 
   void _onFocus() => setState(() {
-        // 絞り込み中にフォーカスが外れたら畳む (D-601)。
-        if (!_focus.hasFocus && !_menuOpen && ref.read(searchFilterProvider).dirty) _toggled = false;
-      });
+    // 絞り込み中にフォーカスが外れたら畳む (D-601)。
+    if (!_focus.hasFocus && !_menuOpen && ref.read(_filterProvider).dirty) _toggled = false;
+  });
 
   /// 欄の外を押した (D-601): 絞り込み中なら畳む(有効な項目だけが欄の中に残る)。
   void _onTapOutside(PointerDownEvent _) {
-    if (_menuOpen || !ref.read(searchFilterProvider).dirty || !(_toggled || _focus.hasFocus)) return;
+    if (_menuOpen || !ref.read(_filterProvider).dirty || !(_toggled || _focus.hasFocus)) return;
     setState(() => _toggled = false);
     _focus.unfocus();
   }
@@ -71,18 +86,25 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
     }
   }
 
+  /// 欄を閉じる(言葉で探した / 人を開いた)。
+  void _collapse() {
+    setState(() => _toggled = false);
+    _focus.unfocus();
+  }
+
   @override
   void dispose() {
     _focus.removeListener(_onFocus);
     _ownedFocus?.dispose();
+    _ownedController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final filter = ref.watch(searchFilterProvider);
+    final filter = ref.watch(_filterProvider);
     final manager = ref.watch(overlayManagerProvider);
-    void update(SearchFilterState next) => ref.read(searchFilterProvider.notifier).set(next);
+    void update(SearchFilterState next) => ref.read(_filterProvider.notifier).set(next);
 
     final expanded = _toggled || _focus.hasFocus;
     // 欄の中(チップ・∨・歯車)を押すのは「外」ではない(入力欄のフォーカスも外さない)。
@@ -91,61 +113,84 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
       child: LayoutBuilder(
         builder: (context, box) => RasqExpandableSearchBox(
           expanded: expanded,
-          controller: widget.controller,
+          controller: _controller,
           focusNode: _focus,
           hintText: widget.hintText ?? context.l10n.searchHint,
           onSubmitted: widget.onSubmitted,
           onDropdownTap: () => setState(() => _toggled = !_toggled),
           // 畳んだ絞り込み中 (D-601): 有効な項目だけを右詰めの小さいチップで。押すと開く。
-          barTrailing: !expanded && filter.dirty ? _ActiveFilterSummary(filter: filter, maxWidth: box.maxWidth.isFinite ? box.maxWidth * 0.55 : 200, onTap: () => setState(() => _toggled = true)) : null,
+          barTrailing: !expanded && filter.dirty
+              ? _ActiveFilterSummary(filter: filter, maxWidth: box.maxWidth.isFinite ? box.maxWidth * 0.55 : 200, onTap: () => setState(() => _toggled = true))
+              : null,
           filterChips: buildSortPeriodChips(
             filter: filter,
             onSortTap: (rect) async {
-              final s = await _withMenu(() => showSearchSortMenu(manager, rect, filter.sort));
-              if (s != null) update(ref.read(searchFilterProvider).copyWith(sort: s));
+              final s = await _withMenu(() => showSearchSortMenu(manager, rect, filter.sort, options: widget.sortOptions));
+              if (s != null) update(ref.read(_filterProvider).copyWith(sort: s));
             },
             onPeriodTap: (rect) async {
               final p = await _withMenu(() => showSearchPeriodMenu(manager, rect, filter.period));
-              if (p != null) update(ref.read(searchFilterProvider).copyWith(period: p));
+              if (p != null) update(ref.read(_filterProvider).copyWith(period: p));
             },
           ),
-          genreChips: buildGenreChips(
-            filter: filter,
-            genreCandidates: widget.genreCandidates,
-            onGenreToggle: (g) => update(ref.read(searchFilterProvider).toggleGenre(g)),
-          ),
+          // ジャンルのチップは、1 行ずつの言葉の並びへ (D-608)。
           onReset: filter.dirty ? () => update(SearchFilterState.initial) : null,
-          trailing: RasqIconButton(
-            icon: Icons.settings_outlined,
-            size: 18,
-            tooltip: context.l10n.searchSettings,
-            onPressed: () => manager.showBottomSheet(
-              id: 'search.settings',
-              title: context.l10n.searchSettings,
-              builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
-                RasqWarningListTile(title: ctx.l10n.searchSettingsTendency, onTap: () => _placeholder(manager, ctx.l10n.searchSettingsTendency)),
-                RasqListTile(title: ctx.l10n.searchSettingsTrendPlugins, onTap: () => _placeholder(manager, ctx.l10n.searchSettingsTrendPlugins)),
-                RasqListTile(title: ctx.l10n.searchSettingsCacheNetwork, onTap: () => _placeholder(manager, ctx.l10n.searchSettingsCacheNetwork)),
-                // 最近の検索を消す。ジャンルのチップ(同時検索の履歴、D-600)もトレンドに戻る。
-                RasqListTile(
-                  key: const ValueKey('search.settings.clearHistory'),
-                  title: ctx.l10n.searchSettingsClearHistory,
-                  divider: false,
-                  onTap: () {
-                    ref.read(searchHistoryProvider.notifier).clear();
-                    manager.close('search.settings');
-                  },
+          onClear: _controller.clear,
+          // 検索の設定 (D-608): 前の ⚙ の下からのシートは、このボタンの下に付く FOW に。
+          trailing: !widget.showSettings
+              ? null
+              : Builder(
+                  builder: (bctx) => InkWell(
+                    key: const ValueKey('search.settings'),
+                    borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
+                    onTap: () {
+                      final box = bctx.findRenderObject() as RenderBox;
+                      _withMenu(() => showSearchSettingsFow(ref, box.localToGlobal(Offset.zero) & box.size));
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.xs, vertical: 6),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(context.l10n.searchSettings, style: RasqTypography.count),
+                          const Icon(Icons.keyboard_arrow_down, size: 16),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-              ]),
+          // 背の低い画面(横向きなど)でもはみ出さないよう、画面の 45% まで。それ以上は欄の中で送る。
+          below: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.showRecentUsers) RecentSearchUsersRow(onOpen: _collapse),
+                  _SearchWords(
+                    filter: filter,
+                    candidates: widget.genreCandidates,
+                    history: {for (final e in ref.watch(searchHistoryProvider)) e.query.toLowerCase()},
+                    // 未入力なら、押した言葉でそのまま探す。入力中なら、その言葉で絞り込む(ジャンル)。
+                    onTap: (w) {
+                      final text = _controller.text.trim();
+                      if (text.isEmpty && !filter.genres.contains(w)) {
+                        _collapse();
+                        widget.onSubmitted?.call(w);
+                      } else {
+                        update(ref.read(_filterProvider).toggleGenre(w));
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
-
-  Future<void> _placeholder(OverlayManager manager, String title) =>
-      manager.showAlert(id: 'search.settings.placeholder', title: title, message: appL10n.searchSettingsComingSoon, confirmText: 'OK');
 }
 
 /// 畳んだ絞り込み中の、有効な項目のチップ (D-601): 並び替え(関連順以外)・期間(すべて以外)・選んだジャンル。入力欄の右端に右詰め。
@@ -158,11 +203,7 @@ class _ActiveFilterSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final labels = [
-      if (filter.sort != SearchSort.relevance) filter.sort.label,
-      if (filter.period != SearchPeriod.all) filter.period.label,
-      for (final g in filter.genres) '#$g',
-    ];
+    final labels = [if (filter.sort != SearchSort.relevance) filter.sort.label, if (filter.period != SearchPeriod.all) filter.period.label, for (final g in filter.genres) '#$g'];
     return Semantics(
       button: true,
       label: context.l10n.searchFilterSummarySemantics,
@@ -176,20 +217,130 @@ class _ActiveFilterSummary extends StatelessWidget {
             reverse: true,
             child: Padding(
               padding: const EdgeInsets.only(left: 4, right: RasqSpacing.sm),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                for (final (i, t) in labels.indexed)
-                  Container(
-                    key: ValueKey('search.filter.summary.$i'),
-                    margin: const EdgeInsets.only(left: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                    decoration: ShapeDecoration(color: scheme.primaryContainer, shape: StadiumBorder(side: BorderSide(color: scheme.primary, width: 0.8))),
-                    child: Text(t, style: TextStyle(fontSize: 10, height: 1.3, color: scheme.onPrimaryContainer)),
-                  ),
-              ]),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, t) in labels.indexed)
+                    Container(
+                      key: ValueKey('search.filter.summary.$i'),
+                      margin: const EdgeInsets.only(left: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      decoration: ShapeDecoration(
+                        color: scheme.primaryContainer,
+                        shape: StadiumBorder(side: BorderSide(color: scheme.primary, width: 0.8)),
+                      ),
+                      child: Text(t, style: TextStyle(fontSize: 10, height: 1.3, color: scheme.onPrimaryContainer)),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// 検索欄の言葉の並び (D-608): 履歴 / トレンド (D-600 のジャンルのチップ) を 1 行ずつ。左に印(最近の検索 / トレンド)、
+/// 絞り込みに使っている言葉は右にチェック。
+class _SearchWords extends StatelessWidget {
+  const _SearchWords({required this.filter, required this.candidates, required this.history, required this.onTap});
+  final SearchFilterState filter;
+  final List<String> candidates;
+  final Set<String> history;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final words = <String>[
+      ...filter.genres,
+      for (final g in candidates)
+        if (!filter.genres.contains(g)) g,
+    ].take(maxGenreChips).toList();
+    if (words.isEmpty) return const SizedBox.shrink();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final w in words)
+          InkWell(
+            key: ValueKey('search.word.$w'),
+            onTap: () => onTap(w),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
+              child: Row(
+                children: [
+                  Icon(
+                    history.contains(w.toLowerCase()) ? Icons.history : Icons.trending_up,
+                    size: 18,
+                    color: scheme.onSurfaceVariant,
+                    semanticLabel: history.contains(w.toLowerCase()) ? context.l10n.searchWordHistory : context.l10n.searchWordTrend,
+                  ),
+                  const SizedBox(width: RasqSpacing.sm),
+                  Expanded(
+                    child: Text(w, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium),
+                  ),
+                  if (filter.genres.contains(w)) Icon(Icons.check, size: 18, color: scheme.primary),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// 検索の設定 FOW (D-608): 「検索の設定 ∨」の下に付けて出す。前の ⚙ の下からのシートの中身(傾向・トレンドのプラグイン・
+/// キャッシュと通信・最近の検索を消す)に、最近の人を消すを足した。外を押すか、キャンセルで閉じる。
+const searchSettingsFowId = 'search.settings';
+
+Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor) {
+  final manager = ref.read(overlayManagerProvider);
+  final l10n = appL10n;
+  Future<void> placeholder(String title) => manager.showAlert(id: 'search.settings.placeholder', title: title, message: l10n.searchSettingsComingSoon, confirmText: 'OK');
+  return manager.showFow<void>(
+    id: searchSettingsFowId,
+    spec: FowSpec(
+      type: FowPanelType.widget,
+      title: l10n.searchSettings,
+      cancelText: l10n.searchSettingsCancel,
+      closeOnOutsideTap: true,
+      anchor: anchor,
+      anchorBelow: true,
+      initialHeightFactor: 0.45,
+      minHeightFactor: 0.3,
+      maxHeightFactor: 0.8,
+    ),
+    semanticsLabel: l10n.searchSettings,
+    // 段が低くても全部組む(ListView だと見えていない行が無いことになる)。
+    builder: (ctx, handle) => SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RasqWarningListTile(title: ctx.l10n.searchSettingsTendency, onTap: () => placeholder(ctx.l10n.searchSettingsTendency)),
+          RasqListTile(title: ctx.l10n.searchSettingsTrendPlugins, onTap: () => placeholder(ctx.l10n.searchSettingsTrendPlugins)),
+          RasqListTile(title: ctx.l10n.searchSettingsCacheNetwork, onTap: () => placeholder(ctx.l10n.searchSettingsCacheNetwork)),
+          // 最近の検索を消す。ジャンルのチップ(同時検索の履歴、D-600)もトレンドに戻る。
+          RasqListTile(
+            key: const ValueKey('search.settings.clearHistory'),
+            title: ctx.l10n.searchSettingsClearHistory,
+            onTap: () {
+              ref.read(searchHistoryProvider.notifier).clear();
+              handle.close();
+            },
+          ),
+          RasqListTile(
+            key: const ValueKey('search.settings.clearUsers'),
+            title: ctx.l10n.searchSettingsClearUsers,
+            divider: false,
+            onTap: () {
+              ref.read(recentSearchUsersProvider.notifier).clear();
+              handle.close();
+            },
+          ),
+        ],
+      ),
+    ),
+  );
 }

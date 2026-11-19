@@ -1,6 +1,7 @@
 {
   "@@locale": "ko",
   "designSearchHint": "검색",
+  "designSearchClear": "지우기",
   "designFilterReset": "초기화",
   "designReplyParentSemantics": "{name}님의 답글 원본 게시물",
   "designInlinePostSemantics": "{name}님의 게시물(인라인 프레임)",

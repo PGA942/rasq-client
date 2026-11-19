@@ -1,6 +1,8 @@
 {
   "@@locale": "ko",
   "notificationsPrefReaction": "리액션 알림",
+  "notificationsNewPill": "새 알림",
+  "notificationsNewPillSemantics": "새 알림으로 이동",
   "notificationsPrefRepost": "리노트 알림",
   "notificationsPrefQuote": "인용 알림",
   "notificationsPrefAstell": "ASTell 알림",

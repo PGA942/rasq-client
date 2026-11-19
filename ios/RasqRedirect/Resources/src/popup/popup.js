@@ -1,0 +1,51 @@
+import { applyI18n, t } from '../lib/i18n-dom.js';
+import { parseSnsUrl } from '../lib/sns-url.js';
+
+const $ = (s) => document.querySelector(s);
+const send = (msg) => chrome.runtime.sendMessage(msg);
+
+async function main() {
+  applyI18n();
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const r = await send({ type: 'getTabState', tabId: tab?.id ?? -1 });
+  const { state, settings } = r;
+  $('#enabled').checked = settings.enabled;
+  $('#enabled').addEventListener('change', (e) => send({ type: 'setSettings', patch: { enabled: e.target.checked } }));
+
+  if (state) {
+    $('#match').textContent = t('popupMatch', [state.handle]);
+    $('#open').hidden = false;
+    $('#open').addEventListener('click', async () => {
+      await send({ type: 'openInRasq', tabId: tab.id });
+      window.close();
+    });
+  } else {
+    $('#match').textContent = t('popupNoMatch');
+  }
+
+  // SNS のページらしいサイトなら「このサイトでは飛ばさない」(tabs の権限は無いので、URL はポップアップを開いた時の
+  // activeTab で読めるものだけ)。
+  const url = tab?.url;
+  const host = url && parseSnsUrl(url) ? new URL(url).hostname.toLowerCase() : null;
+  if (host && !settings.excludedHosts.includes(host)) {
+    $('#exclude').hidden = false;
+    $('#exclude').textContent = t('popupExcludeHost', [host]);
+    $('#exclude').addEventListener('click', async () => {
+      const res = await send({ type: 'excludeHost', host, tabId: tab.id });
+      if (res?.ok) {
+        $('#exclude').hidden = true;
+        $('#open').hidden = true;
+        $('#done').hidden = false;
+        $('#done').textContent = t('popupExcluded', [res.host]);
+      }
+    });
+  }
+
+  $('#options').addEventListener('click', (e) => {
+    e.preventDefault();
+    chrome.runtime.openOptionsPage();
+    window.close();
+  });
+}
+
+main();

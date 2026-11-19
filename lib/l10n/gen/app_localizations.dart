@@ -6432,6 +6432,18 @@ abstract class AppLocalizations {
   /// **'DM設定'**
   String get dmSettings;
 
+  /// DM の検索欄の薄い字 (D-610)
+  ///
+  /// In ja, this message translates to:
+  /// **'DM を検索'**
+  String get dmSearchHint;
+
+  /// DM の検索で当たるルームが無い (D-610)
+  ///
+  /// In ja, this message translates to:
+  /// **'見つかりませんでした'**
+  String get dmSearchEmpty;
+
   /// DM の画面の「フォロー中」のタブが空のとき
   ///
   /// In ja, this message translates to:
@@ -13401,6 +13413,18 @@ abstract class AppLocalizations {
   /// **'通知のタブを足す'**
   String get notificationsAddTab;
 
+  /// 通知の一覧の上の札: 上に新しい通知が届いた (D-609)
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい通知'**
+  String get notificationsNewPill;
+
+  /// その札の読み上げ。押すといちばん上へ (D-609)
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい通知へ移る'**
+  String get notificationsNewPillSemantics;
+
   /// 通知の画面のタブ行のボタンのツールチップ。いま開いているタブの中身をノードで組む画面を開く
   ///
   /// In ja, this message translates to:
@@ -17377,6 +17401,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'閉じる'**
   String get postShareClose;
+
+  /// 共有の FOW(投稿の共有 / 他のアプリで共有)の見出しの左のキャンセル。押すと閉じる (D-607)
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get postShareCancel;
 
   /// DM の相手を選ぶ画面で、DM の相手が 1 人もいないとき
   ///
@@ -22015,6 +22045,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'最近の検索を消す'**
   String get searchSettingsClearHistory;
+
+  /// 検索欄の最近の人の右上の × の読み上げ (D-608)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} を最近の人から外す'**
+  String searchRecentUserRemove(String name);
+
+  /// 検索の設定 FOW の見出しの左 (D-608)
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get searchSettingsCancel;
+
+  /// 検索の設定 FOW: 検索欄の最近の人を全部消す (D-608)
+  ///
+  /// In ja, this message translates to:
+  /// **'最近の人を消す'**
+  String get searchSettingsClearUsers;
+
+  /// 検索欄の言葉の行の印の読み上げ: 最近の検索から (D-608)
+  ///
+  /// In ja, this message translates to:
+  /// **'最近の検索'**
+  String get searchWordHistory;
+
+  /// 検索欄の言葉の行の印の読み上げ: トレンドから (D-608)
+  ///
+  /// In ja, this message translates to:
+  /// **'トレンド'**
+  String get searchWordTrend;
 
   /// 読み上げ: 畳んだ検索欄の右端の、有効な絞り込みの小さいチップ。押すと絞り込みが開く (D-601)
   ///
@@ -27868,6 +27928,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ホーム'**
   String get shellNavHome;
+
+  /// フッターのアイコンの点の読み上げ (D-611)
+  ///
+  /// In ja, this message translates to:
+  /// **'新着あり'**
+  String get shellNavBadgeNew;
+
+  /// フッターのアイコンの数の読み上げ (D-611)
+  ///
+  /// In ja, this message translates to:
+  /// **'未読 {count} 件'**
+  String shellNavBadgeCount(int count);
 
   /// No description provided for @shellNavSearch.
   ///

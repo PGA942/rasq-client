@@ -6,6 +6,8 @@
   "dmTabAll": "全部",
   "dmTabFollowing": "关注中",
   "dmSettings": "私信设置",
+  "dmSearchHint": "搜索私信",
+  "dmSearchEmpty": "没有找到",
   "dmFollowingEmpty": "没有与关注对象的私信",
   "dmNewMessage": "新消息",
   "dmUserSearchHint": "按用户名搜索..",

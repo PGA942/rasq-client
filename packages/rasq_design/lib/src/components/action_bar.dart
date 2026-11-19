@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../tokens/sizes.dart';
+import '../tokens/spacing.dart';
 import '../tokens/typography.dart';
 import 'action_button.dart';
 import '../platform/media_policy.dart';
@@ -94,6 +95,7 @@ class RasqActionBar extends StatelessWidget {
     required this.items,
     this.trailing = const [],
     this.layout = RasqActionBarLayout.spread,
+    this.end,
   });
 
   final List<RasqActionBarItem> items;
@@ -102,18 +104,38 @@ class RasqActionBar extends StatelessWidget {
   final List<Widget> trailing;
   final RasqActionBarLayout layout;
 
+  /// 右端に固定で置くもの(ボタンはその左の幅に詰めて並べる)。共有の画像の「Share by RASQ」(D-612)。
+  final Widget? end;
+
   @override
   Widget build(BuildContext context) {
     final children = <Widget>[for (final i in items) _ActionBarButton(item: i), ...trailing];
     return Semantics(
       container: true,
       label: context.designL10n.designActionBarSemantics,
-      child: Row(
-        mainAxisAlignment: layout == RasqActionBarLayout.spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
-        children: layout == RasqActionBarLayout.spread ? children : [for (final c in children) Padding(padding: const EdgeInsets.only(right: 4), child: c)],
-      ),
+      child: end == null
+          ? _row(children)
+          // 右端に置くもの (D-612) があれば、ボタンはその左の幅に並べ、入りきらなければ縮める(見本の画像に使う。押せない)。
+          : Row(children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, c) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(constraints: BoxConstraints(minWidth: c.maxWidth), child: _row(children)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: RasqSpacing.sm),
+              end!,
+            ]),
     );
   }
+
+  Widget _row(List<Widget> children) => Row(
+        mainAxisAlignment: layout == RasqActionBarLayout.spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+        children: layout == RasqActionBarLayout.spread ? children : [for (final c in children) Padding(padding: const EdgeInsets.only(right: 4), child: c)],
+      );
 }
 
 class _ActionBarButton extends StatelessWidget {
