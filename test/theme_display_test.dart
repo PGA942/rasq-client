@@ -152,9 +152,14 @@ void main() {
       expect(tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor, isNull);
       expect(Theme.of(tester.element(find.byType(Scaffold))).scaffoldBackgroundColor, Colors.transparent, reason: '下に敷いた背景を見せる');
       expect(find.text('1'), findsOneWidget, reason: '中身の状態はそのまま');
-      // エフェクト(パーティクル・フレーム)は中身より後ろ(上)に描くが、押すのは中身に届く。
+      // 常時のパーティクルは中身(文字 / メディア)の後ろ、押す / なぞるで出したものは前 (D-628)。どちらも押すのは中身に届く。
       final effects = tester.getRect(find.byKey(const ValueKey('iconTheme.particles')));
       expect(effects.contains(tester.getCenter(find.byKey(const ValueKey('counter')))), isTrue);
+      final layers = find.ancestor(of: find.byType(Scaffold), matching: find.byType(Stack)).first;
+      final order = [for (final c in tester.widget<Stack>(layers).children) c is Positioned ? (c.child as IgnorePointer).child?.key : c.key];
+      final scaffoldAt = order.indexWhere((k) => k == null || k is GlobalKey);
+      expect(order.indexOf(const ValueKey('iconTheme.particles')), lessThan(scaffoldAt), reason: '常時は後ろ');
+      expect(order.indexOf(const ValueKey('iconTheme.particles.shots')), greaterThan(scaffoldAt), reason: '押したものは前');
       await tester.tap(find.byKey(const ValueKey('counter')));
       await tester.pump();
       expect(find.text('2'), findsOneWidget);
@@ -222,7 +227,7 @@ void main() {
       }
       Finder themed() => find.byWidgetPredicate((w) => w is ThemedSurface && w.spec != null);
       expect(themed(), findsOneWidget);
-      expect(find.byKey(const ValueKey('iconTheme.particles')), findsOneWidget, reason: 'エフェクトは中身の上');
+      expect(find.byKey(const ValueKey('iconTheme.particles')), findsOneWidget, reason: '常時のパーティクルは中身の後ろ (D-628)');
 
       await tester.tap(find.byTooltip('メニュー').last);
       for (var i = 0; i < 6; i++) {

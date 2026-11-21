@@ -4578,7 +4578,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get iconThemeEase3 => 'ガム';
 
   @override
-  String get iconThemeUseHint => 'RASQ 用の予約 3 ビットを入れる(アイコンのフレーム・添付メディアの並び・隙間)';
+  String get iconThemeUseHint => 'メディアの推奨形式を指定';
+
+  @override
+  String get iconThemeUseHintCaption =>
+      'アイコンのフレーム・添付メディアの並び・隙間を、RASQ 用の予約 3 ビットに入れます';
+
+  @override
+  String get iconThemeAdoptedExisting => 'このアイコンに入っていたテーマを読み込みました。ここから編集できます';
+
+  @override
+  String iconThemeColorPickerOpen(String label) {
+    return '$labelを選ぶ';
+  }
+
+  @override
+  String get iconThemeColorPickerCancel => 'キャンセル';
+
+  @override
+  String get iconThemeColorPickerDone => '決定';
+
+  @override
+  String get iconThemeColorPickerNote => 'アイコンに書けるのは 1 色あたり 16 段階です';
 
   @override
   String get iconThemeHintFrame => 'アイコンのフレーム';

@@ -1229,6 +1229,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeTimelineSettings': [],
     'homeTimelineTemp': [],
     'iconThemeAccentColor': [],
+    'iconThemeAdoptedExisting': [],
     'iconThemeAmount': [],
     'iconThemeAngle': [],
     'iconThemeAngleRand': [],
@@ -1244,6 +1245,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'iconThemeBgGradient': [],
     'iconThemeBgSolid': [],
     'iconThemeChangeImage': [],
+    'iconThemeColorPickerCancel': [],
+    'iconThemeColorPickerDone': [],
+    'iconThemeColorPickerNote': [],
+    'iconThemeColorPickerOpen': ['label'],
     'iconThemeCorrected': ['total', 'n'],
     'iconThemeDslMatch': [],
     'iconThemeDslMismatch': [],
@@ -1355,6 +1360,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'iconThemeTryExternal': [],
     'iconThemeUseExt': [],
     'iconThemeUseHint': [],
+    'iconThemeUseHintCaption': [],
     'iconThemeUseIcon': [],
     'iconThemeUseSample': [],
     'langPackAddedLocale': [],
@@ -9731,6 +9737,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get iconThemeAccentColor => RasqLangOverride.text(localeName, domain, 'iconThemeAccentColor') ?? base.iconThemeAccentColor;
 
   @override
+  String get iconThemeAdoptedExisting => RasqLangOverride.text(localeName, domain, 'iconThemeAdoptedExisting') ?? base.iconThemeAdoptedExisting;
+
+  @override
   String get iconThemeAmount => RasqLangOverride.text(localeName, domain, 'iconThemeAmount') ?? base.iconThemeAmount;
 
   @override
@@ -9774,6 +9783,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get iconThemeChangeImage => RasqLangOverride.text(localeName, domain, 'iconThemeChangeImage') ?? base.iconThemeChangeImage;
+
+  @override
+  String get iconThemeColorPickerCancel => RasqLangOverride.text(localeName, domain, 'iconThemeColorPickerCancel') ?? base.iconThemeColorPickerCancel;
+
+  @override
+  String get iconThemeColorPickerDone => RasqLangOverride.text(localeName, domain, 'iconThemeColorPickerDone') ?? base.iconThemeColorPickerDone;
+
+  @override
+  String get iconThemeColorPickerNote => RasqLangOverride.text(localeName, domain, 'iconThemeColorPickerNote') ?? base.iconThemeColorPickerNote;
+
+  @override
+  String iconThemeColorPickerOpen(String label) => RasqLangOverride.text(localeName, domain, 'iconThemeColorPickerOpen', {'label': label}) ?? base.iconThemeColorPickerOpen(label);
 
   @override
   String iconThemeCorrected(int total, int n) => RasqLangOverride.text(localeName, domain, 'iconThemeCorrected', {'total': total, 'n': n}) ?? base.iconThemeCorrected(total, n);
@@ -10107,6 +10128,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get iconThemeUseHint => RasqLangOverride.text(localeName, domain, 'iconThemeUseHint') ?? base.iconThemeUseHint;
+
+  @override
+  String get iconThemeUseHintCaption => RasqLangOverride.text(localeName, domain, 'iconThemeUseHintCaption') ?? base.iconThemeUseHintCaption;
 
   @override
   String get iconThemeUseIcon => RasqLangOverride.text(localeName, domain, 'iconThemeUseIcon') ?? base.iconThemeUseIcon;

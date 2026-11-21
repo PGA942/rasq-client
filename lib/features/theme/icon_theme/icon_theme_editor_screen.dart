@@ -7,10 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:rasq_design/rasq_design.dart';
 
+import '../../../app/providers.dart' show overlayManagerProvider;
 import '../../../l10n/l10n.dart';
 import '../../../mock/mock_data.dart';
 import '../../../shell/headers.dart';
+import '../../../shell/third_column.dart' show fowColumnOf;
+import '../theme_display.dart' show ThemedSurface;
 import 'icon_theme_backdrop.dart';
+import 'icon_theme_color_picker.dart';
 import 'icon_theme_codec.dart';
 import 'icon_theme_library.dart';
 import 'icon_theme_pipeline.dart';
@@ -84,6 +88,9 @@ class _IconThemeEditorScreenState extends ConsumerState<IconThemeEditorScreen> {
   int _size = 400;
   static const Uint8List? _external = null;
 
+  /// 選んだアイコンに入っていたテーマを初期値にした (D-627)。編集の上に一言出す。
+  bool _adopted = false;
+
   IconThemeRun? _run;
   IconThemeEncodeInfo? _lastInfo;
   Timer? _debounce;
@@ -114,13 +121,58 @@ class _IconThemeEditorScreenState extends ConsumerState<IconThemeEditorScreen> {
     }
     final Uint8List src = rgba ?? (kIsWeb ? iconThemeSampleSource() : await compute(_sampleJob, null));
     final png = kIsWeb ? iconThemePngEncode(src) : await compute(iconThemePngEncode, src);
+    // すでにテーマが埋め込まれたアイコンなら、その値を編集の初期値にする (D-627)。
+    final existing = rgba == null ? null : (kIsWeb ? _decodeJob(src) : await compute(_decodeJob, src));
     if (!mounted) return;
     setState(() {
       _source = src;
       _sourcePng = png;
       _sourceError = null;
+      _adopted = existing != null && _adopt(existing);
     });
     _schedule();
+  }
+
+  /// 読み戻したテーマを編集中の値へ。基本テーマが読めなければ何もしない(false)。
+  bool _adopt(IconThemeDecoded d) {
+    final t = d.theme;
+    if (!d.ok || t == null) return false;
+    _gradient = t.bgMode == IconThemeBg.gradient;
+    _gradKind = t.gradient;
+    _bg = List.of(t.bg);
+    _text = List.of(t.text);
+    _accent = List.of(t.accent);
+    _particle = t.particle;
+    _amount = t.amount;
+    _speed = t.speed;
+    final h = t.hints;
+    _useHint = h != null;
+    if (h != null) {
+      _hintRounded = h.roundedFrame;
+      _hintVertical = h.verticalMedia;
+      _hintPack = h.packMedia;
+    }
+    final ext = d.ext;
+    if (ext == null) {
+      _useExt = false;
+    } else if (ext.url != null) {
+      _useExt = true;
+      _urlMode = true;
+      _url.text = ext.url!;
+    } else {
+      final drafts = iconThemeDraftsFromExt(ext);
+      if (drafts != null) {
+        _useExt = true;
+        _urlMode = false;
+        _angle = ext.angle;
+        _anim = ext.anim;
+        _animSpeed = ext.animSpeed;
+        _slots
+          ..clear()
+          ..addAll(drafts.take(_maxSlots));
+      }
+    }
+    return true;
   }
 
   IconThemeBasic get _theme => IconThemeBasic(
@@ -200,6 +252,16 @@ class _IconThemeEditorScreenState extends ConsumerState<IconThemeEditorScreen> {
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.xl),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(l.iconThemeEditorIntro, style: RasqTypography.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            // すでにテーマの入ったアイコンを選んだとき (D-627)。
+            if (_adopted)
+              Padding(
+                padding: const EdgeInsets.only(top: RasqSpacing.sm),
+                child: Row(key: const ValueKey('iconTheme.adopted'), children: [
+                  Icon(Icons.auto_fix_high, size: 16, color: Theme.of(context).colorScheme.primary),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(l.iconThemeAdoptedExisting, style: RasqTypography.caption.copyWith(color: Theme.of(context).colorScheme.primary))),
+                ]),
+              ),
             const SizedBox(height: RasqSpacing.md),
             _station('01', l.iconThemeStepEncode, _encodeSection(context, run)),
             _station('02', l.iconThemeStepView, _viewSection(context, run)),
@@ -388,7 +450,8 @@ class _IconThemeEditorScreenState extends ConsumerState<IconThemeEditorScreen> {
       _slider(l.iconThemeSpeed, _speed, 15, (v) => _changed(() => _speed = v)),
       CheckboxListTile(key: const ValueKey('iconTheme.useExt'), contentPadding: EdgeInsets.zero, value: _useExt, onChanged: (v) => _changed(() => _useExt = v ?? false), title: Text(l.iconThemeUseExt, style: RasqTypography.bodySmall)),
       if (_useExt) ..._extFields(context),
-      CheckboxListTile(key: const ValueKey('iconTheme.useHint'), contentPadding: EdgeInsets.zero, value: _useHint, onChanged: (v) => _changed(() => _useHint = v ?? false), title: Text(l.iconThemeUseHint, style: RasqTypography.bodySmall)),
+      // メディアの推奨形式 (D-629。前は「RASQ 用の予約 3 ビットを入れる」のチェック): 入れると、アイコンのフレーム・添付の並び・隙間を指定する。
+      SwitchListTile(key: const ValueKey('iconTheme.useHint'), contentPadding: EdgeInsets.zero, value: _useHint, onChanged: (v) => _changed(() => _useHint = v), title: Text(l.iconThemeUseHint, style: RasqTypography.bodySmall), subtitle: Text(l.iconThemeUseHintCaption, style: RasqTypography.caption)),
       if (_useHint)
         Wrap(spacing: 16, runSpacing: 8, children: [
           _field(l.iconThemeHintFrame, _seg<bool>([(true, l.iconThemeHintFrameRound), (false, l.iconThemeHintFrameCircle)], _hintRounded, (v) => _changed(() => _hintRounded = v), key: const ValueKey('iconTheme.hint.frame'))),
@@ -490,37 +553,9 @@ class _IconThemeEditorScreenState extends ConsumerState<IconThemeEditorScreen> {
     final ext = d.ext;
     final extNote = ext == null ? '' : (ext.isUrl ? l.iconThemeExtUrlNote(ext.url!) : l.iconThemeExtSlotsNote([for (final s in ext.slots) _triggerName(l, s.trigger)].join(l.iconThemeListSeparator)));
     return [
-      // 投稿の見本: アイコンの枠と添付の並びは、読み戻した予約 3 ビットで。
-      Container(
-        key: const ValueKey('iconTheme.samplePost'),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: scheme.surface, border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(10)),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          GestureDetector(
-            onTap: _decodedSpec == null ? null : () => _openPreview(context),
-            child: ClipRRect(
-              key: ValueKey('iconTheme.sampleAvatar.${hints?.roundedFrame ?? false ? 'rounded' : 'circle'}'),
-              borderRadius: BorderRadius.circular(hints?.roundedFrame ?? false ? 11 : 28),
-              child: SizedBox(width: 56, height: 56, child: run?.served == null ? const ColoredBox(color: Colors.black12) : Image.memory(run!.served!, fit: BoxFit.cover, gaplessPlayback: true)),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l.iconThemeSamplePostName, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
-              Text(l.iconThemeSamplePostBody, style: RasqTypography.bodySmall),
-              const SizedBox(height: 8),
-              RasqMediaGrid(
-                key: ValueKey('iconTheme.sampleMedia.${hints?.bits}'),
-                items: _sampleMedia,
-                maxVisible: _sampleMedia.length,
-                arrangement: hints == null ? RasqMediaArrangement.auto : RasqMediaArrangement.of(vertical: hints.verticalMedia, packed: hints.packMedia),
-              ),
-            ]),
-          ),
-        ]),
-      ),
-      FilledButton.icon(key: const ValueKey('iconTheme.preview'), onPressed: _decodedSpec == null ? null : () => _openPreview(context), icon: const Icon(Icons.zoom_in, size: 18), label: Text(l.iconThemeOpenPreview)),
+      // スレッドページの見本 (D-629): 読み戻したテーマで、スレッドのページをその場に描く(前は投稿の見本 + 「拡大してテーマを見る」)。
+      // アイコンの枠と添付の並びは、読み戻した予約 3 ビット(メディアの推奨形式)で。
+      _threadPreview(context, run, hints),
       row(l.iconThemeResultBasic, pill('basic', run == null ? null : d.ok, run == null ? '—' : (d.ok ? l.iconThemeRestored : l.iconThemeNotRestored)), d.ok ? l.iconThemeCorrected(d.palTotal, d.palCorrected) : ''),
       row(
         l.iconThemeResultExt,
@@ -540,10 +575,76 @@ class _IconThemeEditorScreenState extends ConsumerState<IconThemeEditorScreen> {
     ];
   }
 
-  void _openPreview(BuildContext context) {
-    final spec = _decodedSpec, served = _run?.served;
-    if (spec == null || served == null) return;
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => IconThemeProfilePreview(spec: spec, avatar: served)));
+  /// スレッドページの見本 (D-629): ヘッダー(< スレッド)・根の投稿・返信 1 つを、[ThemedSurface] で読み戻したテーマに着せる
+  /// (実際のスレッドページと同じ層の重ね方。常時のパーティクルは文字 / メディアの後ろ、押す / なぞると前に出る)。
+  Widget _threadPreview(BuildContext context, IconThemeRun? run, IconThemeHint? hints) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final spec = _decodedSpec;
+    final rounded = hints?.roundedFrame ?? false;
+    Widget avatar(double side) => ClipRRect(
+          borderRadius: BorderRadius.circular(rounded ? side * 0.2 : side / 2),
+          child: SizedBox(width: side, height: side, child: run?.served == null ? const ColoredBox(color: Colors.black12) : Image.memory(run!.served!, fit: BoxFit.cover, gaplessPlayback: true)),
+        );
+    final page = Material(
+      type: MaterialType.transparency,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // ヘッダー: < スレッド
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
+          child: Row(children: [
+            const Icon(Icons.chevron_left, size: 26),
+            const SizedBox(width: 4),
+            Text(l.postDetailTitle, style: RasqTypography.title),
+          ]),
+        ),
+        const Divider(height: 1),
+        // 根の投稿
+        Padding(
+          key: const ValueKey('iconTheme.samplePost'),
+          padding: const EdgeInsets.all(12),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            KeyedSubtree(key: ValueKey('iconTheme.sampleAvatar.${rounded ? 'rounded' : 'circle'}'), child: avatar(48)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.iconThemeSamplePostName, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+                Text(l.iconThemeSamplePostBody, style: RasqTypography.bodySmall),
+                const SizedBox(height: 8),
+                RasqMediaGrid(
+                  key: ValueKey('iconTheme.sampleMedia.${hints?.bits}'),
+                  items: _sampleMedia,
+                  maxVisible: _sampleMedia.length,
+                  arrangement: hints == null ? RasqMediaArrangement.auto : RasqMediaArrangement.of(vertical: hints.verticalMedia, packed: hints.packMedia),
+                ),
+              ]),
+            ),
+          ]),
+        ),
+        const Divider(height: 1),
+        // 返信 1 つ
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            avatar(32),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.iconThemeSamplePostName, style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700)),
+                Text(l.iconThemePreviewBio, style: RasqTypography.caption),
+                if (spec?.ext?.url case final url?) Padding(padding: const EdgeInsets.only(top: 4), child: Text(l.iconThemePluginUrlNote(url), style: RasqTypography.caption)),
+              ]),
+            ),
+          ]),
+        ),
+      ]),
+    );
+    return Container(
+      key: const ValueKey('iconTheme.threadPreview'),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: scheme.surface, border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(10)),
+      child: ThemedSurface(spec: spec, child: page),
+    );
   }
 
   static final _sampleMedia = [for (var i = 0; i < 5; i++) ...MockData.media(5).skip(i).take(1)];
@@ -575,7 +676,7 @@ String _triggerName(AppLocalizations l, IconThemeTrigger t) => switch (t) {
     };
 
 /// 4 ビット × 3 の色(`#rgb`)を選ぶ: 見本の色と、16 進 3 桁の入力。
-class _ColorField extends StatefulWidget {
+class _ColorField extends ConsumerStatefulWidget {
   const _ColorField({super.key, required this.label, required this.value, required this.onChanged});
   final String label;
   final List<int> value;
@@ -584,7 +685,7 @@ class _ColorField extends StatefulWidget {
   static const presets = ['#000', '#123', '#124', '#fff', '#eee', '#f9a', '#e24', '#f80', '#fd4', '#4c6', '#0cf', '#36f', '#a6f', '#8a9'];
 
   @override
-  State<_ColorField> createState() => _ColorFieldState();
+  ConsumerState<_ColorField> createState() => _ColorFieldState();
 }
 
 String _short(List<int> c) => '#${c.map((v) => (v / 17).round().toRadixString(16)).join()}';
@@ -594,7 +695,7 @@ List<int>? _parseShort(String s) {
   return [for (final ch in m.group(1)!.split('')) int.parse(ch, radix: 16) * 17];
 }
 
-class _ColorFieldState extends State<_ColorField> {
+class _ColorFieldState extends ConsumerState<_ColorField> {
   late final _ctl = TextEditingController(text: _short(widget.value));
 
   @override
@@ -617,7 +718,21 @@ class _ColorFieldState extends State<_ColorField> {
       Text(widget.label, style: RasqTypography.caption),
       const SizedBox(height: 4),
       Row(children: [
-        Container(width: 32, height: 32, decoration: BoxDecoration(color: themeColor(widget.value), borderRadius: BorderRadius.circular(6), border: Border.all(color: scheme.outlineVariant))),
+        // 見本を押すとカラーピッカー (D-627)。
+        Tooltip(
+          message: context.l10n.iconThemeColorPickerOpen(widget.label),
+          child: InkWell(
+            key: ValueKey('${(widget.key as ValueKey<String>?)?.value ?? 'iconTheme.color'}.picker'),
+            borderRadius: BorderRadius.circular(6),
+            onTap: () => showIconThemeColorPicker(ref.read(overlayManagerProvider), title: widget.label, initial: widget.value, onPreview: widget.onChanged, column: fowColumnOf(context)),
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(color: themeColor(widget.value), borderRadius: BorderRadius.circular(6), border: Border.all(color: scheme.outlineVariant)),
+              child: Icon(Icons.colorize, size: 14, color: themeColor(widget.value).computeLuminance() > 0.5 ? Colors.black54 : Colors.white70),
+            ),
+          ),
+        ),
         const SizedBox(width: 8),
         SizedBox(
           width: 76,
@@ -683,60 +798,7 @@ class _ZonesPainter extends CustomPainter {
   bool shouldRepaint(_ZonesPainter old) => false;
 }
 
-/// 拡大したプロフィールの見本(読み戻した値だけで描く)。
-class IconThemeProfilePreview extends StatelessWidget {
-  const IconThemeProfilePreview({super.key, required this.spec, required this.avatar});
-  final RasqThemeSpec spec;
-  final Uint8List avatar;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final fg = themeColor(spec.basic.text), accent = themeColor(spec.basic.accent);
-    final rounded = spec.basic.hints?.roundedFrame ?? true;
-    final onAccent = accent.computeLuminance() > 0.5 ? Colors.black : Colors.white;
-    return Scaffold(
-      key: const ValueKey('iconTheme.profilePreview'),
-      body: IconThemeBackdrop(
-        spec: spec,
-        child: SafeArea(
-          child: Stack(children: [
-            Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 48, 20, 32),
-                child: DefaultTextStyle(
-                  style: RasqTypography.bodySmall.copyWith(color: fg),
-                  textAlign: TextAlign.center,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    LayoutBuilder(builder: (context, c) {
-                      final side = (c.maxWidth * 0.62).clamp(80.0, 240.0);
-                      return ClipRRect(borderRadius: BorderRadius.circular(rounded ? side * 0.2 : side / 2), child: Image.memory(avatar, width: side, height: side, fit: BoxFit.cover));
-                    }),
-                    const SizedBox(height: 14),
-                    Text(l.iconThemeSamplePostName, style: RasqTypography.title.copyWith(color: fg)),
-                    Opacity(opacity: 0.75, child: Text('@sample@example.social', style: RasqTypography.caption.copyWith(color: fg))),
-                    const SizedBox(height: 10),
-                    ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: Text(l.iconThemePreviewBio)),
-                    const SizedBox(height: 14),
-                    FilledButton(style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: onAccent, shape: const StadiumBorder()), onPressed: () {}, child: Text(l.iconThemePreviewFollow)),
-                    if (spec.ext?.url case final url?) ...[
-                      const SizedBox(height: 12),
-                      Text(l.iconThemePluginUrlNote(url), style: RasqTypography.caption.copyWith(color: fg)),
-                    ],
-                  ]),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 8,
-              right: 12,
-              child: FilledButton.tonal(key: const ValueKey('iconTheme.preview.close'), onPressed: () => Navigator.of(context).maybePop(), child: Text(MaterialLocalizations.of(context).closeButtonLabel)),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
 Uint8List _sampleJob(Object? _) => iconThemeSampleSource();
+
+/// 選んだアイコン(400px の RGBA)から、埋め込まれたテーマを読む (D-627)。
+IconThemeDecoded _decodeJob(Uint8List rgba) => iconThemeDecode(rgba, iconThemeSize, iconThemeSize);

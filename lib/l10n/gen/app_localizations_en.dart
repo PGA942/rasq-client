@@ -4826,8 +4826,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iconThemeEase3 => 'Gum';
 
   @override
-  String get iconThemeUseHint =>
-      'Include the 3 RASQ bits (icon frame, media layout, gaps)';
+  String get iconThemeUseHint => 'Specify the recommended media format';
+
+  @override
+  String get iconThemeUseHintCaption =>
+      'Stores the icon frame, attachment layout and spacing in RASQ\'s 3 reserved bits';
+
+  @override
+  String get iconThemeAdoptedExisting =>
+      'Loaded the theme already in this icon. You can edit it from here';
+
+  @override
+  String iconThemeColorPickerOpen(String label) {
+    return 'Pick $label';
+  }
+
+  @override
+  String get iconThemeColorPickerCancel => 'Cancel';
+
+  @override
+  String get iconThemeColorPickerDone => 'Done';
+
+  @override
+  String get iconThemeColorPickerNote => 'Icons can hold 16 levels per channel';
 
   @override
   String get iconThemeHintFrame => 'Icon frame';

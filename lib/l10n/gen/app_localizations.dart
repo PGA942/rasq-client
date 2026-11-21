@@ -7797,8 +7797,44 @@ abstract class AppLocalizations {
   /// テーマ編集 / アイコンのテーマ(D-577〜D-581)
   ///
   /// In ja, this message translates to:
-  /// **'RASQ 用の予約 3 ビットを入れる(アイコンのフレーム・添付メディアの並び・隙間)'**
+  /// **'メディアの推奨形式を指定'**
   String get iconThemeUseHint;
+
+  /// アイコンのテーマの「メディアの推奨形式を指定」のスイッチの下の説明 (D-629)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンのフレーム・添付メディアの並び・隙間を、RASQ 用の予約 3 ビットに入れます'**
+  String get iconThemeUseHintCaption;
+
+  /// テーマが埋め込まれたアイコンを選んだとき、その値を編集の初期値にしたことの一言 (D-627)
+  ///
+  /// In ja, this message translates to:
+  /// **'このアイコンに入っていたテーマを読み込みました。ここから編集できます'**
+  String get iconThemeAdoptedExisting;
+
+  /// 色の見本のツールチップ。押すとカラーピッカー (D-627)
+  ///
+  /// In ja, this message translates to:
+  /// **'{label}を選ぶ'**
+  String iconThemeColorPickerOpen(String label);
+
+  /// カラーピッカーの FOW の見出しの左(開いたときの色に戻す)
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get iconThemeColorPickerCancel;
+
+  /// カラーピッカーの FOW の見出しの右(選んだ色で決める)
+  ///
+  /// In ja, this message translates to:
+  /// **'決定'**
+  String get iconThemeColorPickerDone;
+
+  /// カラーピッカーの見本の横。色は #rgb に丸める (D-627)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンに書けるのは 1 色あたり 16 段階です'**
+  String get iconThemeColorPickerNote;
 
   /// テーマ編集 / アイコンのテーマ(D-577〜D-581)
   ///
