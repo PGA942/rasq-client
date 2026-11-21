@@ -46,6 +46,9 @@
   "shellSidebarDevCatalog": "Component catalog (dev)",
   "shellSidebarDevWasmPlugin": "WASM plugin test (dev)",
   "shellSidebarWebConsole": "Web console",
+  "shellSidebarWebConsoleNoCentral": "No Central is set, so the web console can't be opened",
+  "shellSidebarLogoSemantics": "RASQ — open the web console",
+  "shellSidebarLogoLongPressHint": "show the release name",
   "shellSidebarAccountActionsTooltip": "Account actions",
   "shellSidebarShowAccountMenu": "View this account",
   "shellSidebarLogoutMenu": "Log out"

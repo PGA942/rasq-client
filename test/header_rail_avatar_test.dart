@@ -97,4 +97,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('home.header.expand')), findsOneWidget);
   });
+
+  testWidgets('D-624: 📡RASQ は左から 40px、長押しで版の名前のチップ', (tester) async {
+    await pump(tester, const Size(1280, 800));
+    await tester.tap(find.byKey(const ValueKey('rail.avatar')));
+    await tester.pumpAndSettle();
+    final logo = find.byKey(const ValueKey('sidebar.logo'));
+    final sidebar = tester.getRect(find.byType(RasqSidebar));
+    expect(tester.getTopLeft(logo).dx - sidebar.left, greaterThanOrEqualTo(40 + RasqSpacing.page), reason: '前より 40px 右');
+    expect(find.byKey(const ValueKey('sidebar.logo.versionChip')), findsNothing);
+    await tester.longPress(logo);
+    await tester.pumpAndSettle();
+    final chip = find.byKey(const ValueKey('sidebar.logo.versionChip'));
+    expect(chip, findsOneWidget);
+    expect(find.descendant(of: chip, matching: find.text(rasqReleaseName)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(chip, findsNothing, reason: '数秒で消える');
+  });
+
+  testWidgets('D-625: 狭い画面でヘッダーをしまうと、下のタブの行もしまう(広い画面はレールのまま)', (tester) async {
+    await pump(tester, const Size(400, 800));
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    expect(find.byKey(const ValueKey('shell.footer')), findsOneWidget);
+    await c.read(settingsAreaProvider(homeHeaderArea).notifier).set('collapsed', true);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('shell.footer')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('home.header.expand')));
+    await tester.pumpAndSettle();
+    expect(c.read(homeHeaderCollapsedProvider), isFalse);
+    expect(find.byKey(const ValueKey('shell.footer')), findsOneWidget, reason: 'ヘッダーを戻すとタブの行も戻る');
+  });
 }

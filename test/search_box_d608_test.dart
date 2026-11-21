@@ -50,7 +50,7 @@ void main() {
     return (ProviderScope.containerOf(tester.element(find.byType(SearchFilterBox))), submitted);
   }
 
-  testWidgets('× は字があるときだけ出て、押すと消す。開いた欄の角は丸めない', (tester) async {
+  testWidgets('× は字があるときだけ出て、押すと消す。開いた欄は角丸 (D-623)', (tester) async {
     await pump(tester);
     await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();
@@ -63,7 +63,7 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
     expect(find.byKey(const ValueKey('rasq.search.clear')), findsNothing);
     final box = tester.widget<AnimatedContainer>(find.descendant(of: find.byType(RasqExpandableSearchBox), matching: find.byType(AnimatedContainer)).first);
-    expect((box.decoration! as BoxDecoration).borderRadius, BorderRadius.circular(0));
+    expect((box.decoration! as BoxDecoration).borderRadius, BorderRadius.circular(RasqSizes.radiusMd));
   });
 
   testWidgets('言葉は 1 行ずつ。未入力なら押した言葉でそのまま探し、入力中ならその言葉で絞り込む。最近の検索とトレンドで印が違う', (tester) async {
@@ -140,6 +140,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(recentSearchUsersProvider), isEmpty);
     expect(clear, findsNothing);
+  });
+
+  testWidgets('D-623: 設定を開いても欄は畳まない。消す 2 つは > なしの赤い文字。閉じても欄は開いたまま', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('search.settings')));
+    await tester.pumpAndSettle();
+    // フォーカスが外れても、欄(⚙ のある行)は残る。
+    expect(find.byKey(const ValueKey('search.settings')), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    final error = Theme.of(tester.element(find.byType(TextField))).colorScheme.error;
+    for (final k in ['search.settings.clearHistory', 'search.settings.clearUsers']) {
+      final tile = tester.widget<RasqListTile>(find.byKey(ValueKey(k)));
+      expect(tile.chevron, isFalse, reason: '$k に > は付けない');
+      expect(tile.titleColor, error, reason: '$k は赤');
+    }
+    await tester.tapAt(const Offset(20, 580));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('search.settings.clearHistory')), findsNothing);
+    expect(find.byKey(const ValueKey('search.settings')), findsOneWidget, reason: '閉じたあとも開いたまま');
+  });
+
+  testWidgets('D-623: 履歴の言葉は横にスワイプで消える。トレンドの言葉は消せない', (tester) async {
+    final (c, _) = await pump(tester);
+    await c.read(searchHistoryProvider.notifier).record('映画');
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byKey(const ValueKey('search.word.宇宙')), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('search.word.宇宙')), findsOneWidget, reason: 'トレンドは残る');
+    await tester.drag(find.byKey(const ValueKey('search.word.映画')), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(c.read(searchHistoryProvider).map((e) => e.query), isNot(contains('映画')));
   });
 
   test('最近の人は新しい順・同じ人は 1 人・JSON で戻る', () async {

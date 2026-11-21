@@ -46,6 +46,9 @@
   "shellSidebarDevCatalog": "组件目录 (dev)",
   "shellSidebarDevWasmPlugin": "WASM 插件测试（dev）",
   "shellSidebarWebConsole": "Web 控制台",
+  "shellSidebarWebConsoleNoCentral": "尚未设置 Central，无法打开 Web 控制台",
+  "shellSidebarLogoSemantics": "RASQ — 打开 Web 控制台",
+  "shellSidebarLogoLongPressHint": "查看版本名称",
   "shellSidebarAccountActionsTooltip": "账号操作",
   "shellSidebarShowAccountMenu": "查看此账号",
   "shellSidebarLogoutMenu": "退出登录"

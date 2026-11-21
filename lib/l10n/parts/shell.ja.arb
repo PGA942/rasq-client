@@ -69,6 +69,12 @@
   "shellSidebarDevCatalog": "コンポーネントカタログ (dev)",
   "shellSidebarDevWasmPlugin": "WASMプラグイン試験 (dev)",
   "shellSidebarWebConsole": "Webコンソール",
+  "shellSidebarWebConsoleNoCentral": "Central が設定されていないので、Web コンソールを開けません",
+  "@shellSidebarWebConsoleNoCentral": {"description": "サイドバーの RASQ / Webコンソールを押したが、接続先の Central が無いとき (D-624)"},
+  "shellSidebarLogoSemantics": "RASQ — Web コンソールを開く",
+  "@shellSidebarLogoSemantics": {"description": "サイドバーの 📡RASQ の文字バナーの読み上げ。押すと Web コンソール (D-624)"},
+  "shellSidebarLogoLongPressHint": "版の名前を見る",
+  "@shellSidebarLogoLongPressHint": {"description": "サイドバーの 📡RASQ の長押しの読み上げ。版の名前のチップを出す (D-624)"},
   "shellSidebarAccountActionsTooltip": "アカウントの操作",
   "shellSidebarShowAccountMenu": "このアカウントを表示",
   "shellSidebarLogoutMenu": "ログアウト"

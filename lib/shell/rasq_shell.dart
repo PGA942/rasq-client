@@ -88,6 +88,14 @@ void _goTab(WidgetRef ref, StatefulNavigationShell shell, int i) {
   shell.goBranch(i, initialLocation: i == shell.currentIndex);
 }
 
+/// いま開いているタブのヘッダーをしまっているか (ホーム D-377 / 通知 D-609 / DM D-610)。
+bool headerCollapsedOn(WidgetRef ref, RasqNavTab tab) => switch (tab) {
+      RasqNavTab.home => ref.watch(homeHeaderCollapsedProvider),
+      RasqNavTab.notifications => ref.watch(headerCollapsedProvider(notificationsHeaderArea)),
+      RasqNavTab.dm => ref.watch(headerCollapsedProvider(dmHeaderArea)),
+      _ => false,
+    };
+
 Widget _greyed(bool blocked, Widget child) => blocked ? Opacity(opacity: 0.38, child: child) : child;
 
 class _MobileLayout extends ConsumerWidget {
@@ -99,14 +107,10 @@ class _MobileLayout extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     // 幅の広い画面で足したカラム (D-472) が開いたまま狭くなったら、全画面に重ねて出す(中身はそのまま移す)。
     final extra = ref.watch(extraColumnProvider);
-    return Scaffold(
-      // 見守りの時間の帯 (D-307)。
-      // 畳まれた stick FOW があれば、そのぶん中身を縮める (D-397)。
-      body: Stack(fit: StackFit.expand, children: [
-        Column(children: [const ChildSafeWindowBanner(), Expanded(child: FowStickPadding(manager: ref.watch(overlayManagerProvider), child: shell))]),
-        if (extra != null) Positioned.fill(child: ColoredBox(color: scheme.surface, child: ExtraColumnView(column: extra))),
-      ]),
-      bottomNavigationBar: Container(
+    // ヘッダーをしまっている間は下のタブの行もしまう (D-625、狭い画面だけ)。戻すのはヘッダーと同じ、左上に浮かべたアイコン。
+    final footerHidden = extra == null && headerCollapsedOn(ref, RasqNavTab.values[shell.currentIndex]);
+    final footer = Container(
+        key: const ValueKey('shell.footer'),
         decoration: BoxDecoration(border: Border(top: BorderSide(color: scheme.onSurface, width: 1.2))),
         child: NavigationBar(
           selectedIndex: shell.currentIndex,
@@ -122,6 +126,19 @@ class _MobileLayout extends ConsumerWidget {
               ),
           ],
         ),
+      );
+    return Scaffold(
+      // 見守りの時間の帯 (D-307)。
+      // 畳まれた stick FOW があれば、そのぶん中身を縮める (D-397)。
+      body: Stack(fit: StackFit.expand, children: [
+        Column(children: [const ChildSafeWindowBanner(), Expanded(child: FowStickPadding(manager: ref.watch(overlayManagerProvider), child: shell))]),
+        if (extra != null) Positioned.fill(child: ColoredBox(color: scheme.surface, child: ExtraColumnView(column: extra))),
+      ]),
+      bottomNavigationBar: AnimatedSize(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: footerHidden ? const SizedBox(width: double.infinity) : footer,
       ),
     );
   }

@@ -13910,6 +13910,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchWordTrend => 'Trend';
 
   @override
+  String searchWordRemove(String word) {
+    return 'Remove \"$word\" from recent searches';
+  }
+
+  @override
   String get searchMediaImage => 'Image';
 
   @override
@@ -17998,6 +18003,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellSidebarWebConsole => 'Web console';
 
   @override
+  String get shellSidebarWebConsoleNoCentral =>
+      'No Central is set, so the web console can\'t be opened';
+
+  @override
+  String get shellSidebarLogoSemantics => 'RASQ — open the web console';
+
+  @override
+  String get shellSidebarLogoLongPressHint => 'show the release name';
+
+  @override
   String get shellSidebarAccountActionsTooltip => 'Account actions';
 
   @override
@@ -21669,6 +21684,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vcSearchHint => 'Search ASTell / Swing';
+
+  @override
+  String get vcSignupInlineLead =>
+      'ASTell needs a RASQ account. You can create one here.';
 
   @override
   String get vcSearchRefineHint => 'Narrow down further';

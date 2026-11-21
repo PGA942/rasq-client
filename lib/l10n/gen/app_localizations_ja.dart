@@ -7060,7 +7060,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nodeprogTimelineCurrentAccount => '(現在のアカウント)';
 
   @override
-  String get nodeprogTimelineAllAccounts => '全部のアカウント';
+  String get nodeprogTimelineAllAccounts => 'すべてのアカウント';
 
   @override
   String get nodeprogTimelineSourceTrendTitle => 'トレンドを取得';
@@ -13363,6 +13363,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchWordTrend => 'トレンド';
 
   @override
+  String searchWordRemove(String word) {
+    return '「$word」を最近の検索から消す';
+  }
+
+  @override
   String get searchMediaImage => '画像';
 
   @override
@@ -17246,6 +17251,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shellSidebarWebConsole => 'Webコンソール';
 
   @override
+  String get shellSidebarWebConsoleNoCentral =>
+      'Central が設定されていないので、Web コンソールを開けません';
+
+  @override
+  String get shellSidebarLogoSemantics => 'RASQ — Web コンソールを開く';
+
+  @override
+  String get shellSidebarLogoLongPressHint => '版の名前を見る';
+
+  @override
   String get shellSidebarAccountActionsTooltip => 'アカウントの操作';
 
   @override
@@ -20773,6 +20788,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vcSearchHint => 'ASTell / Swing を検索';
+
+  @override
+  String get vcSignupInlineLead => 'ASTell を使うには RASQ アカウントが要ります。ここで作れます。';
 
   @override
   String get vcSearchRefineHint => 'さらに絞る';

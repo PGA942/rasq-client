@@ -205,9 +205,9 @@
   "@nodeprogTimelineCurrentAccount": {
     "description": "取得元のアカウントが空のとき。"
   },
-  "nodeprogTimelineAllAccounts": "全部のアカウント",
+  "nodeprogTimelineAllAccounts": "すべてのアカウント",
   "@nodeprogTimelineAllAccounts": {
-    "description": "トレンドを取得のノード: アカウントが空(全部のアカウント)のときの提供元の欄。"
+    "description": "取得元のアカウントの欄。トレンドを取得のノードでアカウントが空のときと、RASQ アカウントが持ち主の取得元(ASTell / Swing / RASQ の投稿など、D-622)。"
   },
   "nodeprogTimelineSourceTrendTitle": "トレンドを取得",
   "@nodeprogTimelineSourceTrendTitle": {

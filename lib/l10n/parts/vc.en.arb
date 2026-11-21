@@ -7,6 +7,7 @@
   "vcSectionFollowing": "Following",
   "vcSectionSettingsTooltip": "{title} settings",
   "vcSearchHint": "Search ASTell / Swing",
+  "vcSignupInlineLead": "ASTell needs a RASQ account. You can create one here.",
   "vcSearchRefineHint": "Narrow down further",
   "vcSearchTermChip": "\"{term}\" ×",
   "vcSearchClear": "Clear",

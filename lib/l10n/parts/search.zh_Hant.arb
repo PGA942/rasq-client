@@ -18,6 +18,7 @@
   "searchSettingsClearUsers": "清除最近的人",
   "searchWordHistory": "最近的搜尋",
   "searchWordTrend": "趨勢",
+  "searchWordRemove": "從最近的搜尋中刪除「{word}」",
   "searchMediaImage": "圖片",
   "searchMediaAudio": "音訊",
   "searchMediaVideo": "影片",

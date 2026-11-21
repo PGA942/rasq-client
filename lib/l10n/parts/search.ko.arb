@@ -18,6 +18,7 @@
   "searchSettingsClearUsers": "최근 사람 지우기",
   "searchWordHistory": "최근 검색",
   "searchWordTrend": "트렌드",
+  "searchWordRemove": "\"{word}\"을(를) 최근 검색에서 삭제",
   "searchMediaImage": "이미지",
   "searchMediaAudio": "음성",
   "searchMediaVideo": "동영상",

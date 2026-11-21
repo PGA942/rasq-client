@@ -3708,6 +3708,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'searchTrendPage': [],
     'searchTrendSettings': [],
     'searchWordHistory': [],
+    'searchWordRemove': ['word'],
     'searchWordTrend': [],
     'serversCountHundredMillions': ['value'],
     'serversCountTenThousands': ['value'],
@@ -4838,6 +4839,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellSidebarHelp': [],
     'shellSidebarHideAccountsTooltip': [],
     'shellSidebarLists': [],
+    'shellSidebarLogoLongPressHint': [],
+    'shellSidebarLogoSemantics': [],
     'shellSidebarLogoutMenu': [],
     'shellSidebarPlugins': [],
     'shellSidebarRasqAccountTooltip': [],
@@ -4846,6 +4849,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellSidebarShowAccountsTooltip': [],
     'shellSidebarSwitchToAccountTooltip': ['name'],
     'shellSidebarWebConsole': [],
+    'shellSidebarWebConsoleNoCentral': [],
     'shellTermsAcceptedSnack': [],
     'shellTermsAgeHeader': [],
     'shellTermsAgreeButton': [],
@@ -6066,6 +6070,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'vcSharesCount': ['count'],
     'vcSharesEmpty': [],
     'vcSharesShowAll': [],
+    'vcSignupInlineLead': [],
     'vcStreamBlockedByScreenShare': [],
     'vcStreamClearFailed': ['error'],
     'vcStreamForbidden': ['message'],
@@ -17163,6 +17168,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get searchWordHistory => RasqLangOverride.text(localeName, domain, 'searchWordHistory') ?? base.searchWordHistory;
 
   @override
+  String searchWordRemove(String word) => RasqLangOverride.text(localeName, domain, 'searchWordRemove', {'word': word}) ?? base.searchWordRemove(word);
+
+  @override
   String get searchWordTrend => RasqLangOverride.text(localeName, domain, 'searchWordTrend') ?? base.searchWordTrend;
 
   @override
@@ -20553,6 +20561,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get shellSidebarLists => RasqLangOverride.text(localeName, domain, 'shellSidebarLists') ?? base.shellSidebarLists;
 
   @override
+  String get shellSidebarLogoLongPressHint => RasqLangOverride.text(localeName, domain, 'shellSidebarLogoLongPressHint') ?? base.shellSidebarLogoLongPressHint;
+
+  @override
+  String get shellSidebarLogoSemantics => RasqLangOverride.text(localeName, domain, 'shellSidebarLogoSemantics') ?? base.shellSidebarLogoSemantics;
+
+  @override
   String get shellSidebarLogoutMenu => RasqLangOverride.text(localeName, domain, 'shellSidebarLogoutMenu') ?? base.shellSidebarLogoutMenu;
 
   @override
@@ -20575,6 +20589,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get shellSidebarWebConsole => RasqLangOverride.text(localeName, domain, 'shellSidebarWebConsole') ?? base.shellSidebarWebConsole;
+
+  @override
+  String get shellSidebarWebConsoleNoCentral => RasqLangOverride.text(localeName, domain, 'shellSidebarWebConsoleNoCentral') ?? base.shellSidebarWebConsoleNoCentral;
 
   @override
   String get shellTermsAcceptedSnack => RasqLangOverride.text(localeName, domain, 'shellTermsAcceptedSnack') ?? base.shellTermsAcceptedSnack;
@@ -24235,6 +24252,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get vcSharesShowAll => RasqLangOverride.text(localeName, domain, 'vcSharesShowAll') ?? base.vcSharesShowAll;
+
+  @override
+  String get vcSignupInlineLead => RasqLangOverride.text(localeName, domain, 'vcSignupInlineLead') ?? base.vcSignupInlineLead;
 
   @override
   String get vcStreamBlockedByScreenShare => RasqLangOverride.text(localeName, domain, 'vcStreamBlockedByScreenShare') ?? base.vcStreamBlockedByScreenShare;

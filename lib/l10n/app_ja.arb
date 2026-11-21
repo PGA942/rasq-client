@@ -8209,9 +8209,9 @@
   "@nodeprogTimelineCurrentAccount": {
     "description": "取得元のアカウントが空のとき。"
   },
-  "nodeprogTimelineAllAccounts": "全部のアカウント",
+  "nodeprogTimelineAllAccounts": "すべてのアカウント",
   "@nodeprogTimelineAllAccounts": {
-    "description": "トレンドを取得のノード: アカウントが空(全部のアカウント)のときの提供元の欄。"
+    "description": "取得元のアカウントの欄。トレンドを取得のノードでアカウントが空のときと、RASQ アカウントが持ち主の取得元(ASTell / Swing / RASQ の投稿など、D-622)。"
   },
   "nodeprogTimelineSourceTrendTitle": "トレンドを取得",
   "@nodeprogTimelineSourceTrendTitle": {
@@ -14229,6 +14229,15 @@
     "description": "検索欄の言葉の行の印の読み上げ: 最近の検索から (D-608)"
   },
   "searchWordTrend": "トレンド",
+  "searchWordRemove": "「{word}」を最近の検索から消す",
+  "@searchWordRemove": {
+    "description": "検索欄の履歴の言葉の行を消す読み上げの操作(横にスワイプで消せる、D-623)",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "searchMediaImage": "画像",
   "@searchMediaImage": {
     "description": "検索欄のメディアで探す (D-620)"
@@ -17416,6 +17425,18 @@
   "shellSidebarDevCatalog": "コンポーネントカタログ (dev)",
   "shellSidebarDevWasmPlugin": "WASMプラグイン試験 (dev)",
   "shellSidebarWebConsole": "Webコンソール",
+  "shellSidebarWebConsoleNoCentral": "Central が設定されていないので、Web コンソールを開けません",
+  "@shellSidebarWebConsoleNoCentral": {
+    "description": "サイドバーの RASQ / Webコンソールを押したが、接続先の Central が無いとき (D-624)"
+  },
+  "shellSidebarLogoSemantics": "RASQ — Web コンソールを開く",
+  "@shellSidebarLogoSemantics": {
+    "description": "サイドバーの 📡RASQ の文字バナーの読み上げ。押すと Web コンソール (D-624)"
+  },
+  "shellSidebarLogoLongPressHint": "版の名前を見る",
+  "@shellSidebarLogoLongPressHint": {
+    "description": "サイドバーの 📡RASQ の長押しの読み上げ。版の名前のチップを出す (D-624)"
+  },
   "shellSidebarAccountActionsTooltip": "アカウントの操作",
   "shellSidebarShowAccountMenu": "このアカウントを表示",
   "shellSidebarLogoutMenu": "ログアウト",
@@ -20466,6 +20487,10 @@
   "vcSearchHint": "ASTell / Swing を検索",
   "@vcSearchHint": {
     "description": "VC ホームの検索欄のヒント"
+  },
+  "vcSignupInlineLead": "ASTell を使うには RASQ アカウントが要ります。ここで作れます。",
+  "@vcSignupInlineLead": {
+    "description": "RASQ アカウントに入っていないときの ASTell のタブの上の一文。下にアカウントを作る画面を出す (D-626)"
   },
   "vcSearchRefineHint": "さらに絞る",
   "@vcSearchRefineHint": {

@@ -18,6 +18,7 @@
   "searchSettingsClearUsers": "Clear recent people",
   "searchWordHistory": "Recent search",
   "searchWordTrend": "Trend",
+  "searchWordRemove": "Remove \"{word}\" from recent searches",
   "searchMediaImage": "Image",
   "searchMediaAudio": "Audio",
   "searchMediaVideo": "Video",
