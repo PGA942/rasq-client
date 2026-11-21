@@ -256,32 +256,32 @@ class _IconThemeBackdropState extends State<IconThemeBackdrop> with SingleTicker
           },
         ),
         if (spec.frames.isNotEmpty) ThemeFramesLayer(frames: spec.frames, tint: themeColor(spec.basic.accent)),
-        IgnorePointer(
-          child: CustomPaint(
-            key: const ValueKey('iconTheme.particles'),
-            painter: _ParticlePainter(this),
-          ),
-        ),
+        // 常時のパーティクルは中身(文字 / メディア)の後ろ、押す / なぞるで出したものは前 (D-628)。
+        IgnorePointer(child: CustomPaint(key: const ValueKey('iconTheme.particles'), painter: _ParticlePainter(this, layer: _ParticleLayer.always))),
         ?widget.child,
+        IgnorePointer(child: CustomPaint(key: const ValueKey('iconTheme.particles.shots'), painter: _ParticlePainter(this, layer: _ParticleLayer.shots))),
       ]),
     );
   }
 
-  /// 中身 → テーマフレーム → パーティクル(上の 2 つは触れない)。中身の大きさは親の制約のまま(passthrough)。
+  /// 常時のパーティクル → 中身 → テーマフレーム → 押す / なぞるで出したパーティクル(中身以外は触れない)。
+  /// 常時のものは文字 / メディアの層より後ろ (D-628。前は全部が中身の上で、本文やメディアに重なっていた)。
+  /// 中身の大きさは親の制約のまま(passthrough)。
   Widget _effectsAbove(RasqThemeSpec spec) => Stack(fit: StackFit.passthrough, children: [
+        Positioned.fill(child: IgnorePointer(child: CustomPaint(key: const ValueKey('iconTheme.particles'), painter: _ParticlePainter(this, layer: _ParticleLayer.always)))),
         widget.child!,
         if (spec.frames.isNotEmpty) Positioned.fill(child: IgnorePointer(child: ThemeFramesLayer(frames: spec.frames, tint: themeColor(spec.basic.accent)))),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: CustomPaint(key: const ValueKey('iconTheme.particles'), painter: _ParticlePainter(this)),
-          ),
-        ),
+        Positioned.fill(child: IgnorePointer(child: CustomPaint(key: const ValueKey('iconTheme.particles.shots'), painter: _ParticlePainter(this, layer: _ParticleLayer.shots)))),
       ]);
 }
 
+/// パーティクルの層 (D-628): 常時(中身の後ろ)と、押す / なぞるで出したもの(前)。
+enum _ParticleLayer { always, shots }
+
 class _ParticlePainter extends CustomPainter {
-  _ParticlePainter(this.state) : super(repaint: state._elapsed);
+  _ParticlePainter(this.state, {required this.layer}) : super(repaint: state._elapsed);
   final _IconThemeBackdropState state;
+  final _ParticleLayer layer;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -309,7 +309,7 @@ class _ParticlePainter extends CustomPainter {
       return [u * u * p[0] + 2 * u * e * p[2] + e * e * p[4], u * u * p[1] + 2 * u * e * p[3] + e * e * p[5]];
     }
 
-    for (final p in state._loops) {
+    for (final p in layer == _ParticleLayer.always ? state._loops : const <_Particle>[]) {
       final s = p.slot, path = p.p;
       final vertical = (path[5] - path[1]).abs() >= (path[4] - path[0]).abs();
       final b = bez(path, s.blend((p.t0 + el * base * p.rate) % 1));
@@ -324,7 +324,7 @@ class _ParticlePainter extends CustomPainter {
       }
       draw(s, x, y, p.size, p.ph + el * s.s.spin * 0.25, p.alpha);
     }
-    for (final p in state._shots) {
+    for (final p in layer == _ParticleLayer.shots ? state._shots : const <_Particle>[]) {
       final s = p.slot, path = p.p, tt = ((el - p.born) / p.dur).clamp(0.0, 1.0);
       final b = bez(path, s.blend(tt));
       final x = p.x + (b[0] - path[0]) / 31 * w * 0.5, y = p.y + (b[1] - path[1]) / 31 * h * 0.42 + s.s.sway * 1.2 * math.sin(tt * 6 + p.ph);
@@ -333,5 +333,5 @@ class _ParticlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ParticlePainter old) => old.state != state;
+  bool shouldRepaint(_ParticlePainter old) => old.state != state || old.layer != layer;
 }

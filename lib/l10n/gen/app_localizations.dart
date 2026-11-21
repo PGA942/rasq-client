@@ -7797,8 +7797,44 @@ abstract class AppLocalizations {
   /// テーマ編集 / アイコンのテーマ(D-577〜D-581)
   ///
   /// In ja, this message translates to:
-  /// **'RASQ 用の予約 3 ビットを入れる(アイコンのフレーム・添付メディアの並び・隙間)'**
+  /// **'メディアの推奨形式を指定'**
   String get iconThemeUseHint;
+
+  /// アイコンのテーマの「メディアの推奨形式を指定」のスイッチの下の説明 (D-629)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンのフレーム・添付メディアの並び・隙間を、RASQ 用の予約 3 ビットに入れます'**
+  String get iconThemeUseHintCaption;
+
+  /// テーマが埋め込まれたアイコンを選んだとき、その値を編集の初期値にしたことの一言 (D-627)
+  ///
+  /// In ja, this message translates to:
+  /// **'このアイコンに入っていたテーマを読み込みました。ここから編集できます'**
+  String get iconThemeAdoptedExisting;
+
+  /// 色の見本のツールチップ。押すとカラーピッカー (D-627)
+  ///
+  /// In ja, this message translates to:
+  /// **'{label}を選ぶ'**
+  String iconThemeColorPickerOpen(String label);
+
+  /// カラーピッカーの FOW の見出しの左(開いたときの色に戻す)
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get iconThemeColorPickerCancel;
+
+  /// カラーピッカーの FOW の見出しの右(選んだ色で決める)
+  ///
+  /// In ja, this message translates to:
+  /// **'決定'**
+  String get iconThemeColorPickerDone;
+
+  /// カラーピッカーの見本の横。色は #rgb に丸める (D-627)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンに書けるのは 1 色あたり 16 段階です'**
+  String get iconThemeColorPickerNote;
 
   /// テーマ編集 / アイコンのテーマ(D-577〜D-581)
   ///
@@ -11895,10 +11931,10 @@ abstract class AppLocalizations {
   /// **'(現在のアカウント)'**
   String get nodeprogTimelineCurrentAccount;
 
-  /// トレンドを取得のノード: アカウントが空(全部のアカウント)のときの提供元の欄。
+  /// 取得元のアカウントの欄。トレンドを取得のノードでアカウントが空のときと、RASQ アカウントが持ち主の取得元(ASTell / Swing / RASQ の投稿など、D-622)。
   ///
   /// In ja, this message translates to:
-  /// **'全部のアカウント'**
+  /// **'すべてのアカウント'**
   String get nodeprogTimelineAllAccounts;
 
   /// 取得元のタイルの名前。
@@ -22100,6 +22136,12 @@ abstract class AppLocalizations {
   /// **'トレンド'**
   String get searchWordTrend;
 
+  /// 検索欄の履歴の言葉の行を消す読み上げの操作(横にスワイプで消せる、D-623)
+  ///
+  /// In ja, this message translates to:
+  /// **'「{word}」を最近の検索から消す'**
+  String searchWordRemove(String word);
+
   /// 検索欄のメディアで探す (D-620)
   ///
   /// In ja, this message translates to:
@@ -28697,6 +28739,24 @@ abstract class AppLocalizations {
   /// **'Webコンソール'**
   String get shellSidebarWebConsole;
 
+  /// サイドバーの RASQ / Webコンソールを押したが、接続先の Central が無いとき (D-624)
+  ///
+  /// In ja, this message translates to:
+  /// **'Central が設定されていないので、Web コンソールを開けません'**
+  String get shellSidebarWebConsoleNoCentral;
+
+  /// サイドバーの 📡RASQ の文字バナーの読み上げ。押すと Web コンソール (D-624)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ — Web コンソールを開く'**
+  String get shellSidebarLogoSemantics;
+
+  /// サイドバーの 📡RASQ の長押しの読み上げ。版の名前のチップを出す (D-624)
+  ///
+  /// In ja, this message translates to:
+  /// **'版の名前を見る'**
+  String get shellSidebarLogoLongPressHint;
+
   /// No description provided for @shellSidebarAccountActionsTooltip.
   ///
   /// In ja, this message translates to:
@@ -34395,6 +34455,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ASTell / Swing を検索'**
   String get vcSearchHint;
+
+  /// RASQ アカウントに入っていないときの ASTell のタブの上の一文。下にアカウントを作る画面を出す (D-626)
+  ///
+  /// In ja, this message translates to:
+  /// **'ASTell を使うには RASQ アカウントが要ります。ここで作れます。'**
+  String get vcSignupInlineLead;
 
   /// 語を重ねたあとの検索欄のヒント
   ///

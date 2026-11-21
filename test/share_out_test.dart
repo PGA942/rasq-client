@@ -110,11 +110,26 @@ void main() {
       expect(sent.single.png, isNull);
     });
 
-    testWidgets('プロフィールの見本 (D-612): ヘッダーの右に QR、アイコンの横に名前(白地)、左下に Share by。場所などは出さない', (tester) async {
+    Future<void> pumpCard(WidgetTester tester, Widget card) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      const acc = AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'hana');
+      await tester.pumpWidget(ProviderScope(
+        overrides: [sessionStorageProvider.overrideWithValue(MemorySessionStorage())],
+        child: MaterialApp(
+          theme: RasqTheme.dark(),
+          locale: const Locale('ja'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SingleChildScrollView(child: card)),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    const acc = AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'hana');
+
+    testWidgets('プロフィールの見本 (D-631): 低いヘッダーにアイコンを半分めり込ませ、QR も同じ中心線。名前はアイコンの下、フォローの行は無い', (tester) async {
       const profile = UserProfile(
         summary: UserSummary(id: 'u1', account: acc, displayName: 'はな'),
         description: '自己紹介です',
@@ -122,29 +137,67 @@ void main() {
         followingCount: 12,
         followersCount: 34,
       );
-      await tester.pumpWidget(MaterialApp(
-        theme: RasqTheme.dark(),
-        locale: const Locale('ja'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: SingleChildScrollView(child: ProfileShareCard(profile: profile, qr: Uri.parse('https://rasq.example/')))),
-      ));
-      await tester.pumpAndSettle();
+      await pumpCard(tester, ProfileShareCard(profile: profile, qr: Uri.parse('https://rasq.example/')));
       final card = tester.getRect(find.byKey(const ValueKey('share.external.profileCard')));
+      final banner = tester.getRect(find.byKey(const ValueKey('share.external.profileBanner')));
+      expect(banner.height, ProfileShareCard.bannerHeight, reason: 'ヘッダーを低く(前は 120)');
+      final avatar = tester.getRect(find.byKey(const ValueKey('share.external.profileAvatar')));
+      expect(avatar.center.dy, closeTo(banner.bottom, 1), reason: 'アイコンを半分めり込ませる');
       final qr = tester.getRect(find.byKey(const ValueKey('share.external.qr')));
-      expect(qr.top, lessThan(card.top + 120), reason: 'ヘッダーの中');
-      expect(qr.center.dx, greaterThan(card.center.dx), reason: 'ヘッダーの右');
-      final avatar = tester.getRect(find.byType(RasqAvatar));
+      expect(qr.center.dy, closeTo(avatar.center.dy, 1), reason: 'QR も同じ中心線');
+      expect(qr.center.dx, greaterThan(card.center.dx), reason: '右端');
       final name = tester.getRect(find.byKey(const ValueKey('share.external.profileName')));
-      expect(name.left, greaterThan(avatar.right), reason: 'アイコンの横');
-      expect((name.center.dy - avatar.center.dy).abs(), lessThan(avatar.height / 2));
+      expect(name.top, greaterThanOrEqualTo(avatar.bottom - 1), reason: '名前はアイコンの下');
       expect(tester.widget<Text>(find.text('はな')).style?.color, Colors.black, reason: 'テーマが暗くても白地に黒い字');
       final shareBy = tester.getRect(find.byKey(const ValueKey('share.external.shareBy')));
-      expect(shareBy.left, lessThan(card.center.dx), reason: '左下');
-      expect(shareBy.bottom, closeTo(card.bottom, 12));
+      expect(shareBy.right, greaterThan(card.center.dx), reason: '右寄せ');
       expect(find.text('東京'), findsNothing, reason: '場所などは出さない');
       expect(find.text('自己紹介です'), findsOneWidget);
-      expect(find.text('34'), findsOneWidget);
+      expect(find.text('34'), findsNothing, reason: 'フォロー中 / フォロワーの行は消した');
+      expect(find.text('12'), findsNothing);
+    });
+
+    testWidgets('自己紹介は 3 行まで。3 行目の終わりは「…」、同じ行の右端に Share by', (tester) async {
+      final long = List.filled(40, '長い自己紹介の文').join();
+      await pumpCard(tester, ProfileShareCard(profile: UserProfile(summary: const UserSummary(id: 'u1', account: acc, displayName: 'はな'), description: long)));
+      final last = find.byKey(const ValueKey('share.external.bioLast'));
+      expect(last, findsOneWidget);
+      final t = tester.widget<Text>(last);
+      expect(t.maxLines, 1);
+      expect(t.overflow, TextOverflow.ellipsis);
+      final bio = tester.getRect(find.byKey(const ValueKey('share.external.bio')));
+      final lineH = tester.getSize(last).height;
+      expect(bio.height, lessThan(lineH * 3.6), reason: '3 行まで');
+      final shareBy = tester.getRect(find.byKey(const ValueKey('share.external.shareBy')));
+      expect((shareBy.center.dy - tester.getRect(last).center.dy).abs(), lessThan(lineH), reason: '3 行目と同じ行');
+      expect(shareBy.left, greaterThan(tester.getRect(last).right - 1), reason: '字の右');
+    });
+
+    testWidgets('投稿の見本 (D-631): QR はアイコンの下(前はタイルの左端)', (tester) async {
+      final post = Post(id: 'p1', account: acc, author: const UserSummary(id: 'u1', account: acc, displayName: 'はな'), createdAt: DateTime(2026, 11, 21), body: '本文');
+      await pumpCard(tester, PostShareCard(post: post, actions: const [], qr: Uri.parse('https://rasq.example/')));
+      final avatar = tester.getRect(find.byType(RasqAvatar).first);
+      final qr = tester.getRect(find.byKey(const ValueKey('share.external.qr')));
+      expect(qr.top, greaterThanOrEqualTo(avatar.bottom), reason: 'アイコンの下');
+      expect((qr.center.dx - avatar.center.dx).abs(), lessThan(8), reason: 'アイコンの列');
+      expect(tester.getRect(find.text('本文')).left, greaterThan(qr.right), reason: '本文は右の列のまま');
+    });
+
+    testWidgets('メディアの見本 (D-631): アカウントのタイル + Share by だけ(本文・QR は出さない)', (tester) async {
+      final post = Post(
+        id: 'p1',
+        account: acc,
+        author: const UserSummary(id: 'u1', account: acc, displayName: 'はな'),
+        createdAt: DateTime(2026, 11, 21),
+        body: '出さない本文',
+        media: [MediaItem(id: 'm1', type: MediaType.image, url: Uri.parse('https://example.test/a.png'))],
+      );
+      await pumpCard(tester, MediaShareCard(post: post, media: post.media.first));
+      expect(find.byKey(const ValueKey('share.external.mediaAccount')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('share.external.mediaAccount')), matching: find.text('はな')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('share.external.mediaAccount')), matching: find.byKey(const ValueKey('share.external.shareBy'))), findsOneWidget);
+      expect(find.text('出さない本文'), findsNothing);
+      expect(find.byKey(const ValueKey('share.external.qr')), findsNothing);
     });
   });
 }

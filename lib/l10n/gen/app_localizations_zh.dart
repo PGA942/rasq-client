@@ -4578,7 +4578,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get iconThemeEase3 => 'ガム';
 
   @override
-  String get iconThemeUseHint => 'RASQ 用の予約 3 ビットを入れる(アイコンのフレーム・添付メディアの並び・隙間)';
+  String get iconThemeUseHint => 'メディアの推奨形式を指定';
+
+  @override
+  String get iconThemeUseHintCaption =>
+      'アイコンのフレーム・添付メディアの並び・隙間を、RASQ 用の予約 3 ビットに入れます';
+
+  @override
+  String get iconThemeAdoptedExisting => 'このアイコンに入っていたテーマを読み込みました。ここから編集できます';
+
+  @override
+  String iconThemeColorPickerOpen(String label) {
+    return '$labelを選ぶ';
+  }
+
+  @override
+  String get iconThemeColorPickerCancel => 'キャンセル';
+
+  @override
+  String get iconThemeColorPickerDone => '決定';
+
+  @override
+  String get iconThemeColorPickerNote => 'アイコンに書けるのは 1 色あたり 16 段階です';
 
   @override
   String get iconThemeHintFrame => 'アイコンのフレーム';
@@ -13231,6 +13252,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchWordTrend => '趋势';
 
   @override
+  String searchWordRemove(String word) {
+    return '从最近的搜索中删除“$word”';
+  }
+
+  @override
   String get searchMediaImage => '图片';
 
   @override
@@ -17042,6 +17068,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shellSidebarWebConsole => 'Web 控制台';
 
   @override
+  String get shellSidebarWebConsoleNoCentral => '尚未设置 Central，无法打开 Web 控制台';
+
+  @override
+  String get shellSidebarLogoSemantics => 'RASQ — 打开 Web 控制台';
+
+  @override
+  String get shellSidebarLogoLongPressHint => '查看版本名称';
+
+  @override
   String get shellSidebarAccountActionsTooltip => '账号操作';
 
   @override
@@ -20544,6 +20579,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vcSearchHint => '搜索 ASTell / Swing';
+
+  @override
+  String get vcSignupInlineLead => '使用 ASTell 需要 RASQ 账号。可以在这里创建。';
 
   @override
   String get vcSearchRefineHint => '进一步筛选';
@@ -34356,6 +34394,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get searchWordTrend => '趨勢';
 
   @override
+  String searchWordRemove(String word) {
+    return '從最近的搜尋中刪除「$word」';
+  }
+
+  @override
   String get searchMediaImage => '圖片';
 
   @override
@@ -38136,6 +38179,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get shellSidebarWebConsole => 'Web 主控台';
 
   @override
+  String get shellSidebarWebConsoleNoCentral => '尚未設定 Central，無法開啟 Web 主控台';
+
+  @override
+  String get shellSidebarLogoSemantics => 'RASQ — 開啟 Web 主控台';
+
+  @override
+  String get shellSidebarLogoLongPressHint => '查看版本名稱';
+
+  @override
   String get shellSidebarAccountActionsTooltip => '帳號操作';
 
   @override
@@ -41584,6 +41636,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get vcSearchHint => '搜尋 ASTell / Swing';
+
+  @override
+  String get vcSignupInlineLead => '使用 ASTell 需要 RASQ 帳號。可以在這裡建立。';
 
   @override
   String get vcSearchRefineHint => '進一步篩選';

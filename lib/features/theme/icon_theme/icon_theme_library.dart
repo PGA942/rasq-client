@@ -67,6 +67,22 @@ IconThemeExt iconThemeExtFromDrafts(List<IconThemeSlotDraft> slots, {int angle =
   return IconThemeExt(shapes: [for (final i in shapeIds) iconThemeShapes[i]!.cmds], paths: [for (final k in orbitIds) iconThemeOrbits[k]!], angle: angle, anim: anim, animSpeed: animSpeed, slots: out);
 }
 
+/// 読み戻した拡張の中身 → スロットの下書き (D-627。[iconThemeExtFromDrafts] の逆)。形 / 軌道が表に無いもの
+/// (ほかのアプリで描いた形など)があれば null(下書きにできないので、編集画面は既定のスロットのまま)。
+List<IconThemeSlotDraft>? iconThemeDraftsFromExt(IconThemeExt ext) {
+  if (ext.url != null || ext.slots.isEmpty) return null;
+  bool same<T>(List<T> a, List<T> b) => a.length == b.length && [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((x) => x);
+  final out = <IconThemeSlotDraft>[];
+  for (final s in ext.slots) {
+    if (s.shape >= ext.shapes.length || s.path >= ext.paths.length) return null;
+    final shape = iconThemeShapes.entries.where((e) => same(e.value.cmds, ext.shapes[s.shape])).firstOrNull?.key;
+    final orbit = iconThemeOrbits.entries.where((e) => same(e.value, ext.paths[s.path])).firstOrNull?.key;
+    if (shape == null || orbit == null) return null;
+    out.add(IconThemeSlotDraft(trigger: s.trigger, shape: shape, orbit: orbit, rand: s.rand, angleRand: s.angleRand, easeA: s.easeA, easeB: s.easeB, mix: s.mix));
+  }
+  return out;
+}
+
 /// アイコンのテーマの背景の枠 (D-579): アイコンには SVG の ID を入れる余地が無いので、**基本パーティクルの種類から**決まった
 /// 枠を置く(雪 → 輪、桜 → 桜、星 → 星ときらめき、ハート / 泡 → 輪)。JSON で配るテーマ(コミュハッシュタグ / Atmos)は
 /// [RasqThemeSpec.frames] に好きな ID を書ける。

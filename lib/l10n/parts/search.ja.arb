@@ -33,6 +33,8 @@
   "searchWordHistory": "最近の検索",
   "@searchWordHistory": {"description": "検索欄の言葉の行の印の読み上げ: 最近の検索から (D-608)"},
   "searchWordTrend": "トレンド",
+  "searchWordRemove": "「{word}」を最近の検索から消す",
+  "@searchWordRemove": {"description": "検索欄の履歴の言葉の行を消す読み上げの操作(横にスワイプで消せる、D-623)", "placeholders": {"word": {"type": "String"}}},
   "searchMediaImage": "画像",
   "@searchMediaImage": {"description": "検索欄のメディアで探す (D-620)"},
   "searchMediaAudio": "音声",

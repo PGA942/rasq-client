@@ -13,6 +13,8 @@
   "@vcSectionSettingsTooltip": {"description": "節の見出しの歯車のツールチップ。title は節の見出し", "placeholders": {"title": {"type": "String"}}},
   "vcSearchHint": "ASTell / Swing を検索",
   "@vcSearchHint": {"description": "VC ホームの検索欄のヒント"},
+  "vcSignupInlineLead": "ASTell を使うには RASQ アカウントが要ります。ここで作れます。",
+  "@vcSignupInlineLead": {"description": "RASQ アカウントに入っていないときの ASTell のタブの上の一文。下にアカウントを作る画面を出す (D-626)"},
   "vcSearchRefineHint": "さらに絞る",
   "@vcSearchRefineHint": {"description": "語を重ねたあとの検索欄のヒント"},
   "vcSearchTermChip": "「{term}」 ×",

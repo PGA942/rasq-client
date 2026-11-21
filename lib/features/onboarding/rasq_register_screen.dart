@@ -44,6 +44,12 @@ class RasqCreateRequest {
 Future<RasqAccountRecord?> openRasqAccountCreation(GoRouter router, RasqProviderRead read, {required ValueChanged<String> onMessage}) async {
   final req = await router.push<RasqCreateRequest>(rasqCreateAccountLocation);
   if (req == null) return null;
+  return finishRasqAccountCreation(router, read, req, onMessage: onMessage);
+}
+
+/// ② の「同意して登録する」のあと、元の画面に戻ってから登録する([openRasqAccountCreation] と、
+/// 画面の中に作成の ① を置いたところ — 未ログインの ASTell (D-626) — から)。
+Future<RasqAccountRecord?> finishRasqAccountCreation(GoRouter router, RasqProviderRead read, RasqCreateRequest req, {required ValueChanged<String> onMessage}) async {
   await WidgetsBinding.instance.endOfFrame;
   try {
     return await completeRasqRegistration(read, req.choice, handle: req.handle, another: true, keepOnHandleRejected: true, onMessage: onMessage);

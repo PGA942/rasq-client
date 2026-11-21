@@ -46,6 +46,9 @@
   "shellSidebarDevCatalog": "컴포넌트 카탈로그 (dev)",
   "shellSidebarDevWasmPlugin": "WASM 플러그인 테스트 (dev)",
   "shellSidebarWebConsole": "웹 콘솔",
+  "shellSidebarWebConsoleNoCentral": "Central이 설정되어 있지 않아 웹 콘솔을 열 수 없습니다",
+  "shellSidebarLogoSemantics": "RASQ — 웹 콘솔 열기",
+  "shellSidebarLogoLongPressHint": "버전 이름 보기",
   "shellSidebarAccountActionsTooltip": "계정 작업",
   "shellSidebarShowAccountMenu": "이 계정 보기",
   "shellSidebarLogoutMenu": "로그아웃"

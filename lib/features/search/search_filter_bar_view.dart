@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -11,6 +12,7 @@ import 'media_search.dart';
 import 'search_cdn.dart';
 import 'search_recent_users.dart';
 import '../../l10n/l10n.dart';
+import '../../shell/third_column.dart' show fowColumnOf;
 
 /// 検索ボックス(一体型展開タイル, D-021 改)の配線。
 ///
@@ -57,6 +59,9 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
   /// 並び替え / 期間のドロップダウンを開いている間(そこを押すのは「外」ではない)。
   bool _menuOpen = false;
 
+  /// スワイプで消した言葉 (D-623)。履歴の保存を待たずに、その場で行を外す(消した Dismissible を木に残さない)。
+  final Set<String> _swiped = {};
+
   NotifierProvider<SearchFilterStore, SearchFilterState> get _filterProvider => widget.filterProvider ?? searchFilterProvider;
 
   FocusNode get _focus => widget.focusNode ?? (_ownedFocus ??= FocusNode());
@@ -84,11 +89,15 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
   }
 
   Future<T?> _withMenu<T>(Future<T?> Function() open) async {
-    _menuOpen = true;
+    // 閉じたあとも開いたまま(設定を変えて、そのまま探せるように)。
+    setState(() {
+      _menuOpen = true;
+      _toggled = true;
+    });
     try {
       return await open();
     } finally {
-      _menuOpen = false;
+      if (mounted) setState(() => _menuOpen = false);
     }
   }
 
@@ -120,7 +129,8 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
       widget.onSubmitted?.call(q);
     }
 
-    final expanded = _toggled || _focus.hasFocus || attachment != null;
+    // 検索の設定 / 並び / 期間のメニューを開いている間は畳まない (D-623。フォーカスが外れて欄ごと ⚙ が消えていた)。
+    final expanded = _toggled || _focus.hasFocus || _menuOpen || attachment != null;
     final summary = !expanded && filter.dirty;
     final plus = mediaTypes.isEmpty
         ? null
@@ -167,7 +177,7 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
                     borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
                     onTap: () {
                       final box = bctx.findRenderObject() as RenderBox;
-                      _withMenu(() => showSearchSettingsFow(ref, box.localToGlobal(Offset.zero) & box.size));
+                      _withMenu(() => showSearchSettingsFow(ref, box.localToGlobal(Offset.zero) & box.size, column: fowColumnOf(context)));
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.xs, vertical: 6),
@@ -192,7 +202,7 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
                   if (widget.showRecentUsers) RecentSearchUsersRow(onOpen: _collapse),
                   _SearchWords(
                     filter: filter,
-                    candidates: widget.genreCandidates,
+                    candidates: [for (final g in widget.genreCandidates) if (!_swiped.contains(g)) g],
                     history: {for (final e in ref.watch(searchHistoryProvider)) e.query.toLowerCase()},
                     // 未入力なら、押した言葉でそのまま探す。入力中なら、その言葉で絞り込む(ジャンル)。
                     onTap: (w) {
@@ -203,6 +213,17 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
                       } else {
                         update(ref.read(_filterProvider).toggleGenre(w));
                       }
+                    },
+                    // 履歴の言葉は横にスワイプで消す (D-623)。絞り込みに使っていれば、それも外す。
+                    onRemove: (w) {
+                      setState(() => _swiped.add(w));
+                      final key = w.toLowerCase();
+                      final notifier = ref.read(searchHistoryProvider.notifier);
+                      for (final e in ref.read(searchHistoryProvider)) {
+                        if (e.query.toLowerCase() == key) notifier.remove(e.query);
+                      }
+                      final f = ref.read(_filterProvider);
+                      if (f.genres.contains(w)) update(f.toggleGenre(w));
                     },
                   ),
                 ],
@@ -266,10 +287,13 @@ class _ActiveFilterSummary extends StatelessWidget {
 /// 検索欄の言葉の並び (D-608): 履歴 / トレンド (D-600 のジャンルのチップ) を 1 行ずつ。左に印(最近の検索 / トレンド)、
 /// 絞り込みに使っている言葉は右にチェック。
 class _SearchWords extends StatelessWidget {
-  const _SearchWords({required this.filter, required this.candidates, required this.history, required this.onTap});
+  const _SearchWords({required this.filter, required this.candidates, required this.history, required this.onTap, required this.onRemove});
   final SearchFilterState filter;
   final List<String> candidates;
   final Set<String> history;
+
+  /// 履歴の言葉を消す(横にスワイプ、D-623)。トレンドの言葉は消せない。
+  final ValueChanged<String> onRemove;
   final ValueChanged<String> onTap;
 
   @override
@@ -285,8 +309,7 @@ class _SearchWords extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final w in words)
-          InkWell(
+        for (final w in words) _swipeToRemove(context, w, InkWell(
             key: ValueKey('search.word.$w'),
             onTap: () => onTap(w),
             child: ConstrainedBox(
@@ -307,8 +330,30 @@ class _SearchWords extends StatelessWidget {
                 ],
               ),
             ),
-          ),
+          )),
       ],
+    );
+  }
+
+  /// 履歴の言葉だけ、左右どちらへのスワイプでも消せる。下地は赤(消す操作の色)。
+  Widget _swipeToRemove(BuildContext context, String w, Widget row) {
+    if (!history.contains(w.toLowerCase())) return row;
+    final scheme = Theme.of(context).colorScheme;
+    Widget bg(Alignment a) => Container(
+          color: scheme.errorContainer,
+          alignment: a,
+          padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.md),
+          child: Icon(Icons.delete_outline, size: 20, color: scheme.onErrorContainer),
+        );
+    return Dismissible(
+      key: ValueKey('search.word.dismiss.$w'),
+      background: bg(Alignment.centerLeft),
+      secondaryBackground: bg(Alignment.centerRight),
+      onDismissed: (_) => onRemove(w),
+      child: Semantics(
+        customSemanticsActions: {CustomSemanticsAction(label: context.l10n.searchWordRemove(w)): () => onRemove(w)},
+        child: row,
+      ),
     );
   }
 }
@@ -317,7 +362,7 @@ class _SearchWords extends StatelessWidget {
 /// キャッシュと通信・最近の検索を消す)に、最近の人を消すを足した。外を押すか、キャンセルで閉じる。
 const searchSettingsFowId = 'search.settings';
 
-Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor) {
+Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor, {int column = 0}) {
   final manager = ref.read(overlayManagerProvider);
   final l10n = appL10n;
   Future<void> placeholder(String title) => manager.showAlert(id: 'search.settings.placeholder', title: title, message: l10n.searchSettingsComingSoon, confirmText: 'OK');
@@ -330,6 +375,8 @@ Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor) {
       closeOnOutsideTap: true,
       anchor: anchor,
       anchorBelow: true,
+      // 検索欄のあるカラムに出す (D-623。前は 1 列目に出ていた)。
+      columnIndex: column,
       initialHeightFactor: 0.45,
       minHeightFactor: 0.3,
       maxHeightFactor: 0.8,
@@ -352,9 +399,12 @@ Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor) {
               },
             ),
           // 最近の検索を消す。ジャンルのチップ(同時検索の履歴、D-600)もトレンドに戻る。
+          // 消す 2 つは > を付けず、赤い文字 (D-623。ほかの画面へは移らない操作)。
           RasqListTile(
             key: const ValueKey('search.settings.clearHistory'),
             title: ctx.l10n.searchSettingsClearHistory,
+            chevron: false,
+            titleColor: Theme.of(ctx).colorScheme.error,
             onTap: () {
               ref.read(searchHistoryProvider.notifier).clear();
               handle.close();
@@ -363,6 +413,8 @@ Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor) {
           RasqListTile(
             key: const ValueKey('search.settings.clearUsers'),
             title: ctx.l10n.searchSettingsClearUsers,
+            chevron: false,
+            titleColor: Theme.of(ctx).colorScheme.error,
             divider: false,
             onTap: () {
               ref.read(recentSearchUsersProvider.notifier).clear();

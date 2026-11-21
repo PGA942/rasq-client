@@ -4826,8 +4826,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iconThemeEase3 => 'Gum';
 
   @override
-  String get iconThemeUseHint =>
-      'Include the 3 RASQ bits (icon frame, media layout, gaps)';
+  String get iconThemeUseHint => 'Specify the recommended media format';
+
+  @override
+  String get iconThemeUseHintCaption =>
+      'Stores the icon frame, attachment layout and spacing in RASQ\'s 3 reserved bits';
+
+  @override
+  String get iconThemeAdoptedExisting =>
+      'Loaded the theme already in this icon. You can edit it from here';
+
+  @override
+  String iconThemeColorPickerOpen(String label) {
+    return 'Pick $label';
+  }
+
+  @override
+  String get iconThemeColorPickerCancel => 'Cancel';
+
+  @override
+  String get iconThemeColorPickerDone => 'Done';
+
+  @override
+  String get iconThemeColorPickerNote => 'Icons can hold 16 levels per channel';
 
   @override
   String get iconThemeHintFrame => 'Icon frame';
@@ -13910,6 +13931,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchWordTrend => 'Trend';
 
   @override
+  String searchWordRemove(String word) {
+    return 'Remove \"$word\" from recent searches';
+  }
+
+  @override
   String get searchMediaImage => 'Image';
 
   @override
@@ -17998,6 +18024,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellSidebarWebConsole => 'Web console';
 
   @override
+  String get shellSidebarWebConsoleNoCentral =>
+      'No Central is set, so the web console can\'t be opened';
+
+  @override
+  String get shellSidebarLogoSemantics => 'RASQ — open the web console';
+
+  @override
+  String get shellSidebarLogoLongPressHint => 'show the release name';
+
+  @override
   String get shellSidebarAccountActionsTooltip => 'Account actions';
 
   @override
@@ -21669,6 +21705,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vcSearchHint => 'Search ASTell / Swing';
+
+  @override
+  String get vcSignupInlineLead =>
+      'ASTell needs a RASQ account. You can create one here.';
 
   @override
   String get vcSearchRefineHint => 'Narrow down further';

@@ -4636,7 +4636,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get iconThemeEase3 => 'ガム';
 
   @override
-  String get iconThemeUseHint => 'RASQ 用の予約 3 ビットを入れる(アイコンのフレーム・添付メディアの並び・隙間)';
+  String get iconThemeUseHint => 'メディアの推奨形式を指定';
+
+  @override
+  String get iconThemeUseHintCaption =>
+      'アイコンのフレーム・添付メディアの並び・隙間を、RASQ 用の予約 3 ビットに入れます';
+
+  @override
+  String get iconThemeAdoptedExisting => 'このアイコンに入っていたテーマを読み込みました。ここから編集できます';
+
+  @override
+  String iconThemeColorPickerOpen(String label) {
+    return '$labelを選ぶ';
+  }
+
+  @override
+  String get iconThemeColorPickerCancel => 'キャンセル';
+
+  @override
+  String get iconThemeColorPickerDone => '決定';
+
+  @override
+  String get iconThemeColorPickerNote => 'アイコンに書けるのは 1 色あたり 16 段階です';
 
   @override
   String get iconThemeHintFrame => 'アイコンのフレーム';
@@ -13413,6 +13434,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get searchWordTrend => '트렌드';
 
   @override
+  String searchWordRemove(String word) {
+    return '\"$word\"을(를) 최근 검색에서 삭제';
+  }
+
+  @override
   String get searchMediaImage => '이미지';
 
   @override
@@ -17311,6 +17337,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shellSidebarWebConsole => '웹 콘솔';
 
   @override
+  String get shellSidebarWebConsoleNoCentral =>
+      'Central이 설정되어 있지 않아 웹 콘솔을 열 수 없습니다';
+
+  @override
+  String get shellSidebarLogoSemantics => 'RASQ — 웹 콘솔 열기';
+
+  @override
+  String get shellSidebarLogoLongPressHint => '버전 이름 보기';
+
+  @override
   String get shellSidebarAccountActionsTooltip => '계정 작업';
 
   @override
@@ -20853,6 +20889,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vcSearchHint => 'ASTell / Swing 검색';
+
+  @override
+  String get vcSignupInlineLead =>
+      'ASTell을 사용하려면 RASQ 계정이 필요합니다. 여기서 만들 수 있습니다.';
 
   @override
   String get vcSearchRefineHint => '더 좁히기';

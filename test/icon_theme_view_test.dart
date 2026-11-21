@@ -7,12 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:rasq_client/features/theme/icon_theme/icon_theme_backdrop.dart';
 import 'package:rasq_client/features/theme/icon_theme/icon_theme_codec.dart';
+import 'package:rasq_client/features/theme/icon_theme/icon_theme_color_picker.dart';
 import 'package:rasq_client/features/theme/icon_theme/icon_theme_editor_screen.dart';
 import 'package:rasq_client/features/theme/icon_theme/icon_theme_library.dart';
 import 'package:rasq_client/features/theme/icon_theme/icon_theme_pipeline.dart';
 import 'package:rasq_client/features/theme/icon_theme/icon_theme_reader.dart';
 import 'package:rasq_client/features/theme/icon_theme/rasq_theme_spec.dart';
 import 'package:rasq_client/features/theme/icon_theme/theme_frames.dart';
+import 'package:rasq_client/features/theme/theme_display.dart' show ThemedSurface;
 import 'package:rasq_client/features/users/profile_image_viewer.dart';
 import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_client/session/session_providers.dart';
@@ -280,20 +282,16 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('iconTheme.url')), 'plugins.example.social/t/a');
       await tester.pump();
       await settle(tester, () => find.byKey(const ValueKey('iconTheme.over')).evaluate().isEmpty && pillText('ext').data == '復元できた');
-      expect(find.textContaining('https://plugins.example.social/t/a'), findsOneWidget);
+      expect(find.textContaining('https://plugins.example.social/t/a'), findsWidgets);
 
-      // 拡大して見る → 閉じる。
-      await tester.ensureVisible(find.byKey(const ValueKey('iconTheme.preview')));
-      await tester.tap(find.byKey(const ValueKey('iconTheme.preview')));
-      for (var i = 0; i < 8; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(find.byKey(const ValueKey('iconTheme.profilePreview')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('iconTheme.preview.close')));
-      for (var i = 0; i < 8; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
+      // 閲覧する (D-629): スレッドページの見本をその場に(読み戻したテーマを着せる)。「拡大してテーマを見る」は無い。
+      final thread = find.byKey(const ValueKey('iconTheme.threadPreview'));
+      expect(thread, findsOneWidget);
+      expect(find.descendant(of: thread, matching: find.byWidgetPredicate((w) => w is ThemedSurface && w.spec != null)), findsOneWidget);
+      expect(find.byKey(const ValueKey('iconTheme.preview')), findsNothing);
       expect(find.byKey(const ValueKey('iconTheme.profilePreview')), findsNothing);
+      // メディアの推奨形式は、チェックではなくスイッチ。
+      expect(find.descendant(of: find.byKey(const ValueKey('iconTheme.useHint')), matching: find.byType(Switch)), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('iconTheme.use')));
       await tester.pump();
@@ -304,6 +302,36 @@ void main() {
       expect(d.ok, isTrue);
       expect(d.theme!.hints!.roundedFrame, isFalse);
       expect(d.ext?.url, 'plugins.example.social/t/a');
+
+      // D-627: テーマの入ったアイコンを選び直すと、その値が編集の初期値になる(一言を出す)。
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(app(IconThemeEditorScreen(initial: result)));
+      await settle(tester, () => find.byKey(const ValueKey('iconTheme.adopted')).evaluate().isNotEmpty && pillText('basic').data != '—');
+      expect(find.byKey(const ValueKey('iconTheme.adopted')), findsOneWidget);
+      expect(tester.widget<SelectableText>(find.byKey(const ValueKey('iconTheme.dsl'))).data, d.text, reason: '読み戻したのと同じテーマで書き直す');
+      expect(find.byKey(const ValueKey('iconTheme.sampleAvatar.circle')), findsWidgets, reason: '丸のフレーム(予約ビット)も引き継ぐ');
+    });
+
+    testWidgets('D-627: カラーピッカーは色相 × 彩度・明るさで選び、#rgb(4 ビット)に丸める', (tester) async {
+      final got = <List<int>>[];
+      await tester.pumpWidget(app(Scaffold(body: Padding(padding: const EdgeInsets.all(16), child: IconThemeColorPicker(initial: const [255, 0, 0], onChanged: got.add)))));
+      expect(tester.widget<Text>(find.byKey(const ValueKey('iconTheme.colorPicker.hex'))).data, '#f00');
+      // 面の左下 = 黒。
+      final sv = tester.getRect(find.byKey(const ValueKey('iconTheme.colorPicker.sv')));
+      await tester.tapAt(sv.bottomLeft + const Offset(1, -1));
+      await tester.pump();
+      expect(tester.widget<Text>(find.byKey(const ValueKey('iconTheme.colorPicker.hex'))).data, '#000');
+      // 右上 + 色相の 1/3 = 緑。
+      await tester.tapAt(sv.topRight + const Offset(-1, 1));
+      final hue = tester.getRect(find.byKey(const ValueKey('iconTheme.colorPicker.hue')));
+      await tester.tapAt(Offset(hue.left + hue.width / 3, hue.center.dy));
+      await tester.pump();
+      expect(tester.widget<Text>(find.byKey(const ValueKey('iconTheme.colorPicker.hex'))).data, '#0f0');
+      expect(got.last, [0, 255, 0]);
+      for (final c in got) {
+        expect(c.every((v) => v % 17 == 0), isTrue, reason: '4 ビットに丸める');
+      }
+      expect(iconThemeQuantize(const [250, 8, 128]), [255, 0, 136]);
     });
 
   });

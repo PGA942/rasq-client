@@ -1229,6 +1229,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeTimelineSettings': [],
     'homeTimelineTemp': [],
     'iconThemeAccentColor': [],
+    'iconThemeAdoptedExisting': [],
     'iconThemeAmount': [],
     'iconThemeAngle': [],
     'iconThemeAngleRand': [],
@@ -1244,6 +1245,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'iconThemeBgGradient': [],
     'iconThemeBgSolid': [],
     'iconThemeChangeImage': [],
+    'iconThemeColorPickerCancel': [],
+    'iconThemeColorPickerDone': [],
+    'iconThemeColorPickerNote': [],
+    'iconThemeColorPickerOpen': ['label'],
     'iconThemeCorrected': ['total', 'n'],
     'iconThemeDslMatch': [],
     'iconThemeDslMismatch': [],
@@ -1355,6 +1360,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'iconThemeTryExternal': [],
     'iconThemeUseExt': [],
     'iconThemeUseHint': [],
+    'iconThemeUseHintCaption': [],
     'iconThemeUseIcon': [],
     'iconThemeUseSample': [],
     'langPackAddedLocale': [],
@@ -3708,6 +3714,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'searchTrendPage': [],
     'searchTrendSettings': [],
     'searchWordHistory': [],
+    'searchWordRemove': ['word'],
     'searchWordTrend': [],
     'serversCountHundredMillions': ['value'],
     'serversCountTenThousands': ['value'],
@@ -4838,6 +4845,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellSidebarHelp': [],
     'shellSidebarHideAccountsTooltip': [],
     'shellSidebarLists': [],
+    'shellSidebarLogoLongPressHint': [],
+    'shellSidebarLogoSemantics': [],
     'shellSidebarLogoutMenu': [],
     'shellSidebarPlugins': [],
     'shellSidebarRasqAccountTooltip': [],
@@ -4846,6 +4855,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellSidebarShowAccountsTooltip': [],
     'shellSidebarSwitchToAccountTooltip': ['name'],
     'shellSidebarWebConsole': [],
+    'shellSidebarWebConsoleNoCentral': [],
     'shellTermsAcceptedSnack': [],
     'shellTermsAgeHeader': [],
     'shellTermsAgreeButton': [],
@@ -6066,6 +6076,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'vcSharesCount': ['count'],
     'vcSharesEmpty': [],
     'vcSharesShowAll': [],
+    'vcSignupInlineLead': [],
     'vcStreamBlockedByScreenShare': [],
     'vcStreamClearFailed': ['error'],
     'vcStreamForbidden': ['message'],
@@ -9726,6 +9737,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get iconThemeAccentColor => RasqLangOverride.text(localeName, domain, 'iconThemeAccentColor') ?? base.iconThemeAccentColor;
 
   @override
+  String get iconThemeAdoptedExisting => RasqLangOverride.text(localeName, domain, 'iconThemeAdoptedExisting') ?? base.iconThemeAdoptedExisting;
+
+  @override
   String get iconThemeAmount => RasqLangOverride.text(localeName, domain, 'iconThemeAmount') ?? base.iconThemeAmount;
 
   @override
@@ -9769,6 +9783,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get iconThemeChangeImage => RasqLangOverride.text(localeName, domain, 'iconThemeChangeImage') ?? base.iconThemeChangeImage;
+
+  @override
+  String get iconThemeColorPickerCancel => RasqLangOverride.text(localeName, domain, 'iconThemeColorPickerCancel') ?? base.iconThemeColorPickerCancel;
+
+  @override
+  String get iconThemeColorPickerDone => RasqLangOverride.text(localeName, domain, 'iconThemeColorPickerDone') ?? base.iconThemeColorPickerDone;
+
+  @override
+  String get iconThemeColorPickerNote => RasqLangOverride.text(localeName, domain, 'iconThemeColorPickerNote') ?? base.iconThemeColorPickerNote;
+
+  @override
+  String iconThemeColorPickerOpen(String label) => RasqLangOverride.text(localeName, domain, 'iconThemeColorPickerOpen', {'label': label}) ?? base.iconThemeColorPickerOpen(label);
 
   @override
   String iconThemeCorrected(int total, int n) => RasqLangOverride.text(localeName, domain, 'iconThemeCorrected', {'total': total, 'n': n}) ?? base.iconThemeCorrected(total, n);
@@ -10102,6 +10128,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get iconThemeUseHint => RasqLangOverride.text(localeName, domain, 'iconThemeUseHint') ?? base.iconThemeUseHint;
+
+  @override
+  String get iconThemeUseHintCaption => RasqLangOverride.text(localeName, domain, 'iconThemeUseHintCaption') ?? base.iconThemeUseHintCaption;
 
   @override
   String get iconThemeUseIcon => RasqLangOverride.text(localeName, domain, 'iconThemeUseIcon') ?? base.iconThemeUseIcon;
@@ -17163,6 +17192,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get searchWordHistory => RasqLangOverride.text(localeName, domain, 'searchWordHistory') ?? base.searchWordHistory;
 
   @override
+  String searchWordRemove(String word) => RasqLangOverride.text(localeName, domain, 'searchWordRemove', {'word': word}) ?? base.searchWordRemove(word);
+
+  @override
   String get searchWordTrend => RasqLangOverride.text(localeName, domain, 'searchWordTrend') ?? base.searchWordTrend;
 
   @override
@@ -20553,6 +20585,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get shellSidebarLists => RasqLangOverride.text(localeName, domain, 'shellSidebarLists') ?? base.shellSidebarLists;
 
   @override
+  String get shellSidebarLogoLongPressHint => RasqLangOverride.text(localeName, domain, 'shellSidebarLogoLongPressHint') ?? base.shellSidebarLogoLongPressHint;
+
+  @override
+  String get shellSidebarLogoSemantics => RasqLangOverride.text(localeName, domain, 'shellSidebarLogoSemantics') ?? base.shellSidebarLogoSemantics;
+
+  @override
   String get shellSidebarLogoutMenu => RasqLangOverride.text(localeName, domain, 'shellSidebarLogoutMenu') ?? base.shellSidebarLogoutMenu;
 
   @override
@@ -20575,6 +20613,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get shellSidebarWebConsole => RasqLangOverride.text(localeName, domain, 'shellSidebarWebConsole') ?? base.shellSidebarWebConsole;
+
+  @override
+  String get shellSidebarWebConsoleNoCentral => RasqLangOverride.text(localeName, domain, 'shellSidebarWebConsoleNoCentral') ?? base.shellSidebarWebConsoleNoCentral;
 
   @override
   String get shellTermsAcceptedSnack => RasqLangOverride.text(localeName, domain, 'shellTermsAcceptedSnack') ?? base.shellTermsAcceptedSnack;
@@ -24235,6 +24276,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get vcSharesShowAll => RasqLangOverride.text(localeName, domain, 'vcSharesShowAll') ?? base.vcSharesShowAll;
+
+  @override
+  String get vcSignupInlineLead => RasqLangOverride.text(localeName, domain, 'vcSignupInlineLead') ?? base.vcSignupInlineLead;
 
   @override
   String get vcStreamBlockedByScreenShare => RasqLangOverride.text(localeName, domain, 'vcStreamBlockedByScreenShare') ?? base.vcStreamBlockedByScreenShare;

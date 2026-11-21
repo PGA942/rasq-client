@@ -645,16 +645,16 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
     final tlLabel = kinds.where((k) => k.id == s.tl).firstOrNull?.label ?? switch (s.tl) { 'social' => l.nodeprogEditorTabSocial, 'local' => l.nodeprogEditorTabLocal, 'global' => l.nodeprogEditorTabGlobal, 'home' => l.nodeprogTimelineSourceHomeLabel, _ => s.tl };
     // 通知のノード (D-590)。
     if (s.isNotif) return (Icons.notifications_none, l.notificationsNodeTitle, notifAccountLabel(l, s.account), notifNodeDescription(l, s));
-    if (s.isRasqNotices) return (Icons.hub_outlined, l.notificationsNodeRasqTitle, 'RASQ', l.notificationsNodeRasqDescription);
-    if (s.isAstellReminders) return (Icons.notifications_active_outlined, l.notificationsRemindersHeader, 'RASQ', l.notificationsNodeRemindersDescription);
-    if (s.isRasq) return (Icons.hub_outlined, l.nodeprogTimelineSourceRasqTitle, 'RASQ', l.nodeprogTimelineSourceRasqDescription);
-    if (s.isRasqSearch) return (Icons.travel_explore, l.nodeprogTimelineSourceRasqSearchTitle, 'RASQ', s.rasqSearchWord.isEmpty ? l.nodeprogTimelineSourceRasqSearchPageQuery : l.nodeprogTimelineSourceRasqSearchWord(s.rasqSearchWord));
-    if (s.isRasqList) return (Icons.people_alt_outlined, l.nodeprogTimelineSourceRasqListTitle, 'RASQ', l.nodeprogTimelineSourceRasqListDescription(s.label.isNotEmpty ? s.label : (s.rasqListId.isEmpty ? l.nodeprogTimelineNotSelected : s.rasqListId)));
+    if (s.isRasqNotices) return (Icons.hub_outlined, l.notificationsNodeRasqTitle, l.nodeprogTimelineAllAccounts, l.notificationsNodeRasqDescription);
+    if (s.isAstellReminders) return (Icons.notifications_active_outlined, l.notificationsRemindersHeader, l.nodeprogTimelineAllAccounts, l.notificationsNodeRemindersDescription);
+    if (s.isRasq) return (Icons.hub_outlined, l.nodeprogTimelineSourceRasqTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceRasqDescription);
+    if (s.isRasqSearch) return (Icons.travel_explore, l.nodeprogTimelineSourceRasqSearchTitle, l.nodeprogTimelineAllAccounts, s.rasqSearchWord.isEmpty ? l.nodeprogTimelineSourceRasqSearchPageQuery : l.nodeprogTimelineSourceRasqSearchWord(s.rasqSearchWord));
+    if (s.isRasqList) return (Icons.people_alt_outlined, l.nodeprogTimelineSourceRasqListTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceRasqListDescription(s.label.isNotEmpty ? s.label : (s.rasqListId.isEmpty ? l.nodeprogTimelineNotSelected : s.rasqListId)));
     // セクション / ブロック (D-442)。
     if (s.isSection) return (Icons.crop_square, s.label.isEmpty ? l.nodeprogTimelineSectionTitle : s.label, l.nodeprogTimelineSectionTitle, l.nodeprogTimelineSectionDescription(maxSectionChildren));
-    if (s.isAstell) return (Icons.settings_input_antenna, l.nodeprogTimelineSourceAstellTitle, 'RASQ', l.nodeprogTimelineSourceAstellDescription(s.limit));
-    if (s.isSwing) return (Icons.motion_photos_on_outlined, 'Swing', 'RASQ', l.nodeprogTimelineSourceSwingDescription(s.limit));
-    if (s.isTrendFollowing) return (Icons.people_outline, l.nodeprogTimelineSourceTrendFollowingTitle, 'RASQ', l.nodeprogTimelineSourceTrendFollowingDescription);
+    if (s.isAstell) return (Icons.settings_input_antenna, l.nodeprogTimelineSourceAstellTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceAstellDescription(s.limit));
+    if (s.isSwing) return (Icons.motion_photos_on_outlined, 'Swing', l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceSwingDescription(s.limit));
+    if (s.isTrendFollowing) return (Icons.people_outline, l.nodeprogTimelineSourceTrendFollowingTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceTrendFollowingDescription);
     // トレンドプラグインのノード (D-470): 形式(トレンドを取得 / Today / カスタム)は … / 詳細で切り替える。
     if (s.isTrendPlugin) {
       final plugins = ref.read(slotPluginsForProvider(SlotIds.trendSuggest));
@@ -679,7 +679,7 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
                   ? Icons.rss_feed
                   : (s.isTrend ? Icons.travel_explore : (s.isList ? Icons.list_alt_outlined : Icons.download_outlined)),
       s.isSelf ? l.nodeprogTimelineSourceSelfTitle(tlSelfLabel(_scope)) : (s.isDm ? l.nodeprogTimelineSourceDmTitle : (s.isTrend ? l.nodeprogTimelineSourceTrendTitle : (s.isFeed ? l.nodeprogTimelineSourceFeedTitle : (s.isList ? l.nodeprogTimelineSourceListTitle : l.nodeprogTimelineSourceTimelineTitle)))),
-      s.isSelf ? 'RASQ' : (s.account.isEmpty ? l.nodeprogTimelineCurrentAccount : s.account),
+      s.isSelf ? l.nodeprogTimelineAllAccounts : (s.account.isEmpty ? l.nodeprogTimelineCurrentAccount : s.account),
       l.nodeprogTimelineSourceTlDescription(s.isSelf
           ? tlSelfLabel(_scope)
           : s.isDm

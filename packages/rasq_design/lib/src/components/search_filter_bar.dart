@@ -145,8 +145,8 @@ class RasqExpandableSearchBox extends StatelessWidget {
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         border: Border.all(color: scheme.onSurface, width: 1.2),
-        // 開いたら角を丸めない (D-608)。畳んでいるときは丸い検索バー。
-        borderRadius: BorderRadius.circular(expanded ? 0 : barHeight),
+        // 畳んでいるときは丸い検索バー。開いたら角丸の枠 (D-623。D-608 では角なしにしていた)。
+        borderRadius: BorderRadius.circular(expanded ? RasqSizes.radiusMd : barHeight),
         color: scheme.surface,
       ),
       clipBehavior: Clip.antiAlias,

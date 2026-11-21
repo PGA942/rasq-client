@@ -8,12 +8,15 @@ import '../../shell/rasq_admission.dart' show RasqAdmissionBanner;
 import '../../shell/rasq_terms_gate.dart';
 import '../settings/settings_dsl.dart';
 import '../../app/providers.dart';
+import '../../backend/orgate_client.dart' show centralConfiguredProvider;
+import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../l10n/l10n.dart';
 import '../../shell/rasq_shell.dart';
 import 'astell_actions.dart';
 import 'astell_fows.dart';
 import 'astell_models.dart';
 import 'astell_providers.dart';
+import 'astell_signup_inline.dart';
 import 'astell_tile.dart';
 import '../swing/swing_banner.dart';
 import '../swing/swing_providers.dart';
@@ -100,6 +103,10 @@ class _VcScreenState extends ConsumerState<VcScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // RASQ アカウントに入っていなければ、アカウントを作る画面をその場に (D-626)。読み込み中と、Central に繋がらない構成
+    // (作れない。ホームは今まで通りモック)は今まで通り。
+    final rasq = ref.watch(orgateAccountProvider);
+    if (ref.watch(centralConfiguredProvider) && rasq.hasValue && !rasq.isLoading && rasq.value == null) return const AstellSignupInline();
     final me = ref.watch(currentUserProvider);
     final home = ref.watch(astellHomeProvider);
     final session = ref.watch(astellSessionProvider);

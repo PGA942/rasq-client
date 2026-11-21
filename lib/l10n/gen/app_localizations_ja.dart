@@ -4609,7 +4609,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get iconThemeEase3 => 'ガム';
 
   @override
-  String get iconThemeUseHint => 'RASQ 用の予約 3 ビットを入れる(アイコンのフレーム・添付メディアの並び・隙間)';
+  String get iconThemeUseHint => 'メディアの推奨形式を指定';
+
+  @override
+  String get iconThemeUseHintCaption =>
+      'アイコンのフレーム・添付メディアの並び・隙間を、RASQ 用の予約 3 ビットに入れます';
+
+  @override
+  String get iconThemeAdoptedExisting => 'このアイコンに入っていたテーマを読み込みました。ここから編集できます';
+
+  @override
+  String iconThemeColorPickerOpen(String label) {
+    return '$labelを選ぶ';
+  }
+
+  @override
+  String get iconThemeColorPickerCancel => 'キャンセル';
+
+  @override
+  String get iconThemeColorPickerDone => '決定';
+
+  @override
+  String get iconThemeColorPickerNote => 'アイコンに書けるのは 1 色あたり 16 段階です';
 
   @override
   String get iconThemeHintFrame => 'アイコンのフレーム';
@@ -7060,7 +7081,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nodeprogTimelineCurrentAccount => '(現在のアカウント)';
 
   @override
-  String get nodeprogTimelineAllAccounts => '全部のアカウント';
+  String get nodeprogTimelineAllAccounts => 'すべてのアカウント';
 
   @override
   String get nodeprogTimelineSourceTrendTitle => 'トレンドを取得';
@@ -13363,6 +13384,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchWordTrend => 'トレンド';
 
   @override
+  String searchWordRemove(String word) {
+    return '「$word」を最近の検索から消す';
+  }
+
+  @override
   String get searchMediaImage => '画像';
 
   @override
@@ -17246,6 +17272,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shellSidebarWebConsole => 'Webコンソール';
 
   @override
+  String get shellSidebarWebConsoleNoCentral =>
+      'Central が設定されていないので、Web コンソールを開けません';
+
+  @override
+  String get shellSidebarLogoSemantics => 'RASQ — Web コンソールを開く';
+
+  @override
+  String get shellSidebarLogoLongPressHint => '版の名前を見る';
+
+  @override
   String get shellSidebarAccountActionsTooltip => 'アカウントの操作';
 
   @override
@@ -20773,6 +20809,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vcSearchHint => 'ASTell / Swing を検索';
+
+  @override
+  String get vcSignupInlineLead => 'ASTell を使うには RASQ アカウントが要ります。ここで作れます。';
 
   @override
   String get vcSearchRefineHint => 'さらに絞る';

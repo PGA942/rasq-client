@@ -7,6 +7,7 @@
   "vcSectionFollowing": "팔로잉",
   "vcSectionSettingsTooltip": "{title} 설정",
   "vcSearchHint": "ASTell / Swing 검색",
+  "vcSignupInlineLead": "ASTell을 사용하려면 RASQ 계정이 필요합니다. 여기서 만들 수 있습니다.",
   "vcSearchRefineHint": "더 좁히기",
   "vcSearchTermChip": "'{term}' ×",
   "vcSearchClear": "지우기",

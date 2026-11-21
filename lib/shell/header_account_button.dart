@@ -85,31 +85,47 @@ class HeaderAccountButton extends ConsumerWidget {
   Future<void> _pick(BuildContext ctx, WidgetRef ref, AccountId? shown) async {
     final accounts = ref.read(sessionsProvider).value?.sessions ?? const <AccountSession>[];
     if (accounts.isEmpty) return;
-    final rasq = ref.read(rasqAccountProvider);
-    final box = ctx.findRenderObject() as RenderBox;
-    final origin = box.localToGlobal(Offset.zero);
-    // ボタンの上に重ねて開く(RASQ アカウントの行がボタンの位置に来る)。錨は高さ 0 の線にして、その下に出す。
-    final anchor = Rect.fromLTWH(origin.dx - RasqSpacing.sm, origin.dy, 0, 0);
-    final picked = await ref.read(overlayManagerProvider).show(RasqOverlayEntry(
-      id: '$id.pick',
-      layer: OverlayLayer.dropdown,
-      anchor: anchor,
-      semanticsLabel: ctx.l10n.shellAccountPickerSemantics,
-      builder: (context, handle) => AccountPickerPanel(
-        id: id,
-        rasq: rasq,
-        accounts: [for (final s in accounts) s.account],
-        selected: shown,
-        marked: marked,
-        markLabel: markLabel,
-        onClose: handle.cancel,
-        onPick: (a) => handle.close(result: a.key),
-      ),
-    ));
-    if (picked is! String || picked == shown?.key) return;
-    final account = accounts.where((s) => s.account.key == picked).firstOrNull?.account;
-    if (account != null) onPick(account);
+    final picked = await showAccountPickerPanel(ctx, ref, id: id, accounts: [for (final s in accounts) s.account], selected: shown, marked: marked, markLabel: markLabel);
+    if (picked == null || picked == shown) return;
+    onPick(picked);
   }
+}
+
+/// スレッドページの < の右のアイコンを押したときのアカウントの選択 (D-415) を、[ctx] の位置に重ねて開く
+/// (RASQ アカウントの行がボタンの位置に来る)。共有 FOW の見出しのアカウント (D-630) もこれを使う。選んだアカウント(閉じたら null)。
+Future<AccountId?> showAccountPickerPanel(
+  BuildContext ctx,
+  WidgetRef ref, {
+  required String id,
+  required List<AccountId> accounts,
+  AccountId? selected,
+  List<AccountId> marked = const [],
+  String markLabel = '',
+}) async {
+  if (accounts.isEmpty) return null;
+  final rasq = ref.read(rasqAccountProvider);
+  final box = ctx.findRenderObject() as RenderBox;
+  final origin = box.localToGlobal(Offset.zero);
+  // ボタンの上に重ねて開く。錨は高さ 0 の線にして、その下に出す。
+  final anchor = Rect.fromLTWH(origin.dx - RasqSpacing.sm, origin.dy, 0, 0);
+  final picked = await ref.read(overlayManagerProvider).show(RasqOverlayEntry(
+    id: '$id.pick',
+    layer: OverlayLayer.dropdown,
+    anchor: anchor,
+    semanticsLabel: ctx.l10n.shellAccountPickerSemantics,
+    builder: (context, handle) => AccountPickerPanel(
+      id: id,
+      rasq: rasq,
+      accounts: accounts,
+      selected: selected,
+      marked: marked,
+      markLabel: markLabel,
+      onClose: handle.cancel,
+      onPick: (a) => handle.close(result: a.key),
+    ),
+  ));
+  if (picked is! String) return null;
+  return accounts.where((a) => a.key == picked).firstOrNull;
 }
 
 /// アカウントの選択 (D-415): 上に RASQ アカウント(アイコン・表示名・@ハンドル・閉じる `^`)、下にその SNS アカウント。

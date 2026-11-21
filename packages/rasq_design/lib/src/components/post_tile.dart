@@ -56,6 +56,7 @@ class RasqPostTile extends StatelessWidget {
     this.bannerIcon,
     this.bannerText,
     this.avatar,
+    this.belowAvatar,
     this.avatarRounded = false,
     this.media,
     this.poll,
@@ -87,6 +88,9 @@ class RasqPostTile extends StatelessWidget {
 
   /// avatar slot override.
   final Widget? avatar;
+
+  /// アイコンの下に置くもの(他のアプリへ共有する画像の QR、D-631)。アイコンの列はこの幅まで広がる。
+  final Widget? belowAvatar;
 
   /// 既定のアイコンを角丸の枠に(作者のアイコンに埋め込まれたテーマの予約ビット、D-580)。
   final bool avatarRounded;
@@ -193,7 +197,7 @@ class RasqPostTile extends StatelessWidget {
       if (bannerText != null && !embedded) bannerRow(bannerIcon ?? Icons.label_outline, bannerText!),
       if (repostedBy != null && !embedded) bannerRow(Icons.repeat, context.designL10n.designRepostedBy(repostedBy!.displayName)),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        avatarWidget,
+        if (belowAvatar == null) avatarWidget else Column(mainAxisSize: MainAxisSize.min, children: [avatarWidget, const SizedBox(height: RasqSpacing.sm), belowAvatar!]),
         SizedBox(width: embedded ? RasqSpacing.sm : RasqSpacing.md),
         Expanded(child: body),
       ]),

@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app/navigation.dart';
 import '../app/providers.dart';
 import '../app/release_name.dart';
 import '../app/router.dart';
+import '../backend/orgate_client.dart' show centralBaseUrlProvider;
 import '../backend/rasq_account.dart';
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../features/child_safe/child_safe_screens.dart' show ChildSafeBadge;
@@ -79,7 +81,8 @@ class RasqSidebar extends ConsumerWidget {
               child: Row(children: [
                 // RASQ の文字バナー (D-597 で 22 → 32 → 64 に拡大)。版の番号は、いちばん下の「Web コンソール」を引き上げると出る
                 // ([_PullUpVersion]。前はバナーの横に出していた)。
-                const Expanded(child: Align(alignment: Alignment.centerLeft, child: RasqLogo(height: 64))),
+                // D-624: 右へ 40px。押すと Web コンソール、長押しで版の名前のチップ([_SidebarLogo])。
+                Expanded(child: Align(alignment: Alignment.centerLeft, child: _SidebarLogo(onOpen: () => openWebConsole(context, ref, onDone: handle.close)))),
                 // … の左横 (D-272 → D-291): **いま使っていない RASQ アカウント**(ゲスト = 「この端末のみ」のバンドルも含む)を、2 つまで。
                 // 押すと、そのアカウントに切り替える(開いたアカウントページの履歴を出すのは、やめた)。
                 for (final r in others.take(2))
@@ -191,7 +194,7 @@ class RasqSidebar extends ConsumerWidget {
               RasqListTile(title: context.l10n.shellSidebarDevCatalog, leading: const Icon(Icons.widgets_outlined), chevron: false, divider: false, onTap: () => go(Routes.catalog)),
               RasqListTile(title: context.l10n.shellSidebarDevWasmPlugin, leading: const Icon(Icons.extension_outlined), chevron: false, divider: false, onTap: () => go(Routes.wasmDev)),
             ],
-            _PullUpVersion(child: RasqListTile(title: context.l10n.shellSidebarWebConsole, leading: const Icon(Icons.language), chevron: false, divider: false, onTap: () {})),
+            _PullUpVersion(child: RasqListTile(title: context.l10n.shellSidebarWebConsole, leading: const Icon(Icons.language), chevron: false, divider: false, onTap: () => openWebConsole(context, ref, onDone: handle.close))),
           ]),
         ),
       ),
@@ -298,6 +301,81 @@ class _PullUpVersionState extends State<_PullUpVersion> with SingleTickerProvide
               ),
             ),
           ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Web コンソール (D-624): 設定した Central の `/console` をブラウザで開く。Central が無ければ、そう知らせる。
+Future<void> openWebConsole(BuildContext context, WidgetRef ref, {VoidCallback? onDone}) async {
+  final url = ref.read(centralBaseUrlProvider)?.resolve('/console');
+  if (url == null) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.shellSidebarWebConsoleNoCentral)));
+    return;
+  }
+  onDone?.call();
+  await launchUrl(url, mode: LaunchMode.externalApplication);
+}
+
+/// サイドバーの 📡RASQ (D-624): 左から 40px 寄せて置く。押すと Web コンソール、長押しで版の名前のチップを数秒出す。
+class _SidebarLogo extends StatefulWidget {
+  const _SidebarLogo({required this.onOpen});
+  final VoidCallback onOpen;
+
+  static const double inset = 40;
+
+  @override
+  State<_SidebarLogo> createState() => _SidebarLogoState();
+}
+
+class _SidebarLogoState extends State<_SidebarLogo> {
+  bool _chip = false;
+  int _shown = 0;
+
+  void _showChip() {
+    final n = ++_shown;
+    setState(() => _chip = true);
+    Future<void>.delayed(const Duration(seconds: 4), () {
+      if (mounted && n == _shown) setState(() => _chip = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(left: _SidebarLogo.inset),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Semantics(
+          button: true,
+          label: context.l10n.shellSidebarLogoSemantics,
+          onLongPressHint: context.l10n.shellSidebarLogoLongPressHint,
+          child: InkWell(
+            key: const ValueKey('sidebar.logo'),
+            borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
+            onTap: widget.onOpen,
+            onLongPress: _showChip,
+            child: const RasqLogo(height: 64),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 160),
+          alignment: Alignment.topLeft,
+          child: !_chip
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: RasqSpacing.xs),
+                  child: Container(
+                    key: const ValueKey('sidebar.logo.versionChip'),
+                    padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.sm, vertical: 3),
+                    decoration: ShapeDecoration(
+                      color: scheme.secondaryContainer,
+                      shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+                    ),
+                    child: Text(rasqReleaseName, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSecondaryContainer)),
+                  ),
+                ),
         ),
       ]),
     );
