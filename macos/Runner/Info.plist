@@ -17,6 +17,19 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<!-- rasq:// のリンク (D-621): Mastodon の連携の戻り(rasq://oauth?state&receipt、D-593)と、Central の「アプリで開く」。
+	     届いたリンクは AppDelegate が flutter/navigation へ渡す。 -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>rasq.links</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>rasq</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>RASQ</string>
 	<key>CFBundleName</key>

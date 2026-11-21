@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,5 +59,16 @@ void main() {
     await tester.binding.defaultBinaryMessenger.handlePlatformMessage('flutter/navigation', other, (_) {});
     await tester.pumpAndSettle();
     expect(find.text('home'), findsOneWidget);
+  });
+
+  // macOS (D-621): rasq の scheme が無いと、ブラウザの着地ページから戻れず受領証が届かない(Mastodon にログインできない)。
+  // AppDelegate は届いたリンクを上と同じ flutter/navigation の pushRouteInformation に載せる。
+  test('macOS も rasq:// を受け、flutter/navigation へ渡す', () {
+    final plist = File('macos/Runner/Info.plist').readAsStringSync();
+    expect(RegExp(r'<key>CFBundleURLSchemes</key>\s*<array>\s*<string>rasq</string>').hasMatch(plist), isTrue);
+    final delegate = File('macos/Runner/AppDelegate.swift').readAsStringSync();
+    expect(delegate, contains('addApplicationLifecycleDelegate(linkForwarder)'));
+    expect(delegate, contains('"flutter/navigation"'));
+    expect(delegate, contains('"pushRouteInformation"'));
   });
 }
