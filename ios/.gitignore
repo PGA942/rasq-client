@@ -32,3 +32,8 @@ Runner/GeneratedPluginRegistrant.*
 !default.mode2v3
 !default.pbxuser
 !default.perspectivev3
+
+# Safari 拡張のアイコン (D-632): 上の `Icon?`(macOS の Icon\r 用)が大文字小文字を区別しない git で `icons` に当たり、
+# フォルダごと無視されて、きれいに取得したところからのビルドが「icons が無い」で落ちていた。
+!RasqRedirect/Resources/icons/
+!RasqRedirect/Resources/icons/*.png
