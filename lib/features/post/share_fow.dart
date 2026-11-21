@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
+import '../../shell/header_account_button.dart' show showAccountPickerPanel;
 import 'post_menu.dart';
 import 'share_out.dart';
 import '../compose/account_select.dart';
@@ -95,10 +96,11 @@ Future<void> showPostShareFow(WidgetRef ref, Post post, {int column = 0, MediaIt
               tooltip: candidates.length > 1 ? ctx.l10n.postShareAccountTooltip : ctx.l10n.postShareAccountFixedTooltip,
               onTap: candidates.length <= 1
                   ? null
+                  // スレッドページの < の右のアイコンと同じアカウントの選択 (D-630。前は SNS アカウントだけのドロップダウン):
+                  // 上に RASQ アカウント、下に SNS アカウント。受け取ったアカウントに印。
                   : () async {
-                      final box = ctx.findRenderObject() as RenderBox;
-                      final pick = await pickAccountSession(manager, id: 'post.share.account', anchor: box.localToGlobal(Offset.zero) & box.size, sessions: candidates, selected: s);
-                      if (pick != null) selected.value = pick;
+                      final pick = await showAccountPickerPanel(ctx, ref, id: 'post.share.account', accounts: [for (final c in candidates) c.account], selected: s.account, marked: [post.account], markLabel: ctx.l10n.postDetailOpenedAccount);
+                      if (pick != null) selected.value = candidates.where((c) => c.account == pick).firstOrNull ?? selected.value;
                     },
             ),
           );
@@ -241,7 +243,8 @@ class _ShareBodyState extends ConsumerState<_ShareBody> {
         const SizedBox(width: RasqSpacing.sm),
         _ShareChip(key: const ValueKey('post.share.otherAccount'), icon: Icons.switch_account_outlined, label: context.l10n.postShareOtherAccount, onTap: () => widget.onComposer(widget.link)),
         // 他のアプリ(OS の共有シート、D-603 / D-604)。限定公開の投稿は外へ出さない。
-        if (widget.media == null && canShareExternally(post)) ...[
+        // 全画面表示のメディアからは、メディアの画像(アカウントのタイル + Share by、D-631)。
+        if (canShareExternally(post)) ...[
           const SizedBox(width: RasqSpacing.sm),
           _ShareChip(
             key: const ValueKey('post.share.external'),
@@ -249,7 +252,8 @@ class _ShareBodyState extends ConsumerState<_ShareBody> {
             label: context.l10n.postShareExternal,
             onTap: () {
               _manager.close(postShareFowId);
-              showExternalPostShare(ref, post, column: widget.column);
+              final media = widget.media;
+              media == null ? showExternalPostShare(ref, post, column: widget.column) : showExternalMediaShare(ref, post, media, column: widget.column);
             },
           ),
         ],

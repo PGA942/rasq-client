@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/shell/header_account_button.dart' show AccountPickerPanel;
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/features/compose/compose_providers.dart';
@@ -118,9 +119,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(clipboard.last, 'https://example.test/notes/p1');
     ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first)).clearSnackBars();
-    // ピル → ドロップダウンで second を選ぶ → 他のアカウントで共有 → second のコンポーザー。
+    // ピル → スレッドページの < の右のアイコンと同じアカウントの選択 (D-630) で second を選ぶ → 他のアカウントで共有 → second のコンポーザー。
     await tester.tap(find.byKey(postShareAccountKey));
     await tester.pumpAndSettle();
+    expect(find.byType(AccountPickerPanel), findsOneWidget, reason: 'RASQ アカウント + SNS アカウントのパネル');
+    expect(find.byKey(const ValueKey('post.share.account.rasqName')), findsOneWidget);
     await tester.tap(find.text('@second@example.test'));
     await tester.pumpAndSettle();
     expect(tester.widget<AccountSelectPill>(find.byKey(postShareAccountKey)).account, acc2);

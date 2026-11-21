@@ -96,6 +96,13 @@ Future<void> showExternalPostShare(WidgetRef ref, Post post, {int column = 0}) {
   );
 }
 
+/// 投稿に付いたメディアを他のアプリで共有する FOW (D-631、全画面表示の共有から)。見本は [MediaShareCard](メディア +
+/// アカウントの情報のタイル + 「Share by 📡RASQ」だけ)。文面は投稿と同じ(URL は投稿)。
+Future<void> showExternalMediaShare(WidgetRef ref, Post post, MediaItem media, {int column = 0}) {
+  if (!canShareExternally(post)) return Future.value();
+  return _showExternalShare(ref, column: column, text: externalPostShareText(post), preview: (_) => MediaShareCard(post: post, media: media));
+}
+
 /// プロフィールを他のアプリで共有する FOW。見本は [ProfileShareCard](D-612)。
 Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {int column = 0, bool avatarRounded = false}) => _showExternalShare(
       ref,
@@ -242,9 +249,9 @@ class ShareQr extends StatelessWidget {
       );
 }
 
-/// 投稿の共有の画像 (D-612): タイムラインと同じ投稿タイルの左端に Central の QR をめり込ませ(投稿の中身は右へずらす)、
-/// アクションバーも出す。アクションバーの共有のボタンは無くし、右端に「Share by 📡RASQ」(ボタンはその左に詰める)。
-/// Central が未設定なら QR の欄は無し。アクションの無い投稿(セッションが無い)は、タイルの右下に「Share by」。
+/// 投稿の共有の画像 (D-612 → D-631): タイムラインと同じ投稿タイルで、Central の QR は**アイコンの下**(D-612 ではタイルの左端に
+/// めり込ませていた)。アクションバーの共有のボタンは無くし、右端に「Share by 📡RASQ」(ボタンはその左に詰める)。
+/// Central が未設定なら QR は無し。アクションの無い投稿(セッションが無い)は、タイルの右下に「Share by」。
 class PostShareCard extends StatelessWidget {
   const PostShareCard({super.key, required this.post, required this.actions, this.qr});
   final Post post;
@@ -252,27 +259,78 @@ class PostShareCard extends StatelessWidget {
   final Uri? qr;
 
   @override
-  Widget build(BuildContext context) => Row(key: const ValueKey('share.external.card'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (qr case final url?) Padding(padding: const EdgeInsets.only(left: RasqSpacing.sm, top: RasqSpacing.md), child: ShareQr(url: url)),
-        Expanded(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            PostRow(post: post, actions: actions, onAction: (action, {args = const {}}) async {}, showReplyParent: false, compactQuote: true, showAllMedia: true, shareEnd: const ShareByMark()),
-            if (actions.isEmpty) const Padding(padding: EdgeInsets.only(right: RasqSpacing.page, bottom: RasqSpacing.xs), child: Align(alignment: Alignment.centerRight, child: ShareByMark())),
-          ]),
+  Widget build(BuildContext context) => Column(key: const ValueKey('share.external.card'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PostRow(
+          post: post,
+          actions: actions,
+          onAction: (action, {args = const {}}) async {},
+          showReplyParent: false,
+          compactQuote: true,
+          showAllMedia: true,
+          shareEnd: const ShareByMark(),
+          belowAvatar: qr == null ? null : ShareQr(url: qr!, size: postShareQrSize),
         ),
+        if (actions.isEmpty) const Padding(padding: EdgeInsets.only(right: RasqSpacing.page, bottom: RasqSpacing.xs), child: Align(alignment: Alignment.centerRight, child: ShareByMark())),
       ]);
 }
 
-/// プロフィールの共有の画像 (D-612): ヘッダーの画像の右に Central の QR、アイコンの横に名前と @ハンドル(白地に黒い字)、
-/// 自己紹介とフォロー / フォロワーの数、左下に「Share by 📡RASQ」。場所・登録日・誕生日・リンクなどの項目は出さない。
+/// 投稿の画像の QR の大きさ(アイコンの列に収まる程度。白い縁 4 を足して 56)。
+const double postShareQrSize = 48;
+
+/// メディアの共有の画像 (D-631): メディアそのものの下に、アカウントの情報のタイル(アイコン・表示名・@ハンドル・SNS)と
+/// 「Share by 📡RASQ」だけ(本文・アクションバー・QR は出さない)。
+class MediaShareCard extends StatelessWidget {
+  const MediaShareCard({super.key, required this.post, required this.media});
+  final Post post;
+  final MediaItem media;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final u = post.author;
+    final url = media.type == MediaType.image ? media.url : (media.thumbnailUrl ?? media.url);
+    final placeholder = ColoredBox(color: scheme.surfaceContainerHighest, child: const SizedBox(height: 200, child: Center(child: Icon(Icons.image_outlined, size: 40))));
+    return Column(key: const ValueKey('share.external.mediaCard'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      !rasqMediaAllowed(context, url) ? placeholder : Image(image: rasqMediaImage(context, url), fit: BoxFit.fitWidth, errorBuilder: (_, _, _) => placeholder),
+      Padding(
+        key: const ValueKey('share.external.mediaAccount'),
+        padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.sm, RasqSpacing.sm),
+        child: Row(children: [
+          RasqAvatar(imageUrl: u.avatarUrl, size: RasqSizes.avatarMd, fallbackLabel: u.displayName),
+          const SizedBox(width: RasqSpacing.sm),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Row(children: [
+                Flexible(child: Text(u.displayName, style: RasqTypography.displayName, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                RasqVerifiedBadge(kind: u.verification, size: 16),
+              ]),
+              Row(children: [
+                Flexible(child: Text('@${u.handle}', style: RasqTypography.handle.copyWith(color: scheme.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                const SizedBox(width: 4),
+                RasqSnsPill(account: u.account, showLabel: false, dotSize: 12),
+              ]),
+            ]),
+          ),
+          const ShareByMark(),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// プロフィールの共有の画像 (D-612 → D-631): 低めのヘッダーの画像に、アイコンを半分めり込ませる(アイコンの中心 = ヘッダーの下端)。
+/// Central の QR も同じ中心線に右端。アイコンの下に名前と @ハンドル(白地に黒い字)、自己紹介は 3 行まで。3 行目の右端に
+/// 「Share by 📡RASQ」(はみ出す分は「…」)。フォロー / フォロワーの数の行・場所・登録日・誕生日・リンクなどは出さない。
 class ProfileShareCard extends StatelessWidget {
   const ProfileShareCard({super.key, required this.profile, this.avatarRounded = false, this.qr});
   final UserProfile profile;
   final bool avatarRounded;
   final Uri? qr;
 
-  static const double _bannerH = 120;
-  static const double _avatar = 64;
+  static const double bannerHeight = 84;
+  static const double avatarSize = 72;
+  static const double qrSize = 64;
+  static const int bioLines = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -281,64 +339,102 @@ class ProfileShareCard extends StatelessWidget {
     const sub = Color(0xFF5F6368);
     final banner = profile.bannerUrl;
     final bio = profile.description?.trim() ?? '';
-    Widget count(int? n, String label) => n == null
-        ? const SizedBox.shrink()
-        : Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('$n', style: RasqTypography.displayName.copyWith(color: ink)),
-            const SizedBox(width: 4),
-            Text(label, style: RasqTypography.bodySmall.copyWith(color: sub)),
-          ]);
+    const qrBox = qrSize + 8; // ShareQr の白い縁
+    // アイコン(白い縁 3 を足した大きさ)の、ヘッダーの下にはみ出す分。
+    const avatarBox = avatarSize + 6;
+    const below = avatarBox / 2;
     return ColoredBox(
       key: const ValueKey('share.external.profileCard'),
       color: Colors.white,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Stack(children: [
-          SizedBox(
-            height: _bannerH,
-            width: double.infinity,
-            child: banner == null || !rasqMediaAllowed(context, banner)
-                ? const ColoredBox(color: Color(0xFFE8EAED))
-                : Image(image: rasqMediaImage(context, banner), fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFE8EAED))),
-          ),
-          // ヘッダーの右に QR。
-          if (qr case final url?) Positioned(right: RasqSpacing.md, top: (_bannerH - 80) / 2, child: ShareQr(url: url, size: 72)),
-        ]),
-        // アイコンの横に名前(白地)。
-        Padding(
-          padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.md, RasqSpacing.page, 0),
-          child: Row(children: [
-            RasqAvatar(imageUrl: u.avatarUrl, size: _avatar, fallbackLabel: u.displayName, rounded: avatarRounded),
-            const SizedBox(width: RasqSpacing.md),
-            Expanded(
-              child: Column(key: const ValueKey('share.external.profileName'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible(child: Text(u.displayName, style: RasqTypography.title.copyWith(color: ink), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  RasqVerifiedBadge(kind: u.verification, size: 18),
-                ]),
-                Row(children: [
-                  Flexible(child: Text('@${u.handle}', style: RasqTypography.handle.copyWith(color: sub), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  const SizedBox(width: 4),
-                  RasqSnsPill(account: u.account, showLabel: false, dotSize: 12),
-                ]),
-              ]),
+        SizedBox(
+          height: bannerHeight + below,
+          child: Stack(clipBehavior: Clip.none, children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: bannerHeight,
+              child: banner == null || !rasqMediaAllowed(context, banner)
+                  ? const ColoredBox(key: ValueKey('share.external.profileBanner'), color: Color(0xFFE8EAED))
+                  : Image(key: const ValueKey('share.external.profileBanner'), image: rasqMediaImage(context, banner), fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFE8EAED))),
             ),
+            // アイコンを半分めり込ませる(白い縁で、ヘッダーとの境目を見せる)。
+            Positioned(
+              left: RasqSpacing.page,
+              top: bannerHeight - avatarBox / 2,
+              child: Container(
+                key: const ValueKey('share.external.profileAvatar'),
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(avatarRounded ? avatarBox * 0.2 : avatarBox)),
+                child: RasqAvatar(imageUrl: u.avatarUrl, size: avatarSize, fallbackLabel: u.displayName, rounded: avatarRounded),
+              ),
+            ),
+            // QR もアイコンと同じ中心線(ヘッダーの下端)に。
+            if (qr case final url?) Positioned(right: RasqSpacing.page, top: bannerHeight - qrBox / 2, child: ShareQr(url: url, size: qrSize)),
           ]),
         ),
-        if (bio.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0),
-            child: Text(bio, style: RasqTypography.body.copyWith(color: ink), maxLines: 6, overflow: TextOverflow.ellipsis),
-          ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0),
-          child: Wrap(spacing: 16, children: [count(profile.followingCount, context.designL10n.designFollowing), count(profile.followersCount, context.designL10n.designFollowers)]),
+          padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm + 3, RasqSpacing.page, 0),
+          child: Column(key: const ValueKey('share.external.profileName'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Flexible(child: Text(u.displayName, style: RasqTypography.title.copyWith(color: ink), maxLines: 1, overflow: TextOverflow.ellipsis)),
+              RasqVerifiedBadge(kind: u.verification, size: 18),
+            ]),
+            Row(children: [
+              Flexible(child: Text('@${u.handle}', style: RasqTypography.handle.copyWith(color: sub), maxLines: 1, overflow: TextOverflow.ellipsis)),
+              const SizedBox(width: 4),
+              RasqSnsPill(account: u.account, showLabel: false, dotSize: 12),
+            ]),
+          ]),
         ),
-        // 左下に「Share by 📡RASQ」。
-        const Padding(
-          padding: EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.xs, RasqSpacing.page, RasqSpacing.xs),
-          child: Align(alignment: Alignment.centerLeft, child: ShareByMark(onWhite: true)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.xs),
+          child: ShareBioWithMark(text: bio, style: RasqTypography.body.copyWith(color: ink), maxLines: bioLines),
         ),
       ]),
     );
   }
+}
+
+/// 自己紹介 + 「Share by 📡RASQ」(D-631): [maxLines] 行まで。最後の行の右端に印を置き、その行の字ははみ出す分を「…」にする
+/// (「{説明 3 行目}… Share by 📡RASQ」)。字が短ければ、印は字の次の行(字が無ければ 1 行)の右寄せ。
+class ShareBioWithMark extends StatelessWidget {
+  const ShareBioWithMark({super.key, required this.text, required this.style, this.maxLines = 3});
+  final String text;
+  final TextStyle style;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        const mark = ShareByMark(onWhite: true);
+        if (text.isEmpty) return const Align(key: ValueKey('share.external.bio'), alignment: Alignment.centerRight, child: mark);
+        // 最後の行より前の行まで(maxLines - 1 行)に入る分を、全部の幅で測って切り出す。
+        final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: Directionality.of(context), textScaler: MediaQuery.textScalerOf(context), maxLines: maxLines - 1)
+          ..layout(maxWidth: c.maxWidth);
+        final lines = tp.computeLineMetrics();
+        var head = text, rest = '';
+        if (tp.didExceedMaxLines && lines.isNotEmpty) {
+          final last = lines.last;
+          final end = tp.getLineBoundary(tp.getPositionForOffset(Offset(c.maxWidth, last.baseline - last.ascent / 2))).end;
+          head = text.substring(0, end).trimRight();
+          rest = text.substring(end).replaceAll('\n', ' ').trimLeft();
+        }
+        tp.dispose();
+        final headText = Text(head, style: style, maxLines: maxLines - 1, overflow: TextOverflow.clip);
+        return Column(key: const ValueKey('share.external.bio'), crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          if (rest.isEmpty) ...[
+            // 全部が前の行までに入る: 印は次の行の右寄せ(字の行の幅は変えない)。
+            headText,
+            const Align(alignment: Alignment.centerRight, child: mark),
+          ] else ...[
+            headText,
+            Row(children: [
+              Expanded(child: Text(rest, key: const ValueKey('share.external.bioLast'), style: style, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              const SizedBox(width: RasqSpacing.sm),
+              mark,
+            ]),
+          ],
+        ]);
+      });
 }

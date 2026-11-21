@@ -73,7 +73,7 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar});
 
   final Post post;
   final List<ActionDescriptor> actions;
@@ -127,6 +127,9 @@ class PostRow extends ConsumerStatefulWidget {
 
   /// 共有の画像の見本 (D-612): 共有のボタンの代わりに、アクションバーの右端に置くもの(「Share by RASQ」)。
   final Widget? shareEnd;
+
+  /// アイコンの下に置くもの(他のアプリへ共有する画像の QR、D-631)。[RasqPostTile.belowAvatar]。
+  final Widget? belowAvatar;
 
   /// リプライ元の添付サマリー(「N件の添付ファイル」「1件の添付リンク」)。
   static String? attachmentSummaryOf(Post p) {
@@ -415,6 +418,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       createdAt: post.createdAt,
       nameSpans: nameSpans,
       avatarRounded: resolved.rounded,
+      belowAvatar: widget.belowAvatar,
       repostedBy: post.repostedBy,
       bannerIcon: widget.bannerIcon,
       bannerText: widget.bannerText,
