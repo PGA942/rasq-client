@@ -675,11 +675,12 @@ class SafetyDetail extends StatelessWidget {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.key_outlined, size: 16),
               const SizedBox(width: 6),
-              Expanded(child: Text(p.reason.isEmpty ? p.permission : '${p.permission} — ${p.reason}', style: RasqTypography.bodySmall)),
+              Expanded(child: Text(safetyPermissionLine(p), style: webPermissionStrength(p.permission)?.strong == true ? RasqTypography.bodySmall.copyWith(color: scheme.error) : RasqTypography.bodySmall)),
             ]),
           ),
       ],
       Padding(padding: const EdgeInsets.only(top: RasqSpacing.md, bottom: RasqSpacing.xs), child: Text(context.l10n.storeSafetyExternalHeader, style: RasqTypography.listTile)),
+      if (safety.webHosts.isNotEmpty) Text(context.l10n.storeSafetyWebHosts(safety.webHosts.join(context.l10n.storeListSeparator)), style: RasqTypography.bodySmall),
       Text(safety.externalHosts.isEmpty ? context.l10n.storeSafetyNoHosts : context.l10n.storeSafetyHosts(safety.externalHosts.join(context.l10n.storeListSeparator)), style: RasqTypography.bodySmall),
       if (safety.dataHandling.isNotEmpty) Text(context.l10n.storeSafetyDataHandling(safety.dataHandling), style: RasqTypography.bodySmall),
       if (safety.externalSdks.isNotEmpty) Text(context.l10n.storeSafetySdks(safety.externalSdks.join(context.l10n.storeListSeparator)), style: RasqTypography.bodySmall),
@@ -695,4 +696,11 @@ class SafetyDetail extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// 安全性のブロックの権限の 1 行 (D-033 / D-636): `権限 — 用途の理由`。Web の権限は強さの説明(開くだけ / 毎回許す / 送信はあなた)を前に足す。
+String safetyPermissionLine(PermissionEntry p) {
+  final web = webPermissionStrength(p.permission);
+  final head = web == null ? p.permission : '${p.permission}(${web.text})';
+  return p.reason.isEmpty ? head : '$head — ${p.reason}';
 }

@@ -346,5 +346,13 @@
   "storePageBookmarkAdd": "加入书签",
   "storePageBookmarkFailed": "无法更新书签：{error}",
   "storeNeedsServer": "连接 RASQ 服务器后即可使用{feature}",
-  "storeNoListing": "没有上架信息"
+  "storeNoListing": "没有上架信息",
+  "storePermWeb": "网页",
+  "storePermWebDescription": "插件会在 RASQ 中打开网页或显示嵌入内容。网页会以你的登录状态打开，但只“打开”或“嵌入”的插件无法读取页面内容",
+  "storeWebOpenOnly": "仅打开，无法读取内容",
+  "storeWebEmbed": "仅显示嵌入内容，不使用你的登录",
+  "storeWebRead": "读取屏幕上的文字，仅在你每次允许时",
+  "storeWebFill": "填写输入栏，发送由你按下",
+  "storeSafetyWebHosts": "在网页栏中打开的域名：{hosts}",
+  "storeScopeWebHost": "在网页栏中打开 {host}"
 }

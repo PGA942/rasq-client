@@ -1181,6 +1181,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeCreateMissingAccount': [],
     'homeCreateNeedsRasqAccount': ['label'],
     'homeCreateNone': [],
+    'homeCreatePluginGone': [],
     'homeCreatePost': [],
     'homeEditorBlur': [],
     'homeEditorCropRotate': [],
@@ -5131,6 +5132,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storePermStorageDescription': [],
     'storePermUi': [],
     'storePermUiDescription': [],
+    'storePermWeb': [],
+    'storePermWebDescription': [],
     'storePermissionsAddedList': ['permissions'],
     'storePkgAssetNotListed': ['path'],
     'storePkgAssetsShape': [],
@@ -5267,12 +5270,14 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeSafetyNoPermissions': [],
     'storeSafetyRuntimeHeader': [],
     'storeSafetySdks': ['sdks'],
+    'storeSafetyWebHosts': ['hosts'],
     'storeScopeDataHandling': ['text'],
     'storeScopeHost': ['host'],
     'storeScopeInstance': [],
     'storeScopePermission': ['permission'],
     'storeScopeReason': ['permission', 'reason'],
     'storeScopeSlot': ['slot'],
+    'storeScopeWebHost': ['host'],
     'storeSearchFailed': [],
     'storeSearchNoRecentMatches': [],
     'storeSearchNoRecentPosts': [],
@@ -5370,6 +5375,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeVersionsRemove': [],
     'storeVersionsRemoved': ['version'],
     'storeVersionsUsers': ['count'],
+    'storeWebEmbed': [],
+    'storeWebFill': [],
+    'storeWebOpenOnly': [],
+    'storeWebRead': [],
     'storeWidenedNoRecord': [],
     'storeWidenedOver': ['items'],
     'swingActionFailed': ['error'],
@@ -6101,6 +6110,33 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'vcViewerShareNotYet': [],
     'vcViewerSharedBy': ['name'],
     'vcYou': [],
+    'webColumnBandOpenedBy': ['name'],
+    'webColumnBandOutside': ['name'],
+    'webColumnLoginAccount': [],
+    'webColumnLoginApp': [],
+    'webColumnLoginNotIsolated': [],
+    'webColumnLoginPlugin': [],
+    'webColumnUnsupported': [],
+    'webLoginSafeModeSubtitle': [],
+    'webLoginSafeModeSupervised': [],
+    'webLoginSafeModeTitle': [],
+    'webLoginScopeAccount': [],
+    'webLoginScopeAccountSubtitle': [],
+    'webLoginScopeApp': [],
+    'webLoginScopeAppSubtitle': [],
+    'webLoginScopePlugin': [],
+    'webLoginScopePluginSubtitle': [],
+    'webLoginScopeTitle': [],
+    'webLoginSettingsLead': [],
+    'webLoginSettingsRowSubtitle': [],
+    'webLoginSettingsTitle': [],
+    'webLoginStoreAccount': [],
+    'webLoginStoreRemove': [],
+    'webLoginStoreSubtitle': ['hosts', 'date'],
+    'webLoginStoresEmpty': [],
+    'webLoginStoresPruned': ['count'],
+    'webLoginStoresTitle': ['count', 'limit'],
+    'webLoginStrongNote': [],
   };
 
   @override
@@ -9591,6 +9627,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get homeCreateNone => RasqLangOverride.text(localeName, domain, 'homeCreateNone') ?? base.homeCreateNone;
+
+  @override
+  String get homeCreatePluginGone => RasqLangOverride.text(localeName, domain, 'homeCreatePluginGone') ?? base.homeCreatePluginGone;
 
   @override
   String get homeCreatePost => RasqLangOverride.text(localeName, domain, 'homeCreatePost') ?? base.homeCreatePost;
@@ -21443,6 +21482,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get storePermUiDescription => RasqLangOverride.text(localeName, domain, 'storePermUiDescription') ?? base.storePermUiDescription;
 
   @override
+  String get storePermWeb => RasqLangOverride.text(localeName, domain, 'storePermWeb') ?? base.storePermWeb;
+
+  @override
+  String get storePermWebDescription => RasqLangOverride.text(localeName, domain, 'storePermWebDescription') ?? base.storePermWebDescription;
+
+  @override
   String storePermissionsAddedList(String permissions) => RasqLangOverride.text(localeName, domain, 'storePermissionsAddedList', {'permissions': permissions}) ?? base.storePermissionsAddedList(permissions);
 
   @override
@@ -21851,6 +21896,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String storeSafetySdks(String sdks) => RasqLangOverride.text(localeName, domain, 'storeSafetySdks', {'sdks': sdks}) ?? base.storeSafetySdks(sdks);
 
   @override
+  String storeSafetyWebHosts(String hosts) => RasqLangOverride.text(localeName, domain, 'storeSafetyWebHosts', {'hosts': hosts}) ?? base.storeSafetyWebHosts(hosts);
+
+  @override
   String storeScopeDataHandling(String text) => RasqLangOverride.text(localeName, domain, 'storeScopeDataHandling', {'text': text}) ?? base.storeScopeDataHandling(text);
 
   @override
@@ -21867,6 +21915,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String storeScopeSlot(String slot) => RasqLangOverride.text(localeName, domain, 'storeScopeSlot', {'slot': slot}) ?? base.storeScopeSlot(slot);
+
+  @override
+  String storeScopeWebHost(String host) => RasqLangOverride.text(localeName, domain, 'storeScopeWebHost', {'host': host}) ?? base.storeScopeWebHost(host);
 
   @override
   String get storeSearchFailed => RasqLangOverride.text(localeName, domain, 'storeSearchFailed') ?? base.storeSearchFailed;
@@ -22158,6 +22209,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String storeVersionsUsers(int count) => RasqLangOverride.text(localeName, domain, 'storeVersionsUsers', {'count': count}) ?? base.storeVersionsUsers(count);
+
+  @override
+  String get storeWebEmbed => RasqLangOverride.text(localeName, domain, 'storeWebEmbed') ?? base.storeWebEmbed;
+
+  @override
+  String get storeWebFill => RasqLangOverride.text(localeName, domain, 'storeWebFill') ?? base.storeWebFill;
+
+  @override
+  String get storeWebOpenOnly => RasqLangOverride.text(localeName, domain, 'storeWebOpenOnly') ?? base.storeWebOpenOnly;
+
+  @override
+  String get storeWebRead => RasqLangOverride.text(localeName, domain, 'storeWebRead') ?? base.storeWebRead;
 
   @override
   String get storeWidenedNoRecord => RasqLangOverride.text(localeName, domain, 'storeWidenedNoRecord') ?? base.storeWidenedNoRecord;
@@ -24351,4 +24414,85 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get vcYou => RasqLangOverride.text(localeName, domain, 'vcYou') ?? base.vcYou;
+
+  @override
+  String webColumnBandOpenedBy(String name) => RasqLangOverride.text(localeName, domain, 'webColumnBandOpenedBy', {'name': name}) ?? base.webColumnBandOpenedBy(name);
+
+  @override
+  String webColumnBandOutside(String name) => RasqLangOverride.text(localeName, domain, 'webColumnBandOutside', {'name': name}) ?? base.webColumnBandOutside(name);
+
+  @override
+  String get webColumnLoginAccount => RasqLangOverride.text(localeName, domain, 'webColumnLoginAccount') ?? base.webColumnLoginAccount;
+
+  @override
+  String get webColumnLoginApp => RasqLangOverride.text(localeName, domain, 'webColumnLoginApp') ?? base.webColumnLoginApp;
+
+  @override
+  String get webColumnLoginNotIsolated => RasqLangOverride.text(localeName, domain, 'webColumnLoginNotIsolated') ?? base.webColumnLoginNotIsolated;
+
+  @override
+  String get webColumnLoginPlugin => RasqLangOverride.text(localeName, domain, 'webColumnLoginPlugin') ?? base.webColumnLoginPlugin;
+
+  @override
+  String get webColumnUnsupported => RasqLangOverride.text(localeName, domain, 'webColumnUnsupported') ?? base.webColumnUnsupported;
+
+  @override
+  String get webLoginSafeModeSubtitle => RasqLangOverride.text(localeName, domain, 'webLoginSafeModeSubtitle') ?? base.webLoginSafeModeSubtitle;
+
+  @override
+  String get webLoginSafeModeSupervised => RasqLangOverride.text(localeName, domain, 'webLoginSafeModeSupervised') ?? base.webLoginSafeModeSupervised;
+
+  @override
+  String get webLoginSafeModeTitle => RasqLangOverride.text(localeName, domain, 'webLoginSafeModeTitle') ?? base.webLoginSafeModeTitle;
+
+  @override
+  String get webLoginScopeAccount => RasqLangOverride.text(localeName, domain, 'webLoginScopeAccount') ?? base.webLoginScopeAccount;
+
+  @override
+  String get webLoginScopeAccountSubtitle => RasqLangOverride.text(localeName, domain, 'webLoginScopeAccountSubtitle') ?? base.webLoginScopeAccountSubtitle;
+
+  @override
+  String get webLoginScopeApp => RasqLangOverride.text(localeName, domain, 'webLoginScopeApp') ?? base.webLoginScopeApp;
+
+  @override
+  String get webLoginScopeAppSubtitle => RasqLangOverride.text(localeName, domain, 'webLoginScopeAppSubtitle') ?? base.webLoginScopeAppSubtitle;
+
+  @override
+  String get webLoginScopePlugin => RasqLangOverride.text(localeName, domain, 'webLoginScopePlugin') ?? base.webLoginScopePlugin;
+
+  @override
+  String get webLoginScopePluginSubtitle => RasqLangOverride.text(localeName, domain, 'webLoginScopePluginSubtitle') ?? base.webLoginScopePluginSubtitle;
+
+  @override
+  String get webLoginScopeTitle => RasqLangOverride.text(localeName, domain, 'webLoginScopeTitle') ?? base.webLoginScopeTitle;
+
+  @override
+  String get webLoginSettingsLead => RasqLangOverride.text(localeName, domain, 'webLoginSettingsLead') ?? base.webLoginSettingsLead;
+
+  @override
+  String get webLoginSettingsRowSubtitle => RasqLangOverride.text(localeName, domain, 'webLoginSettingsRowSubtitle') ?? base.webLoginSettingsRowSubtitle;
+
+  @override
+  String get webLoginSettingsTitle => RasqLangOverride.text(localeName, domain, 'webLoginSettingsTitle') ?? base.webLoginSettingsTitle;
+
+  @override
+  String get webLoginStoreAccount => RasqLangOverride.text(localeName, domain, 'webLoginStoreAccount') ?? base.webLoginStoreAccount;
+
+  @override
+  String get webLoginStoreRemove => RasqLangOverride.text(localeName, domain, 'webLoginStoreRemove') ?? base.webLoginStoreRemove;
+
+  @override
+  String webLoginStoreSubtitle(String hosts, String date) => RasqLangOverride.text(localeName, domain, 'webLoginStoreSubtitle', {'hosts': hosts, 'date': date}) ?? base.webLoginStoreSubtitle(hosts, date);
+
+  @override
+  String get webLoginStoresEmpty => RasqLangOverride.text(localeName, domain, 'webLoginStoresEmpty') ?? base.webLoginStoresEmpty;
+
+  @override
+  String webLoginStoresPruned(int count) => RasqLangOverride.text(localeName, domain, 'webLoginStoresPruned', {'count': count}) ?? base.webLoginStoresPruned(count);
+
+  @override
+  String webLoginStoresTitle(int count, int limit) => RasqLangOverride.text(localeName, domain, 'webLoginStoresTitle', {'count': count, 'limit': limit}) ?? base.webLoginStoresTitle(count, limit);
+
+  @override
+  String get webLoginStrongNote => RasqLangOverride.text(localeName, domain, 'webLoginStrongNote') ?? base.webLoginStrongNote;
 }

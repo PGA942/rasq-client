@@ -156,5 +156,6 @@
   "homeMediaLimitMenuLimit": "添付を 4 枚までにする",
   "homeMediaLimitMenuAll": "添付を全部横に送る",
   "homeMediaLimitMenuEditBar": "アクションバーを編集",
-  "@homeMediaLimitMenuEditBar": {"description": "「4 枚まで」の切り替えボタンの長押しメニュー。設定 → プラグインボタンのページを開く"}
+  "@homeMediaLimitMenuEditBar": {"description": "「4 枚まで」の切り替えボタンの長押しメニュー。設定 → プラグインボタンのページを開く"},
+  "homeCreatePluginGone": "(使えないプラグインのボタン)"
 }

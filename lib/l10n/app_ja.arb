@@ -4613,6 +4613,7 @@
   "@homeMediaLimitMenuEditBar": {
     "description": "「4 枚まで」の切り替えボタンの長押しメニュー。設定 → プラグインボタンのページを開く"
   },
+  "homeCreatePluginGone": "(使えないプラグインのボタン)",
   "iconThemeEditorTitle": "アイコンにテーマを埋め込む",
   "@iconThemeEditorTitle": {
     "description": "テーマ編集 / アイコンのテーマ(D-577〜D-581)"
@@ -18857,6 +18858,29 @@
     }
   },
   "storeNoListing": "掲載がありません",
+  "storePermWeb": "Web ページ",
+  "storePermWebDescription": "プラグインが RASQ の中で Web ページを開いたり、埋め込みを出したりします。ページはあなたのログインのまま開きますが、「開く」「埋め込む」だけのプラグインはページの中身を読めません",
+  "storeWebOpenOnly": "開くだけ・中身は読めません",
+  "storeWebEmbed": "埋め込みを出すだけ・ログインは使いません",
+  "storeWebRead": "画面の文字を読む・毎回あなたが許したときだけ",
+  "storeWebFill": "入力欄に書き込む・送信はあなたが押します",
+  "storeSafetyWebHosts": "Web カラムで開くドメイン: {hosts}",
+  "@storeSafetyWebHosts": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      }
+    }
+  },
+  "storeScopeWebHost": "Web カラムで開くドメイン {host}",
+  "@storeScopeWebHost": {
+    "description": "広がるもの(Web カラムのドメイン)",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "storeCatalogMisskeyName": "Misskey コネクタ",
   "storeCatalogMisskeySummary": "Misskey を RASQ に繋ぐ SNS プラグイン(wasm サンプル)。TL 取得/投稿/リアクション/絵文字/投稿加工まで一式。",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample の Rust 製 wasm プラグインです。sns.login / sns.timeline / post.transform / tl.sort などの契約(PROTOCOL.md)を実装し、RRL タイルで TL を描画します。ノード定義を持たない投稿加工は、取得ノードに渡す直前に適用されます。",
@@ -22455,5 +22479,75 @@
         "type": "String"
       }
     }
-  }
+  },
+  "webColumnBandOpenedBy": "{name} が開いたページ",
+  "@webColumnBandOpenedBy": {
+    "description": "name はプラグインの名前",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "webColumnBandOutside": "{name} の宣言の外のページ",
+  "@webColumnBandOutside": {
+    "description": "name はプラグインの名前",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "webColumnLoginApp": "アプリ全体のログイン",
+  "webColumnLoginAccount": "RASQ アカウントのログイン",
+  "webColumnLoginPlugin": "このプラグインだけのログイン",
+  "webColumnLoginNotIsolated": "アプリ全体のログイン(この端末では分けられません)",
+  "webColumnUnsupported": "この端末では、アプリの中で Web ページを開けません",
+  "webLoginStoresPruned": "Web ページのログインの置き場が上限を超えたので、古いもの {count} つを消しました",
+  "@webLoginStoresPruned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "webLoginSettingsTitle": "Web ページのログイン",
+  "webLoginSettingsRowSubtitle": "プラグインが開く Web ページのログインの分け方",
+  "webLoginSettingsLead": "プラグインが開く Web ページ(Web カラム)は、ここで選んだ置き場のログインで開きます。置き場はこの端末の中だけにあり、RASQ のサーバーには送りません",
+  "webLoginSafeModeTitle": "セーフモード",
+  "webLoginSafeModeSubtitle": "オンの間は、どのプラグインもそのプラグインだけのログインで開きます",
+  "webLoginSafeModeSupervised": "見守られている端末では、いつもオンです",
+  "webLoginScopeTitle": "分け方",
+  "webLoginScopePlugin": "プラグインごと",
+  "webLoginScopePluginSubtitle": "いちばん安全。プラグインごとにログインし直します",
+  "webLoginScopeAccount": "RASQ アカウントごと",
+  "webLoginScopeAccountSubtitle": "一度ログインすれば、そのアカウントのどのプラグインの Web カラムでも使えます",
+  "webLoginScopeApp": "アプリ全体で 1 つ",
+  "webLoginScopeAppSubtitle": "アプリの中のブラウザと同じログイン。アカウントを切り替えても変わりません",
+  "webLoginStrongNote": "画面の文字を読む・入力欄に書き込むプラグインは、ここの選択に関係なく、いつもそのプラグインだけのログインで開きます",
+  "webLoginStoresTitle": "発行済みのログインの置き場({count} / {limit})",
+  "@webLoginStoresTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "webLoginStoresEmpty": "まだありません",
+  "webLoginStoreAccount": "RASQ アカウントの置き場",
+  "webLoginStoreSubtitle": "{hosts} · 最後に使った日 {date}",
+  "@webLoginStoreSubtitle": {
+    "placeholders": {
+      "hosts": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "webLoginStoreRemove": "消す"
 }

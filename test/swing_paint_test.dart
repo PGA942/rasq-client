@@ -55,7 +55,7 @@ class _InProcessSlotRuntime implements SlotRuntime {
   void dispose() => controller.dispose();
 }
 
-Future<SlotRuntime> _inProcessLoader(Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute}) async {
+Future<SlotRuntime> _inProcessLoader(Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute, Set<String>? webHosts}) async {
   final env = RasqHostEnvironment(fowPermissions: fowPermissions, appFns: appFns, permissions: permissions, fetchHosts: fetchHosts, gpuCompute: gpuCompute);
   final c = WasmPluginController(wasmBytes: bytes, env: env, fuelPerCall: fuelPerCall)..load();
   if (c.lastError != null && c.document == null) {

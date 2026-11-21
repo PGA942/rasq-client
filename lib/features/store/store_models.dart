@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:rasq_plugin_api/rasq_plugin_api.dart' show RasqPermissions;
 
 import '../../l10n/l10n.dart';
 
@@ -222,6 +223,7 @@ enum PermissionKind {
   sns,
   dm,
   gpuMl,
+  web,
   clipboard,
   background,
   ui,
@@ -234,6 +236,7 @@ enum PermissionKind {
         sns => appL10n.storePermSns,
         dm => appL10n.storePermDm,
         gpuMl => appL10n.storePermGpuMl,
+        web => appL10n.storePermWeb,
         clipboard => appL10n.storePermClipboard,
         background => appL10n.storePermBackground,
         ui => appL10n.storePermUi,
@@ -247,6 +250,7 @@ enum PermissionKind {
         sns => appL10n.storePermSnsDescription,
         dm => appL10n.storePermDmDescription,
         gpuMl => appL10n.storePermGpuMlDescription,
+        web => appL10n.storePermWebDescription,
         clipboard => appL10n.storePermClipboardDescription,
         background => appL10n.storePermBackgroundDescription,
         ui => appL10n.storePermUiDescription,
@@ -261,7 +265,9 @@ enum PermissionKind {
       'fs' || 'file' || 'files' => files,
       'sns' || 'post' || 'account' || 'timeline' || 'tl' => sns,
       'dm' => dm,
-      'gpu' || 'gpu_ml' || 'ml' || 'model' => gpuMl,
+      'gpu' || 'gpu_ml' || 'ml' || 'model' || 'ocr' => gpuMl,
+      // Web カラム・埋め込み・画面の文字 (契約 v0.27、D-636)。
+      'web' => web,
       'clipboard' => clipboard,
       'background' || 'bg' => background,
       'fow' || 'ui' || 'widget' || 'action' => ui,
@@ -278,6 +284,15 @@ enum PermissionKind {
     return [for (final k in PermissionKind.values) if (map[k] case final list?) PermissionGroup(k, list)];
   }
 }
+
+/// Web の権限の強さ (D-636): 利用者に見せる平易な説明と、強い(赤で出す)か。Web の権限でなければ null。
+({String text, bool strong})? webPermissionStrength(String permission) => switch (permission) {
+      RasqPermissions.webOpen => (text: appL10n.storeWebOpenOnly, strong: false),
+      RasqPermissions.webEmbed => (text: appL10n.storeWebEmbed, strong: false),
+      RasqPermissions.webRead => (text: appL10n.storeWebRead, strong: true),
+      'web.fill' => (text: appL10n.storeWebFill, strong: true),
+      _ => null,
+    };
 
 /// 同じ種別の権限のまとまり(「プライバシーと必要な権限」の 1 フレーム)。
 @immutable
@@ -300,6 +315,7 @@ class SafetyBlock {
     this.usesGpu = false,
     this.externalSdks = const [],
     this.adPlacements = const [],
+    this.webHosts = const [],
   });
 
   final List<String> rasqFeatures;
@@ -312,6 +328,9 @@ class SafetyBlock {
   final List<String> externalSdks;
   final List<String> adPlacements;
 
+  /// Web カラムで開くドメイン(マニフェストの `web.hosts`、契約 v0.27、D-636)。ストアの目次が持っていなければ空。
+  final List<String> webHosts;
+
   /// 端末に控える形([InstalledInfo]。`fromJson` で読み戻せる)。
   Map<String, Object?> toJson() => {
         'rasqFeatures': rasqFeatures,
@@ -323,6 +342,7 @@ class SafetyBlock {
         'usesGpu': usesGpu,
         'externalSdks': externalSdks,
         'adPlacements': adPlacements,
+        if (webHosts.isNotEmpty) 'webHosts': webHosts,
       };
 
   factory SafetyBlock.fromJson(Map<String, Object?> j) => SafetyBlock(
@@ -335,6 +355,7 @@ class SafetyBlock {
         usesGpu: j['usesGpu'] == true,
         externalSdks: _strings(j['externalSdks']),
         adPlacements: _strings(j['adPlacements']),
+        webHosts: _strings(j['webHosts']),
       );
 }
 

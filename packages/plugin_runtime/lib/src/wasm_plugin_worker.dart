@@ -175,6 +175,7 @@ Future<void> _workerMain(List<Object?> init) async {
             onStorageWrite: (ns, key, value) => respond.send({'storage': {'ns': ns, 'key': key, 'value': value}}),
             permissions: config.permissions,
             fetchHosts: config.fetchHosts,
+            webHosts: config.webHosts,
             instanceAllowed: config.instanceAllowed,
             gpuCompute: config.gpuCompute,
           );

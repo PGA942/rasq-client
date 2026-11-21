@@ -346,5 +346,13 @@
   "storePageBookmarkAdd": "加入書籤",
   "storePageBookmarkFailed": "無法更新書籤：{error}",
   "storeNeedsServer": "連線 RASQ 伺服器後即可使用{feature}",
-  "storeNoListing": "沒有上架資訊"
+  "storeNoListing": "沒有上架資訊",
+  "storePermWeb": "網頁",
+  "storePermWebDescription": "外掛會在 RASQ 中開啟網頁或顯示嵌入內容。網頁會以你的登入狀態開啟，但只「開啟」或「嵌入」的外掛無法讀取頁面內容",
+  "storeWebOpenOnly": "僅開啟，無法讀取內容",
+  "storeWebEmbed": "僅顯示嵌入內容，不使用你的登入",
+  "storeWebRead": "讀取畫面上的文字，僅在你每次允許時",
+  "storeWebFill": "填寫輸入欄，送出由你按下",
+  "storeSafetyWebHosts": "在網頁欄中開啟的網域：{hosts}",
+  "storeScopeWebHost": "在網頁欄中開啟 {host}"
 }

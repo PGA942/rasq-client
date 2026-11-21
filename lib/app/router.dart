@@ -62,6 +62,8 @@ import '../features/onboarding/server_signup.dart';
 import '../features/lists/lists_screens.dart';
 import '../features/relational/relational_engine.dart';
 import '../features/relational/relational_event_screen.dart';
+import '../features/web/web_column.dart';
+import '../features/web/web_login_settings_screen.dart';
 import '../features/bookmarks/bookmarks_screen.dart';
 import '../features/users/follow_requests_screen.dart';
 import '../features/users/follows_screen.dart';
@@ -214,6 +216,9 @@ abstract final class Routes {
   /// アクセストークンの管理 (D-617)。
   static const settingsTokens = '/settings/tokens';
 
+  /// Web ページのログイン (D-635)。
+  static const settingsWebLogin = '/settings/web-login';
+
   /// 検索 / トレンドの CDN (D-620)。
   static const settingsSearchCdn = '/settings/search-cdn';
 
@@ -256,6 +261,9 @@ abstract final class Routes {
 
   /// 関連TL のイベントのページ (D-037)。各タブの下にも置く (D-434)。
   static const relationalEvent = '/relational/event';
+
+  /// プラグインの Web カラム (D-634)。extra = WebColumnSession。
+  static const webColumn = '/web';
 
   /// RASQ リスト / 公開した RASQ クリップ (D-343/D-344)。id か共有コード。
   static String rasqCollection(String idOrCode) => '/rasq-collections/${Uri.encodeComponent(idOrCode)}';
@@ -346,6 +354,9 @@ GoRoute get _rasqAccountRoute => GoRoute(path: 'rasq/:handle', builder: (_, s) =
 /// `relational/event` — 関連TL のイベントのページ (D-434)。アカウントページ (D-425) と同じく各タブの下にも置き、
 /// 第3カラムに開いたページが第2カラムへ移るときに使う。タブの外からはアプリ直下の `/relational/event`。
 GoRoute get _relationalEventRoute => GoRoute(path: 'relational/event', builder: (_, s) => RelationalEventScreen(event: s.extra! as ConversationEvent));
+
+/// プラグインの Web カラム (D-634)。中身(WebView)は extra の [WebColumnSession] が持つ(カラムを移っても読み直さない)。
+GoRoute get _webColumnRoute => GoRoute(path: 'web', builder: (_, s) => WebColumnScreen(session: s.extra! as WebColumnSession));
 
 /// 入口の振り分け (D-138 → D-301 → D-318)。null = その場所のまま。
 ///
@@ -457,6 +468,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   _userRoute,
                   _rasqAccountRoute,
                   _relationalEventRoute,
+                  _webColumnRoute,
                   // 第3カラムのビューワーが第2カラムへ移るとき (D-413)。
                   GoRoute(path: 'swing', builder: (_, s) => SwingViewerScreen(startAuthor: s.uri.queryParameters['author'], mine: s.uri.queryParameters['mine'] == '1')),
                 ]),
@@ -468,10 +480,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   _userRoute,
                   _rasqAccountRoute,
                   _relationalEventRoute,
+                  _webColumnRoute,
                 ]),
               ]),
-              StatefulShellBranch(routes: [GoRoute(path: Routes.vc, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.vc, child: VcScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute])]),
-              StatefulShellBranch(routes: [GoRoute(path: Routes.notifications, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.notifications, child: NotificationsScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, GoRoute(path: 'requests', builder: (_, _) => const FollowRequestsScreen())])]),
+              StatefulShellBranch(routes: [GoRoute(path: Routes.vc, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.vc, child: VcScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, _webColumnRoute])]),
+              StatefulShellBranch(routes: [GoRoute(path: Routes.notifications, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.notifications, child: NotificationsScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, _webColumnRoute, GoRoute(path: 'requests', builder: (_, _) => const FollowRequestsScreen())])]),
               StatefulShellBranch(routes: [
                 GoRoute(path: Routes.dm, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.dm, child: DmScreen()), routes: [
                   GoRoute(path: 'room/:peerId', builder: (_, s) => DmRoomScreen(peerId: s.pathParameters['peerId']!, room: s.extra is DmRoom ? s.extra as DmRoom : null)),
@@ -479,6 +492,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   _userRoute,
                   _rasqAccountRoute,
                   _relationalEventRoute,
+                  _webColumnRoute,
                 ]),
               ]),
             ],
@@ -498,6 +512,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: 'notify-token', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const NotifyTokenScreen()),
             // アクセストークンの管理 (D-617) と、RASQ 向けの別の鍵を取る画面 (D-618)。
             GoRoute(path: 'tokens', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const TokensScreen()),
+            GoRoute(path: 'web-login', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const WebLoginSettingsScreen()),
             // 検索 / トレンドの CDN (D-620)。
             GoRoute(path: 'search-cdn', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const SearchCdnScreen()),
             GoRoute(path: 'rasq-key/:key', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqKeyScreen(accountKey: s.pathParameters['key']!)),
@@ -553,6 +568,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: Routes.composerConfig, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ComposerConfigScreen()),
           GoRoute(path: '/clips/detail', parentNavigatorKey: _appNavigatorKey, builder: (_, state) => ClipTimelineScreen(clip: state.extra! as ClipInfo)),
           GoRoute(path: Routes.relationalEvent, parentNavigatorKey: _appNavigatorKey, builder: (_, state) => RelationalEventScreen(event: state.extra! as ConversationEvent)),
+          GoRoute(path: Routes.webColumn, parentNavigatorKey: _appNavigatorKey, builder: (_, state) => WebColumnScreen(session: state.extra! as WebColumnSession)),
           GoRoute(path: '/feeds/:uri', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => FeedTimelineScreen(uri: Uri.decodeComponent(s.pathParameters['uri']!), info: s.extra is FeedInfo ? s.extra as FeedInfo : null)),
           GoRoute(path: Routes.lists, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ListsScreen(), routes: [
             GoRoute(path: 'import', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ListImportScreen()),

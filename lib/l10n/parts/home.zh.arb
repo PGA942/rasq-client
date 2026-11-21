@@ -125,5 +125,6 @@
   "homeBarNoHidden": "没有隐藏的按钮",
   "homeBarHiddenLabel": "已隐藏（点击显示）：",
   "homeBarShowHidden": "显示 {label}",
-  "homeBarResetOrder": "恢复默认排列"
+  "homeBarResetOrder": "恢复默认排列",
+  "homeCreatePluginGone": "（无法使用的插件按钮）"
 }

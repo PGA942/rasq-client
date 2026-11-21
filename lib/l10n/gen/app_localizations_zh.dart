@@ -4359,6 +4359,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeMediaLimitMenuEditBar => 'アクションバーを編集';
 
   @override
+  String get homeCreatePluginGone => '（无法使用的插件按钮）';
+
+  @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
 
   @override
@@ -18695,6 +18698,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeNoListing => '没有上架信息';
 
   @override
+  String get storePermWeb => '网页';
+
+  @override
+  String get storePermWebDescription =>
+      '插件会在 RASQ 中打开网页或显示嵌入内容。网页会以你的登录状态打开，但只“打开”或“嵌入”的插件无法读取页面内容';
+
+  @override
+  String get storeWebOpenOnly => '仅打开，无法读取内容';
+
+  @override
+  String get storeWebEmbed => '仅显示嵌入内容，不使用你的登录';
+
+  @override
+  String get storeWebRead => '读取屏幕上的文字，仅在你每次允许时';
+
+  @override
+  String get storeWebFill => '填写输入栏，发送由你按下';
+
+  @override
+  String storeSafetyWebHosts(String hosts) {
+    return '在网页栏中打开的域名：$hosts';
+  }
+
+  @override
+  String storeScopeWebHost(String host) {
+    return '在网页栏中打开 $host';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 连接器';
 
   @override
@@ -21917,6 +21949,98 @@ class AppLocalizationsZh extends AppLocalizations {
   String vcRoomLiveBy(String name, String kind) {
     return '$name 正在$kind';
   }
+
+  @override
+  String webColumnBandOpenedBy(String name) {
+    return '由 $name 打开的页面';
+  }
+
+  @override
+  String webColumnBandOutside(String name) {
+    return '$name 声明范围之外的页面';
+  }
+
+  @override
+  String get webColumnLoginApp => '整个应用的登录';
+
+  @override
+  String get webColumnLoginAccount => '此 RASQ 账号的登录';
+
+  @override
+  String get webColumnLoginPlugin => '仅此插件的登录';
+
+  @override
+  String get webColumnLoginNotIsolated => '整个应用的登录（此设备无法分开）';
+
+  @override
+  String get webColumnUnsupported => '此设备无法在应用内打开网页';
+
+  @override
+  String webLoginStoresPruned(int count) {
+    return '网页登录存储超过上限，已删除最旧的 $count 个';
+  }
+
+  @override
+  String get webLoginSettingsTitle => '网页登录';
+
+  @override
+  String get webLoginSettingsRowSubtitle => '插件打开的网页如何分开登录';
+
+  @override
+  String get webLoginSettingsLead =>
+      '插件打开的网页（网页栏）会使用这里所选存储中的登录。存储只在此设备上，不会发送到 RASQ 的服务器';
+
+  @override
+  String get webLoginSafeModeTitle => '安全模式';
+
+  @override
+  String get webLoginSafeModeSubtitle => '开启期间，每个插件都用自己专用的登录打开';
+
+  @override
+  String get webLoginSafeModeSupervised => '受监护的设备上始终开启';
+
+  @override
+  String get webLoginScopeTitle => '分开方式';
+
+  @override
+  String get webLoginScopePlugin => '每个插件';
+
+  @override
+  String get webLoginScopePluginSubtitle => '最安全。每个插件都要重新登录';
+
+  @override
+  String get webLoginScopeAccount => '每个 RASQ 账号';
+
+  @override
+  String get webLoginScopeAccountSubtitle => '登录一次后，此账号下所有插件的网页栏都能使用';
+
+  @override
+  String get webLoginScopeApp => '整个应用共用一个';
+
+  @override
+  String get webLoginScopeAppSubtitle => '与应用内浏览器相同的登录，切换账号也不变';
+
+  @override
+  String get webLoginStrongNote => '会读取屏幕文字或填写输入栏的插件，无论这里如何选择，都始终使用自己专用的登录';
+
+  @override
+  String webLoginStoresTitle(int count, int limit) {
+    return '已发放的登录存储（$count / $limit）';
+  }
+
+  @override
+  String get webLoginStoresEmpty => '还没有';
+
+  @override
+  String get webLoginStoreAccount => 'RASQ 账号的存储';
+
+  @override
+  String webLoginStoreSubtitle(String hosts, String date) {
+    return '$hosts · 最后使用 $date';
+  }
+
+  @override
+  String get webLoginStoreRemove => '删除';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -26078,6 +26202,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeBarResetOrder => '恢復預設排列';
+
+  @override
+  String get homeCreatePluginGone => '（無法使用的外掛按鈕）';
 
   @override
   String get langPackHeader => '語言包';
@@ -39807,6 +39934,35 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get storeNoListing => '沒有上架資訊';
 
   @override
+  String get storePermWeb => '網頁';
+
+  @override
+  String get storePermWebDescription =>
+      '外掛會在 RASQ 中開啟網頁或顯示嵌入內容。網頁會以你的登入狀態開啟，但只「開啟」或「嵌入」的外掛無法讀取頁面內容';
+
+  @override
+  String get storeWebOpenOnly => '僅開啟，無法讀取內容';
+
+  @override
+  String get storeWebEmbed => '僅顯示嵌入內容，不使用你的登入';
+
+  @override
+  String get storeWebRead => '讀取畫面上的文字，僅在你每次允許時';
+
+  @override
+  String get storeWebFill => '填寫輸入欄，送出由你按下';
+
+  @override
+  String storeSafetyWebHosts(String hosts) {
+    return '在網頁欄中開啟的網域：$hosts';
+  }
+
+  @override
+  String storeScopeWebHost(String host) {
+    return '在網頁欄中開啟 $host';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 連接器';
 
   @override
@@ -42974,4 +43130,96 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String vcRoomLiveBy(String name, String kind) {
     return '$name 正在$kind';
   }
+
+  @override
+  String webColumnBandOpenedBy(String name) {
+    return '由 $name 開啟的頁面';
+  }
+
+  @override
+  String webColumnBandOutside(String name) {
+    return '$name 宣告範圍之外的頁面';
+  }
+
+  @override
+  String get webColumnLoginApp => '整個 App 的登入';
+
+  @override
+  String get webColumnLoginAccount => '此 RASQ 帳號的登入';
+
+  @override
+  String get webColumnLoginPlugin => '僅此外掛的登入';
+
+  @override
+  String get webColumnLoginNotIsolated => '整個 App 的登入（此裝置無法分開）';
+
+  @override
+  String get webColumnUnsupported => '此裝置無法在 App 內開啟網頁';
+
+  @override
+  String webLoginStoresPruned(int count) {
+    return '網頁登入儲存超過上限，已刪除最舊的 $count 個';
+  }
+
+  @override
+  String get webLoginSettingsTitle => '網頁登入';
+
+  @override
+  String get webLoginSettingsRowSubtitle => '外掛開啟的網頁如何分開登入';
+
+  @override
+  String get webLoginSettingsLead =>
+      '外掛開啟的網頁（網頁欄）會使用這裡所選儲存中的登入。儲存只在此裝置上，不會傳送到 RASQ 的伺服器';
+
+  @override
+  String get webLoginSafeModeTitle => '安全模式';
+
+  @override
+  String get webLoginSafeModeSubtitle => '開啟期間，每個外掛都用自己專用的登入開啟';
+
+  @override
+  String get webLoginSafeModeSupervised => '受監護的裝置上一律開啟';
+
+  @override
+  String get webLoginScopeTitle => '分開方式';
+
+  @override
+  String get webLoginScopePlugin => '每個外掛';
+
+  @override
+  String get webLoginScopePluginSubtitle => '最安全。每個外掛都要重新登入';
+
+  @override
+  String get webLoginScopeAccount => '每個 RASQ 帳號';
+
+  @override
+  String get webLoginScopeAccountSubtitle => '登入一次後，此帳號下所有外掛的網頁欄都能使用';
+
+  @override
+  String get webLoginScopeApp => '整個 App 共用一個';
+
+  @override
+  String get webLoginScopeAppSubtitle => '與 App 內瀏覽器相同的登入，切換帳號也不變';
+
+  @override
+  String get webLoginStrongNote => '會讀取畫面文字或填寫輸入欄的外掛，無論這裡如何選擇，都一律使用自己專用的登入';
+
+  @override
+  String webLoginStoresTitle(int count, int limit) {
+    return '已發放的登入儲存（$count / $limit）';
+  }
+
+  @override
+  String get webLoginStoresEmpty => '還沒有';
+
+  @override
+  String get webLoginStoreAccount => 'RASQ 帳號的儲存';
+
+  @override
+  String webLoginStoreSubtitle(String hosts, String date) {
+    return '$hosts · 最後使用 $date';
+  }
+
+  @override
+  String get webLoginStoreRemove => '刪除';
 }

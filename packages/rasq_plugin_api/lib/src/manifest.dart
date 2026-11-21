@@ -34,6 +34,13 @@ abstract final class RasqPermissions {
   /// ページ型の共有セッション(サーバー変数 / サーバー関数、契約 v0.18 §2.13、D-357)。
   static const sharedSession = 'shared.session';
 
+  /// Web カラムと埋め込み・文字を読む(契約 v0.27、D-634 / D-636)。`web.open` は `web.hosts` のドメインだけ、
+  /// `web.read` は `web.open` と一緒で毎回利用者が許す(審査は必ず人まで)、`ocr` は端末の中だけ。
+  static const webOpen = 'web.open';
+  static const webEmbed = 'web.embed';
+  static const webRead = 'web.read';
+  static const ocr = 'ocr';
+
   /// `storage.*` の `ns` に対応する権限名。未知の ns は未知の権限名になり、
   /// どの宣言にも一致しないので拒否される。
   static String storageFor(String ns) => 'storage.$ns';
@@ -45,6 +52,7 @@ abstract final class RasqPermissions {
     render, replaceTile, transformContent, tagMedia, replaceMedia,
     registerAction, decorateAvatar, fowWidget, fowInterstitial, fowSystem,
     network, gpuMl, storageSafe, storageUnsafe, autoHook, sharedSession,
+    webOpen, webEmbed, webRead, ocr,
   };
 }
 

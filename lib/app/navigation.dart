@@ -16,6 +16,7 @@ import 'router.dart';
 import '../features/media/viewer_sequence.dart';
 import '../features/plugins/media_plugin_panel.dart';
 import '../features/plugins/pro_media_editor_screen.dart';
+import '../features/web/web_column.dart';
 import 'dart:typed_data';
 import '../l10n/l10n.dart';
 
@@ -109,6 +110,14 @@ extension RasqNavigation on BuildContext {
     final loc = inTab ? '$_tabBase${Routes.relationalEvent}' : Routes.relationalEvent;
     if (inTab && openPageInPanes(this, id: 'relational:${event.id}', title: appL10n.appNavPostTitle, location: loc, extra: event, builder: (_) => RelationalEventScreen(event: event))) return;
     push(loc, extra: event);
+  }
+
+  /// プラグインの Web カラム (D-634): ほかのページと同じく、幅の広い画面のタブの中では**第3カラム**、ほかは全画面のルート。
+  void pushWebColumn(WebColumnSession session) {
+    final inTab = _inTab;
+    final loc = inTab ? '$_tabBase${Routes.webColumn}' : Routes.webColumn;
+    if (inTab && openPageInPanes(this, id: 'web:${session.pluginId}', title: session.initialUrl.host, location: loc, extra: session, builder: (_) => WebColumnScreen(session: session))) return;
+    push(loc, extra: session);
   }
 
   /// フォロー中 / フォロワーの一覧。[account] (D-469) は [pushUser] と同じ(ユーザーページを引いたアカウント)。

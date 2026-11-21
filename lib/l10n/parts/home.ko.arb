@@ -125,5 +125,6 @@
   "homeBarNoHidden": "숨긴 버튼이 없습니다",
   "homeBarHiddenLabel": "숨김 (누르면 표시):",
   "homeBarShowHidden": "{label} 표시",
-  "homeBarResetOrder": "기본 순서로 되돌리기"
+  "homeBarResetOrder": "기본 순서로 되돌리기",
+  "homeCreatePluginGone": "(사용할 수 없는 플러그인 버튼)"
 }

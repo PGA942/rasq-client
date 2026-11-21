@@ -167,7 +167,7 @@ void main() {
       File('$path.sig.json').writeAsStringSync(jsonEncode(sig));
 
       final loads = <bool>[];
-      Future<SlotRuntime> loader(Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute}) async {
+      Future<SlotRuntime> loader(Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute, Set<String>? webHosts}) async {
         loads.add(gpuCompute);
         return FakeSlotRuntime(
           manifest: {'id': 'net.example.later', 'name': 'later', 'version': '0.1.0', 'kind': 'action', 'slots': ['tl'], 'permissions': [RasqPermissions.gpuMl]},
