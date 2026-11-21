@@ -115,6 +115,7 @@ class RasqHostEnvironment {
     this.appFns = const {},
     this.permissions = const {},
     this.fetchHosts = const {},
+    this.webHosts = const {},
     this.instanceAllowed = false,
     this.gpuCompute = false,
     this.onStorageWrite,
@@ -146,6 +147,14 @@ class RasqHostEnvironment {
   /// 完全一致 / `*.example.com` / `*`。既定は空集合 = どこにも繋げない。
   /// `network` 権限があっても、ここが空で [instanceHost] も無ければ全部 E01。
   final Set<String> fetchHosts;
+
+  /// マニフェスト `web.hosts`(契約 v0.27、D-634): `web.open` / `web.navigate` で開いてよいドメイン。
+  /// 完全一致 / `*.example.com`。`*`(どこでも)は Web カラムでは認めない。既定は空集合 = どこも開けない。
+  final Set<String> webHosts;
+
+  /// この環境が出した Web カラムの id(`web.navigate` / `web.close` はこれだけ受ける)。
+  final Set<String> _webSurfaces = {};
+  int _webSeq = 0;
 
   /// マニフェスト `network.instance`: セッションのインスタンスへ繋いでよいか。
   /// 偽なら [grantInstance] は何もしない(宣言していない権限を、呼び出し側の
@@ -338,6 +347,11 @@ class RasqHostEnvironment {
         throw _HostFnError('E01', 'gpu.compute requires the native runtime (fall back to ml.infer)');
       case RasqHostFns.wasmCall || RasqHostFns.storeRead || RasqHostFns.geometryLookup:
         throw _HostFnError('E01', '$fn not wired yet');
+      case RasqHostFns.webOpen || RasqHostFns.webNavigate || RasqHostFns.webClose:
+        return _web(fn, args);
+      case RasqHostFns.webRead || RasqHostFns.ocrRead:
+        // 契約 v0.27 §2.16。受け付けて requestId を返す形は rasq-client 第4回(OCR と読む帯)で入れる。
+        throw _HostFnError('E01', '$fn not wired yet');
       case RasqHostFns.toast ||
             RasqHostFns.soundPlay ||
             RasqHostFns.clipboardSet ||
@@ -376,6 +390,39 @@ class RasqHostEnvironment {
     }
   }
 
+  /// Web カラム (契約 v0.27 §2.15、D-634)。権限 `web.open` + アプリ側の許可 ([appFns]) + `web.hosts` のドメインの https だけ。
+  /// `web.open` はここで Web カラムの id を決めて返し、アプリへは `surface` を足して fire-and-forget で中継する
+  /// (開くのは UI 側で非同期。fow.open の `{opened: true}` と同じ「受理」)。
+  Map<String, Object?> _web(String fn, Map<String, Object?> args) {
+    final relay = onAppFn;
+    if (relay == null) throw _HostFnError('E01', '$fn not wired');
+    if (!appFns.contains(fn) || !permissions.contains(RasqPermissions.webOpen)) throw _HostFnError('E01', '$fn not permitted');
+    if (fn != RasqHostFns.webOpen) {
+      final surface = args['surface'];
+      if (surface is! String || !_webSurfaces.contains(surface)) throw _HostFnError('D01', '$fn: unknown surface');
+      if (fn == RasqHostFns.webClose) {
+        _webSurfaces.remove(surface);
+        relay(fn, {'surface': surface});
+        return const {};
+      }
+    } else if (args['token'] is! String) {
+      throw _HostFnError('D01', '$fn: token required');
+    }
+    final url = webUrlPermitted('${args['url'] ?? ''}', webHosts);
+    if (url == null) throw _HostFnError('E01', '$fn: url not permitted (https + manifest web.hosts only)');
+    if (fn == RasqHostFns.webNavigate) {
+      relay(fn, {'surface': args['surface'], 'url': '$url'});
+      return const {};
+    }
+    // 1 つのプラグインが同時に開けるのは 1 つ(2 度目は前のカラムを差し替える)。
+    final surface = 'web-${++_webSeq}';
+    _webSurfaces
+      ..clear()
+      ..add(surface);
+    relay(fn, {'token': args['token'], 'url': '$url', 'surface': surface, if (args['title'] is String) 'title': args['title']});
+    return {'surface': surface};
+  }
+
   /// `storage.*` は名前空間ごとに別権限 (`storage.safe` / `storage.unsafe`)。
   void _requireStorage(Map<String, Object?> args) {
     final ns = _storageNs(args);
@@ -412,6 +459,16 @@ bool fetchHostPermitted(String host, Set<String> patterns) {
     }
   }
   return false;
+}
+
+/// Web カラム (契約 v0.27 §2.15) で開いてよい URL か。`https` で、ホストが [patterns](`web.hosts`)にあること。
+/// `*`(どこでも)は Web カラムでは効かない(`net.fetch` の開発用の `*` とは違う)。ユーザー名・パスワードの入った URL も断る。
+/// 開いてよければ正規化した [Uri]、だめなら null。
+Uri? webUrlPermitted(String raw, Set<String> patterns) {
+  final u = Uri.tryParse(raw.trim());
+  if (u == null || !u.isScheme('https') || u.host.isEmpty || u.userInfo.isNotEmpty) return null;
+  final narrowed = {for (final p in patterns) if (p.trim() != '*') p};
+  return fetchHostPermitted(u.host, narrowed) ? u : null;
 }
 
 class _HostFnError implements Exception {

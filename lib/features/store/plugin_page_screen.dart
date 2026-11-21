@@ -370,7 +370,7 @@ class _PluginPageScreenState extends ConsumerState<PluginPageScreen> {
                 for (final p in g.entries)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 2),
-                    child: Text('${p.permission} — ${p.reason}', style: RasqTypography.caption.copyWith(height: 1.4), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    child: Text(safetyPermissionLine(p), style: RasqTypography.caption.copyWith(height: 1.4, color: webPermissionStrength(p.permission)?.strong == true ? Theme.of(context).colorScheme.error : null), maxLines: 2, overflow: TextOverflow.ellipsis),
                   ),
               ]),
             ),
@@ -386,6 +386,7 @@ class _PluginPageScreenState extends ConsumerState<PluginPageScreen> {
             header: Text(context.l10n.storeSafetyExternalHeader, style: RasqTypography.listTile),
             body: Text(
               [
+                if (d.safety.webHosts.isNotEmpty) context.l10n.storeSafetyWebHosts(d.safety.webHosts.join(context.l10n.storeListSeparator)),
                 d.safety.externalHosts.isEmpty ? context.l10n.storeSafetyNoHosts : context.l10n.storeSafetyHosts(d.safety.externalHosts.join(context.l10n.storeListSeparator)),
                 if (d.safety.dataHandling.isNotEmpty) d.safety.dataHandling,
                 if (d.safety.externalSdks.isNotEmpty) context.l10n.storeSafetySdks(d.safety.externalSdks.join(context.l10n.storeListSeparator)),

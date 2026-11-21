@@ -38,6 +38,7 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     SettingsRow(l.settingsSectionsPluginsComposerTitle, route: '/settings/dsl/plugins.composer'),
     SettingsRow(l.settingsSectionsPluginsTimelineTitle, route: '/settings/dsl/plugins.timeline'),
     SettingsRow(l.settingsSectionsPluginsStoreTitle, subtitle: l.settingsSectionsPluginsStoreSubtitle, route: Routes.store),
+    SettingsRow(l.webLoginSettingsTitle, subtitle: l.webLoginSettingsRowSubtitle, route: Routes.settingsWebLogin),
     SettingsRow(l.settingsSectionsPluginsTelemetryTitle, subtitle: l.settingsSectionsPluginsTelemetrySubtitle, detail: l.settingsSectionsPluginsTelemetryDetail, route: '/settings/dsl/plugins.telemetry'),
   ]),
   'sns': SettingsSection(l.settingsSectionsSnsTitle, [

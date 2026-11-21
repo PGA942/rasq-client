@@ -4605,6 +4605,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeMediaLimitMenuEditBar => 'Edit action bar';
 
   @override
+  String get homeCreatePluginGone => '(Plugin button unavailable)';
+
+  @override
   String get iconThemeEditorTitle => 'Embed a theme in your icon';
 
   @override
@@ -19726,6 +19729,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeNoListing => 'No listing';
 
   @override
+  String get storePermWeb => 'Web pages';
+
+  @override
+  String get storePermWebDescription =>
+      'The plugin opens web pages or shows embeds inside RASQ. Pages open with your sign-in, but plugins that only open or embed pages can\'t read what\'s on them';
+
+  @override
+  String get storeWebOpenOnly => 'opens only, can\'t read the page';
+
+  @override
+  String get storeWebEmbed => 'shows embeds only, without your sign-in';
+
+  @override
+  String get storeWebRead =>
+      'reads text on screen, only when you allow it each time';
+
+  @override
+  String get storeWebFill => 'fills in fields, you press send yourself';
+
+  @override
+  String storeSafetyWebHosts(String hosts) {
+    return 'Domains opened in a web column: $hosts';
+  }
+
+  @override
+  String storeScopeWebHost(String host) {
+    return 'Opens $host in a web column';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey connector';
 
   @override
@@ -23100,4 +23133,117 @@ class AppLocalizationsEn extends AppLocalizations {
   String vcRoomLiveBy(String name, String kind) {
     return '$name: $kind in progress';
   }
+
+  @override
+  String webColumnBandOpenedBy(String name) {
+    return 'Opened by $name';
+  }
+
+  @override
+  String webColumnBandOutside(String name) {
+    return 'Outside the pages $name declared';
+  }
+
+  @override
+  String get webColumnLoginApp => 'App-wide sign-in';
+
+  @override
+  String get webColumnLoginAccount => 'Sign-in for this RASQ account';
+
+  @override
+  String get webColumnLoginPlugin => 'Sign-in for this plugin only';
+
+  @override
+  String get webColumnLoginNotIsolated =>
+      'App-wide sign-in (this device can\'t keep them separate)';
+
+  @override
+  String get webColumnUnsupported =>
+      'Web pages can\'t be opened inside the app on this device';
+
+  @override
+  String webLoginStoresPruned(int count) {
+    return 'Too many web sign-in stores, so the $count oldest were removed';
+  }
+
+  @override
+  String get webLoginSettingsTitle => 'Web page sign-in';
+
+  @override
+  String get webLoginSettingsRowSubtitle =>
+      'How sign-ins are kept apart for web pages opened by plugins';
+
+  @override
+  String get webLoginSettingsLead =>
+      'Web pages opened by plugins (web columns) use the sign-in from the store you choose here. Stores stay on this device and are never sent to RASQ\'s servers';
+
+  @override
+  String get webLoginSafeModeTitle => 'Safe mode';
+
+  @override
+  String get webLoginSafeModeSubtitle =>
+      'While on, every plugin opens pages with a sign-in of its own';
+
+  @override
+  String get webLoginSafeModeSupervised => 'Always on for supervised devices';
+
+  @override
+  String get webLoginScopeTitle => 'Keep sign-ins apart by';
+
+  @override
+  String get webLoginScopePlugin => 'Each plugin';
+
+  @override
+  String get webLoginScopePluginSubtitle =>
+      'Safest. You sign in again for each plugin';
+
+  @override
+  String get webLoginScopeAccount => 'Each RASQ account';
+
+  @override
+  String get webLoginScopeAccountSubtitle =>
+      'Sign in once and every plugin\'s web column for that account can use it';
+
+  @override
+  String get webLoginScopeApp => 'One for the whole app';
+
+  @override
+  String get webLoginScopeAppSubtitle =>
+      'Same sign-in as the in-app browser, even if you switch accounts';
+
+  @override
+  String get webLoginStrongNote =>
+      'Plugins that read text on screen or fill in fields always use a sign-in of their own, whatever you choose here';
+
+  @override
+  String webLoginStoresTitle(int count, int limit) {
+    return 'Issued sign-in stores ($count / $limit)';
+  }
+
+  @override
+  String get webLoginStoresEmpty => 'None yet';
+
+  @override
+  String get webLoginStoreAccount => 'RASQ account store';
+
+  @override
+  String webLoginStoreSubtitle(String hosts, String date) {
+    return '$hosts · last used $date';
+  }
+
+  @override
+  String get webLoginStoreRemove => 'Remove';
+
+  @override
+  String get webEmbedLoading => 'Loading the embed…';
+
+  @override
+  String get webEmbedsTitle => 'Embeds';
+
+  @override
+  String get webEmbedsOfficialTitle => 'Official embeds (X, YouTube, Bluesky)';
+
+  @override
+  String get webEmbedsOfficialSubtitle =>
+      'Shows links in posts with each service\'s official embed. Loading an embed tells that service which post you\'re viewing (your sign-in isn\'t used)';
 }

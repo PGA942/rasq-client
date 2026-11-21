@@ -130,5 +130,6 @@
   "homeMediaLimitOnTooltip": "Show all attachments (now up to 4; long-press for menu)",
   "homeMediaLimitMenuLimit": "Show up to 4 attachments",
   "homeMediaLimitMenuAll": "Scroll through all attachments",
-  "homeMediaLimitMenuEditBar": "Edit action bar"
+  "homeMediaLimitMenuEditBar": "Edit action bar",
+  "homeCreatePluginGone": "(Plugin button unavailable)"
 }

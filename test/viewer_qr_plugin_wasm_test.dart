@@ -182,7 +182,7 @@ void main() {
           sessionStorageProvider.overrideWithValue(storage),
           pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => [post]))),
           // 本物の wasm を同期のコントローラで(ワーカーの isolate はテストの疑似非同期では進まない)。予算はホストが決めたものをそのまま。
-          slotRuntimeLoaderProvider.overrideWithValue((bytes, {required source, required fowPermissions, required appFns, required permissions, required fuelPerCall, required fetchHosts, required gpuCompute}) async {
+          slotRuntimeLoaderProvider.overrideWithValue((bytes, {required source, required fowPermissions, required appFns, required permissions, required fuelPerCall, required fetchHosts, required gpuCompute, webHosts}) async {
             budgets.add(fuelPerCall);
             final c = WasmPluginController(wasmBytes: bytes, fuelPerCall: fuelPerCall, env: RasqHostEnvironment(permissions: permissions, fowPermissions: fowPermissions, appFns: appFns, fetchHosts: fetchHosts))..load();
             return _SyncSlotRuntime(c);

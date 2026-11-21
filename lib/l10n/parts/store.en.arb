@@ -346,5 +346,13 @@
   "storePageBookmarkAdd": "Bookmark",
   "storePageBookmarkFailed": "Couldn't update bookmark: {error}",
   "storeNeedsServer": "{feature} is available when connected to the RASQ server",
-  "storeNoListing": "No listing"
+  "storeNoListing": "No listing",
+  "storePermWeb": "Web pages",
+  "storePermWebDescription": "The plugin opens web pages or shows embeds inside RASQ. Pages open with your sign-in, but plugins that only open or embed pages can't read what's on them",
+  "storeWebOpenOnly": "opens only, can't read the page",
+  "storeWebEmbed": "shows embeds only, without your sign-in",
+  "storeWebRead": "reads text on screen, only when you allow it each time",
+  "storeWebFill": "fills in fields, you press send yourself",
+  "storeSafetyWebHosts": "Domains opened in a web column: {hosts}",
+  "storeScopeWebHost": "Opens {host} in a web column"
 }

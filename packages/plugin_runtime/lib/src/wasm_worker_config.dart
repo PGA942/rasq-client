@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 /// その場で組み立てる。alert は自動確認、ログはメッセージでメインへ流す。
 @immutable
 class WasmWorkerConfig {
-  const WasmWorkerConfig({required this.wasmBytes, this.nativeFetch = true, this.seedStorage = const {}, this.fowPermissions = const {'widget'}, this.appFns = const {}, this.permissions = const {}, this.fuelPerCall, this.fetchHosts = const {}, this.instanceAllowed = false, this.gpuCompute = false});
+  const WasmWorkerConfig({required this.wasmBytes, this.nativeFetch = true, this.seedStorage = const {}, this.fowPermissions = const {'widget'}, this.appFns = const {}, this.permissions = const {}, this.fuelPerCall, this.fetchHosts = const {}, this.webHosts = const {}, this.instanceAllowed = false, this.gpuCompute = false});
 
   final Uint8List wasmBytes;
   final bool nativeFetch;
@@ -27,6 +27,9 @@ class WasmWorkerConfig {
 
   /// マニフェスト `network.hosts` (schema v0.12)。空 = どこにも繋げない。
   final Set<String> fetchHosts;
+
+  /// マニフェスト `web.hosts`(契約 v0.27、D-634): Web カラムで開いてよいドメイン。空 = どこも開けない。
+  final Set<String> webHosts;
 
   /// マニフェスト `network.instance`: セッションのインスタンスを後から
   /// 許可してよいか(`grantHost`)。偽なら grant は無視される。

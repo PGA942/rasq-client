@@ -33,6 +33,10 @@ import '../vc/astell_providers.dart';
 import 'fetch_shape_telemetry.dart';
 import 'sideload_trust.dart';
 import '../settings/blocked_words.dart' show blockedWordsArea, blockedWordsKey;
+import '../web/embeds.dart' show EmbedDecl;
+import '../web/web_column.dart';
+import '../web/web_login_store.dart';
+import '../../app/router.dart' show Routes, routerProvider;
 
 /// スロットプラグイン (D-167、契約 = `plugin-sample/CONTRACT.md`)。
 ///
@@ -48,7 +52,7 @@ import '../settings/blocked_words.dart' show blockedWordsArea, blockedWordsKey;
 /// `plugin.manifest` の答え。
 @immutable
 class SlotManifest {
-  const SlotManifest({required this.id, required String name, this.version = '0.0.0', this.kind = 'action', String description = '', this.slots = const [], this.permissions = const [], List<SlotActionDecl> actions = const [], this.network, PluginPageDecl? page, this.locales = ManifestLocales.none})
+  const SlotManifest({required this.id, required String name, this.version = '0.0.0', this.kind = 'action', String description = '', this.slots = const [], this.permissions = const [], List<SlotActionDecl> actions = const [], this.network, this.webHosts = const {}, this.embeds = const [], PluginPageDecl? page, this.locales = ManifestLocales.none})
       : baseName = name,
         baseDescription = description,
         baseActions = actions,
@@ -93,6 +97,12 @@ class SlotManifest {
   /// ランタイムに渡す接続先の宣言。
   Set<String> get fetchHosts => (network ?? PluginNetwork.none).hosts.toSet();
 
+  /// Web カラムで開いてよいドメイン(`web.hosts`、契約 v0.27 §2.15、D-634)。空 = どこも開けない。
+  final Set<String> webHosts;
+
+  /// 埋め込みの宣言(`embeds`、契約 v0.27 §2.15、D-637)。権限 `web.embed` が無ければ空。
+  final List<EmbedDecl> embeds;
+
   factory SlotManifest.fromJson(Map<String, Object?> j) => SlotManifest(
         id: j['id'] as String? ?? '',
         name: j['name'] as String? ?? j['id'] as String? ?? '',
@@ -102,6 +112,8 @@ class SlotManifest {
         slots: [for (final s in (j['slots'] as List? ?? const [])) if (s is String) s],
         permissions: [for (final s in (j['permissions'] as List? ?? const [])) if (s is String) s],
         network: j['network'] is Map ? PluginNetwork.fromJson((j['network'] as Map).cast<String, Object?>()) : null,
+        webHosts: {for (final h in ((j['web'] as Map?)?['hosts'] as List? ?? const [])) if (h is String && h.trim().isNotEmpty && h.trim() != '*') h.trim().toLowerCase()},
+        embeds: (j['permissions'] as List? ?? const []).contains('web.embed') ? [for (final e in (j['embeds'] as List? ?? const [])) ?EmbedDecl.fromJson(e, source: j['id'] as String? ?? '')] : const [],
         page: (j['slots'] as List? ?? const []).contains(SlotIds.page)
             ? PluginPageDecl.fromJson((j['page'] as Map?)?.cast<String, Object?>() ?? const {}, fallbackTitle: j['name'] as String? ?? j['id'] as String? ?? '')
             : null,
@@ -120,6 +132,7 @@ class SlotManifest {
                 placement: a['placement'] == SlotActionDecl.placementManual ? SlotActionDecl.placementManual : SlotActionDecl.placementAuto,
                 destructive: a['destructive'] == true,
                 autoHookForbidden: a['autoHookForbidden'] == true,
+                scopes: [for (final t in (a['scopes'] as List? ?? const [])) if (t is String) t],
               ),
         ],
         locales: ManifestLocales.fromManifest(j),
@@ -139,7 +152,10 @@ class SlotManifest {
         if (slots.contains(SlotIds.composerText)) RasqHostFns.composerTextReplace,
         if (slots.contains(SlotIds.viewerOverlay)) RasqHostFns.viewerOverlaySet,
         // 投稿共有 (§2.8) / 投稿のアクションボタン (§2.9): コンポーザーを開く + 参加中の AsTell へ。
-        if (slots.contains(SlotIds.postShare) || slots.contains(SlotIds.postAction)) RasqHostFns.composerOpen,
+        if (slots.contains(SlotIds.postShare) || slots.contains(SlotIds.postAction) || slots.contains(SlotIds.fabAction)) RasqHostFns.composerOpen,
+        // Web カラム (契約 v0.27 §2.15、D-634): ＋ の FAB / 投稿のボタン / ページから。Web 版にはアプリの中の WebView が無い。
+        if (!kIsWeb && permissions.contains(RasqPermissions.webOpen) && webHosts.isNotEmpty && (slots.contains(SlotIds.fabAction) || slots.contains(SlotIds.postAction) || slots.contains(SlotIds.page)))
+          ...{RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose},
         if (slots.contains(SlotIds.postShare) || slots.contains(SlotIds.postAction)) RasqHostFns.astellShare,
         // ページ型 (§2.13): ページの描き替え。共有セッションは `shared.session` 権限の shared だけ。
         if (slots.contains(SlotIds.page)) RasqHostFns.pageRender,
@@ -159,7 +175,7 @@ class SlotManifest {
 /// `post.action` のボタン宣言 (§2.9): タグ = 希望スロット(既存ボタンのタグと比べて束ねる)。
 /// ボタン共通の属性 (契約 v0.14 §2.11、D-305): [auto](temp = 面が作られた瞬間の初期状態)と [placement](自動配置か手動か)。
 class SlotActionDecl {
-  const SlotActionDecl({required this.id, required this.label, this.icon, this.tags = const [], this.slot, this.accepts = const [], this.output, this.auto, this.placement = placementAuto, this.destructive = false, this.autoHookForbidden = false});
+  const SlotActionDecl({required this.id, required this.label, this.icon, this.tags = const [], this.slot, this.accepts = const [], this.output, this.auto, this.placement = placementAuto, this.destructive = false, this.autoHookForbidden = false, this.scopes = const []});
   static const placementAuto = 'auto';
   static const placementManual = 'manual';
   final String id;
@@ -185,6 +201,13 @@ class SlotActionDecl {
 
   bool get isPostAction => slot == null || slot == SlotIds.postAction;
 
+  /// ＋ の FAB の丸いボタン (契約 v0.27 §2.14、D-633)。置くのは利用者だけ(宣言の placement に関係なく手動)。
+  bool get isFabAction => slot == SlotIds.fabAction;
+
+  /// FAB のボタンを出してよい ＋(`home` / `trend` / `astell`)。空 = すべて。
+  final List<String> scopes;
+  bool fabAllowedIn(String scope) => scopes.isEmpty || scopes.contains(scope);
+
   /// temp の宣言(契約 v0.14): 面が作られた瞬間にオンで始めるか。null = 面ごとのホスト既定
   /// (viewer.overlay: true、composer.media の filter: false、composer.text: true、post.action: false)。
   /// 審査済み(ストアから入れた)プラグインの宣言だけ読む。
@@ -198,10 +221,10 @@ class SlotActionDecl {
   final bool autoHookForbidden;
 
   /// 手動配置か: `placement: "manual"`、または tags を省いた post.action のボタン(契約 v0.14 §2.9)。
-  bool get isManual => placement == placementManual || (isPostAction && tags.isEmpty);
+  bool get isManual => isFabAction || placement == placementManual || (isPostAction && tags.isEmpty);
 
   /// ラベルだけ別の言語にしたもの (D-484)。
-  SlotActionDecl withLabel(String label) => SlotActionDecl(id: id, label: label, icon: icon, tags: tags, slot: slot, accepts: accepts, output: output, auto: auto, placement: placement, destructive: destructive, autoHookForbidden: autoHookForbidden);
+  SlotActionDecl withLabel(String label) => SlotActionDecl(id: id, label: label, icon: icon, tags: tags, slot: slot, accepts: accepts, output: output, auto: auto, placement: placement, destructive: destructive, autoHookForbidden: autoHookForbidden, scopes: scopes);
 }
 
 /// 添付(MIME + ファイル名)が宣言の `accepts` に当てはまるか(契約 v0.10)。空の宣言は `image/*`。
@@ -233,6 +256,9 @@ abstract final class SlotIds {
   static const postShare = 'post.share';
   static const postAction = 'post.action';
   static const page = 'page';
+
+  /// ＋ の FAB の丸いボタン (契約 v0.27 §2.14、D-633)。
+  static const fabAction = 'fab.action';
 
   /// 検索欄の「メディアで探す」(D-620、docs/SEARCH_CDN.md §4): `search.media.types` で種類を足し、`search.media.prepare` で
   /// 送る前に整える。有効 / 無効は設定の CDN の画面。
@@ -363,12 +389,13 @@ class _AsyncSlotRuntime implements SlotRuntime {
 
 /// wasm バイト列 → 実行中のプラグイン。テストは偽物に差し替える。
 /// [gpuCompute] = `gpu.compute` (D-081) を開けるか([slotGpuComputeAllowed] の答え)。
-typedef SlotRuntimeLoader = Future<SlotRuntime> Function(Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute});
+/// [webHosts] = Web カラムで開いてよいドメイン (D-634、null = 空)。
+typedef SlotRuntimeLoader = Future<SlotRuntime> Function(Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute, Set<String>? webHosts});
 
-final slotRuntimeLoaderProvider = Provider<SlotRuntimeLoader>((ref) => (bytes, {required source, required fowPermissions, required appFns, required permissions, required fuelPerCall, required fetchHosts, required gpuCompute}) async {
+final slotRuntimeLoaderProvider = Provider<SlotRuntimeLoader>((ref) => (bytes, {required source, required fowPermissions, required appFns, required permissions, required fuelPerCall, required fetchHosts, required gpuCompute, webHosts}) async {
       // 権限はマニフェスト宣言がそのまま実行時のゲートになる (D-004)。
       // gpu.compute はさらに gpuCompute(審査済み / 自分の署名のサイドロード、D-306)が要る。`gpu_ml` の宣言はワーカーの env が重ねて見る。
-      final c = AsyncWasmPluginController(wasmBytes: bytes, fowPermissions: fowPermissions, appFns: appFns, permissions: permissions, fuelPerCall: fuelPerCall, fetchHosts: fetchHosts, gpuCompute: gpuCompute);
+      final c = AsyncWasmPluginController(wasmBytes: bytes, fowPermissions: fowPermissions, appFns: appFns, permissions: permissions, fuelPerCall: fuelPerCall, fetchHosts: fetchHosts, webHosts: webHosts ?? const {}, gpuCompute: gpuCompute);
       await c.load();
       if (c.lastError != null && c.document == null) {
         c.dispose();
@@ -537,6 +564,10 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
   final Map<String, void Function(Uint8List bytes, String mime, int? width, int? height)> _mediaPreview = {};
   final Map<String, void Function(RrlNode? root)> _mediaOverlay = {};
   final Map<String, void Function(String text, Uint8List? media, String? mime, String? name)> _composerOpen = {};
+
+  /// Web カラム (D-634): トークン → 開き方(呼び出し元の面の context。無ければ全画面のルート)、プラグイン → 開いているカラム。
+  final Map<String, WebColumnOpener> _webOpeners = {};
+  final Map<String, WebColumnSession> _webSessions = {};
 
   /// FOW の着き方 (D-169、契約 v0.2): プラグインの `fow.open` は呼び出し元の面の子として
   /// 開く。呼び出し元(コンポーザー / ルーム FOW / メディアエディター)が入口で指定する。
@@ -726,7 +757,7 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
       // 外したものはワーカーの環境(端末: RasqHostEnvironment、Web: Worker の JS)が `E01` で断る(どちらも同じ config を受ける)。
       runtime = await loader(data, source: source, fowPermissions: caps.fowKinds(manifest.fowPermissions), appFns: caps.appFns(manifest.appFns), permissions: caps.permissions(manifest.permissions),
           fuelPerCall: caps.fuelPerCall(fuelBudgetFor(permissions: manifest.permissions.toSet(), slots: manifest.slots.toSet())), fetchHosts: caps.fetchHosts(manifest.fetchHosts),
-          gpuCompute: slotGpuComputeAllowed(manifest, source: source, sideloadTrust: sideloadTrust));
+          gpuCompute: slotGpuComputeAllowed(manifest, source: source, sideloadTrust: sideloadTrust), webHosts: caps.webHosts(manifest.webHosts));
       if (_disposed) {
         runtime.dispose(); // 読み込み中にプロバイダーが捨てられた(テストの再構築など)
         return null;
@@ -815,6 +846,9 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
     }
     _astellTokens.remove(id);
     _set([for (final p in state) if (p.id != id) p]);
+    // Web カラム (D-634) を閉じ、そのプラグインだけのログインの置き場 (D-635) を消す。
+    _webSessions.remove(id)?.requestClose();
+    await _forgetWebLoginStores((st) => st.store.pluginId == id);
     await _persist();
   }
 
@@ -831,6 +865,9 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
       if (!state.any((x) => x.id == p.id)) {
         ref.read(overlayManagerProvider).closeOwnedBy('$_fowOwner.${p.id}');
         _astellTokens.remove(p.id);
+        // Web カラム (D-634) を閉じ、そのプラグインだけのログインの置き場 (D-635) を消す。
+        _webSessions.remove(p.id)?.requestClose();
+        unawaited(_forgetWebLoginStores((st) => st.store.pluginId == p.id));
       }
     }
     await _persist();
@@ -983,6 +1020,15 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
           return;
         }
         page.shared(fn, args);
+      case RasqHostFns.webOpen:
+        _webOpen(plugin, args);
+      case RasqHostFns.webNavigate:
+        final s = _webSessions[plugin.id];
+        final u = Uri.tryParse('${args['url']}');
+        if (s != null && s.surface == args['surface'] && u != null) unawaited(s.navigate(u));
+      case RasqHostFns.webClose:
+        final s = _webSessions[plugin.id];
+        if (s != null && s.surface == args['surface']) _webSessions.remove(plugin.id)?.requestClose();
       case RasqHostFns.composerOpen:
         final cb = _composerOpen['${args['token']}'];
         if (cb == null) return;
@@ -994,6 +1040,55 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
           media = null;
         }
         cb('${args['text'] ?? ''}', media, args['mimeType'] as String?, args['name'] as String?);
+    }
+  }
+
+  /// `web.open` (契約 v0.27 §2.15、D-634): URL と `web.hosts` はランタイムが確かめ済み。ここでも確かめ、前のカラムを差し替えて開く。
+  void _webOpen(SlotPlugin plugin, Map<String, Object?> args) {
+    final hosts = plugin.capabilities.webHosts(plugin.manifest.webHosts);
+    final url = webUrlPermitted('${args['url'] ?? ''}', hosts);
+    final surface = args['surface'];
+    if (url == null || surface is! String) return;
+    _webSessions.remove(plugin.id)?.requestClose();
+    final strong = plugin.manifest.permissions.contains(RasqPermissions.webRead) || plugin.manifest.permissions.contains('web.fill');
+    final store = webLoginStoreFor(ref, pluginId: plugin.id, strong: strong);
+    final session = WebColumnSession(pluginId: plugin.id, pluginName: plugin.manifest.name, surface: surface, hosts: hosts, initialUrl: url, store: store, title: args['title'] as String?);
+    session.onEvent = (type) {
+      if (type == 'closed' && identical(_webSessions[plugin.id], session)) _webSessions.remove(plugin.id);
+      unawaited(plugin.value('web.event', {'surface': surface, 'type': type}));
+    };
+    _webSessions[plugin.id] = session;
+    if (!store.isApp) unawaited(_rememberWebLoginStore(plugin, store, hosts));
+    final opener = _webOpeners['${args['token']}'];
+    if (opener != null) {
+      opener(session);
+    } else {
+      ref.read(routerProvider).push(Routes.webColumn, extra: session);
+    }
+  }
+
+  /// 発行したログインの置き場の控え (D-635)。上限を超えたら、最後に使った日が古いものを消して知らせる。
+  Future<void> _rememberWebLoginStore(SlotPlugin plugin, WebLoginStore store, Set<String> hosts) async {
+    final area = ref.read(settingsAreaProvider(webLoginSettingsArea).notifier);
+    final current = issuedWebLoginStores(ref.read(settingsAreaProvider(webLoginSettingsArea)).value ?? const {});
+    final (next, dropped) = addIssuedWebLoginStore(current, IssuedWebLoginStore(store: store, hosts: [...hosts], lastUsed: DateTime.now(), pluginName: plugin.manifest.name));
+    await area.set('stores', [for (final s in next) s.toJson()]);
+    final backend = ref.read(webLoginStoreBackendProvider);
+    for (final d in dropped) {
+      await backend.remove(d.store);
+    }
+    if (dropped.isNotEmpty) _toast(appL10n.webLoginStoresPruned(dropped.length));
+  }
+
+  /// 控えから外し、ネイティブの置き場も消す (D-635)。
+  Future<void> _forgetWebLoginStores(bool Function(IssuedWebLoginStore s) test) async {
+    final current = issuedWebLoginStores(ref.read(settingsAreaProvider(webLoginSettingsArea)).value ?? const {});
+    final gone = [for (final s in current) if (test(s)) s];
+    if (gone.isEmpty) return;
+    await ref.read(settingsAreaProvider(webLoginSettingsArea).notifier).set('stores', [for (final s in current) if (!test(s)) s.toJson()]);
+    final backend = ref.read(webLoginStoreBackendProvider);
+    for (final g in gone) {
+      await backend.remove(g.store);
     }
   }
 
@@ -1474,6 +1569,35 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
       if (_composerOpen.length > 32) _composerOpen.remove(_composerOpen.keys.first);
     }
   }
+
+  /// ＋ の FAB のボタン (契約 v0.27 §2.14、D-633): 利用者が押した。戻りは `result.message`(トースト用)。
+  /// [onWebOpen] = Web カラムの開き方(押した ＋ の context。幅の広い画面は第3カラム)、[onComposerOpen] = `composer.open` の受け口。
+  Future<String?> fabAction(SlotPlugin plugin, {required String actionId, required String scope, Map<String, Object?>? account, String? postText, WebColumnOpener? onWebOpen, void Function(String text, Uint8List? media, String? mime, String? name)? onComposerOpen, String? fowOwner, int column = 0}) async {
+    _setFowContext(plugin, fowOwner, column);
+    final token = 'fab-${DateTime.now().microsecondsSinceEpoch}';
+    if (onWebOpen != null) _webOpeners[token] = onWebOpen;
+    if (onComposerOpen != null) _composerOpen[token] = onComposerOpen;
+    try {
+      final v = await plugin.value(SlotIds.fabAction, {'token': token, 'actionId': actionId, 'scope': scope, 'account': account, 'postText': ?postText});
+      final r = (v?['result'] as Map?)?.cast<String, Object?>();
+      return r?['message'] as String?;
+    } finally {
+      // web.open / composer.open は FOW のボタン経由で遅れて来ることがあるので受け口は残す。上限で古いものから捨てる。
+      if (_webOpeners.length > 32) _webOpeners.remove(_webOpeners.keys.first);
+      if (_composerOpen.length > 32) _composerOpen.remove(_composerOpen.keys.first);
+    }
+  }
+
+  /// ＋ に置けるプラグインのボタン (D-633): 今のアカウントで動く `fab.action` のプラグインの宣言(その ＋ に出してよいもの)。
+  List<({SlotPlugin plugin, SlotActionDecl action})> fabActions(String scope) => [
+        for (final p in forSlot(SlotIds.fabAction))
+          for (final a in p.manifest.actions)
+            if (a.isFabAction && a.fabAllowedIn(scope)) (plugin: p, action: a),
+      ];
+
+  /// テスト用: 開いている Web カラム。
+  @visibleForTesting
+  WebColumnSession? webSessionOf(String pluginId) => _webSessions[pluginId];
 
   /// トレンドのサジェスト (§2.7)。[pluginId] (D-470: トレンドプラグインのノード) を渡せば、そのプラグインだけに聞く。
   Future<List<({String text, String? reason, SlotPlugin plugin})>> trendSuggest(List<String> recent, {String? query, int limit = 6, String? pluginId}) async {

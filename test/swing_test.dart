@@ -817,7 +817,7 @@ void main() {
         );
     final c = await pumpApp(tester, mock, extra: [
       swingPackageFetcherProvider.overrideWithValue((url) async => wasm),
-      slotRuntimeLoaderProvider.overrideWithValue((Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute}) async {
+      slotRuntimeLoaderProvider.overrideWithValue((Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute, Set<String>? webHosts}) async {
         loaded.add((source: source, permissions: permissions, gpu: gpuCompute, hosts: fetchHosts));
         return game();
       }),

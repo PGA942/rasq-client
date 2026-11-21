@@ -42,6 +42,20 @@ abstract final class RasqHostFns {
   /// v0.22 (D-465): メディア編集画面を SVG モードで開く(`page.event {type: edited | editCancelled}` で返る)。
   static const mediaEditorOpen = 'media.editor.open';
 
+  /// v0.27 (D-634、rasq-sdk-sample docs/slots.md §2.15): 決まった URL を RASQ の Web カラムで開く / 開き直す / 閉じる。
+  /// `web.open` の戻りは `{surface}`(ホストが決める id)。ページの中身にも URL にもプラグインは触れない。
+  static const webOpen = 'web.open';
+  static const webNavigate = 'web.navigate';
+  static const webClose = 'web.close';
+
+  /// v0.27 §2.16: 画面の文字を読む / 画像の文字を読む。受け付けて `{requestId}` を返し、答えは後から call で届く
+  /// (`web.event {type: read}` / `ocr.result`)。ホストは rasq-client 第4回(それまでは E01)。
+  static const webRead = 'web.read';
+  static const ocrRead = 'ocr.read';
+
+  /// Web カラムの口(アプリへ中継するが、[appFns] とは別に検証する: 戻りがあり、`web.hosts` で縛る)。
+  static const webFns = {webOpen, webNavigate, webClose, webRead, ocrRead};
+
   /// アプリ側へ中継するホスト関数(権限はスロット登録時に決まる)。
   static const appFns = {toast, soundPlay, clipboardSet, urlOpen, muteAdd, astellShare, composerMediaReplace, composerMediaPreview, composerTextReplace, viewerOverlaySet, composerOpen, composerMediaOverlay, pageRender, pageEnd, sharedSet, sharedOp, sharedCall, mediaEditorOpen};
 }

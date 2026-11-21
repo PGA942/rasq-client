@@ -4390,6 +4390,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeMediaLimitMenuEditBar => 'アクションバーを編集';
 
   @override
+  String get homeCreatePluginGone => '(使えないプラグインのボタン)';
+
+  @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
 
   @override
@@ -18911,6 +18914,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeNoListing => '掲載がありません';
 
   @override
+  String get storePermWeb => 'Web ページ';
+
+  @override
+  String get storePermWebDescription =>
+      'プラグインが RASQ の中で Web ページを開いたり、埋め込みを出したりします。ページはあなたのログインのまま開きますが、「開く」「埋め込む」だけのプラグインはページの中身を読めません';
+
+  @override
+  String get storeWebOpenOnly => '開くだけ・中身は読めません';
+
+  @override
+  String get storeWebEmbed => '埋め込みを出すだけ・ログインは使いません';
+
+  @override
+  String get storeWebRead => '画面の文字を読む・毎回あなたが許したときだけ';
+
+  @override
+  String get storeWebFill => '入力欄に書き込む・送信はあなたが押します';
+
+  @override
+  String storeSafetyWebHosts(String hosts) {
+    return 'Web カラムで開くドメイン: $hosts';
+  }
+
+  @override
+  String storeScopeWebHost(String host) {
+    return 'Web カラムで開くドメイン $host';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey コネクタ';
 
   @override
@@ -22150,4 +22182,111 @@ class AppLocalizationsJa extends AppLocalizations {
   String vcRoomLiveBy(String name, String kind) {
     return '$name が$kind中';
   }
+
+  @override
+  String webColumnBandOpenedBy(String name) {
+    return '$name が開いたページ';
+  }
+
+  @override
+  String webColumnBandOutside(String name) {
+    return '$name の宣言の外のページ';
+  }
+
+  @override
+  String get webColumnLoginApp => 'アプリ全体のログイン';
+
+  @override
+  String get webColumnLoginAccount => 'RASQ アカウントのログイン';
+
+  @override
+  String get webColumnLoginPlugin => 'このプラグインだけのログイン';
+
+  @override
+  String get webColumnLoginNotIsolated => 'アプリ全体のログイン(この端末では分けられません)';
+
+  @override
+  String get webColumnUnsupported => 'この端末では、アプリの中で Web ページを開けません';
+
+  @override
+  String webLoginStoresPruned(int count) {
+    return 'Web ページのログインの置き場が上限を超えたので、古いもの $count つを消しました';
+  }
+
+  @override
+  String get webLoginSettingsTitle => 'Web ページのログイン';
+
+  @override
+  String get webLoginSettingsRowSubtitle => 'プラグインが開く Web ページのログインの分け方';
+
+  @override
+  String get webLoginSettingsLead =>
+      'プラグインが開く Web ページ(Web カラム)は、ここで選んだ置き場のログインで開きます。置き場はこの端末の中だけにあり、RASQ のサーバーには送りません';
+
+  @override
+  String get webLoginSafeModeTitle => 'セーフモード';
+
+  @override
+  String get webLoginSafeModeSubtitle => 'オンの間は、どのプラグインもそのプラグインだけのログインで開きます';
+
+  @override
+  String get webLoginSafeModeSupervised => '見守られている端末では、いつもオンです';
+
+  @override
+  String get webLoginScopeTitle => '分け方';
+
+  @override
+  String get webLoginScopePlugin => 'プラグインごと';
+
+  @override
+  String get webLoginScopePluginSubtitle => 'いちばん安全。プラグインごとにログインし直します';
+
+  @override
+  String get webLoginScopeAccount => 'RASQ アカウントごと';
+
+  @override
+  String get webLoginScopeAccountSubtitle =>
+      '一度ログインすれば、そのアカウントのどのプラグインの Web カラムでも使えます';
+
+  @override
+  String get webLoginScopeApp => 'アプリ全体で 1 つ';
+
+  @override
+  String get webLoginScopeAppSubtitle => 'アプリの中のブラウザと同じログイン。アカウントを切り替えても変わりません';
+
+  @override
+  String get webLoginStrongNote =>
+      '画面の文字を読む・入力欄に書き込むプラグインは、ここの選択に関係なく、いつもそのプラグインだけのログインで開きます';
+
+  @override
+  String webLoginStoresTitle(int count, int limit) {
+    return '発行済みのログインの置き場($count / $limit)';
+  }
+
+  @override
+  String get webLoginStoresEmpty => 'まだありません';
+
+  @override
+  String get webLoginStoreAccount => 'RASQ アカウントの置き場';
+
+  @override
+  String webLoginStoreSubtitle(String hosts, String date) {
+    return '$hosts · 最後に使った日 $date';
+  }
+
+  @override
+  String get webLoginStoreRemove => '消す';
+
+  @override
+  String get webEmbedLoading => '埋め込みを読み込んでいます…';
+
+  @override
+  String get webEmbedsTitle => '埋め込み';
+
+  @override
+  String get webEmbedsOfficialTitle => '公式の埋め込み(X・YouTube・Bluesky)';
+
+  @override
+  String get webEmbedsOfficialSubtitle =>
+      '投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)';
 }

@@ -346,5 +346,13 @@
   "storePageBookmarkAdd": "북마크",
   "storePageBookmarkFailed": "북마크를 업데이트하지 못했습니다: {error}",
   "storeNeedsServer": "{feature}은(는) RASQ 서버에 연결하면 사용할 수 있습니다",
-  "storeNoListing": "게재가 없습니다"
+  "storeNoListing": "게재가 없습니다",
+  "storePermWeb": "웹 페이지",
+  "storePermWebDescription": "플러그인이 RASQ 안에서 웹 페이지를 열거나 임베드를 보여 줍니다. 페이지는 내 로그인 상태로 열리지만, '열기'·'임베드'만 하는 플러그인은 페이지 내용을 읽을 수 없습니다",
+  "storeWebOpenOnly": "열기만, 내용은 읽지 못함",
+  "storeWebEmbed": "임베드만 표시, 로그인은 사용하지 않음",
+  "storeWebRead": "화면의 글자를 읽음, 매번 허용할 때만",
+  "storeWebFill": "입력란에 씀, 전송은 직접 누름",
+  "storeSafetyWebHosts": "웹 칼럼에서 여는 도메인: {hosts}",
+  "storeScopeWebHost": "웹 칼럼에서 {host} 열기"
 }

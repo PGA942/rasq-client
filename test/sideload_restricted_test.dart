@@ -83,7 +83,8 @@ void main() {
       expect(r.networkEnabled, isFalse);
       expect(r.storageUnsafeEnabled, isFalse);
       expect(r.allowedFowKinds, {'widget'});
-      expect(r.blockedHostFns, {RasqHostFns.composerOpen, RasqHostFns.astellShare, RasqHostFns.muteAdd, RasqHostFns.urlOpen});
+      expect(r.blockedHostFns, {RasqHostFns.composerOpen, RasqHostFns.astellShare, RasqHostFns.muteAdd, RasqHostFns.urlOpen, RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, RasqHostFns.webRead});
+      expect(r.blockedHostFns, isNot(contains(RasqHostFns.ocrRead)), reason: "OCR は端末の中だけ (D-634)");
       expect(r.blockedHostFns, isNot(contains(RasqHostFns.clipboardSet)));
       expect(r.blockedHostFns, isNot(contains(RasqHostFns.toast)));
       expect(r.fuelFactor, 0.5);
@@ -129,7 +130,7 @@ void main() {
       final storage = MemorySessionStorage({
         SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key}),
       });
-      Future<SlotRuntime> loader(Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute}) async {
+      Future<SlotRuntime> loader(Uint8List bytes, {required String source, required Set<String> fowPermissions, required Set<String> appFns, required Set<String> permissions, required int? fuelPerCall, required Set<String> fetchHosts, required bool gpuCompute, Set<String>? webHosts}) async {
         loads.add((source: source, fowPermissions: fowPermissions, appFns: appFns, permissions: permissions, fuelPerCall: fuelPerCall, fetchHosts: fetchHosts, gpuCompute: gpuCompute));
         final rt = FakeSlotRuntime(
           manifest: manifestJson(ids[source] ?? 't.everything'),

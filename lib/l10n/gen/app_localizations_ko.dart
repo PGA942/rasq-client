@@ -4417,6 +4417,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeMediaLimitMenuEditBar => 'アクションバーを編集';
 
   @override
+  String get homeCreatePluginGone => '(사용할 수 없는 플러그인 버튼)';
+
+  @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
 
   @override
@@ -18984,6 +18987,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storeNoListing => '게재가 없습니다';
 
   @override
+  String get storePermWeb => '웹 페이지';
+
+  @override
+  String get storePermWebDescription =>
+      '플러그인이 RASQ 안에서 웹 페이지를 열거나 임베드를 보여 줍니다. 페이지는 내 로그인 상태로 열리지만, \'열기\'·\'임베드\'만 하는 플러그인은 페이지 내용을 읽을 수 없습니다';
+
+  @override
+  String get storeWebOpenOnly => '열기만, 내용은 읽지 못함';
+
+  @override
+  String get storeWebEmbed => '임베드만 표시, 로그인은 사용하지 않음';
+
+  @override
+  String get storeWebRead => '화면의 글자를 읽음, 매번 허용할 때만';
+
+  @override
+  String get storeWebFill => '입력란에 씀, 전송은 직접 누름';
+
+  @override
+  String storeSafetyWebHosts(String hosts) {
+    return '웹 칼럼에서 여는 도메인: $hosts';
+  }
+
+  @override
+  String storeScopeWebHost(String host) {
+    return '웹 칼럼에서 $host 열기';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 커넥터';
 
   @override
@@ -22237,4 +22269,111 @@ class AppLocalizationsKo extends AppLocalizations {
   String vcRoomLiveBy(String name, String kind) {
     return '$name님이 $kind 중';
   }
+
+  @override
+  String webColumnBandOpenedBy(String name) {
+    return '$name이(가) 연 페이지';
+  }
+
+  @override
+  String webColumnBandOutside(String name) {
+    return '$name이(가) 선언한 범위 밖의 페이지';
+  }
+
+  @override
+  String get webColumnLoginApp => '앱 전체 로그인';
+
+  @override
+  String get webColumnLoginAccount => '이 RASQ 계정의 로그인';
+
+  @override
+  String get webColumnLoginPlugin => '이 플러그인 전용 로그인';
+
+  @override
+  String get webColumnLoginNotIsolated => '앱 전체 로그인(이 기기에서는 나눌 수 없음)';
+
+  @override
+  String get webColumnUnsupported => '이 기기에서는 앱 안에서 웹 페이지를 열 수 없습니다';
+
+  @override
+  String webLoginStoresPruned(int count) {
+    return '웹 로그인 보관소가 한도를 넘어 오래된 $count개를 삭제했습니다';
+  }
+
+  @override
+  String get webLoginSettingsTitle => '웹 페이지 로그인';
+
+  @override
+  String get webLoginSettingsRowSubtitle => '플러그인이 여는 웹 페이지의 로그인을 나누는 방법';
+
+  @override
+  String get webLoginSettingsLead =>
+      '플러그인이 여는 웹 페이지(웹 칼럼)는 여기서 고른 보관소의 로그인으로 열립니다. 보관소는 이 기기 안에만 있고 RASQ 서버로 보내지 않습니다';
+
+  @override
+  String get webLoginSafeModeTitle => '세이프 모드';
+
+  @override
+  String get webLoginSafeModeSubtitle => '켜져 있는 동안 모든 플러그인은 자기 전용 로그인으로 엽니다';
+
+  @override
+  String get webLoginSafeModeSupervised => '보호 중인 기기에서는 항상 켜져 있습니다';
+
+  @override
+  String get webLoginScopeTitle => '나누는 방법';
+
+  @override
+  String get webLoginScopePlugin => '플러그인별';
+
+  @override
+  String get webLoginScopePluginSubtitle => '가장 안전합니다. 플러그인마다 다시 로그인합니다';
+
+  @override
+  String get webLoginScopeAccount => 'RASQ 계정별';
+
+  @override
+  String get webLoginScopeAccountSubtitle =>
+      '한 번 로그인하면 그 계정의 모든 플러그인 웹 칼럼에서 쓸 수 있습니다';
+
+  @override
+  String get webLoginScopeApp => '앱 전체에서 하나';
+
+  @override
+  String get webLoginScopeAppSubtitle => '앱 안 브라우저와 같은 로그인. 계정을 바꿔도 그대로입니다';
+
+  @override
+  String get webLoginStrongNote =>
+      '화면의 글자를 읽거나 입력란에 쓰는 플러그인은 여기 선택과 관계없이 항상 자기 전용 로그인으로 엽니다';
+
+  @override
+  String webLoginStoresTitle(int count, int limit) {
+    return '발급된 로그인 보관소($count / $limit)';
+  }
+
+  @override
+  String get webLoginStoresEmpty => '아직 없습니다';
+
+  @override
+  String get webLoginStoreAccount => 'RASQ 계정 보관소';
+
+  @override
+  String webLoginStoreSubtitle(String hosts, String date) {
+    return '$hosts · 마지막 사용 $date';
+  }
+
+  @override
+  String get webLoginStoreRemove => '삭제';
+
+  @override
+  String get webEmbedLoading => '임베드를 불러오는 중…';
+
+  @override
+  String get webEmbedsTitle => '임베드';
+
+  @override
+  String get webEmbedsOfficialTitle => '공식 임베드(X·YouTube·Bluesky)';
+
+  @override
+  String get webEmbedsOfficialSubtitle =>
+      '게시물 속 링크를 각 서비스의 공식 임베드로 보여 줍니다. 임베드를 불러오면 보고 있는 게시물이 그 서비스에 전달됩니다(로그인은 사용하지 않음)';
 }

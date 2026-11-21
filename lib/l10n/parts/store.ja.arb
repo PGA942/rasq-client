@@ -449,5 +449,15 @@
   "@storePageBookmarkFailed": {"placeholders": {"error": {"type": "String"}}},
   "storeNeedsServer": "{feature}は RASQ サーバーにつなぐと使えます",
   "@storeNeedsServer": {"description": "feature は機能の名前(storeFeaturePurchase など)", "placeholders": {"feature": {"type": "String"}}},
-  "storeNoListing": "掲載がありません"
+  "storeNoListing": "掲載がありません",
+  "storePermWeb": "Web ページ",
+  "storePermWebDescription": "プラグインが RASQ の中で Web ページを開いたり、埋め込みを出したりします。ページはあなたのログインのまま開きますが、「開く」「埋め込む」だけのプラグインはページの中身を読めません",
+  "storeWebOpenOnly": "開くだけ・中身は読めません",
+  "storeWebEmbed": "埋め込みを出すだけ・ログインは使いません",
+  "storeWebRead": "画面の文字を読む・毎回あなたが許したときだけ",
+  "storeWebFill": "入力欄に書き込む・送信はあなたが押します",
+  "storeSafetyWebHosts": "Web カラムで開くドメイン: {hosts}",
+  "@storeSafetyWebHosts": {"placeholders": {"hosts": {"type": "String"}}},
+  "storeScopeWebHost": "Web カラムで開くドメイン {host}",
+  "@storeScopeWebHost": {"description": "広がるもの(Web カラムのドメイン)", "placeholders": {"host": {"type": "String"}}}
 }

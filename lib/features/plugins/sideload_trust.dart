@@ -110,7 +110,7 @@ class SideloadCapabilities {
     networkEnabled: false,
     storageUnsafeEnabled: false,
     allowedFowKinds: {'widget'},
-    blockedHostFns: {RasqHostFns.composerOpen, RasqHostFns.astellShare, RasqHostFns.muteAdd, RasqHostFns.urlOpen},
+    blockedHostFns: {RasqHostFns.composerOpen, RasqHostFns.astellShare, RasqHostFns.muteAdd, RasqHostFns.urlOpen, ...sideloadClosedWebFns},
     fuelFactor: 0.5,
     gpuEnabled: false,
   );
@@ -120,7 +120,7 @@ class SideloadCapabilities {
     networkEnabled: false,
     storageUnsafeEnabled: false,
     allowedFowKinds: {'widget'},
-    blockedHostFns: {RasqHostFns.composerOpen, RasqHostFns.astellShare, RasqHostFns.muteAdd, RasqHostFns.urlOpen},
+    blockedHostFns: {RasqHostFns.composerOpen, RasqHostFns.astellShare, RasqHostFns.muteAdd, RasqHostFns.urlOpen, ...sideloadClosedWebFns},
     fuelFactor: 0.5,
     gpuEnabled: true,
   );
@@ -146,12 +146,18 @@ class SideloadCapabilities {
   /// `SlotManifest.appFns` → 実効のアプリ向けホスト関数。
   Set<String> appFns(Set<String> declared) => declared.difference(blockedHostFns);
 
+  /// `web.hosts` → 実効の Web カラムのドメイン (契約 v0.27、D-634)。Web カラムを閉じる段は空(= どこも開けない)。
+  Set<String> webHosts(Set<String> declared) => blockedHostFns.contains(RasqHostFns.webOpen) ? const {} : declared;
+
   /// `network.hosts` → 実効の接続先。ネットワークを閉じる段は空(= どこにも繋げない)。
   Set<String> fetchHosts(Set<String> declared) => networkEnabled ? declared : const {};
 
   /// 1 呼び出しの fuel 予算(null = ランタイム既定)→ 実効の予算。
   int? fuelPerCall(int? budget) => scaleFuelBudget(budget, fuelFactor);
 }
+
+/// 制限モードで閉じる Web カラムの口 (契約 v0.27 §5.1、D-634)。`ocr.read` は端末の中だけなので閉じない。
+const sideloadClosedWebFns = {RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, RasqHostFns.webRead};
 
 /// **制限モードの表 (D-308)**。サイドロードの段 → 能力。調整はここだけ。
 const sideloadCapabilityTable = <SideloadTrust, SideloadCapabilities>{

@@ -12,12 +12,16 @@ import '../../app/providers.dart';
 import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../l10n/l10n.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
+import '../../app/navigation.dart';
+import '../../app/router.dart' show Routes, routerProvider;
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
 import '../settings/settings_dsl.dart';
 import '../swing/swing_composer.dart' show openSwingComposer;
 import '../swing/swing_providers.dart';
 import '../vc/astell_fows.dart' show openAstellCreateFow;
+import '../plugins/slot_plugins.dart';
+import 'material_icons.dart' show materialIconByName;
 
 /// 作るボタン (D-378 → D-381 → D-382 → D-383 → D-385)。
 ///
@@ -32,7 +36,9 @@ import '../vc/astell_fows.dart' show openAstellCreateFow;
 /// - **並べ替えの FOW**: 上に ×、真ん中に ＋ と枠のプレビュー(置いてあるもの + 次に足す空き枠)、下にアクションボタンの列
 ///   (AsTell / Swing / RASQ に投稿 / 投稿 / アカウントごとの SNS の投稿)。ドラッグで枠に入れる / 枠どうしで入れ替える / 列へ戻して外す。
 ///   設定領域 [fabSettingsArea] の `<scope>Slots`(置いた順のアクション id、最大 [fabMaxSlots])。
-/// - アクション: `post`(いまのアカウント)/ `post:<accountKey>`(そのアカウントで)/ `rasq` / `swing` / `astell` / `none`。
+/// - アクション: `post`(いまのアカウント)/ `post:<accountKey>`(そのアカウントで)/ `rasq` / `swing` / `astell` / `none` /
+///   **`slot:<pluginId>:<actionId>`**(プラグインのボタン、契約 v0.27 §2.14 `fab.action`、D-633)。プラグインのボタンは置くのが利用者だけで、
+///   並べ替えの FOW の下の列に、その ＋ に出してよいもの(宣言の `scopes`)だけ並ぶ。右下に小さなパズルの印。
 /// - トレンドの投稿は、そのワードのハッシュタグ入り([RadialCreateFab.postText])。
 
 /// 割り当ての設定。
@@ -99,6 +105,26 @@ List<String> normalizeFabSlots(List<String> ids) {
 
 Future<void> setFabSlots(WidgetRef ref, String scope, List<String> slots) => ref.read(settingsAreaProvider(fabSettingsArea).notifier).set('${scope}Slots', normalizeFabSlots(slots));
 
+/// プラグインのボタンの id (D-633)。
+const fabPluginActionPrefix = 'slot:';
+String fabPluginActionId(String pluginId, String actionId) => '$fabPluginActionPrefix$pluginId:$actionId';
+
+/// `slot:<pluginId>:<actionId>` → 今のアカウントで動くプラグインとその宣言。見つからなければ null(消えた / 止められた)。
+({SlotPlugin plugin, SlotActionDecl action})? fabPluginActionOf(WidgetRef ref, String id) {
+  if (!id.startsWith(fabPluginActionPrefix)) return null;
+  final rest = id.substring(fabPluginActionPrefix.length);
+  final cut = rest.lastIndexOf(':');
+  if (cut <= 0) return null;
+  final pluginId = rest.substring(0, cut), actionId = rest.substring(cut + 1);
+  for (final p in ref.read(slotPluginsProvider.notifier).forSlot(SlotIds.fabAction)) {
+    if (p.id != pluginId) continue;
+    for (final a in p.manifest.actions) {
+      if (a.isFabAction && a.id == actionId) return (plugin: p, action: a);
+    }
+  }
+  return null;
+}
+
 /// 今使ってよいセッションから引く(見守りで止めた SNS は出さない。セキュリティ確認 2026-11-11 の #10)。
 AccountSession? _sessionOf(WidgetRef ref, String key) => ref.read(usableSessionsProvider).where((s) => s.account.key == key).firstOrNull;
 
@@ -106,6 +132,12 @@ AccountSession? _sessionOf(WidgetRef ref, String key) => ref.read(usableSessions
 ({IconData icon, String label, AccountSession? account, bool available}) createActionInfo(WidgetRef ref, String id) {
   // 見守りで投稿を止めていれば、投稿の入口も閉じる (#9)。
   final postAllowed = ref.read(childGateProvider).blockedMessage('post') == null;
+  if (id.startsWith(fabPluginActionPrefix)) {
+    final x = fabPluginActionOf(ref, id);
+    return x == null
+        ? (icon: Icons.extension_off_outlined, label: appL10n.homeCreatePluginGone, account: null, available: false)
+        : (icon: materialIconByName(x.action.icon) ?? Icons.extension_outlined, label: x.action.label, account: null, available: true);
+  }
   if (id.startsWith('post:')) {
     final s = _sessionOf(ref, id.substring(5));
     return (icon: Icons.edit_outlined, label: s == null ? appL10n.homeCreateMissingAccount : (s.displayName?.isNotEmpty == true ? s.displayName! : '@${s.account.handle}'), account: s, available: s != null && postAllowed);
@@ -119,14 +151,18 @@ AccountSession? _sessionOf(WidgetRef ref, String key) => ref.read(usableSessions
   };
 }
 
-/// 並べられるアクション(並べ替えの FOW の下の列)。
-List<String> createActionPalette(WidgetRef ref) => [
-      'astell',
-      'swing',
-      'rasq',
-      'post',
-      for (final s in ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[]) 'post:${s.account.key}',
-    ];
+/// 並べられるアクション(並べ替えの FOW の下の列)。[scope] の ＋ に出してよいプラグインのボタン (D-633) も末尾に。
+List<String> createActionPalette(WidgetRef ref, {String scope = 'home'}) {
+  ref.watch(slotPluginsProvider);
+  return [
+    'astell',
+    'swing',
+    'rasq',
+    'post',
+    for (final s in ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[]) 'post:${s.account.key}',
+    for (final x in ref.read(slotPluginsProvider.notifier).fabActions(scope)) fabPluginActionId(x.plugin.id, x.action.id),
+  ];
+}
 
 /// アクションの丸ボタン(アカウントはアバター + SNS の印)。
 Widget createActionCircle(WidgetRef ref, String id, {VoidCallback? onTap, bool faded = false, bool selected = false, Color? labelColor, double size = 52, Key? key}) {
@@ -141,13 +177,32 @@ Widget createActionCircle(WidgetRef ref, String id, {VoidCallback? onTap, bool f
     selected: selected,
     labelColor: labelColor,
     size: size,
-    badge: acc == null ? null : RasqSnsPill(account: acc.account, showLabel: false, dotSize: 16),
+    badge: acc != null
+        ? RasqSnsPill(account: acc.account, showLabel: false, dotSize: 16)
+        : id.startsWith(fabPluginActionPrefix)
+            ? const _PluginMark()
+            : null,
     child: acc == null ? null : RasqAvatar(imageUrl: acc.avatarUrl, size: size - 6, fallbackLabel: info.label),
   );
 }
 
-/// 1 つを実行する。使えなければ理由を出す。[postText] = 投稿の書き出し(トレンドのハッシュタグ)。
-Future<void> runCreateAction(BuildContext context, WidgetRef ref, String id, {String? postText, VoidCallback? onPosted}) async {
+/// プラグインのボタンの印(右下の小さなパズル)。
+class _PluginMark extends StatelessWidget {
+  const _PluginMark();
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(color: scheme.secondaryContainer, shape: BoxShape.circle, border: Border.all(color: scheme.surface, width: 1.5)),
+      child: Icon(Icons.extension, size: 11, color: scheme.onSecondaryContainer),
+    );
+  }
+}
+
+/// 1 つを実行する。使えなければ理由を出す。[postText] = 投稿の書き出し(トレンドのハッシュタグ)。[scope] = 押した ＋(プラグインのボタンに渡す)。
+Future<void> runCreateAction(BuildContext context, WidgetRef ref, String id, {String? postText, VoidCallback? onPosted, String scope = 'home'}) async {
   if (id == 'none') return;
   final info = createActionInfo(ref, id);
   if (!info.available) {
@@ -155,10 +210,15 @@ Future<void> runCreateAction(BuildContext context, WidgetRef ref, String id, {St
       'rasq' || 'swing' => context.l10n.homeCreateNeedsRasqAccount(info.label),
       'astell' => context.l10n.homeCreateAstellBlocked,
       'post' => ref.read(childGateProvider).blockedMessage('post') ?? context.l10n.homeCreateAccountGone,
+      _ when id.startsWith(fabPluginActionPrefix) => context.l10n.homeCreatePluginGone,
       _ when id.startsWith('post:') && ref.read(childGateProvider).blockedMessage('post') != null => ref.read(childGateProvider).blockedMessage('post')!,
       _ => context.l10n.homeCreateAccountGone,
     };
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(why)));
+    return;
+  }
+  if (fabPluginActionOf(ref, id) case final x?) {
+    await _runFabPlugin(context, ref, x.plugin, x.action, scope: scope, postText: postText, onPosted: onPosted);
     return;
   }
   if (id == 'post' || id.startsWith('post:')) {
@@ -175,6 +235,31 @@ Future<void> runCreateAction(BuildContext context, WidgetRef ref, String id, {St
       // 作る画面 (D-410)。幅の広い画面では、押したカラム(ホーム / 第3カラム)を置き換えて開く (D-413)。
       await openSwingComposer(context);
   }
+}
+
+/// プラグインのボタン (D-633): `fab.action` を呼ぶ。Web カラムは押した ＋ の context から開く(幅の広い画面は第3カラム)。
+Future<void> _runFabPlugin(BuildContext context, WidgetRef ref, SlotPlugin plugin, SlotActionDecl action, {required String scope, String? postText, VoidCallback? onPosted}) async {
+  final acc = ref.read(currentAccountProvider);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final message = await ref.read(slotPluginsProvider.notifier).fabAction(
+        plugin,
+        actionId: action.id,
+        scope: scope,
+        account: acc == null ? null : {'sns': acc.kind.name, 'instance': acc.instance, 'handle': acc.handle},
+        postText: postText,
+        onWebOpen: (session) {
+          if (context.mounted) {
+            context.pushWebColumn(session);
+          } else {
+            ref.read(routerProvider).push(Routes.webColumn, extra: session);
+          }
+        },
+        onComposerOpen: (text, media, mime, name) async {
+          final created = await showComposer(ref, const ComposeNormal(), initialText: text);
+          if (created != null) onPosted?.call();
+        },
+      );
+  if (message != null && message.isNotEmpty) messenger?.showSnackBar(SnackBar(content: Text('${plugin.manifest.name}: $message')));
 }
 
 /// 動かした量 → 枠の番号([n] 個置いているとき)。十分動いていない / 右や下へ動かしたら null。
@@ -270,7 +355,7 @@ class _RadialCreateFabState extends ConsumerState<RadialCreateFab> with SingleTi
 
   void _run(String id) {
     _close();
-    runCreateAction(context, ref, id, postText: widget.postText, onPosted: widget.onPosted);
+    runCreateAction(context, ref, id, postText: widget.postText, onPosted: widget.onPosted, scope: widget.scope);
   }
 
   void _maybeHideHover() {
@@ -316,7 +401,7 @@ class _RadialCreateFabState extends ConsumerState<RadialCreateFab> with SingleTi
     final slot = e is PointerUpEvent ? fabSlotFor(_delta, slots.length) : null;
     final id = slot == null ? null : slots[slot];
     _close();
-    if (id != null && id != 'none') runCreateAction(context, ref, id, postText: widget.postText, onPosted: widget.onPosted);
+    if (id != null && id != 'none') runCreateAction(context, ref, id, postText: widget.postText, onPosted: widget.onPosted, scope: widget.scope);
   }
 
   Future<void> _openEditor() async {
@@ -578,7 +663,7 @@ class _FabEditor extends ConsumerWidget {
           height: 104,
           decoration: BoxDecoration(color: cand.isNotEmpty ? scheme.errorContainer : scheme.surfaceContainerHighest, border: Border(top: BorderSide(color: scheme.outlineVariant))),
           child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.sm, vertical: RasqSpacing.sm), children: [
-            for (final id in createActionPalette(ref))
+            for (final id in createActionPalette(ref, scope: scope))
               Draggable<Object>(
                 data: id,
                 feedback: Material(color: Colors.transparent, child: createActionCircle(ref, id)),

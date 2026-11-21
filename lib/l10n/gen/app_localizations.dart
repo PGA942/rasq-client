@@ -7368,6 +7368,12 @@ abstract class AppLocalizations {
   /// **'アクションバーを編集'**
   String get homeMediaLimitMenuEditBar;
 
+  /// No description provided for @homeCreatePluginGone.
+  ///
+  /// In ja, this message translates to:
+  /// **'(使えないプラグインのボタン)'**
+  String get homeCreatePluginGone;
+
   /// テーマ編集 / アイコンのテーマ(D-577〜D-581)
   ///
   /// In ja, this message translates to:
@@ -31355,6 +31361,54 @@ abstract class AppLocalizations {
   /// **'掲載がありません'**
   String get storeNoListing;
 
+  /// No description provided for @storePermWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'Web ページ'**
+  String get storePermWeb;
+
+  /// No description provided for @storePermWebDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグインが RASQ の中で Web ページを開いたり、埋め込みを出したりします。ページはあなたのログインのまま開きますが、「開く」「埋め込む」だけのプラグインはページの中身を読めません'**
+  String get storePermWebDescription;
+
+  /// No description provided for @storeWebOpenOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'開くだけ・中身は読めません'**
+  String get storeWebOpenOnly;
+
+  /// No description provided for @storeWebEmbed.
+  ///
+  /// In ja, this message translates to:
+  /// **'埋め込みを出すだけ・ログインは使いません'**
+  String get storeWebEmbed;
+
+  /// No description provided for @storeWebRead.
+  ///
+  /// In ja, this message translates to:
+  /// **'画面の文字を読む・毎回あなたが許したときだけ'**
+  String get storeWebRead;
+
+  /// No description provided for @storeWebFill.
+  ///
+  /// In ja, this message translates to:
+  /// **'入力欄に書き込む・送信はあなたが押します'**
+  String get storeWebFill;
+
+  /// No description provided for @storeSafetyWebHosts.
+  ///
+  /// In ja, this message translates to:
+  /// **'Web カラムで開くドメイン: {hosts}'**
+  String storeSafetyWebHosts(String hosts);
+
+  /// 広がるもの(Web カラムのドメイン)
+  ///
+  /// In ja, this message translates to:
+  /// **'Web カラムで開くドメイン {host}'**
+  String storeScopeWebHost(String host);
+
   /// No description provided for @storeCatalogMisskeyName.
   ///
   /// In ja, this message translates to:
@@ -36673,6 +36727,192 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name} が{kind}中'**
   String vcRoomLiveBy(String name, String kind);
+
+  /// name はプラグインの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} が開いたページ'**
+  String webColumnBandOpenedBy(String name);
+
+  /// name はプラグインの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} の宣言の外のページ'**
+  String webColumnBandOutside(String name);
+
+  /// No description provided for @webColumnLoginApp.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ全体のログイン'**
+  String get webColumnLoginApp;
+
+  /// No description provided for @webColumnLoginAccount.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントのログイン'**
+  String get webColumnLoginAccount;
+
+  /// No description provided for @webColumnLoginPlugin.
+  ///
+  /// In ja, this message translates to:
+  /// **'このプラグインだけのログイン'**
+  String get webColumnLoginPlugin;
+
+  /// No description provided for @webColumnLoginNotIsolated.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ全体のログイン(この端末では分けられません)'**
+  String get webColumnLoginNotIsolated;
+
+  /// No description provided for @webColumnUnsupported.
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末では、アプリの中で Web ページを開けません'**
+  String get webColumnUnsupported;
+
+  /// No description provided for @webLoginStoresPruned.
+  ///
+  /// In ja, this message translates to:
+  /// **'Web ページのログインの置き場が上限を超えたので、古いもの {count} つを消しました'**
+  String webLoginStoresPruned(int count);
+
+  /// No description provided for @webLoginSettingsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Web ページのログイン'**
+  String get webLoginSettingsTitle;
+
+  /// No description provided for @webLoginSettingsRowSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグインが開く Web ページのログインの分け方'**
+  String get webLoginSettingsRowSubtitle;
+
+  /// No description provided for @webLoginSettingsLead.
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグインが開く Web ページ(Web カラム)は、ここで選んだ置き場のログインで開きます。置き場はこの端末の中だけにあり、RASQ のサーバーには送りません'**
+  String get webLoginSettingsLead;
+
+  /// No description provided for @webLoginSafeModeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'セーフモード'**
+  String get webLoginSafeModeTitle;
+
+  /// No description provided for @webLoginSafeModeSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'オンの間は、どのプラグインもそのプラグインだけのログインで開きます'**
+  String get webLoginSafeModeSubtitle;
+
+  /// No description provided for @webLoginSafeModeSupervised.
+  ///
+  /// In ja, this message translates to:
+  /// **'見守られている端末では、いつもオンです'**
+  String get webLoginSafeModeSupervised;
+
+  /// No description provided for @webLoginScopeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'分け方'**
+  String get webLoginScopeTitle;
+
+  /// No description provided for @webLoginScopePlugin.
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグインごと'**
+  String get webLoginScopePlugin;
+
+  /// No description provided for @webLoginScopePluginSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'いちばん安全。プラグインごとにログインし直します'**
+  String get webLoginScopePluginSubtitle;
+
+  /// No description provided for @webLoginScopeAccount.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントごと'**
+  String get webLoginScopeAccount;
+
+  /// No description provided for @webLoginScopeAccountSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'一度ログインすれば、そのアカウントのどのプラグインの Web カラムでも使えます'**
+  String get webLoginScopeAccountSubtitle;
+
+  /// No description provided for @webLoginScopeApp.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ全体で 1 つ'**
+  String get webLoginScopeApp;
+
+  /// No description provided for @webLoginScopeAppSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリの中のブラウザと同じログイン。アカウントを切り替えても変わりません'**
+  String get webLoginScopeAppSubtitle;
+
+  /// No description provided for @webLoginStrongNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'画面の文字を読む・入力欄に書き込むプラグインは、ここの選択に関係なく、いつもそのプラグインだけのログインで開きます'**
+  String get webLoginStrongNote;
+
+  /// No description provided for @webLoginStoresTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'発行済みのログインの置き場({count} / {limit})'**
+  String webLoginStoresTitle(int count, int limit);
+
+  /// No description provided for @webLoginStoresEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだありません'**
+  String get webLoginStoresEmpty;
+
+  /// No description provided for @webLoginStoreAccount.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントの置き場'**
+  String get webLoginStoreAccount;
+
+  /// No description provided for @webLoginStoreSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{hosts} · 最後に使った日 {date}'**
+  String webLoginStoreSubtitle(String hosts, String date);
+
+  /// No description provided for @webLoginStoreRemove.
+  ///
+  /// In ja, this message translates to:
+  /// **'消す'**
+  String get webLoginStoreRemove;
+
+  /// No description provided for @webEmbedLoading.
+  ///
+  /// In ja, this message translates to:
+  /// **'埋め込みを読み込んでいます…'**
+  String get webEmbedLoading;
+
+  /// No description provided for @webEmbedsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'埋め込み'**
+  String get webEmbedsTitle;
+
+  /// No description provided for @webEmbedsOfficialTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'公式の埋め込み(X・YouTube・Bluesky)'**
+  String get webEmbedsOfficialTitle;
+
+  /// No description provided for @webEmbedsOfficialSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)'**
+  String get webEmbedsOfficialSubtitle;
 }
 
 class _AppLocalizationsDelegate
