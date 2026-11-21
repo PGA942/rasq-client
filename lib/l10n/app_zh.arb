@@ -5861,5 +5861,9 @@
   "webLoginStoresEmpty": "还没有",
   "webLoginStoreAccount": "RASQ 账号的存储",
   "webLoginStoreSubtitle": "{hosts} · 最后使用 {date}",
-  "webLoginStoreRemove": "删除"
+  "webLoginStoreRemove": "删除",
+  "webEmbedLoading": "正在加载嵌入内容…",
+  "webEmbedsTitle": "嵌入内容",
+  "webEmbedsOfficialTitle": "官方嵌入（X、YouTube、Bluesky）",
+  "webEmbedsOfficialSubtitle": "用各服务的官方嵌入显示帖子中的链接。加载嵌入时，该服务会知道你正在看的帖子（不使用你的登录）"
 }

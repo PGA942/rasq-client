@@ -22041,6 +22041,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webLoginStoreRemove => '删除';
+
+  @override
+  String get webEmbedLoading => '正在加载嵌入内容…';
+
+  @override
+  String get webEmbedsTitle => '嵌入内容';
+
+  @override
+  String get webEmbedsOfficialTitle => '官方嵌入（X、YouTube、Bluesky）';
+
+  @override
+  String get webEmbedsOfficialSubtitle =>
+      '用各服务的官方嵌入显示帖子中的链接。加载嵌入时，该服务会知道你正在看的帖子（不使用你的登录）';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -43222,4 +43235,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get webLoginStoreRemove => '刪除';
+
+  @override
+  String get webEmbedLoading => '正在載入嵌入內容…';
+
+  @override
+  String get webEmbedsTitle => '嵌入內容';
+
+  @override
+  String get webEmbedsOfficialTitle => '官方嵌入（X、YouTube、Bluesky）';
+
+  @override
+  String get webEmbedsOfficialSubtitle =>
+      '用各服務的官方嵌入顯示貼文中的連結。載入嵌入時，該服務會知道你正在看的貼文（不使用你的登入）';
 }

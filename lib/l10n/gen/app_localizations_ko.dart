@@ -22363,4 +22363,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get webLoginStoreRemove => '삭제';
+
+  @override
+  String get webEmbedLoading => '임베드를 불러오는 중…';
+
+  @override
+  String get webEmbedsTitle => '임베드';
+
+  @override
+  String get webEmbedsOfficialTitle => '공식 임베드(X·YouTube·Bluesky)';
+
+  @override
+  String get webEmbedsOfficialSubtitle =>
+      '게시물 속 링크를 각 서비스의 공식 임베드로 보여 줍니다. 임베드를 불러오면 보고 있는 게시물이 그 서비스에 전달됩니다(로그인은 사용하지 않음)';
 }

@@ -91,7 +91,8 @@ final class WebSnapshotBridge {
 /// WKWebView の構成にだけ置き場を差し込む(5 秒で切れる 1 回きりの予約)。`prepare` を呼ぶまで差し込みの仕組みは入れない
 /// (アプリの中のブラウザなど、ほかの WebView はいつもの置き場のまま)。置き場はこの端末の中だけ。
 enum RasqWebStore {
-  private static var pending: (id: UUID, until: Date)?
+  /// 予約: 名前の置き場(UUID)か、使い捨て(埋め込み、D-638)。
+  private static var pending: (id: UUID?, until: Date)?
   private static var swizzled = false
 
   static var supported: Bool {
@@ -123,6 +124,12 @@ enum RasqWebStore {
   }
 
   static func prepare(_ name: String) -> Bool {
+    // 使い捨て(Cookie もストレージも残さない)はどの版でも作れる。
+    if name == "ephemeral" {
+      installSwizzle()
+      pending = (nil, Date().addingTimeInterval(5))
+      return true
+    }
     guard supported else { return false }
     installSwizzle()
     pending = (uuid(for: name), Date().addingTimeInterval(5))
@@ -134,8 +141,12 @@ enum RasqWebStore {
     guard let p = pending else { return }
     pending = nil
     guard p.until > Date() else { return }
+    guard let id = p.id else {
+      configuration.websiteDataStore = WKWebsiteDataStore.nonPersistent()
+      return
+    }
     if #available(iOS 17.0, macOS 14.0, *) {
-      configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: p.id)
+      configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: id)
     }
   }
 

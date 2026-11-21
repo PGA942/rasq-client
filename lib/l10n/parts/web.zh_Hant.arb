@@ -26,5 +26,9 @@
   "webLoginStoresEmpty": "還沒有",
   "webLoginStoreAccount": "RASQ 帳號的儲存",
   "webLoginStoreSubtitle": "{hosts} · 最後使用 {date}",
-  "webLoginStoreRemove": "刪除"
+  "webLoginStoreRemove": "刪除",
+  "webEmbedLoading": "正在載入嵌入內容…",
+  "webEmbedsTitle": "嵌入內容",
+  "webEmbedsOfficialTitle": "官方嵌入（X、YouTube、Bluesky）",
+  "webEmbedsOfficialSubtitle": "用各服務的官方嵌入顯示貼文中的連結。載入嵌入時，該服務會知道你正在看的貼文（不使用你的登入）"
 }

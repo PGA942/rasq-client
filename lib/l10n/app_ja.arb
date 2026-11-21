@@ -22549,5 +22549,9 @@
       }
     }
   },
-  "webLoginStoreRemove": "消す"
+  "webLoginStoreRemove": "消す",
+  "webEmbedLoading": "埋め込みを読み込んでいます…",
+  "webEmbedsTitle": "埋め込み",
+  "webEmbedsOfficialTitle": "公式の埋め込み(X・YouTube・Bluesky)",
+  "webEmbedsOfficialSubtitle": "投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)"
 }

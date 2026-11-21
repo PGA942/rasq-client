@@ -37,6 +37,9 @@ class WebLoginStore {
   const WebLoginStore({required this.id, required this.scope, this.pluginId, this.accountKey});
   static const app = WebLoginStore(id: 'app', scope: WebLoginScope.app);
 
+  /// 埋め込み (D-638) の使い捨ての置き場(Cookie もストレージも残さない)。
+  static const ephemeral = WebLoginStore(id: 'ephemeral', scope: WebLoginScope.plugin);
+
   final String id;
   final WebLoginScope scope;
   final String? pluginId;

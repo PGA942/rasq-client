@@ -36889,6 +36889,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'消す'**
   String get webLoginStoreRemove;
+
+  /// No description provided for @webEmbedLoading.
+  ///
+  /// In ja, this message translates to:
+  /// **'埋め込みを読み込んでいます…'**
+  String get webEmbedLoading;
+
+  /// No description provided for @webEmbedsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'埋め込み'**
+  String get webEmbedsTitle;
+
+  /// No description provided for @webEmbedsOfficialTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'公式の埋め込み(X・YouTube・Bluesky)'**
+  String get webEmbedsOfficialTitle;
+
+  /// No description provided for @webEmbedsOfficialSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)'**
+  String get webEmbedsOfficialSubtitle;
 }
 
 class _AppLocalizationsDelegate

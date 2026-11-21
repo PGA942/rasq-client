@@ -47,6 +47,7 @@ import 'material_icons.dart';
 import 'media_limit.dart';
 import 'post_duplicates.dart';
 import '../../l10n/l10n.dart';
+import '../web/embeds.dart' show EmbedCard, embedDeclsProvider, embedLinkIn;
 import '../theme/icon_theme/icon_hint_defaults.dart' show iconHintDefaultsProvider, resolveIconHints;
 import '../search/search_recent_users.dart' show SearchActionScope;
 
@@ -73,7 +74,7 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false});
 
   final Post post;
   final List<ActionDescriptor> actions;
@@ -106,6 +107,9 @@ class PostRow extends ConsumerStatefulWidget {
   /// インラインフレームモード (D-156): 引用を小表示(サムネイル最大 4 枚のカード)
   /// にする。TL では false(通常の埋め込みタイル)、スレッド展開/通知などでは true。
   final bool compactQuote;
+
+  /// 埋め込み (D-637) を最初から動かす(スレッドページの投稿)。偽 = TL ではスクロールが止まったら動かす。
+  final bool liveEmbeds;
 
   /// 添付を 4 枚で畳まず全部並べる(スレッド展開のメイン投稿、D-177)。
   final bool showAllMedia;
@@ -333,6 +337,9 @@ class _PostRowState extends ConsumerState<PostRow> {
       final serverHost = astellId == null && collection == null ? serverHostLinkIn(post.body, exclude: {?ref.watch(centralBaseUrlProvider)?.host}) : null;
       if (collection != null) body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [body, RasqCollectionPostTile(idOrCode: collection.ref)]);
       if (serverHost != null) body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [body, ServerInfoPostTile(host: serverHost)]);
+      // 埋め込み (D-637): ほかのタイルが無く、本文の URL が埋め込みの宣言に合えば、本文の下にカード(CW の投稿は CW の中に入る)。
+      final embed = astellId == null && collection == null && serverHost == null && post.quote == null ? embedLinkIn(post.body, ref.watch(embedDeclsProvider)) : null;
+      if (embed != null) body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [body, EmbedCard(decl: embed.decl, url: embed.url, liveFromStart: widget.liveEmbeds)]);
       final cw = post.contentWarning;
       content = (cw != null && cw.isNotEmpty) ? RasqContentWarning(cw: cw, initiallyOpen: safety.openCw, child: _CwBody(post: post, body: body, showAllMedia: widget.showAllMedia, arrangement: arrangement, limitFour: limitFour)) : body;
     }

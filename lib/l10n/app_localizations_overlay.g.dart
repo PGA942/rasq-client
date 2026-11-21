@@ -6117,6 +6117,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'webColumnLoginNotIsolated': [],
     'webColumnLoginPlugin': [],
     'webColumnUnsupported': [],
+    'webEmbedLoading': [],
+    'webEmbedsOfficialSubtitle': [],
+    'webEmbedsOfficialTitle': [],
+    'webEmbedsTitle': [],
     'webLoginSafeModeSubtitle': [],
     'webLoginSafeModeSupervised': [],
     'webLoginSafeModeTitle': [],
@@ -24435,6 +24439,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get webColumnUnsupported => RasqLangOverride.text(localeName, domain, 'webColumnUnsupported') ?? base.webColumnUnsupported;
+
+  @override
+  String get webEmbedLoading => RasqLangOverride.text(localeName, domain, 'webEmbedLoading') ?? base.webEmbedLoading;
+
+  @override
+  String get webEmbedsOfficialSubtitle => RasqLangOverride.text(localeName, domain, 'webEmbedsOfficialSubtitle') ?? base.webEmbedsOfficialSubtitle;
+
+  @override
+  String get webEmbedsOfficialTitle => RasqLangOverride.text(localeName, domain, 'webEmbedsOfficialTitle') ?? base.webEmbedsOfficialTitle;
+
+  @override
+  String get webEmbedsTitle => RasqLangOverride.text(localeName, domain, 'webEmbedsTitle') ?? base.webEmbedsTitle;
 
   @override
   String get webLoginSafeModeSubtitle => RasqLangOverride.text(localeName, domain, 'webLoginSafeModeSubtitle') ?? base.webLoginSafeModeSubtitle;

@@ -23233,4 +23233,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webLoginStoreRemove => 'Remove';
+
+  @override
+  String get webEmbedLoading => 'Loading the embed…';
+
+  @override
+  String get webEmbedsTitle => 'Embeds';
+
+  @override
+  String get webEmbedsOfficialTitle => 'Official embeds (X, YouTube, Bluesky)';
+
+  @override
+  String get webEmbedsOfficialSubtitle =>
+      'Shows links in posts with each service\'s official embed. Loading an embed tells that service which post you\'re viewing (your sign-in isn\'t used)';
 }

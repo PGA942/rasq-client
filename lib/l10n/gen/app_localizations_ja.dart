@@ -22276,4 +22276,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get webLoginStoreRemove => '消す';
+
+  @override
+  String get webEmbedLoading => '埋め込みを読み込んでいます…';
+
+  @override
+  String get webEmbedsTitle => '埋め込み';
+
+  @override
+  String get webEmbedsOfficialTitle => '公式の埋め込み(X・YouTube・Bluesky)';
+
+  @override
+  String get webEmbedsOfficialSubtitle =>
+      '投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)';
 }

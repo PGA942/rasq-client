@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../settings/settings_dsl.dart';
+import 'embeds.dart' show embedsOfficialKey;
 import 'web_login_store.dart';
 
 /// 全ての設定 → プラグイン → **Web ページのログイン** (D-635、docs/PLUGIN_WEB_2026-11-21.md §3.2 / §3.3)。
@@ -71,6 +72,14 @@ class WebLoginSettingsScreen extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.xs, RasqSpacing.page, RasqSpacing.md),
           child: Text(l.webLoginStrongNote, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+        ),
+        RasqSectionHeader(title: l.webEmbedsTitle),
+        RasqSwitchListTile(
+          key: const ValueKey('webLogin.officialEmbeds'),
+          title: l.webEmbedsOfficialTitle,
+          subtitle: l.webEmbedsOfficialSubtitle,
+          value: area[embedsOfficialKey] != false,
+          onChanged: (v) => store.set(embedsOfficialKey, v),
         ),
         RasqSectionHeader(title: l.webLoginStoresTitle(issued.length, webLoginStoreLimit)),
         if (issued.isEmpty)
