@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../shell/headers.dart' show RasqPageHeader;
 import '../../shell/third_column.dart' show PaneScope, thirdColumnProvider;
 import '../onboarding/server_signup.dart' show inAppSignupWebViewSupported;
+import '../onboarding/sns_discover_screen.dart' show webJsString;
 import 'web_login_store.dart';
 
 /// プラグインが開く **Web カラム** (D-634、契約 v0.27 rasq-sdk-sample docs/slots.md §2.15)。
@@ -22,7 +23,7 @@ import 'web_login_store.dart';
 
 /// 1 つの Web カラム(プラグインごとに 1 つ)。画面がカラムを移っても、これは残る(WebView もこれが持つ)。
 class WebColumnSession extends ChangeNotifier {
-  WebColumnSession({required this.pluginId, required this.pluginName, required this.surface, required this.hosts, required this.initialUrl, required this.store, this.title, this.onEvent});
+  WebColumnSession({required this.pluginId, required this.pluginName, required this.surface, required this.hosts, required this.initialUrl, required this.store, this.title, this.onEvent, this.readText});
 
   final String pluginId;
   final String pluginName;
@@ -94,6 +95,49 @@ class WebColumnSession extends ChangeNotifier {
     }
   }
 
+  /// 読む口 (D-641): 今の頼み(帯に出す)。null = 頼まれていない。
+  ({String pluginName, String prompt})? _pendingRead;
+  ({String pluginName, String prompt})? get pendingRead => _pendingRead;
+  Completer<String?>? _readAnswer;
+
+  /// 「このページでは聞かない」にしたドメイン。
+  final Set<String> _neverAskHosts = {};
+
+  /// 画面の文字を読む(テストは差し替える)。ページの文字(`innerText`)だけで、入力欄の値・パスワード欄・hidden は入らない。20,000 字まで。
+  final Future<String> Function()? readText;
+  static const _readScript = "(function(){var t=(document.body&&document.body.innerText)||'';return t.slice(0,20000);})()";
+
+  /// プラグインの `web.read`: 帯を出して利用者に聞く。許されたら文字、断られた / 宣言の外 / 聞かないにしたページなら null。
+  /// 前の頼みが残っていれば、それは断ったことにする。
+  Future<String?> requestRead(String pluginName, String prompt) {
+    final host = (_current ?? initialUrl).host;
+    if (_closed || !_inside || _neverAskHosts.contains(host)) return Future.value(null);
+    _readAnswer?.complete(null);
+    final c = Completer<String?>();
+    _readAnswer = c;
+    _pendingRead = (pluginName: pluginName, prompt: prompt.runes.length > 160 ? String.fromCharCodes(prompt.runes.take(160)) : prompt);
+    notifyListeners();
+    return c.future;
+  }
+
+  /// 帯の答え。[allow] = 読ませる、[never] = このページ(ドメイン)では聞かない(断る)。
+  Future<void> answerRead({required bool allow, bool never = false}) async {
+    final c = _readAnswer;
+    _readAnswer = null;
+    _pendingRead = null;
+    if (never) _neverAskHosts.add((_current ?? initialUrl).host);
+    notifyListeners();
+    if (c == null) return;
+    if (!allow || !_inside) return c.complete(null);
+    try {
+      final reader = readText ?? () async => webJsString(await _controller!.runJavaScriptReturningResult(_readScript));
+      final t = await reader();
+      c.complete(t.length > 20000 ? t.substring(0, 20000) : t);
+    } catch (_) {
+      c.complete(null);
+    }
+  }
+
   /// プラグインの `web.navigate`(URL はランタイムで確かめ済み。ここでも確かめる)。
   Future<void> navigate(Uri url) async {
     if (_closed || webUrlPermitted('$url', hosts) == null) return;
@@ -126,6 +170,9 @@ class WebColumnSession extends ChangeNotifier {
   void _finish({required bool notify}) {
     if (_closed) return;
     _closed = true;
+    _readAnswer?.complete(null);
+    _readAnswer = null;
+    _pendingRead = null;
     _detachTimer?.cancel();
     if (notify) onEvent?.call('closed');
   }
@@ -233,11 +280,50 @@ class _WebColumnScreenState extends ConsumerState<WebColumnScreen> {
           ),
         ),
       ),
-      body: !ref.watch(webColumnWebViewSupportedProvider)
-          ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(l.webColumnUnsupported, textAlign: TextAlign.center)))
-          : _c == null
-              ? const Center(child: CircularProgressIndicator())
-              : WebViewWidget(key: ValueKey('webColumn.${s.surface}'), controller: _c!),
+      body: Column(children: [
+        Expanded(
+          child: !ref.watch(webColumnWebViewSupportedProvider)
+              ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(l.webColumnUnsupported, textAlign: TextAlign.center)))
+              : _c == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : WebViewWidget(key: ValueKey('webColumn.${s.surface}'), controller: _c!),
+        ),
+        if (s.pendingRead case final r?) _ReadBar(pluginName: r.pluginName, prompt: r.prompt, onAnswer: (allow, never) => s.answerRead(allow: allow, never: never)),
+      ]),
+    );
+  }
+}
+
+/// 読む口の帯 (D-641): 「〇〇 がこの画面の文字を読みたがっています: 『理由』」と [読ませる] [断る] [このページでは聞かない]。
+class _ReadBar extends StatelessWidget {
+  const _ReadBar({required this.pluginName, required this.prompt, required this.onAnswer});
+  final String pluginName;
+  final String prompt;
+  final void Function(bool allow, bool never) onAnswer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      key: const ValueKey('webColumn.readBar'),
+      color: scheme.tertiaryContainer,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(l.webReadAsk(pluginName, prompt), style: TextStyle(color: scheme.onTertiaryContainer)),
+            const SizedBox(height: 4),
+            Text(l.webReadNote, style: TextStyle(fontSize: 12, color: scheme.onTertiaryContainer)),
+            Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+              TextButton(key: const ValueKey('webColumn.read.never'), onPressed: () => onAnswer(false, true), child: Text(l.webReadNeverHere)),
+              TextButton(key: const ValueKey('webColumn.read.deny'), onPressed: () => onAnswer(false, false), child: Text(l.webReadDeny)),
+              FilledButton(key: const ValueKey('webColumn.read.allow'), onPressed: () => onAnswer(true, false), child: Text(l.webReadAllow)),
+            ]),
+          ]),
+        ),
+      ),
     );
   }
 }

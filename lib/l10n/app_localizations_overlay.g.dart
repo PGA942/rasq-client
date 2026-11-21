@@ -6141,6 +6141,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'webLoginStoresPruned': ['count'],
     'webLoginStoresTitle': ['count', 'limit'],
     'webLoginStrongNote': [],
+    'webReadAllow': [],
+    'webReadAsk': ['name', 'prompt'],
+    'webReadDeny': [],
+    'webReadNeverHere': [],
+    'webReadNote': [],
   };
 
   @override
@@ -24511,4 +24516,19 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get webLoginStrongNote => RasqLangOverride.text(localeName, domain, 'webLoginStrongNote') ?? base.webLoginStrongNote;
+
+  @override
+  String get webReadAllow => RasqLangOverride.text(localeName, domain, 'webReadAllow') ?? base.webReadAllow;
+
+  @override
+  String webReadAsk(String name, String prompt) => RasqLangOverride.text(localeName, domain, 'webReadAsk', {'name': name, 'prompt': prompt}) ?? base.webReadAsk(name, prompt);
+
+  @override
+  String get webReadDeny => RasqLangOverride.text(localeName, domain, 'webReadDeny') ?? base.webReadDeny;
+
+  @override
+  String get webReadNeverHere => RasqLangOverride.text(localeName, domain, 'webReadNeverHere') ?? base.webReadNeverHere;
+
+  @override
+  String get webReadNote => RasqLangOverride.text(localeName, domain, 'webReadNote') ?? base.webReadNote;
 }

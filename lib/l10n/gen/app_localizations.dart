@@ -36913,6 +36913,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)'**
   String get webEmbedsOfficialSubtitle;
+
+  /// name はプラグインの名前、prompt はプラグインが書いた理由
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} がこの画面の文字を読みたがっています:『{prompt}』'**
+  String webReadAsk(String name, String prompt);
+
+  /// No description provided for @webReadNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'渡すのは画面の文字だけです(画像や入力欄の中身、パスワードは渡しません)'**
+  String get webReadNote;
+
+  /// No description provided for @webReadAllow.
+  ///
+  /// In ja, this message translates to:
+  /// **'読ませる'**
+  String get webReadAllow;
+
+  /// No description provided for @webReadDeny.
+  ///
+  /// In ja, this message translates to:
+  /// **'断る'**
+  String get webReadDeny;
+
+  /// No description provided for @webReadNeverHere.
+  ///
+  /// In ja, this message translates to:
+  /// **'このページでは聞かない'**
+  String get webReadNeverHere;
 }
 
 class _AppLocalizationsDelegate

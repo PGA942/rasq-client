@@ -22289,4 +22289,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get webEmbedsOfficialSubtitle =>
       '投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)';
+
+  @override
+  String webReadAsk(String name, String prompt) {
+    return '$name がこの画面の文字を読みたがっています:『$prompt』';
+  }
+
+  @override
+  String get webReadNote => '渡すのは画面の文字だけです(画像や入力欄の中身、パスワードは渡しません)';
+
+  @override
+  String get webReadAllow => '読ませる';
+
+  @override
+  String get webReadDeny => '断る';
+
+  @override
+  String get webReadNeverHere => 'このページでは聞かない';
 }

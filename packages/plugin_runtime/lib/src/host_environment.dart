@@ -350,8 +350,7 @@ class RasqHostEnvironment {
       case RasqHostFns.webOpen || RasqHostFns.webNavigate || RasqHostFns.webClose:
         return _web(fn, args);
       case RasqHostFns.webRead || RasqHostFns.ocrRead:
-        // 契約 v0.27 §2.16。受け付けて requestId を返す形は rasq-client 第4回(OCR と読む帯)で入れる。
-        throw _HostFnError('E01', '$fn not wired yet');
+        return _read(fn, args);
       case RasqHostFns.toast ||
             RasqHostFns.soundPlay ||
             RasqHostFns.clipboardSet ||
@@ -421,6 +420,36 @@ class RasqHostEnvironment {
       ..add(surface);
     relay(fn, {'token': args['token'], 'url': '$url', 'surface': surface, if (args['title'] is String) 'title': args['title']});
     return {'surface': surface};
+  }
+
+  int _readSeq = 0;
+
+  /// 文字を読む口 (契約 v0.27 §2.16、rasq-client D-640 / D-641)。受け付けて `{requestId}` をすぐ返し、アプリへ中継する
+  /// (答えは後から `ocr.result` / `web.event {type: read}` の call で届く。host-fn v1 は同期なので待てない)。
+  /// - `ocr.read`: 権限 `ocr`。`media.bytesB64` + 画像の `mimeType`、20 MiB まで(超えたら D01)。
+  /// - `web.read`: 権限 `web.read`(と `web.open`)、自分が開いた Web カラムの surface、`prompt` は 160 字まで。
+  Map<String, Object?> _read(String fn, Map<String, Object?> args) {
+    final relay = onAppFn;
+    if (relay == null) throw _HostFnError('E01', '$fn not wired');
+    if (!appFns.contains(fn)) throw _HostFnError('E01', '$fn not permitted');
+    final requestId = 'read-${++_readSeq}';
+    if (fn == RasqHostFns.ocrRead) {
+      if (!permissions.contains(RasqPermissions.ocr)) throw _HostFnError('E01', 'ocr not permitted');
+      final media = args['media'];
+      final b64 = media is Map ? media['bytesB64'] : null;
+      final mime = media is Map ? '${media['mimeType'] ?? ''}' : '';
+      if (b64 is! String || b64.isEmpty || !const {'image/png', 'image/jpeg', 'image/webp', 'image/heic'}.contains(mime)) throw _HostFnError('D01', 'ocr.read: media {bytesB64, mimeType} required');
+      if (b64.length > 20 * 1024 * 1024 * 4 ~/ 3 + 4) throw _HostFnError('D01', 'ocr.read: image too large (20 MiB)');
+      relay(fn, {'requestId': requestId, 'bytesB64': b64, 'mimeType': mime, 'langs': [for (final l in (args['langs'] as List? ?? const [])) if (l is String) l]});
+      return {'requestId': requestId};
+    }
+    if (!permissions.contains(RasqPermissions.webRead) || !permissions.contains(RasqPermissions.webOpen)) throw _HostFnError('E01', 'web.read not permitted');
+    final surface = args['surface'];
+    if (surface is! String || !_webSurfaces.contains(surface)) throw _HostFnError('D01', 'web.read: unknown surface');
+    final prompt = '${args['prompt'] ?? ''}'.trim();
+    if (prompt.isEmpty || prompt.runes.length > 160) throw _HostFnError('D01', 'web.read: prompt (1-160 chars) required');
+    relay(fn, {'requestId': requestId, 'surface': surface, 'prompt': prompt, if (args['region'] is Map) 'region': args['region']});
+    return {'requestId': requestId};
   }
 
   /// `storage.*` は名前空間ごとに別権限 (`storage.safe` / `storage.unsafe`)。

@@ -22054,6 +22054,23 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get webEmbedsOfficialSubtitle =>
       '用各服务的官方嵌入显示帖子中的链接。加载嵌入时，该服务会知道你正在看的帖子（不使用你的登录）';
+
+  @override
+  String webReadAsk(String name, String prompt) {
+    return '$name 想读取此屏幕上的文字：“$prompt”';
+  }
+
+  @override
+  String get webReadNote => '只提供屏幕上的文字（不包括图片、输入栏内容和密码）';
+
+  @override
+  String get webReadAllow => '允许';
+
+  @override
+  String get webReadDeny => '拒绝';
+
+  @override
+  String get webReadNeverHere => '此页面不再询问';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -43248,4 +43265,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get webEmbedsOfficialSubtitle =>
       '用各服務的官方嵌入顯示貼文中的連結。載入嵌入時，該服務會知道你正在看的貼文（不使用你的登入）';
+
+  @override
+  String webReadAsk(String name, String prompt) {
+    return '$name 想讀取此畫面上的文字：「$prompt」';
+  }
+
+  @override
+  String get webReadNote => '只提供畫面上的文字（不包括圖片、輸入欄內容和密碼）';
+
+  @override
+  String get webReadAllow => '允許';
+
+  @override
+  String get webReadDeny => '拒絕';
+
+  @override
+  String get webReadNeverHere => '此頁面不再詢問';
 }

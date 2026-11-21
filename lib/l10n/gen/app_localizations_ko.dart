@@ -22376,4 +22376,21 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get webEmbedsOfficialSubtitle =>
       '게시물 속 링크를 각 서비스의 공식 임베드로 보여 줍니다. 임베드를 불러오면 보고 있는 게시물이 그 서비스에 전달됩니다(로그인은 사용하지 않음)';
+
+  @override
+  String webReadAsk(String name, String prompt) {
+    return '$name이(가) 이 화면의 글자를 읽으려고 합니다: 「$prompt」';
+  }
+
+  @override
+  String get webReadNote => '화면의 글자만 전달합니다(이미지·입력란 내용·비밀번호는 전달하지 않음)';
+
+  @override
+  String get webReadAllow => '허용';
+
+  @override
+  String get webReadDeny => '거부';
+
+  @override
+  String get webReadNeverHere => '이 페이지에서는 묻지 않기';
 }

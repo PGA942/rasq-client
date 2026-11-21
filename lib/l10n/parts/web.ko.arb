@@ -30,5 +30,10 @@
   "webEmbedLoading": "임베드를 불러오는 중…",
   "webEmbedsTitle": "임베드",
   "webEmbedsOfficialTitle": "공식 임베드(X·YouTube·Bluesky)",
-  "webEmbedsOfficialSubtitle": "게시물 속 링크를 각 서비스의 공식 임베드로 보여 줍니다. 임베드를 불러오면 보고 있는 게시물이 그 서비스에 전달됩니다(로그인은 사용하지 않음)"
+  "webEmbedsOfficialSubtitle": "게시물 속 링크를 각 서비스의 공식 임베드로 보여 줍니다. 임베드를 불러오면 보고 있는 게시물이 그 서비스에 전달됩니다(로그인은 사용하지 않음)",
+  "webReadAsk": "{name}이(가) 이 화면의 글자를 읽으려고 합니다: 「{prompt}」",
+  "webReadNote": "화면의 글자만 전달합니다(이미지·입력란 내용·비밀번호는 전달하지 않음)",
+  "webReadAllow": "허용",
+  "webReadDeny": "거부",
+  "webReadNeverHere": "이 페이지에서는 묻지 않기"
 }
