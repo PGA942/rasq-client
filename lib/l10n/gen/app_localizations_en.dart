@@ -23246,4 +23246,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get webEmbedsOfficialSubtitle =>
       'Shows links in posts with each service\'s official embed. Loading an embed tells that service which post you\'re viewing (your sign-in isn\'t used)';
+
+  @override
+  String webReadAsk(String name, String prompt) {
+    return '$name wants to read the text on this screen: “$prompt”';
+  }
+
+  @override
+  String get webReadNote =>
+      'Only the text on screen is shared (not images, what\'s typed in fields, or passwords)';
+
+  @override
+  String get webReadAllow => 'Allow';
+
+  @override
+  String get webReadDeny => 'Deny';
+
+  @override
+  String get webReadNeverHere => 'Don\'t ask on this page';
 }

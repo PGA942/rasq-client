@@ -34,6 +34,7 @@ import 'fetch_shape_telemetry.dart';
 import 'sideload_trust.dart';
 import '../settings/blocked_words.dart' show blockedWordsArea, blockedWordsKey;
 import '../web/embeds.dart' show EmbedDecl;
+import '../web/ocr.dart';
 import '../web/web_column.dart';
 import '../web/web_login_store.dart';
 import '../../app/router.dart' show Routes, routerProvider;
@@ -155,7 +156,9 @@ class SlotManifest {
         if (slots.contains(SlotIds.postShare) || slots.contains(SlotIds.postAction) || slots.contains(SlotIds.fabAction)) RasqHostFns.composerOpen,
         // Web カラム (契約 v0.27 §2.15、D-634): ＋ の FAB / 投稿のボタン / ページから。Web 版にはアプリの中の WebView が無い。
         if (!kIsWeb && permissions.contains(RasqPermissions.webOpen) && webHosts.isNotEmpty && (slots.contains(SlotIds.fabAction) || slots.contains(SlotIds.postAction) || slots.contains(SlotIds.page)))
-          ...{RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose},
+          ...{RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, if (permissions.contains(RasqPermissions.webRead)) RasqHostFns.webRead},
+        // 画像の文字を端末の中で読む (契約 v0.27 §2.16、D-640): 画像を受け取る面だけ。
+        if (!kIsWeb && permissions.contains(RasqPermissions.ocr) && (slots.contains(SlotIds.viewerOverlay) || slots.contains(SlotIds.composerMedia) || slots.contains(SlotIds.page))) RasqHostFns.ocrRead,
         if (slots.contains(SlotIds.postShare) || slots.contains(SlotIds.postAction)) RasqHostFns.astellShare,
         // ページ型 (§2.13): ページの描き替え。共有セッションは `shared.session` 権限の shared だけ。
         if (slots.contains(SlotIds.page)) RasqHostFns.pageRender,
@@ -1029,6 +1032,10 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
       case RasqHostFns.webClose:
         final s = _webSessions[plugin.id];
         if (s != null && s.surface == args['surface']) _webSessions.remove(plugin.id)?.requestClose();
+      case RasqHostFns.webRead:
+        unawaited(_webRead(plugin, args));
+      case RasqHostFns.ocrRead:
+        unawaited(_ocrRead(plugin, args));
       case RasqHostFns.composerOpen:
         final cb = _composerOpen['${args['token']}'];
         if (cb == null) return;
@@ -1065,6 +1072,31 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
     } else {
       ref.read(routerProvider).push(Routes.webColumn, extra: session);
     }
+  }
+
+  /// `web.read` (D-641): Web カラムに帯を出して毎回聞き、許されたら文字だけを `web.event {type: read}` で返す。
+  Future<void> _webRead(SlotPlugin plugin, Map<String, Object?> args) async {
+    final s = _webSessions[plugin.id];
+    final requestId = '${args['requestId']}';
+    final surface = '${args['surface']}';
+    Future<void> answer(Map<String, Object?> body) => plugin.value('web.event', {'surface': surface, 'type': 'read', 'requestId': requestId, ...body});
+    if (s == null || s.surface != surface || s.closed) return answer({'error': {'code': 'D01'}});
+    final text = await s.requestRead(plugin.manifest.name, '${args['prompt']}');
+    await answer(text == null ? {'error': {'code': 'E01'}} : {'text': text});
+  }
+
+  /// `ocr.read` (D-640): 端末の中で読み、`ocr.result` で返す。
+  Future<void> _ocrRead(SlotPlugin plugin, Map<String, Object?> args) async {
+    final requestId = '${args['requestId']}';
+    Uint8List bytes;
+    try {
+      bytes = base64Decode('${args['bytesB64']}');
+    } catch (_) {
+      await plugin.value('ocr.result', {'requestId': requestId, 'error': {'code': 'D01'}});
+      return;
+    }
+    final r = await ref.read(ocrBackendProvider).read(bytes, langs: [for (final l in (args['langs'] as List? ?? const [])) '$l']);
+    await plugin.value('ocr.result', {'requestId': requestId, if (r.error != null) 'error': {'code': r.error} else ...{'blocks': r.blocks, 'engine': r.engine}});
   }
 
   /// 発行したログインの置き場の控え (D-635)。上限を超えたら、最後に使った日が古いものを消して知らせる。

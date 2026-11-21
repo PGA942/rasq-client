@@ -35,5 +35,11 @@
   "webEmbedLoading": "埋め込みを読み込んでいます…",
   "webEmbedsTitle": "埋め込み",
   "webEmbedsOfficialTitle": "公式の埋め込み(X・YouTube・Bluesky)",
-  "webEmbedsOfficialSubtitle": "投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)"
+  "webEmbedsOfficialSubtitle": "投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)",
+  "webReadAsk": "{name} がこの画面の文字を読みたがっています:『{prompt}』",
+  "@webReadAsk": {"description": "name はプラグインの名前、prompt はプラグインが書いた理由", "placeholders": {"name": {"type": "String"}, "prompt": {"type": "String"}}},
+  "webReadNote": "渡すのは画面の文字だけです(画像や入力欄の中身、パスワードは渡しません)",
+  "webReadAllow": "読ませる",
+  "webReadDeny": "断る",
+  "webReadNeverHere": "このページでは聞かない"
 }

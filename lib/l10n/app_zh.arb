@@ -5865,5 +5865,10 @@
   "webEmbedLoading": "正在加载嵌入内容…",
   "webEmbedsTitle": "嵌入内容",
   "webEmbedsOfficialTitle": "官方嵌入（X、YouTube、Bluesky）",
-  "webEmbedsOfficialSubtitle": "用各服务的官方嵌入显示帖子中的链接。加载嵌入时，该服务会知道你正在看的帖子（不使用你的登录）"
+  "webEmbedsOfficialSubtitle": "用各服务的官方嵌入显示帖子中的链接。加载嵌入时，该服务会知道你正在看的帖子（不使用你的登录）",
+  "webReadAsk": "{name} 想读取此屏幕上的文字：“{prompt}”",
+  "webReadNote": "只提供屏幕上的文字（不包括图片、输入栏内容和密码）",
+  "webReadAllow": "允许",
+  "webReadDeny": "拒绝",
+  "webReadNeverHere": "此页面不再询问"
 }

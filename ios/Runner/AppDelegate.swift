@@ -1,6 +1,7 @@
 import CryptoKit
 import Flutter
 import UIKit
+import Vision
 import WebKit
 
 #if canImport(webview_flutter_wkwebview)
@@ -15,6 +16,8 @@ import WebKit
   private var webSnapshot: WebSnapshotBridge?
   // プラグインの Web カラムのログインの置き場 (D-635)。
   private var webStore: FlutterMethodChannel?
+  // 画像の文字を端末の中で読む (D-640)。
+  private var ocr: FlutterMethodChannel?
 
   override func application(
     _ application: UIApplication,
@@ -42,6 +45,20 @@ import WebKit
         if !RasqWebStore.handle(call.method, call.arguments, { result($0) }) { result(FlutterMethodNotImplemented) }
       }
       webStore = channel
+    }
+    // 画像の文字を端末の中で読む (D-640、`ocr.read`): Apple Vision。画像も文字もどこにも送らない。
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RasqOcr") {
+      let channel = FlutterMethodChannel(name: "rasq/ocr", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        guard call.method == "read", let args = call.arguments as? [String: Any], let bytes = args["bytes"] as? FlutterStandardTypedData else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        RasqOcr.read(bytes.data, langs: (args["langs"] as? [String]) ?? []) { blocks, error in
+          result(error != nil ? ["error": error!] : ["engine": "vision", "blocks": blocks ?? []])
+        }
+      }
+      ocr = channel
     }
   }
 }
@@ -176,5 +193,59 @@ extension WKWebView {
   func rasqStoreInit(frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
     RasqWebStore.apply(to: configuration)
     return rasqStoreInit(frame: frame, configuration: configuration)
+  }
+}
+
+/// 画像の文字を端末の中で読む (D-640、契約 v0.27 §2.16 `ocr.read`、`rasq/ocr`)。Apple Vision の `VNRecognizeTextRequest`。
+/// 画像も文字もどこにも送らず、保存しない。答えの `rect` は画像の画素(左上が原点)。
+enum RasqOcr {
+  /// BCP 47 → Vision の言語。知らないものは捨てる。
+  static func visionLanguages(_ langs: [String]) -> [String] {
+    var out: [String] = []
+    for l in langs {
+      let v: String?
+      switch l.lowercased() {
+      case "ja", "ja-jp": v = "ja-JP"
+      case "en", "en-us": v = "en-US"
+      case "ko", "ko-kr": v = "ko-KR"
+      case "zh", "zh-hans", "zh-cn": v = "zh-Hans"
+      case "zh-hant", "zh-tw", "zh_hant": v = "zh-Hant"
+      default: v = nil
+      }
+      if let v = v, !out.contains(v) { out.append(v) }
+    }
+    return out.isEmpty ? ["ja-JP", "en-US"] : out
+  }
+
+  /// 読む。`done(blocks, errorCode)` はメインスレッドで呼ぶ。
+  static func read(_ data: Data, langs: [String], done: @escaping ([[String: Any]]?, String?) -> Void) {
+    guard data.count <= 20 * 1024 * 1024, let src = CGImageSourceCreateWithData(data as CFData, nil),
+      let image = CGImageSourceCreateImageAtIndex(src, 0, nil)
+    else {
+      return done(nil, "D01")
+    }
+    let w = CGFloat(image.width), h = CGFloat(image.height)
+    let request = VNRecognizeTextRequest { req, _ in
+      let obs = (req.results as? [VNRecognizedTextObservation]) ?? []
+      let blocks: [[String: Any]] = obs.compactMap { o in
+        guard let c = o.topCandidates(1).first else { return nil }
+        let b = o.boundingBox
+        return [
+          "text": c.string, "confidence": Double(c.confidence),
+          "rect": ["x": Double(b.minX * w), "y": Double((1 - b.maxY) * h), "width": Double(b.width * w), "height": Double(b.height * h)],
+        ]
+      }
+      DispatchQueue.main.async { done(blocks, nil) }
+    }
+    request.recognitionLevel = .accurate
+    request.usesLanguageCorrection = true
+    request.recognitionLanguages = visionLanguages(langs)
+    DispatchQueue.global(qos: .userInitiated).async {
+      do {
+        try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+      } catch {
+        DispatchQueue.main.async { done(nil, "F00") }
+      }
+    }
   }
 }
