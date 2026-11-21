@@ -290,7 +290,7 @@ enum PermissionKind {
       RasqPermissions.webOpen => (text: appL10n.storeWebOpenOnly, strong: false),
       RasqPermissions.webEmbed => (text: appL10n.storeWebEmbed, strong: false),
       RasqPermissions.webRead => (text: appL10n.storeWebRead, strong: true),
-      'web.fill' => (text: appL10n.storeWebFill, strong: true),
+      RasqPermissions.webFill => (text: appL10n.storeWebFill, strong: true),
       _ => null,
     };
 

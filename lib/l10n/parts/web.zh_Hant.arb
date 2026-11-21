@@ -35,5 +35,6 @@
   "webReadNote": "只提供畫面上的文字（不包括圖片、輸入欄內容和密碼）",
   "webReadAllow": "允許",
   "webReadDeny": "拒絕",
-  "webReadNeverHere": "此頁面不再詢問"
+  "webReadNeverHere": "此頁面不再詢問",
+  "webFillDone": "{name} 填寫了 {count} 個輸入欄。請確認內容後再送出"
 }

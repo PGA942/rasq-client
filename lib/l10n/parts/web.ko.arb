@@ -35,5 +35,6 @@
   "webReadNote": "화면의 글자만 전달합니다(이미지·입력란 내용·비밀번호는 전달하지 않음)",
   "webReadAllow": "허용",
   "webReadDeny": "거부",
-  "webReadNeverHere": "이 페이지에서는 묻지 않기"
+  "webReadNeverHere": "이 페이지에서는 묻지 않기",
+  "webFillDone": "{name}이(가) 입력란 {count}개에 썼습니다. 내용을 확인한 뒤 전송하세요"
 }

@@ -35,5 +35,6 @@
   "webReadNote": "只提供屏幕上的文字（不包括图片、输入栏内容和密码）",
   "webReadAllow": "允许",
   "webReadDeny": "拒绝",
-  "webReadNeverHere": "此页面不再询问"
+  "webReadNeverHere": "此页面不再询问",
+  "webFillDone": "{name} 填写了 {count} 个输入栏。请确认内容后再发送"
 }

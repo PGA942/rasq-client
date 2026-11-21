@@ -18881,6 +18881,15 @@
       }
     }
   },
+  "storeScopeWebFillHost": "書き込む入力欄のドメイン {host}",
+  "@storeScopeWebFillHost": {
+    "description": "広がるもの(書き込むドメイン)",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "storeCatalogMisskeyName": "Misskey コネクタ",
   "storeCatalogMisskeySummary": "Misskey を RASQ に繋ぐ SNS プラグイン(wasm サンプル)。TL 取得/投稿/リアクション/絵文字/投稿加工まで一式。",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample の Rust 製 wasm プラグインです。sns.login / sns.timeline / post.transform / tl.sort などの契約(PROTOCOL.md)を実装し、RRL タイルで TL を描画します。ノード定義を持たない投稿加工は、取得ノードに渡す直前に適用されます。",
@@ -22569,5 +22578,17 @@
   "webReadNote": "渡すのは画面の文字だけです(画像や入力欄の中身、パスワードは渡しません)",
   "webReadAllow": "読ませる",
   "webReadDeny": "断る",
-  "webReadNeverHere": "このページでは聞かない"
+  "webReadNeverHere": "このページでは聞かない",
+  "webFillDone": "{name} が {count} 欄に書き込みました。中身を確かめてから送信してください",
+  "@webFillDone": {
+    "description": "name はプラグインの名前",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

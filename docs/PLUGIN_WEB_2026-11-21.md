@@ -400,3 +400,28 @@ Intent の無いサービスのためのもの。段 A〜C のあとの第6回�
 | Q7 | 公式の「埋め込み」プラグイン(X・YouTube・Bluesky・Mastodon)をアプリに同梱するか | 同梱する |
 | Q8 | Android の OCR のモデル | **アプリに同梱**(オフラインで動く。ほか: Google Play 開発者サービスから後で入れる) |
 | Q9 | 申し立てのフォームの置き場 | Central の Web ページ(誰でも出せる)→ Judge のコンソールの列 |
+
+---
+
+## 9. 実装の進み(2026-11-22 の夜間)
+
+| 回 | どこ | MR | 状態 |
+|---|---|---|---|
+| 第1回 SDK 契約 v0.27 | rasq-sdk-sample `claude/web-intent-ocr-embed` | !35 | マージ済み |
+| 第6回 SDK 契約 v0.28(`web.fill`) | rasq-sdk-sample `claude/web-fill` | !36 | マージ済み |
+| 契約の直し(`web.fill` も受付 → 後から答え) | rasq-sdk-sample `claude/web-fill-async` | !37 | CI 待ち(自動マージ) |
+| 第2回 FAB・Web カラム・ログインの置き場・安全性のブロック(D-633〜D-636) | rasq-client `claude/plugin-fab-web-column` | !193 | CI 待ち(自動マージ) |
+| 第3回 埋め込み(D-637〜D-639) | rasq-client `claude/plugin-embeds`(第2回の上) | !194 | CI 待ち(自動マージ) |
+| 第4回 OCR・読む帯(D-640・D-641) | rasq-client `claude/plugin-ocr`(第3回の上) | — | 第6回と一緒に出す |
+| 第6回 書き込む口(D-642) | rasq-client `claude/plugin-web-fill`(第4回の上) | — | 全テストの後に出す |
+| 第5回 Judge(J-030) | rasq-judge `claude/web-permissions-review` | !19 | **Judge は CI が動かないので、手でマージが要る** |
+| 規約の回 | — | — | §1.1 の確認のあと(未着手) |
+
+設計から変えたところ・残り:
+
+1. **`web.read` / `ocr.read` / `web.fill` は「受け付けて `requestId` → 答えは後から call」**にした(host-fn v1 は同期なので、利用者の「読ませる」や端末の読み取り、ページの中の書き込みを待って返せない)。
+2. 埋め込みの公式の宣言(X・YouTube・Bluesky)は、wasm の「埋め込み」プラグインではなく**アプリに同梱した宣言**にした(設定「Web ページのログイン」の「公式の埋め込み」でオフにできる)。Mastodon はサーバーごとに口が違うのでまだ。
+3. **Android**: ログインの置き場は分けない(帯に「この端末では分けられません」)、OCR は `E01`。どちらも Android のビルドをここで確かめられないので後の回。
+4. 書き込みのスクリプトは別の実行環境(`WKContentWorld`)ではなく、ページと同じところで動く(webview_flutter に口が無い)。読む口は出していないので、漏れる向きは無い。
+5. ストアの目次の `webHosts`(安全性のブロックの「Web カラムで開くドメイン」の行)は Central がまだ出さない(S- の空きで)。
+6. **実機は未確認**: iOS / macOS の置き場の差し込み(swizzle)、埋め込み、OCR、書き込み。macOS の素の WebKit / Vision では確かめた。

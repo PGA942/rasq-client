@@ -5277,6 +5277,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeScopePermission': ['permission'],
     'storeScopeReason': ['permission', 'reason'],
     'storeScopeSlot': ['slot'],
+    'storeScopeWebFillHost': ['host'],
     'storeScopeWebHost': ['host'],
     'storeSearchFailed': [],
     'storeSearchNoRecentMatches': [],
@@ -6121,6 +6122,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'webEmbedsOfficialSubtitle': [],
     'webEmbedsOfficialTitle': [],
     'webEmbedsTitle': [],
+    'webFillDone': ['name', 'count'],
     'webLoginSafeModeSubtitle': [],
     'webLoginSafeModeSupervised': [],
     'webLoginSafeModeTitle': [],
@@ -21926,6 +21928,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String storeScopeSlot(String slot) => RasqLangOverride.text(localeName, domain, 'storeScopeSlot', {'slot': slot}) ?? base.storeScopeSlot(slot);
 
   @override
+  String storeScopeWebFillHost(String host) => RasqLangOverride.text(localeName, domain, 'storeScopeWebFillHost', {'host': host}) ?? base.storeScopeWebFillHost(host);
+
+  @override
   String storeScopeWebHost(String host) => RasqLangOverride.text(localeName, domain, 'storeScopeWebHost', {'host': host}) ?? base.storeScopeWebHost(host);
 
   @override
@@ -24456,6 +24461,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get webEmbedsTitle => RasqLangOverride.text(localeName, domain, 'webEmbedsTitle') ?? base.webEmbedsTitle;
+
+  @override
+  String webFillDone(String name, int count) => RasqLangOverride.text(localeName, domain, 'webFillDone', {'name': name, 'count': count}) ?? base.webFillDone(name, count);
 
   @override
   String get webLoginSafeModeSubtitle => RasqLangOverride.text(localeName, domain, 'webLoginSafeModeSubtitle') ?? base.webLoginSafeModeSubtitle;

@@ -4968,6 +4968,7 @@
   "storeWebFill": "填寫輸入欄，送出由你按下",
   "storeSafetyWebHosts": "在網頁欄中開啟的網域：{hosts}",
   "storeScopeWebHost": "在網頁欄中開啟 {host}",
+  "storeScopeWebFillHost": "填寫 {host} 的輸入欄",
   "storeCatalogMisskeyName": "Misskey 連接器",
   "storeCatalogMisskeySummary": "將 Misskey 接入 RASQ 的 SNS 外掛（wasm 範例）。涵蓋取得時間軸、發文、回應、表情符號和貼文加工。",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample 中以 Rust 撰寫的 wasm 外掛。實作了 sns.login / sns.timeline / post.transform / tl.sort 等契約（PROTOCOL.md），並以 RRL 卡片繪製時間軸。沒有節點定義的貼文加工會在傳給取得節點之前套用。",
@@ -5870,5 +5871,6 @@
   "webReadNote": "只提供畫面上的文字（不包括圖片、輸入欄內容和密碼）",
   "webReadAllow": "允許",
   "webReadDeny": "拒絕",
-  "webReadNeverHere": "此頁面不再詢問"
+  "webReadNeverHere": "此頁面不再詢問",
+  "webFillDone": "{name} 填寫了 {count} 個輸入欄。請確認內容後再送出"
 }

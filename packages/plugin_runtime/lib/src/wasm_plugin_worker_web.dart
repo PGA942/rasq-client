@@ -400,7 +400,7 @@ function invoke(fn, args) {
     case "gpu.compute": throw new HostFnError("E01", "gpu.compute requires the native runtime (fall back to ml.infer)");
     case "wasm.call": case "store.read": case "geometry.lookup": throw new HostFnError("E01", fn + " not wired yet");
     // Web カラム / 文字を読む (契約 v0.27、D-634): Web 版にはアプリの中の WebView が無いので閉じる(url.open で外へ逃がす規約)。
-    case "web.open": case "web.navigate": case "web.close": case "web.read": case "ocr.read": throw new HostFnError("E01", fn + " is not available on the web build");
+    case "web.open": case "web.navigate": case "web.close": case "web.read": case "ocr.read": case "web.fill": throw new HostFnError("E01", fn + " is not available on the web build");
     default:
       if (cfg.knownAppFns.includes(fn)) {
         if (!cfg.appFns.includes(fn)) throw new HostFnError("E01", fn + " not permitted");

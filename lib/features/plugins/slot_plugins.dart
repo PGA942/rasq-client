@@ -53,7 +53,7 @@ import '../../app/router.dart' show Routes, routerProvider;
 /// `plugin.manifest` の答え。
 @immutable
 class SlotManifest {
-  const SlotManifest({required this.id, required String name, this.version = '0.0.0', this.kind = 'action', String description = '', this.slots = const [], this.permissions = const [], List<SlotActionDecl> actions = const [], this.network, this.webHosts = const {}, this.embeds = const [], PluginPageDecl? page, this.locales = ManifestLocales.none})
+  const SlotManifest({required this.id, required String name, this.version = '0.0.0', this.kind = 'action', String description = '', this.slots = const [], this.permissions = const [], List<SlotActionDecl> actions = const [], this.network, this.webHosts = const {}, this.webFillHosts = const {}, this.embeds = const [], PluginPageDecl? page, this.locales = ManifestLocales.none})
       : baseName = name,
         baseDescription = description,
         baseActions = actions,
@@ -101,6 +101,9 @@ class SlotManifest {
   /// Web カラムで開いてよいドメイン(`web.hosts`、契約 v0.27 §2.15、D-634)。空 = どこも開けない。
   final Set<String> webHosts;
 
+  /// 入力欄に書き込んでよいドメイン(`web.fill`、契約 v0.28 §2.17、D-642)。`web.hosts` の中のものだけ。
+  final Set<String> webFillHosts;
+
   /// 埋め込みの宣言(`embeds`、契約 v0.27 §2.15、D-637)。権限 `web.embed` が無ければ空。
   final List<EmbedDecl> embeds;
 
@@ -114,6 +117,7 @@ class SlotManifest {
         permissions: [for (final s in (j['permissions'] as List? ?? const [])) if (s is String) s],
         network: j['network'] is Map ? PluginNetwork.fromJson((j['network'] as Map).cast<String, Object?>()) : null,
         webHosts: {for (final h in ((j['web'] as Map?)?['hosts'] as List? ?? const [])) if (h is String && h.trim().isNotEmpty && h.trim() != '*') h.trim().toLowerCase()},
+        webFillHosts: {for (final h in ((j['web'] as Map?)?['fill'] as List? ?? const [])) if (h is String && h.trim().isNotEmpty && h.trim() != '*') h.trim().toLowerCase()},
         embeds: (j['permissions'] as List? ?? const []).contains('web.embed') ? [for (final e in (j['embeds'] as List? ?? const [])) ?EmbedDecl.fromJson(e, source: j['id'] as String? ?? '')] : const [],
         page: (j['slots'] as List? ?? const []).contains(SlotIds.page)
             ? PluginPageDecl.fromJson((j['page'] as Map?)?.cast<String, Object?>() ?? const {}, fallbackTitle: j['name'] as String? ?? j['id'] as String? ?? '')
@@ -156,7 +160,7 @@ class SlotManifest {
         if (slots.contains(SlotIds.postShare) || slots.contains(SlotIds.postAction) || slots.contains(SlotIds.fabAction)) RasqHostFns.composerOpen,
         // Web カラム (契約 v0.27 §2.15、D-634): ＋ の FAB / 投稿のボタン / ページから。Web 版にはアプリの中の WebView が無い。
         if (!kIsWeb && permissions.contains(RasqPermissions.webOpen) && webHosts.isNotEmpty && (slots.contains(SlotIds.fabAction) || slots.contains(SlotIds.postAction) || slots.contains(SlotIds.page)))
-          ...{RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, if (permissions.contains(RasqPermissions.webRead)) RasqHostFns.webRead},
+          ...{RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, if (permissions.contains(RasqPermissions.webRead)) RasqHostFns.webRead, if (permissions.contains(RasqPermissions.webFill) && webFillHosts.isNotEmpty) RasqHostFns.webFill},
         // 画像の文字を端末の中で読む (契約 v0.27 §2.16、D-640): 画像を受け取る面だけ。
         if (!kIsWeb && permissions.contains(RasqPermissions.ocr) && (slots.contains(SlotIds.viewerOverlay) || slots.contains(SlotIds.composerMedia) || slots.contains(SlotIds.page))) RasqHostFns.ocrRead,
         if (slots.contains(SlotIds.postShare) || slots.contains(SlotIds.postAction)) RasqHostFns.astellShare,
@@ -758,7 +762,9 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
       // 2 段目は宣言どおり、ただし制限モード (D-308) の表で絞る: `network` / `storage.unsafe` / `gpu_ml` /
       // `fow.interstitial` / `fow.system` を権限から外し、接続先を空に、閉じるアプリ向けホスト関数を外し、fuel は倍率を掛ける。
       // 外したものはワーカーの環境(端末: RasqHostEnvironment、Web: Worker の JS)が `E01` で断る(どちらも同じ config を受ける)。
-      runtime = await loader(data, source: source, fowPermissions: caps.fowKinds(manifest.fowPermissions), appFns: caps.appFns(manifest.appFns), permissions: caps.permissions(manifest.permissions),
+      // 書き込む口 (契約 v0.28、D-642) はストアの審査を通った版だけ(自分の署名のサイドロードでも閉。debug ビルドの試験は開ける)。
+      final appFns = isReviewedSlotSource(source) || kDebugMode ? caps.appFns(manifest.appFns) : caps.appFns(manifest.appFns).difference({RasqHostFns.webFill});
+      runtime = await loader(data, source: source, fowPermissions: caps.fowKinds(manifest.fowPermissions), appFns: appFns, permissions: caps.permissions(manifest.permissions),
           fuelPerCall: caps.fuelPerCall(fuelBudgetFor(permissions: manifest.permissions.toSet(), slots: manifest.slots.toSet())), fetchHosts: caps.fetchHosts(manifest.fetchHosts),
           gpuCompute: slotGpuComputeAllowed(manifest, source: source, sideloadTrust: sideloadTrust), webHosts: caps.webHosts(manifest.webHosts));
       if (_disposed) {
@@ -1036,6 +1042,8 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
         unawaited(_webRead(plugin, args));
       case RasqHostFns.ocrRead:
         unawaited(_ocrRead(plugin, args));
+      case RasqHostFns.webFill:
+        unawaited(_webFill(plugin, args));
       case RasqHostFns.composerOpen:
         final cb = _composerOpen['${args['token']}'];
         if (cb == null) return;
@@ -1057,7 +1065,7 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
     final surface = args['surface'];
     if (url == null || surface is! String) return;
     _webSessions.remove(plugin.id)?.requestClose();
-    final strong = plugin.manifest.permissions.contains(RasqPermissions.webRead) || plugin.manifest.permissions.contains('web.fill');
+    final strong = plugin.manifest.permissions.contains(RasqPermissions.webRead) || plugin.manifest.permissions.contains(RasqPermissions.webFill);
     final store = webLoginStoreFor(ref, pluginId: plugin.id, strong: strong);
     final session = WebColumnSession(pluginId: plugin.id, pluginName: plugin.manifest.name, surface: surface, hosts: hosts, initialUrl: url, store: store, title: args['title'] as String?);
     session.onEvent = (type) {
@@ -1083,6 +1091,21 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
     if (s == null || s.surface != surface || s.closed) return answer({'error': {'code': 'D01'}});
     final text = await s.requestRead(plugin.manifest.name, '${args['prompt']}');
     await answer(text == null ? {'error': {'code': 'E01'}} : {'text': text});
+  }
+
+  /// `web.fill` (D-642): 今のページが書き込んでよいドメインなら値を入れ、入った数を `web.event {type: fill}` で返す。
+  Future<void> _webFill(SlotPlugin plugin, Map<String, Object?> args) async {
+    final s = _webSessions[plugin.id];
+    final requestId = '${args['requestId']}';
+    final surface = '${args['surface']}';
+    Future<void> answer(Map<String, Object?> body) => plugin.value('web.event', {'surface': surface, 'type': 'fill', 'requestId': requestId, ...body});
+    if (s == null || s.surface != surface || s.closed) return answer({'error': {'code': 'D01'}});
+    final fields = [
+      for (final f in (args['fields'] as List? ?? const []))
+        if (f is Map) (selector: '${f['selector']}', value: '${f['value']}'),
+    ];
+    final n = await s.fill(plugin.manifest.name, plugin.capabilities.webHosts(plugin.manifest.webFillHosts), fields);
+    await answer(n == null ? {'error': {'code': 'E01'}} : {'filled': n});
   }
 
   /// `ocr.read` (D-640): 端末の中で読み、`ocr.result` で返す。

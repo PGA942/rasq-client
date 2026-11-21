@@ -19759,6 +19759,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String storeScopeWebFillHost(String host) {
+    return 'Fills in fields on $host';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey connector';
 
   @override
@@ -23264,4 +23269,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webReadNeverHere => 'Don\'t ask on this page';
+
+  @override
+  String webFillDone(String name, int count) {
+    return '$name filled in $count field(s). Check them before you send';
+  }
 }

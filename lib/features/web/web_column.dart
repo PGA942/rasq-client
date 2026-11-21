@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,7 @@ import 'web_login_store.dart';
 
 /// 1 つの Web カラム(プラグインごとに 1 つ)。画面がカラムを移っても、これは残る(WebView もこれが持つ)。
 class WebColumnSession extends ChangeNotifier {
-  WebColumnSession({required this.pluginId, required this.pluginName, required this.surface, required this.hosts, required this.initialUrl, required this.store, this.title, this.onEvent, this.readText});
+  WebColumnSession({required this.pluginId, required this.pluginName, required this.surface, required this.hosts, required this.initialUrl, required this.store, this.title, this.onEvent, this.readText, this.runFill});
 
   final String pluginId;
   final String pluginName;
@@ -138,6 +139,43 @@ class WebColumnSession extends ChangeNotifier {
     }
   }
 
+  /// 書き込みの知らせ(帯に出す。数秒で消える)。
+  ({String pluginName, int count})? _fillNotice;
+  ({String pluginName, int count})? get fillNotice => _fillNotice;
+  Timer? _fillNoticeTimer;
+
+  /// 値を入れるスクリプト(テストは差し替える)。戻り = 入った数。
+  final Future<int> Function(List<({String selector, String value})> fields)? runFill;
+
+  /// 決まったスクリプト: input / textarea / contenteditable に値を入れ、input / change を出し、一瞬光らせるだけ。
+  /// type=password / hidden / file、autocomplete が cc-* / one-time-code / current-password / new-password、form は断る。送信・クリックはしない。
+  /// (macOS の WKWebView で、書き込む欄と断る欄を確かめた。)
+  static const fillScript = r'''(function(fields){var n=0;var badType=/^(password|hidden|file)$/i;var badAc=/(^|\s)(cc-[a-z-]+|one-time-code|current-password|new-password)(\s|$)/i;fields.forEach(function(f){var el=null;try{el=document.querySelector(f.selector);}catch(e){return;}if(!el||el.tagName==='FORM'||el.closest('form[data-rasq-never]'))return;if(badAc.test(el.getAttribute('autocomplete')||''))return;if(el.tagName==='INPUT'){if(badType.test(el.type||''))return;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,f.value);}else if(el.tagName==='TEXTAREA'){Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(el,f.value);}else if(el.isContentEditable){el.focus();var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);if(!document.execCommand('insertText',false,f.value)){el.textContent=f.value;}}else return;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));var o=el.style.outline;el.style.outline='3px solid #7c4dff';setTimeout(function(){el.style.outline=o;},900);n++;});return n;})''';
+
+  /// プラグインの `web.fill` (D-642): 今のページが [fillHosts] のドメインなら値を入れて、入った数。外 / 閉じた / 失敗は null。
+  Future<int?> fill(String pluginName, Set<String> fillHosts, List<({String selector, String value})> fields) async {
+    final here = _current ?? initialUrl;
+    if (_closed || webUrlPermitted('$here', fillHosts) == null) return null;
+    int n;
+    try {
+      n = runFill != null
+          ? await runFill!(fields)
+          : int.tryParse(webJsString(await _controller!.runJavaScriptReturningResult('($fillScript)(${jsonEncode([for (final f in fields) {'selector': f.selector, 'value': f.value}])})'))) ?? 0;
+    } catch (_) {
+      return null;
+    }
+    _fillNotice = n > 0 ? (pluginName: pluginName, count: n) : null;
+    _fillNoticeTimer?.cancel();
+    if (n > 0) {
+      _fillNoticeTimer = Timer(const Duration(seconds: 4), () {
+        _fillNotice = null;
+        notifyListeners();
+      });
+    }
+    notifyListeners();
+    return n;
+  }
+
   /// プラグインの `web.navigate`(URL はランタイムで確かめ済み。ここでも確かめる)。
   Future<void> navigate(Uri url) async {
     if (_closed || webUrlPermitted('$url', hosts) == null) return;
@@ -180,6 +218,7 @@ class WebColumnSession extends ChangeNotifier {
   @override
   void dispose() {
     _detachTimer?.cancel();
+    _fillNoticeTimer?.cancel();
     super.dispose();
   }
 }
@@ -257,7 +296,12 @@ class _WebColumnScreenState extends ConsumerState<WebColumnScreen> {
       (WebLoginScope.account, _) => l.webColumnLoginAccount,
       (WebLoginScope.plugin, _) => l.webColumnLoginPlugin,
     };
-    final band = s.inside ? l.webColumnBandOpenedBy(s.pluginName) : l.webColumnBandOutside(s.pluginName);
+    final fill = s.fillNotice;
+    final band = fill != null
+        ? l.webFillDone(fill.pluginName, fill.count)
+        : s.inside
+            ? l.webColumnBandOpenedBy(s.pluginName)
+            : l.webColumnBandOutside(s.pluginName);
     return Scaffold(
       appBar: RasqPageHeader(
         title: host,

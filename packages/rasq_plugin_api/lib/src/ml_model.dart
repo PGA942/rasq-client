@@ -53,8 +53,11 @@ abstract final class RasqHostFns {
   static const webRead = 'web.read';
   static const ocrRead = 'ocr.read';
 
+  /// v0.28 §2.17 (D-642): 入力欄に値を入れるだけ(送信・クリックはしない)。受け付けて `{requestId}`、入った数は後から `web.event {type: fill}`。
+  static const webFill = 'web.fill';
+
   /// Web カラムの口(アプリへ中継するが、[appFns] とは別に検証する: 戻りがあり、`web.hosts` で縛る)。
-  static const webFns = {webOpen, webNavigate, webClose, webRead, ocrRead};
+  static const webFns = {webOpen, webNavigate, webClose, webRead, ocrRead, webFill};
 
   /// アプリ側へ中継するホスト関数(権限はスロット登録時に決まる)。
   static const appFns = {toast, soundPlay, clipboardSet, urlOpen, muteAdd, astellShare, composerMediaReplace, composerMediaPreview, composerTextReplace, viewerOverlaySet, composerOpen, composerMediaOverlay, pageRender, pageEnd, sharedSet, sharedOp, sharedCall, mediaEditorOpen};

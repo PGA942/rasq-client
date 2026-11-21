@@ -41,6 +41,9 @@ abstract final class RasqPermissions {
   static const webRead = 'web.read';
   static const ocr = 'ocr';
 
+  /// 入力欄に書き込む (契約 v0.28、D-642)。マニフェストの `web.fill`(書き込んでよいドメイン)と一緒。審査は必ず人まで、ストアの審査を通った版だけ。
+  static const webFill = 'web.fill';
+
   /// `storage.*` の `ns` に対応する権限名。未知の ns は未知の権限名になり、
   /// どの宣言にも一致しないので拒否される。
   static String storageFor(String ns) => 'storage.$ns';
@@ -52,7 +55,7 @@ abstract final class RasqPermissions {
     render, replaceTile, transformContent, tagMedia, replaceMedia,
     registerAction, decorateAvatar, fowWidget, fowInterstitial, fowSystem,
     network, gpuMl, storageSafe, storageUnsafe, autoHook, sharedSession,
-    webOpen, webEmbed, webRead, ocr,
+    webOpen, webEmbed, webRead, ocr, webFill,
   };
 }
 

@@ -35,5 +35,6 @@
   "webReadNote": "Only the text on screen is shared (not images, what's typed in fields, or passwords)",
   "webReadAllow": "Allow",
   "webReadDeny": "Deny",
-  "webReadNeverHere": "Don't ask on this page"
+  "webReadNeverHere": "Don't ask on this page",
+  "webFillDone": "{name} filled in {count} field(s). Check them before you send"
 }

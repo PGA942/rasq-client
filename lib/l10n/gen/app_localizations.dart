@@ -31409,6 +31409,12 @@ abstract class AppLocalizations {
   /// **'Web カラムで開くドメイン {host}'**
   String storeScopeWebHost(String host);
 
+  /// 広がるもの(書き込むドメイン)
+  ///
+  /// In ja, this message translates to:
+  /// **'書き込む入力欄のドメイン {host}'**
+  String storeScopeWebFillHost(String host);
+
   /// No description provided for @storeCatalogMisskeyName.
   ///
   /// In ja, this message translates to:
@@ -36943,6 +36949,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'このページでは聞かない'**
   String get webReadNeverHere;
+
+  /// name はプラグインの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} が {count} 欄に書き込みました。中身を確かめてから送信してください'**
+  String webFillDone(String name, int count);
 }
 
 class _AppLocalizationsDelegate
