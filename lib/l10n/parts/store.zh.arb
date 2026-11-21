@@ -354,5 +354,6 @@
   "storeWebRead": "读取屏幕上的文字，仅在你每次允许时",
   "storeWebFill": "填写输入栏，发送由你按下",
   "storeSafetyWebHosts": "在网页栏中打开的域名：{hosts}",
-  "storeScopeWebHost": "在网页栏中打开 {host}"
+  "storeScopeWebHost": "在网页栏中打开 {host}",
+  "storeScopeWebFillHost": "填写 {host} 的输入栏"
 }

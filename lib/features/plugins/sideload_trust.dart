@@ -157,7 +157,7 @@ class SideloadCapabilities {
 }
 
 /// 制限モードで閉じる Web カラムの口 (契約 v0.27 §5.1、D-634)。`ocr.read` は端末の中だけなので閉じない。
-const sideloadClosedWebFns = {RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, RasqHostFns.webRead};
+const sideloadClosedWebFns = {RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, RasqHostFns.webRead, RasqHostFns.webFill};
 
 /// **制限モードの表 (D-308)**。サイドロードの段 → 能力。調整はここだけ。
 const sideloadCapabilityTable = <SideloadTrust, SideloadCapabilities>{

@@ -4968,6 +4968,7 @@
   "storeWebFill": "입력란에 씀, 전송은 직접 누름",
   "storeSafetyWebHosts": "웹 칼럼에서 여는 도메인: {hosts}",
   "storeScopeWebHost": "웹 칼럼에서 {host} 열기",
+  "storeScopeWebFillHost": "{host}의 입력란에 쓰기",
   "storeCatalogMisskeyName": "Misskey 커넥터",
   "storeCatalogMisskeySummary": "Misskey를 RASQ에 연결하는 SNS 플러그인(wasm 샘플). 타임라인 가져오기, 게시, 리액션, 이모지, 게시물 가공까지 모두 지원합니다.",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample의 Rust로 만든 wasm 플러그인입니다. sns.login / sns.timeline / post.transform / tl.sort 등의 계약(PROTOCOL.md)을 구현하고 RRL 타일로 타임라인을 그립니다. 노드 정의가 없는 게시물 가공은 가져오기 노드에 넘기기 직전에 적용됩니다.",
@@ -5870,5 +5871,6 @@
   "webReadNote": "화면의 글자만 전달합니다(이미지·입력란 내용·비밀번호는 전달하지 않음)",
   "webReadAllow": "허용",
   "webReadDeny": "거부",
-  "webReadNeverHere": "이 페이지에서는 묻지 않기"
+  "webReadNeverHere": "이 페이지에서는 묻지 않기",
+  "webFillDone": "{name}이(가) 입력란 {count}개에 썼습니다. 내용을 확인한 뒤 전송하세요"
 }

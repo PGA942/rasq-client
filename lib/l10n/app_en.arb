@@ -5209,6 +5209,7 @@
   "storeWebFill": "fills in fields, you press send yourself",
   "storeSafetyWebHosts": "Domains opened in a web column: {hosts}",
   "storeScopeWebHost": "Opens {host} in a web column",
+  "storeScopeWebFillHost": "Fills in fields on {host}",
   "storeCatalogMisskeyName": "Misskey connector",
   "storeCatalogMisskeySummary": "An SNS plugin that connects Misskey to RASQ (wasm sample). Covers timelines, posting, reactions, emoji and post transforms.",
   "storeCatalogMisskeyDescription": "A Rust wasm plugin from rasq-sdk-sample. It implements contracts such as sns.login / sns.timeline / post.transform / tl.sort (PROTOCOL.md) and renders the timeline with RRL tiles. Post transforms without a node definition are applied right before posts are passed to the fetch node.",
@@ -6134,5 +6135,6 @@
   "webReadNote": "Only the text on screen is shared (not images, what's typed in fields, or passwords)",
   "webReadAllow": "Allow",
   "webReadDeny": "Deny",
-  "webReadNeverHere": "Don't ask on this page"
+  "webReadNeverHere": "Don't ask on this page",
+  "webFillDone": "{name} filled in {count} field(s). Check them before you send"
 }

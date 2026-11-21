@@ -83,7 +83,7 @@ void main() {
       expect(r.networkEnabled, isFalse);
       expect(r.storageUnsafeEnabled, isFalse);
       expect(r.allowedFowKinds, {'widget'});
-      expect(r.blockedHostFns, {RasqHostFns.composerOpen, RasqHostFns.astellShare, RasqHostFns.muteAdd, RasqHostFns.urlOpen, RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, RasqHostFns.webRead});
+      expect(r.blockedHostFns, {RasqHostFns.composerOpen, RasqHostFns.astellShare, RasqHostFns.muteAdd, RasqHostFns.urlOpen, RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, RasqHostFns.webRead, RasqHostFns.webFill});
       expect(r.blockedHostFns, isNot(contains(RasqHostFns.ocrRead)), reason: "OCR は端末の中だけ (D-634)");
       expect(r.blockedHostFns, isNot(contains(RasqHostFns.clipboardSet)));
       expect(r.blockedHostFns, isNot(contains(RasqHostFns.toast)));

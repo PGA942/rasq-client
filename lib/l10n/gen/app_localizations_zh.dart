@@ -18727,6 +18727,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String storeScopeWebFillHost(String host) {
+    return '填写 $host 的输入栏';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 连接器';
 
   @override
@@ -22071,6 +22076,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webReadNeverHere => '此页面不再询问';
+
+  @override
+  String webFillDone(String name, int count) {
+    return '$name 填写了 $count 个输入栏。请确认内容后再发送';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -39993,6 +40003,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String storeScopeWebFillHost(String host) {
+    return '填寫 $host 的輸入欄';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 連接器';
 
   @override
@@ -43282,4 +43297,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get webReadNeverHere => '此頁面不再詢問';
+
+  @override
+  String webFillDone(String name, int count) {
+    return '$name 填寫了 $count 個輸入欄。請確認內容後再送出';
+  }
 }

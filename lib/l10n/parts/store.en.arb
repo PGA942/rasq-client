@@ -354,5 +354,6 @@
   "storeWebRead": "reads text on screen, only when you allow it each time",
   "storeWebFill": "fills in fields, you press send yourself",
   "storeSafetyWebHosts": "Domains opened in a web column: {hosts}",
-  "storeScopeWebHost": "Opens {host} in a web column"
+  "storeScopeWebHost": "Opens {host} in a web column",
+  "storeScopeWebFillHost": "Fills in fields on {host}"
 }

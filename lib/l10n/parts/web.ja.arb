@@ -41,5 +41,7 @@
   "webReadNote": "渡すのは画面の文字だけです(画像や入力欄の中身、パスワードは渡しません)",
   "webReadAllow": "読ませる",
   "webReadDeny": "断る",
-  "webReadNeverHere": "このページでは聞かない"
+  "webReadNeverHere": "このページでは聞かない",
+  "webFillDone": "{name} が {count} 欄に書き込みました。中身を確かめてから送信してください",
+  "@webFillDone": {"description": "name はプラグインの名前", "placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}}
 }

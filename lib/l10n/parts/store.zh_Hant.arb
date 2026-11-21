@@ -354,5 +354,6 @@
   "storeWebRead": "讀取畫面上的文字，僅在你每次允許時",
   "storeWebFill": "填寫輸入欄，送出由你按下",
   "storeSafetyWebHosts": "在網頁欄中開啟的網域：{hosts}",
-  "storeScopeWebHost": "在網頁欄中開啟 {host}"
+  "storeScopeWebHost": "在網頁欄中開啟 {host}",
+  "storeScopeWebFillHost": "填寫 {host} 的輸入欄"
 }

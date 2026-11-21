@@ -351,6 +351,8 @@ class RasqHostEnvironment {
         return _web(fn, args);
       case RasqHostFns.webRead || RasqHostFns.ocrRead:
         return _read(fn, args);
+      case RasqHostFns.webFill:
+        return _fill(args);
       case RasqHostFns.toast ||
             RasqHostFns.soundPlay ||
             RasqHostFns.clipboardSet ||
@@ -449,6 +451,39 @@ class RasqHostEnvironment {
     final prompt = '${args['prompt'] ?? ''}'.trim();
     if (prompt.isEmpty || prompt.runes.length > 160) throw _HostFnError('D01', 'web.read: prompt (1-160 chars) required');
     relay(fn, {'requestId': requestId, 'surface': surface, 'prompt': prompt, if (args['region'] is Map) 'region': args['region']});
+    return {'requestId': requestId};
+  }
+
+  /// surface → 最後に `web.fill` を受け付けた時刻(1 つのページで 1 秒に 1 回まで)。
+  final Map<String, DateTime> _lastFill = {};
+
+  /// 入力欄に書き込む (契約 v0.28 §2.17、rasq-client D-642)。権限 `web.fill` + `web.open`、自分の Web カラム、20 欄・20,000 字・
+  /// セレクター 256 字まで、1 つのページで 1 秒に 1 回まで(超えたら D01)。受け付けて `{requestId}` を返し、アプリへ中継する
+  /// (書き込むのはページの中で非同期。今のページが書き込んでよいドメインかはアプリが見る)。
+  Map<String, Object?> _fill(Map<String, Object?> args) {
+    final relay = onAppFn;
+    if (relay == null) throw _HostFnError('E01', 'web.fill not wired');
+    if (!appFns.contains(RasqHostFns.webFill) || !permissions.contains(RasqPermissions.webFill) || !permissions.contains(RasqPermissions.webOpen)) throw _HostFnError('E01', 'web.fill not permitted');
+    final surface = args['surface'];
+    if (surface is! String || !_webSurfaces.contains(surface)) throw _HostFnError('D01', 'web.fill: unknown surface');
+    final raw = args['fields'];
+    if (raw is! List || raw.isEmpty || raw.length > 20) throw _HostFnError('D01', 'web.fill: 1-20 fields');
+    var total = 0;
+    final fields = <Map<String, String>>[];
+    for (final f in raw) {
+      if (f is! Map || f['selector'] is! String || f['value'] is! String) throw _HostFnError('D01', 'web.fill: {selector, value} strings');
+      final sel = f['selector'] as String, value = f['value'] as String;
+      if (sel.isEmpty || sel.length > 256) throw _HostFnError('D01', 'web.fill: selector 1-256 chars');
+      total += value.length;
+      fields.add({'selector': sel, 'value': value});
+    }
+    if (total > 20000) throw _HostFnError('D01', 'web.fill: 20,000 chars at most');
+    final now = DateTime.now();
+    final last = _lastFill[surface];
+    if (last != null && now.difference(last) < const Duration(seconds: 1)) throw _HostFnError('D01', 'web.fill: once a second per page');
+    _lastFill[surface] = now;
+    final requestId = 'fill-${++_readSeq}';
+    relay(RasqHostFns.webFill, {'requestId': requestId, 'surface': surface, 'fields': fields});
     return {'requestId': requestId};
   }
 

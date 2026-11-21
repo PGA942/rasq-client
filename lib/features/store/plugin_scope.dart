@@ -12,7 +12,7 @@ import '../../l10n/l10n.dart';
 /// 版を飛ばすと空になるので、表示の参考にしか使わない。
 @immutable
 class PluginScope {
-  const PluginScope({this.permissions = const {}, this.hosts = const {}, this.instance = false, this.slots = const {}, this.reasons = const {}, this.dataHandling = '', this.webHosts = const {}});
+  const PluginScope({this.permissions = const {}, this.hosts = const {}, this.instance = false, this.slots = const {}, this.reasons = const {}, this.dataHandling = '', this.webHosts = const {}, this.webFillHosts = const {}});
 
   /// マニフェストの `permissions`。
   final Set<String> permissions;
@@ -26,6 +26,9 @@ class PluginScope {
   /// `web.hosts`(Web カラムで開いてよいドメイン、契約 v0.27、D-636)。増えたら確かめ直す。
   final Set<String> webHosts;
 
+  /// `web.fill`(入力欄に書き込んでよいドメイン、契約 v0.28、D-642)。増えたら確かめ直す。
+  final Set<String> webFillHosts;
+
   /// 差し込む面(`slots`)= プラグインに渡る入力(投稿 / 画像 / 本文 …)。
   final Set<String> slots;
 
@@ -35,11 +38,11 @@ class PluginScope {
   /// データの扱い(`root.safety.dataHandling`)。
   final String dataHandling;
 
-  bool get isEmpty => permissions.isEmpty && hosts.isEmpty && !instance && slots.isEmpty && reasons.isEmpty && dataHandling.isEmpty && webHosts.isEmpty;
+  bool get isEmpty => permissions.isEmpty && hosts.isEmpty && !instance && slots.isEmpty && reasons.isEmpty && dataHandling.isEmpty && webHosts.isEmpty && webFillHosts.isEmpty;
 
   /// マニフェスト(1 つ以上)と、目次の安全性ブロックから。
   factory PluginScope.of(Iterable<Map<String, Object?>> manifests, {Object? safety}) {
-    final permissions = <String>{}, hosts = <String>{}, slots = <String>{}, webHosts = <String>{};
+    final permissions = <String>{}, hosts = <String>{}, slots = <String>{}, webHosts = <String>{}, webFillHosts = <String>{};
     var instance = false;
     for (final m in manifests) {
       permissions.addAll(_strings(m['permissions']));
@@ -48,7 +51,10 @@ class PluginScope {
         hosts.addAll(_strings(n['hosts']));
         if (n['instance'] == true) instance = true;
       }
-      if (m['web'] case final Map w) webHosts.addAll(_strings(w['hosts']));
+      if (m['web'] case final Map w) {
+        webHosts.addAll(_strings(w['hosts']));
+        webFillHosts.addAll(_strings(w['fill']));
+      }
     }
     final s = safety is Map ? safety : const {};
     return PluginScope(
@@ -57,6 +63,7 @@ class PluginScope {
       instance: instance,
       slots: slots,
       webHosts: webHosts,
+      webFillHosts: webFillHosts,
       reasons: {
         for (final p in s['permissions'] as List? ?? const [])
           if (p is Map && p['permission'] is String && p['reason'] is String && (p['reason'] as String).trim().isNotEmpty) p['permission'] as String: (p['reason'] as String).trim(),
@@ -74,6 +81,7 @@ class PluginScope {
       if (instance && !a.instance) appL10n.storeScopeInstance,
       for (final s in slots.difference(a.slots)) appL10n.storeScopeSlot(s),
       for (final h in webHosts) if (!_hostCovered(h, a.webHosts)) appL10n.storeScopeWebHost(h),
+      for (final h in webFillHosts) if (!_hostCovered(h, a.webFillHosts)) appL10n.storeScopeWebFillHost(h),
       // 目的: 許していた権限の用途理由が変わったら(広がったかは文からは決められないので、変わったら確かめ直す)。
       for (final e in reasons.entries)
         if (a.permissions.contains(e.key) && a.reasons[e.key] != e.value) appL10n.storeScopeReason(e.key, e.value),
@@ -88,6 +96,7 @@ class PluginScope {
       instance == other.instance &&
       setEquals(slots, other.slots) &&
       setEquals(webHosts, other.webHosts) &&
+      setEquals(webFillHosts, other.webFillHosts) &&
       mapEquals(reasons, other.reasons) &&
       dataHandling == other.dataHandling;
 
@@ -97,6 +106,7 @@ class PluginScope {
         if (instance) 'instance': true,
         'slots': [...slots]..sort(),
         if (webHosts.isNotEmpty) 'webHosts': [...webHosts]..sort(),
+        if (webFillHosts.isNotEmpty) 'webFillHosts': [...webFillHosts]..sort(),
         if (reasons.isNotEmpty) 'reasons': reasons,
         if (dataHandling.isNotEmpty) 'dataHandling': dataHandling,
       };
@@ -107,6 +117,7 @@ class PluginScope {
         instance: j['instance'] == true,
         slots: _strings(j['slots']).toSet(),
         webHosts: _strings(j['webHosts']).toSet(),
+        webFillHosts: _strings(j['webFillHosts']).toSet(),
         reasons: {for (final e in ((j['reasons'] as Map?) ?? const {}).entries) if (e.value is String) '${e.key}': e.value as String},
         dataHandling: j['dataHandling'] as String? ?? '',
       );
@@ -123,7 +134,7 @@ List<String> selfReportExcess(Map<String, Object?> self, {Map<String, Object?>? 
   return {
     if (packaged != null) ...s.wideningOver(PluginScope.of([packaged])),
     if (approved != null)
-      ...(packaged == null && approved.slots.isEmpty ? PluginScope(permissions: s.permissions, hosts: s.hosts, instance: s.instance, webHosts: s.webHosts) : s).wideningOver(approved),
+      ...(packaged == null && approved.slots.isEmpty ? PluginScope(permissions: s.permissions, hosts: s.hosts, instance: s.instance, webHosts: s.webHosts, webFillHosts: s.webFillHosts) : s).wideningOver(approved),
   }.toList();
 }
 

@@ -18943,6 +18943,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String storeScopeWebFillHost(String host) {
+    return '書き込む入力欄のドメイン $host';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey コネクタ';
 
   @override
@@ -22306,4 +22311,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get webReadNeverHere => 'このページでは聞かない';
+
+  @override
+  String webFillDone(String name, int count) {
+    return '$name が $count 欄に書き込みました。中身を確かめてから送信してください';
+  }
 }

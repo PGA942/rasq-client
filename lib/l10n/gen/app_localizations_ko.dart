@@ -19016,6 +19016,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String storeScopeWebFillHost(String host) {
+    return '$host의 입력란에 쓰기';
+  }
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 커넥터';
 
   @override
@@ -22393,4 +22398,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get webReadNeverHere => '이 페이지에서는 묻지 않기';
+
+  @override
+  String webFillDone(String name, int count) {
+    return '$name이(가) 입력란 $count개에 썼습니다. 내용을 확인한 뒤 전송하세요';
+  }
 }
