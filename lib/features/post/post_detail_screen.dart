@@ -131,6 +131,15 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     });
   }
 
+  /// つまめるバー (D-651) と、iOS の上端タップで先頭へ戻る動きの両方が使う。
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -222,7 +231,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final pageTheme = _pageTheme(thread.value, gate.filterPosts);
     return ThemedSurface(
       spec: pageTheme?.spec,
-      child: Scaffold(
+      child: PrimaryScrollController(controller: _scroll, child: Scaffold(
         appBar: RasqPageHeader(
           title: context.l10n.postDetailTitle,
           leadingAvatar: accountButton == null ? me : null,
@@ -231,7 +240,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           onMore: pageTheme == null ? () {} : () => _themeMenu(context, manager, pageTheme),
         ),
         body: content,
-      ),
+      )),
     );
   }
 
@@ -312,14 +321,22 @@ class _ThreadBody extends ConsumerWidget {
     // RASQ Atmos (D-584、既定は無効): スレッドの根(無ければ表示中の投稿)のハッシュタグに、スレッドだけのテーマが配られていれば、
     // この画面の表示だけに付ける(ほかの画面・TL には付けない)。
     final atmos = [ref.watchAtmos(ancestors.isEmpty ? post : ancestors.first), if (ancestors.isNotEmpty) ref.watchAtmos(post)].nonNulls.where((e) => e.thread).firstOrNull;
-    final list = ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+    final scroll = PrimaryScrollController.of(context);
+    final parents = {for (final d in descendants) d.replyToId ?? d.replyTo?.id};
+    final replyAction = actions.where((a) => a.genreTag == 'Reply').firstOrNull;
+    // さらに返信があるか (D-649): 読めたスレッドの中に返信があるか、SNS が返信の数を返しているか(まだ読んでいない返信)。
+    bool hasReplies(Post d) =>
+        parents.contains(d.id) ||
+        (d.counts['reply'] ?? 0) > 0 ||
+        (replyAction != null && (ref.watch(actionStateOfProvider((postKey: d.key, actionId: replyAction.id))).count ?? 0) > 0);
+    final list = ListView(controller: scroll, physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.only(bottom: 24), children: [
       if (atmos != null) TagThemeBanner(entry: atmos, caption: context.l10n.atmosThreadCaption),
       // 1 つ前の投稿(ancestors)は省略タイル (D-069: ワイヤーフレーム p.5
-      // 「1件の添付リンク」の形)でスレッド線を繋ぐ。タップでそのスレッドへ。
-      for (final a in ancestors) ReplyParentRow(post: a),
+      // 「1件の添付リンク」の形)でスレッド線を繋ぐ。タップでその場でふつうの形に (D-650)。
+      for (final (i, a) in ancestors.indexed) ThreadParentRow(key: ValueKey('threadAncestor.${a.key}'), post: a, actions: actions, lineAbove: i > 0),
       // スレッド展開はインラインフレームモード (D-156): 引用は小表示。
       // メイン投稿は添付を全部並べる(5 枚目以降も、D-177)。
-      PostRow(post: post, actions: actions, onAction: (d, {args = const {}}) => onAction(post, d, args: args), showReplyParent: ancestors.isEmpty, onActAs: onActAs, compactQuote: true, showAllMedia: true, selectableBody: true, liveEmbeds: true),
+      PostRow(post: post, actions: actions, onAction: (d, {args = const {}}) => onAction(post, d, args: args), showReplyParent: ancestors.isEmpty, onActAs: onActAs, compactQuote: true, showAllMedia: true, selectableBody: true, liveEmbeds: true, inThread: true, threadAbove: ancestors.isNotEmpty),
       // 返信欄の上の帯は、RASQ の投稿の詳細と共通の部品 (D-292)。
       ThreadSectionBar(
         label: mode.shortLabel,
@@ -333,10 +350,10 @@ class _ThreadBody extends ConsumerWidget {
         // 返信の間の広告 (D-438)。
         ...withTimelineAds(ref, replies, scope: 'thread', [
           for (final d in replies)
-            Column(mainAxisSize: MainAxisSize.min, children: [
+            Column(key: ValueKey('threadReply.${d.key}'), mainAxisSize: MainAxisSize.min, children: [
               // 直接の返信は親(表示中の投稿)が見えているので省略タイルは出さない
               // (孫返信など別の親のものだけ出す、D-069)。
-              _Threaded(child: PostRow(post: d, actions: actions, onAction: (x, {args = const {}}) => onAction(d, x, args: args), onTap: () => context.pushPost(d), showReplyParent: (d.replyToId ?? d.replyTo?.id) != post.id, compactQuote: true)),
+              PostRow(post: d, actions: actions, onAction: (x, {args = const {}}) => onAction(d, x, args: args), onTap: () => context.pushPost(d), showReplyParent: (d.replyToId ?? d.replyTo?.id) != post.id, compactQuote: true, inThread: true, threadAbove: true, threadBelow: hasReplies(d)),
               const Divider(),
             ]),
         ]),
@@ -345,7 +362,7 @@ class _ThreadBody extends ConsumerWidget {
         _ModeSection(mode: mode, post: post, order: order, actions: actions),
     ]);
     // 色と背景はページ全体に付ける(PostDetailScreen の ThemedSurface、D-587)。ここはプロモーションの帯だけ。
-    return list;
+    return RasqSlideBar(controller: scroll, child: list);
   }
 }
 
@@ -396,7 +413,7 @@ class _ModeSectionState extends ConsumerState<_ModeSection> {
             final sorted = sortThreadPosts(list, widget.order, post);
             return Column(children: [
               for (final q in sorted) ...[
-                PostRow(post: q, actions: widget.actions, onAction: (a, {args = const {}}) => ref.read(timelineProvider(TimelineKind.home).notifier).perform(q, a, args: args), onTap: () => context.pushPost(q)),
+                PostRow(post: q, actions: widget.actions, onAction: (a, {args = const {}}) => ref.read(timelineProvider(TimelineKind.home).notifier).perform(q, a, args: args), onTap: () => context.pushPost(q), inThread: true),
                 const Divider(),
               ],
             ]);
@@ -407,15 +424,3 @@ class _ModeSectionState extends ConsumerState<_ModeSection> {
     }
   }
 }
-
-/// Draws the vertical thread line at the avatar column.
-class _Threaded extends StatelessWidget {
-  const _Threaded({required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => Stack(children: [
-        Positioned(left: RasqSpacing.page + RasqSizes.avatarLg / 2 - 1, top: 0, bottom: 0, child: Container(width: 2, color: Theme.of(context).colorScheme.outlineVariant)),
-        child,
-      ]);
-}
-

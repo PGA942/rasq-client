@@ -9643,6 +9643,87 @@
   "@notificationsConfigSourcesHeader": {
     "description": "カスタマイズの画面で通知のタブを開いたときの、ノードの並びの見出し(TL の「SNSタイムライン」の代わり)"
   },
+  "notificationsAnnouncementPageTitle": "お知らせ",
+  "@notificationsAnnouncementPageTitle": {
+    "description": "お知らせのページの見出し (D-656 / D-657)"
+  },
+  "notificationsAnnouncementFromRasq": "RASQ からのお知らせ",
+  "@notificationsAnnouncementFromRasq": {
+    "description": "RASQ からのお知らせの出どころ"
+  },
+  "notificationsAnnouncementFromSample": "見本(開発者モードだけ)",
+  "@notificationsAnnouncementFromSample": {
+    "description": "開発者モードに出すお知らせの見本の出どころ"
+  },
+  "notificationsAnnouncementFromSns": "{host} からのお知らせ",
+  "@notificationsAnnouncementFromSns": {
+    "description": "SNS のサーバーからのお知らせの出どころ",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsAnnouncementUntitled": "お知らせ",
+  "@notificationsAnnouncementUntitled": {
+    "description": "題の無いお知らせ"
+  },
+  "notificationsAnnouncementMarkRead": "既読にする",
+  "@notificationsAnnouncementMarkRead": {
+    "description": "お知らせのページの下のボタン"
+  },
+  "notificationsAnnouncementAlreadyRead": "既読",
+  "@notificationsAnnouncementAlreadyRead": {
+    "description": "既読のお知らせのボタン(押せない)"
+  },
+  "notificationsAnnouncementReadFailed": "既読にできませんでした",
+  "@notificationsAnnouncementReadFailed": {
+    "description": "既読の書き込みに失敗したとき"
+  },
+  "notificationsAnnouncementBroken": "このお知らせは表示できません",
+  "@notificationsAnnouncementBroken": {
+    "description": "ページの形が読めないお知らせ"
+  },
+  "notificationsAnnouncementSampleTitle": "関連タイムラインのアルゴリズム改善を目的としたモデル訓練の開始",
+  "@notificationsAnnouncementSampleTitle": {
+    "description": "お知らせの見本の題"
+  },
+  "notificationsAnnouncementSampleSummary": "仕組みと成果の利用範囲、項目ごとに断る方法のお知らせです。",
+  "@notificationsAnnouncementSampleSummary": {
+    "description": "お知らせの見本の要約"
+  },
+  "notificationsAnnouncementSampleHowHead": "関連タイムラインの仕組み",
+  "@notificationsAnnouncementSampleHowHead": {
+    "description": "見本の節の見出し"
+  },
+  "notificationsAnnouncementSampleHow": "返信のつながりと、近い時刻に書かれた同じ話題の投稿(空リプ)を、1 つの会話としてまとめて表示します。どの投稿が同じ会話かは、端末の中のアルゴリズムが決めます。訓練では、この判定の精度を上げます。",
+  "@notificationsAnnouncementSampleHow": {
+    "description": "見本の本文"
+  },
+  "notificationsAnnouncementSampleDataHead": "使うもの",
+  "@notificationsAnnouncementSampleDataHead": {
+    "description": "見本の節の見出し"
+  },
+  "notificationsAnnouncementSampleData": "学習へのデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。",
+  "@notificationsAnnouncementSampleData": {
+    "description": "見本の本文"
+  },
+  "notificationsAnnouncementSampleScopeHead": "成果の利用範囲",
+  "@notificationsAnnouncementSampleScopeHead": {
+    "description": "見本の節の見出し"
+  },
+  "notificationsAnnouncementSampleScope": "関連タイムラインの関連の判定・分類・並べ方の改善だけに使います。感情や人物の評価には使いません。できたモデルは端末へ配りますが、元の投稿は配りません。",
+  "@notificationsAnnouncementSampleScope": {
+    "description": "見本の本文"
+  },
+  "notificationsAnnouncementSampleRefuseHead": "断るには",
+  "@notificationsAnnouncementSampleRefuseHead": {
+    "description": "見本の節の見出し"
+  },
+  "notificationsAnnouncementSampleRefuse": "SNS のプロフィールに書かなくても、下のスイッチで項目ごとに断れます。",
+  "@notificationsAnnouncementSampleRefuse": {
+    "description": "見本の本文"
+  },
   "notifyPushChannelName": "RASQ の通知",
   "@notifyPushChannelName": {
     "description": "Android の通知のチャンネルの名前(端末の設定に出る)。RASQ からのプッシュ通知"
@@ -15534,6 +15615,26 @@
   "settingsLearningDebugFlushButton": "今すぐ送る",
   "settingsLearningDebugVerdictsSection": "書き手の判定",
   "settingsLearningDebugLogSection": "記録",
+  "settingsLearningItemFromSns": "SNS の設定か自己紹介に断りがあるので OFF にしています",
+  "@settingsLearningItemFromSns": {
+    "description": "学習の項目の初期値の出どころ (D-656)"
+  },
+  "settingsLearningItemUnknown": "設定を読めなかったので、OFF にしています",
+  "@settingsLearningItemUnknown": {
+    "description": "学習の項目: 保存値か SNS の設定を読めなかった"
+  },
+  "settingsLearningItemNotConsent": "ON にしても、既読にしても、学習へのデータ提供への同意にはなりません。提供するには設定の「学習へのデータ提供」で別に同意が要ります。OFF にする前に提供した分は、そこから撤回すると消えます。",
+  "@settingsLearningItemNotConsent": {
+    "description": "お知らせのページの学習の枠の注意 (D-656)"
+  },
+  "settingsLearningItemAllowFailed": "RASQ のサーバーに保存できなかったので、OFF のままです",
+  "@settingsLearningItemAllowFailed": {
+    "description": "学習の項目を ON にする保存に失敗"
+  },
+  "settingsLearningItemRefuseFailed": "この端末では OFF にしました。RASQ のサーバーにはまだ届いていません",
+  "@settingsLearningItemRefuseFailed": {
+    "description": "学習の項目を OFF にする保存に失敗(端末には保存済み)"
+  },
   "settingsLegalTitle": "ヘルプ、法的表示",
   "settingsLegalVersionTitle": "バージョン",
   "settingsLegalHelpTitle": "ヘルプ",
@@ -22565,7 +22666,7 @@
   "webEmbedLoading": "埋め込みを読み込んでいます…",
   "webEmbedsTitle": "埋め込み",
   "webEmbedsOfficialTitle": "公式の埋め込み(X・YouTube・Bluesky)",
-  "webEmbedsOfficialSubtitle": "投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)",
+  "webEmbedsOfficialSubtitle": "スレッドを開いたとき、投稿の中のリンクを各サービスの公式の埋め込みで出します(タイムラインには出しません)。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)",
   "webReadAsk": "{name} がこの画面の文字を読みたがっています:『{prompt}』",
   "@webReadAsk": {
     "description": "name はプラグインの名前、prompt はプラグインが書いた理由",

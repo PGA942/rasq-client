@@ -13677,6 +13677,120 @@ abstract class AppLocalizations {
   /// **'通知のノード'**
   String get notificationsConfigSourcesHeader;
 
+  /// お知らせのページの見出し (D-656 / D-657)
+  ///
+  /// In ja, this message translates to:
+  /// **'お知らせ'**
+  String get notificationsAnnouncementPageTitle;
+
+  /// RASQ からのお知らせの出どころ
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ からのお知らせ'**
+  String get notificationsAnnouncementFromRasq;
+
+  /// 開発者モードに出すお知らせの見本の出どころ
+  ///
+  /// In ja, this message translates to:
+  /// **'見本(開発者モードだけ)'**
+  String get notificationsAnnouncementFromSample;
+
+  /// SNS のサーバーからのお知らせの出どころ
+  ///
+  /// In ja, this message translates to:
+  /// **'{host} からのお知らせ'**
+  String notificationsAnnouncementFromSns(String host);
+
+  /// 題の無いお知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'お知らせ'**
+  String get notificationsAnnouncementUntitled;
+
+  /// お知らせのページの下のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'既読にする'**
+  String get notificationsAnnouncementMarkRead;
+
+  /// 既読のお知らせのボタン(押せない)
+  ///
+  /// In ja, this message translates to:
+  /// **'既読'**
+  String get notificationsAnnouncementAlreadyRead;
+
+  /// 既読の書き込みに失敗したとき
+  ///
+  /// In ja, this message translates to:
+  /// **'既読にできませんでした'**
+  String get notificationsAnnouncementReadFailed;
+
+  /// ページの形が読めないお知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'このお知らせは表示できません'**
+  String get notificationsAnnouncementBroken;
+
+  /// お知らせの見本の題
+  ///
+  /// In ja, this message translates to:
+  /// **'関連タイムラインのアルゴリズム改善を目的としたモデル訓練の開始'**
+  String get notificationsAnnouncementSampleTitle;
+
+  /// お知らせの見本の要約
+  ///
+  /// In ja, this message translates to:
+  /// **'仕組みと成果の利用範囲、項目ごとに断る方法のお知らせです。'**
+  String get notificationsAnnouncementSampleSummary;
+
+  /// 見本の節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'関連タイムラインの仕組み'**
+  String get notificationsAnnouncementSampleHowHead;
+
+  /// 見本の本文
+  ///
+  /// In ja, this message translates to:
+  /// **'返信のつながりと、近い時刻に書かれた同じ話題の投稿(空リプ)を、1 つの会話としてまとめて表示します。どの投稿が同じ会話かは、端末の中のアルゴリズムが決めます。訓練では、この判定の精度を上げます。'**
+  String get notificationsAnnouncementSampleHow;
+
+  /// 見本の節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'使うもの'**
+  String get notificationsAnnouncementSampleDataHead;
+
+  /// 見本の本文
+  ///
+  /// In ja, this message translates to:
+  /// **'学習へのデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。'**
+  String get notificationsAnnouncementSampleData;
+
+  /// 見本の節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'成果の利用範囲'**
+  String get notificationsAnnouncementSampleScopeHead;
+
+  /// 見本の本文
+  ///
+  /// In ja, this message translates to:
+  /// **'関連タイムラインの関連の判定・分類・並べ方の改善だけに使います。感情や人物の評価には使いません。できたモデルは端末へ配りますが、元の投稿は配りません。'**
+  String get notificationsAnnouncementSampleScope;
+
+  /// 見本の節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'断るには'**
+  String get notificationsAnnouncementSampleRefuseHead;
+
+  /// 見本の本文
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS のプロフィールに書かなくても、下のスイッチで項目ごとに断れます。'**
+  String get notificationsAnnouncementSampleRefuse;
+
   /// Android の通知のチャンネルの名前(端末の設定に出る)。RASQ からのプッシュ通知
   ///
   /// In ja, this message translates to:
@@ -24490,6 +24604,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'記録'**
   String get settingsLearningDebugLogSection;
+
+  /// 学習の項目の初期値の出どころ (D-656)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS の設定か自己紹介に断りがあるので OFF にしています'**
+  String get settingsLearningItemFromSns;
+
+  /// 学習の項目: 保存値か SNS の設定を読めなかった
+  ///
+  /// In ja, this message translates to:
+  /// **'設定を読めなかったので、OFF にしています'**
+  String get settingsLearningItemUnknown;
+
+  /// お知らせのページの学習の枠の注意 (D-656)
+  ///
+  /// In ja, this message translates to:
+  /// **'ON にしても、既読にしても、学習へのデータ提供への同意にはなりません。提供するには設定の「学習へのデータ提供」で別に同意が要ります。OFF にする前に提供した分は、そこから撤回すると消えます。'**
+  String get settingsLearningItemNotConsent;
+
+  /// 学習の項目を ON にする保存に失敗
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ のサーバーに保存できなかったので、OFF のままです'**
+  String get settingsLearningItemAllowFailed;
+
+  /// 学習の項目を OFF にする保存に失敗(端末には保存済み)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末では OFF にしました。RASQ のサーバーにはまだ届いていません'**
+  String get settingsLearningItemRefuseFailed;
 
   /// No description provided for @settingsLegalTitle.
   ///
@@ -36935,7 +37079,7 @@ abstract class AppLocalizations {
   /// No description provided for @webEmbedsOfficialSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)'**
+  /// **'スレッドを開いたとき、投稿の中のリンクを各サービスの公式の埋め込みで出します(タイムラインには出しません)。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)'**
   String get webEmbedsOfficialSubtitle;
 
   /// name はプラグインの名前、prompt はプラグインが書いた理由

@@ -16,6 +16,8 @@ import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
 import '../theme/icon_theme/icon_hint_defaults.dart' show watchAvatarRounded;
 import '../../shell/headers.dart';
+import '../../text/inline_spans.dart';
+import '../users/open_mention.dart';
 import '../../shell/third_column.dart' show fowColumnOf;
 import '../../session/session_providers.dart';
 import '../compose/compose_target.dart';
@@ -272,7 +274,23 @@ class _Header extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(p.displayName.isEmpty ? p.handle : p.displayName, key: const ValueKey('rasqPage.name'), style: RasqTypography.title),
           Row(children: [Text('@${p.handle}', style: muted), const SizedBox(width: 6), const RasqBrandIcon(size: 14)]),
-          if (p.bio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: SelectionArea(child: Text(p.bio, key: const ValueKey('rasqPage.bio')))),
+          if (p.bio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: SelectionArea(
+                child: RasqRichText(
+                  // 自己紹介のリンク・@メンション・#タグ (D-658。前は素の文字で、どれも押せなかった)。
+                  // `@name` は RASQ アカウント、`@name@host` はその SNS の人。
+                  InlineSpans.parse(
+                    p.bio,
+                    emojis: ref.watch(emojiCacheProvider),
+                    onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication),
+                    onMention: (handle, host) => host == null
+                        ? context.pushRasqAccount(handle)
+                        : openMention(context, ref, handle: handle, host: host, account: ref.read(currentAccountProvider)?.key),
+                    onHashtag: (t) => context.pushTrend(t),
+                  ),
+                  key: const ValueKey('rasqPage.bio'),
+                ),
+              ),
+            ),
           const SizedBox(height: RasqSpacing.sm),
           Wrap(spacing: 14, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             if (p.location.isNotEmpty) _Meta(Icons.place_outlined, p.location),

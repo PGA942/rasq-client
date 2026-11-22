@@ -3,6 +3,7 @@ import 'package:rasq_models/rasq_models.dart';
 
 import '../relational/relational_engine.dart';
 import '../../l10n/l10n.dart';
+import '../../text/post_excerpt.dart';
 
 /// 仮想目次 (D-036)。クリップ / リスト / TL の投稿列の上に重ねる
 /// **ナビゲーション用の索引** — 投稿を別のタイムラインへ再編成するのではなく、
@@ -104,16 +105,18 @@ List<String> _representatives(List<Post> posts, String label) {
 
 IndexEntry _entryFor(String id, String label, String source, List<Post> posts, {double confidence = 1.0, List<IndexEntry> children = const []}) {
   final sorted = [...posts]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  // 分け方は全投稿の語で決め、名前に出すのは CW の外の 2 投稿以上に共通する語だけ (D-654)。
+  final named = source == 'fallback' || postsForLabels(posts).length >= 2;
   return IndexEntry(
     id: id,
-    label: label,
-    labelSource: source,
+    label: named ? label : appL10n.clipsIndexRelated(posts.length),
+    labelSource: named ? source : 'fallback',
     postKeys: [for (final p in posts) p.key],
     representativeKeys: _representatives(posts, label),
     participantKeys: {for (final p in posts) p.author.key, for (final p in posts) if (p.repostedBy != null) p.repostedBy!.key},
     startedAt: sorted.first.createdAt,
     lastActiveAt: sorted.last.createdAt,
-    confidence: confidence,
+    confidence: named ? confidence : 0.3,
     children: children,
   );
 }
@@ -259,9 +262,9 @@ List<IndexEntry> indexFromConversationEvents(List<ConversationEvent> events, {Da
   final clock = now ?? DateTime.now();
   final out = <IndexEntry>[];
   for (final e in events) {
-    // 章ラベル = イベント内で最も多くの投稿に共通する実在語。
+    // 章ラベル = イベント内で最も多くの投稿に共通する実在語。CW の中身は材料にしない (D-654)。
     final counts = <String, int>{};
-    for (final p in e.posts) {
+    for (final p in postsForLabels(e.posts)) {
       for (final label in _labelCandidates(p).keys) {
         counts[label] = (counts[label] ?? 0) + 1;
       }

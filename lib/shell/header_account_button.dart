@@ -161,8 +161,9 @@ class AccountPickerPanel extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 260, maxWidth: 320),
       child: Material(
         color: scheme.surface,
-        elevation: 6,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RasqSizes.radiusLg), side: BorderSide(color: scheme.outlineVariant)),
+        // ボタンに付く FOW の見た目 (D-659)。
+        elevation: kFowElevation,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RasqSizes.radiusLg), side: fowRimSide(scheme)),
         clipBehavior: Clip.antiAlias,
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(vertical: RasqSpacing.xs),

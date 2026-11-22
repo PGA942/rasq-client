@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:rasq_client/backend/learning_api.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/features/learning/contribution.dart';
+import 'package:rasq_client/features/learning/learning_optout.dart';
 import 'package:rasq_client/features/learning/relational_cloud.dart';
 import 'package:rasq_client/features/rai/rai_llm.dart';
 import 'package:rasq_client/features/relational/relational_engine.dart';
@@ -128,6 +129,7 @@ void main() {
       learningProvider.overrideWith(() => _FixedLearning(() => granted)),
       latestConversationEventsProvider.overrideWith(() => LatestConversationEvents([e])),
       raiLlmProvider.overrideWithValue(llm),
+      _allowAll,
     ]);
     addTearDown(container.dispose);
     ContributionController.debounce = const Duration(days: 1);
@@ -220,6 +222,7 @@ void main() {
         learningProvider.overrideWith(() => _FixedLearning(() => true, scope: 'own')),
         latestConversationEventsProvider.overrideWith(() => LatestConversationEvents([e])),
         raiLlmProvider.overrideWithValue(FakeRaiLlm(phase: RaiLlmPhase.ready)),
+        _allowAll,
       ]);
       addTearDown(container.dispose);
       ContributionController.debounce = const Duration(days: 1);
@@ -243,7 +246,26 @@ void main() {
       expect(container.read(contributionProvider).unverified, 1);
     });
   });
+
+  test('項目を断っていれば、同意していても集めない (D-656)', () async {
+    final container = ProviderContainer(overrides: [
+      centralClientProvider.overrideWithValue(OrgateClient(baseUrl: Uri.parse('https://central.test'), tokenProvider: () => 't')),
+      learningProvider.overrideWith(() => _FixedLearning(() => true)),
+      latestConversationEventsProvider.overrideWith(() => LatestConversationEvents(const [])),
+      raiLlmProvider.overrideWithValue(FakeRaiLlm(phase: RaiLlmPhase.notInstalled)),
+      learningChoiceProvider.overrideWith((ref, item) => const LearningChoice(false, LearningChoiceOrigin.saved)),
+    ]);
+    addTearDown(container.dispose);
+    container.listen(contributionProvider, (_, _) {});
+    await container.read(learningProvider.future);
+    final s = container.read(contributionProvider);
+    expect(s.active, isTrue, reason: '同意はそのまま');
+    expect((s.relational, s.rai), (false, false));
+  });
 }
+
+/// 項目は断っていない (D-656。初期値の読み取りは announcements_test で)。
+final _allowAll = learningChoiceProvider.overrideWith((ref, item) => const LearningChoice(true, LearningChoiceOrigin.saved));
 
 class _FixedLearning extends LearningNotifier {
   _FixedLearning(this.granted, {this.scope = 'extended'});

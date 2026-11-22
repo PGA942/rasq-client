@@ -18,12 +18,14 @@ import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../../shell/third_column.dart';
 import '../../text/inline_spans.dart';
+import '../../text/post_excerpt.dart';
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
 import '../compose/emoji_picker_fow.dart';
 import '../compose/quick_emoji_picker.dart';
 import 'reaction_history.dart';
 import 'reaction_mode.dart';
+import 'timeline_providers.dart';
 import '../post/post_menu.dart';
 import '../media/media_reveal.dart';
 import '../media/video_player.dart';
@@ -75,7 +77,7 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.initiallyExpanded = false});
 
   final Post post;
   final List<ActionDescriptor> actions;
@@ -109,8 +111,18 @@ class PostRow extends ConsumerStatefulWidget {
   /// にする。TL では false(通常の埋め込みタイル)、スレッド展開/通知などでは true。
   final bool compactQuote;
 
-  /// 埋め込み (D-637) を最初から動かす(スレッドページの投稿)。偽 = TL ではスクロールが止まったら動かす。
+  /// 埋め込み (D-637) を最初から動かす(開いた投稿)。偽 = スクロールが止まったら動かす。
   final bool liveEmbeds;
+
+  /// スレッド展開画面の行か: 埋め込みはここでだけ出す (D-647)。リプライ元の省略タイルは背の高い形で、押すとその場で開く (D-650)。
+  final bool inThread;
+
+  /// スレッドの線 (D-649): 上から来る / 下の返信へ伸びる。
+  final bool threadAbove;
+  final bool threadBelow;
+
+  /// 既読の長文でも畳まずに出す(省略タイルを押して開いたもの、D-650)。
+  final bool initiallyExpanded;
 
   /// 添付を 4 枚で畳まず全部並べる(スレッド展開のメイン投稿、D-177)。
   final bool showAllMedia;
@@ -293,7 +305,9 @@ class _PostRowState extends ConsumerState<PostRow> {
 
     // 省略表示: 既読かつ長文の投稿は先頭数行 + 「展開する」(Store 状態 → props).
     final lineCount = '\n'.allMatches(post.body).length + 1;
-    final collapsible = isRead && !_expanded && (lineCount > _collapseLines || post.body.length > 140);
+    // 注意書き(CW)のある投稿は畳まない (D-652): 畳んだ形には注意書きが無く、本文の先頭が出てしまう。本文は CW の中に隠れている。
+    final warned = post.contentWarning?.isNotEmpty ?? false;
+    final collapsible = !warned && isRead && !_expanded && !widget.initiallyExpanded && (lineCount > _collapseLines || post.body.length > 140);
 
     final memo = _parsed;
     final parsed = memo != null && memo.body == post.body && memo.name == post.author.displayName && identical(memo.emojis, emojis)
@@ -338,8 +352,8 @@ class _PostRowState extends ConsumerState<PostRow> {
       final serverHost = astellId == null && collection == null ? serverHostLinkIn(post.body, exclude: {?ref.watch(centralBaseUrlProvider)?.host}) : null;
       if (collection != null) body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [body, RasqCollectionPostTile(idOrCode: collection.ref)]);
       if (serverHost != null) body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [body, ServerInfoPostTile(host: serverHost)]);
-      // 埋め込み (D-637): ほかのタイルが無く、本文の URL が埋め込みの宣言に合えば、本文の下にカード(CW の投稿は CW の中に入る)。
-      final embed = astellId == null && collection == null && serverHost == null && post.quote == null ? embedLinkIn(post.body, ref.watch(embedDeclsProvider)) : null;
+      // 埋め込み (D-637): スレッド展開画面だけ (D-647。TL では取りに行きもしない)。ほかのタイルが無く、本文の URL が埋め込みの宣言に合えば、本文の下にカード(CW の投稿は CW の中に入る)。
+      final embed = widget.inThread && astellId == null && collection == null && serverHost == null && post.quote == null ? embedLinkIn(post.body, ref.watch(embedDeclsProvider)) : null;
       if (embed != null) body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [body, EmbedCard(decl: embed.decl, url: embed.url, liveFromStart: widget.liveEmbeds)]);
       final cw = post.contentWarning;
       content = (cw != null && cw.isNotEmpty) ? RasqContentWarning(cw: cw, initiallyOpen: safety.openCw, child: _CwBody(post: post, body: body, showAllMedia: widget.showAllMedia, arrangement: arrangement, limitFour: limitFour, interactive: widget.shareEnd == null)) : body;
@@ -431,6 +445,8 @@ class _PostRowState extends ConsumerState<PostRow> {
       bannerIcon: widget.bannerIcon,
       bannerText: widget.bannerText,
       dense: widget.dense,
+      threadAbove: widget.threadAbove || (widget.inThread && widget.showReplyParent && post.replyTo != null),
+      threadBelow: widget.threadBelow,
       content: content,
       media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? RasqMediaGrid(items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => showVideoFow(ref, mediaItems[i], post: post, column: fowColumnOf(context))) : null,
       poll: !collapsible && !hasCw && post.poll != null ? PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: widget.shareEnd == null) : null,
@@ -481,16 +497,20 @@ class _PostRowState extends ConsumerState<PostRow> {
     if (above != null) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         above(bar),
-        if (parent != null && widget.showReplyParent) ReplyParentRow(post: parent),
+        if (parent != null && widget.showReplyParent) _parentRow(parent),
         tile,
       ]);
     }
     if (parent == null || !widget.showReplyParent) return tile;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      ReplyParentRow(post: parent),
+      _parentRow(parent),
       tile,
     ]);
   }
+
+  Widget _parentRow(Post parent) => widget.inThread
+      ? ThreadParentRow(key: ValueKey('threadParent.${parent.key}'), post: parent, actions: widget.actions)
+      : ReplyParentRow(post: parent);
 
   /// この投稿に付いた Atmos (D-584)。build のたびに読み直す(無効なら null)。
   TagThemeEntry? _atmos;
@@ -738,12 +758,13 @@ class _PostRowState extends ConsumerState<PostRow> {
   /// 引用: 投稿カード(埋め込みサイズ)を再利用.
   static Widget quoteTile(BuildContext context, Post q, {Map<String, Uri?> emojis = const {}, SafetySettings safety = const SafetySettings()}) {
     final (mediaItems, _) = safety.applyToPost(q);
+    final excerpt = q.excerpt(context.l10n);
     return RasqPostTile(
       variant: RasqPostTileVariant.embedded,
       author: q.author,
       createdAt: q.createdAt,
       nameSpans: InlineSpans.name(q.author, emojis: emojis),
-      content: q.body.isNotEmpty ? RasqRichText(InlineSpans.parse(q.body, emojis: emojis), style: RasqTypography.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis) : const SizedBox.shrink(),
+      content: excerpt.isNotEmpty ? RasqRichText(InlineSpans.parse(excerpt, emojis: emojis), style: RasqTypography.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis) : const SizedBox.shrink(),
       media: mediaItems.isNotEmpty ? RasqMediaGrid(items: mediaItems) : null,
       onTap: () => context.pushPost(q),
     );
@@ -765,10 +786,12 @@ class InlinePostFrame extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final emojis = ref.watch(emojiCacheProvider);
     final safety = ref.watch(safetySettingsProvider);
-    final (mediaItems, _) = safety.applyTo(post.media);
+    // タイルと同じ答え (D-648): 閲覧注意と CW の添付は、小表示でもぼかす。
+    final (mediaItems, _) = safety.applyToPost(post);
     final cw = post.contentWarning;
     final body = (cw != null && cw.isNotEmpty) ? context.l10n.homePostCw(cw) : post.body;
-    final thumbs = <Uri>[for (final m in mediaItems) if (m.type == MediaType.image || m.type == MediaType.video || m.type == MediaType.gif) m.thumbnailUrl ?? m.url];
+    final shown = [for (final m in mediaItems) if (_hasPicture(m)) m];
+    final thumbs = <Uri>[for (final m in shown) m.thumbnailUrl ?? m.url];
     return RasqInlinePostCard(
       author: post.author,
       nameSpans: InlineSpans.name(post.author, emojis: emojis),
@@ -776,6 +799,7 @@ class InlinePostFrame extends ConsumerWidget {
           ? RasqRichText(InlineSpans.parse(body, emojis: emojis), style: RasqTypography.bodySmall, maxLines: maxLines, overflow: TextOverflow.ellipsis)
           : Text(mediaItems.isNotEmpty ? context.l10n.homePostAttachments(mediaItems.length) : '', style: RasqTypography.caption),
       thumbnails: thumbs,
+      hiddenThumbnails: {for (final (i, m) in shown.indexed) if (m.sensitive) i},
       mediaCount: mediaItems.length,
       badge: badge,
       onTap: onTap ?? () => context.pushPost(post),
@@ -785,7 +809,7 @@ class InlinePostFrame extends ConsumerWidget {
 
 /// リプライ元投稿の省略タイル(ホスト接着、D-069): RSL の 1 行抜粋・
 /// 添付サマリー・タップ遷移を [RasqReplyParentTile] の Props に写す。
-/// TL のリプライ(PostRow が上に積む)とスレッド展開画面の ancestors で共用。
+/// TL のリプライ(PostRow が上に積む)で使う。スレッド展開画面は [ThreadParentRow] (D-650)。
 class ReplyParentRow extends ConsumerWidget {
   const ReplyParentRow({super.key, required this.post, this.onTap});
 
@@ -803,6 +827,71 @@ class ReplyParentRow extends ConsumerWidget {
       attachmentSummary: PostRow.attachmentSummaryOf(post),
       content: RasqRichText(spans, style: RasqTypography.caption.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
       onTap: onTap ?? () => context.pushPost(post),
+    );
+  }
+}
+
+bool _hasPicture(MediaItem m) => m.type == MediaType.image || m.type == MediaType.video || m.type == MediaType.gif;
+
+/// スレッド展開画面の 1 つ前の投稿 (D-650): 背の高い省略タイル(正方形の見本つき)。押すとその場でふつうの投稿の形に変わる
+/// (その投稿のスレッドへは、開いたあとのタイルを押して移る。返信ボタンも同じくその投稿のスレッドへ = 返信欄の宛先がその投稿になる)。
+class ThreadParentRow extends ConsumerStatefulWidget {
+  const ThreadParentRow({super.key, required this.post, required this.actions, this.lineAbove = false});
+
+  final Post post;
+  final List<ActionDescriptor> actions;
+  final bool lineAbove;
+
+  @override
+  ConsumerState<ThreadParentRow> createState() => _ThreadParentRowState();
+}
+
+class _ThreadParentRowState extends ConsumerState<ThreadParentRow> with AutomaticKeepAliveClientMixin {
+  var _open = false;
+
+  // 開いたものは、画面の外へ送っても畳まない。
+  @override
+  bool get wantKeepAlive => _open;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final post = widget.post;
+    if (_open) {
+      return PostRow(
+        key: ValueKey('threadParent.open.${post.key}'),
+        post: post,
+        actions: widget.actions,
+        onAction: (a, {args = const {}}) {
+          if (a.genreTag != 'Reply') return ref.read(timelineProvider(TimelineKind.home).notifier).perform(post, a, args: args);
+          context.pushPost(post);
+          return Future<void>.value();
+        },
+        onTap: () => context.pushPost(post),
+        showReplyParent: false,
+        inThread: true,
+        initiallyExpanded: true,
+        threadAbove: widget.lineAbove,
+        threadBelow: true,
+      );
+    }
+    final emojis = ref.watch(emojiCacheProvider);
+    final (media, _) = ref.watch(safetySettingsProvider).applyToPost(post);
+    final picture = media.where(_hasPicture).firstOrNull;
+    final cw = post.contentWarning;
+    final spans = InlineSpans.parse(cw != null && cw.isNotEmpty ? context.l10n.homePostCw(cw) : post.body, emojis: emojis);
+    return RasqReplyParentTile(
+      tall: true,
+      lineAbove: widget.lineAbove,
+      author: post.author,
+      attachmentSummary: PostRow.attachmentSummaryOf(post),
+      preview: picture == null ? null : picture.thumbnailUrl ?? picture.url,
+      previewHidden: picture?.sensitive ?? false,
+      content: RasqRichText(spans, style: RasqTypography.caption.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis),
+      onTap: () {
+        setState(() => _open = true);
+        updateKeepAlive();
+      },
     );
   }
 }

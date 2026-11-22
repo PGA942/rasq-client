@@ -10,6 +10,8 @@ import '../../backend/server_info_api.dart';
 import '../../l10n/l10n.dart';
 import '../swing/wagara.dart';
 import '../vc/astell_tile.dart' show AstellTile, AstellTileStrip;
+import '../../app/fow_menu.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
 
 /// ログインの画面の「サーバーの検索」(D-554、ワイヤーフレーム p.4「PDS変更 / インスタンスURL入力」)。
 ///
@@ -86,15 +88,7 @@ class ServerPickTile extends ConsumerWidget {
                         // 「…」: サーバーのページをブラウザで開く。
                         SizedBox(
                           height: 24,
-                          child: PopupMenuButton<int>(
-                            key: ValueKey('login.server.$host.more'),
-                            padding: EdgeInsets.zero,
-                            iconSize: 18,
-                            icon: Icon(Icons.more_horiz, color: scheme.onSurfaceVariant),
-                            tooltip: context.l10n.loginServerMore,
-                            onSelected: (_) => launchUrl(Uri.https(host, '/'), mode: LaunchMode.externalApplication),
-                            itemBuilder: (context) => [PopupMenuItem(value: 0, child: Text(context.l10n.loginServerOpenInBrowser))],
-                          ),
+                          child: _ServerMoreButton(host: host, color: scheme.onSurfaceVariant),
                         ),
                       ]),
                       Text(host, style: caption, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -209,15 +203,7 @@ class ServerPickCard extends ConsumerWidget {
                   shape: const CircleBorder(),
                   child: SizedBox.square(
                     dimension: 28,
-                    child: PopupMenuButton<int>(
-                      key: ValueKey('login.server.$host.more'),
-                      padding: EdgeInsets.zero,
-                      iconSize: 18,
-                      icon: Icon(Icons.more_horiz, color: scheme.onSurface),
-                      tooltip: l10n.loginServerMore,
-                      onSelected: (_) => launchUrl(Uri.https(host, '/'), mode: LaunchMode.externalApplication),
-                      itemBuilder: (context) => [PopupMenuItem(value: 0, child: Text(l10n.loginServerOpenInBrowser))],
-                    ),
+                    child: _ServerMoreButton(host: host, color: scheme.onSurface),
                   ),
                 ),
               ),
@@ -371,4 +357,29 @@ class _ServerPickListState extends ConsumerState<ServerPickList> {
       }),
     ]);
   }
+}
+
+/// サーバーの「…」(D-659): ボタンにつながった FOW に「ブラウザで開く」。
+class _ServerMoreButton extends StatelessWidget {
+  const _ServerMoreButton({required this.host, required this.color});
+  final String host;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        key: ValueKey('login.server.$host.more'),
+        padding: EdgeInsets.zero,
+        iconSize: 18,
+        icon: Icon(Icons.more_horiz, color: color),
+        tooltip: context.l10n.loginServerMore,
+        onPressed: () async {
+          final pick = await showFowMenu<int>(
+            context,
+            id: 'login.server.more',
+            items: [RasqDropdownItem(context.l10n.loginServerOpenInBrowser, 0)],
+            tetherIcon: Icon(Icons.more_horiz, size: 18, color: color),
+          );
+          if (pick != null) await launchUrl(Uri.https(host, '/'), mode: LaunchMode.externalApplication);
+        },
+      );
 }

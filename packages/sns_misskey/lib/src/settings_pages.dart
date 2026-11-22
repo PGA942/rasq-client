@@ -105,6 +105,8 @@ abstract final class MisskeyAccountSettings {
         for (final k in boolKeys) k: i[k] is bool ? i[k] : defaults[k],
         for (final k in textKeys) k: i[k] is String ? i[k] : '',
         for (final k in visibilityKeys) k: i[k] as String? ?? i['ffVisibility'] as String? ?? 'public',
+        // 読むだけ (D-656): 「AI による学習を拒否」。学習の項目の初期値に使う(持たない版のサーバーでは入らない)。
+        if (i['preventAiLearning'] is bool) 'preventAiLearning': i['preventAiLearning'],
       };
 
   /// 1 キーを `i/update` の本文に。許可リストに無いキーは [UnsupportedError]、形の違う値は [ArgumentError]。

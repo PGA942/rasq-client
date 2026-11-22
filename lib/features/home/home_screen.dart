@@ -475,11 +475,11 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
         if (view != null && view.display != TlDisplayMode.timeline) {
           return RefreshIndicator(
             onRefresh: refresh,
-            child: ListView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.only(bottom: 80), children: [
+            child: RasqSlideBar(controller: _scroll, child: ListView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.only(bottom: 80), children: [
               sections,
               TlPostsDisplay(key: ValueKey('tl.display.${view.display.name}'), posts: tl.posts, mode: view.display, scrollable: false, kind: widget.kind),
               after,
-            ]),
+            ])),
           );
         }
         // 並びは 2 つの sliver (D-298): **中心 (center) より上に、あとから足された新しい投稿**、中心から下に、もとの投稿。
@@ -511,7 +511,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
             );
         return RefreshIndicator(
           onRefresh: refresh,
-          child: CustomScrollView(
+          child: RasqSlideBar(controller: _scroll, child: CustomScrollView(
             controller: _scroll,
             center: _centerKey,
             physics: const AlwaysScrollableScrollPhysics(),
@@ -554,7 +554,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
                 ),
               ),
             ],
-          ),
+          )),
         );
       },
     );

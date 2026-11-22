@@ -742,7 +742,7 @@ class _ListTimelinePostsState extends ConsumerState<_ListTimelinePosts> {
     final sequence = selected == null ? ViewerSequence.ofTimeline(context, widget.kind) : ViewerSequence(posts: () => visible);
     return ViewerSequenceScope(sequence: sequence, child: RefreshIndicator(
       onRefresh: widget.notifier.refresh,
-      child: ListView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), children: [
+      child: RasqSlideBar(controller: _scroll, child: ListView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), children: [
         // 話題の目次で選んだ話題だけにしているとき (D-368)。目次そのものは「話題の目次」タブ。
         ListTopicFilterBar(scope: widget.scope, entry: selected),
         // 投稿の間の広告 (D-438)。
@@ -758,7 +758,7 @@ class _ListTimelinePostsState extends ConsumerState<_ListTimelinePosts> {
               ]),
             ),
         ]),
-      ]),
+      ])),
     ));
   }
 }

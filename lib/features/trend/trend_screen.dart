@@ -223,7 +223,7 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
                   ref.invalidate(trendFoundUsersProvider(_q));
                   await notifier.refresh();
                 },
-                child: ListView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), children: [
+                child: RasqSlideBar(controller: _scroll, child: ListView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), children: [
                   // 並び (D-442): トレンド TL のカスタマイズの「SNSタイムライン」の順。既定は「フォロー中の反応」のセクション
                   // (AsTell / 会話のまとまり / 投稿 3 件)→ 本体(このページの検索結果)。
                   TlBlocks(key: const ValueKey('trend.blocks.before'), nodes: layout.before, query: widget.tag),
@@ -244,7 +244,7 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
                     },
                   ),
                   TlBlocks(key: const ValueKey('trend.blocks.after'), nodes: layout.after, query: widget.tag),
-                ]),
+                ])),
               ),
               following.when(
                 loading: () => const RasqLoading(),

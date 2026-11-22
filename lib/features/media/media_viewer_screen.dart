@@ -525,7 +525,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
   Widget _cushionPage(int i, MediaItem m, {required bool locked}) {
     final thumb = m.thumbnailUrl ?? (m.type == MediaType.image || m.type == MediaType.gif ? m.url : null);
     return Stack(key: ValueKey('viewer.cushion.${m.id}'), fit: StackFit.expand, children: [
-      if (!locked && thumb != null) Image.network(webHtmlElementStrategy: rasqWebImageStrategy, thumb.toString(), fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+      if (!locked && thumb != null) RasqBlurredImage(url: thumb, fit: BoxFit.contain),
       Positioned.fill(child: RasqSensitiveCushion(large: true, onReveal: locked ? null : () => _reveal(i))),
     ]);
   }
