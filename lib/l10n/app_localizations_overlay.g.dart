@@ -2197,6 +2197,25 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'notificationsActorsOne': ['name'],
     'notificationsActorsTwo': ['first', 'second'],
     'notificationsAddTab': [],
+    'notificationsAnnouncementAlreadyRead': [],
+    'notificationsAnnouncementBroken': [],
+    'notificationsAnnouncementFromRasq': [],
+    'notificationsAnnouncementFromSample': [],
+    'notificationsAnnouncementFromSns': ['host'],
+    'notificationsAnnouncementMarkRead': [],
+    'notificationsAnnouncementPageTitle': [],
+    'notificationsAnnouncementReadFailed': [],
+    'notificationsAnnouncementSampleData': [],
+    'notificationsAnnouncementSampleDataHead': [],
+    'notificationsAnnouncementSampleHow': [],
+    'notificationsAnnouncementSampleHowHead': [],
+    'notificationsAnnouncementSampleRefuse': [],
+    'notificationsAnnouncementSampleRefuseHead': [],
+    'notificationsAnnouncementSampleScope': [],
+    'notificationsAnnouncementSampleScopeHead': [],
+    'notificationsAnnouncementSampleSummary': [],
+    'notificationsAnnouncementSampleTitle': [],
+    'notificationsAnnouncementUntitled': [],
     'notificationsClose': [],
     'notificationsConfigBanner': [],
     'notificationsConfigBannerDetail': [],
@@ -4024,6 +4043,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsLearningGuardianConsent': [],
     'settingsLearningIntroNotice': [],
     'settingsLearningIntroNoticeDetail': [],
+    'settingsLearningItemAllowFailed': [],
+    'settingsLearningItemFromSns': [],
+    'settingsLearningItemNotConsent': [],
+    'settingsLearningItemRefuseFailed': [],
+    'settingsLearningItemUnknown': [],
     'settingsLearningKindCloudDetail': [],
     'settingsLearningKindCloudSubtitle': [],
     'settingsLearningKindCloudTitle': [],
@@ -12688,6 +12712,63 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get notificationsAddTab => RasqLangOverride.text(localeName, domain, 'notificationsAddTab') ?? base.notificationsAddTab;
 
   @override
+  String get notificationsAnnouncementAlreadyRead => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementAlreadyRead') ?? base.notificationsAnnouncementAlreadyRead;
+
+  @override
+  String get notificationsAnnouncementBroken => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementBroken') ?? base.notificationsAnnouncementBroken;
+
+  @override
+  String get notificationsAnnouncementFromRasq => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementFromRasq') ?? base.notificationsAnnouncementFromRasq;
+
+  @override
+  String get notificationsAnnouncementFromSample => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementFromSample') ?? base.notificationsAnnouncementFromSample;
+
+  @override
+  String notificationsAnnouncementFromSns(String host) => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementFromSns', {'host': host}) ?? base.notificationsAnnouncementFromSns(host);
+
+  @override
+  String get notificationsAnnouncementMarkRead => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementMarkRead') ?? base.notificationsAnnouncementMarkRead;
+
+  @override
+  String get notificationsAnnouncementPageTitle => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementPageTitle') ?? base.notificationsAnnouncementPageTitle;
+
+  @override
+  String get notificationsAnnouncementReadFailed => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementReadFailed') ?? base.notificationsAnnouncementReadFailed;
+
+  @override
+  String get notificationsAnnouncementSampleData => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleData') ?? base.notificationsAnnouncementSampleData;
+
+  @override
+  String get notificationsAnnouncementSampleDataHead => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleDataHead') ?? base.notificationsAnnouncementSampleDataHead;
+
+  @override
+  String get notificationsAnnouncementSampleHow => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleHow') ?? base.notificationsAnnouncementSampleHow;
+
+  @override
+  String get notificationsAnnouncementSampleHowHead => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleHowHead') ?? base.notificationsAnnouncementSampleHowHead;
+
+  @override
+  String get notificationsAnnouncementSampleRefuse => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleRefuse') ?? base.notificationsAnnouncementSampleRefuse;
+
+  @override
+  String get notificationsAnnouncementSampleRefuseHead => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleRefuseHead') ?? base.notificationsAnnouncementSampleRefuseHead;
+
+  @override
+  String get notificationsAnnouncementSampleScope => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleScope') ?? base.notificationsAnnouncementSampleScope;
+
+  @override
+  String get notificationsAnnouncementSampleScopeHead => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleScopeHead') ?? base.notificationsAnnouncementSampleScopeHead;
+
+  @override
+  String get notificationsAnnouncementSampleSummary => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleSummary') ?? base.notificationsAnnouncementSampleSummary;
+
+  @override
+  String get notificationsAnnouncementSampleTitle => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementSampleTitle') ?? base.notificationsAnnouncementSampleTitle;
+
+  @override
+  String get notificationsAnnouncementUntitled => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementUntitled') ?? base.notificationsAnnouncementUntitled;
+
+  @override
   String get notificationsClose => RasqLangOverride.text(localeName, domain, 'notificationsClose') ?? base.notificationsClose;
 
   @override
@@ -18167,6 +18248,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsLearningIntroNoticeDetail => RasqLangOverride.text(localeName, domain, 'settingsLearningIntroNoticeDetail') ?? base.settingsLearningIntroNoticeDetail;
+
+  @override
+  String get settingsLearningItemAllowFailed => RasqLangOverride.text(localeName, domain, 'settingsLearningItemAllowFailed') ?? base.settingsLearningItemAllowFailed;
+
+  @override
+  String get settingsLearningItemFromSns => RasqLangOverride.text(localeName, domain, 'settingsLearningItemFromSns') ?? base.settingsLearningItemFromSns;
+
+  @override
+  String get settingsLearningItemNotConsent => RasqLangOverride.text(localeName, domain, 'settingsLearningItemNotConsent') ?? base.settingsLearningItemNotConsent;
+
+  @override
+  String get settingsLearningItemRefuseFailed => RasqLangOverride.text(localeName, domain, 'settingsLearningItemRefuseFailed') ?? base.settingsLearningItemRefuseFailed;
+
+  @override
+  String get settingsLearningItemUnknown => RasqLangOverride.text(localeName, domain, 'settingsLearningItemUnknown') ?? base.settingsLearningItemUnknown;
 
   @override
   String get settingsLearningKindCloudDetail => RasqLangOverride.text(localeName, domain, 'settingsLearningKindCloudDetail') ?? base.settingsLearningKindCloudDetail;

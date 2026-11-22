@@ -13,6 +13,7 @@ import '../../backend/limited_http.dart';
 import '../../l10n/l10n.dart';
 import '../../app/providers.dart';
 import '../home/post_row.dart';
+import '../../app/fow_menu.dart';
 
 /// 動画の再生 (D-201): 1 本の動画のセッション(video_player のコントローラー + 状態)。
 /// 初期化できない環境(テスト / 未対応形式)は [error] に落ちる。
@@ -250,13 +251,19 @@ class VideoControls extends StatelessWidget {
           RasqIconButton(key: const ValueKey('video.back5'), icon: Icons.replay_5, color: color, tooltip: context.l10n.mediaVideoBack5, onPressed: enabled ? () => session.seekBy(-5) : null),
           RasqIconButton(key: const ValueKey('video.play'), icon: session.playing ? Icons.pause_circle_filled : Icons.play_circle_fill, size: 32, color: color, tooltip: session.playing ? context.l10n.mediaVideoPause : context.l10n.mediaVideoPlay, onPressed: enabled ? session.toggle : null),
           RasqIconButton(key: const ValueKey('video.forward5'), icon: Icons.forward_5, color: color, tooltip: context.l10n.mediaVideoForward5, onPressed: enabled ? () => session.seekBy(5) : null),
-          PopupMenuButton<double>(
-            key: const ValueKey('video.speed'),
-            tooltip: context.l10n.mediaVideoSpeed,
-            initialValue: session.speed,
-            onSelected: session.setSpeed,
-            itemBuilder: (_) => [for (final s in VideoSession.speeds) PopupMenuItem(value: s, child: Text('${s}x'))],
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), child: Text('${session.speed}x', style: RasqTypography.bodySmall.copyWith(color: color, fontWeight: FontWeight.w600))),
+          Builder(
+            builder: (speedContext) => Tooltip(
+              message: context.l10n.mediaVideoSpeed,
+              child: InkWell(
+                key: const ValueKey('video.speed'),
+                // 速さの選択肢は、ボタンに付く FOW (D-659)。
+                onTap: () async {
+                  final s = await showFowMenu<double>(speedContext, id: 'video.speed', items: [for (final s in VideoSession.speeds) RasqDropdownItem('${s}x', s, checked: s == session.speed)]);
+                  if (s != null) session.setSpeed(s);
+                },
+                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), child: Text('${session.speed}x', style: RasqTypography.bodySmall.copyWith(color: color, fontWeight: FontWeight.w600))),
+              ),
+            ),
           ),
         ]);
         return LayoutBuilder(

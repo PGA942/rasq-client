@@ -19,6 +19,7 @@ import 'icon_theme_codec.dart';
 import 'icon_theme_library.dart';
 import 'icon_theme_pipeline.dart';
 import 'rasq_theme_spec.dart';
+import '../../../app/fow_menu.dart';
 
 /// 画像を選ぶ口(テストで差し替える)。null = やめた。
 final iconThemeImagePickerProvider = Provider<Future<Uint8List?> Function()>((ref) => () async {
@@ -403,7 +404,7 @@ class _IconThemeEditorScreenState extends ConsumerState<IconThemeEditorScreen> {
 
   Widget _dropdown<T>(String label, T value, List<(T, String)> items, ValueChanged<T> onChanged, {Key? key}) => _field(
         label,
-        DropdownButton<T>(key: key, isDense: true, value: value, items: [for (final (v, t) in items) DropdownMenuItem(value: v, child: Text(t, style: RasqTypography.bodySmall))], onChanged: (v) => v == null ? null : onChanged(v)),
+        FowSelect<T>(key: key, id: 'iconTheme.select', value: value, items: items, style: RasqTypography.bodySmall, onChanged: onChanged),
       );
 
   List<Widget> _encodeSection(BuildContext context, IconThemeRun? run) {

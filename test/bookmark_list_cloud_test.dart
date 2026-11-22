@@ -8,6 +8,7 @@ import 'package:rasq_client/backend/learning_api.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/rasq_account_page_api.dart';
 import 'package:rasq_client/features/learning/contribution.dart';
+import 'package:rasq_client/features/learning/learning_optout.dart';
 import 'package:rasq_client/features/learning/relational_cloud.dart';
 import 'package:rasq_client/features/lists/list_member_picker.dart';
 import 'package:rasq_client/features/post/post_bookmark_button.dart';
@@ -133,6 +134,8 @@ void main() {
         learningProvider.overrideWith(_Granted.new),
         conversationEventsProvider.overrideWithValue(const AsyncData([])),
         raiLlmProvider.overrideWithValue(FakeRaiLlm()),
+        // 項目は断っていない (D-656)。
+        learningChoiceProvider.overrideWith((ref, item) => const LearningChoice(true, LearningChoiceOrigin.saved)),
       ]);
       addTearDown(c.dispose);
       RelationalCloudController.debounce = const Duration(days: 1);

@@ -19,6 +19,9 @@ import 'notification_nodes.dart';
 import 'notification_prefs.dart';
 import 'notifications_screen.dart';
 import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
+import '../../backend/announcements_api.dart';
+import '../announcements/announcement_providers.dart';
+import '../announcements/announcement_tiles.dart';
 
 /// 通知のノードの実行 (D-590)。ノードの構成は**画面の表示だけ**に使う(push の受け取り・出す / 出さないには関わらない)。
 
@@ -114,9 +117,17 @@ class NotificationNodeView extends ConsumerWidget {
     final mainKeys = {for (final n in layout.main) ...notifNodeKeys(ref, n)};
     final mainData = [for (final p in mainParts) ?p.value];
     final main = applyNotifAlgorithms(mergeNotifications(mainData), cfg.algorithms);
+    // お知らせ (D-656 / D-657) は、最初からある「すべて」(未読だけ)と「RASQ」(全部)のいちばん上に重ねる。
+    final tab = notifTabIdOf(scope);
+    final announces = tab == 'all' || tab == 'rasq';
+    Widget announcements() => AnnouncementTiles(all: tab == 'rasq');
     final usesRasq = cfg.sources.any((s) => s.isRasqNotices || s.children.any((c) => c.isRasqNotices));
     Future<void> refresh() async {
       if (usesRasq) ref.invalidate(rasqNoticesProvider);
+      if (announces) {
+        ref.invalidate(rasqAnnouncementsProvider);
+        ref.invalidate(snsAnnouncementsProvider);
+      }
       for (final s in [...layout.before, ...layout.after]) {
         for (final c in s.children.where((c) => c.isNotif)) {
           for (final k in notifNodeKeys(ref, c)) {
@@ -129,18 +140,21 @@ class NotificationNodeView extends ConsumerWidget {
 
     final blocks = [...layout.before, ...layout.after];
     if (layout.main.isEmpty && blocks.isEmpty) {
-      return ListView(physics: const AlwaysScrollableScrollPhysics(), children: [const SizedBox(height: 120), RasqEmptyView(title: l10n.notificationsTabNoNodes, hint: l10n.notificationsTabNoNodesHint)]);
+      return ListView(physics: const AlwaysScrollableScrollPhysics(), children: [if (announces) announcements(), const SizedBox(height: 120), RasqEmptyView(title: l10n.notificationsTabNoNodes, hint: l10n.notificationsTabNoNodesHint)]);
     }
     if (layout.main.isNotEmpty && mainData.isEmpty) {
       if (mainParts.any((p) => p.isLoading)) return const RasqLoading();
       final e = mainParts.firstWhere((p) => p.hasError).error;
-      return RasqErrorView(code: e is SnsApiException ? e.code : ErrorCode.internalServerError.copyWith(message: '$e'), onRetry: refresh, retryLabel: l10n.notificationsRetry);
+      final error = RasqErrorView(code: e is SnsApiException ? e.code : ErrorCode.internalServerError.copyWith(message: '$e'), onRetry: refresh, retryLabel: l10n.notificationsRetry);
+      // SNS の通知が読めなくても、お知らせは読める。
+      return announces ? Column(children: [announcements(), Expanded(child: error)]) : error;
     }
     // 受け取ったアカウントが混ざるときだけ、タイルにアカウントの印を出す。
     final mixed = {for (final n in main) n.account.key}.length > 1;
     final alone = layout.main.isEmpty && blocks.length == 1;
     Widget block(TlSourceComponent b) => _NotifBlock(node: b, algorithms: cfg.algorithms, highlight: highlight, onPage: onPage, alone: alone);
     final entries = <Widget Function(BuildContext)>[
+      if (announces) (_) => announcements(),
       for (final b in layout.before) (_) => block(b),
       if (layout.main.isNotEmpty && main.isEmpty) (_) => Padding(padding: const EdgeInsets.only(top: 120), child: RasqEmptyView(title: emptyTitle ?? l10n.notificationsEmpty)),
       for (final n in main) (_) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [NotificationTile(item: n, unread: highlight?.call(n), showAccount: mixed), const Divider()]),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/app/fow_menu.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -377,7 +378,7 @@ void main() {
 
     // TL: 既定はホワイトリスト(空)。保存を押しても送らず、空のホワイトリストのページに知らせる。
     expect(find.byKey(const ValueKey('guardian.page.timeline')), findsOneWidget);
-    expect(tester.widget<DropdownButton<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.timeline.topicMode'))).value, ChildSafeTopicMode.allow);
+    expect(tester.widget<FowSelect<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.timeline.topicMode'))).value, ChildSafeTopicMode.allow);
     await tester.tap(find.byKey(const ValueKey('guardian.save')));
     await tester.pumpAndSettle();
     expect(puts, isEmpty);
@@ -398,7 +399,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('guardian.postsPerDay')), '5');
     // スクリーンタイム: 既定はブラックリスト(空でよい)。
     await openPage(tester, 'スクリーンタイム');
-    expect(tester.widget<DropdownButton<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.time.topicMode'))).value, ChildSafeTopicMode.deny);
+    expect(tester.widget<FowSelect<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.time.topicMode'))).value, ChildSafeTopicMode.deny);
     await openPage(tester, 'SNS');
     await tester.tap(find.byKey(const ValueKey('guardian.sns.kind.misskey')));
     await tester.pumpAndSettle();
@@ -464,7 +465,7 @@ void main() {
             (e.key as ValueKey<String>).value.substring('guardian.feature.'.length),
         };
     // もとの形(TL = blockedTopics)はブラックリストとして読む。
-    expect(tester.widget<DropdownButton<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.timeline.topicMode'))).value, ChildSafeTopicMode.deny);
+    expect(tester.widget<FowSelect<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.timeline.topicMode'))).value, ChildSafeTopicMode.deny);
     expect(tester.widget<EditableText>(find.descendant(of: find.byKey(const ValueKey('guardian.timeline.topics')), matching: find.byType(EditableText))).controller.text, 'ホラー');
     expect(featuresShown(), isEmpty);
     await openPage(tester, 'ASTell');
@@ -487,7 +488,7 @@ void main() {
     // スクリーンタイム: もとの形の「空 = 何も流さない」は、新しい形では保存できないと案内する。
     await openPage(tester, 'スクリーンタイム');
     expect(find.byKey(const ValueKey('guardian.time.legacyNote')), findsOneWidget);
-    expect(tester.widget<DropdownButton<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.time.topicMode'))).value, ChildSafeTopicMode.allow);
+    expect(tester.widget<FowSelect<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.time.topicMode'))).value, ChildSafeTopicMode.allow);
     await openPage(tester, 'TL');
     await tester.tap(find.byKey(const ValueKey('guardian.save')));
     await tester.pumpAndSettle();
@@ -534,7 +535,7 @@ void main() {
     expect(fetched, contains('kid2'));
     expect(find.byKey(const ValueKey('guardian.import.child.kid3')), findsNothing);
     expect(field('guardian.timeline.topics'), '宿題, 部活');
-    expect(tester.widget<DropdownButton<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.timeline.topicMode'))).value, ChildSafeTopicMode.allow);
+    expect(tester.widget<FowSelect<ChildSafeTopicMode>>(find.byKey(const ValueKey('guardian.timeline.topicMode'))).value, ChildSafeTopicMode.allow);
     expect(find.textContaining('@kid2 の設定をコピーしました'), findsOneWidget);
     await openPage(tester, '投稿');
     expect(field('guardian.postsPerDay'), '7');
