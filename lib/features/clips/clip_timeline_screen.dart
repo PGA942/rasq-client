@@ -25,6 +25,7 @@ import '../ads/timeline_ads.dart';
 import '../settings/blocked_collection_ui.dart';
 import '../../l10n/l10n.dart';
 import '../settings/blocked_collections.dart';
+import '../../text/post_excerpt.dart';
 
 /// クリップTL (D-032/D-036)。ネイティブクリップとホスト横断クリップの
 /// 詳細画面 — 中身の投稿列の**最上位に仮想目次**を重ねる。目次の項目を
@@ -108,6 +109,8 @@ class _ClipTimelineScreenState extends ConsumerState<ClipTimelineScreen> {
     // 見出し / チップ / メンバー / 目次にも使わない)。クリップごと止めるかは、上で読んだ中身全体で決める。
     final posts = gate.filterPosts(read);
     final index = buildClipIndex(posts);
+    // CW の中身は見出し / キーワードに出さない (D-654)。
+    final labelSource = postsForLabels(posts);
     final selected = findIndexEntry(index, _selectedEntry);
     final visible = selected == null ? posts : [for (final p in posts) if (selected.postKeys.contains(p.key)) p];
     final selfKey = ref.watch(currentUserProvider).key;
@@ -133,9 +136,9 @@ class _ClipTimelineScreenState extends ConsumerState<ClipTimelineScreen> {
                             context.l10n.clipsPostCount(posts.length != read.length ? posts.length : widget.clip.notesCount ?? posts.length),
                             if (_isHost) context.l10n.clipsKindHost else if (!widget.clip.isPublic) context.l10n.clipsKindPrivate else if (widget.clip.owner != null) widget.clip.owner!.displayName,
                           ].join(context.l10n.clipsCaptionSeparator),
-                          headline: sharedHeadline(posts),
+                          headline: sharedHeadline(labelSource),
                           description: widget.clip.description,
-                          chips: topSharedLabels(posts),
+                          chips: topSharedLabels(labelSource),
                         ),
                         if (_isHost) HostClipPublishRow(clipId: widget.clip.id.substring(hostClipIdPrefix.length)),
                         VirtualIndexToc(entries: index, selectedId: _selectedEntry, onSelect: (id) => setState(() => _selectedEntry = id)),
