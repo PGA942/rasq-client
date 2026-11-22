@@ -99,6 +99,8 @@ String? appAssetString(AppLocalizations l, String key, [Map<String, Object?> arg
       'settingsPagesAppearanceTimelineNewPostsPillDetail' => l.settingsPagesAppearanceTimelineNewPostsPillDetail,
       'settingsPagesAppearanceTimelineNewPostsPillSubtitle' => l.settingsPagesAppearanceTimelineNewPostsPillSubtitle,
       'settingsPagesAppearanceTimelineNewPostsPillTitle' => l.settingsPagesAppearanceTimelineNewPostsPillTitle,
+      'settingsPagesAppearanceTimelineOpenRasqLinksSubtitle' => l.settingsPagesAppearanceTimelineOpenRasqLinksSubtitle,
+      'settingsPagesAppearanceTimelineOpenRasqLinksTitle' => l.settingsPagesAppearanceTimelineOpenRasqLinksTitle,
       'settingsPagesAppearanceTimelineSection1Title' => l.settingsPagesAppearanceTimelineSection1Title,
       'settingsPagesAppearanceTimelineTitle' => l.settingsPagesAppearanceTimelineTitle,
       'settingsPagesAppearanceVideoAutoplayDetail' => l.settingsPagesAppearanceVideoAutoplayDetail,

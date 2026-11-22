@@ -2891,6 +2891,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeMediaLoadMore => 'もっと読む';
 
   @override
+  String composeMediaRepostProhibitedNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '使用・転載禁止の表記があるため $count 件を外しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String composeMediaRepostUnknownNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '使用・転載禁止の表記を確かめられず $count 件を外しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get composeMediaRepostRecheck => '確かめ直す';
+
+  @override
   String get composeMfmFnX2 => '2倍に拡大';
 
   @override
@@ -10632,6 +10655,49 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get postShareExtChecking => '使用・転載禁止の表記が無いか確かめています…';
+
+  @override
+  String get postShareExtProhibited =>
+      'プロフィールか固定投稿に使用・転載禁止の表記があるため、画像付きでは共有できません。文字だけなら共有できます。';
+
+  @override
+  String get postShareExtUnknown =>
+      '使用・転載禁止の表記を確かめられなかったため、画像付きでは共有できません。文字だけなら共有できます。';
+
+  @override
+  String get postShareExtRecheck => 'もう一度確かめる';
+
+  @override
+  String postShareExtTextOnlyLink(String url) {
+    return '文字だけのときのリンク: $url';
+  }
+
+  @override
+  String get postOpenLinkTitle => '共有されたリンク';
+
+  @override
+  String get postOpenLinkLoading => 'RASQ で開いています…';
+
+  @override
+  String get postOpenLinkNoAccount =>
+      'このリンクを RASQ で開けませんでした(対応するアカウントが無いか、投稿が見つかりません)。';
+
+  @override
+  String get postOpenLinkInvalid => 'このリンクは正しい形ではありません。';
+
+  @override
+  String get postOpenLinkApp => 'アプリで開く';
+
+  @override
+  String postOpenLinkOriginal(String host) {
+    return '$host で開く';
+  }
+
+  @override
+  String get postOpenLinkAuto => '次からも自動でアプリで開く';
+
+  @override
   String get profileEditTitle => 'プロフィールの更新';
 
   @override
@@ -16083,6 +16149,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
       '縦に詰める';
+
+  @override
+  String get settingsPagesAppearanceTimelineOpenRasqLinksTitle =>
+      'RASQ のリンクをアプリで開く';
+
+  @override
+  String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle =>
+      '共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます';
 
   @override
   String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';

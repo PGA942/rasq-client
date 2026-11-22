@@ -163,7 +163,10 @@ void main() {
       expect(tester.widget<Switch>(find.descendant(of: find.byType(RasqSwitchListTile), matching: find.byType(Switch)).at(1)).value, isTrue);
       // 添付を横に並べるときも 4 枚まで (D-589) は既定で切。
       expect(find.text('添付を横に並べるときも 4 枚まで'), findsOneWidget);
-      expect(tester.widget<Switch>(find.descendant(of: find.byType(RasqSwitchListTile), matching: find.byType(Switch)).last).value, isFalse);
+      expect(tester.widget<Switch>(find.descendant(of: find.byType(RasqSwitchListTile), matching: find.byType(Switch)).at(2)).value, isFalse);
+      // RASQ のリンクをアプリで開く (D-646) は既定で入。
+      expect(find.text('RASQ のリンクをアプリで開く'), findsOneWidget);
+      expect(tester.widget<Switch>(find.descendant(of: find.byType(RasqSwitchListTile), matching: find.byType(Switch)).at(3)).value, isTrue);
       await tester.tap(sw);
       await tester.pumpAndSettle();
       expect(t.c.read(settingsAreaProvider(timelineDisplayArea)).value?['edgeTiles'], isTrue);

@@ -193,5 +193,19 @@
   "postSaveRememberSubtitle": "設定 → アプリの外観 →「画像・動画の保存先」で変えられます",
   "@postSaveRememberSubtitle": {"description": "上のスイッチの補足。設定の画面の場所(設定の画面の見出しと揃える)"},
   "postSaveFailed": "{kind, select, video{動画を保存できませんでした: {error}} other{画像を保存できませんでした: {error}}}",
-  "@postSaveFailed": {"description": "添付の保存に失敗したときのスナックバー。kind は video(動画)か image(画像)、error は失敗の理由", "placeholders": {"kind": {"type": "String"}, "error": {"type": "String"}}}
+  "@postSaveFailed": {"description": "添付の保存に失敗したときのスナックバー。kind は video(動画)か image(画像)、error は失敗の理由", "placeholders": {"kind": {"type": "String"}, "error": {"type": "String"}}},
+  "postShareExtChecking": "使用・転載禁止の表記が無いか確かめています…",
+  "postShareExtProhibited": "プロフィールか固定投稿に使用・転載禁止の表記があるため、画像付きでは共有できません。文字だけなら共有できます。",
+  "postShareExtUnknown": "使用・転載禁止の表記を確かめられなかったため、画像付きでは共有できません。文字だけなら共有できます。",
+  "postShareExtRecheck": "もう一度確かめる",
+  "postShareExtTextOnlyLink": "文字だけのときのリンク: {url}",
+  "@postShareExtTextOnlyLink": {"placeholders": {"url": {"type": "String"}}},
+  "postOpenLinkTitle": "共有されたリンク",
+  "postOpenLinkLoading": "RASQ で開いています…",
+  "postOpenLinkNoAccount": "このリンクを RASQ で開けませんでした(対応するアカウントが無いか、投稿が見つかりません)。",
+  "postOpenLinkInvalid": "このリンクは正しい形ではありません。",
+  "postOpenLinkApp": "アプリで開く",
+  "postOpenLinkOriginal": "{host} で開く",
+  "@postOpenLinkOriginal": {"placeholders": {"host": {"type": "String"}}},
+  "postOpenLinkAuto": "次からも自動でアプリで開く"
 }

@@ -705,6 +705,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeMediaPostNotOnScreen': [],
     'composeMediaPostsEmpty': [],
     'composeMediaPostsNoMatch': [],
+    'composeMediaRepostProhibitedNote': ['count'],
+    'composeMediaRepostRecheck': [],
+    'composeMediaRepostUnknownNote': ['count'],
     'composeMediaSearchBack': [],
     'composeMediaSearchResultsTitle': ['query'],
     'composeMediaSearchUnsupported': [],
@@ -2907,6 +2910,13 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postMenuUnfollow': [],
     'postMenuUnmute': [],
     'postMenuUnpin': [],
+    'postOpenLinkApp': [],
+    'postOpenLinkAuto': [],
+    'postOpenLinkInvalid': [],
+    'postOpenLinkLoading': [],
+    'postOpenLinkNoAccount': [],
+    'postOpenLinkOriginal': ['host'],
+    'postOpenLinkTitle': [],
     'postQuotesEmpty': [],
     'postReactionsBookmarkTooltip': [],
     'postReactionsEmpty': [],
@@ -2946,10 +2956,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postShareDmTitle': [],
     'postShareExtBand': [],
     'postShareExtBandNoQr': [],
+    'postShareExtChecking': [],
+    'postShareExtProhibited': [],
     'postShareExtQuote': ['body'],
+    'postShareExtRecheck': [],
     'postShareExtShare': [],
     'postShareExtTextOnly': [],
+    'postShareExtTextOnlyLink': ['url'],
     'postShareExtTitle': [],
+    'postShareExtUnknown': [],
     'postShareExtUses': ['name', 'service'],
     'postShareExternal': [],
     'postShareLinkCopied': [],
@@ -4275,6 +4290,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceTimelineNewPostsPillDetail': [],
     'settingsPagesAppearanceTimelineNewPostsPillSubtitle': [],
     'settingsPagesAppearanceTimelineNewPostsPillTitle': [],
+    'settingsPagesAppearanceTimelineOpenRasqLinksSubtitle': [],
+    'settingsPagesAppearanceTimelineOpenRasqLinksTitle': [],
     'settingsPagesAppearanceTimelineSection1Title': [],
     'settingsPagesAppearanceTimelineTitle': [],
     'settingsPagesAppearanceVideoAutoplayDetail': [],
@@ -8237,6 +8254,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get composeMediaPostsNoMatch => RasqLangOverride.text(localeName, domain, 'composeMediaPostsNoMatch') ?? base.composeMediaPostsNoMatch;
+
+  @override
+  String composeMediaRepostProhibitedNote(int count) => RasqLangOverride.text(localeName, domain, 'composeMediaRepostProhibitedNote', {'count': count}) ?? base.composeMediaRepostProhibitedNote(count);
+
+  @override
+  String get composeMediaRepostRecheck => RasqLangOverride.text(localeName, domain, 'composeMediaRepostRecheck') ?? base.composeMediaRepostRecheck;
+
+  @override
+  String composeMediaRepostUnknownNote(int count) => RasqLangOverride.text(localeName, domain, 'composeMediaRepostUnknownNote', {'count': count}) ?? base.composeMediaRepostUnknownNote(count);
 
   @override
   String get composeMediaSearchBack => RasqLangOverride.text(localeName, domain, 'composeMediaSearchBack') ?? base.composeMediaSearchBack;
@@ -14845,6 +14871,27 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postMenuUnpin => RasqLangOverride.text(localeName, domain, 'postMenuUnpin') ?? base.postMenuUnpin;
 
   @override
+  String get postOpenLinkApp => RasqLangOverride.text(localeName, domain, 'postOpenLinkApp') ?? base.postOpenLinkApp;
+
+  @override
+  String get postOpenLinkAuto => RasqLangOverride.text(localeName, domain, 'postOpenLinkAuto') ?? base.postOpenLinkAuto;
+
+  @override
+  String get postOpenLinkInvalid => RasqLangOverride.text(localeName, domain, 'postOpenLinkInvalid') ?? base.postOpenLinkInvalid;
+
+  @override
+  String get postOpenLinkLoading => RasqLangOverride.text(localeName, domain, 'postOpenLinkLoading') ?? base.postOpenLinkLoading;
+
+  @override
+  String get postOpenLinkNoAccount => RasqLangOverride.text(localeName, domain, 'postOpenLinkNoAccount') ?? base.postOpenLinkNoAccount;
+
+  @override
+  String postOpenLinkOriginal(String host) => RasqLangOverride.text(localeName, domain, 'postOpenLinkOriginal', {'host': host}) ?? base.postOpenLinkOriginal(host);
+
+  @override
+  String get postOpenLinkTitle => RasqLangOverride.text(localeName, domain, 'postOpenLinkTitle') ?? base.postOpenLinkTitle;
+
+  @override
   String get postQuotesEmpty => RasqLangOverride.text(localeName, domain, 'postQuotesEmpty') ?? base.postQuotesEmpty;
 
   @override
@@ -14962,7 +15009,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postShareExtBandNoQr => RasqLangOverride.text(localeName, domain, 'postShareExtBandNoQr') ?? base.postShareExtBandNoQr;
 
   @override
+  String get postShareExtChecking => RasqLangOverride.text(localeName, domain, 'postShareExtChecking') ?? base.postShareExtChecking;
+
+  @override
+  String get postShareExtProhibited => RasqLangOverride.text(localeName, domain, 'postShareExtProhibited') ?? base.postShareExtProhibited;
+
+  @override
   String postShareExtQuote(String body) => RasqLangOverride.text(localeName, domain, 'postShareExtQuote', {'body': body}) ?? base.postShareExtQuote(body);
+
+  @override
+  String get postShareExtRecheck => RasqLangOverride.text(localeName, domain, 'postShareExtRecheck') ?? base.postShareExtRecheck;
 
   @override
   String get postShareExtShare => RasqLangOverride.text(localeName, domain, 'postShareExtShare') ?? base.postShareExtShare;
@@ -14971,7 +15027,13 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postShareExtTextOnly => RasqLangOverride.text(localeName, domain, 'postShareExtTextOnly') ?? base.postShareExtTextOnly;
 
   @override
+  String postShareExtTextOnlyLink(String url) => RasqLangOverride.text(localeName, domain, 'postShareExtTextOnlyLink', {'url': url}) ?? base.postShareExtTextOnlyLink(url);
+
+  @override
   String get postShareExtTitle => RasqLangOverride.text(localeName, domain, 'postShareExtTitle') ?? base.postShareExtTitle;
+
+  @override
+  String get postShareExtUnknown => RasqLangOverride.text(localeName, domain, 'postShareExtUnknown') ?? base.postShareExtUnknown;
 
   @override
   String postShareExtUses(String name, String service) => RasqLangOverride.text(localeName, domain, 'postShareExtUses', {'name': name, 'service': service}) ?? base.postShareExtUses(name, service);
@@ -18947,6 +19009,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceTimelineNewPostsPillTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineNewPostsPillTitle') ?? base.settingsPagesAppearanceTimelineNewPostsPillTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineOpenRasqLinksSubtitle') ?? base.settingsPagesAppearanceTimelineOpenRasqLinksSubtitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineOpenRasqLinksTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineOpenRasqLinksTitle') ?? base.settingsPagesAppearanceTimelineOpenRasqLinksTitle;
 
   @override
   String get settingsPagesAppearanceTimelineSection1Title => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineSection1Title') ?? base.settingsPagesAppearanceTimelineSection1Title;

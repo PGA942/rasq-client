@@ -18,6 +18,7 @@ import '../home/post_row.dart';
 import '../search/search_history.dart';
 import '../vc/astell_post_share.dart';
 import '../media/audio_visualizer_video.dart' show audioVideoSupported;
+import '../post/repost_policy.dart';
 import '../vc/astell_providers.dart';
 import 'post_video.dart';
 
@@ -32,6 +33,8 @@ import 'post_video.dart';
 ///   AsTell(ルームで共有された投稿)/ **最近の検索**。選んでいるタブには ∨ が付き、もう一度押すと全部のタブのドロップダウン。
 /// - 一覧: 投稿タイル(押して選ぶ)。「最近の検索」は履歴のタイル → 押すとその言葉で検索した結果になり、ほかのタブと同じく
 ///   上の欄で絞り込める。
+///
+/// **使用・転載禁止の表記のある人の投稿は出さない** (D-646、`RepostPolicy`。確かめられなかったものも出さない)。
 ///
 /// **公開範囲が フォロワーのみ / 指名 / ダイレクト の投稿は出さない**([isPickablePost]): 限定公開の投稿を画像にして広めないため。
 const postImageFowId = 'fow.composer.postImage';
@@ -191,6 +194,9 @@ class _BodyState extends ConsumerState<_Body> {
 
   List<Post> _posts = const [];
   int _excluded = 0;
+
+  /// 転載禁止の表記で外した数 / 確かめられずに外した数 (D-646)。
+  int _prohibited = 0, _unchecked = 0;
   String? _cursor;
   bool _loading = false;
   String? _error;
@@ -261,6 +267,7 @@ class _BodyState extends ConsumerState<_Body> {
       if (reset) {
         _posts = const [];
         _excluded = 0;
+        _prohibited = _unchecked = 0;
         _cursor = null;
         _tileKeys.clear();
       }
@@ -278,10 +285,16 @@ class _BodyState extends ConsumerState<_Body> {
       // チャイルドセーフ (D-454、セキュリティ確認 2026-10-09 の [9]): ホームと同じ保護者の表示制限を掛ける(見せない投稿は
       // 選べない・描かない。公開範囲で外した数には数えない)。
       final shown = ref.read(childGateProvider).filterPosts(ok);
+      // 転載禁止 (D-646): 確かめ終わるまで並べない(並べてから消すと、その間に選べてしまう)。一覧のタイルには返信元も写る。
+      final policy = ref.read(repostPolicyProvider);
+      final verdicts = await Future.wait([for (final p in shown) policy.ofPost(p, withReplyParent: true)]);
+      if (!mounted || gen != _generation) return;
       setState(() {
         final seen = {for (final p in _posts) p.key};
-        _posts = [..._posts, for (final p in shown) if (seen.add(p.key)) p];
+        _posts = [..._posts, for (final (i, p) in shown.indexed) if (verdicts[i] == RepostVerdict.allowed && seen.add(p.key)) p];
         _excluded += page.items.length - ok.length;
+        _prohibited += verdicts.where((v) => v == RepostVerdict.prohibited).length;
+        _unchecked += verdicts.where((v) => v == RepostVerdict.unknown).length;
         _cursor = page.hasMore ? page.nextCursor : null;
         _loading = false;
       });
@@ -499,6 +512,20 @@ class _BodyState extends ConsumerState<_Body> {
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.xs, RasqSpacing.page, RasqSpacing.xs),
           child: Text(context.l10n.composeMediaExcludedNote(_excluded), key: const ValueKey('postImage.excluded'), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
         ),
+      if (_prohibited > 0)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.xs, RasqSpacing.page, RasqSpacing.xs),
+          child: Text(context.l10n.composeMediaRepostProhibitedNote(_prohibited), key: const ValueKey('postImage.repostProhibited'), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+        ),
+      if (_unchecked > 0)
+        Padding(
+          key: const ValueKey('postImage.repostUnknown'),
+          padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.xs, RasqSpacing.page, RasqSpacing.xs),
+          child: Row(children: [
+            Expanded(child: Text(context.l10n.composeMediaRepostUnknownNote(_unchecked), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant))),
+            TextButton(key: const ValueKey('postImage.repostRecheck'), onPressed: _loading ? null : _reload, child: Text(context.l10n.composeMediaRepostRecheck)),
+          ]),
+        ),
       // 動く / 鳴る投稿を選んだとき (D-260): 動画にするか、その瞬間の静止画にするか。
       if (widget.allowVideo && widget.confirmVideo == null && _selected != null && postMotionOf(_selected!) != PostMotion.none)
         RasqSwitchListTile(key: const ValueKey('postImage.asVideo'), title: postMotionLabel(postMotionOf(_selected!)), subtitle: context.l10n.composeMediaAsVideoOffNote, value: _asVideo, enabled: !_capturing, onChanged: (v) => setState(() => _asVideo = v)),
@@ -556,7 +583,13 @@ class _BodyState extends ConsumerState<_Body> {
 
   Widget _list(ColorScheme scheme, List<Post> shown) {
     if (_error != null) return _message(scheme, _error!);
-    if (shown.isEmpty) return _loading ? const RasqLoading() : _message(scheme, _posts.isEmpty ? context.l10n.composeMediaPostsEmpty : context.l10n.composeMediaPostsNoMatch);
+    if (shown.isEmpty) {
+      if (_loading) return const RasqLoading();
+      final empty = _message(scheme, _posts.isEmpty ? context.l10n.composeMediaPostsEmpty : context.l10n.composeMediaPostsNoMatch);
+      if (_cursor == null) return empty;
+      // 1 ページ分が全部外れても、続きは読める (D-646)。
+      return ListView(children: [empty, Center(child: TextButton(key: const ValueKey('postImage.more'), onPressed: () => _load(reset: false), child: Text(context.l10n.composeMediaLoadMore)))]);
+    }
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: RasqSpacing.lg),
       itemCount: shown.length + 1,

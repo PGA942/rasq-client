@@ -105,6 +105,7 @@ import '../features/theme/tag_themes/community_tag_screen.dart';
 import '../features/settings/rasq_key_screen.dart';
 import '../features/settings/search_cdn_screen.dart';
 import '../features/settings/tokens_screen.dart';
+import '../features/post/open_link.dart' show OpenLinkScreen, openLinkStartLocation;
 
 /// Route names (keep in sync with deep links: Push通知→投稿詳細, ブックマーク等).
 abstract final class Routes {
@@ -294,6 +295,9 @@ abstract final class Routes {
   static String rasqMdPage(String handle, String id, {bool mine = false}) => '/rasq-page/${Uri.encodeComponent(handle)}/${Uri.encodeComponent(id)}${mine ? '?mine=1' : ''}';
   static String rasqMdPageEdit(String id) => '/rasq-page-edit/${Uri.encodeComponent(id)}';
 
+  /// 文字だけの共有のリンクの着地 (D-646): `/open#…`(Web クライアント `/app/open#…`、アプリ `rasq://open#…`)。
+  static const openLink = '/open';
+
   /// Swing (D-377): 見る(全画面、作った人から)/ 作る。
   static String swing([String? author]) => author == null ? '/swing' : '/swing?author=${Uri.encodeQueryComponent(author)}';
   static const swingNew = '/swing/new';
@@ -389,6 +393,8 @@ String? entryRedirect({required String loc, required bool loggedIn, required Ras
     // パスワードの再設定 (D-419): ログインの画面から。
     '${Routes.settings}/account-reset',
     Routes.childSafeLogin,
+    // 共有リンク (D-646): 受け取った人がログインしていなくても、元のサービスへは行ける。
+    Routes.openLink,
   };
   if (loggedIn) return loc == Routes.onboarding ? Routes.home : null;
   // オンボーディング v2 のページと探す画面 (D-414) も。
@@ -427,6 +433,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       // → アプリの中の画面(rasq_links.dart)。チャイルドセーフより先に見る(あちらは `rasq://` を全部受けてホームへ寄せる)。
       final linked = rasqDeepLinkLocation(state.uri);
       if (linked != null) return linked;
+      if (state.uri.path == Routes.openLink) {
+        if (openLinkStartLocation(state.uri) case final start?) return start;
+      }
       if (state.uri.scheme == childSafeLinkScheme) return childSafeDeepLinkLocation(state.uri) ?? Routes.home;
       final sessions = ref.read(sessionsProvider);
       final ledger = ref.read(rasqAccountsProvider);
@@ -558,6 +567,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, s) => FollowsScreen(userId: s.pathParameters['id']!, initialFollowers: s.uri.queryParameters['tab'] == 'followers', user: s.extra is UserSummary ? s.extra as UserSummary : null, account: s.uri.queryParameters['account']),
             ),
           ]),
+          GoRoute(
+            path: Routes.openLink,
+            parentNavigatorKey: _appNavigatorKey,
+            builder: (_, s) => OpenLinkScreen(key: ValueKey(s.uri.fragment), fragment: s.uri.fragment),
+          ),
           GoRoute(path: '/trend/:tag', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => TrendScreen(tag: s.pathParameters['tag']!, account: s.uri.queryParameters['account'])),
           // ノードプログラミング (D-090): TL/トレンド/投稿先のカスタマイズ。
           GoRoute(path: '/nodes/:scope', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => NodeEditorScreen(scope: Uri.decodeComponent(s.pathParameters['scope']!))),

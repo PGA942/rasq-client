@@ -12,6 +12,17 @@ void main() {
     bio: 'ロケットの話をします',
   );
 
+  test('profile: pinnedPosts は 配列 / null(取れなかった)/ 無し(仕組みが無い)(契約 v0.30)', () {
+    const account = AccountId(kind: SnsKind.mastodon, instance: 'm.example', handle: 'me');
+    UserProfile parse(Map<String, Object?> extra) => SnsWire.profileFrom({
+          'user': {'id': 'u', 'kind': 'mastodon', 'instance': 'm.example', 'handle': 'u', 'displayName': 'u'},
+          ...extra,
+        }, account: account);
+    expect(parse({'pinnedPosts': null}).pinnedPostsUnavailable, isTrue);
+    expect(parse({'pinnedPosts': <Object?>[]}).pinnedPostsUnavailable, isFalse);
+    expect(parse({}).pinnedPostsUnavailable, isFalse);
+  });
+
   test('poll: canVote / countsHidden は往復し、無ければ既定 (契約 v0.29)', () {
     final back = SnsWire.pollFrom(SnsWire.poll(const Poll(options: [PollOption(text: 'a')], canVote: false, countsHidden: true)));
     expect((back.canVote, back.countsHidden), (false, true));

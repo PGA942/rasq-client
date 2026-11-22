@@ -3062,6 +3062,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeMediaLoadMore => 'Load more';
 
   @override
+  String composeMediaRepostProhibitedNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count posts whose authors prohibit use or reposting',
+      one: 'Removed $count post whose author prohibits use or reposting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String composeMediaRepostUnknownNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count posts that could not be checked',
+      one: 'Removed $count post that could not be checked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get composeMediaRepostRecheck => 'Check again';
+
+  @override
   String get composeMfmFnX2 => 'Enlarge 2x';
 
   @override
@@ -11075,6 +11100,50 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get postShareExtChecking =>
+      'Checking whether the author prohibits use or reposting…';
+
+  @override
+  String get postShareExtProhibited =>
+      'The profile or a pinned post prohibits use or reposting, so it can\'t be shared with an image. You can share text only.';
+
+  @override
+  String get postShareExtUnknown =>
+      'Couldn\'t check whether use or reposting is prohibited, so it can\'t be shared with an image. You can share text only.';
+
+  @override
+  String get postShareExtRecheck => 'Check again';
+
+  @override
+  String postShareExtTextOnlyLink(String url) {
+    return 'Link when sharing text only: $url';
+  }
+
+  @override
+  String get postOpenLinkTitle => 'Shared link';
+
+  @override
+  String get postOpenLinkLoading => 'Opening in RASQ…';
+
+  @override
+  String get postOpenLinkNoAccount =>
+      'Couldn\'t open this link in RASQ (no matching account, or the post wasn\'t found).';
+
+  @override
+  String get postOpenLinkInvalid => 'This link isn\'t valid.';
+
+  @override
+  String get postOpenLinkApp => 'Open in the app';
+
+  @override
+  String postOpenLinkOriginal(String host) {
+    return 'Open on $host';
+  }
+
+  @override
+  String get postOpenLinkAuto => 'Open in the app automatically';
+
+  @override
   String get profileEditTitle => 'Update profile';
 
   @override
@@ -16757,6 +16826,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
       'In a column, packed';
+
+  @override
+  String get settingsPagesAppearanceTimelineOpenRasqLinksTitle =>
+      'Open RASQ links in the app';
+
+  @override
+  String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle =>
+      'Opens shared RASQ web client links inside the app instead of the browser';
 
   @override
   String get settingsSearchCdnTitle => 'Cache network';

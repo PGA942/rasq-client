@@ -39,5 +39,8 @@
   "composeMediaHistoryNoMatch": "没有符合的搜索",
   "composeMediaPostsEmpty": "没有帖子",
   "composeMediaPostsNoMatch": "没有符合的帖子（可通过“加载更多”继续查找）",
-  "composeMediaLoadMore": "加载更多"
+  "composeMediaLoadMore": "加载更多",
+  "composeMediaRepostProhibitedNote": "{count, plural, other{因标注禁止使用或转载，已排除 {count} 条}}",
+  "composeMediaRepostUnknownNote": "{count, plural, other{因无法确认是否禁止使用或转载，已排除 {count} 条}}",
+  "composeMediaRepostRecheck": "重新确认"
 }

@@ -39,5 +39,8 @@
   "composeMediaHistoryNoMatch": "沒有符合的搜尋",
   "composeMediaPostsEmpty": "沒有貼文",
   "composeMediaPostsNoMatch": "沒有符合的貼文（可透過「載入更多」繼續尋找）",
-  "composeMediaLoadMore": "載入更多"
+  "composeMediaLoadMore": "載入更多",
+  "composeMediaRepostProhibitedNote": "{count, plural, other{因標註禁止使用或轉載，已排除 {count} 則}}",
+  "composeMediaRepostUnknownNote": "{count, plural, other{因無法確認是否禁止使用或轉載，已排除 {count} 則}}",
+  "composeMediaRepostRecheck": "重新確認"
 }

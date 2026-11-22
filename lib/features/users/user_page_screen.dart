@@ -16,6 +16,7 @@ import '../../app/router.dart';
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
 import '../theme/icon_theme/icon_hint_defaults.dart' show readAvatarRounded, watchAvatarRounded;
+import '../post/open_link.dart' show openLinkFromPost;
 import '../post/share_out.dart' show showExternalProfileShare;
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../../shell/headers.dart';
@@ -199,13 +200,13 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 onAvatarTap: p.summary.avatarUrl == null ? null : () => context.openImage(p.summary.avatarUrl!, title: p.summary.displayName),
                 onBannerTap: p.bannerUrl == null ? null : () => context.openImage(p.bannerUrl!, title: p.summary.displayName),
                 // 自己紹介は直接選べる (D-599)。
-                bio: p.description == null ? null : SelectionArea(key: const ValueKey('user.bio.selectable'), child: RasqRichText(InlineSpans.parse(p.description!, emojis: ref.watch(emojiCacheProvider), onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication), onMention: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct), onHashtag: (t) => context.pushTrend(t)), style: RasqTypography.body)),
+                bio: p.description == null ? null : SelectionArea(key: const ValueKey('user.bio.selectable'), child: RasqRichText(InlineSpans.parse(p.description!, emojis: ref.watch(emojiCacheProvider), onLink: (u) => openLinkFromPost(context, u), onMention: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct), onHashtag: (t) => context.pushTrend(t)), style: RasqTypography.body)),
                 onFollowTap: () => ref.read(userListHelperProvider).toggleFollow(p.summary, account: acct),
                 onEditTap: () => context.push(Routes.profileEdit),
                 onNotifyTap: () {},
                 onFollowingTap: () => context.pushFollows(p.summary, followers: false, account: acct),
                 onFollowersTap: () => context.pushFollows(p.summary, followers: true, account: acct),
-                onLinkTap: (u) => launchUrl(u, mode: LaunchMode.externalApplication),
+                onLinkTap: (u) => openLinkFromPost(context, u),
                 // 名前の絵文字 (D-560): 閲覧中のサーバーの絵文字 + その人が持ってきた絵文字(認証マークなど)。
                 nameSpans: InlineSpans.name(p.summary, emojis: ref.watch(emojiCacheProvider)),
                 // 項目の @ハンドル (D-560): その人のページへ。ホストが無ければ、このプロフィールの人のサーバーの人。
@@ -272,7 +273,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
     // 他のアプリで共有 (D-603 / D-604): プロフィールのタイル + 帯。文面の 3 行目なし。
     if (pick == 'shareExternal' && p != null) {
       final rounded = readAvatarRounded(ref, p.summary.avatarUrl);
-      return showExternalProfileShare(ref, p, avatarRounded: rounded);
+      return showExternalProfileShare(ref, p, viewer: viewer, avatarRounded: rounded);
     }
     final s = ref.read(sessionForAccountProvider(acct));
     if (pick == null || s == null || viewer == null) return;

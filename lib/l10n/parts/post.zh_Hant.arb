@@ -99,5 +99,17 @@
   "postSaveToFilesSubtitle": "選擇儲存位置",
   "postSaveRememberTitle": "以後也使用此儲存位置",
   "postSaveRememberSubtitle": "可在 設定 → App 外觀 →「圖片與影片的儲存位置」中變更",
-  "postSaveFailed": "{kind, select, video{無法儲存影片：{error}} other{無法儲存圖片：{error}}}"
+  "postSaveFailed": "{kind, select, video{無法儲存影片：{error}} other{無法儲存圖片：{error}}}",
+  "postShareExtChecking": "正在確認是否標註禁止使用或轉載…",
+  "postShareExtProhibited": "個人檔案或置頂貼文中標註了禁止使用或轉載，因此不能附帶圖片分享。可以只分享文字。",
+  "postShareExtUnknown": "無法確認是否標註禁止使用或轉載，因此不能附帶圖片分享。可以只分享文字。",
+  "postShareExtRecheck": "重新確認",
+  "postShareExtTextOnlyLink": "只分享文字時的連結：{url}",
+  "postOpenLinkTitle": "分享的連結",
+  "postOpenLinkLoading": "正在用 RASQ 開啟…",
+  "postOpenLinkNoAccount": "無法用 RASQ 開啟此連結（沒有對應帳號或找不到貼文）。",
+  "postOpenLinkInvalid": "此連結格式不正確。",
+  "postOpenLinkApp": "在應用程式中開啟",
+  "postOpenLinkOriginal": "在 {host} 開啟",
+  "postOpenLinkAuto": "自動在應用程式中開啟"
 }

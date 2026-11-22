@@ -31,6 +31,7 @@ class UserProfile {
     this.isBot = false,
     this.isSuspended = false,
     this.pinnedPosts = const [],
+    this.pinnedPostsUnavailable = false,
     this.profileUrl,
     this.followingVisibility,
     this.followersVisibility,
@@ -51,6 +52,9 @@ class UserProfile {
   final bool isBot;
   final bool isSuspended;
   final List<Post> pinnedPosts;
+
+  /// 固定投稿を取れなかった(契約 v0.30: `pinnedPosts` が null)。[pinnedPosts] が空でも「無い」とは言えない。
+  final bool pinnedPostsUnavailable;
 
   /// Profile web URL (リンクをコピー).
   final Uri? profileUrl;

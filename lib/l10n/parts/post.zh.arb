@@ -99,5 +99,17 @@
   "postSaveToFilesSubtitle": "选择保存位置",
   "postSaveRememberTitle": "以后也使用此保存位置",
   "postSaveRememberSubtitle": "可在 设置 → 应用外观 →“图片和视频的保存位置”中更改",
-  "postSaveFailed": "{kind, select, video{无法保存视频：{error}} other{无法保存图片：{error}}}"
+  "postSaveFailed": "{kind, select, video{无法保存视频：{error}} other{无法保存图片：{error}}}",
+  "postShareExtChecking": "正在确认是否标注禁止使用或转载…",
+  "postShareExtProhibited": "个人资料或置顶帖子中标注了禁止使用或转载，因此不能附带图片分享。可以只分享文字。",
+  "postShareExtUnknown": "无法确认是否标注禁止使用或转载，因此不能附带图片分享。可以只分享文字。",
+  "postShareExtRecheck": "重新确认",
+  "postShareExtTextOnlyLink": "只分享文字时的链接：{url}",
+  "postOpenLinkTitle": "分享的链接",
+  "postOpenLinkLoading": "正在用 RASQ 打开…",
+  "postOpenLinkNoAccount": "无法用 RASQ 打开此链接（没有对应账号或找不到帖子）。",
+  "postOpenLinkInvalid": "此链接格式不正确。",
+  "postOpenLinkApp": "在应用中打开",
+  "postOpenLinkOriginal": "在 {host} 打开",
+  "postOpenLinkAuto": "自动在应用中打开"
 }

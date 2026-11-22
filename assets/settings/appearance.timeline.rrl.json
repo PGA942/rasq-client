@@ -4,6 +4,7 @@
   "title": "@l10n:settingsPagesAppearanceTimelineTitle",
   "defaults": {
     "newPostsPill": true,
+    "openRasqLinks": true,
     "mediaLimitFour": false,
     "defaultIconShape": "circle",
     "defaultMediaArrangement": "auto"
@@ -51,6 +52,18 @@
           "subtitle": "@l10n:settingsPagesAppearanceTimelineMediaLimitFourSubtitle",
           "value": "$.settings.mediaLimitFour",
           "detail": "@l10n:settingsPagesAppearanceTimelineMediaLimitFourDetail"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SwitchListTile",
+        "k": "openRasqLinks",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineOpenRasqLinksTitle",
+          "subtitle": "@l10n:settingsPagesAppearanceTimelineOpenRasqLinksSubtitle",
+          "value": "$.settings.openRasqLinks"
         },
         "on": {
           "change": "settings.set"

@@ -2916,6 +2916,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeMediaLoadMore => '더 보기';
 
   @override
+  String composeMediaRepostProhibitedNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '사용·전재 금지 표기가 있어 $count건을 제외했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String composeMediaRepostUnknownNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '사용·전재 금지 표기를 확인하지 못해 $count건을 제외했습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get composeMediaRepostRecheck => '다시 확인';
+
+  @override
   String get composeMfmFnX2 => '2배로 확대';
 
   @override
@@ -10676,6 +10699,49 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get postShareExtChecking => '사용·전재 금지 표기가 있는지 확인하는 중…';
+
+  @override
+  String get postShareExtProhibited =>
+      '프로필이나 고정 게시물에 사용·전재 금지 표기가 있어 이미지와 함께 공유할 수 없습니다. 텍스트만 공유할 수 있습니다.';
+
+  @override
+  String get postShareExtUnknown =>
+      '사용·전재 금지 표기를 확인하지 못해 이미지와 함께 공유할 수 없습니다. 텍스트만 공유할 수 있습니다.';
+
+  @override
+  String get postShareExtRecheck => '다시 확인';
+
+  @override
+  String postShareExtTextOnlyLink(String url) {
+    return '텍스트만 공유할 때의 링크: $url';
+  }
+
+  @override
+  String get postOpenLinkTitle => '공유된 링크';
+
+  @override
+  String get postOpenLinkLoading => 'RASQ에서 여는 중…';
+
+  @override
+  String get postOpenLinkNoAccount =>
+      'RASQ에서 이 링크를 열지 못했습니다(해당 계정이 없거나 게시물을 찾을 수 없음).';
+
+  @override
+  String get postOpenLinkInvalid => '올바르지 않은 링크입니다.';
+
+  @override
+  String get postOpenLinkApp => '앱에서 열기';
+
+  @override
+  String postOpenLinkOriginal(String host) {
+    return '$host에서 열기';
+  }
+
+  @override
+  String get postOpenLinkAuto => '자동으로 앱에서 열기';
+
+  @override
   String get profileEditTitle => '프로필 업데이트';
 
   @override
@@ -16146,6 +16212,14 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked =>
       '세로로 채우기';
+
+  @override
+  String get settingsPagesAppearanceTimelineOpenRasqLinksTitle =>
+      'RASQ 링크를 앱에서 열기';
+
+  @override
+  String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle =>
+      '공유된 RASQ 웹 클라이언트 링크를 브라우저 대신 앱에서 엽니다';
 
   @override
   String get settingsSearchCdnTitle => '캐시 네트워크 설정';
