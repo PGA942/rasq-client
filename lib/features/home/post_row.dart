@@ -53,6 +53,7 @@ import '../../l10n/l10n.dart';
 import '../web/embeds.dart' show EmbedCard, embedDeclsProvider, embedLinkIn;
 import '../theme/icon_theme/icon_hint_defaults.dart' show iconHintDefaultsProvider, resolveIconHints;
 import '../search/search_recent_users.dart' show SearchActionScope;
+import '../users/open_mention.dart';
 
 /// Action handler: `args` carries e.g. `{'reaction': '🎉'}` from the picker.
 typedef PostActionHandler = Future<void> Function(ActionDescriptor action, {Map<String, Object?> args});
@@ -192,6 +193,11 @@ class _PostRowState extends ConsumerState<PostRow> {
 
   Post get post => _actAs ?? widget.post;
 
+  /// 本文の @メンション (D-660): `@name` は書いた人のサーバーの人。引くのは投稿を受け取ったアカウント
+  /// (↓ で選んでいればそのアカウント)。解析は覚える([_parsed])ので、投稿は押したときに読む。
+  void _openBodyMention(String handle, String? host) =>
+      openMention(context, ref, handle: handle, host: host ?? post.author.account.instance, account: post.account.key);
+
   @override
   void didUpdateWidget(PostRow old) {
     super.didUpdateWidget(old);
@@ -316,7 +322,7 @@ class _PostRowState extends ConsumerState<PostRow> {
             body: post.body,
             name: post.author.displayName,
             emojis: emojis,
-            spans: InlineSpans.parse(post.body, emojis: emojis, onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication), onHashtag: (t) => context.pushTrend(t)),
+            spans: InlineSpans.parse(post.body, emojis: emojis, onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication), onMention: _openBodyMention, onHashtag: (t) => context.pushTrend(t)),
             nameSpans: InlineSpans.name(post.author, emojis: emojis),
           );
     final spans = parsed.spans;
