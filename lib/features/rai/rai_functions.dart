@@ -30,6 +30,7 @@ import 'rai_reference_providers.dart';
 import 'rai_web_search.dart';
 import 'prompts/rai_prompts.dart';
 import '../../l10n/l10n.dart';
+import '../../text/post_excerpt.dart';
 
 /// RAi が呼べる関数 (D-221): LLM の返事の `[[call:<関数>|引数=値|…]]` を実行する。
 ///
@@ -387,7 +388,8 @@ class RaiFunctionRunner {
   String? _detailBlocked(Post p) => ref.read(childGateProvider).postDetailBlockReason(p);
 
   static String _line(Post p) {
-    final body = p.body.replaceAll(RegExp(r'\s+'), ' ').trim();
+    // CW つきは注意書きだけ: モデルの答えはそのまま画面に出る (D-654)。
+    final body = p.excerpt(appL10n).replaceAll(RegExp(r'\s+'), ' ').trim();
     final n = p.reactions.values.fold(0, (a, b) => a + b);
     return '@${p.author.account.handle}: $body${n > 0 ? appL10n.raiFunctionsLineReactions(n) : ''} [${p.id}]';
   }
@@ -1056,7 +1058,7 @@ class RaiFunctionRunner {
           head = appL10n.raiFunctionsHeadListsPage;
         } else if (loc.startsWith(Routes.notifications)) {
           final page = await _session().notifications();
-          lines = [for (final n in ref.read(childGateProvider).filterNotifications(page.items)) if (keep('${n.kind.name} ${n.post?.body ?? ''}')) '${n.kind.name}: ${n.actors.map((a) => '@${a.handle}').join(', ')}${n.post == null ? '' : ' — ${raiTruncate(n.post!.body, 60)}'}'];
+          lines = [for (final n in ref.read(childGateProvider).filterNotifications(page.items)) if (keep('${n.kind.name} ${n.post?.body ?? ''}')) '${n.kind.name}: ${n.actors.map((a) => '@${a.handle}').join(', ')}${n.post == null ? '' : ' — ${raiTruncate(n.post!.excerpt(appL10n), 60)}'}'];
           head = appL10n.raiFunctionsHeadNotificationsPage;
         } else if (loc.startsWith(Routes.dm)) {
           final rooms = await _session().dmRooms();
