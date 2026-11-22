@@ -29,7 +29,7 @@ class RasqAvatar extends StatelessWidget {
   final double size;
   final UserPresence presence;
 
-  /// Shown when no image is available (first character is used).
+  /// Shown when no image is available (first character is used; `?` when null or empty).
   final String? fallbackLabel;
   final VoidCallback? onTap;
 
@@ -63,7 +63,7 @@ class RasqAvatar extends StatelessWidget {
                 child: ExcludeSemantics(
                   child: Center(
                     child: Text(
-                      (fallbackLabel ?? '?').characters.first,
+                      fallbackLabel?.characters.firstOrNull ?? '?',
                       style: TextStyle(color: RasqColors.white, fontSize: size * 0.42, fontWeight: FontWeight.w700),
                     ),
                   ),

@@ -247,6 +247,8 @@ class FakeSnsSession extends SnsSessionBase {
   Future<UserProfile> user(String id) async {
     if (failingUsers.contains(id)) throw SnsApiException(ErrorCode.internalServerError);
     if (profiles[id] case final p?) return p;
+    // 自分のプロフィールは本物と同じく読める(学習の項目の初期値が読む、D-656)。
+    if (id == 'me' && !_posts.any((p) => p.author.id == id)) return UserProfile(summary: await me());
     final u = _posts.map((p) => p.author).firstWhere((a) => a.id == id, orElse: () => throw SnsApiException(ErrorCode.notFound));
     return UserProfile(summary: u, description: u.bio, followersCount: 12, followingCount: 34, postsCount: 56, location: '地球', fields: const [ProfileField(name: '千芋', value: 'https://amzn.jp/19f253fc')], bannerUrl: fakeBanners[id]);
   }

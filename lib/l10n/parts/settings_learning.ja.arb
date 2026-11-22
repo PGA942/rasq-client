@@ -194,5 +194,15 @@
   "settingsLearningDebugFlushing": "送信中…",
   "settingsLearningDebugFlushButton": "今すぐ送る",
   "settingsLearningDebugVerdictsSection": "書き手の判定",
-  "settingsLearningDebugLogSection": "記録"
+  "settingsLearningDebugLogSection": "記録",
+  "settingsLearningItemFromSns": "SNS の設定か自己紹介に断りがあるので OFF にしています",
+  "@settingsLearningItemFromSns": {"description": "学習の項目の初期値の出どころ (D-656)"},
+  "settingsLearningItemUnknown": "設定を読めなかったので、OFF にしています",
+  "@settingsLearningItemUnknown": {"description": "学習の項目: 保存値か SNS の設定を読めなかった"},
+  "settingsLearningItemNotConsent": "ON にしても、既読にしても、学習へのデータ提供への同意にはなりません。提供するには設定の「学習へのデータ提供」で別に同意が要ります。OFF にする前に提供した分は、そこから撤回すると消えます。",
+  "@settingsLearningItemNotConsent": {"description": "お知らせのページの学習の枠の注意 (D-656)"},
+  "settingsLearningItemAllowFailed": "RASQ のサーバーに保存できなかったので、OFF のままです",
+  "@settingsLearningItemAllowFailed": {"description": "学習の項目を ON にする保存に失敗"},
+  "settingsLearningItemRefuseFailed": "この端末では OFF にしました。RASQ のサーバーにはまだ届いていません",
+  "@settingsLearningItemRefuseFailed": {"description": "学習の項目を OFF にする保存に失敗(端末には保存済み)"}
 }

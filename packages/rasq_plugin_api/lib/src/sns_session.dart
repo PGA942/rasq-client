@@ -76,6 +76,16 @@ abstract class SnsSession {
   /// SNS のミュートワードを [lines] で置き換える([mutedWords] と同じ形)。
   Future<void> setMutedWords(List<String> lines);
 
+  // --- サーバーからのお知らせ (D-657) ---
+  /// SNS のサーバーからのお知らせを読めるか。false なら [announcements] / [markAnnouncementRead] は unsupported。
+  bool get supportsAnnouncements;
+
+  /// いま有効なお知らせ(新しい順)。
+  Future<List<SnsAnnouncement>> announcements();
+
+  /// お知らせを既読にする(SNS の側に残る)。
+  Future<void> markAnnouncementRead(String id);
+
   // --- リスト / ブックマーク(お気に入り) ---
   Future<List<UserListInfo>> lists();
 
@@ -282,6 +292,12 @@ abstract class SnsSessionBase implements SnsSession {
   Future<List<String>> mutedWords() => _unsupported('mutedWords');
   @override
   Future<void> setMutedWords(List<String> lines) => _unsupported('setMutedWords');
+  @override
+  bool get supportsAnnouncements => false;
+  @override
+  Future<List<SnsAnnouncement>> announcements() => _unsupported('announcements');
+  @override
+  Future<void> markAnnouncementRead(String id) => _unsupported('markAnnouncementRead');
   @override
   Future<List<UserListInfo>> lists() => _unsupported('lists');
   @override

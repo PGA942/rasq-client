@@ -22,6 +22,7 @@ import '../compose_policy/compose_policy_providers.dart' show currentComposePoli
 import '../../app/router.dart';
 import '../../shell/app_overlay_root.dart';
 import '../../text/inline_spans.dart';
+import '../../text/post_excerpt.dart';
 import '../home/plugin_actions.dart';
 import '../home/post_row.dart' show PostRow;
 import '../home/timeline_providers.dart' show childKindBlocked, resolveNodeFetch;
@@ -2423,7 +2424,7 @@ class _TargetPreview extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(post.author.displayName, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
-            RasqRichText(InlineSpans.parse(post.body, emojis: emojis), style: RasqTypography.bodySmall, maxLines: 3, overflow: TextOverflow.ellipsis),
+            RasqRichText(InlineSpans.parse(post.excerpt(context.l10n), emojis: emojis), style: RasqTypography.bodySmall, maxLines: 3, overflow: TextOverflow.ellipsis),
           ]),
         ),
       ]),

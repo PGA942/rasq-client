@@ -24,6 +24,8 @@ import '../nodeprog/node_executor.dart';
 import '../nodeprog/node_graph.dart';
 import '../nodeprog/node_tabs.dart';
 import '../settings/settings_dsl.dart';
+import '../../l10n/l10n.dart';
+import '../../text/post_excerpt.dart';
 import 'relational_engine.dart';
 import 'post_embeddings.dart';
 import 'relational_ml.dart';
@@ -170,7 +172,8 @@ final eventSummaryProvider = FutureProvider.family<String?, String>((ref, eventI
     }
   }
   if (event == null) return null;
-  final text = [for (final p in event.posts.take(12)) '${p.author.displayName}: ${p.body}'].join('\n');
+  // 要約はそのまま画面に出るので、CW つきの投稿は注意書きだけを渡す (D-653)。
+  final text = [for (final p in event.posts.take(12)) '${p.author.displayName}: ${p.excerpt(appL10n)}'].join('\n');
   return gateway.summarize(raiPrompts.eventSummary(text));
 });
 

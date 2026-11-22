@@ -104,5 +104,10 @@
   "settingsLearningDebugFlushing": "Sending…",
   "settingsLearningDebugFlushButton": "Send now",
   "settingsLearningDebugVerdictsSection": "Author judgments",
-  "settingsLearningDebugLogSection": "Log"
+  "settingsLearningDebugLogSection": "Log",
+  "settingsLearningItemFromSns": "Off because your social settings or profile opt out",
+  "settingsLearningItemUnknown": "Off because your settings could not be read",
+  "settingsLearningItemNotConsent": "Turning an item on or marking this as read is not consent. Providing data needs separate consent under data for training in Settings. Data provided before you turn an item off is deleted when you withdraw there.",
+  "settingsLearningItemAllowFailed": "It stays off because it could not be saved to RASQ",
+  "settingsLearningItemRefuseFailed": "Turned off on this device, but not yet saved to RASQ"
 }

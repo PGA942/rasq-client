@@ -70,6 +70,8 @@ class RasqPostTile extends StatelessWidget {
     this.dense = false,
     this.threadReplyCount,
     this.padding,
+    this.threadAbove = false,
+    this.threadBelow = false,
   });
 
   final RasqPostTileVariant variant;
@@ -126,6 +128,10 @@ class RasqPostTile extends StatelessWidget {
 
   /// Override the outer padding (host layout rules otherwise apply).
   final EdgeInsets? padding;
+
+  /// スレッドの線 (D-649): 上の投稿からアイコンへ来る線 / アイコンから下の返信へ伸びる線。
+  final bool threadAbove;
+  final bool threadBelow;
 
   bool get _showsActions => variant == RasqPostTileVariant.normal && actionBar != null;
 
@@ -193,22 +199,32 @@ class RasqPostTile extends StatelessWidget {
       ]),
     );
 
-    Widget tile = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (bannerText != null && !embedded) bannerRow(bannerIcon ?? Icons.label_outline, bannerText!),
-      if (repostedBy != null && !embedded) bannerRow(Icons.repeat, context.designL10n.designRepostedBy(repostedBy!.displayName)),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (belowAvatar == null) avatarWidget else Column(mainAxisSize: MainAxisSize.min, children: [avatarWidget, const SizedBox(height: RasqSpacing.sm), belowAvatar!]),
-        SizedBox(width: embedded ? RasqSpacing.sm : RasqSpacing.md),
-        Expanded(child: body),
-      ]),
-    ]);
-
     final pad = padding ??
         (embedded
             ? const EdgeInsets.all(RasqSpacing.sm)
             : dense
                 ? const EdgeInsets.symmetric(vertical: RasqSpacing.xs)
                 : const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.md, RasqSpacing.sm, RasqSpacing.xs));
+
+    Widget withThreadLines(Widget row) {
+      if (embedded || (!threadAbove && !threadBelow)) return row;
+      final line = ColoredBox(color: scheme.outlineVariant);
+      return Stack(clipBehavior: Clip.none, children: [
+        if (threadAbove) Positioned(key: const ValueKey('postTile.threadAbove'), left: avatarSize / 2 - 1, top: -pad.top, width: 2, height: pad.top, child: line),
+        if (threadBelow) Positioned(key: const ValueKey('postTile.threadBelow'), left: avatarSize / 2 - 1, top: avatarSize + 2, bottom: -pad.bottom, width: 2, child: line),
+        row,
+      ]);
+    }
+
+    Widget tile = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (bannerText != null && !embedded) bannerRow(bannerIcon ?? Icons.label_outline, bannerText!),
+      if (repostedBy != null && !embedded) bannerRow(Icons.repeat, context.designL10n.designRepostedBy(repostedBy!.displayName)),
+      withThreadLines(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (belowAvatar == null) avatarWidget else Column(mainAxisSize: MainAxisSize.min, children: [avatarWidget, const SizedBox(height: RasqSpacing.sm), belowAvatar!]),
+        SizedBox(width: embedded ? RasqSpacing.sm : RasqSpacing.md),
+        Expanded(child: body),
+      ])),
+    ]);
 
     if (embedded) {
       tile = Container(

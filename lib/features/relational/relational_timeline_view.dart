@@ -10,6 +10,7 @@ import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../../text/inline_spans.dart';
+import '../../text/post_excerpt.dart';
 import '../clips/virtual_index.dart';
 import '../home/own_posts.dart';
 import '../home/timeline_providers.dart';
@@ -383,8 +384,10 @@ class RelationalEventCard extends ConsumerWidget {
     final avatarUsers = [for (final u in members) if (u.key != selfKey) u];
     final shownUsers = avatarUsers.isEmpty ? members : avatarUsers;
     final others = members.length - 1;
-    final headline = sharedHeadline(shown);
-    final tags = topSharedLabels(shown);
+    // CW の中身は見出し / キーワード / 1 行に出さない (D-653)。
+    final labelSource = postsForLabels(shown);
+    final headline = sharedHeadline(labelSource);
+    final tags = topSharedLabels(labelSource);
     // ASTell 要約(1 行。実行手段が無ければ ROOT 本文)。見せない投稿を含むイベントの要約は出さない。
     final summary = filtered ? null : ref.watch(eventSummaryProvider(e.id)).value;
 
@@ -402,7 +405,7 @@ class RelationalEventCard extends ConsumerWidget {
               if (summary != null)
                 Text(summary, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant, fontStyle: FontStyle.italic), maxLines: 1, overflow: TextOverflow.ellipsis)
               else
-                RasqRichText(InlineSpans.parse(e.root.body, emojis: emojis), style: RasqTypography.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                RasqRichText(InlineSpans.parse(e.root.excerpt(context.l10n), emojis: emojis), style: RasqTypography.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
               if (tags.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
