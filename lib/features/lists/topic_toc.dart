@@ -4,6 +4,7 @@ import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 
 import '../../l10n/l10n.dart';
+import '../../text/post_excerpt.dart';
 import '../clips/virtual_index.dart';
 
 /// リスト系(SNS のリスト / フィード / RASQ リスト)の「話題の目次」タブ (D-368)。AsTell のルームの「目次」と同じ形:
@@ -96,7 +97,7 @@ class ListTopicsTab extends ConsumerWidget {
     final key = e.representativeKeys.firstOrNull ?? e.postKeys.firstOrNull;
     final p = key == null ? null : posts[key];
     if (p == null) return null;
-    final body = p.body.replaceAll('\n', ' ').trim();
+    final body = p.excerpt(l10n).replaceAll('\n', ' ').trim();
     if (body.isEmpty) return null;
     return l10n.listsTopicSnippet(p.author.displayName, body.length > 40 ? '${body.substring(0, 40)}…' : body);
   }
