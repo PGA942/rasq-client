@@ -92,6 +92,8 @@
                 <data android:scheme="rasq" android:host="astell"/>
                 <data android:scheme="rasq" android:host="account"/>
                 <data android:scheme="rasq" android:host="custom-invite"/>
+                <!-- 文字だけの共有のリンク (D-646): rasq://open#… -->
+                <data android:scheme="rasq" android:host="open"/>
             </intent-filter>
             <!-- Mastodon の連携の戻り (D-593 / ORGATE O-026): ORGATE の着地ページが rasq://oauth?state=…&receipt=… を開く。
                  受領証は待っている連携にだけ渡す(画面は変えない。lib/backend/oauth_return.dart)。 -->

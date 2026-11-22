@@ -7,7 +7,6 @@ import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:rasq_store/rasq_store.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../backend/rasq_account_page_api.dart';
 import '../profile/rasq_post_tile.dart';
@@ -27,6 +26,7 @@ import 'reaction_mode.dart';
 import '../post/post_menu.dart';
 import '../media/media_reveal.dart';
 import '../media/video_player.dart';
+import '../post/open_link.dart' show openLinkFromPost;
 import '../post/share_fow.dart';
 import '../plugins/slot_plugins.dart';
 import '../vc/astell_post_share.dart';
@@ -302,7 +302,7 @@ class _PostRowState extends ConsumerState<PostRow> {
             body: post.body,
             name: post.author.displayName,
             emojis: emojis,
-            spans: InlineSpans.parse(post.body, emojis: emojis, onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication), onHashtag: (t) => context.pushTrend(t)),
+            spans: InlineSpans.parse(post.body, emojis: emojis, onLink: (u) => openLinkFromPost(context, u), onHashtag: (t) => context.pushTrend(t)),
             nameSpans: InlineSpans.name(post.author, emojis: emojis),
           );
     final spans = parsed.spans;

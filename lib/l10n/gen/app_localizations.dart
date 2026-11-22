@@ -4789,6 +4789,24 @@ abstract class AppLocalizations {
   /// **'もっと読む'**
   String get composeMediaLoadMore;
 
+  /// No description provided for @composeMediaRepostProhibitedNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{転載禁止の表記があるため {count} 件を外しました}}'**
+  String composeMediaRepostProhibitedNote(int count);
+
+  /// No description provided for @composeMediaRepostUnknownNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{転載禁止の表記を確かめられず {count} 件を外しました}}'**
+  String composeMediaRepostUnknownNote(int count);
+
+  /// No description provided for @composeMediaRepostRecheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'確かめ直す'**
+  String get composeMediaRepostRecheck;
+
   /// MFM の関数 x2 の説明
   ///
   /// In ja, this message translates to:
@@ -17738,6 +17756,78 @@ abstract class AppLocalizations {
   /// **'{kind, select, video{動画を保存できませんでした: {error}} other{画像を保存できませんでした: {error}}}'**
   String postSaveFailed(String kind, String error);
 
+  /// No description provided for @postShareExtChecking.
+  ///
+  /// In ja, this message translates to:
+  /// **'転載禁止の表記が無いか確かめています…'**
+  String get postShareExtChecking;
+
+  /// No description provided for @postShareExtProhibited.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロフィールか固定投稿に転載禁止の表記があるため、画像付きでは共有できません。文字だけなら共有できます。'**
+  String get postShareExtProhibited;
+
+  /// No description provided for @postShareExtUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'転載禁止の表記を確かめられなかったため、画像付きでは共有できません。文字だけなら共有できます。'**
+  String get postShareExtUnknown;
+
+  /// No description provided for @postShareExtRecheck.
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度確かめる'**
+  String get postShareExtRecheck;
+
+  /// No description provided for @postShareExtTextOnlyLink.
+  ///
+  /// In ja, this message translates to:
+  /// **'文字だけのときのリンク: {url}'**
+  String postShareExtTextOnlyLink(String url);
+
+  /// No description provided for @postOpenLinkTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'共有されたリンク'**
+  String get postOpenLinkTitle;
+
+  /// No description provided for @postOpenLinkLoading.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ で開いています…'**
+  String get postOpenLinkLoading;
+
+  /// No description provided for @postOpenLinkNoAccount.
+  ///
+  /// In ja, this message translates to:
+  /// **'このリンクを RASQ で開けませんでした(対応するアカウントが無いか、投稿が見つかりません)。'**
+  String get postOpenLinkNoAccount;
+
+  /// No description provided for @postOpenLinkInvalid.
+  ///
+  /// In ja, this message translates to:
+  /// **'このリンクは正しい形ではありません。'**
+  String get postOpenLinkInvalid;
+
+  /// No description provided for @postOpenLinkApp.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリで開く'**
+  String get postOpenLinkApp;
+
+  /// No description provided for @postOpenLinkOriginal.
+  ///
+  /// In ja, this message translates to:
+  /// **'{host} で開く'**
+  String postOpenLinkOriginal(String host);
+
+  /// No description provided for @postOpenLinkAuto.
+  ///
+  /// In ja, this message translates to:
+  /// **'次からも自動でアプリで開く'**
+  String get postOpenLinkAuto;
+
   /// プロフィールの編集画面(RASQ アカウント / SNS)の見出し
   ///
   /// In ja, this message translates to:
@@ -26488,6 +26578,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'縦に詰める'**
   String get settingsPagesAppearanceTimelineMediaArrangementVerticalPacked;
+
+  /// No description provided for @settingsPagesAppearanceTimelineOpenRasqLinksTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ のリンクをアプリで開く'**
+  String get settingsPagesAppearanceTimelineOpenRasqLinksTitle;
+
+  /// No description provided for @settingsPagesAppearanceTimelineOpenRasqLinksSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます'**
+  String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle;
 
   /// 設定: 検索 / トレンドの CDN (D-620)
   ///

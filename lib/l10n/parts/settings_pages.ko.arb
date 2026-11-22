@@ -245,5 +245,7 @@
   "settingsPagesTrendCdnValueRow1Title": "캐시 네트워크",
   "settingsPagesTrendCdnValueRow1Value": "준비 중",
   "settingsPagesTrendCdnText1": "준비 중입니다. 지금은 각 SNS에서 직접 가져옵니다.",
-  "settingsPagesTrendCdnText1Detail": "CDN(캐시 네트워크)에서 트렌드 결과를 읽는 구조는 RASQ 서버의 배포 기반과 함께 도입됩니다. 지금은 각 SNS에서 직접 가져옵니다. 캐시 네트워크: 미제공."
+  "settingsPagesTrendCdnText1Detail": "CDN(캐시 네트워크)에서 트렌드 결과를 읽는 구조는 RASQ 서버의 배포 기반과 함께 도입됩니다. 지금은 각 SNS에서 직접 가져옵니다. 캐시 네트워크: 미제공.",
+  "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "RASQ 링크를 앱에서 열기",
+  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "공유된 RASQ 웹 클라이언트 링크를 브라우저 대신 앱에서 엽니다"
 }

@@ -223,6 +223,7 @@ abstract final class SnsWire {
         isBot: j['isBot'] == true,
         isSuspended: j['isSuspended'] == true,
         pinnedPosts: [for (final p in (j['pinnedPosts'] as List? ?? const [])) postFrom((p as Map).cast<String, Object?>(), account: account)],
+        pinnedPostsUnavailable: j.containsKey('pinnedPosts') && j['pinnedPosts'] is! List,
         profileUrl: j['profileUrl'] is String ? Uri.tryParse(j['profileUrl'] as String) : null,
         followingVisibility: FollowListVisibility.parse(j['followingVisibility']),
         followersVisibility: FollowListVisibility.parse(j['followersVisibility']),

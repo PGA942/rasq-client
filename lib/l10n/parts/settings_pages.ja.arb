@@ -496,5 +496,7 @@
   "@settingsPagesAppearanceTimelineMediaArrangementVertical": {"description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"},
   "settingsPagesAppearanceTimelineMediaArrangementVerticalPacked": "縦に詰める",
   "@settingsPagesAppearanceTimelineMediaArrangementVerticalPacked": {"description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"},
-  "@settingsPagesAppearanceTimelineMediaLimitFourDetail": {"description": "設定のページ「タイムラインの表示」のスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない"}
+  "@settingsPagesAppearanceTimelineMediaLimitFourDetail": {"description": "設定のページ「タイムラインの表示」のスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない"},
+  "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "RASQ のリンクをアプリで開く",
+  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます"
 }

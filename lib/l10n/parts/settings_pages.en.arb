@@ -248,5 +248,7 @@
   "settingsPagesAppearanceTimelineMediaArrangementHorizontalPacked": "In a row, packed",
   "settingsPagesAppearanceTimelineMediaArrangementVertical": "In a column (original shape)",
   "settingsPagesAppearanceTimelineMediaArrangementVerticalPacked": "In a column, packed",
-  "settingsPagesAppearanceTimelineMediaLimitFourDetail": "Attachments are laid out horizontally by default (5 or more scroll sideways in a 4:3 window, two per column). When on, the 4th shows \"+N\". Vertical layouts (from the author's icon theme) always show up to 4, and expanded threads always show all. Same setting as the toggle on the post bar (long-press it to edit the action bar)"
+  "settingsPagesAppearanceTimelineMediaLimitFourDetail": "Attachments are laid out horizontally by default (5 or more scroll sideways in a 4:3 window, two per column). When on, the 4th shows \"+N\". Vertical layouts (from the author's icon theme) always show up to 4, and expanded threads always show all. Same setting as the toggle on the post bar (long-press it to edit the action bar)",
+  "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "Open RASQ links in the app",
+  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "Opens shared RASQ web client links inside the app instead of the browser"
 }

@@ -8,6 +8,7 @@ import 'package:sns_misskey/sns_misskey.dart';
 import 'app/app.dart';
 import 'app/error_journal.dart';
 import 'backend/oauth_return.dart' show installOAuthReturnListener;
+import 'features/post/open_link.dart' show captureOpenLinkFragment;
 import 'features/plugins/svgz.dart' show installSvgzDecoder;
 import 'platform/device_overrides.dart';
 import 'session/session_storage.dart';
@@ -24,6 +25,8 @@ Future<void> main() async {
   // Web 版 (D-456): `#/…` でなく path の URL(Central が `/app/` の下を index.html に落とす、rasq-central S-092)。
   // Central のページのチップ(`/app/astell/<code>` / `/app/rasq/<handle>` / `/app/custom/invite/<code>`)がそのまま場所になる。
   // 端末では何もしない。
+  // 共有リンクの `#` の後ろ (D-646) は、path の URL にすると失われるので先に控える。
+  captureOpenLinkFragment();
   usePathUrlStrategy();
   if (kDebugMode && _probeHost.isNotEmpty) await _probe(_probeHost);
   await prepareDeviceRuntime();

@@ -27,6 +27,10 @@ class FakeSnsPlugin extends SnsPlugin {
   /// リアクションのボタンの id(Mastodon のお気に入りは `favourite` のように、SNS ごとに違う。D-321)。
   final String reactionActionId;
 
+  /// 人ごとのプロフィール(渡したものが優先、D-646)と、取れない人の id。
+  final Map<String, UserProfile> profiles = {};
+  final Set<String> failingUsers = {};
+
   /// 開いたセッション(テストから、送ったリアクションを見る)。
   final List<FakeSnsSession> opened = [];
 
@@ -51,6 +55,9 @@ class FakeSnsPlugin extends SnsPlugin {
   @override
   SnsSession open(AccountSession session) {
     final s = FakeSnsSession(session, posts(session.account), feeds: feeds, kind: kind, localEmojis: localEmojis, reactionActionId: reactionActionId, bookmark: bookmark, trends: trends, ads: ads, remoteMutedWords: mutedWords);
+    s
+      ..profiles = profiles
+      ..failingUsers = failingUsers;
     opened.add(s);
     return s;
   }
@@ -149,6 +156,9 @@ class FakeSnsSession extends SnsSessionBase {
     // 返信欄のリプライ絞り込み (D-071) は表示側の仕事。
     return Thread(post: p, descendants: _posts.where((e) => e.id != id).take(2).toList());
   }
+  Map<String, UserProfile> profiles = const {};
+  Set<String> failingUsers = const {};
+
   /// 送った票 (D-645): 投稿の id と、番号をコンマでつないだもの。
   final List<(String, String)> votes = [];
   Future<void>? voteGate;
@@ -235,6 +245,8 @@ class FakeSnsSession extends SnsSessionBase {
   Future<List<UserProfile>> users(List<String> ids) async => [for (final p in _posts) if (ids.contains(p.author.id)) UserProfile(summary: p.author)];
   @override
   Future<UserProfile> user(String id) async {
+    if (failingUsers.contains(id)) throw SnsApiException(ErrorCode.internalServerError);
+    if (profiles[id] case final p?) return p;
     final u = _posts.map((p) => p.author).firstWhere((a) => a.id == id, orElse: () => throw SnsApiException(ErrorCode.notFound));
     return UserProfile(summary: u, description: u.bio, followersCount: 12, followingCount: 34, postsCount: 56, location: '地球', fields: const [ProfileField(name: '千芋', value: 'https://amzn.jp/19f253fc')], bannerUrl: fakeBanners[id]);
   }

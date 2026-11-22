@@ -1,4 +1,5 @@
 import '../backend/oauth_return.dart';
+import 'rasq_open_link.dart';
 import 'router.dart';
 
 /// 外から来た `rasq://` のリンク (D-456): Central の Web のページ(AsTell ルームの公開ページ / RASQ アカウントページ /
@@ -7,6 +8,7 @@ import 'router.dart';
 /// - AsTell ルーム: `rasq://astell/<UUID か共有 URL の Base58 コード>` → `/astell/<ref>`([AstellOpenScreen])。
 /// - RASQ アカウント: `rasq://account/<handle>` → `/rasq/<handle>`。
 /// - カスタムプラグインの招待: `rasq://custom-invite/<code>` → `/custom/invite/<code>`。
+/// - 文字だけの共有のリンク (D-646): `rasq://open#…` → `/open#…`。
 /// - Mastodon の連携の戻り (D-593): `rasq://oauth?state=…&receipt=…`。動いているアプリでは `installOAuthReturnListener` が
 ///   ルーターより先に受ける(画面は変えない)。アプリが閉じていて、このリンクで起動したときだけここへ来る: 待っている連携は
 ///   もう無いので、受領証は捨ててホームへ(ログインしていなければ入口へ)。
@@ -39,6 +41,9 @@ String? rasqDeepLinkLocation(Uri uri) {
       return m == null ? Routes.home : Routes.rasqAccount(m.group(1)!);
     case customInviteLinkHost:
       return _inviteCode.hasMatch(first) ? Routes.customInvite(first) : Routes.customPlugins;
+    case openLinkHost:
+      final target = RasqOpenTarget.parse(uri.fragment);
+      return target == null ? Routes.home : '${Routes.openLink}#${target.fragment}';
     case oauthLinkHost:
       pendingOAuthReceipts.deliverLink(uri);
       return Routes.home;

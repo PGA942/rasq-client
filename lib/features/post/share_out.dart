@@ -11,11 +11,13 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart' show ActionDescriptor;
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/providers.dart';
+import '../../app/rasq_open_link.dart';
 import '../../backend/orgate_client.dart' show centralBaseUrlProvider;
 import '../../l10n/l10n.dart';
 import '../compose/post_image_fow.dart' show capturePostTile, isPickablePost;
 import '../home/post_row.dart';
 import '../vc/astell_post_share.dart' show postWebUrl;
+import 'repost_policy.dart';
 
 /// 他のアプリ(X など)へ共有する (D-603 / D-604)。OS の共有シートに、文面と、帯を付けた画像を渡す。
 ///
@@ -25,6 +27,9 @@ import '../vc/astell_post_share.dart' show postWebUrl;
 /// - 画像 (D-604): 投稿はタイムラインと同じ投稿タイル、プロフィールはプロフィールのタイル。既定で下に帯
 ///   (左に「Share by」+ RASQ の文字バナー、右に設定した Central の QR。白地に黒字、高さは幅の 12%・最小 96、QR は帯の高さの 80%、§5 Q2)。
 ///   帯を付けるかは共有の前に切り替えられ、最後に選んだものを次の既定にする。Central が未設定なら QR の欄は出さない。
+/// - 文字だけで送るとき (D-646) の URL は RASQ の Web クライアントの共有リンク([RasqOpenTarget])。Central が未設定・
+///   リンクに出来ない SNS(mixi2 など)は元の URL のまま。
+/// - 投稿者のプロフィールか固定投稿に転載禁止の表記があれば、画像付きでは出さない(確かめられないときも。文字だけは出せる、D-646)。
 /// - 限定公開(フォロワーのみ / 指名 / ダイレクト)の投稿は外へ共有しない(ノート画像の追加と同じ [isPickablePost]、§5 Q10)。
 const externalShareFowId = 'fow.share.external';
 const externalShareBodyMax = 100;
@@ -63,11 +68,11 @@ String externalShareText({required Uri url, required String displayName, require
 /// 投稿を外へ共有してよいか(限定公開は出さない)。
 bool canShareExternally(Post p) => isPickablePost(p);
 
-/// 投稿の文面。
-String externalPostShareText(Post p) {
+/// 投稿の文面。[url] を渡せば 1 行目をそれに。
+String externalPostShareText(Post p, {Uri? url}) {
   final cw = p.contentWarning?.trim() ?? '';
   return externalShareText(
-    url: postWebUrl(p),
+    url: url ?? postWebUrl(p),
     displayName: p.author.displayName,
     service: externalServiceName(p.account.kind),
     body: cw.isNotEmpty ? '[CW] $cw' : p.body,
@@ -75,8 +80,8 @@ String externalPostShareText(Post p) {
 }
 
 /// プロフィールの文面(3 行目なし)。
-String externalProfileShareText(UserProfile p) => externalShareText(
-      url: p.profileUrl ?? Uri.https(p.summary.account.instance, '/@${p.summary.handle}'),
+String externalProfileShareText(UserProfile p, {Uri? url}) => externalShareText(
+      url: url ?? p.profileUrl ?? Uri.https(p.summary.account.instance, '/@${p.summary.handle}'),
       displayName: p.summary.displayName,
       service: externalServiceName(p.summary.account.kind),
     );
@@ -88,10 +93,14 @@ Uri? shareQrUrl(Uri? central) => central == null ? null : Uri(scheme: central.sc
 Future<void> showExternalPostShare(WidgetRef ref, Post post, {int column = 0}) {
   if (!canShareExternally(post)) return Future.value();
   final actions = ref.read(sessionForAccountProvider(post.account.key))?.actions ?? const <ActionDescriptor>[];
+  final policy = ref.read(repostPolicyProvider);
   return _showExternalShare(
     ref,
     column: column,
     text: externalPostShareText(post),
+    textOnly: externalPostShareText(post, url: _webLink(ref, RasqOpenTarget.ofPost(post))),
+    // 見本は引用元も写す(返信元は写さない)。
+    check: () => policy.ofPost(post),
     preview: (qr) => PostShareCard(post: post, actions: actions, qr: qr),
   );
 }
@@ -100,18 +109,47 @@ Future<void> showExternalPostShare(WidgetRef ref, Post post, {int column = 0}) {
 /// アカウントの情報のタイル + 「Share by 📡RASQ」だけ)。文面は投稿と同じ(URL は投稿)。
 Future<void> showExternalMediaShare(WidgetRef ref, Post post, MediaItem media, {int column = 0}) {
   if (!canShareExternally(post)) return Future.value();
-  return _showExternalShare(ref, column: column, text: externalPostShareText(post), preview: (_) => MediaShareCard(post: post, media: media));
+  final policy = ref.read(repostPolicyProvider);
+  return _showExternalShare(
+    ref,
+    column: column,
+    text: externalPostShareText(post),
+    textOnly: externalPostShareText(post, url: _webLink(ref, RasqOpenTarget.ofPost(post))),
+    check: () => policy.ofPost(post, authorOnly: true),
+    preview: (_) => MediaShareCard(post: post, media: media),
+  );
 }
 
 /// プロフィールを他のアプリで共有する FOW。見本は [ProfileShareCard](D-612)。
-Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {int column = 0, bool avatarRounded = false}) => _showExternalShare(
-      ref,
-      column: column,
-      text: externalProfileShareText(profile),
-      preview: (qr) => ProfileShareCard(profile: profile, avatarRounded: avatarRounded, qr: qr),
-    );
+///
+/// [viewer] = そのプロフィールを見ていたアカウント(転載禁止の確認に使う。null なら表示中のアカウント)。
+Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {AccountId? viewer, int column = 0, bool avatarRounded = false}) {
+  final policy = ref.read(repostPolicyProvider);
+  final account = viewer ?? ref.read(currentAccountProvider);
+  return _showExternalShare(
+    ref,
+    column: column,
+    text: externalProfileShareText(profile),
+    textOnly: externalProfileShareText(profile, url: _webLink(ref, RasqOpenTarget.ofUser(profile.summary))),
+    check: () async => account == null ? RepostVerdict.unknown : policy.ofUser(account, profile.summary),
+    preview: (qr) => ProfileShareCard(profile: profile, avatarRounded: avatarRounded, qr: qr),
+  );
+}
 
-Future<void> _showExternalShare(WidgetRef ref, {required String text, required Widget Function(Uri? qr) preview, required int column}) async {
+/// 文字だけのときのリンク(作れなければ null = 元の URL)。
+Uri? _webLink(WidgetRef ref, RasqOpenTarget? target) {
+  final central = ref.read(centralBaseUrlProvider);
+  return central == null ? null : target?.webUrl(central);
+}
+
+Future<void> _showExternalShare(
+  WidgetRef ref, {
+  required String text,
+  required String textOnly,
+  required Future<RepostVerdict> Function() check,
+  required Widget Function(Uri? qr) preview,
+  required int column,
+}) async {
   final manager = ref.read(overlayManagerProvider);
   final spec = FowSpec(
     type: FowPanelType.widget,
@@ -129,14 +167,20 @@ Future<void> _showExternalShare(WidgetRef ref, {required String text, required W
     id: externalShareFowId,
     spec: spec,
     semanticsLabel: appL10n.postShareExtTitle,
-    builder: (ctx, handle) => ExternalShareBody(text: text, preview: preview, onDone: () => manager.close(externalShareFowId)),
+    builder: (ctx, handle) => ExternalShareBody(text: text, textOnly: textOnly, check: check, preview: preview, onDone: () => manager.close(externalShareFowId)),
   );
 }
 
 /// 共有の FOW の中身: 見本(この見た目のまま画像にする)・帯の切り替え(いまは外せない)・共有するボタン。
 class ExternalShareBody extends ConsumerStatefulWidget {
-  const ExternalShareBody({super.key, required this.text, required this.preview, required this.onDone});
+  const ExternalShareBody({super.key, required this.text, required this.preview, required this.onDone, this.textOnly, this.check});
   final String text;
+
+  /// 文字だけで送るときの文面(D-646: URL が RASQ の Web クライアント)。null なら [text]。
+  final String? textOnly;
+
+  /// 画像付きで出してよいか (D-646)。null = 確かめることが無い。
+  final Future<RepostVerdict> Function()? check;
 
   /// 見本。[Uri] = QR に入れる Central(未設定なら null)。
   final Widget Function(Uri? qr) preview;
@@ -150,11 +194,38 @@ class _ExternalShareBodyState extends ConsumerState<ExternalShareBody> {
   final _boundary = GlobalKey(debugLabel: 'share.external.boundary');
   bool _busy = false;
 
+  /// null = 確かめている。
+  RepostVerdict? _verdict;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.check == null) {
+      _verdict = RepostVerdict.allowed;
+    } else {
+      unawaited(_check());
+    }
+  }
+
+  Future<void> _check() async {
+    RepostVerdict verdict;
+    try {
+      verdict = await widget.check!();
+    } catch (e) {
+      debugPrint('share check: $e');
+      verdict = RepostVerdict.unknown;
+    }
+    if (mounted) setState(() => _verdict = verdict);
+  }
+
+  bool get _imageAllowed => _verdict == RepostVerdict.allowed;
+
   Future<void> _share({required bool withImage}) async {
+    if (withImage && !_imageAllowed) return;
     setState(() => _busy = true);
     try {
       final png = withImage ? await capturePostTile(_boundary) : null;
-      await ref.read(externalSharerProvider)(text: widget.text, png: png);
+      await ref.read(externalSharerProvider)(text: png == null ? (widget.textOnly ?? widget.text) : widget.text, png: png);
       widget.onDone();
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -165,20 +236,49 @@ class _ExternalShareBodyState extends ConsumerState<ExternalShareBody> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final qr = shareQrUrl(ref.watch(centralBaseUrlProvider));
+    final l10n = context.l10n;
+    final note = RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant);
+    final plain = widget.textOnly ?? widget.text;
     return ListView(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.page), children: [
-      Text(widget.text, key: const ValueKey('share.external.text'), style: RasqTypography.bodySmall),
+      Text(_imageAllowed ? widget.text : plain, key: const ValueKey('share.external.text'), style: RasqTypography.bodySmall),
+      if (_imageAllowed && plain != widget.text)
+        Padding(
+          padding: const EdgeInsets.only(top: RasqSpacing.xs),
+          child: Text(l10n.postShareExtTextOnlyLink(plain.split('\n').first), key: const ValueKey('share.external.textOnlyLink'), style: note),
+        ),
       const SizedBox(height: RasqSpacing.md),
-      DecoratedBox(
-        decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant)),
-        child: AbsorbPointer(
-          child: RepaintBoundary(
-            key: _boundary,
-            child: ColoredBox(color: scheme.surface, child: widget.preview(qr)),
+      // 画像に出来ないときは見本も作らない (D-646)。
+      if (_verdict == null)
+        Padding(padding: const EdgeInsets.all(RasqSpacing.md), child: Text(l10n.postShareExtChecking, key: const ValueKey('share.external.checking'), style: note))
+      else if (!_imageAllowed)
+        Padding(
+          key: const ValueKey('share.external.blocked'),
+          padding: const EdgeInsets.symmetric(vertical: RasqSpacing.sm),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_verdict == RepostVerdict.prohibited ? l10n.postShareExtProhibited : l10n.postShareExtUnknown, style: RasqTypography.bodySmall),
+            if (_verdict == RepostVerdict.unknown)
+              TextButton(
+                key: const ValueKey('share.external.recheck'),
+                onPressed: () {
+                  setState(() => _verdict = null);
+                  unawaited(_check());
+                },
+                child: Text(l10n.postShareExtRecheck),
+              ),
+          ]),
+        )
+      else
+        DecoratedBox(
+          decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant)),
+          child: AbsorbPointer(
+            child: RepaintBoundary(
+              key: _boundary,
+              child: ColoredBox(color: scheme.surface, child: widget.preview(qr)),
+            ),
           ),
         ),
-      ),
       // 帯(QR と「Share by RASQ」)は、いまは外せない (D-612。将来はサブスクリプションで外せるようにする)。切り替えは押せない形で出しておく。
-      SwitchListTile(
+      if (_imageAllowed) SwitchListTile(
         key: const ValueKey('share.external.band'),
         contentPadding: EdgeInsets.zero,
         title: Text(context.l10n.postShareExtBand),
@@ -199,7 +299,7 @@ class _ExternalShareBodyState extends ConsumerState<ExternalShareBody> {
         Expanded(
           child: FilledButton.icon(
             key: const ValueKey('share.external.share'),
-            onPressed: _busy ? null : () => _share(withImage: true),
+            onPressed: _busy || !_imageAllowed ? null : () => _share(withImage: true),
             icon: const Icon(Icons.ios_share, size: 18),
             label: Text(context.l10n.postShareExtShare),
           ),
