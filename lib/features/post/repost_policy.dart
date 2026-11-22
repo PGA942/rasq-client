@@ -7,8 +7,12 @@ import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart' show AccountSession;
 
 import '../../app/providers.dart';
+import 'repost_notice.dart';
 
-/// 転載禁止の表記 (D-646): 投稿者のプロフィール(名前・自己紹介・項目)か固定投稿に「転載禁止」の表記があれば、
+export 'repost_notice.dart' show prohibitsReposting;
+
+/// 使用・転載禁止の表記 (D-646): 投稿者のプロフィール(名前・自己紹介・項目)か固定投稿に「使用 / 転載を禁止する」意味の表記
+/// ([prohibitsReposting]、`repost_notice.dart`)があれば、
 ///
 /// - ノート画像の追加(`post_image_fow.dart`)の候補に出さない
 /// - 他のアプリへ画像付きで共有しない(`share_out.dart`。文字だけのリンクは出せる)
@@ -17,57 +21,6 @@ import '../../app/providers.dart';
 /// (通信の失敗・時間切れ・固定投稿だけ取れなかった)。分からなかった結果は覚えないので、取り直せば通る。
 /// 自分のアカウントの投稿は聞きに行かない。判定は端末の中の規則だけで、どこへも送らない。
 enum RepostVerdict { allowed, prohibited, unknown }
-
-/// 全角英数記号を半角に、飾り(異体字セレクタ・幅なし)を外して小文字へ。
-String _fold(String s) => String.fromCharCodes([
-      for (final c in s.runes)
-        if (c != 0xFE0F && c != 0x200B)
-          if (c == 0x3000) 0x20 else if (c >= 0xFF01 && c <= 0xFF5E) c - 0xFEE0 else if (c == 0x2019) 0x27 else c,
-    ]).toLowerCase();
-
-// 日本語・中国語・韓国語は空白を詰めてから見る。「語」と「断り」の間は同じ文の中の 16 字まで、
-// 間に「OK・歓迎・自由」などが挟まれば別の話(「転載可、AI学習禁止」)。
-final _japanese = RegExp(
-  '(?:転載|轉載|转载|転用|再配布|二次配布|再投稿|再アップ|無断使用|無断利用|無断複製)' // l10n-ignore
-  '(?:(?!ok|可能|(?<!不)可(?!否)|歓迎|自由|構いません|大丈夫)[^。!?\\n|]){0,16}?' // l10n-ignore
-  '(?:禁止|厳禁|不可|お断り|おことわり|ご遠慮|御遠慮|しないで|やめて|止めて|だめ|ダメ|駄目|ng(?![a-z])|×|✕|✖|❌|🚫|🙅' // l10n-ignore
-  '|許可しません|許可していません|許可しておりません|認めません|認めていません|お控え|控えて|要許可|許可制|要連絡)' // l10n-ignore
-  '(?!では(?:ない|ありません)|じゃ(?:ない|ありません)|していません|しません)', // l10n-ignore
-);
-
-/// 「無断転載」だけでも断りとして読む(「無断転載OK」は除く)。
-final _japaneseAlone = RegExp('無断(?:での|で|の)?転載(?!は?(?:ok|可(?:能)?|歓迎|自由))'); // l10n-ignore
-
-final _chinese = RegExp(
-  '(?:禁止|严禁|嚴禁|请勿|請勿|禁|勿|不要|不得|谢绝|謝絕|拒绝|拒絕)' // l10n-ignore
-  '(?:任何|一切|擅自|未经授权|未經授權|私自|二次|無断)?(?:転載|转载|轉載|盗图|盜圖)' // l10n-ignore
-  '|(?:未经|未經)[^。!?\\n]{0,6}(?:转载|轉載)', // l10n-ignore
-);
-
-final _korean = RegExp(
-  '(?:전재|도용|재업로드|재업|퍼가기|리포스트|재배포)[^.!?\\n]{0,8}?(?:금지|불가|하지마|삼가)|무단(?:전재|도용|복제)|불펌', // l10n-ignore
-);
-
-// 英語は語の切れ目で見る。
-final _english = [
-  RegExp(r"\b(?:no|do\s*not|don'?t|never)[\s_-]*(?:re[\s-]?post|re[\s-]?upload|redistribut|reprint)"),
-  RegExp(r"\b(?:do\s*not|don'?t|never)\s+(?:(?:use|copy|edit|steal|trace|save|share|modify)(?:\s*,\s*|\s+))+(?:(?:or|and|/)\s*)?re[\s-]?(?:post|upload)"),
-  RegExp(r'\b(?:repost|re-post|reupload|re-upload|redistribut)(?:s|ing|ion)?\s*(?:of my (?:art|work|images|photos)\s*)?(?:(?:is|are)\s+)?(?:not allowed|not permitted|prohibited|forbidden|banned|ng\b|❌|🚫)'),
-];
-
-/// [text] に転載禁止の表記があるか。
-bool prohibitsReposting(String text) {
-  if (text.trim().isEmpty) return false;
-  final folded = _fold(text);
-  for (final r in _english) {
-    if (r.hasMatch(folded)) return true;
-  }
-  final compact = folded.replaceAll(RegExp(r'[^\S\n]+'), '');
-  for (final r in [_japanese, _japaneseAlone, _chinese, _korean]) {
-    if (r.hasMatch(compact)) return true;
-  }
-  return false;
-}
 
 /// プロフィールと固定投稿から。
 RepostVerdict repostVerdictOf(UserProfile p) {

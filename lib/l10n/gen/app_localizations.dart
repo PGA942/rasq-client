@@ -4792,13 +4792,13 @@ abstract class AppLocalizations {
   /// No description provided for @composeMediaRepostProhibitedNote.
   ///
   /// In ja, this message translates to:
-  /// **'{count, plural, other{転載禁止の表記があるため {count} 件を外しました}}'**
+  /// **'{count, plural, other{使用・転載禁止の表記があるため {count} 件を外しました}}'**
   String composeMediaRepostProhibitedNote(int count);
 
   /// No description provided for @composeMediaRepostUnknownNote.
   ///
   /// In ja, this message translates to:
-  /// **'{count, plural, other{転載禁止の表記を確かめられず {count} 件を外しました}}'**
+  /// **'{count, plural, other{使用・転載禁止の表記を確かめられず {count} 件を外しました}}'**
   String composeMediaRepostUnknownNote(int count);
 
   /// No description provided for @composeMediaRepostRecheck.
@@ -17759,19 +17759,19 @@ abstract class AppLocalizations {
   /// No description provided for @postShareExtChecking.
   ///
   /// In ja, this message translates to:
-  /// **'転載禁止の表記が無いか確かめています…'**
+  /// **'使用・転載禁止の表記が無いか確かめています…'**
   String get postShareExtChecking;
 
   /// No description provided for @postShareExtProhibited.
   ///
   /// In ja, this message translates to:
-  /// **'プロフィールか固定投稿に転載禁止の表記があるため、画像付きでは共有できません。文字だけなら共有できます。'**
+  /// **'プロフィールか固定投稿に使用・転載禁止の表記があるため、画像付きでは共有できません。文字だけなら共有できます。'**
   String get postShareExtProhibited;
 
   /// No description provided for @postShareExtUnknown.
   ///
   /// In ja, this message translates to:
-  /// **'転載禁止の表記を確かめられなかったため、画像付きでは共有できません。文字だけなら共有できます。'**
+  /// **'使用・転載禁止の表記を確かめられなかったため、画像付きでは共有できません。文字だけなら共有できます。'**
   String get postShareExtUnknown;
 
   /// No description provided for @postShareExtRecheck.

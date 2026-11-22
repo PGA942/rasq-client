@@ -40,7 +40,7 @@
   "composeMediaPostsEmpty": "No posts",
   "composeMediaPostsNoMatch": "No matching posts (\"Load more\" can find more)",
   "composeMediaLoadMore": "Load more",
-  "composeMediaRepostProhibitedNote": "{count, plural, one{Removed {count} post whose author prohibits reposting} other{Removed {count} posts whose authors prohibit reposting}}",
+  "composeMediaRepostProhibitedNote": "{count, plural, one{Removed {count} post whose author prohibits use or reposting} other{Removed {count} posts whose authors prohibit use or reposting}}",
   "composeMediaRepostUnknownNote": "{count, plural, one{Removed {count} post that could not be checked} other{Removed {count} posts that could not be checked}}",
   "composeMediaRepostRecheck": "Check again"
 }

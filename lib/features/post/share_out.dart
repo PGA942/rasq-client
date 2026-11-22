@@ -29,7 +29,7 @@ import 'repost_policy.dart';
 ///   帯を付けるかは共有の前に切り替えられ、最後に選んだものを次の既定にする。Central が未設定なら QR の欄は出さない。
 /// - 文字だけで送るとき (D-646) の URL は RASQ の Web クライアントの共有リンク([RasqOpenTarget])。Central が未設定・
 ///   リンクに出来ない SNS(mixi2 など)は元の URL のまま。
-/// - 投稿者のプロフィールか固定投稿に転載禁止の表記があれば、画像付きでは出さない(確かめられないときも。文字だけは出せる、D-646)。
+/// - 投稿者のプロフィールか固定投稿に使用・転載禁止の表記があれば、画像付きでは出さない(確かめられないときも。文字だけは出せる、D-646)。
 /// - 限定公開(フォロワーのみ / 指名 / ダイレクト)の投稿は外へ共有しない(ノート画像の追加と同じ [isPickablePost]、§5 Q10)。
 const externalShareFowId = 'fow.share.external';
 const externalShareBodyMax = 100;

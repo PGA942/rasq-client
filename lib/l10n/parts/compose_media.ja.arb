@@ -64,9 +64,9 @@
   "composeMediaPostsEmpty": "投稿はありません",
   "composeMediaPostsNoMatch": "当てはまる投稿はありません(「もっと読む」で続きも探せます)",
   "composeMediaLoadMore": "もっと読む",
-  "composeMediaRepostProhibitedNote": "{count, plural, other{転載禁止の表記があるため {count} 件を外しました}}",
+  "composeMediaRepostProhibitedNote": "{count, plural, other{使用・転載禁止の表記があるため {count} 件を外しました}}",
   "@composeMediaRepostProhibitedNote": {"placeholders": {"count": {"type": "int"}}},
-  "composeMediaRepostUnknownNote": "{count, plural, other{転載禁止の表記を確かめられず {count} 件を外しました}}",
+  "composeMediaRepostUnknownNote": "{count, plural, other{使用・転載禁止の表記を確かめられず {count} 件を外しました}}",
   "@composeMediaRepostUnknownNote": {"placeholders": {"count": {"type": "int"}}},
   "composeMediaRepostRecheck": "確かめ直す"
 }

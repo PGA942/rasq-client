@@ -2920,7 +2920,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '전재 금지 표기가 있어 $count건을 제외했습니다',
+      other: '사용·전재 금지 표기가 있어 $count건을 제외했습니다',
     );
     return '$_temp0';
   }
@@ -2930,7 +2930,7 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '전재 금지 표기를 확인하지 못해 $count건을 제외했습니다',
+      other: '사용·전재 금지 표기를 확인하지 못해 $count건을 제외했습니다',
     );
     return '$_temp0';
   }
@@ -10634,15 +10634,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get postShareExtChecking => '전재 금지 표기가 있는지 확인하는 중…';
+  String get postShareExtChecking => '사용·전재 금지 표기가 있는지 확인하는 중…';
 
   @override
   String get postShareExtProhibited =>
-      '프로필이나 고정 게시물에 전재 금지 표기가 있어 이미지와 함께 공유할 수 없습니다. 텍스트만 공유할 수 있습니다.';
+      '프로필이나 고정 게시물에 사용·전재 금지 표기가 있어 이미지와 함께 공유할 수 없습니다. 텍스트만 공유할 수 있습니다.';
 
   @override
   String get postShareExtUnknown =>
-      '전재 금지 표기를 확인하지 못해 이미지와 함께 공유할 수 없습니다. 텍스트만 공유할 수 있습니다.';
+      '사용·전재 금지 표기를 확인하지 못해 이미지와 함께 공유할 수 없습니다. 텍스트만 공유할 수 있습니다.';
 
   @override
   String get postShareExtRecheck => '다시 확인';

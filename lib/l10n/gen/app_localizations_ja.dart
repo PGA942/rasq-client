@@ -2895,7 +2895,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '転載禁止の表記があるため $count 件を外しました',
+      other: '使用・転載禁止の表記があるため $count 件を外しました',
     );
     return '$_temp0';
   }
@@ -2905,7 +2905,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '転載禁止の表記を確かめられず $count 件を外しました',
+      other: '使用・転載禁止の表記を確かめられず $count 件を外しました',
     );
     return '$_temp0';
   }
@@ -10590,15 +10590,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get postShareExtChecking => '転載禁止の表記が無いか確かめています…';
+  String get postShareExtChecking => '使用・転載禁止の表記が無いか確かめています…';
 
   @override
   String get postShareExtProhibited =>
-      'プロフィールか固定投稿に転載禁止の表記があるため、画像付きでは共有できません。文字だけなら共有できます。';
+      'プロフィールか固定投稿に使用・転載禁止の表記があるため、画像付きでは共有できません。文字だけなら共有できます。';
 
   @override
   String get postShareExtUnknown =>
-      '転載禁止の表記を確かめられなかったため、画像付きでは共有できません。文字だけなら共有できます。';
+      '使用・転載禁止の表記を確かめられなかったため、画像付きでは共有できません。文字だけなら共有できます。';
 
   @override
   String get postShareExtRecheck => 'もう一度確かめる';

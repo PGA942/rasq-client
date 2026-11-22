@@ -3141,7 +3141,7 @@
   "composeMediaPostsEmpty": "投稿はありません",
   "composeMediaPostsNoMatch": "当てはまる投稿はありません(「もっと読む」で続きも探せます)",
   "composeMediaLoadMore": "もっと読む",
-  "composeMediaRepostProhibitedNote": "{count, plural, other{転載禁止の表記があるため {count} 件を外しました}}",
+  "composeMediaRepostProhibitedNote": "{count, plural, other{使用・転載禁止の表記があるため {count} 件を外しました}}",
   "@composeMediaRepostProhibitedNote": {
     "placeholders": {
       "count": {
@@ -3149,7 +3149,7 @@
       }
     }
   },
-  "composeMediaRepostUnknownNote": "{count, plural, other{転載禁止の表記を確かめられず {count} 件を外しました}}",
+  "composeMediaRepostUnknownNote": "{count, plural, other{使用・転載禁止の表記を確かめられず {count} 件を外しました}}",
   "@composeMediaRepostUnknownNote": {
     "placeholders": {
       "count": {
@@ -11598,9 +11598,9 @@
       }
     }
   },
-  "postShareExtChecking": "転載禁止の表記が無いか確かめています…",
-  "postShareExtProhibited": "プロフィールか固定投稿に転載禁止の表記があるため、画像付きでは共有できません。文字だけなら共有できます。",
-  "postShareExtUnknown": "転載禁止の表記を確かめられなかったため、画像付きでは共有できません。文字だけなら共有できます。",
+  "postShareExtChecking": "使用・転載禁止の表記が無いか確かめています…",
+  "postShareExtProhibited": "プロフィールか固定投稿に使用・転載禁止の表記があるため、画像付きでは共有できません。文字だけなら共有できます。",
+  "postShareExtUnknown": "使用・転載禁止の表記を確かめられなかったため、画像付きでは共有できません。文字だけなら共有できます。",
   "postShareExtRecheck": "もう一度確かめる",
   "postShareExtTextOnlyLink": "文字だけのときのリンク: {url}",
   "@postShareExtTextOnlyLink": {

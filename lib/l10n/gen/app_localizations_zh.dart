@@ -2874,7 +2874,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '因标注禁止转载，已排除 $count 条',
+      other: '因标注禁止使用或转载，已排除 $count 条',
     );
     return '$_temp0';
   }
@@ -2884,7 +2884,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '因无法确认是否禁止转载，已排除 $count 条',
+      other: '因无法确认是否禁止使用或转载，已排除 $count 条',
     );
     return '$_temp0';
   }
@@ -10484,13 +10484,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get postShareExtChecking => '正在确认是否标注禁止转载…';
+  String get postShareExtChecking => '正在确认是否标注禁止使用或转载…';
 
   @override
-  String get postShareExtProhibited => '个人资料或置顶帖子中标注了禁止转载，因此不能附带图片分享。可以只分享文字。';
+  String get postShareExtProhibited =>
+      '个人资料或置顶帖子中标注了禁止使用或转载，因此不能附带图片分享。可以只分享文字。';
 
   @override
-  String get postShareExtUnknown => '无法确认是否标注禁止转载，因此不能附带图片分享。可以只分享文字。';
+  String get postShareExtUnknown => '无法确认是否标注禁止使用或转载，因此不能附带图片分享。可以只分享文字。';
 
   @override
   String get postShareExtRecheck => '重新确认';
@@ -24853,7 +24854,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '因標註禁止轉載，已排除 $count 則',
+      other: '因標註禁止使用或轉載，已排除 $count 則',
     );
     return '$_temp0';
   }
@@ -24863,7 +24864,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '因無法確認是否禁止轉載，已排除 $count 則',
+      other: '因無法確認是否禁止使用或轉載，已排除 $count 則',
     );
     return '$_temp0';
   }
@@ -31880,13 +31881,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get postShareExtChecking => '正在確認是否標註禁止轉載…';
+  String get postShareExtChecking => '正在確認是否標註禁止使用或轉載…';
 
   @override
-  String get postShareExtProhibited => '個人檔案或置頂貼文中標註了禁止轉載，因此不能附帶圖片分享。可以只分享文字。';
+  String get postShareExtProhibited =>
+      '個人檔案或置頂貼文中標註了禁止使用或轉載，因此不能附帶圖片分享。可以只分享文字。';
 
   @override
-  String get postShareExtUnknown => '無法確認是否標註禁止轉載，因此不能附帶圖片分享。可以只分享文字。';
+  String get postShareExtUnknown => '無法確認是否標註禁止使用或轉載，因此不能附帶圖片分享。可以只分享文字。';
 
   @override
   String get postShareExtRecheck => '重新確認';

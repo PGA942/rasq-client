@@ -3066,8 +3066,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Removed $count posts whose authors prohibit reposting',
-      one: 'Removed $count post whose author prohibits reposting',
+      other: 'Removed $count posts whose authors prohibit use or reposting',
+      one: 'Removed $count post whose author prohibits use or reposting',
     );
     return '$_temp0';
   }
@@ -11032,15 +11032,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postShareExtChecking =>
-      'Checking whether the author prohibits reposting…';
+      'Checking whether the author prohibits use or reposting…';
 
   @override
   String get postShareExtProhibited =>
-      'The profile or a pinned post prohibits reposting, so it can\'t be shared with an image. You can share text only.';
+      'The profile or a pinned post prohibits use or reposting, so it can\'t be shared with an image. You can share text only.';
 
   @override
   String get postShareExtUnknown =>
-      'Couldn\'t check whether reposting is prohibited, so it can\'t be shared with an image. You can share text only.';
+      'Couldn\'t check whether use or reposting is prohibited, so it can\'t be shared with an image. You can share text only.';
 
   @override
   String get postShareExtRecheck => 'Check again';
