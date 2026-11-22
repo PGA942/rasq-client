@@ -91,6 +91,8 @@ abstract final class SnsWire {
         if (p.multiple) 'multiple': true,
         'expiresAt': ?p.expiresAt?.toIso8601String(),
         if (p.votedIndices.isNotEmpty) 'voted': p.votedIndices.toList(),
+        if (!p.canVote) 'canVote': false,
+        if (p.countsHidden) 'countsHidden': true,
       };
 
   static Poll pollFrom(Map<String, Object?> j) => Poll(
@@ -106,6 +108,8 @@ abstract final class SnsWire {
         expiresAt: j['expiresAt'] is String ? DateTime.tryParse(j['expiresAt'] as String) : null,
         // `voted` は投票した選択肢の番号の並び。真偽値で送ってくるプラグイン(Mastodon の `voted: false`)があるので、並びでなければ「なし」として読む(投稿ごと落とさない)。
         votedIndices: {if (j['voted'] case final List v) for (final i in v) if (i is num) i.toInt()},
+        canVote: j['canVote'] != false,
+        countsHidden: j['countsHidden'] == true,
       );
 
   static Map<String, Object?> post(Post p) => {

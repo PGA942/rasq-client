@@ -4362,6 +4362,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeCreatePluginGone => '（无法使用的插件按钮）';
 
   @override
+  String get homePollVoteFailed => '投票失败';
+
+  @override
+  String get homePollUnsupported => '此 SNS 插件不支持投票';
+
+  @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
 
   @override
@@ -11475,6 +11481,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profilePostYou => '你';
+
+  @override
+  String get profilePostErrorVoted => '你已经投过票了';
 
   @override
   String get quickPickEmojiTitle => '快捷表情';
@@ -26327,6 +26336,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get homeCreatePluginGone => '（無法使用的外掛按鈕）';
 
   @override
+  String get homePollVoteFailed => '投票失敗';
+
+  @override
+  String get homePollUnsupported => '此 SNS 外掛不支援投票';
+
+  @override
   String get langPackHeader => '語言包';
 
   @override
@@ -32861,6 +32876,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get profilePostYou => '你';
+
+  @override
+  String get profilePostErrorVoted => '你已經投過票了';
 
   @override
   String get quickPickEmojiTitle => '快速表情符號';

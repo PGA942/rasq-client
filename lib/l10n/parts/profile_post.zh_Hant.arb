@@ -52,5 +52,6 @@
   "profilePostNoQuotes": "沒有引用",
   "profilePostNoQueues": "沒有 Queue",
   "profilePostReactionsTitle": "回應",
-  "profilePostYou": "你"
+  "profilePostYou": "你",
+  "profilePostErrorVoted": "你已經投過票了"
 }

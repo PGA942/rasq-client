@@ -4420,6 +4420,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeCreatePluginGone => '(사용할 수 없는 플러그인 버튼)';
 
   @override
+  String get homePollVoteFailed => '투표하지 못했습니다';
+
+  @override
+  String get homePollUnsupported => '이 SNS 플러그인은 투표를 지원하지 않습니다';
+
+  @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
 
   @override
@@ -11650,6 +11656,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profilePostYou => '나';
+
+  @override
+  String get profilePostErrorVoted => '이미 투표했습니다';
 
   @override
   String get quickPickEmojiTitle => '빠른 이모지';

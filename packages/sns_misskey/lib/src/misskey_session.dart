@@ -348,6 +348,34 @@ class MisskeySession extends SnsSessionBase {
 
   String _actionTarget(String postId) => _renoteTarget[postId] ?? postId;
 
+  /// 投票 (D-645): Misskey の票は 1 つずつ。先に今の状態を読んで、済んだ票は送らない(途中で切れたやり直しで
+  /// `ALREADY_VOTED` にしない)。単一選択で投票済みなら、送らずに今の状態を返す。
+  @override
+  Future<Poll> vote(String postId, Set<int> choices) async {
+    final id = _actionTarget(postId);
+    final poll = MisskeyMappers.poll((await api.callMap('notes/show', {'noteId': id}))['poll']);
+    if (poll == null || choices.isEmpty || (!poll.multiple && choices.length != 1) || choices.any((i) => i < 0 || i >= poll.options.length)) {
+      throw ArgumentError.value(choices, 'choices', 'do not match this poll');
+    }
+    if (!poll.multiple && poll.voted) return poll;
+    final sent = choices.difference(poll.votedIndices);
+    for (final i in sent.toList()..sort()) {
+      await api.call('notes/polls/vote', {'noteId': id, 'choice': i});
+    }
+    try {
+      final shown = MisskeyMappers.poll((await api.callMap('notes/show', {'noteId': id}))['poll']);
+      if (shown != null) return shown;
+    } on Exception catch (_) {
+      // 票は入った。読み直しに失敗しても投票の失敗にはしない。
+    }
+    return Poll(
+      options: [for (var i = 0; i < poll.options.length; i++) PollOption(text: poll.options[i].text, votes: poll.options[i].votes + (sent.contains(i) ? 1 : 0))],
+      multiple: poll.multiple,
+      expiresAt: poll.expiresAt,
+      votedIndices: {...poll.votedIndices, ...sent},
+    );
+  }
+
   @override
   Future<Page<NotificationItem>> notifications({String? cursor, int limit = 20}) async {
     List<Map<String, Object?>> list;

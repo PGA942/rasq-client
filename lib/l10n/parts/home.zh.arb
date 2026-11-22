@@ -126,5 +126,7 @@
   "homeBarHiddenLabel": "已隐藏（点击显示）：",
   "homeBarShowHidden": "显示 {label}",
   "homeBarResetOrder": "恢复默认排列",
-  "homeCreatePluginGone": "（无法使用的插件按钮）"
+  "homeCreatePluginGone": "（无法使用的插件按钮）",
+  "homePollVoteFailed": "投票失败",
+  "homePollUnsupported": "此 SNS 插件不支持投票"
 }

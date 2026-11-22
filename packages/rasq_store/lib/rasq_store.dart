@@ -11,3 +11,4 @@ export 'src/action_state.dart';
 export 'src/follow_state.dart';
 export 'src/read_state.dart';
 export 'src/cache.dart';
+export 'src/poll_state.dart';

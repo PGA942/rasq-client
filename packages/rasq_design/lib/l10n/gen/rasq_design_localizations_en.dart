@@ -266,6 +266,23 @@ class RasqDesignLocalizationsEn extends RasqDesignLocalizations {
   String get designProfileCountFollowersOnly => 'Visible to followers only';
 
   @override
+  String get designPollViewResults => 'See results without voting';
+
+  @override
+  String get designPollBackToVote => 'Back to voting';
+
+  @override
+  String get designPollNoDeadline => 'No deadline';
+
+  @override
+  String designPollUntil(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String get designPollCountsHidden => 'Counts hidden until the poll ends';
+
+  @override
   String get designOverlayCancel => 'Cancel';
 
   @override

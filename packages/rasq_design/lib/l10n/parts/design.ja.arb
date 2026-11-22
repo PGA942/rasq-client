@@ -185,5 +185,17 @@
   "designProfileCountPrivate": "非公開",
   "@designProfileCountPrivate": {"description": "プロフィールのフォロー / フォロワーの人数が非公開(本人だけ)のときの説明。人数の代わりに 🔒 を出す (D-560)"},
   "designProfileCountFollowersOnly": "フォロワーにだけ公開",
-  "@designProfileCountFollowersOnly": {"description": "人数がフォロワーにだけ公開で見えないときの説明。人数の代わりに ? を出す (D-560)"}
+  "@designProfileCountFollowersOnly": {"description": "人数がフォロワーにだけ公開で見えないときの説明。人数の代わりに ? を出す (D-560)"},
+  "designPollViewResults": "投票せずに結果を見る",
+  "designPollBackToVote": "投票に戻る",
+  "designPollNoDeadline": "期限なし",
+  "designPollUntil": "{time} まで",
+  "@designPollUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "designPollCountsHidden": "票数は締め切りまで非公開"
 }

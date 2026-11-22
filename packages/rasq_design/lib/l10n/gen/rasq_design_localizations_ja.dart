@@ -257,6 +257,23 @@ class RasqDesignLocalizationsJa extends RasqDesignLocalizations {
   String get designProfileCountFollowersOnly => 'フォロワーにだけ公開';
 
   @override
+  String get designPollViewResults => '投票せずに結果を見る';
+
+  @override
+  String get designPollBackToVote => '投票に戻る';
+
+  @override
+  String get designPollNoDeadline => '期限なし';
+
+  @override
+  String designPollUntil(String time) {
+    return '$time まで';
+  }
+
+  @override
+  String get designPollCountsHidden => '票数は締め切りまで非公開';
+
+  @override
   String get designOverlayCancel => 'キャンセル';
 
   @override

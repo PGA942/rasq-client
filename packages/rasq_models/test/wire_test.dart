@@ -12,6 +12,13 @@ void main() {
     bio: 'ロケットの話をします',
   );
 
+  test('poll: canVote / countsHidden は往復し、無ければ既定 (契約 v0.29)', () {
+    final back = SnsWire.pollFrom(SnsWire.poll(const Poll(options: [PollOption(text: 'a')], canVote: false, countsHidden: true)));
+    expect((back.canVote, back.countsHidden), (false, true));
+    final plain = SnsWire.pollFrom({'options': [{'text': 'a', 'votes': 1}]});
+    expect((plain.canVote, plain.countsHidden), (true, false));
+  });
+
   test('post: quote/replyTo/media/poll/reactions 込みで JSON 往復できる', () {
     final parent = Post(
       id: 'pp',

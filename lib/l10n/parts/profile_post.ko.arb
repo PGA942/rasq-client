@@ -52,5 +52,6 @@
   "profilePostNoQuotes": "인용이 없습니다",
   "profilePostNoQueues": "큐가 없습니다",
   "profilePostReactionsTitle": "리액션",
-  "profilePostYou": "나"
+  "profilePostYou": "나",
+  "profilePostErrorVoted": "이미 투표했습니다"
 }

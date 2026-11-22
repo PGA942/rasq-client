@@ -7374,6 +7374,18 @@ abstract class AppLocalizations {
   /// **'(使えないプラグインのボタン)'**
   String get homeCreatePluginGone;
 
+  /// No description provided for @homePollVoteFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'投票できませんでした'**
+  String get homePollVoteFailed;
+
+  /// No description provided for @homePollUnsupported.
+  ///
+  /// In ja, this message translates to:
+  /// **'この SNS プラグインは投票に対応していません'**
+  String get homePollUnsupported;
+
   /// テーマ編集 / アイコンのテーマ(D-577〜D-581)
   ///
   /// In ja, this message translates to:
@@ -19453,6 +19465,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'あなた'**
   String get profilePostYou;
+
+  /// No description provided for @profilePostErrorVoted.
+  ///
+  /// In ja, this message translates to:
+  /// **'すでに投票しています'**
+  String get profilePostErrorVoted;
 
   /// リアクション / コンポーザーの絵文字のボタンを長押しして出るパネルの見出しと、その設定の画面の名前 (D-512)
   ///

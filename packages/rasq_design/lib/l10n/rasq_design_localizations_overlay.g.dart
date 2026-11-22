@@ -40,8 +40,13 @@ class RasqDesignLocalizationsOverlay extends RasqDesignLocalizations {
     'designOverlayClose': [],
     'designOverlayResizeHandle': [],
     'designOverlaySwitcher': [],
+    'designPollBackToVote': [],
+    'designPollCountsHidden': [],
     'designPollEnded': [],
+    'designPollNoDeadline': [],
     'designPollSubmit': [],
+    'designPollUntil': ['time'],
+    'designPollViewResults': [],
     'designPollVote': [],
     'designPollVoted': [],
     'designPollVotes': ['count'],
@@ -150,10 +155,25 @@ class RasqDesignLocalizationsOverlay extends RasqDesignLocalizations {
   String get designOverlaySwitcher => RasqLangOverride.text(localeName, domain, 'designOverlaySwitcher') ?? base.designOverlaySwitcher;
 
   @override
+  String get designPollBackToVote => RasqLangOverride.text(localeName, domain, 'designPollBackToVote') ?? base.designPollBackToVote;
+
+  @override
+  String get designPollCountsHidden => RasqLangOverride.text(localeName, domain, 'designPollCountsHidden') ?? base.designPollCountsHidden;
+
+  @override
   String get designPollEnded => RasqLangOverride.text(localeName, domain, 'designPollEnded') ?? base.designPollEnded;
 
   @override
+  String get designPollNoDeadline => RasqLangOverride.text(localeName, domain, 'designPollNoDeadline') ?? base.designPollNoDeadline;
+
+  @override
   String get designPollSubmit => RasqLangOverride.text(localeName, domain, 'designPollSubmit') ?? base.designPollSubmit;
+
+  @override
+  String designPollUntil(String time) => RasqLangOverride.text(localeName, domain, 'designPollUntil', {'time': time}) ?? base.designPollUntil(time);
+
+  @override
+  String get designPollViewResults => RasqLangOverride.text(localeName, domain, 'designPollViewResults') ?? base.designPollViewResults;
 
   @override
   String get designPollVote => RasqLangOverride.text(localeName, domain, 'designPollVote') ?? base.designPollVote;

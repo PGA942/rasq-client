@@ -55,5 +55,10 @@
   "designTimeDaysAgo": "{count, plural, other{{count} 天前}}",
   "designErrorRetry": "重試",
   "designProfileCountPrivate": "不公開",
-  "designProfileCountFollowersOnly": "僅對粉絲公開"
+  "designProfileCountFollowersOnly": "僅對粉絲公開",
+  "designPollViewResults": "不投票，查看結果",
+  "designPollBackToVote": "返回投票",
+  "designPollNoDeadline": "無期限",
+  "designPollUntil": "截止 {time}",
+  "designPollCountsHidden": "票數在截止前不公開"
 }

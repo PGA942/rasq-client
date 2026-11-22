@@ -4608,6 +4608,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCreatePluginGone => '(Plugin button unavailable)';
 
   @override
+  String get homePollVoteFailed => 'Couldn\'t send your vote';
+
+  @override
+  String get homePollUnsupported => 'This SNS plugin doesn\'t support voting';
+
+  @override
   String get iconThemeEditorTitle => 'Embed a theme in your icon';
 
   @override
@@ -12091,6 +12097,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePostYou => 'You';
+
+  @override
+  String get profilePostErrorVoted => 'You\'ve already voted';
 
   @override
   String get quickPickEmojiTitle => 'Quick emoji';

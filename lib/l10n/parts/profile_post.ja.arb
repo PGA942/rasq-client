@@ -60,5 +60,6 @@
   "profilePostNoQueues": "キューはありません",
   "profilePostReactionsTitle": "リアクション",
   "profilePostYou": "あなた",
-  "@profilePostYou": {"description": "キューの欄で、自分が付けた絵の印"}
+  "@profilePostYou": {"description": "キューの欄で、自分が付けた絵の印"},
+  "profilePostErrorVoted": "すでに投票しています"
 }

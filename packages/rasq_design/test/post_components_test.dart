@@ -133,6 +133,56 @@ void main() {
       expect(find.text('投票する'), findsNothing);
     });
 
+    testWidgets('D-645: 期限は残りと日時。期限が無ければ「期限なし」', (tester) async {
+      await tester.pumpWidget(wrap(RasqPollWidget(poll: Poll(options: options, expiresAt: DateTime(2026, 8, 22, 15)), now: when, onVote: (_) {})));
+      expect(find.text('残り 3時間'), findsOneWidget);
+      expect(find.text('2026/08/22 15:00 まで'), findsOneWidget);
+      await tester.pumpWidget(wrap(RasqPollWidget(poll: const Poll(options: options), now: when, onVote: (_) {})));
+      expect(find.text('期限なし'), findsOneWidget);
+    });
+
+    testWidgets('D-645: 灰色にしない(選択肢・票数・期限・結果はテーマの強調色)', (tester) async {
+      final primary = RasqTheme.light().colorScheme.primary;
+      Color? colour(String text) => tester.widget<Text>(find.text(text)).style?.color;
+      for (final onVote in <ValueChanged<Set<int>>?>[(_) {}, null]) {
+        await tester.pumpWidget(wrap(RasqPollWidget(poll: const Poll(options: options), now: when, onVote: onVote)));
+        expect((colour('猫派'), colour('4票'), colour('期限なし')), (primary, primary, primary));
+      }
+      await tester.pumpWidget(wrap(RasqPollWidget(poll: const Poll(options: options, votedIndices: {0}), now: when)));
+      expect(colour('75%'), primary);
+    });
+
+    testWidgets('D-645: 投票せずに結果を見る → 投票に戻る。複数選択の選びかけは残る', (tester) async {
+      Set<int>? voted;
+      Widget widget() => wrap(RasqPollWidget(poll: Poll(options: [...options], multiple: true), now: when, onVote: (s) => voted = s));
+      await tester.pumpWidget(widget());
+      await tester.tap(find.text('猫派'));
+      await tester.pump();
+      await tester.tap(find.text('投票せずに結果を見る'));
+      await tester.pump();
+      expect(find.text('75%'), findsOneWidget);
+      expect(find.text('投票する'), findsNothing);
+      await tester.tap(find.text('投票に戻る'));
+      await tester.pump();
+      await tester.pumpWidget(widget()); // 同じ中身で作り直されても
+      await tester.tap(find.text('投票する'));
+      expect(voted, {0});
+    });
+
+    testWidgets('D-645: 投票できない人には結果。伏せた票数は 0 と見せない', (tester) async {
+      await tester.pumpWidget(wrap(RasqPollWidget(poll: const Poll(options: options, canVote: false), now: when)));
+      expect(find.text('75%'), findsOneWidget);
+      expect(find.text('投票せずに結果を見る'), findsNothing);
+      const hidden = [PollOption(text: '猫派'), PollOption(text: '犬派')];
+      await tester.pumpWidget(wrap(RasqPollWidget(poll: const Poll(options: hidden, countsHidden: true), now: when, onVote: (_) {})));
+      expect(find.text('投票せずに結果を見る'), findsNothing);
+      expect(find.text('0票'), findsNothing);
+      expect(find.text('票数は締め切りまで非公開'), findsOneWidget);
+      await tester.pumpWidget(wrap(RasqPollWidget(poll: const Poll(options: hidden, countsHidden: true, votedIndices: {1}), now: when)));
+      expect(find.text('0%'), findsNothing);
+      expect(find.byIcon(Icons.check), findsOneWidget);
+    });
+
     testWidgets('read-only (no onVote) keeps options but disabled', (tester) async {
       await tester.pumpWidget(wrap(RasqPollWidget(poll: const Poll(options: options), now: when)));
       await tester.tap(find.text('猫派'));

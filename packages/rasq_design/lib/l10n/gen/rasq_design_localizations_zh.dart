@@ -257,6 +257,23 @@ class RasqDesignLocalizationsZh extends RasqDesignLocalizations {
   String get designProfileCountFollowersOnly => '仅对粉丝公开';
 
   @override
+  String get designPollViewResults => '不投票，查看结果';
+
+  @override
+  String get designPollBackToVote => '返回投票';
+
+  @override
+  String get designPollNoDeadline => '无期限';
+
+  @override
+  String designPollUntil(String time) {
+    return '截止 $time';
+  }
+
+  @override
+  String get designPollCountsHidden => '票数在截止前不公开';
+
+  @override
   String get designOverlayCancel => '取消';
 
   @override
@@ -532,6 +549,23 @@ class RasqDesignLocalizationsZhHant extends RasqDesignLocalizationsZh {
 
   @override
   String get designProfileCountFollowersOnly => '僅對粉絲公開';
+
+  @override
+  String get designPollViewResults => '不投票，查看結果';
+
+  @override
+  String get designPollBackToVote => '返回投票';
+
+  @override
+  String get designPollNoDeadline => '無期限';
+
+  @override
+  String designPollUntil(String time) {
+    return '截止 $time';
+  }
+
+  @override
+  String get designPollCountsHidden => '票數在截止前不公開';
 
   @override
   String get designOverlayCancel => '取消';
