@@ -195,6 +195,25 @@ void main() {
     expect(find.text('隠した本文'), findsNothing, reason: '開いても CW は CW のまま');
   });
 
+  testWidgets('CW の長文は既読でも畳まない: スレッドでも、戻った TL でも注意書きのまま (D-652)', (tester) async {
+    final p = post('p', '秘密の本文 ' * 40, cw: 'ネタバレ注意', media: [gif('cw')]);
+    await pump(tester, [p], thread: Thread(post: p));
+    await tester.tap(find.text('ネタバレ注意'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PostDetailScreen), findsOneWidget);
+    void hidden() {
+      expect(find.text('ネタバレ注意'), findsWidgets);
+      expect(find.textContaining('秘密の本文', findRichText: true), findsNothing);
+      expect(find.byType(RasqCollapsedPost), findsNothing);
+    }
+
+    hidden();
+    await tester.tap(find.byTooltip('戻る').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(PostDetailScreen), findsNothing);
+    hidden();
+  });
+
   testWidgets('TL のバーをつまんで動かせる (D-651)', (tester) async {
     await pump(tester, [for (var i = 0; i < 60; i++) post('$i', '投稿 $i')]);
     final list = find.descendant(of: find.byType(RasqSlideBar), matching: find.byType(CustomScrollView)).first;

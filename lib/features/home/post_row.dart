@@ -303,7 +303,9 @@ class _PostRowState extends ConsumerState<PostRow> {
 
     // 省略表示: 既読かつ長文の投稿は先頭数行 + 「展開する」(Store 状態 → props).
     final lineCount = '\n'.allMatches(post.body).length + 1;
-    final collapsible = isRead && !_expanded && !widget.initiallyExpanded && (lineCount > _collapseLines || post.body.length > 140);
+    // 注意書き(CW)のある投稿は畳まない (D-652): 畳んだ形には注意書きが無く、本文の先頭が出てしまう。本文は CW の中に隠れている。
+    final warned = post.contentWarning?.isNotEmpty ?? false;
+    final collapsible = !warned && isRead && !_expanded && !widget.initiallyExpanded && (lineCount > _collapseLines || post.body.length > 140);
 
     final memo = _parsed;
     final parsed = memo != null && memo.body == post.body && memo.name == post.author.displayName && identical(memo.emojis, emojis)
