@@ -231,6 +231,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final pageTheme = _pageTheme(thread.value, gate.filterPosts);
     return ThemedSurface(
       spec: pageTheme?.spec,
+      followBrightness: ref.watch(themeFollowBrightnessProvider),
       child: PrimaryScrollController(controller: _scroll, child: Scaffold(
         appBar: RasqPageHeader(
           title: context.l10n.postDetailTitle,
@@ -330,7 +331,7 @@ class _ThreadBody extends ConsumerWidget {
         (d.counts['reply'] ?? 0) > 0 ||
         (replyAction != null && (ref.watch(actionStateOfProvider((postKey: d.key, actionId: replyAction.id))).count ?? 0) > 0);
     final list = ListView(controller: scroll, physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.only(bottom: 24), children: [
-      if (atmos != null) TagThemeBanner(entry: atmos, caption: context.l10n.atmosThreadCaption),
+      if (atmos != null) TagThemeBanner(entry: atmos, caption: context.l10n.atmosThreadCaption, followBrightness: ref.watch(themeFollowBrightnessProvider)),
       // 1 つ前の投稿(ancestors)は省略タイル (D-069: ワイヤーフレーム p.5
       // 「1件の添付リンク」の形)でスレッド線を繋ぐ。タップでその場でふつうの形に (D-650)。
       for (final (i, a) in ancestors.indexed) ThreadParentRow(key: ValueKey('threadAncestor.${a.key}'), post: a, actions: actions, lineAbove: i > 0),

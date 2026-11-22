@@ -5544,6 +5544,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'themeColorScheme': [],
     'themeDarkOnly': [],
     'themeDarkOnlyNotice': ['name'],
+    'themeDisplayFollowBrightness': [],
+    'themeDisplayFollowBrightnessSubtitle': [],
     'themeDisplayOverPlugin': [],
     'themeDisplayOverPluginSubtitle': [],
     'themeDisplayTitle': [],
@@ -22771,6 +22773,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String themeDarkOnlyNotice(String name) => RasqLangOverride.text(localeName, domain, 'themeDarkOnlyNotice', {'name': name}) ?? base.themeDarkOnlyNotice(name);
+
+  @override
+  String get themeDisplayFollowBrightness => RasqLangOverride.text(localeName, domain, 'themeDisplayFollowBrightness') ?? base.themeDisplayFollowBrightness;
+
+  @override
+  String get themeDisplayFollowBrightnessSubtitle => RasqLangOverride.text(localeName, domain, 'themeDisplayFollowBrightnessSubtitle') ?? base.themeDisplayFollowBrightnessSubtitle;
 
   @override
   String get themeDisplayOverPlugin => RasqLangOverride.text(localeName, domain, 'themeDisplayOverPlugin') ?? base.themeDisplayOverPlugin;

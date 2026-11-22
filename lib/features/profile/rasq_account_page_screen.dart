@@ -29,7 +29,7 @@ import '../collections/rasq_collection_tile.dart';
 import '../collections/rasq_collections.dart';
 import '../custom/custom_profile.dart';
 import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
-import '../theme/theme_display.dart' show ThemeOrigin, ThemedSurface, watchThemeVisible;
+import '../theme/theme_display.dart' show ThemeOrigin, ThemedSurface, watchThemeVisible, themeFollowBrightnessProvider;
 import 'rasq_post_tile.dart';
 
 /// RASQ アカウントページ (D-270 / S-021)。
@@ -80,6 +80,7 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
     final pageTheme = iconSpec != null && watchThemeVisible(ref, origin: ThemeOrigin.icon, spec: iconSpec) ? iconSpec : null;
     return ThemedSurface(
       spec: pageTheme,
+      followBrightness: ref.watch(themeFollowBrightnessProvider),
       child: Scaffold(
       appBar: RasqPageHeader(
         title: '@${widget.handle}',

@@ -5307,6 +5307,8 @@
   "themeImport": "從檔案載入（.rspkg / .rasqpkg）",
   "themeImportSubtitle": "載入自己製作的主題",
   "themeImportDetail": "用 rasq build 製作的主題套件。不含程式碼，因此即使未經審核也可直接使用",
+  "themeDisplayFollowBrightness": "允許主題切換淺色 / 深色",
+  "themeDisplayFollowBrightnessSubtitle": "關閉時，只顯示有適合你的淺色 / 深色設定之配色的主題",
   "trendTitle": "趨勢",
   "trendTabNotes": "貼文",
   "trendTabFollowing": "追蹤中",

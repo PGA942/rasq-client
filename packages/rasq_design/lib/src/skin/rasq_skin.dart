@@ -5,7 +5,7 @@ import '../theme/rasq_theme.dart';
 /// 着せ替え (D-335、契約 v0.16 §2.12 `kind: "theme"`)。
 ///
 /// 着せ替えパック(wasm を持たない配布物)のマニフェストの `theme` を読んだもの。ホストで同時に効くのは 1 つ。
-/// - `colors` = Material の ColorScheme の一部を上書き(明 / 暗ごと)
+/// - `colors` = Material の ColorScheme の一部を上書き(明 / 暗ごと)。`hover`(v0.31)= ホバー・押下・フォーカスの色
 /// - `icons` = 名前で指すアイコンの差し替え(別の Material アイコン、またはパックの画像)。[RasqSkinIcon] で描く
 /// - `surfaces` = 面(`app` / `postTile` / `fow` / `actionButton`)の背景色・角丸・画像のレイヤー。[RasqSkinned] で描く
 ///   レイヤーは `below`(中身の下 = 背景)か `above`(中身の上に重ねる、触れない)。画像か**グラデーション**(v0.17、D-337)、
@@ -115,10 +115,12 @@ class RasqSkin {
     final app = surfaces[RasqSkinSurfaceId.app];
     final see = app != null && (app.layers.any((l) => !l.above) || app.color != null);
     // 部品のテーマ(見出し・タブ・本文の文字色など)も新しい色で塗り直す。
-    return RasqTheme.recolor(base, scheme).copyWith(
+    final data = RasqTheme.recolor(base, scheme).copyWith(
       scaffoldBackgroundColor: see ? Colors.transparent : (colors[base.brightness]?['surface'] ?? base.scaffoldBackgroundColor),
       canvasColor: colors[base.brightness]?['surface'] ?? base.canvasColor,
     );
+    final hover = colors[base.brightness]?[hoverKey];
+    return hover == null ? data : RasqTheme.withHover(data, hover);
   }
 
   /// 面の文字色 (v0.17) を当てたテーマ(onSurface / onSurfaceVariant / アイコン / 本文の色)。
@@ -133,6 +135,12 @@ class RasqSkin {
 
   static const colorKeys = {'primary', 'onPrimary', 'secondary', 'onSecondary', 'tertiary', 'error', 'surface', 'onSurface', 'onSurfaceVariant', 'surfaceContainer', 'surfaceContainerHigh', 'surfaceContainerHighest', 'outline', 'outlineVariant'};
 
+  /// `colors` の中の、ColorScheme ではないキー: ホバーの色(契約 v0.31)。
+  static const hoverKey = 'hover';
+
+  /// `hover` を `#RRGGBB` で書いたときに重ねる濃さ。`#AARRGGBB` はその不透明度のまま。
+  static const hoverAlpha = 0.24;
+
   /// `#RRGGBB` / `#AARRGGBB`(Flutter の Color と同じ並び)。
   static Color? parseColor(Object? raw) {
     if (raw is! String || !raw.startsWith('#')) return null;
@@ -141,6 +149,12 @@ class RasqSkin {
     final v = int.tryParse(hex, radix: 16);
     if (v == null) return null;
     return Color(hex.length == 6 ? 0xFF000000 | v : v);
+  }
+
+  static Color? _hover(Object? raw) {
+    final c = parseColor(raw);
+    if (c == null) return null;
+    return (raw as String).length == 7 ? c.withValues(alpha: hoverAlpha) : c;
   }
 
   static const _fits = {'cover': BoxFit.cover, 'contain': BoxFit.contain, 'fill': BoxFit.fill, 'fitWidth': BoxFit.fitWidth, 'fitHeight': BoxFit.fitHeight, 'none': BoxFit.none, 'scaleDown': BoxFit.scaleDown};
@@ -183,7 +197,10 @@ class RasqSkin {
     if (theme['colors'] case final Map<Object?, Object?> cs) {
       for (final (key, b) in [('light', Brightness.light), ('dark', Brightness.dark)]) {
         if (cs[key] case final Map<Object?, Object?> m) {
-          colors[b] = {for (final e in m.entries) if (e.key is String && colorKeys.contains(e.key)) e.key as String: ?parseColor(e.value)};
+          colors[b] = {
+            for (final e in m.entries) if (e.key is String && colorKeys.contains(e.key)) e.key as String: ?parseColor(e.value),
+            hoverKey: ?_hover(m[hoverKey]),
+          };
         }
       }
     }

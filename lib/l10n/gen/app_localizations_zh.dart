@@ -20067,6 +20067,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeUnmute => '解除';
 
   @override
+  String get themeDisplayFollowBrightness => '允许主题切换浅色 / 深色';
+
+  @override
+  String get themeDisplayFollowBrightnessSubtitle =>
+      '关闭时，只显示有适合你的浅色 / 深色设置的配色的主题';
+
+  @override
   String get trendTitle => '趋势';
 
   @override
@@ -41447,6 +41454,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get themeImportDetail => '用 rasq build 製作的主題套件。不含程式碼，因此即使未經審核也可直接使用';
+
+  @override
+  String get themeDisplayFollowBrightness => '允許主題切換淺色 / 深色';
+
+  @override
+  String get themeDisplayFollowBrightnessSubtitle =>
+      '關閉時，只顯示有適合你的淺色 / 深色設定之配色的主題';
 
   @override
   String get trendTitle => '趨勢';

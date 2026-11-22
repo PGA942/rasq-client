@@ -11,10 +11,11 @@ import 'icon_theme_codec.dart';
 /// - [frames] = 背景に置く SVG(**ID で置き場から引く**、D-579)。
 /// - [scope] = どこに効くか(プロフィール / スレッド / ハッシュタグ)。[triggers] = Atmos のきっかけ(ハッシュタグで
 ///   アイコンを付ける / アクションで SVG アニメーション)。
-/// - JSON の `v` は形の版(今は 1)。知らない項目は読み飛ばす。
+/// - [look] = 明暗ごとの色・明暗の指定・ホバーの色 (D-661)。JSON で配るテーマ(Atmos / コミュハッシュタグ)だけ。アイコンには入らない。
+/// - JSON の `v` は形の版(今は 1)。知らない項目は読み飛ばす(`look` を足しても 1 のまま = 古いアプリは `basic` で出す)。
 @immutable
 class RasqThemeSpec {
-  const RasqThemeSpec({required this.basic, this.ext, this.frames = const [], this.scope = const RasqThemeScope.profile(), this.triggers = const [], this.source = RasqThemeSource.iconEmbed});
+  const RasqThemeSpec({required this.basic, this.ext, this.frames = const [], this.scope = const RasqThemeScope.profile(), this.triggers = const [], this.source = RasqThemeSource.iconEmbed, this.look});
 
   /// アイコンから読み戻したテーマ(拡張領域が読めなければ基本だけ)。
   factory RasqThemeSpec.fromIcon(IconThemeDecoded d, {List<RasqThemeFrameRef> frames = const []}) => RasqThemeSpec(basic: d.theme!, ext: d.ext, frames: frames);
@@ -25,22 +26,25 @@ class RasqThemeSpec {
   final RasqThemeScope scope;
   final List<RasqThemeTrigger> triggers;
   final RasqThemeSource source;
+  final RasqThemeLook? look;
 
   static const version = 1;
 
-  RasqThemeSpec copyWith({IconThemeBasic? basic, IconThemeExt? ext, bool clearExt = false, List<RasqThemeFrameRef>? frames, RasqThemeScope? scope, List<RasqThemeTrigger>? triggers, RasqThemeSource? source}) => RasqThemeSpec(
+  RasqThemeSpec copyWith({IconThemeBasic? basic, IconThemeExt? ext, bool clearExt = false, List<RasqThemeFrameRef>? frames, RasqThemeScope? scope, List<RasqThemeTrigger>? triggers, RasqThemeSource? source, RasqThemeLook? look}) => RasqThemeSpec(
         basic: basic ?? this.basic,
         ext: clearExt ? null : (ext ?? this.ext),
         frames: frames ?? this.frames,
         scope: scope ?? this.scope,
         triggers: triggers ?? this.triggers,
         source: source ?? this.source,
+        look: look ?? this.look,
       );
 
   Map<String, Object?> toJson() => {
         'v': version,
         'source': source.name,
         'basic': basic.toJson(),
+        if (look != null) 'look': look!.toJson(),
         if (ext != null) 'ext': _extToJson(ext!),
         if (frames.isNotEmpty) 'frames': [for (final f in frames) f.toJson()],
         'scope': scope.toJson(),
@@ -57,6 +61,7 @@ class RasqThemeSpec {
     return RasqThemeSpec(
       basic: basic,
       ext: _extFromJson(json['ext']),
+      look: RasqThemeLook.fromJson(json['look']),
       frames: [for (final f in (json['frames'] as List? ?? const [])) ?RasqThemeFrameRef.fromJson(f)],
       scope: RasqThemeScope.fromJson(json['scope']) ?? const RasqThemeScope.profile(),
       triggers: [for (final t in (json['triggers'] as List? ?? const [])) ?RasqThemeTrigger.fromJson(t)],
@@ -66,11 +71,74 @@ class RasqThemeSpec {
 
   @override
   bool operator ==(Object other) =>
-      other is RasqThemeSpec && other.basic == basic && other.ext == ext && listEquals(other.frames, frames) && other.scope == scope && listEquals(other.triggers, triggers) && other.source == source;
+      other is RasqThemeSpec && other.basic == basic && other.ext == ext && listEquals(other.frames, frames) && other.scope == scope && listEquals(other.triggers, triggers) && other.source == source && other.look == look;
 
   @override
-  int get hashCode => Object.hash(basic, ext, Object.hashAll(frames), scope, Object.hashAll(triggers), source);
+  int get hashCode => Object.hash(basic, ext, Object.hashAll(frames), scope, Object.hashAll(triggers), source, look);
 }
+
+/// テーマの明暗の指定 (D-661)。
+enum RasqThemeMode {
+  /// 見る人に合わせる(合う色が無ければ、ある方の明暗)。
+  auto,
+
+  /// そのページだけ暗く。
+  dark,
+
+  /// そのページだけ明るく。
+  light,
+}
+
+/// 明暗の片方の色 (D-661)。省いたものは [RasqThemeSpec.basic] の値。
+@immutable
+class RasqThemePalette {
+  const RasqThemePalette({this.bg, this.text, this.accent, this.hover});
+  final List<int>? bg;
+  final List<int>? text;
+  final List<int>? accent;
+
+  /// マウスを乗せた・押した・フォーカスしたときに、中身の下へ 24% で重ねる色。省略は文字色の 8%。
+  final List<int>? hover;
+
+  Map<String, Object?> toJson() => {if (bg != null) 'bg': bg, if (text != null) 'text': text, if (accent != null) 'accent': accent, if (hover != null) 'hover': hover};
+
+  /// 読めない色は、その色だけ捨てる。
+  static RasqThemePalette? fromJson(Object? j) =>
+      j is Map ? RasqThemePalette(bg: _rgb(j['bg']), text: _rgb(j['text']), accent: _rgb(j['accent']), hover: _rgb(j['hover'])) : null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RasqThemePalette && listEquals(other.bg, bg) && listEquals(other.text, text) && listEquals(other.accent, accent) && listEquals(other.hover, hover);
+  @override
+  int get hashCode => Object.hashAll([...?bg, '|', ...?text, '|', ...?accent, '|', ...?hover]);
+}
+
+/// テーマの見え方 `look` (D-661、docs/TAG_THEMES.md の 1.1): 明暗の指定と、明暗それぞれの色。
+@immutable
+class RasqThemeLook {
+  const RasqThemeLook({this.mode = RasqThemeMode.auto, this.dark, this.light});
+  final RasqThemeMode mode;
+  final RasqThemePalette? dark;
+  final RasqThemePalette? light;
+
+  Map<String, Object?> toJson() => {if (mode != RasqThemeMode.auto) 'mode': mode.name, if (dark != null) 'dark': dark!.toJson(), if (light != null) 'light': light!.toJson()};
+
+  /// 読めない所だけ捨てる(知らない `mode` は auto)。何も残らなければ null = 指定なし。
+  static RasqThemeLook? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final mode = RasqThemeMode.values.where((m) => m.name == j['mode']).firstOrNull ?? RasqThemeMode.auto;
+    final dark = RasqThemePalette.fromJson(j['dark']), light = RasqThemePalette.fromJson(j['light']);
+    if (mode == RasqThemeMode.auto && dark == null && light == null) return null;
+    return RasqThemeLook(mode: mode, dark: dark, light: light);
+  }
+
+  @override
+  bool operator ==(Object other) => other is RasqThemeLook && other.mode == mode && other.dark == dark && other.light == light;
+  @override
+  int get hashCode => Object.hash(mode, dark, light);
+}
+
+List<int>? _rgb(Object? v) => v is List && v.length == 3 && v.every((e) => e is int && e >= 0 && e <= 255) ? v.cast<int>() : null;
 
 /// テーマの出どころ。
 enum RasqThemeSource {
@@ -204,9 +272,8 @@ enum RasqThemeMotion {
 
 IconThemeBasic? _basicFromJson(Object? j) {
   if (j is! Map) return null;
-  List<int>? rgb(Object? v) => v is List && v.length == 3 && v.every((e) => e is int && e >= 0 && e <= 255) ? v.cast<int>() : null;
   int n(Object? v, int def, int max) => v is int && v >= 0 && v <= max ? v : def;
-  final bg = rgb(j['bg']), text = rgb(j['text']), accent = rgb(j['accent']);
+  final bg = _rgb(j['bg']), text = _rgb(j['text']), accent = _rgb(j['accent']);
   if (bg == null || text == null || accent == null) return null;
   final hint = j['hint'];
   return IconThemeBasic(

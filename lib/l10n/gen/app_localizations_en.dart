@@ -21174,6 +21174,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeUnmute => 'Unmute';
 
   @override
+  String get themeDisplayFollowBrightness => 'Let themes switch light / dark';
+
+  @override
+  String get themeDisplayFollowBrightnessSubtitle =>
+      'When off, themes are shown only if they have colors for your light or dark setting';
+
+  @override
   String get trendTitle => 'Trends';
 
   @override

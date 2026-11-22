@@ -20376,6 +20376,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themeUnmute => '解除';
 
   @override
+  String get themeDisplayFollowBrightness => '테마가 라이트/다크를 바꾸도록 허용';
+
+  @override
+  String get themeDisplayFollowBrightnessSubtitle =>
+      '끄면 내 라이트/다크 설정에 맞는 색이 있는 테마만 표시합니다';
+
+  @override
   String get trendTitle => '트렌드';
 
   @override

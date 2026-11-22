@@ -5307,6 +5307,8 @@
   "themeImport": "파일에서 불러오기(.rspkg / .rasqpkg)",
   "themeImportSubtitle": "직접 만든 테마를 불러옵니다",
   "themeImportDetail": "rasq build로 만든 테마 팩. 코드를 포함하지 않으므로 심사 전이라도 그대로 사용할 수 있습니다",
+  "themeDisplayFollowBrightness": "테마가 라이트/다크를 바꾸도록 허용",
+  "themeDisplayFollowBrightnessSubtitle": "끄면 내 라이트/다크 설정에 맞는 색이 있는 테마만 표시합니다",
   "trendTitle": "트렌드",
   "trendTabNotes": "노트",
   "trendTabFollowing": "팔로잉",

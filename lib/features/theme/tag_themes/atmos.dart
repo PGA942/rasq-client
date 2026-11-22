@@ -8,6 +8,7 @@ import '../icon_theme/icon_theme_backdrop.dart';
 import '../icon_theme/rasq_theme_spec.dart';
 import '../icon_theme/theme_frames.dart';
 import '../theme_display.dart';
+import '../theme_look.dart';
 import 'tag_themes.dart';
 
 /// RASQ Atmos (D-584) とコミュハッシュタグのテーマ (D-583) の描き方。
@@ -144,21 +145,26 @@ class TagThemeSurface extends StatelessWidget {
 
 /// テーマの帯: タグの名前と一言を、テーマの背景の上にテーマの文字色で。
 class TagThemeBanner extends StatelessWidget {
-  const TagThemeBanner({super.key, required this.entry, required this.caption, this.height = 72});
+  const TagThemeBanner({super.key, required this.entry, required this.caption, this.height = 72, this.followBrightness = true});
   final TagThemeEntry entry;
   final String caption;
   final double height;
 
+  /// [themeFollowBrightnessProvider]。false で自分の明暗に合う色が無ければ、帯はアプリの色で出す (D-661)。
+  final bool followBrightness;
+
   @override
   Widget build(BuildContext context) {
-    final text = themeColor(entry.spec.basic.text);
+    final theme = Theme.of(context);
+    final look = resolveThemeLook(entry.spec, theme.brightness, followBrightness: followBrightness);
+    final text = look == null ? theme.colorScheme.onSurface : themeColor(look.spec.basic.text);
+    Widget backdrop(Widget child) => look == null ? child : IconThemeBackdrop(spec: look.spec, child: child);
     return SizedBox(
       key: ValueKey('tagTheme.banner.${entry.kind.name}.${entry.tag}'),
       height: height,
       child: ClipRect(
-        child: IconThemeBackdrop(
-          spec: entry.spec,
-          child: Padding(
+        child: backdrop(
+          Padding(
             // 低い帯(一覧の 56)では上下の余白を詰める。
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: height < 64 ? 4 : 10),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [

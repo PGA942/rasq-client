@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import '../notify/push_fcm.dart' show pushBridgeProvider;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -113,7 +114,14 @@ class RasqApp extends ConsumerWidget {
           ),
           // 着せ替え (D-335): アプリの一番下に `app` の面(背景色 + 画像のレイヤー。Scaffold は透明になっている)。
           // 開発者モード (D-362): 部品が細かい説明を出すかを読む。
-          child: RasqDeveloperMode(enabled: developerMode, child: RasqSkinScope(skin: skin, child: RasqSkinned(surface: RasqSkinSurfaceId.app, stable: true, child: child!))),
+          child: RasqDeveloperMode(
+            enabled: developerMode,
+            // 時計・電池の既定 (D-661): 明暗を変えたテーマのページ([ThemedSurface])から戻ったとき、その色が残らないように。
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: rasqStatusBarStyle(Theme.of(context).brightness),
+              child: RasqSkinScope(skin: skin, child: RasqSkinned(surface: RasqSkinSurfaceId.app, stable: true, child: child!)),
+            ),
+          ),
         );
       },
       routerConfig: router,

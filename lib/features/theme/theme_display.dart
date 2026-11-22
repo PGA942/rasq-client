@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
@@ -10,8 +11,9 @@ import 'package:rasq_store/rasq_store.dart';
 
 import '../../session/session_providers.dart';
 import '../settings/settings_dsl.dart';
-import 'icon_theme/icon_theme_backdrop.dart' show IconThemeBackdrop, iconThemeBackground, themeColor;
+import 'icon_theme/icon_theme_backdrop.dart' show IconThemeBackdrop, iconThemeBackground;
 import 'icon_theme/rasq_theme_spec.dart';
+import 'theme_look.dart';
 import 'theme_packs.dart' show activeSkinProvider, themeSettingsArea;
 
 /// ほかの人のテーマを、どこに・どれだけ出すか (D-587)。
@@ -25,6 +27,8 @@ import 'theme_packs.dart' show activeSkinProvider, themeSettingsArea;
 ///   ①着せ替えとどちらを優先するか(既定 = 着せ替え。着せ替えを選んでいないときは、いつも出す)
 ///   ②どの人のものを出すか(フォローしている人だけ / 全員 / 出さない。既定 = 全員)。
 ///   Atmos / コミュハッシュタグの「フォローしている人だけ」は、その投稿の作者で決める(タグのページは作者がいないので出す)。
+/// - **明暗** (D-661): テーマが明暗を指定していれば、そのページだけ従う(既定)。設定「テーマに明暗の切替を任せる」を切れば、
+///   自分の明暗に合う色のあるテーマだけを出す。
 /// - **個別ミュート**: テーマの**値**(色・拡張・フレーム・きっかけ)のハッシュで覚える。同じ値のテーマは、誰のものでも出さない。
 ///   入口はテーマを出しているページの「…」、解除は設定の「ミュートしたテーマ」。
 enum ThemeOrigin {
@@ -42,6 +46,7 @@ enum ThemeDisplayScope { followees, all, off }
 
 String _scopeKey(ThemeOrigin o) => 'display.${o.name}.scope';
 String _overPluginKey(ThemeOrigin o) => 'display.${o.name}.overPlugin';
+const _followBrightnessKey = 'display.followBrightness';
 const mutedThemesKey = 'mutedThemes';
 
 /// ミュートしておける数(古いものから捨てる)。
@@ -58,6 +63,14 @@ final themeOverPluginProvider = Provider.family<bool, ThemeOrigin>((ref, o) {
   final v = ref.watch(settingsAreaProvider(themeSettingsArea)).value?[_overPluginKey(o)];
   return v is bool ? v : o != ThemeOrigin.atmos;
 });
+
+/// テーマに、そのページの明暗を変えられてよいか (D-661)。既定 true。種類で分けない。
+final themeFollowBrightnessProvider = Provider<bool>((ref) {
+  final v = ref.watch(settingsAreaProvider(themeSettingsArea)).value?[_followBrightnessKey];
+  return v is bool ? v : true;
+});
+
+Future<void> setThemeFollowBrightness(WidgetRef ref, bool v) => ref.read(settingsAreaProvider(themeSettingsArea).notifier).set(_followBrightnessKey, v);
 
 Future<void> setThemeDisplayScope(WidgetRef ref, ThemeOrigin o, ThemeDisplayScope s) => ref.read(settingsAreaProvider(themeSettingsArea).notifier).set(_scopeKey(o), s.name);
 Future<void> setThemeOverPlugin(WidgetRef ref, ThemeOrigin o, bool v) => ref.read(settingsAreaProvider(themeSettingsArea).notifier).set(_overPluginKey(o), v);
@@ -179,42 +192,23 @@ class _FollowLookup {
 // ── 出すかどうか ──────────────────────────────────────
 
 /// このテーマを、いまこの場所に出すか。[author] = 持ち主(タグのページなど、持ち主のいないものは null = 「フォローしている人だけ」でも出す)。
-/// [surface] = ページの色と背景を替えるもの(着せ替えとの優先を見る)。Atmos の名前の横のアイコン・アニメーションは false。
+/// [surface] = ページの色と背景を替えるもの(着せ替えとの優先と、明暗 (D-661) を見る)。Atmos の名前の横のアイコン・アニメーションは false。
 bool watchThemeVisible(WidgetRef ref, {required ThemeOrigin origin, required RasqThemeSpec spec, ThemeAuthor? author, bool surface = true}) {
   final scope = ref.watch(themeDisplayScopeProvider(origin));
   if (scope == ThemeDisplayScope.off) return false;
   if (ref.watch(mutedThemeHashesProvider).contains(themeValueHash(spec))) return false;
   if (surface && ref.watch(activeSkinProvider) != null && !ref.watch(themeOverPluginProvider(origin))) return false;
+  if (surface && !ref.watch(themeFollowBrightnessProvider) && resolveThemeLook(spec, Theme.of(ref.context).brightness, followBrightness: false) == null) return false;
   if (scope == ThemeDisplayScope.followees && author != null && ref.watch(authorFollowedProvider(author)) != true) return false;
   return true;
 }
 
-/// テーマ → 着せ替えと同じ形(色の上書き + 一番下の面)。色は明るさに関わらず同じ(テーマの持ち主が選んだ組み合わせ)。
-RasqSkin themeSpecSkin(RasqThemeSpec spec) {
-  final b = spec.basic;
-  final bg = themeColor(b.bg), text = themeColor(b.text), accent = themeColor(b.accent);
-  Color mix(double t) => Color.lerp(bg, text, t)!;
-  final onAccent = accent.computeLuminance() > 0.5 ? Colors.black : Colors.white;
-  final colors = <String, Color>{
-    'primary': accent,
-    'onPrimary': onAccent,
-    'secondary': accent,
-    'onSecondary': onAccent,
-    'tertiary': accent,
-    'surface': bg,
-    'onSurface': text,
-    'onSurfaceVariant': text.withValues(alpha: 0.72),
-    'surfaceContainer': mix(0.06),
-    'surfaceContainerHigh': mix(0.10),
-    'surfaceContainerHighest': mix(0.14),
-    'outline': text.withValues(alpha: 0.42),
-    'outlineVariant': text.withValues(alpha: 0.2),
-  };
-  final deco = iconThemeBackground(b) as BoxDecoration;
+/// テーマ → 着せ替えと同じ形の、一番下の面。色は [themeLookData] が [ThemeData] で届ける。
+RasqSkin _lookSkin(ResolvedThemeLook look) {
+  final deco = iconThemeBackground(look.spec.basic) as BoxDecoration;
   return RasqSkin(
-    id: 'rasq.theme.${themeValueHash(spec)}',
+    id: 'rasq.theme.${themeValueHash(look.spec)}',
     name: '',
-    colors: {Brightness.light: colors, Brightness.dark: colors},
     surfaces: {
       RasqSkinSurfaceId.app: RasqSkinSurface(color: deco.gradient == null ? deco.color : null, layers: [if (deco.gradient case final g?) RasqSkinLayer(gradient: g)]),
     },
@@ -224,9 +218,11 @@ RasqSkin themeSpecSkin(RasqThemeSpec spec) {
 /// テーマをそのページの範囲に付ける(出すかどうかは呼び元が決めた後)。[spec] が null なら何もしない。
 ///
 /// テーマの有無が後から変わっても(アイコンの読み取りは非同期)、中身(ページの状態・スクロール位置)は作り直さない。
+/// [followBrightness] = [themeFollowBrightnessProvider](false で、見る人の明暗に合う色が無ければ何もしない)。
 class ThemedSurface extends StatefulWidget {
-  const ThemedSurface({super.key, required this.spec, required this.child});
+  const ThemedSurface({super.key, required this.spec, required this.child, this.followBrightness = true});
   final RasqThemeSpec? spec;
+  final bool followBrightness;
   final Widget child;
 
   @override
@@ -236,29 +232,47 @@ class ThemedSurface extends StatefulWidget {
 class _ThemedSurfaceState extends State<ThemedSurface> {
   final _content = GlobalKey(debugLabel: 'themedSurface.content');
 
+  // 色の計算とテーマの組み立ては、元が変わったときだけ(毎回作ると、中身がテーマの変化として組み立て直される)。
+  ({RasqThemeSpec spec, bool follow, ThemeData ambient})? _from;
+  ({ResolvedThemeLook look, RasqSkin skin, ThemeData data})? _made;
+
+  void _update(RasqThemeSpec spec, ThemeData ambient) {
+    final from = _from;
+    if (from != null && from.spec == spec && from.follow == widget.followBrightness && identical(from.ambient, ambient)) return;
+    _from = (spec: spec, follow: widget.followBrightness, ambient: ambient);
+    final look = resolveThemeLook(spec, ambient.brightness, followBrightness: widget.followBrightness);
+    _made = look == null ? null : (look: look, skin: _lookSkin(look), data: themeLookData(look, ambient));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final spec = widget.spec;
     final content = KeyedSubtree(key: _content, child: widget.child);
+    final spec = widget.spec;
     if (spec == null) return content;
-    final skin = themeSpecSkin(spec);
+    _update(spec, Theme.of(context));
+    final made = _made;
+    if (made == null) return content;
+    final (:look, :skin, :data) = made;
     final app = skin.surfaces[RasqSkinSurfaceId.app]!;
-    final data = skin.applyTo(Theme.of(context));
     final on = data.colorScheme.onSurface;
-    return Theme(
-      data: data,
-      child: RasqSkinScope(
-        skin: skin,
-        // マークアップで色を指定していない文字・アイコンは、テーマの文字色に(外側の Material が決めた既定の文字色を上書き)。
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: on),
-          child: IconTheme.merge(
-            data: IconThemeData(color: on),
-            child: Stack(key: ValueKey('themedSurface.${themeValueHash(spec)}'), fit: StackFit.passthrough, children: [
-              if (app.color != null) Positioned.fill(child: IgnorePointer(child: ColoredBox(color: app.color!))),
-              for (final l in app.layers) l.build(),
-              IconThemeBackdrop.effects(spec: spec, child: content),
-            ]),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // 時計・電池の色: ページの明暗に合わせる(外に出たら RasqApp の既定へ戻る)。
+      value: rasqStatusBarStyle(look.brightness),
+      child: Theme(
+        data: data,
+        child: RasqSkinScope(
+          skin: skin,
+          // マークアップで色を指定していない文字・アイコンは、テーマの文字色に(外側の Material が決めた既定の文字色を上書き)。
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: on),
+            child: IconTheme.merge(
+              data: IconThemeData(color: on),
+              child: Stack(key: ValueKey('themedSurface.${themeValueHash(look.spec)}'), fit: StackFit.passthrough, children: [
+                if (app.color != null) Positioned.fill(child: IgnorePointer(child: ColoredBox(color: app.color!))),
+                for (final l in app.layers) l.build(),
+                IconThemeBackdrop.effects(spec: look.spec, child: content),
+              ]),
+            ),
           ),
         ),
       ),
