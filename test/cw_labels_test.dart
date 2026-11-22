@@ -21,7 +21,7 @@ import 'support/fakes.dart';
 
 final _refProvider = Provider<Ref>((ref) => ref);
 
-/// CW の中身を、クリップの見出し・目次・話題の目次・RAi の読む行に出さない (D-654)。
+/// CW の中身を、クリップの見出し・目次・話題の目次に出さない。RAi には注意書きをつけて渡す (D-654)。
 void main() {
   final acc = fakeSession().account;
   const hidden = 'ヤスダ';
@@ -107,11 +107,11 @@ void main() {
     });
   }
 
-  testWidgets('RAi の読む行(TL・1 件・スレッド・開いている画面・通知)', (tester) async {
+  testWidgets('RAi には注意書きと本文を渡す(TL・1 件・スレッド・開いている画面・通知)', (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         sessionStorageProvider.overrideWithValue(MemorySessionStorage({SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': acc.key})})),
-        pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => [post('p1', secret, cw: cw), post('p2', '読んだ')]))),
+        pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => [post('p1', '$secret${'。' * 80}', cw: cw), post('p2', '読んだ')]))),
       ],
       child: const RasqApp(),
     ));
@@ -120,8 +120,7 @@ void main() {
     final runner = RaiFunctionRunner(c.read(_refProvider));
     Future<void> check(String fn, [Map<String, String> args = const {}]) async {
       final r = await runner.run(RaiFunctionCall(name: fn, args: args));
-      expect(r.text, isNot(contains(hidden)), reason: '$fn $args');
-      expect(r.text, contains(notice), reason: '$fn $args');
+      expect(r.text, contains('$notice$secret'), reason: '$fn $args');
     }
 
     await check('timeline.list');

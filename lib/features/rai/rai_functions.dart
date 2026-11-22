@@ -387,9 +387,12 @@ class RaiFunctionRunner {
   /// 投稿 1 件 / スレッドを読ませない理由(見せない投稿 / 見守りの時間に詳細を開かせない設定。画面の詳細と同じ)。読めるなら null。
   String? _detailBlocked(Post p) => ref.read(childGateProvider).postDetailBlockReason(p);
 
+  /// RAi には CW を効かせない (D-654、ユーザー決定 2026-11-22): 本文の前に注意書きを添えて渡す
+  /// (切り詰めても注意書きが残るように前。止めるかはモデルの側のゾーニングが決める)。
+  static String _withWarning(Post p, String body) => p.hasContentWarning ? '${appL10n.homePostCw(p.contentWarning!)}$body' : body;
+
   static String _line(Post p) {
-    // CW つきは注意書きだけ: モデルの答えはそのまま画面に出る (D-654)。
-    final body = p.excerpt(appL10n).replaceAll(RegExp(r'\s+'), ' ').trim();
+    final body = _withWarning(p, p.body).replaceAll(RegExp(r'\s+'), ' ').trim();
     final n = p.reactions.values.fold(0, (a, b) => a + b);
     return '@${p.author.account.handle}: $body${n > 0 ? appL10n.raiFunctionsLineReactions(n) : ''} [${p.id}]';
   }
@@ -1058,7 +1061,7 @@ class RaiFunctionRunner {
           head = appL10n.raiFunctionsHeadListsPage;
         } else if (loc.startsWith(Routes.notifications)) {
           final page = await _session().notifications();
-          lines = [for (final n in ref.read(childGateProvider).filterNotifications(page.items)) if (keep('${n.kind.name} ${n.post?.body ?? ''}')) '${n.kind.name}: ${n.actors.map((a) => '@${a.handle}').join(', ')}${n.post == null ? '' : ' — ${raiTruncate(n.post!.excerpt(appL10n), 60)}'}'];
+          lines = [for (final n in ref.read(childGateProvider).filterNotifications(page.items)) if (keep('${n.kind.name} ${n.post?.body ?? ''}')) '${n.kind.name}: ${n.actors.map((a) => '@${a.handle}').join(', ')}${n.post == null ? '' : ' — ${_withWarning(n.post!, raiTruncate(n.post!.body, 60))}'}'];
           head = appL10n.raiFunctionsHeadNotificationsPage;
         } else if (loc.startsWith(Routes.dm)) {
           final rooms = await _session().dmRooms();
