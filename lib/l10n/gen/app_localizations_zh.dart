@@ -112,6 +112,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override
+  String get atmosPromotion => 'プロモーション';
+
+  @override
   String get backendOauthReturnToApp => '在浏览器中允许后，请返回应用（点按浏览器中的「打开 RASQ」即可返回）。';
 
   @override

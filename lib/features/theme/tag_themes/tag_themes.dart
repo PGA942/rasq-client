@@ -148,16 +148,30 @@ class TagThemeCatalog {
 
 /// 投稿の本文のハッシュタグ([normalizeHashtag] した形、出てきた順、重複なし)。表示と同じ MFM の読み方で拾う。
 List<String> postHashtags(Post post) {
-  final body = post.body;
+  final out = <String>[];
+  for (final t in _rawHashtags(post.body)) {
+    final x = normalizeHashtag(t);
+    if (x.isNotEmpty && !out.contains(x)) out.add(x);
+  }
+  return out;
+}
+
+/// [tag]([normalizeHashtag] した形)を、投稿の本文に書かれた形(大文字小文字、先頭の # なし)で。本文に無ければ [tag]。
+/// 「**#RASQ** プロモーション」のように、書いた人の綴りで見せるため。
+String postHashtagAsWritten(Post post, String tag) {
+  for (final t in _rawHashtags(post.body)) {
+    if (normalizeHashtag(t) == tag) return t.trim().replaceFirst(RegExp(r'^[#＃]+'), '');
+  }
+  return tag;
+}
+
+/// 本文の MFM のハッシュタグを、書かれたまま出てきた順に。
+List<String> _rawHashtags(String body) {
   if (!body.contains('#') && !body.contains('＃')) return const [];
   final out = <String>[];
   void walk(List<MfmNode> nodes) {
     for (final n in nodes) {
-      if (n.type == 'hashtag' && n.props?['hashtag'] is String) {
-        final t = n.props!['hashtag'] as String;
-        final x = normalizeHashtag(t);
-        if (x.isNotEmpty && !out.contains(x)) out.add(x);
-      }
+      if (n.type == 'hashtag' && n.props?['hashtag'] is String) out.add(n.props!['hashtag'] as String);
       if (n.children case final c?) walk(c);
     }
   }

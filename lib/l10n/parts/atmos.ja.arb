@@ -1,4 +1,6 @@
 {
   "atmosThreadCaption": "プロモーション · このスレッドだけのテーマ",
-  "@atmosThreadCaption": {"description": "RASQ Atmos のスレッドの上の帯の一言(広告であることを示す)"}
+  "@atmosThreadCaption": {"description": "RASQ Atmos のスレッドの上の帯の一言(広告であることを示す)"},
+  "atmosPromotion": "プロモーション",
+  "@atmosPromotion": {"description": "RASQ Atmos の付いた投稿の上の行「#タグ プロモーション」のタグの後ろの語(リノートの行と同じ場所。広告であることを示す)"}
 }

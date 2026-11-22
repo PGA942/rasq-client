@@ -143,6 +143,10 @@
   "@atmosThreadCaption": {
     "description": "RASQ Atmos のスレッドの上の帯の一言(広告であることを示す)"
   },
+  "atmosPromotion": "プロモーション",
+  "@atmosPromotion": {
+    "description": "RASQ Atmos の付いた投稿の上の行「#タグ プロモーション」のタグの後ろの語(リノートの行と同じ場所。広告であることを示す)"
+  },
   "backendOauthReturnToApp": "ブラウザで許可したあと、アプリに戻ってきてください(ブラウザの「RASQ を開く」を押すと戻れます)。",
   "@backendOauthReturnToApp": {
     "description": "Mastodon の連携で、ブラウザの許可から戻る前に「認証を確認」を押したとき。ブラウザから戻るまで確かめられない(受領証が届いていない)"

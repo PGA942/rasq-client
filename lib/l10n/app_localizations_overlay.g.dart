@@ -49,6 +49,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'appNavShortcutNewMessage': [],
     'appNavShortcutNewPost': [],
     'appNavShortcutSearch': [],
+    'atmosPromotion': [],
     'atmosThreadCaption': [],
     'backendAgeAdult': [],
     'backendAgeTeen': [],
@@ -6288,6 +6289,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get appNavShortcutSearch => RasqLangOverride.text(localeName, domain, 'appNavShortcutSearch') ?? base.appNavShortcutSearch;
+
+  @override
+  String get atmosPromotion => RasqLangOverride.text(localeName, domain, 'atmosPromotion') ?? base.atmosPromotion;
 
   @override
   String get atmosThreadCaption => RasqLangOverride.text(localeName, domain, 'atmosThreadCaption') ?? base.atmosThreadCaption;

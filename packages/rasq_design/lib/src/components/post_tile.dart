@@ -55,6 +55,7 @@ class RasqPostTile extends StatelessWidget {
     this.repostedBy,
     this.bannerIcon,
     this.bannerText,
+    this.promotion,
     this.avatar,
     this.belowAvatar,
     this.avatarRounded = false,
@@ -87,6 +88,9 @@ class RasqPostTile extends StatelessWidget {
   /// TL プラグイン(tl.customize の badges)や RRL の PostTile props から渡る。
   final IconData? bannerIcon;
   final String? bannerText;
+
+  /// 宣伝の行(RASQ Atmos の「**#タグ** プロモーション」): リノートの行と同じ形で、文字は呼び元が組んだもの(太字を含む)。
+  final InlineSpan? promotion;
 
   /// avatar slot override.
   final Widget? avatar;
@@ -190,12 +194,13 @@ class RasqPostTile extends StatelessWidget {
 
     // 上付きバナー行(RT の「♻︎ 〇〇がリノートしました」と同スタイル)。
     // D-085: TL プラグインもアイコン名 + 表示テキストで同じ行を出せる。
-    Widget bannerRow(IconData icon, String text) => Padding(
+    Widget bannerRow(IconData icon, String text, {InlineSpan? spans, Key? key}) => Padding(
+      key: key,
       padding: EdgeInsets.only(left: avatarSize + RasqSpacing.md, bottom: 4),
       child: Row(children: [
         Icon(icon, size: 14, color: scheme.onSurfaceVariant),
         const SizedBox(width: 4),
-        Flexible(child: Text(text, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant), overflow: TextOverflow.ellipsis)),
+        Flexible(child: Text.rich(spans ?? TextSpan(text: text), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant), overflow: TextOverflow.ellipsis)),
       ]),
     );
 
@@ -219,6 +224,7 @@ class RasqPostTile extends StatelessWidget {
     Widget tile = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (bannerText != null && !embedded) bannerRow(bannerIcon ?? Icons.label_outline, bannerText!),
       if (repostedBy != null && !embedded) bannerRow(Icons.repeat, context.designL10n.designRepostedBy(repostedBy!.displayName)),
+      if (promotion != null && !embedded) bannerRow(Icons.campaign_outlined, '', spans: promotion, key: const ValueKey('postTile.promotion')),
       withThreadLines(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (belowAvatar == null) avatarWidget else Column(mainAxisSize: MainAxisSize.min, children: [avatarWidget, const SizedBox(height: RasqSpacing.sm), belowAvatar!]),
         SizedBox(width: embedded ? RasqSpacing.sm : RasqSpacing.md),

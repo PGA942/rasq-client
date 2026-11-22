@@ -78,7 +78,7 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.initiallyExpanded = false});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.initiallyExpanded = false, this.repostedBy});
 
   final Post post;
   final List<ActionDescriptor> actions;
@@ -121,6 +121,10 @@ class PostRow extends ConsumerStatefulWidget {
   /// スレッドの線 (D-649): 上から来る / 下の返信へ伸びる。
   final bool threadAbove;
   final bool threadBelow;
+
+  /// リノートの行に出す人(null = [post] の `repostedBy`)。スレッドの画面は、リノートを開いても中身の投稿を読み直すので、
+  /// 開いたリノートの人をここで渡す(表示だけ。取り消しなどの判定は [post] のまま)。
+  final UserSummary? repostedBy;
 
   /// 既読の長文でも畳まずに出す(省略タイルを押して開いたもの、D-650)。
   final bool initiallyExpanded;
@@ -447,9 +451,10 @@ class _PostRowState extends ConsumerState<PostRow> {
       nameSpans: nameSpans,
       avatarRounded: resolved.rounded,
       belowAvatar: widget.belowAvatar,
-      repostedBy: post.repostedBy,
+      repostedBy: widget.repostedBy ?? post.repostedBy,
       bannerIcon: widget.bannerIcon,
       bannerText: widget.bannerText,
+      promotion: _atmosPromotion(),
       dense: widget.dense,
       threadAbove: widget.threadAbove || (widget.inThread && widget.showReplyParent && post.replyTo != null),
       threadBelow: widget.threadBelow,
@@ -520,6 +525,16 @@ class _PostRowState extends ConsumerState<PostRow> {
 
   /// この投稿に付いた Atmos (D-584)。build のたびに読み直す(無効なら null)。
   TagThemeEntry? _atmos;
+
+  /// リノートの行と同じ形の「**#タグ** プロモーション」(Atmos が付いた投稿。タグは本文に書かれた綴り)。
+  InlineSpan? _atmosPromotion() {
+    final atmos = _atmos;
+    if (atmos == null) return null;
+    return TextSpan(children: [
+      TextSpan(text: '#${postHashtagAsWritten(post, atmos.tag)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+      TextSpan(text: ' ${context.l10n.atmosPromotion}'),
+    ]);
+  }
 
   /// 名前の行の右に Atmos の SVG アイコン(↓ のボタンがあればその左)。
   Widget? _withAtmosBadge(Widget? action) {
