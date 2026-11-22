@@ -5571,6 +5571,8 @@
   "themeMutedEmptyHint": "Use \"Don't show this theme\" in the … menu of a themed page",
   "themeMutedCaption": "A theme with the same values is hidden for everyone who uses it.",
   "themeUnmute": "Unmute",
+  "themeDisplayFollowBrightness": "Let themes switch light / dark",
+  "themeDisplayFollowBrightnessSubtitle": "When off, themes are shown only if they have colors for your light or dark setting",
   "trendTitle": "Trends",
   "trendTabNotes": "Notes",
   "trendTabFollowing": "Following",

@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 
 import 'icon_theme_codec.dart';
 import 'rasq_theme_spec.dart';
+import 'theme_colors.dart';
 import 'theme_frames.dart';
 
 /// テーマの背景 (D-580): 背景の色 / グラデーション(拡張のアニメ)・テーマフレーム(SVG)・パーティクル(常時のスロットは
@@ -30,22 +31,11 @@ class IconThemeBackdrop extends StatefulWidget {
 
 Color themeColor(List<int> c) => Color.fromARGB(255, c[0], c[1], c[2]);
 
-/// HSL で色相 / 明るさをずらす(仮組みの shift)。
-Color _shift(List<int> c, double dh, double dl) {
-  final h = iconThemeRgbToHsl(c);
-  final rgb = iconThemeHslToRgb([h[0] + dh, h[1], math.min(0.95, math.max(0.03, h[2] + dl))]);
-  return themeColor(rgb);
-}
-
-List<int> _shiftRgb(List<int> c, double dh, double dl) {
-  final h = iconThemeRgbToHsl(c);
-  return iconThemeHslToRgb([h[0] + dh, h[1], math.min(0.95, math.max(0.03, h[2] + dl))]);
-}
-
 /// 背景の塗り(仮組みの bgCss)。[angle] = 度(null なら種類ごとの既定)、[hue] / [light] = アニメのゆらぎ。
 Decoration iconThemeBackground(IconThemeBasic t, {double? angle, double hue = 0, double light = 0}) {
-  final b = _shiftRgb(t.bg, hue, light);
-  if (t.bgMode != IconThemeBg.gradient) return BoxDecoration(color: themeColor(b));
+  final b = themeShiftRgb(t.bg, hue, light);
+  final colors = [for (final c in themeBackgroundStops(t.bgMode, t.gradient, b)) themeColor(c)];
+  if (t.bgMode != IconThemeBg.gradient) return BoxDecoration(color: colors.single);
   // CSS の角度(0deg = 上へ、時計回り)→ Flutter の始点 / 終点。
   (Alignment, Alignment) dir(double deg) {
     final r = deg * math.pi / 180;
@@ -56,17 +46,17 @@ Decoration iconThemeBackground(IconThemeBasic t, {double? angle, double hue = 0,
   switch (t.gradient % 4) {
     case 0:
       final (s, e) = dir(angle ?? 180);
-      return BoxDecoration(gradient: LinearGradient(begin: s, end: e, colors: [themeColor(b), _shift(b, 0, -0.14)]));
+      return BoxDecoration(gradient: LinearGradient(begin: s, end: e, colors: colors));
     case 1:
       final (s, e) = dir(angle ?? 135);
-      return BoxDecoration(gradient: LinearGradient(begin: s, end: e, colors: [themeColor(b), _shift(b, 55, 0.04)]));
+      return BoxDecoration(gradient: LinearGradient(begin: s, end: e, colors: colors));
     case 2:
       final r = angle == null ? 0.0 : angle * math.pi / 180;
       final cx = angle == null ? 0.0 : 0.64 * math.sin(r), cy = angle == null ? -0.4 : -0.64 * math.cos(r);
-      return BoxDecoration(gradient: RadialGradient(center: Alignment(cx, cy), radius: 1.1, colors: [_shift(b, 0, 0.16), themeColor(b), _shift(b, 0, -0.08)], stops: const [0, 0.55, 1]));
+      return BoxDecoration(gradient: RadialGradient(center: Alignment(cx, cy), radius: 1.1, colors: colors, stops: const [0, 0.55, 1]));
     default:
       final (s, e) = dir(angle ?? 160);
-      return BoxDecoration(gradient: LinearGradient(begin: s, end: e, colors: [_shift(b, -45, 0.06), themeColor(b), _shift(b, 70, 0.02)], stops: const [0, 0.45, 1]));
+      return BoxDecoration(gradient: LinearGradient(begin: s, end: e, colors: colors, stops: const [0, 0.45, 1]));
   }
 }
 

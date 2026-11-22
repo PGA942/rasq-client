@@ -20299,6 +20299,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themeUnmute => '解除';
 
   @override
+  String get themeDisplayFollowBrightness => 'テーマに明暗の切替を任せる';
+
+  @override
+  String get themeDisplayFollowBrightnessSubtitle =>
+      'オフのときは、自分のライト / ダークに合う色があるテーマだけを出します';
+
+  @override
   String get trendTitle => 'トレンド';
 
   @override

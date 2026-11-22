@@ -33544,6 +33544,18 @@ abstract class AppLocalizations {
   /// **'解除'**
   String get themeUnmute;
 
+  /// ほかの人のテーマの出し方(D-661)
+  ///
+  /// In ja, this message translates to:
+  /// **'テーマに明暗の切替を任せる'**
+  String get themeDisplayFollowBrightness;
+
+  /// ほかの人のテーマの出し方(D-661)
+  ///
+  /// In ja, this message translates to:
+  /// **'オフのときは、自分のライト / ダークに合う色があるテーマだけを出します'**
+  String get themeDisplayFollowBrightnessSubtitle;
+
   /// No description provided for @trendTitle.
   ///
   /// In ja, this message translates to:

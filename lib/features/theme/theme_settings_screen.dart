@@ -195,6 +195,14 @@ class _ThemeSettingsScreenState extends ConsumerState<ThemeSettingsScreen> {
             onChanged: (v) => setThemeOverPlugin(ref, o, v),
           ),
         ],
+        // テーマの明暗 (D-661): 切ると、自分の明暗に合う色のあるテーマだけ。
+        RasqSwitchListTile(
+          key: const ValueKey('theme.display.followBrightness'),
+          title: context.l10n.themeDisplayFollowBrightness,
+          subtitle: context.l10n.themeDisplayFollowBrightnessSubtitle,
+          value: ref.watch(themeFollowBrightnessProvider),
+          onChanged: (v) => setThemeFollowBrightness(ref, v),
+        ),
         RasqListTile(
           key: const ValueKey('theme.muted'),
           title: context.l10n.themeMutedTitle,

@@ -26,5 +26,7 @@
   "themeFindInStore": "在商店中查找主题",
   "themeImport": "从文件加载（.rspkg / .rasqpkg）",
   "themeImportSubtitle": "加载自己制作的主题",
-  "themeImportDetail": "用 rasq build 制作的主题包。不含代码，因此即使未经审核也可直接使用"
+  "themeImportDetail": "用 rasq build 制作的主题包。不含代码，因此即使未经审核也可直接使用",
+  "themeDisplayFollowBrightness": "允许主题切换浅色 / 深色",
+  "themeDisplayFollowBrightnessSubtitle": "关闭时，只显示有适合你的浅色 / 深色设置的配色的主题"
 }

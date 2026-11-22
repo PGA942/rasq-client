@@ -20057,6 +20057,14 @@
   "@themeUnmute": {
     "description": "ほかの人のテーマの出し方(D-587)"
   },
+  "themeDisplayFollowBrightness": "テーマに明暗の切替を任せる",
+  "@themeDisplayFollowBrightness": {
+    "description": "ほかの人のテーマの出し方(D-661)"
+  },
+  "themeDisplayFollowBrightnessSubtitle": "オフのときは、自分のライト / ダークに合う色があるテーマだけを出します",
+  "@themeDisplayFollowBrightnessSubtitle": {
+    "description": "ほかの人のテーマの出し方(D-661)"
+  },
   "trendTitle": "トレンド",
   "trendTabNotes": "ノート",
   "trendTabFollowing": "フォロー中",

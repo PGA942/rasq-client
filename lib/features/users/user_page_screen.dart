@@ -149,6 +149,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
     final pageTheme = _pageTheme(profile.value?.summary ?? widget.initial, viewer);
     return ThemedSurface(
       spec: pageTheme,
+      followBrightness: ref.watch(themeFollowBrightnessProvider),
       child: Scaffold(
       appBar: RasqPageHeader(
         title: title,

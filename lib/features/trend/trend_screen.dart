@@ -148,6 +148,7 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
     final pageTheme = community != null && watchThemeVisible(ref, origin: ThemeOrigin.community, spec: community.spec) ? community.spec : null;
     return ThemedSurface(
       spec: pageTheme,
+      followBrightness: ref.watch(themeFollowBrightnessProvider),
       // 検索のタイムライン (D-608): ここでアクションした人を、検索欄の「最近の人」に入れる。
       child: SearchActionScope(
       onAction: (user, via) => ref.read(recentSearchUsersProvider.notifier).record(user, via: via),
@@ -195,7 +196,7 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
             ]),
           ),
           // コミュハッシュタグのテーマ (D-583、既定は無効): このタグのページだけ。
-          if (community != null) TagThemeBanner(entry: community, caption: l10n.communityTagPageCaption),
+          if (community != null) TagThemeBanner(entry: community, caption: l10n.communityTagPageCaption, followBrightness: ref.watch(themeFollowBrightnessProvider)),
           Row(children: [
             Expanded(
               child: RasqTabs(

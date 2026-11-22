@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../tokens/colors.dart';
 import '../tokens/sizes.dart';
 import '../tokens/typography.dart';
 import 'rasq_tokens_extension.dart';
+
+/// 時計・電池の色だけを、地の明暗に合わせる (D-661)。
+SystemUiOverlayStyle rasqStatusBarStyle(Brightness background) => SystemUiOverlayStyle(
+      statusBarBrightness: background,
+      statusBarIconBrightness: background == Brightness.dark ? Brightness.light : Brightness.dark,
+    );
 
 /// Builds the Material theme from RASQ tokens.
 abstract final class RasqTheme {
@@ -47,6 +54,29 @@ abstract final class RasqTheme {
         focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: scheme.primary, width: 1.5)),
         hintStyle: base.inputDecorationTheme.hintStyle?.copyWith(color: scheme.onSurfaceVariant),
       ),
+    );
+  }
+
+  /// ホバー・押下・フォーカスのときに中身の下へ重ねる色を [color](濃さ込み)に揃える (D-661、契約 v0.31 の `hover`)。
+  /// InkWell(一覧・投稿)は ThemeData の色、Material 3 のボタンとタブは部品ごとの overlayColor を見るので、両方に置く。
+  /// 強調色で塗ったボタン(FilledButton)は既定のまま(塗りの上で文字が読めなくなるため)。
+  static ThemeData withHover(ThemeData base, Color color) {
+    final overlay = WidgetStateProperty.resolveWith<Color?>(
+      (s) => s.contains(WidgetState.pressed) || s.contains(WidgetState.hovered) || s.contains(WidgetState.focused) ? color : null,
+    );
+    ButtonStyle style(ButtonStyle? s) => (s ?? const ButtonStyle()).copyWith(overlayColor: overlay);
+    return base.copyWith(
+      hoverColor: color,
+      focusColor: color,
+      highlightColor: color,
+      splashColor: color.withValues(alpha: color.a / 2),
+      iconButtonTheme: IconButtonThemeData(style: style(base.iconButtonTheme.style)),
+      textButtonTheme: TextButtonThemeData(style: style(base.textButtonTheme.style)),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: style(base.outlinedButtonTheme.style)),
+      menuButtonTheme: MenuButtonThemeData(style: style(base.menuButtonTheme.style)),
+      segmentedButtonTheme: base.segmentedButtonTheme.copyWith(style: style(base.segmentedButtonTheme.style)),
+      tabBarTheme: base.tabBarTheme.copyWith(overlayColor: overlay),
+      navigationBarTheme: base.navigationBarTheme.copyWith(overlayColor: overlay),
     );
   }
 
