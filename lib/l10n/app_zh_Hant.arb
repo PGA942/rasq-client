@@ -5866,7 +5866,7 @@
   "webEmbedLoading": "正在載入嵌入內容…",
   "webEmbedsTitle": "嵌入內容",
   "webEmbedsOfficialTitle": "官方嵌入（X、YouTube、Bluesky）",
-  "webEmbedsOfficialSubtitle": "用各服務的官方嵌入顯示貼文中的連結。載入嵌入時，該服務會知道你正在看的貼文（不使用你的登入）",
+  "webEmbedsOfficialSubtitle": "開啟討論串時，用各服務的官方嵌入顯示貼文中的連結（時間軸中不顯示）。載入嵌入時，該服務會知道你正在看的貼文（不使用你的登入）",
   "webReadAsk": "{name} 想讀取此畫面上的文字：「{prompt}」",
   "webReadNote": "只提供畫面上的文字（不包括圖片、輸入欄內容和密碼）",
   "webReadAllow": "允許",

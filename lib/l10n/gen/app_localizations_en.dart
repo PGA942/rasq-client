@@ -23250,7 +23250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webEmbedsOfficialSubtitle =>
-      'Shows links in posts with each service\'s official embed. Loading an embed tells that service which post you\'re viewing (your sign-in isn\'t used)';
+      'In threads, shows links in posts with each service\'s official embed (not in timelines). Loading an embed tells that service which post you\'re viewing (your sign-in isn\'t used)';
 
   @override
   String webReadAsk(String name, String prompt) {

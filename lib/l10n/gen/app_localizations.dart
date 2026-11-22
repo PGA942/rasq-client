@@ -36917,7 +36917,7 @@ abstract class AppLocalizations {
   /// No description provided for @webEmbedsOfficialSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'投稿の中のリンクを、各サービスの公式の埋め込みで出します。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)'**
+  /// **'スレッドを開いたとき、投稿の中のリンクを各サービスの公式の埋め込みで出します(タイムラインには出しません)。埋め込みを読むと、見ている投稿がそのサービスに伝わります(ログインは使いません)'**
   String get webEmbedsOfficialSubtitle;
 
   /// name はプラグインの名前、prompt はプラグインが書いた理由

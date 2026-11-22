@@ -22058,7 +22058,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webEmbedsOfficialSubtitle =>
-      '用各服务的官方嵌入显示帖子中的链接。加载嵌入时，该服务会知道你正在看的帖子（不使用你的登录）';
+      '打开会话串时，用各服务的官方嵌入显示帖子中的链接（时间线中不显示）。加载嵌入时，该服务会知道你正在看的帖子（不使用你的登录）';
 
   @override
   String webReadAsk(String name, String prompt) {
@@ -43279,7 +43279,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get webEmbedsOfficialSubtitle =>
-      '用各服務的官方嵌入顯示貼文中的連結。載入嵌入時，該服務會知道你正在看的貼文（不使用你的登入）';
+      '開啟討論串時，用各服務的官方嵌入顯示貼文中的連結（時間軸中不顯示）。載入嵌入時，該服務會知道你正在看的貼文（不使用你的登入）';
 
   @override
   String webReadAsk(String name, String prompt) {
