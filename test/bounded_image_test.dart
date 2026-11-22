@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +86,135 @@ void main() {
       expect(decodeBounded(broken, maxWidth: 100, maxHeight: 100), isNull);
     });
   });
+
+  group('復号の前に寸法を読める形式だけ (D-643)', () {
+    for (final (name, encode) in [('png', img.encodePng), ('jpeg', img.encodeJpg), ('gif', img.encodeGif), ('webp', img.encodeWebP)]) {
+      test('$name は読める', () {
+        final got = decodeBounded(encode(img.Image(width: 64, height: 48)), maxWidth: 100, maxHeight: 100);
+        expect((got?.width, got?.height), (64, 48));
+      });
+    }
+
+    for (final (name, encode) in [('bmp', img.encodeBmp), ('tiff', img.encodeTiff), ('tga', img.encodeTga), ('ico', img.encodeIco)]) {
+      test('$name は小さくても読まない', () {
+        expect(decodeBounded(encode(img.Image(width: 16, height: 16)), maxWidth: 100, maxHeight: 100), isNull);
+      });
+    }
+
+    test('OpenEXR: 寸法だけを聞いても画素用のメモリが確保されるので、形式ごと読まない', () {
+      final bytes = _exr(1024, 1024);
+      expect(bytes.length, lessThan(64 * 1024));
+      // ライブラリの振る舞い: `startDecode`(復号の前の段)だけで画素の置き場が出来ている。
+      final decoder = img.ExrDecoder()..startDecode(bytes);
+      expect(decoder.exrImage!.getPart(0).framebuffer!.lengthInBytes, greaterThanOrEqualTo(6000000));
+      expect(decodeBounded(bytes, maxWidth: maxIconSide, maxHeight: maxIconSide), isNull);
+    });
+
+    test('JPEG: 寸法の確認より先にブロックを確保しない', () {
+      final evil = _jpegDeclaring(img.encodeJpg(img.Image(width: 16, height: 16)), 5000, 5000);
+      expect(_growth(() => expect(decodeBounded(evil, maxWidth: maxIconSide, maxHeight: maxIconSide), isNull)), lessThan(_allowedGrowth));
+    });
+
+    test('PNG: 寸法に合わない量へ展開される中身は、展開し切る前に断る', () {
+      final evil = _pngInflatingTo(64, 64, 256); // 名乗りは 64×64、展開すると 256 MB
+      expect(evil.length, lessThan(2 * 1024 * 1024));
+      expect(_growth(() => expect(decodeBounded(evil, maxWidth: maxIconSide, maxHeight: maxIconSide), isNull)), lessThan(_allowedGrowth));
+    });
+
+    test('JPEG: EXIF の向きは保ち、ほかの EXIF は読まない', () {
+      final im = img.Image(width: 64, height: 32);
+      final turned = _withExif(img.encodeJpg(im), _exifOrientation(6));
+      final got = decodeBounded(turned, maxWidth: 100, maxHeight: 100);
+      expect((got?.width, got?.height), (32, 64));
+    });
+  });
+}
+
+const _allowedGrowth = 64 * 1024 * 1024;
+
+/// [body] の間に増えたメモリ。
+int _growth(void Function() body) {
+  final now = ProcessInfo.currentRss, peak = ProcessInfo.maxRss;
+  body();
+  final a = ProcessInfo.currentRss - now, b = ProcessInfo.maxRss - peak;
+  return a > b ? a : b;
+}
+
+/// RGB half float・ZIP の OpenEXR(中身の画素は持たない)。
+Uint8List _exr(int w, int h) {
+  final b = BytesBuilder();
+  List<int> i32(int v) => (ByteData(4)..setInt32(0, v, Endian.little)).buffer.asUint8List();
+  void attr(String name, String type, List<int> value) => b
+    ..add([...ascii.encode(name), 0, ...ascii.encode(type), 0, ...i32(value.length), ...value]);
+  b.add([0x76, 0x2F, 0x31, 0x01, 2, 0, 0, 0]);
+  attr('channels', 'chlist', [
+    for (final c in 'BGR'.codeUnits) ...[c, 0, ...i32(1), 0, 0, 0, 0, ...i32(1), ...i32(1)],
+    0,
+  ]);
+  attr('compression', 'compression', [3]); // ZIP
+  attr('dataWindow', 'box2i', [...i32(0), ...i32(0), ...i32(w - 1), ...i32(h - 1)]);
+  attr('displayWindow', 'box2i', [...i32(0), ...i32(0), ...i32(w - 1), ...i32(h - 1)]);
+  attr('lineOrder', 'lineOrder', [0]);
+  attr('pixelAspectRatio', 'float', [0, 0, 0x80, 0x3F]);
+  attr('screenWindowCenter', 'v2f', List.filled(8, 0));
+  attr('screenWindowWidth', 'float', [0, 0, 0x80, 0x3F]);
+  b.addByte(0);
+  // 走査線の塊(16 行ずつ): 位置の表、それから (y, 長さ, 0 を zlib で詰めたもの)。
+  final blocks = (h + 15) ~/ 16;
+  var at = b.length + blocks * 8;
+  final chunks = BytesBuilder();
+  for (var y = 0; y < h; y += 16) {
+    final lines = h - y < 16 ? h - y : 16;
+    final packed = zlib.encode(Uint8List(w * 6 * lines));
+    b.add((ByteData(8)..setUint32(0, at, Endian.little)).buffer.asUint8List());
+    chunks.add([...i32(y), ...i32(packed.length), ...packed]);
+    at += 8 + packed.length;
+  }
+  b.add(chunks.toBytes());
+  return b.toBytes();
+}
+
+/// JPEG の SOF の寸法だけを書き換える。
+Uint8List _jpegDeclaring(Uint8List bytes, int w, int h) {
+  final b = Uint8List.fromList(bytes);
+  for (var i = 2; i + 8 < b.length; i++) {
+    if (b[i] == 0xFF && b[i + 1] >= 0xC0 && b[i + 1] <= 0xC2) {
+      ByteData.sublistView(b)
+        ..setUint16(i + 5, h)
+        ..setUint16(i + 7, w);
+      return b;
+    }
+  }
+  throw StateError('no SOF');
+}
+
+Uint8List _pngInflatingTo(int w, int h, int mib) {
+  final packed = BytesBuilder();
+  final sink = ZLibCodec().encoder.startChunkedConversion(ByteConversionSink.withCallback(packed.add));
+  final zeros = Uint8List(1 << 20);
+  for (var i = 0; i < mib; i++) {
+    sink.add(zeros);
+  }
+  sink.close();
+  List<int> u32(int v) => (ByteData(4)..setUint32(0, v)).buffer.asUint8List();
+  List<int> chunk(String type, List<int> data) {
+    final body = [...ascii.encode(type), ...data];
+    return [...u32(data.length), ...body, ...u32(_crc32(body))];
+  }
+
+  return Uint8List.fromList([
+    137, 80, 78, 71, 13, 10, 26, 10,
+    ...chunk('IHDR', [...u32(w), ...u32(h), 8, 6, 0, 0, 0]),
+    ...chunk('IDAT', packed.toBytes()),
+    ...chunk('IEND', []),
+  ]);
+}
+
+List<int> _exifOrientation(int o) => [0x4D, 0x4D, 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, o, 0, 0, 0, 0, 0, 0];
+
+Uint8List _withExif(Uint8List jpeg, List<int> tiff) {
+  final n = 2 + 6 + tiff.length;
+  return Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE1, n >> 8, n & 0xFF, 0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff, ...jpeg.sublist(2)]);
 }
 
 int _crc32(List<int> data) {
