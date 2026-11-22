@@ -257,6 +257,23 @@ class RasqDesignLocalizationsKo extends RasqDesignLocalizations {
   String get designProfileCountFollowersOnly => '팔로워에게만 공개';
 
   @override
+  String get designPollViewResults => '투표하지 않고 결과 보기';
+
+  @override
+  String get designPollBackToVote => '투표로 돌아가기';
+
+  @override
+  String get designPollNoDeadline => '기한 없음';
+
+  @override
+  String designPollUntil(String time) {
+    return '$time까지';
+  }
+
+  @override
+  String get designPollCountsHidden => '마감까지 득표수 비공개';
+
+  @override
   String get designOverlayCancel => '취소';
 
   @override

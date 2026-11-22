@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
+import 'package:rasq_store/rasq_store.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -94,6 +95,7 @@ class RasqPostTileView extends ConsumerWidget {
         '403' when e.message.contains('install') => l10n.profilePostErrorInstallPack,
         '403' => l10n.profilePostErrorForbidden,
         '409' when e.message.contains('rebroad') => l10n.profilePostErrorRebroadLimit,
+        '409' when e.message.contains('voted') || e.message.contains('choice') => l10n.profilePostErrorVoted,
         '409' => l10n.profilePostErrorReplyLimit,
         '404' => l10n.profilePostErrorGone,
         _ => l10n.profilePostErrorFailed(e.message),
@@ -186,18 +188,17 @@ class RasqPostTileView extends ConsumerWidget {
           padding: const EdgeInsets.only(top: RasqSpacing.sm),
           child: RasqPollWidget(
             key: ValueKey('rasqPost.${post.id}.poll'),
-            poll: Poll(
-              options: [for (final c in p.choices) PollOption(text: c.text, votes: c.votes)],
-              multiple: p.multiple,
-              expiresAt: p.expiresAt,
-              votedIndices: {for (var i = 0; i < p.choices.length; i++) if (p.choices[i].voted) i},
-            ),
+            // 投票した答えを重ねる (D-645): 流れてきた RASQ の投稿は取り直されず、押しても変わらなかった。
+            poll: effectivePoll(_pollOf(p), ref.watch(pollStateProvider.select((m) => m[_pollKey(ref.watch(orgateAccountProvider).value?.handle)]))),
             // 選んだものを 1 つずつ送る(複数選択は選択肢ごとに 1 票)。
             onVote: p.expired
                 ? null
                 : (picked) => _run(context, ref, (api) async {
+                      final key = _pollKey(ref.read(orgateAccountProvider).value?.handle);
+                      final store = ref.read(pollStateProvider.notifier);
                       for (final i in picked) {
-                        await api.vote(post.id, i);
+                        final after = (await api.vote(post.id, i)).poll;
+                        if (after != null) store.apply(key, _pollOf(after));
                       }
                     }),
           ),
@@ -207,6 +208,16 @@ class RasqPostTileView extends ConsumerWidget {
         Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: Text(context.l10n.profilePostQuoteUnavailable, key: ValueKey('rasqPost.${post.id}.quoteGone'), style: RasqTypography.caption.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
     ]);
   }
+
+  static Poll _pollOf(RasqPoll p) => Poll(
+        options: [for (final c in p.choices) PollOption(text: c.text, votes: c.votes)],
+        multiple: p.multiple,
+        expiresAt: p.expiresAt,
+        votedIndices: {for (var i = 0; i < p.choices.length; i++) if (p.choices[i].voted) i},
+      );
+
+  /// 投票の答えの置き場のキー。票は見ている RASQ アカウントのもの。
+  String _pollKey(String? viewer) => 'rasq:${viewer ?? ''}:${post.id}';
 
   /// キューのキー(絵文字ピッカー / リアクションのチップで使う 1 つの文字列)。
   static String queueKey(String? packId, String stickerId) => packId == null ? likeReaction : ':$packId|$stickerId:';

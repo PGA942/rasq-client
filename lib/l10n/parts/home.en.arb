@@ -131,5 +131,7 @@
   "homeMediaLimitMenuLimit": "Show up to 4 attachments",
   "homeMediaLimitMenuAll": "Scroll through all attachments",
   "homeMediaLimitMenuEditBar": "Edit action bar",
-  "homeCreatePluginGone": "(Plugin button unavailable)"
+  "homeCreatePluginGone": "(Plugin button unavailable)",
+  "homePollVoteFailed": "Couldn't send your vote",
+  "homePollUnsupported": "This SNS plugin doesn't support voting"
 }

@@ -123,7 +123,10 @@ Poll rrlPoll(Object? v) {
     ],
     multiple: rrlTruthy(m['multiple']),
     expiresAt: m['expiresAt'] == null ? null : rrlTime(m['expiresAt']),
-    votedIndices: {for (final i in rrlList(m['votedIndices'])) (i as num).toInt()},
+    // `$.post.poll` をそのまま渡すと投票ワイヤの `voted`(番号の並び)で来る。
+    votedIndices: {for (final i in rrlList(m['votedIndices'] ?? (m['voted'] is List ? m['voted'] : null))) if (i is num) i.toInt()},
+    canVote: m['canVote'] != false,
+    countsHidden: m['countsHidden'] == true,
   );
 }
 

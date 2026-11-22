@@ -195,6 +195,18 @@
   "@designProfileCountFollowersOnly": {
     "description": "人数がフォロワーにだけ公開で見えないときの説明。人数の代わりに ? を出す (D-560)"
   },
+  "designPollViewResults": "投票せずに結果を見る",
+  "designPollBackToVote": "投票に戻る",
+  "designPollNoDeadline": "期限なし",
+  "designPollUntil": "{time} まで",
+  "@designPollUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "designPollCountsHidden": "票数は締め切りまで非公開",
   "designOverlayCancel": "キャンセル",
   "@designOverlayCancel": {
     "description": "オーバーレイ(ボトムシート・確かめ・つながったパネル)の、やめるボタンの既定の名前"

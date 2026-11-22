@@ -8,16 +8,22 @@ import 'user.dart';
 /// is derived by the store, the component only receives props.
 @immutable
 class Poll {
-  const Poll({required this.options, this.multiple = false, this.expiresAt, this.votedIndices = const {}});
+  const Poll({required this.options, this.multiple = false, this.expiresAt, this.votedIndices = const {}, this.canVote = true, this.countsHidden = false});
 
   final List<PollOption> options;
   final bool multiple;
   final DateTime? expiresAt;
   final Set<int> votedIndices;
 
+  /// 閲覧者が投票できるか(契約 v0.29)。自分の投票などは false = 結果を出す。
+  final bool canVote;
+
+  /// いまは票数が伏せてある(契約 v0.29。Mastodon の「締め切りまで票数を隠す」)。[PollOption.votes] を読まない。
+  final bool countsHidden;
+
   bool get voted => votedIndices.isNotEmpty;
   bool isExpired(DateTime now) => expiresAt != null && now.isAfter(expiresAt!);
-  bool showsResults(DateTime now) => voted || isExpired(now);
+  bool showsResults(DateTime now) => voted || !canVote || isExpired(now);
   int get totalVotes => options.fold(0, (a, o) => a + o.votes);
 }
 

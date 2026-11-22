@@ -37,6 +37,10 @@ abstract class SnsSession {
   /// Performs [actionId] on [postId]. `args` carries e.g. the reaction emoji.
   Future<ActionResult> performAction(String actionId, String postId, {Map<String, Object?> args = const {}});
 
+  /// 投票する(契約 v0.29 `sns.vote`、D-645)。[choices] = 0 から数えた選択肢の番号。返すのは投票した後の投票。
+  /// 投票の口が無ければ [UnsupportedError]。
+  Future<Poll> vote(String postId, Set<int> choices);
+
   /// Current state of every action for a batch of posts (after a fetch).
   /// Default derives from [Post.counts]; plugins override for done flags.
   Future<Map<String, Map<String, ActionResult>>> actionStates(List<Post> posts) async => defaultActionStates(actions, posts);
@@ -234,6 +238,8 @@ abstract class SnsSessionBase implements SnsSession {
   Future<Post> post(String id) => _unsupported('post');
   @override
   Future<Thread> thread(String id) => _unsupported('thread');
+  @override
+  Future<Poll> vote(String postId, Set<int> choices) => _unsupported('vote');
   @override
   Future<Post> createPost(NewPost draft) => _unsupported('createPost');
   @override

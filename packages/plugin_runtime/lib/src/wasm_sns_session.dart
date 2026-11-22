@@ -292,6 +292,20 @@ class WasmSnsSession extends SnsSessionBase {
     return SnsWire.pageFrom((value['page'] as Map? ?? const {}).cast<String, Object?>(), account: account);
   }
 
+  /// `sns.vote {postId, choices}` → `{poll}`(契約 v0.29、D-645)。未実装(C01)は UnsupportedError。
+  @override
+  Future<Poll> vote(String postId, Set<int> choices) async {
+    try {
+      final value = await _call('sns.vote', {'postId': _actionTarget(postId), 'choices': choices.toList()..sort()});
+      final poll = value['poll'];
+      if (poll is! Map) throw SnsApiException(ErrorCode.internalServerError.copyWith(message: 'sns.vote returned no poll'));
+      return SnsWire.pollFrom(poll.cast<String, Object?>());
+    } on SnsApiException catch (e) {
+      if (e.code.code != 'C01') rethrow;
+      throw UnsupportedError('$pluginId does not support vote');
+    }
+  }
+
   // --- カスタム絵文字 (D-111): wasm 側で取得できない問題の修正 ---
 
   Map<String, Uri>? _emojis;

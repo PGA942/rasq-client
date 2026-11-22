@@ -342,6 +342,31 @@ void main() {
       expect(seen['visibleUserIds'], ['peer1', 'peer2']);
     });
 
+    test('vote (D-645): 済んだ票は送り直さず、投票した後の票数を返す', () async {
+      final voted = <int>{0};
+      final sent = <int>[];
+      final c = client({
+        'notes/polls/vote': (b) {
+          final i = b['choice']! as int;
+          sent.add(i);
+          voted.add(i);
+          return {};
+        },
+        'notes/show': (b) => note('n1', poll: {
+              'multiple': true,
+              'expiresAt': null,
+              'choices': [for (var i = 0; i < 3; i++) {'text': 'c$i', 'votes': voted.contains(i) ? 1 : 0, 'isVoted': voted.contains(i)}],
+            }),
+      });
+      final s = MisskeySession(AccountSession(account: viewer, pluginId: MisskeyPlugin.pluginId, token: 'T', createdAt: DateTime(2026)), client: c);
+      final after = await s.vote('n1', {0, 2});
+      expect(sent, [2]);
+      expect(after.votedIndices, {0, 2});
+      expect(after.options[2].votes, 1);
+      await expectLater(s.vote('n1', {3}), throwsArgumentError);
+      await expectLater(s.vote('n1', {}), throwsArgumentError);
+    });
+
     // 本文なしのメディアだけの投稿 (D-494): Misskey の notes/create は `text` / `cw` が minLength 1、`fileIds` が minItems 1。
     // 空文字 / 空配列を送ると 400 INVALID_PARAM(Bad Request)になる。サーバーと同じ検査をするフェイクで確かめる。
     group('本文なしの投稿 (D-494)', () {

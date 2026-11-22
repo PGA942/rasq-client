@@ -149,6 +149,25 @@ class FakeSnsSession extends SnsSessionBase {
     // 返信欄のリプライ絞り込み (D-071) は表示側の仕事。
     return Thread(post: p, descendants: _posts.where((e) => e.id != id).take(2).toList());
   }
+  /// 送った票 (D-645): 投稿の id と、番号をコンマでつないだもの。
+  final List<(String, String)> votes = [];
+  Future<void>? voteGate;
+  Object? voteError;
+
+  @override
+  Future<Poll> vote(String postId, Set<int> choices) async {
+    if (voteError case final Object e) Error.throwWithStackTrace(e, StackTrace.current);
+    votes.add((postId, choices.join(',')));
+    if (voteGate != null) await voteGate;
+    final poll = _posts.firstWhere((p) => p.id == postId).poll!;
+    return Poll(
+      options: [for (var i = 0; i < poll.options.length; i++) PollOption(text: poll.options[i].text, votes: poll.options[i].votes + (choices.contains(i) ? 1 : 0))],
+      multiple: poll.multiple,
+      expiresAt: poll.expiresAt,
+      votedIndices: choices,
+    );
+  }
+
   /// 最後に createPost へ渡された draft (投稿オプションのテスト用)。
   NewPost? lastDraft;
 

@@ -1212,6 +1212,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeMySwingCount': ['count'],
     'homeNewPostsPill': [],
     'homeNewPostsPillSemantics': [],
+    'homePollUnsupported': [],
+    'homePollVoteFailed': [],
     'homePostAttachmentFiles': ['count'],
     'homePostAttachmentLink': [],
     'homePostAttachments': ['count'],
@@ -3180,6 +3182,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePostErrorInstallPack': [],
     'profilePostErrorRebroadLimit': [],
     'profilePostErrorReplyLimit': [],
+    'profilePostErrorVoted': [],
     'profilePostGone': [],
     'profilePostLike': [],
     'profilePostLinkCopied': [],
@@ -9733,6 +9736,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get homeNewPostsPillSemantics => RasqLangOverride.text(localeName, domain, 'homeNewPostsPillSemantics') ?? base.homeNewPostsPillSemantics;
 
   @override
+  String get homePollUnsupported => RasqLangOverride.text(localeName, domain, 'homePollUnsupported') ?? base.homePollUnsupported;
+
+  @override
+  String get homePollVoteFailed => RasqLangOverride.text(localeName, domain, 'homePollVoteFailed') ?? base.homePollVoteFailed;
+
+  @override
   String homePostAttachmentFiles(int count) => RasqLangOverride.text(localeName, domain, 'homePostAttachmentFiles', {'count': count}) ?? base.homePostAttachmentFiles(count);
 
   @override
@@ -15635,6 +15644,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get profilePostErrorReplyLimit => RasqLangOverride.text(localeName, domain, 'profilePostErrorReplyLimit') ?? base.profilePostErrorReplyLimit;
+
+  @override
+  String get profilePostErrorVoted => RasqLangOverride.text(localeName, domain, 'profilePostErrorVoted') ?? base.profilePostErrorVoted;
 
   @override
   String get profilePostGone => RasqLangOverride.text(localeName, domain, 'profilePostGone') ?? base.profilePostGone;

@@ -4393,6 +4393,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeCreatePluginGone => '(使えないプラグインのボタン)';
 
   @override
+  String get homePollVoteFailed => '投票できませんでした';
+
+  @override
+  String get homePollUnsupported => 'この SNS プラグインは投票に対応していません';
+
+  @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
 
   @override
@@ -11539,6 +11545,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profilePostYou => 'あなた';
+
+  @override
+  String get profilePostErrorVoted => 'すでに投票しています';
 
   @override
   String get quickPickEmojiTitle => 'すぐ選べる絵文字';

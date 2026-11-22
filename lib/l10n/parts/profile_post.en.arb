@@ -52,5 +52,6 @@
   "profilePostNoQuotes": "No quotes",
   "profilePostNoQueues": "No Queues",
   "profilePostReactionsTitle": "Reactions",
-  "profilePostYou": "You"
+  "profilePostYou": "You",
+  "profilePostErrorVoted": "You've already voted"
 }

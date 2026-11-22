@@ -55,5 +55,10 @@
   "designTimeDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
   "designErrorRetry": "Try again",
   "designProfileCountPrivate": "Private",
-  "designProfileCountFollowersOnly": "Visible to followers only"
+  "designProfileCountFollowersOnly": "Visible to followers only",
+  "designPollViewResults": "See results without voting",
+  "designPollBackToVote": "Back to voting",
+  "designPollNoDeadline": "No deadline",
+  "designPollUntil": "Until {time}",
+  "designPollCountsHidden": "Counts hidden until the poll ends"
 }

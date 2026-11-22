@@ -442,6 +442,36 @@ abstract class RasqDesignLocalizations {
   /// **'フォロワーにだけ公開'**
   String get designProfileCountFollowersOnly;
 
+  /// No description provided for @designPollViewResults.
+  ///
+  /// In ja, this message translates to:
+  /// **'投票せずに結果を見る'**
+  String get designPollViewResults;
+
+  /// No description provided for @designPollBackToVote.
+  ///
+  /// In ja, this message translates to:
+  /// **'投票に戻る'**
+  String get designPollBackToVote;
+
+  /// No description provided for @designPollNoDeadline.
+  ///
+  /// In ja, this message translates to:
+  /// **'期限なし'**
+  String get designPollNoDeadline;
+
+  /// No description provided for @designPollUntil.
+  ///
+  /// In ja, this message translates to:
+  /// **'{time} まで'**
+  String designPollUntil(String time);
+
+  /// No description provided for @designPollCountsHidden.
+  ///
+  /// In ja, this message translates to:
+  /// **'票数は締め切りまで非公開'**
+  String get designPollCountsHidden;
+
   /// オーバーレイ(ボトムシート・確かめ・つながったパネル)の、やめるボタンの既定の名前
   ///
   /// In ja, this message translates to:
