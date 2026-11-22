@@ -8192,6 +8192,71 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationsConfigSourcesHeader => '通知のノード';
 
   @override
+  String get notificationsAnnouncementPageTitle => '공지';
+
+  @override
+  String get notificationsAnnouncementFromRasq => 'RASQ에서 보낸 공지';
+
+  @override
+  String get notificationsAnnouncementFromSample => '견본(개발자 모드 전용)';
+
+  @override
+  String notificationsAnnouncementFromSns(String host) {
+    return '$host에서 보낸 공지';
+  }
+
+  @override
+  String get notificationsAnnouncementUntitled => '공지';
+
+  @override
+  String get notificationsAnnouncementMarkRead => '읽음으로 표시';
+
+  @override
+  String get notificationsAnnouncementAlreadyRead => '읽음';
+
+  @override
+  String get notificationsAnnouncementReadFailed => '읽음으로 표시하지 못했습니다';
+
+  @override
+  String get notificationsAnnouncementBroken => '이 공지는 표시할 수 없습니다';
+
+  @override
+  String get notificationsAnnouncementSampleTitle =>
+      '관련 타임라인 알고리즘 개선을 위한 모델 훈련 시작';
+
+  @override
+  String get notificationsAnnouncementSampleSummary =>
+      '작동 방식, 성과의 이용 범위, 항목별 거부 방법을 안내합니다.';
+
+  @override
+  String get notificationsAnnouncementSampleHowHead => '관련 타임라인의 작동 방식';
+
+  @override
+  String get notificationsAnnouncementSampleHow =>
+      '답글의 연결과 비슷한 시각에 쓰인 같은 주제의 글을 하나의 대화로 묶어 표시합니다. 어떤 글이 같은 대화인지는 기기 안의 알고리즘이 정합니다. 훈련은 이 판정의 정확도를 높입니다.';
+
+  @override
+  String get notificationsAnnouncementSampleDataHead => '사용하는 것';
+
+  @override
+  String get notificationsAnnouncementSampleData =>
+      '학습 데이터 제공에 동의한 사람이 쓴 공개 글과, 그 글들이 같은 대화인지에 대한 라벨입니다. DM, 제한 공개 글, ASTell 대화는 사용하지 않습니다. 멘션과 URL은 가려서 보냅니다.';
+
+  @override
+  String get notificationsAnnouncementSampleScopeHead => '성과의 이용 범위';
+
+  @override
+  String get notificationsAnnouncementSampleScope =>
+      '관련 타임라인의 관련 판정, 분류, 정렬 개선에만 사용합니다. 감정이나 인물 평가에는 사용하지 않습니다. 모델은 기기에 배포되지만 원본 글은 배포되지 않습니다.';
+
+  @override
+  String get notificationsAnnouncementSampleRefuseHead => '거부하려면';
+
+  @override
+  String get notificationsAnnouncementSampleRefuse =>
+      'SNS 프로필에 적지 않아도 아래 스위치로 항목별로 거부할 수 있습니다.';
+
+  @override
   String get notifyPushChannelName => 'RASQ 알림';
 
   @override
@@ -14887,6 +14952,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLearningDebugLogSection => '기록';
+
+  @override
+  String get settingsLearningItemFromSns => 'SNS 설정이나 자기소개에 거부 의사가 있어 꺼 두었습니다';
+
+  @override
+  String get settingsLearningItemUnknown => '설정을 읽지 못해 꺼 두었습니다';
+
+  @override
+  String get settingsLearningItemNotConsent =>
+      '켜거나 읽음으로 표시해도 학습 데이터 제공에 동의한 것이 아닙니다. 제공하려면 설정에서 별도의 동의가 필요합니다. 끄기 전에 제공한 데이터는 그곳에서 철회하면 삭제됩니다.';
+
+  @override
+  String get settingsLearningItemAllowFailed => 'RASQ 서버에 저장하지 못해 꺼진 상태로 둡니다';
+
+  @override
+  String get settingsLearningItemRefuseFailed =>
+      '이 기기에서는 껐지만 RASQ 서버에는 아직 저장되지 않았습니다';
 
   @override
   String get settingsLegalTitle => '도움말, 법적 고지';
@@ -22380,7 +22462,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get webEmbedsOfficialSubtitle =>
-      '게시물 속 링크를 각 서비스의 공식 임베드로 보여 줍니다. 임베드를 불러오면 보고 있는 게시물이 그 서비스에 전달됩니다(로그인은 사용하지 않음)';
+      '스레드를 열었을 때 게시물 속 링크를 각 서비스의 공식 임베드로 보여 줍니다(타임라인에는 표시하지 않음). 임베드를 불러오면 보고 있는 게시물이 그 서비스에 전달됩니다(로그인은 사용하지 않음)';
 
   @override
   String webReadAsk(String name, String prompt) {

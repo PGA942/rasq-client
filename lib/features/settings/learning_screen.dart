@@ -17,6 +17,8 @@ import '../../shell/headers.dart';
 import '../../shell/rasq_account_fow.dart';
 import '../../l10n/l10n.dart';
 import '../learning/contribution.dart';
+import '../learning/learning_item_switches.dart';
+import '../learning/learning_optout.dart';
 import '../learning/relational_cloud.dart';
 import '../rai/rai_llm.dart';
 import 'settings_dsl.dart';
@@ -318,13 +320,12 @@ class _ContributionKinds extends ConsumerWidget {
     final l = context.l10n;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       RasqSectionHeader(title: l.settingsLearningKindsSection),
-      RasqSwitchListTile(
+      LearningItemSwitch(
         key: const ValueKey('learning.kind.relational'),
+        item: LearningItem.relational,
         title: l.settingsLearningKindRelationalTitle,
         subtitle: c.extended ? l.settingsLearningKindRelationalSubtitleExtended : l.settingsLearningKindRelationalSubtitle,
         detail: c.extended ? l.settingsLearningKindRelationalDetailExtended : l.settingsLearningKindRelationalDetail,
-        value: c.relational,
-        onChanged: (v) => store.set('relational', v),
       ),
       if (c.unverified > 0)
         RasqNotice(
@@ -334,21 +335,19 @@ class _ContributionKinds extends ConsumerWidget {
         ),
       // 検証用の範囲 (extended、S-049 / S-050) だけの項目。
       if (c.extended) ...[
-        RasqSwitchListTile(
+        LearningItemSwitch(
           key: const ValueKey('learning.kind.cloudRelational'),
+          item: LearningItem.cloudRelational,
           title: l.settingsLearningKindCloudTitle,
           subtitle: l.settingsLearningKindCloudSubtitle,
           detail: l.settingsLearningKindCloudDetail,
-          value: ref.watch(settingsAreaProvider(contributionArea)).value?['cloudRelational'] != false,
-          onChanged: (v) => store.set('cloudRelational', v),
         ),
-        RasqSwitchListTile(
+        LearningItemSwitch(
           key: const ValueKey('learning.kind.rai'),
+          item: LearningItem.rai,
           title: 'RAi',
           subtitle: l.settingsLearningKindRaiSubtitle,
           detail: l.settingsLearningKindRaiDetail,
-          value: c.rai,
-          onChanged: (v) => store.set('rai', v),
         ),
         RasqSwitchListTile(
           key: const ValueKey('learning.preload'),

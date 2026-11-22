@@ -8,7 +8,7 @@ import '../../backend/learning_api.dart';
 import '../../backend/orgate_client.dart';
 import '../child_safe/child_safe_providers.dart';
 import '../relational/relational_engine.dart';
-import '../settings/settings_dsl.dart';
+import 'learning_optout.dart';
 import 'contribution.dart';
 
 /// クラウド版のリレーショナルタイムライン (D-367 / Central S-050)。**アルゴリズムとコミュニティへの貢献に同意した人だけ**。
@@ -109,10 +109,10 @@ class RelationalCloudController extends Notifier<RelationalCloudState> {
     ref.onDispose(() => _timer?.cancel());
     // 貢献の provider は関連 TL を listen しているので、ここでは watch しない(循環になる)。同じ条件を直接見る。
     final learning = ref.watch(learningProvider).value;
-    final settings = ref.watch(settingsAreaProvider(contributionArea)).value ?? const {};
     final supervised = ref.watch(childGateProvider).supervised;
     // 他人の投稿をクラウドで処理し例として残すので、検証用の範囲 (extended) だけ (D-370 / S-051)。
-    final active = learning != null && learning.granted && learning.open && learning.extended && !supervised && settings['cloudRelational'] != false;
+    final possible = learning != null && learning.granted && learning.open && learning.extended && !supervised;
+    final active = possible && (ref.watch(learningChoiceProvider(LearningItem.cloudRelational))?.allow ?? false);
     if (!active) _pending.clear();
     final prev = _last ?? const RelationalCloudState();
     // 止めたら判定も使わない(端末のエンジンだけに戻る)。

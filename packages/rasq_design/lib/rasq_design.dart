@@ -28,6 +28,8 @@ export 'src/components/rich_text.dart';
 export 'src/components/mfm.dart';
 export 'src/components/rsl_json.dart';
 export 'src/components/media_grid.dart';
+export 'src/components/blurred_image.dart';
+export 'src/components/slide_bar.dart';
 export 'src/components/action_button.dart';
 export 'src/components/timestamp.dart';
 export 'src/components/buttons.dart';

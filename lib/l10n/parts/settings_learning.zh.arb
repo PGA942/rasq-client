@@ -104,5 +104,10 @@
   "settingsLearningDebugFlushing": "发送中…",
   "settingsLearningDebugFlushButton": "立即发送",
   "settingsLearningDebugVerdictsSection": "作者判定",
-  "settingsLearningDebugLogSection": "记录"
+  "settingsLearningDebugLogSection": "记录",
+  "settingsLearningItemFromSns": "由于社交平台设置或简介中表示拒绝，已设为关闭",
+  "settingsLearningItemUnknown": "由于无法读取设置，已设为关闭",
+  "settingsLearningItemNotConsent": "开启或标为已读均不代表同意提供学习数据。提供数据需要在设置中另行同意。关闭之前已提供的数据，可在该处撤回后删除。",
+  "settingsLearningItemAllowFailed": "无法保存到 RASQ 服务器，因此保持关闭",
+  "settingsLearningItemRefuseFailed": "已在此设备上关闭，但尚未保存到 RASQ 服务器"
 }

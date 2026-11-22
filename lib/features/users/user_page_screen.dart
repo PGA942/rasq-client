@@ -36,6 +36,7 @@ import '../ads/timeline_ads.dart';
 import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
 import '../theme/icon_theme/rasq_theme_spec.dart' show RasqThemeSpec;
 import '../theme/theme_display.dart';
+import 'open_mention.dart';
 
 /// ユーザーページ(通常 / 自分 / 制限 / ノーヒット). タブ: ノート / 返信 / 引用 / メディア / クリップ.
 /// 選んでいるタブをもう一度押すと、いちばん上へ / 並べ替え・絞り込みのパネル (D-514、[showUserTabViewPanel])。
@@ -100,25 +101,6 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
       panel.whenComplete(release);
     }
     super.dispose();
-  }
-
-  /// プロフィールの項目の @ハンドルを押した (D-560): そのサーバーの人を引いて、その人のページへ。見つからなければそう出す。
-  Future<void> _openFieldMention(String handle, String host, String? account) async {
-    final session = ref.read(sessionForAccountProvider(account));
-    final messenger = ScaffoldMessenger.of(context);
-    final notFound = context.l10n.usersFieldMentionNotFound('@$handle@$host');
-    UserProfile? p;
-    try {
-      p = await session?.userByHandle(handle, host: host == session.account.instance ? null : host);
-    } catch (e) {
-      debugPrint('field mention: $e');
-    }
-    if (!mounted) return;
-    if (p == null) {
-      messenger.showSnackBar(SnackBar(content: Text(notFound)));
-      return;
-    }
-    context.pushUser(p.summary, account: account);
   }
 
   /// 選んでいるタブをもう一度押した (D-514)。一覧が下へ進んでいれば、まずいちばん上へ(下のナビの D-505 と同じ「押し直すと上へ」)。
@@ -217,7 +199,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 onAvatarTap: p.summary.avatarUrl == null ? null : () => context.openImage(p.summary.avatarUrl!, title: p.summary.displayName),
                 onBannerTap: p.bannerUrl == null ? null : () => context.openImage(p.bannerUrl!, title: p.summary.displayName),
                 // 自己紹介は直接選べる (D-599)。
-                bio: p.description == null ? null : SelectionArea(key: const ValueKey('user.bio.selectable'), child: RasqRichText(InlineSpans.parse(p.description!, emojis: ref.watch(emojiCacheProvider), onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication), onHashtag: (t) => context.pushTrend(t)), style: RasqTypography.body)),
+                bio: p.description == null ? null : SelectionArea(key: const ValueKey('user.bio.selectable'), child: RasqRichText(InlineSpans.parse(p.description!, emojis: ref.watch(emojiCacheProvider), onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication), onMention: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct), onHashtag: (t) => context.pushTrend(t)), style: RasqTypography.body)),
                 onFollowTap: () => ref.read(userListHelperProvider).toggleFollow(p.summary, account: acct),
                 onEditTap: () => context.push(Routes.profileEdit),
                 onNotifyTap: () {},
@@ -227,7 +209,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 // 名前の絵文字 (D-560): 閲覧中のサーバーの絵文字 + その人が持ってきた絵文字(認証マークなど)。
                 nameSpans: InlineSpans.name(p.summary, emojis: ref.watch(emojiCacheProvider)),
                 // 項目の @ハンドル (D-560): その人のページへ。ホストが無ければ、このプロフィールの人のサーバーの人。
-                onMentionTap: (handle, host) => _openFieldMention(handle, host ?? p.summary.account.instance, acct),
+                onMentionTap: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct),
               ),
               // この人の RASQ アカウントと、ほかにつないでいるアカウント (D-312)。制限中 / 凍結中は出さない。
               if (!restricted && !p.isSuspended) RasqLinksOnSnsProfile(profile: p),

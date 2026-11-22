@@ -8074,6 +8074,70 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationsConfigSourcesHeader => '通知のノード';
 
   @override
+  String get notificationsAnnouncementPageTitle => '公告';
+
+  @override
+  String get notificationsAnnouncementFromRasq => '来自 RASQ 的公告';
+
+  @override
+  String get notificationsAnnouncementFromSample => '示例（仅限开发者模式）';
+
+  @override
+  String notificationsAnnouncementFromSns(String host) {
+    return '来自 $host 的公告';
+  }
+
+  @override
+  String get notificationsAnnouncementUntitled => '公告';
+
+  @override
+  String get notificationsAnnouncementMarkRead => '标为已读';
+
+  @override
+  String get notificationsAnnouncementAlreadyRead => '已读';
+
+  @override
+  String get notificationsAnnouncementReadFailed => '无法标为已读';
+
+  @override
+  String get notificationsAnnouncementBroken => '无法显示此公告';
+
+  @override
+  String get notificationsAnnouncementSampleTitle => '开始训练模型以改进关联时间线算法';
+
+  @override
+  String get notificationsAnnouncementSampleSummary =>
+      '介绍其原理、成果的使用范围，以及按项目拒绝的方法。';
+
+  @override
+  String get notificationsAnnouncementSampleHowHead => '关联时间线的原理';
+
+  @override
+  String get notificationsAnnouncementSampleHow =>
+      '将回复关系和相近时间发布的同话题帖子归为一个对话显示。哪些帖子属于同一对话由设备内的算法决定。训练用于提高该判断的准确度。';
+
+  @override
+  String get notificationsAnnouncementSampleDataHead => '使用的数据';
+
+  @override
+  String get notificationsAnnouncementSampleData =>
+      '同意提供学习数据的用户所写的公开帖子，以及这些帖子是否属于同一对话的标签。不使用私信、限定公开的帖子和 ASTell 对话。提及和网址会被隐去。';
+
+  @override
+  String get notificationsAnnouncementSampleScopeHead => '成果的使用范围';
+
+  @override
+  String get notificationsAnnouncementSampleScope =>
+      '仅用于改进关联时间线的关联判断、分类和排序。不用于评价情绪或人物。模型会分发到设备，但不会分发原帖。';
+
+  @override
+  String get notificationsAnnouncementSampleRefuseHead => '如何拒绝';
+
+  @override
+  String get notificationsAnnouncementSampleRefuse =>
+      '无需写在社交平台个人资料中，即可用下方开关按项目拒绝。';
+
+  @override
   String get notifyPushChannelName => 'RASQ 通知';
 
   @override
@@ -14681,6 +14745,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLearningDebugLogSection => '记录';
+
+  @override
+  String get settingsLearningItemFromSns => '由于社交平台设置或简介中表示拒绝，已设为关闭';
+
+  @override
+  String get settingsLearningItemUnknown => '由于无法读取设置，已设为关闭';
+
+  @override
+  String get settingsLearningItemNotConsent =>
+      '开启或标为已读均不代表同意提供学习数据。提供数据需要在设置中另行同意。关闭之前已提供的数据，可在该处撤回后删除。';
+
+  @override
+  String get settingsLearningItemAllowFailed => '无法保存到 RASQ 服务器，因此保持关闭';
+
+  @override
+  String get settingsLearningItemRefuseFailed => '已在此设备上关闭，但尚未保存到 RASQ 服务器';
 
   @override
   String get settingsLegalTitle => '帮助与法律声明';
@@ -22058,7 +22138,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get webEmbedsOfficialSubtitle =>
-      '用各服务的官方嵌入显示帖子中的链接。加载嵌入时，该服务会知道你正在看的帖子（不使用你的登录）';
+      '打开会话串时，用各服务的官方嵌入显示帖子中的链接（时间线中不显示）。加载嵌入时，该服务会知道你正在看的帖子（不使用你的登录）';
 
   @override
   String webReadAsk(String name, String prompt) {
@@ -29390,6 +29470,70 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notificationsNewPillSemantics => '跳到新通知';
 
   @override
+  String get notificationsAnnouncementPageTitle => '公告';
+
+  @override
+  String get notificationsAnnouncementFromRasq => '來自 RASQ 的公告';
+
+  @override
+  String get notificationsAnnouncementFromSample => '範例（僅限開發者模式）';
+
+  @override
+  String notificationsAnnouncementFromSns(String host) {
+    return '來自 $host 的公告';
+  }
+
+  @override
+  String get notificationsAnnouncementUntitled => '公告';
+
+  @override
+  String get notificationsAnnouncementMarkRead => '標為已讀';
+
+  @override
+  String get notificationsAnnouncementAlreadyRead => '已讀';
+
+  @override
+  String get notificationsAnnouncementReadFailed => '無法標為已讀';
+
+  @override
+  String get notificationsAnnouncementBroken => '無法顯示此公告';
+
+  @override
+  String get notificationsAnnouncementSampleTitle => '開始訓練模型以改善關聯時間軸演算法';
+
+  @override
+  String get notificationsAnnouncementSampleSummary =>
+      '介紹其原理、成果的使用範圍，以及按項目拒絕的方法。';
+
+  @override
+  String get notificationsAnnouncementSampleHowHead => '關聯時間軸的原理';
+
+  @override
+  String get notificationsAnnouncementSampleHow =>
+      '將回覆關係與相近時間發布的同話題貼文歸為一個對話顯示。哪些貼文屬於同一對話由裝置內的演算法決定。訓練用於提高該判斷的準確度。';
+
+  @override
+  String get notificationsAnnouncementSampleDataHead => '使用的資料';
+
+  @override
+  String get notificationsAnnouncementSampleData =>
+      '同意提供學習資料的使用者所寫的公開貼文，以及這些貼文是否屬於同一對話的標籤。不使用私訊、限定公開的貼文與 ASTell 對話。提及與網址會被隱去。';
+
+  @override
+  String get notificationsAnnouncementSampleScopeHead => '成果的使用範圍';
+
+  @override
+  String get notificationsAnnouncementSampleScope =>
+      '僅用於改善關聯時間軸的關聯判斷、分類與排序。不用於評價情緒或人物。模型會分發到裝置，但不會分發原始貼文。';
+
+  @override
+  String get notificationsAnnouncementSampleRefuseHead => '如何拒絕';
+
+  @override
+  String get notificationsAnnouncementSampleRefuse =>
+      '無需寫在社群平台個人資料中，即可用下方開關按項目拒絕。';
+
+  @override
   String get notifyPushChannelName => 'RASQ 通知';
 
   @override
@@ -35965,6 +36109,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsLearningDebugLogSection => '記錄';
+
+  @override
+  String get settingsLearningItemFromSns => '由於社群平台設定或簡介中表示拒絕，已設為關閉';
+
+  @override
+  String get settingsLearningItemUnknown => '由於無法讀取設定，已設為關閉';
+
+  @override
+  String get settingsLearningItemNotConsent =>
+      '開啟或標為已讀均不代表同意提供學習資料。提供資料需要在設定中另行同意。關閉之前已提供的資料，可在該處撤回後刪除。';
+
+  @override
+  String get settingsLearningItemAllowFailed => '無法儲存到 RASQ 伺服器，因此維持關閉';
+
+  @override
+  String get settingsLearningItemRefuseFailed => '已在此裝置上關閉，但尚未儲存到 RASQ 伺服器';
 
   @override
   String get settingsLegalTitle => '說明與法律聲明';
@@ -43279,7 +43439,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get webEmbedsOfficialSubtitle =>
-      '用各服務的官方嵌入顯示貼文中的連結。載入嵌入時，該服務會知道你正在看的貼文（不使用你的登入）';
+      '開啟討論串時，用各服務的官方嵌入顯示貼文中的連結（時間軸中不顯示）。載入嵌入時，該服務會知道你正在看的貼文（不使用你的登入）';
 
   @override
   String webReadAsk(String name, String prompt) {

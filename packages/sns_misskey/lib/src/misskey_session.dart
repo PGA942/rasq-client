@@ -141,6 +141,19 @@ class MisskeySession extends SnsSessionBase {
     return MisskeyAccountSettings.read(await api.callMap('i/update', MisskeyAccountSettings.update(key, value)));
   }
 
+  // サーバーからのお知らせ (D-657)。
+  @override
+  bool get supportsAnnouncements => true;
+
+  @override
+  Future<List<SnsAnnouncement>> announcements() async =>
+      misskeyAnnouncements(await api.callList('announcements', {'limit': 30, 'isActive': true}), host: host);
+
+  @override
+  Future<void> markAnnouncementRead(String id) async {
+    await api.call('i/read-announcement', {'announcementId': id});
+  }
+
   // ミュートワード (D-615): Misskey の `mutedWords` は「語の並び(全部を含む)」か「正規表現の文字列(/…/)」の並び。
   @override
   bool get supportsMutedWords => true;
@@ -769,6 +782,26 @@ class MisskeySession extends SnsSessionBase {
   @override
   Future<void> close() async => api.close();
 }
+
+/// Misskey の `announcements` → [SnsAnnouncement](形の違う行は落とす)。画像は http(s) だけ。
+List<SnsAnnouncement> misskeyAnnouncements(List<Map<String, Object?>> rows, {required String host}) => [
+      for (final j in rows)
+        if (j['id'] case final String id when id.isNotEmpty)
+          SnsAnnouncement(
+            id: id,
+            title: j['title'] is String ? j['title'] as String : '',
+            text: j['text'] is String ? j['text'] as String : '',
+            imageUrl: switch (j['imageUrl']) {
+              final String raw when raw.isNotEmpty => switch (Uri.tryParse('https://$host/')?.resolve(Uri.tryParse(raw)?.toString() ?? '')) {
+                  final Uri u when u.isScheme('https') || u.isScheme('http') => u,
+                  _ => null,
+                },
+              _ => null,
+            },
+            createdAt: DateTime.tryParse('${j['createdAt']}'),
+            read: j['isRead'] == true,
+          ),
+    ];
 
 /// Misskey の `mutedWords`(`[["a","b"], "/re/"]`)→ 1 行 = 1 件(`a b` / `/re/`)。
 List<String> misskeyMutedWordsToLines(Object? raw) {

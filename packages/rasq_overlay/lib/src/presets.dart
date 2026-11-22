@@ -265,11 +265,14 @@ extension OverlayPresets on OverlayManager {
                 : TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 140), curve: Curves.easeOutCubic, builder: (context, t, _) => panel(t)),
           );
         }
+        // ボタンに付く、見出しの無い FOW の見た目 (D-659): 地・細いふち・浅い影・角は FOW と同じ
+        // (前は灰色の地・影 6 の Material のメニュー)。つながった形 (D-513) と揃う。
         return Material(
-          color: scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(12),
+          key: ValueKey('$id.menu'),
+          color: scheme.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: fowRimSide(scheme)),
           clipBehavior: Clip.antiAlias,
-          elevation: 6,
+          elevation: kFowElevation,
           // 項目が多くて高さ上限を超えたらスクロール(はみ出しにしない、D-205)。
           child: IntrinsicWidth(child: SingleChildScrollView(child: list)),
         );

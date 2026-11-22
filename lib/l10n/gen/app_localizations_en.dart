@@ -8500,6 +8500,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsConfigSourcesHeader => 'Notification nodes';
 
   @override
+  String get notificationsAnnouncementPageTitle => 'Announcement';
+
+  @override
+  String get notificationsAnnouncementFromRasq => 'From RASQ';
+
+  @override
+  String get notificationsAnnouncementFromSample =>
+      'Sample (developer mode only)';
+
+  @override
+  String notificationsAnnouncementFromSns(String host) {
+    return 'From $host';
+  }
+
+  @override
+  String get notificationsAnnouncementUntitled => 'Announcement';
+
+  @override
+  String get notificationsAnnouncementMarkRead => 'Mark as read';
+
+  @override
+  String get notificationsAnnouncementAlreadyRead => 'Read';
+
+  @override
+  String get notificationsAnnouncementReadFailed => 'Could not mark it as read';
+
+  @override
+  String get notificationsAnnouncementBroken =>
+      'This announcement cannot be displayed';
+
+  @override
+  String get notificationsAnnouncementSampleTitle =>
+      'Model training to improve the Relational timeline algorithm';
+
+  @override
+  String get notificationsAnnouncementSampleSummary =>
+      'How it works, how the results are used, and how to opt out of each item.';
+
+  @override
+  String get notificationsAnnouncementSampleHowHead =>
+      'How the Relational timeline works';
+
+  @override
+  String get notificationsAnnouncementSampleHow =>
+      'Replies and nearby posts on the same topic are grouped into one conversation. An algorithm on your device decides which posts belong together. Training improves that decision.';
+
+  @override
+  String get notificationsAnnouncementSampleDataHead => 'What is used';
+
+  @override
+  String get notificationsAnnouncementSampleData =>
+      'Public posts written by people who consented to provide training data, and labels saying whether those posts share a conversation. DMs, limited posts and ASTell conversations are not used. Mentions and URLs are masked.';
+
+  @override
+  String get notificationsAnnouncementSampleScopeHead =>
+      'How the results are used';
+
+  @override
+  String get notificationsAnnouncementSampleScope =>
+      'Only to improve relatedness, classification and ranking in the Relational timeline. Not to assess emotions or people. Models are distributed to devices; the original posts are not.';
+
+  @override
+  String get notificationsAnnouncementSampleRefuseHead => 'How to opt out';
+
+  @override
+  String get notificationsAnnouncementSampleRefuse =>
+      'You can opt out of each item below, without writing it on your social profile.';
+
+  @override
   String get notifyPushChannelName => 'RASQ notifications';
 
   @override
@@ -15443,6 +15512,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLearningDebugLogSection => 'Log';
+
+  @override
+  String get settingsLearningItemFromSns =>
+      'Off because your social settings or profile opt out';
+
+  @override
+  String get settingsLearningItemUnknown =>
+      'Off because your settings could not be read';
+
+  @override
+  String get settingsLearningItemNotConsent =>
+      'Turning an item on or marking this as read is not consent. Providing data needs separate consent under data for training in Settings. Data provided before you turn an item off is deleted when you withdraw there.';
+
+  @override
+  String get settingsLearningItemAllowFailed =>
+      'It stays off because it could not be saved to RASQ';
+
+  @override
+  String get settingsLearningItemRefuseFailed =>
+      'Turned off on this device, but not yet saved to RASQ';
 
   @override
   String get settingsLegalTitle => 'Help and legal';
@@ -23250,7 +23339,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webEmbedsOfficialSubtitle =>
-      'Shows links in posts with each service\'s official embed. Loading an embed tells that service which post you\'re viewing (your sign-in isn\'t used)';
+      'In threads, shows links in posts with each service\'s official embed (not in timelines). Loading an embed tells that service which post you\'re viewing (your sign-in isn\'t used)';
 
   @override
   String webReadAsk(String name, String prompt) {

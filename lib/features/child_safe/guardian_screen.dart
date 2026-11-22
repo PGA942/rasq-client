@@ -21,6 +21,7 @@ import 'child_safe_api.dart';
 import 'child_safe_links.dart';
 import 'child_safe_policy.dart';
 import 'child_safe_screens.dart' show childSafeSummaryLines;
+import '../../app/fow_menu.dart';
 
 /// 保護者の画面 (D-307): 確認の状態 / 見守っている子 / 子のアカウントを作る / コードでつなぐ / 子ごとの設定・要約・終わり。
 /// **許す / 止めるの一覧の編集はアプリだけ**(Web コンソールは確認 / つなぐ / 終える / 読むだけの要約)。
@@ -749,7 +750,7 @@ class _GuardianChildScreenState extends ConsumerState<GuardianChildScreen> with 
   Widget _levelRow(String label, ChildSafeLevel value, ValueChanged<ChildSafeLevel> onChanged, {Key? key}) => _pad(Row(children: [
         Text(label),
         const Spacer(),
-        DropdownButton<ChildSafeLevel>(key: key, value: value, items: [for (final l in ChildSafeLevel.values) DropdownMenuItem(value: l, child: Text(l.label))], onChanged: (x) => x == null ? null : onChanged(x)),
+        FowSelect<ChildSafeLevel>(key: key, id: 'guardian.level', value: value, items: [for (final l in ChildSafeLevel.values) (l, l.label)], onChanged: onChanged),
       ]));
 
   /// 話題の一覧 (D-315): ホワイトリスト / ブラックリストの切り替えと、「,」区切りの話題。空のホワイトリストの知らせもここに出す。
@@ -770,11 +771,12 @@ class _GuardianChildScreenState extends ConsumerState<GuardianChildScreen> with 
     return [
       _pad(Row(children: [
         Expanded(child: Text(label)),
-        DropdownButton<ChildSafeTopicMode>(
+        FowSelect<ChildSafeTopicMode>(
           key: ValueKey('guardian.$section.topicMode'),
+          id: 'guardian.$section.topicMode',
           value: topics.mode,
-          items: [for (final m in ChildSafeTopicMode.values) DropdownMenuItem(value: m, child: Text(m.label))],
-          onChanged: (m) => m == null ? null : _setTopics(section, (d) => withMode(d, m)),
+          items: [for (final m in ChildSafeTopicMode.values) (m, m.label)],
+          onChanged: (m) => _setTopics(section, (d) => withMode(d, m)),
         ),
       ])),
       _pad(RasqInput(

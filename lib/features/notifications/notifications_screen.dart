@@ -21,6 +21,7 @@ import '../../shell/headers.dart';
 import '../home/create_fow.dart' show RadialCreateFab;
 import '../../shell/rasq_shell.dart';
 import '../../text/inline_spans.dart';
+import '../../text/post_excerpt.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
@@ -459,7 +460,7 @@ class _ActionTile extends ConsumerWidget {
               // リアクションの絵文字 (D-560): リモートの絵文字(`:name@host:`)は、その投稿の reactionEmojis から。
               child: Wrap(spacing: 4, children: [for (final r in (item.reactionsByActor.isNotEmpty ? item.reactionsByActor.values : [item.reaction!]).toSet()) _Reaction(r, emojis, remote: item.post?.reactionEmojis ?? const {})]),
             ),
-          if (item.post != null) Padding(padding: const EdgeInsets.only(top: 2), child: RasqRichText(InlineSpans.parse(item.post!.body, emojis: emojis), style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis)),
+          if (item.post != null) Padding(padding: const EdgeInsets.only(top: 2), child: RasqRichText(InlineSpans.parse(item.post!.excerpt(l10n), emojis: emojis), style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis)),
         ]),
       ),
     ]);

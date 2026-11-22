@@ -5,6 +5,7 @@
 library;
 
 export 'src/account.dart';
+export 'src/announcement.dart';
 export 'src/error_code.dart';
 export 'src/media.dart';
 export 'src/post.dart';
