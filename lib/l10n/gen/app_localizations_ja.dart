@@ -8154,6 +8154,71 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsConfigSourcesHeader => '通知のノード';
 
   @override
+  String get notificationsAnnouncementPageTitle => 'お知らせ';
+
+  @override
+  String get notificationsAnnouncementFromRasq => 'RASQ からのお知らせ';
+
+  @override
+  String get notificationsAnnouncementFromSample => '見本(開発者モードだけ)';
+
+  @override
+  String notificationsAnnouncementFromSns(String host) {
+    return '$host からのお知らせ';
+  }
+
+  @override
+  String get notificationsAnnouncementUntitled => 'お知らせ';
+
+  @override
+  String get notificationsAnnouncementMarkRead => '既読にする';
+
+  @override
+  String get notificationsAnnouncementAlreadyRead => '既読';
+
+  @override
+  String get notificationsAnnouncementReadFailed => '既読にできませんでした';
+
+  @override
+  String get notificationsAnnouncementBroken => 'このお知らせは表示できません';
+
+  @override
+  String get notificationsAnnouncementSampleTitle =>
+      '関連タイムラインのアルゴリズム改善を目的としたモデル訓練の開始';
+
+  @override
+  String get notificationsAnnouncementSampleSummary =>
+      '仕組みと成果の利用範囲、項目ごとに断る方法のお知らせです。';
+
+  @override
+  String get notificationsAnnouncementSampleHowHead => '関連タイムラインの仕組み';
+
+  @override
+  String get notificationsAnnouncementSampleHow =>
+      '返信のつながりと、近い時刻に書かれた同じ話題の投稿(空リプ)を、1 つの会話としてまとめて表示します。どの投稿が同じ会話かは、端末の中のアルゴリズムが決めます。訓練では、この判定の精度を上げます。';
+
+  @override
+  String get notificationsAnnouncementSampleDataHead => '使うもの';
+
+  @override
+  String get notificationsAnnouncementSampleData =>
+      '学習へのデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。';
+
+  @override
+  String get notificationsAnnouncementSampleScopeHead => '成果の利用範囲';
+
+  @override
+  String get notificationsAnnouncementSampleScope =>
+      '関連タイムラインの関連の判定・分類・並べ方の改善だけに使います。感情や人物の評価には使いません。できたモデルは端末へ配りますが、元の投稿は配りません。';
+
+  @override
+  String get notificationsAnnouncementSampleRefuseHead => '断るには';
+
+  @override
+  String get notificationsAnnouncementSampleRefuse =>
+      'SNS のプロフィールに書かなくても、下のスイッチで項目ごとに断れます。';
+
+  @override
   String get notifyPushChannelName => 'RASQ の通知';
 
   @override
@@ -14829,6 +14894,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsLearningDebugLogSection => '記録';
+
+  @override
+  String get settingsLearningItemFromSns => 'SNS の設定か自己紹介に断りがあるので OFF にしています';
+
+  @override
+  String get settingsLearningItemUnknown => '設定を読めなかったので、OFF にしています';
+
+  @override
+  String get settingsLearningItemNotConsent =>
+      'ON にしても、既読にしても、学習へのデータ提供への同意にはなりません。提供するには設定の「学習へのデータ提供」で別に同意が要ります。OFF にする前に提供した分は、そこから撤回すると消えます。';
+
+  @override
+  String get settingsLearningItemAllowFailed =>
+      'RASQ のサーバーに保存できなかったので、OFF のままです';
+
+  @override
+  String get settingsLearningItemRefuseFailed =>
+      'この端末では OFF にしました。RASQ のサーバーにはまだ届いていません';
 
   @override
   String get settingsLegalTitle => 'ヘルプ、法的表示';

@@ -15,6 +15,7 @@ import '../rai/rai_llm.dart';
 import '../relational/relational_engine.dart';
 import '../relational/relational_providers.dart';
 import '../settings/settings_dsl.dart';
+import 'learning_optout.dart';
 
 /// アルゴリズムとコミュニティへの貢献 (D-363 / Central S-049) — 学習へのデータ提供 (D-243) の同意の先の実体。
 ///
@@ -27,7 +28,8 @@ import '../settings/settings_dsl.dart';
 /// - 同意していて受付が開いているときだけ。見守り中(チャイルドセーフ)の端末は送らない。種類ごとに設定で止められる。
 /// - 本文の @メンションと URL は伏せる。公開の投稿だけ(ダイレクト / フォロワー限定は入れない)。
 
-/// 設定(アカウント毎 KV `learning.contrib.v1`): relational / rai / preload(既定はどれもオン)。
+/// 設定(アカウント毎 KV `learning.contrib.v1`): relational / rai / cloudRelational(初期値と拒否は learning_optout.dart、D-656)/
+/// preload(既定はオン)。
 const contributionArea = 'learning.contrib';
 
 /// 端末の下見の結果。
@@ -422,9 +424,10 @@ class ContributionController extends Notifier<ContributionState> {
     final supervised = ref.watch(childGateProvider).supervised;
     final active = learning != null && learning.granted && learning.open && !supervised;
     final extended = learning?.extended ?? false;
-    final relational = settings['relational'] != false;
+    // 項目ごとの拒否 (D-656): 送る相手がいる(同意・受付)ときだけ読む。読めるまでは送らない。
+    final relational = active && (ref.watch(learningChoiceProvider(LearningItem.relational))?.allow ?? false);
     // RAi のやりとりと端末のモデルの下見は、検証用の範囲 (extended) だけ (D-370)。
-    final rai = extended && settings['rai'] != false;
+    final rai = extended && active && (ref.watch(learningChoiceProvider(LearningItem.rai))?.allow ?? false);
     final preload = extended && settings['preload'] != false;
     if (active && relational) {
       // 関連 TL が組んだ会話だけを見る (D-508): 見ても会話を組ませない(関連 TL を開いていないときに、裏で組み直さない)。
