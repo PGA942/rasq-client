@@ -18,6 +18,7 @@ import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../../shell/third_column.dart';
 import '../../text/inline_spans.dart';
+import '../../text/post_excerpt.dart';
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
 import '../compose/emoji_picker_fow.dart';
@@ -756,12 +757,13 @@ class _PostRowState extends ConsumerState<PostRow> {
   /// 引用: 投稿カード(埋め込みサイズ)を再利用.
   static Widget quoteTile(BuildContext context, Post q, {Map<String, Uri?> emojis = const {}, SafetySettings safety = const SafetySettings()}) {
     final (mediaItems, _) = safety.applyToPost(q);
+    final excerpt = q.excerpt(context.l10n);
     return RasqPostTile(
       variant: RasqPostTileVariant.embedded,
       author: q.author,
       createdAt: q.createdAt,
       nameSpans: InlineSpans.name(q.author, emojis: emojis),
-      content: q.body.isNotEmpty ? RasqRichText(InlineSpans.parse(q.body, emojis: emojis), style: RasqTypography.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis) : const SizedBox.shrink(),
+      content: excerpt.isNotEmpty ? RasqRichText(InlineSpans.parse(excerpt, emojis: emojis), style: RasqTypography.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis) : const SizedBox.shrink(),
       media: mediaItems.isNotEmpty ? RasqMediaGrid(items: mediaItems) : null,
       onTap: () => context.pushPost(q),
     );
