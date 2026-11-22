@@ -9,13 +9,14 @@ import 'rich_text.dart';
 import '../platform/media_policy.dart';
 import '../platform/media_image.dart';
 import '../l10n/design_l10n.dart';
+import 'blurred_image.dart';
 
 /// インラインフレームの小表示 (D-156、ワイヤーフレーム p.1 右端 / p.5 右端):
 /// 別の面の中に投稿を埋め込むときのコンパクトなカード。小アバター + 名前 +
 /// @handle を 1 行、本文は数行、メディアがあれば**左にサムネイル(最大 4 枚、
 /// 2×2)**。TL の引用表示(通常の埋め込みタイル)は対象外。
 class RasqInlinePostCard extends StatelessWidget {
-  const RasqInlinePostCard({super.key, required this.author, required this.content, this.nameSpans, this.thumbnails = const [], this.mediaCount = 0, this.onTap, this.badge});
+  const RasqInlinePostCard({super.key, required this.author, required this.content, this.nameSpans, this.thumbnails = const [], this.hiddenThumbnails = const {}, this.mediaCount = 0, this.onTap, this.badge});
 
   final UserSummary author;
   final List<RasqSpan>? nameSpans;
@@ -25,6 +26,9 @@ class RasqInlinePostCard extends StatelessWidget {
 
   /// 左のサムネイル(URL、最大 4 枚まで使う)。
   final List<Uri> thumbnails;
+
+  /// [thumbnails] のうち隠すもの(閲覧注意 / CW)の番号。ぼけた絵で出す (D-648)。
+  final Set<int> hiddenThumbnails;
 
   /// 添付の総数(5 枚以上のとき「+N」を出す)。
   final int mediaCount;
@@ -52,7 +56,7 @@ class RasqInlinePostCard extends StatelessWidget {
             padding: const EdgeInsets.all(RasqSpacing.sm),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (thumbs.isNotEmpty) ...[
-                _Thumbnails(urls: thumbs, extra: mediaCount > 4 ? mediaCount - 4 : 0),
+                _Thumbnails(urls: thumbs, hidden: hiddenThumbnails, extra: mediaCount > 4 ? mediaCount - 4 : 0),
                 const SizedBox(width: RasqSpacing.sm),
               ],
               Expanded(
@@ -83,8 +87,9 @@ class RasqInlinePostCard extends StatelessWidget {
 
 /// 64×64 の箱に 1 枚なら全面、2 枚なら左右、3〜4 枚なら 2×2。
 class _Thumbnails extends StatelessWidget {
-  const _Thumbnails({required this.urls, required this.extra});
+  const _Thumbnails({required this.urls, required this.hidden, required this.extra});
   final List<Uri> urls;
+  final Set<int> hidden;
   final int extra;
 
   @override
@@ -92,16 +97,21 @@ class _Thumbnails extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     Widget broken() => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(Icons.image_outlined, size: 14, color: scheme.onSurfaceVariant));
     // プラグインの面では、その権限で読めない URL は読まない (D-407)。
-    Widget img(Uri u) => !rasqMediaAllowed(context, u) ? broken() : Image(image: rasqMediaImage(context, u), fit: BoxFit.cover, errorBuilder: (_, _, _) => broken());
+    Widget img(int i) {
+      final u = urls[i];
+      if (!rasqMediaAllowed(context, u)) return broken();
+      if (hidden.contains(i)) return RasqBlurredImage(url: u);
+      return Image(image: rasqMediaImage(context, u), fit: BoxFit.cover, errorBuilder: (_, _, _) => broken());
+    }
     Widget cell(int i) => Expanded(
           child: Stack(fit: StackFit.expand, children: [
-            img(urls[i]),
+            img(i),
             if (extra > 0 && i == urls.length - 1) ColoredBox(color: Colors.black45, child: Center(child: Text('+$extra', style: RasqTypography.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w700)))),
           ]),
         );
     final Widget body;
     if (urls.length == 1) {
-      body = img(urls[0]);
+      body = img(0);
     } else if (urls.length == 2) {
       body = Row(children: [cell(0), const SizedBox(width: 2), cell(1)]);
     } else {

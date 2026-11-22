@@ -621,7 +621,8 @@ class SwingReplyTargetPostTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final p = post;
     final who = p.author?.label ?? '';
-    final summary = p.body.trim().isNotEmpty ? p.body.trim() : (p.images.isNotEmpty ? context.l10n.swingAttachments(p.images.length) : (p.poll != null ? context.l10n.swingPoll : ''));
+    // CW つきは注意書きだけ (D-653)。
+    final summary = p.cw.isNotEmpty ? context.l10n.homePostCw(p.cw) : p.body.trim().isNotEmpty ? p.body.trim() : (p.images.isNotEmpty ? context.l10n.swingAttachments(p.images.length) : (p.poll != null ? context.l10n.swingPoll : ''));
     return Container(
       height: 64,
       padding: const EdgeInsets.all(RasqSpacing.sm),
@@ -657,7 +658,9 @@ class SwingReplyTargetTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final s = swing;
-    final summary = switch (s.kind) {
+    // CW つきは注意書きだけ。画像もぼかす (D-653)。
+    final cw = s.cw ?? '';
+    final summary = cw.isNotEmpty ? context.l10n.homePostCw(cw) : switch (s.kind) {
       SwingKind.text => s.text,
       SwingKind.image => s.text.isEmpty ? context.l10n.swingImageSwing : s.text,
       SwingKind.video => s.text.isEmpty ? context.l10n.swingVideoSwing : s.text,
@@ -695,7 +698,9 @@ class SwingReplyTargetTile extends StatelessWidget {
           const SizedBox(width: RasqSpacing.sm),
           ClipRRect(
             borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
-            child: Image.network(url.toString(), width: 44, height: 44, fit: BoxFit.cover, webHtmlElementStrategy: rasqWebImageStrategy, errorBuilder: (_, _, _) => const SizedBox(width: 44, height: 44)),
+            child: cw.isNotEmpty || s.sensitive
+                ? SizedBox(width: 44, height: 44, child: RasqBlurredImage(url: url))
+                : Image.network(url.toString(), width: 44, height: 44, fit: BoxFit.cover, webHtmlElementStrategy: rasqWebImageStrategy, errorBuilder: (_, _, _) => const SizedBox(width: 44, height: 44)),
           ),
         ],
       ]),

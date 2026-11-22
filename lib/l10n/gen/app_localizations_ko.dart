@@ -22380,7 +22380,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get webEmbedsOfficialSubtitle =>
-      '게시물 속 링크를 각 서비스의 공식 임베드로 보여 줍니다. 임베드를 불러오면 보고 있는 게시물이 그 서비스에 전달됩니다(로그인은 사용하지 않음)';
+      '스레드를 열었을 때 게시물 속 링크를 각 서비스의 공식 임베드로 보여 줍니다(타임라인에는 표시하지 않음). 임베드를 불러오면 보고 있는 게시물이 그 서비스에 전달됩니다(로그인은 사용하지 않음)';
 
   @override
   String webReadAsk(String name, String prompt) {

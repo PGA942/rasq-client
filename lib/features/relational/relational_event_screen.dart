@@ -9,6 +9,7 @@ import '../../app/providers.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../../session/session_providers.dart';
 import '../../shell/headers.dart';
+import '../../text/post_excerpt.dart';
 import '../clips/virtual_index.dart';
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
@@ -99,6 +100,8 @@ class RelationalEventScreen extends ConsumerWidget {
     final avatars = [for (final u in members) if (u.key != selfKey) u];
     final summary = filtered ? null : ref.watch(eventSummaryProvider(live.id)).value;
     final others = members.length - 1;
+    // CW の中身は見出し / キーワードに出さない (D-653)。
+    final labelSource = postsForLabels(posts);
 
     return Scaffold(
       appBar: RasqPageHeader(title: context.l10n.relationalPostTitle),
@@ -107,9 +110,9 @@ class RelationalEventScreen extends ConsumerWidget {
           members: avatars.isEmpty ? members : avatars,
           title: others > 0 ? context.l10n.relationalEventTitle(live.root.author.displayName, others) : live.root.author.displayName,
           caption: context.l10n.relationalEventCaption(posts.length, members.length),
-          headline: sharedHeadline(posts) ?? live.root.body.split('\n').first,
+          headline: sharedHeadline(labelSource) ?? live.root.excerpt(context.l10n).split('\n').first,
           summary: summary,
-          chips: topSharedLabels(posts),
+          chips: topSharedLabels(labelSource),
         ),
         const Divider(),
         for (final p in posts) ...[

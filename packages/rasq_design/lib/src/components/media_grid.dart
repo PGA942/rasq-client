@@ -10,6 +10,7 @@ import '../tokens/spacing.dart';
 import '../platform/media_policy.dart';
 import '../platform/media_image.dart';
 import '../l10n/design_l10n.dart';
+import 'blurred_image.dart';
 
 /// MediaGrid — layout auto-adjusts by count (1枚フル幅 / 2枚横並び / 3枚以上グリッド、
 /// [maxVisible] を超える分は最後のタイルに「+N」。5 枚以上を見せるときの既定の向きは**横** (D-589): 4:3 の窓に 2 枚ずつの列を
@@ -278,13 +279,14 @@ class _MediaTile extends StatelessWidget {
     Widget content = switch (item.type) {
       MediaType.image || MediaType.gif || MediaType.video when !rasqMediaAllowed(context, thumb) =>
         ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant)),
+      // 隠しているあいだは、最初の 1 コマを縮めたぼけた絵だけ (D-648。動く GIF は復号時の縮小が効かないので、縮小の指定だけに頼らない)。
+      MediaType.image || MediaType.gif || MediaType.video when hidden => RasqBlurredImage(url: thumb),
       // タイルの幅の 2 倍でデコードする(D-550)。覆って敷くので、横長の絵(16:9 まで)でも高さが足りるように 2 倍にする。
       MediaType.image || MediaType.gif || MediaType.video => LayoutBuilder(
           builder: (context, c) => Image(
-            // 隠しているあいだは、ごく小さくデコードして引き伸ばす(それだけでぼける。背面のぼかしをタイルごとに掛けない、D-550)。
-            image: rasqMediaImage(context, thumb, decodeWidth: hidden ? 12 : c.hasBoundedWidth ? c.maxWidth * 2 : null),
+            image: rasqMediaImage(context, thumb, decodeWidth: c.hasBoundedWidth ? c.maxWidth * 2 : null),
             fit: BoxFit.cover,
-            filterQuality: hidden ? FilterQuality.medium : FilterQuality.low,
+            filterQuality: FilterQuality.low,
             errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant)),
           ),
         ),

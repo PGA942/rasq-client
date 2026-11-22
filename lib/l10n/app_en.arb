@@ -6130,7 +6130,7 @@
   "webEmbedLoading": "Loading the embed…",
   "webEmbedsTitle": "Embeds",
   "webEmbedsOfficialTitle": "Official embeds (X, YouTube, Bluesky)",
-  "webEmbedsOfficialSubtitle": "Shows links in posts with each service's official embed. Loading an embed tells that service which post you're viewing (your sign-in isn't used)",
+  "webEmbedsOfficialSubtitle": "In threads, shows links in posts with each service's official embed (not in timelines). Loading an embed tells that service which post you're viewing (your sign-in isn't used)",
   "webReadAsk": "{name} wants to read the text on this screen: “{prompt}”",
   "webReadNote": "Only the text on screen is shared (not images, what's typed in fields, or passwords)",
   "webReadAllow": "Allow",
