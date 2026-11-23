@@ -117,6 +117,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appNavShortcutLoginHint => 'Log in to an SNS account to use this';
 
   @override
+  String get appNavMenuHideTabs => 'Hide tabs for now';
+
+  @override
+  String get appNavMenuShowTabs => 'Show tabs';
+
+  @override
   String get atmosThreadCaption => 'Promoted · Theme for this thread only';
 
   @override

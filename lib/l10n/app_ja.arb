@@ -139,6 +139,14 @@
   "@appNavShortcutLoginHint": {
     "description": "ログインしていないときにショートカットを押した案内"
   },
+  "appNavMenuHideTabs": "タブを一時的にしまう",
+  "@appNavMenuHideTabs": {
+    "description": "下のタブを長押ししたメニュー: ヘッダーとタブの行をしまう"
+  },
+  "appNavMenuShowTabs": "タブを再表示",
+  "@appNavMenuShowTabs": {
+    "description": "下のタブを長押ししたメニュー: しまったヘッダーとタブの行を戻す"
+  },
   "atmosThreadCaption": "プロモーション · このスレッドだけのテーマ",
   "@atmosThreadCaption": {
     "description": "RASQ Atmos のスレッドの上の帯の一言(広告であることを示す)"

@@ -243,6 +243,16 @@ Future<void> showNotificationQuickMenu(WidgetRef ref, Rect anchor) async {
   ]);
   switch (pick) {
     case 'readAll' || 'readFollowing':
+      await markAllNotificationsRead(ref);
+    case 'off':
+      ref.read(notificationPrefsProvider.notifier).setEnabled(false);
+  }
+}
+
+/// 通知を既読に: SNS の既読と、端末の「見たところ」をいま読み込んでいる通知のいちばん新しいものまで (D-557)。
+Future<void> markAllNotificationsRead(WidgetRef ref) async {
+  {
+    {
       await ref.read(currentSnsSessionProvider)?.markNotificationsRead();
       // 端末の「見たところ」も、いま読み込んでいる通知のいちばん新しいものまで進める (D-557)。
       final items = ref.read(notificationsProvider).value?.items ?? const <NotificationItem>[];
@@ -251,8 +261,7 @@ Future<void> showNotificationQuickMenu(WidgetRef ref, Rect anchor) async {
         if (at != null) await ref.read(notificationSeenProvider.notifier).markSeen(key, at);
       }
       ref.invalidate(notificationsProvider);
-    case 'off':
-      ref.read(notificationPrefsProvider.notifier).setEnabled(false);
+    }
   }
 }
 

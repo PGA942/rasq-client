@@ -289,6 +289,18 @@ abstract class AppLocalizations {
   /// **'SNS アカウントにログインすると使えます'**
   String get appNavShortcutLoginHint;
 
+  /// 下のタブを長押ししたメニュー: ヘッダーとタブの行をしまう
+  ///
+  /// In ja, this message translates to:
+  /// **'タブを一時的にしまう'**
+  String get appNavMenuHideTabs;
+
+  /// 下のタブを長押ししたメニュー: しまったヘッダーとタブの行を戻す
+  ///
+  /// In ja, this message translates to:
+  /// **'タブを再表示'**
+  String get appNavMenuShowTabs;
+
   /// RASQ Atmos のスレッドの上の帯の一言(広告であることを示す)
   ///
   /// In ja, this message translates to:

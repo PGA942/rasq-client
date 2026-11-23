@@ -41,6 +41,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'adsShowLessDone': [],
     'appNavFollowersTitle': [],
     'appNavFollowingTitle': [],
+    'appNavMenuHideTabs': [],
+    'appNavMenuShowTabs': [],
     'appNavPostTitle': [],
     'appNavReactionsTitle': [],
     'appNavShortcutAskRai': [],
@@ -6270,6 +6272,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get appNavFollowingTitle => RasqLangOverride.text(localeName, domain, 'appNavFollowingTitle') ?? base.appNavFollowingTitle;
+
+  @override
+  String get appNavMenuHideTabs => RasqLangOverride.text(localeName, domain, 'appNavMenuHideTabs') ?? base.appNavMenuHideTabs;
+
+  @override
+  String get appNavMenuShowTabs => RasqLangOverride.text(localeName, domain, 'appNavMenuShowTabs') ?? base.appNavMenuShowTabs;
 
   @override
   String get appNavPostTitle => RasqLangOverride.text(localeName, domain, 'appNavPostTitle') ?? base.appNavPostTitle;

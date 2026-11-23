@@ -14,6 +14,7 @@ import 'package:rasq_client/shell/headers.dart';
 import 'package:rasq_client/shell/nav.dart';
 import 'package:rasq_client/shell/sidebar.dart';
 import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_overlay/rasq_overlay.dart' show TetheredPanel;
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
@@ -132,5 +133,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(homeHeaderCollapsedProvider), isFalse);
     expect(find.byKey(const ValueKey('shell.footer')), findsOneWidget, reason: 'ヘッダーを戻すとタブの行も戻る');
+  });
+
+  testWidgets('下のタブの長押し: ボタンにつながった見出しの無い FOW。ホームは「タブを一時的にしまう」、通知は既読も', (tester) async {
+    await pump(tester, const Size(400, 800));
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    await tester.longPress(find.byKey(const ValueKey('shell.nav.longPress.home')).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(TetheredPanel), findsOneWidget, reason: 'ボタンにつながった形');
+    expect(find.text('全ての通知を既読'), findsNothing, reason: 'ホームには通知の既読は出さない');
+    await tester.tap(find.text('タブを一時的にしまう'));
+    await tester.pumpAndSettle();
+    expect(c.read(homeHeaderCollapsedProvider), isTrue);
+    expect(find.byKey(const ValueKey('shell.footer')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('home.header.expand')));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.byKey(const ValueKey('shell.nav.longPress.notifications')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('全ての通知を既読'), findsOneWidget);
+    expect(find.text('タブを一時的にしまう'), findsOneWidget);
+    expect(find.byKey(const ValueKey('shell.nav.longPress.search')), findsNothing, reason: '検索はまだ出さない');
   });
 }

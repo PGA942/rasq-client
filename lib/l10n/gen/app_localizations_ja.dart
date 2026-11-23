@@ -109,6 +109,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appNavShortcutLoginHint => 'SNS アカウントにログインすると使えます';
 
   @override
+  String get appNavMenuHideTabs => 'タブを一時的にしまう';
+
+  @override
+  String get appNavMenuShowTabs => 'タブを再表示';
+
+  @override
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override

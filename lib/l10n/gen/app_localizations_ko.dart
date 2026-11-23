@@ -111,6 +111,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appNavShortcutLoginHint => 'SNS 계정에 로그인하면 사용할 수 있습니다';
 
   @override
+  String get appNavMenuHideTabs => '탭을 잠시 숨기기';
+
+  @override
+  String get appNavMenuShowTabs => '탭 다시 표시';
+
+  @override
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override

@@ -31,6 +31,8 @@
   "appNavShortcutAskRai": "Search with RAi",
   "appNavShortcutGuardianPending": "Unavailable until your guardian finishes the settings",
   "appNavShortcutLoginHint": "Log in to an SNS account to use this",
+  "appNavMenuHideTabs": "Hide tabs for now",
+  "appNavMenuShowTabs": "Show tabs",
   "atmosThreadCaption": "Promoted · Theme for this thread only",
   "atmosPromotion": "Promoted",
   "backendOauthReturnToApp": "After allowing access in the browser, come back to the app (tap \"Open RASQ\" in the browser).",

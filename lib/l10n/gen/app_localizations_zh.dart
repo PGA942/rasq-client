@@ -109,6 +109,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appNavShortcutLoginHint => '登录 SNS 账号后即可使用';
 
   @override
+  String get appNavMenuHideTabs => '暂时收起标签';
+
+  @override
+  String get appNavMenuShowTabs => '重新显示标签';
+
+  @override
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override
@@ -22371,6 +22377,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get appNavShortcutLoginHint => '登入 SNS 帳號後即可使用';
+
+  @override
+  String get appNavMenuHideTabs => '暫時收起分頁';
+
+  @override
+  String get appNavMenuShowTabs => '重新顯示分頁';
 
   @override
   String get backendOauthReturnToApp =>
