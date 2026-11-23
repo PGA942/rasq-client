@@ -123,6 +123,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appNavMenuShowTabs => 'Show tabs';
 
   @override
+  String appNavMenuLastTrend(String tag) {
+    return 'Back to #$tag';
+  }
+
+  @override
+  String get appNavMenuAstellNotifyOff => 'Turn off ASTell notifications';
+
+  @override
+  String get appNavMenuAstellNotifyOn => 'Turn on ASTell notifications';
+
+  @override
+  String get appNavMenuAstellCreate => 'Create a room';
+
+  @override
+  String get appNavMenuAstellSearch => 'Search trending ASTell';
+
+  @override
   String get atmosThreadCaption => 'Promoted · Theme for this thread only';
 
   @override

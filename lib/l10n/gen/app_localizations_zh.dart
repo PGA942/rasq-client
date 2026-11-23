@@ -115,6 +115,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appNavMenuShowTabs => '重新显示标签';
 
   @override
+  String appNavMenuLastTrend(String tag) {
+    return '前往最后打开的趋势 #$tag';
+  }
+
+  @override
+  String get appNavMenuAstellNotifyOff => '关闭 ASTell 通知';
+
+  @override
+  String get appNavMenuAstellNotifyOn => '开启 ASTell 通知';
+
+  @override
+  String get appNavMenuAstellCreate => '创建房间';
+
+  @override
+  String get appNavMenuAstellSearch => '搜索热门 ASTell';
+
+  @override
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override
@@ -22430,6 +22447,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get appNavMenuShowTabs => '重新顯示分頁';
+
+  @override
+  String appNavMenuLastTrend(String tag) {
+    return '前往最後開啟的趨勢 #$tag';
+  }
+
+  @override
+  String get appNavMenuAstellNotifyOff => '關閉 ASTell 通知';
+
+  @override
+  String get appNavMenuAstellNotifyOn => '開啟 ASTell 通知';
+
+  @override
+  String get appNavMenuAstellCreate => '建立房間';
+
+  @override
+  String get appNavMenuAstellSearch => '搜尋熱門 ASTell';
 
   @override
   String get backendOauthReturnToApp =>

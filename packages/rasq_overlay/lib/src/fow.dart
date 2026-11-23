@@ -169,6 +169,10 @@ class FowSpec {
   /// [OverlayHost.fowDockInset] がレイアウトから供給する。
   final bool dockAboveFooter;
 
+  /// 元のボタンを丸い線で囲む(ボタンにつながった FOW の見出しをつかんで離れた場所へ動かしたあと。どのボタンから
+  /// 出たかを示す。ユーザー指定 2026-11-23「丸く外側を囲うだけ」)。アンカーがあるときだけ描く。
+  bool anchorRing = false;
+
   /// 子 FOW を、この FOW の**外側に積む**(下付きなら上へ、上付きなら下へ)。この FOW は持ち上げない(FowChildGap も 0)。
   /// コンポーザーのアクションバーから出すピッカー(ユーザー指定 2026-11-23「下付きの時は上方向、上付きの時は下向きに出現」)。
   final bool stackChildrenOutside;

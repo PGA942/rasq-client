@@ -41,7 +41,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'adsShowLessDone': [],
     'appNavFollowersTitle': [],
     'appNavFollowingTitle': [],
+    'appNavMenuAstellCreate': [],
+    'appNavMenuAstellNotifyOff': [],
+    'appNavMenuAstellNotifyOn': [],
+    'appNavMenuAstellSearch': [],
     'appNavMenuHideTabs': [],
+    'appNavMenuLastTrend': ['tag'],
     'appNavMenuShowTabs': [],
     'appNavPostTitle': [],
     'appNavReactionsTitle': [],
@@ -6288,7 +6293,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get appNavFollowingTitle => RasqLangOverride.text(localeName, domain, 'appNavFollowingTitle') ?? base.appNavFollowingTitle;
 
   @override
+  String get appNavMenuAstellCreate => RasqLangOverride.text(localeName, domain, 'appNavMenuAstellCreate') ?? base.appNavMenuAstellCreate;
+
+  @override
+  String get appNavMenuAstellNotifyOff => RasqLangOverride.text(localeName, domain, 'appNavMenuAstellNotifyOff') ?? base.appNavMenuAstellNotifyOff;
+
+  @override
+  String get appNavMenuAstellNotifyOn => RasqLangOverride.text(localeName, domain, 'appNavMenuAstellNotifyOn') ?? base.appNavMenuAstellNotifyOn;
+
+  @override
+  String get appNavMenuAstellSearch => RasqLangOverride.text(localeName, domain, 'appNavMenuAstellSearch') ?? base.appNavMenuAstellSearch;
+
+  @override
   String get appNavMenuHideTabs => RasqLangOverride.text(localeName, domain, 'appNavMenuHideTabs') ?? base.appNavMenuHideTabs;
+
+  @override
+  String appNavMenuLastTrend(String tag) => RasqLangOverride.text(localeName, domain, 'appNavMenuLastTrend', {'tag': tag}) ?? base.appNavMenuLastTrend(tag);
 
   @override
   String get appNavMenuShowTabs => RasqLangOverride.text(localeName, domain, 'appNavMenuShowTabs') ?? base.appNavMenuShowTabs;

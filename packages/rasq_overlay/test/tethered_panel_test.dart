@@ -292,6 +292,9 @@ void main() {
     expect(find.byKey(const ValueKey('rasqOverlay.fow.tether.f')), findsNothing);
     expect(find.byKey(const ValueKey('body')), findsOneWidget);
     expect(spec.anchorBelow, isTrue);
+    // 元のボタンは丸い線で囲む。
+    expect(spec.anchorRing, isTrue);
+    expect(find.byKey(const ValueKey('rasqOverlay.fow.ring.f')), findsOneWidget);
     // 動かしている間の見た目のずれは、離したら残らない。
     expect(spec.moveDx.value, 0);
     expect(spec.moveDy.value, 0);
@@ -309,5 +312,26 @@ void main() {
     await done;
     expect(manager.contains('f'), isFalse);
     expect(spec.tether, isNotNull);
+  });
+
+  testWidgets('ボタンにつながった FOW: つかんだ時点で首が外れ、元のボタンの見た目はパネルと一緒に動かない。少しだけなら、またつながる', (tester) async {
+    final manager = OverlayManager();
+    await tester.pumpWidget(MaterialApp(home: OverlayHost(manager: manager, child: const SizedBox.expand())));
+    final spec = FowSpec(title: 'つかむ', anchor: const Rect.fromLTWH(100, 60, 44, 44), tether: const FowTether(anchorChild: Icon(Icons.star, key: ValueKey('head'))), initialHeightFactor: 0.4);
+    manager.showFow<void>(id: 'f', spec: spec, builder: (_, _) => const SizedBox.expand());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('head')), findsOneWidget);
+    final g = await tester.startGesture(tester.getCenter(find.text('つかむ')));
+    await g.moveBy(const Offset(0, 30));
+    await tester.pump();
+    await g.moveBy(const Offset(0, 10));
+    await tester.pump();
+    expect(tester.getSize(find.byKey(const ValueKey('head'))), Size.zero, reason: '首の中のボタンの見た目は出さない(融合の枠が消える)');
+    // 少し(48px 未満)で離すと、またつながる。
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(spec.tether, isNotNull);
+    expect(spec.anchorRing, isFalse);
+    expect(tester.getSize(find.byKey(const ValueKey('head'))), isNot(Size.zero));
   });
 }

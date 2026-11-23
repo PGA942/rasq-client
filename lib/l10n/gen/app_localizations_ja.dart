@@ -115,6 +115,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appNavMenuShowTabs => 'タブを再表示';
 
   @override
+  String appNavMenuLastTrend(String tag) {
+    return '最後に開いたトレンド #$tag へ';
+  }
+
+  @override
+  String get appNavMenuAstellNotifyOff => 'ASTell の通知を切る';
+
+  @override
+  String get appNavMenuAstellNotifyOn => 'ASTell の通知を入れる';
+
+  @override
+  String get appNavMenuAstellCreate => 'ルームを作成';
+
+  @override
+  String get appNavMenuAstellSearch => 'トレンド ASTell を検索';
+
+  @override
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override

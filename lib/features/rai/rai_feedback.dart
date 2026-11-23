@@ -55,7 +55,8 @@ Uri raiFeedbackMailUri(String body) => Uri(
       query: 'subject=${Uri.encodeComponent('[RASQ beta] RAi feedback')}&body=${Uri.encodeComponent(body)}',
     );
 
-Future<void> showRaiFeedback(WidgetRef ref, {int column = 0}) async {
+/// [anchor] = 押したボタン。あれば、ボタンにつながった FOW で開く(2026-11-23)。
+Future<void> showRaiFeedback(WidgetRef ref, {int column = 0, Rect? anchor}) async {
   final manager = ref.read(overlayManagerProvider);
   if (manager.contains(raiFeedbackFowId)) return;
   final exchange = raiLastExchange(ref.read(raiProvider));
@@ -71,6 +72,8 @@ Future<void> showRaiFeedback(WidgetRef ref, {int column = 0}) async {
         initialHeightFactor: 0.6,
         maxHeightFactor: 0.9,
         columnIndex: column,
+        anchor: anchor,
+        tether: anchor == null ? null : const FowTether(anchorChild: Icon(Icons.feedback_outlined, size: 20), width: 360),
       ),
       builder: (ctx, _) => RaiFeedbackBody(question: exchange.question, answer: exchange.answer, desired: desired),
     );

@@ -12,6 +12,7 @@ import 'package:rasq_client/features/rai/rai_embedding_model.dart';
 import 'package:rasq_client/features/profile/profile_edit_screen.dart';
 import 'package:rasq_client/features/rai/rai_achievements_screen.dart';
 import 'package:rasq_client/features/rai/rai_feedback.dart';
+import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_client/features/rai/rai_home_screen.dart';
 import 'package:rasq_client/features/rai/rai_llm.dart';
 import 'package:rasq_client/features/rai/rai_llm_device.dart';
@@ -208,6 +209,10 @@ void main() {
       return null;
     });
     final barTopBefore = tester.getRect(find.byType(RaiBar)).top;
+    // 履歴とフィードバックは下段の文字数の横 (2026-11-23)。
+    expect(find.byKey(const ValueKey('rai.count')), findsOneWidget);
+    final sameRow = (tester.getCenter(find.byKey(const ValueKey('rai.history'))).dy - tester.getCenter(find.byKey(const ValueKey('rai.count'))).dy).abs() < 12;
+    expect(sameRow, tester.getSize(find.byKey(const ValueKey('rai.bar'))).width >= 380, reason: '幅があれば文字数の横、狭いバーでは上段のまま');
     await tester.tap(find.byKey(const ValueKey('rai.history')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('rai.history.list')), findsOneWidget);
@@ -229,6 +234,7 @@ void main() {
     addTearDown(() => raiFeedbackLauncher = (uri) async => false);
     await tester.tap(find.byKey(const ValueKey('rai.feedback')));
     await tester.pumpAndSettle();
+    expect(find.byType(TetheredPanel), findsOneWidget, reason: 'ボタンにつながった FOW で開く');
     expect(find.descendant(of: find.byKey(const ValueKey('rai.feedback.question')), matching: find.text('何かできる？')), findsOneWidget);
     expect(tester.widget<Text>(find.descendant(of: find.byKey(const ValueKey('rai.feedback.answer')), matching: find.byType(Text))).data, contains('まだダウンロードされていません'));
     await tester.enterText(find.byKey(const ValueKey('rai.feedback.desired')), 'できることを一覧で見せてほしい');
@@ -734,5 +740,41 @@ void main() {
     expect(uri.path, 'rasq.beta@gmail.com');
     expect(Uri.decodeComponent(uri.query.split('&body=').last), body);
     expect(uri.query, isNot(contains(' ')));
+  });
+
+  testWidgets('RAi のバー: 幅があれば、履歴とフィードバックは下段の文字数の横', (tester) async {
+    Rect? anchor;
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        locale: const Locale('ja'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 480,
+              child: RaiBar(
+                state: const RaiState(open: true, expanded: true),
+                onToggleExpanded: () {},
+                onMode: (_) {},
+                onSubmit: (_) {},
+                onClose: () {},
+                onHistoryToggle: () {},
+                onFeedback: (r) => anchor = r,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final count = tester.getCenter(find.byKey(const ValueKey('rai.count')));
+    expect((tester.getCenter(find.byKey(const ValueKey('rai.history'))).dy - count.dy).abs(), lessThan(12));
+    expect((tester.getCenter(find.byKey(const ValueKey('rai.feedback'))).dy - count.dy).abs(), lessThan(12));
+    await tester.enterText(find.byKey(const ValueKey('rai.input')), 'あいう');
+    await tester.pump();
+    expect(tester.widget<Text>(find.byKey(const ValueKey('rai.count'))).data, '3');
+    await tester.tap(find.byKey(const ValueKey('rai.feedback')));
+    expect(anchor, tester.getRect(find.byKey(const ValueKey('rai.feedback'))));
   });
 }

@@ -11,5 +11,10 @@
   "appNavShortcutGuardianPending": "Unavailable until your guardian finishes the settings",
   "appNavShortcutLoginHint": "Log in to an SNS account to use this",
   "appNavMenuHideTabs": "Hide tabs for now",
-  "appNavMenuShowTabs": "Show tabs"
+  "appNavMenuShowTabs": "Show tabs",
+  "appNavMenuLastTrend": "Back to #{tag}",
+  "appNavMenuAstellNotifyOff": "Turn off ASTell notifications",
+  "appNavMenuAstellNotifyOn": "Turn on ASTell notifications",
+  "appNavMenuAstellCreate": "Create a room",
+  "appNavMenuAstellSearch": "Search trending ASTell"
 }

@@ -159,7 +159,7 @@ class _RaiBarHostState extends ConsumerState<_RaiBarHost> {
         onClose: () => hideRai(ref),
         onModelTap: () => showRaiModelsFow(ref, context),
         onHistoryToggle: n.toggleHistory,
-        onFeedback: () => showRaiFeedback(ref),
+        onFeedback: (anchor) => showRaiFeedback(ref, anchor: anchor),
         onAskMore: n.cancelInstruction,
         onSuggest: n.suggest,
         onPredict: n.predict,

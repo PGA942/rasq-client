@@ -301,6 +301,36 @@ abstract class AppLocalizations {
   /// **'タブを再表示'**
   String get appNavMenuShowTabs;
 
+  /// 検索のタブの長押し: 最後に開いたトレンド TL へ
+  ///
+  /// In ja, this message translates to:
+  /// **'最後に開いたトレンド #{tag} へ'**
+  String appNavMenuLastTrend(String tag);
+
+  /// ASTell のタブの長押し: ASTell の通知を切る
+  ///
+  /// In ja, this message translates to:
+  /// **'ASTell の通知を切る'**
+  String get appNavMenuAstellNotifyOff;
+
+  /// ASTell のタブの長押し: ASTell の通知を入れ直す
+  ///
+  /// In ja, this message translates to:
+  /// **'ASTell の通知を入れる'**
+  String get appNavMenuAstellNotifyOn;
+
+  /// ASTell のタブの長押し: ルームを作る
+  ///
+  /// In ja, this message translates to:
+  /// **'ルームを作成'**
+  String get appNavMenuAstellCreate;
+
+  /// ASTell のタブの長押し: ASTell の検索欄へ
+  ///
+  /// In ja, this message translates to:
+  /// **'トレンド ASTell を検索'**
+  String get appNavMenuAstellSearch;
+
   /// RASQ Atmos のスレッドの上の帯の一言(広告であることを示す)
   ///
   /// In ja, this message translates to:

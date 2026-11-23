@@ -147,6 +147,31 @@
   "@appNavMenuShowTabs": {
     "description": "下のタブを長押ししたメニュー: しまったヘッダーとタブの行を戻す"
   },
+  "appNavMenuLastTrend": "最後に開いたトレンド #{tag} へ",
+  "@appNavMenuLastTrend": {
+    "description": "検索のタブの長押し: 最後に開いたトレンド TL へ",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "appNavMenuAstellNotifyOff": "ASTell の通知を切る",
+  "@appNavMenuAstellNotifyOff": {
+    "description": "ASTell のタブの長押し: ASTell の通知を切る"
+  },
+  "appNavMenuAstellNotifyOn": "ASTell の通知を入れる",
+  "@appNavMenuAstellNotifyOn": {
+    "description": "ASTell のタブの長押し: ASTell の通知を入れ直す"
+  },
+  "appNavMenuAstellCreate": "ルームを作成",
+  "@appNavMenuAstellCreate": {
+    "description": "ASTell のタブの長押し: ルームを作る"
+  },
+  "appNavMenuAstellSearch": "トレンド ASTell を検索",
+  "@appNavMenuAstellSearch": {
+    "description": "ASTell のタブの長押し: ASTell の検索欄へ"
+  },
   "atmosThreadCaption": "プロモーション · このスレッドだけのテーマ",
   "@atmosThreadCaption": {
     "description": "RASQ Atmos のスレッドの上の帯の一言(広告であることを示す)"

@@ -398,8 +398,9 @@ class RaiBar extends StatefulWidget {
   /// 履歴ボタン (D-187): ウィジェットが上に広がって発言の履歴(コピー付き)が出る。
   final VoidCallback? onHistoryToggle;
 
-  /// フィードバック (ユーザー指定 2026-11-23): 質問と結果、望ましい動作を送る。null なら出さない。
-  final VoidCallback? onFeedback;
+  /// フィードバック (ユーザー指定 2026-11-23): 質問と結果、望ましい動作を送る。[Rect] = 押したボタン(ボタン付き FOW の
+  /// つなぎ先)。null なら出さない。
+  final void Function(Rect anchor)? onFeedback;
 
   /// 「さらに尋ねる」(D-219): 進行中の案内を打ち切って入力に戻る。案内中だけ出す。
   final VoidCallback? onAskMore;
@@ -421,6 +422,24 @@ class RaiBar extends StatefulWidget {
 
 class _RaiBarState extends State<RaiBar> {
   final _input = TextEditingController();
+
+  /// 履歴とフィードバックのボタン(フィードバックは押したボタンにつながった FOW で開く)。
+  List<Widget> _extraButtons(RaiState s) => [
+        RasqIconButton(key: const ValueKey('rai.history'), icon: s.historyOpen ? Icons.expand_more : Icons.history, size: 20, tooltip: s.historyOpen ? context.l10n.raiHistoryClose : context.l10n.raiHistory, onPressed: widget.onHistoryToggle),
+        if (widget.onFeedback != null)
+          Builder(
+            builder: (bctx) => RasqIconButton(
+              key: const ValueKey('rai.feedback'),
+              icon: Icons.feedback_outlined,
+              size: 20,
+              tooltip: context.l10n.raiFeedback,
+              onPressed: () {
+                final box = bctx.findRenderObject()! as RenderBox;
+                widget.onFeedback!(box.localToGlobal(Offset.zero) & box.size);
+              },
+            ),
+          ),
+      ];
   final _focus = FocusNode();
 
   @override
@@ -488,6 +507,9 @@ class _RaiBarState extends State<RaiBar> {
     final hint = _predicted != null ? context.l10n.raiInputPredicted(_predicted!) : context.l10n.raiInputHint;
     // 掴んで移動 (D-233 → D-236): FOW と同じく**タイル全体**が移動判定(掴み手は無し)。入力欄やボタンは
     // 自分のジェスチャを優先する。
+    // 下段に履歴 / フィードバックを置けるだけの幅があるか(狭いバーでは上段のまま)。
+    return LayoutBuilder(builder: (context, box) {
+    final lower = s.expanded && box.maxWidth >= 380;
     return GestureDetector(
       key: const ValueKey('rai.bar'),
       behavior: HitTestBehavior.translucent,
@@ -555,8 +577,8 @@ class _RaiBarState extends State<RaiBar> {
                   style: TextButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 8), tapTargetSize: MaterialTapTargetSize.shrinkWrap, visualDensity: VisualDensity.compact),
                   child: Text(context.l10n.raiAskMore, style: RasqTypography.bodySmall.copyWith(color: RasqColors.link, fontWeight: FontWeight.w600)),
                 ),
-              if (widget.onFeedback != null) RasqIconButton(key: const ValueKey('rai.feedback'), icon: Icons.feedback_outlined, size: 20, tooltip: context.l10n.raiFeedback, onPressed: widget.onFeedback),
-              RasqIconButton(key: const ValueKey('rai.history'), icon: s.historyOpen ? Icons.expand_more : Icons.history, size: 20, tooltip: s.historyOpen ? context.l10n.raiHistoryClose : context.l10n.raiHistory, onPressed: widget.onHistoryToggle),
+              // 履歴とフィードバックは下段(入力の文字数の横、2026-11-23)。下段を畳んでいるときだけ、ここに出す。
+              if (!lower) ..._extraButtons(s),
               RasqIconButton(icon: Icons.close, size: 18, tooltip: context.l10n.raiClose, onPressed: widget.onClose),
             ]),
           ),
@@ -566,10 +588,24 @@ class _RaiBarState extends State<RaiBar> {
               child: Row(children: [
                 // モデルチップは左寄せの自然幅、状態リング / モードトグル / 質問する は常に右付き (D-237)。
                 Expanded(
-                  child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: RaiModelChip(key: const ValueKey('rai.model'), icon: s.mode.modelIcon, label: widget.modelLabel ?? s.mode.modelName, note: widget.llmNote, onTap: widget.onModelTap),
-                  ),
+                  child: Row(children: [
+                    // チップは狭ければ縮む(文字数とボタンを優先)。
+                    Flexible(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: RaiModelChip(key: const ValueKey('rai.model'), icon: s.mode.modelIcon, label: widget.modelLabel ?? s.mode.modelName, note: widget.llmNote, onTap: widget.onModelTap),
+                      ),
+                    ),
+                    // 入力の文字数と、その横に履歴 / フィードバック (2026-11-23)。
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _input,
+                      builder: (context, v, _) => Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Text('${v.text.characters.length}', key: const ValueKey('rai.count'), style: RasqTypography.caption.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      ),
+                    ),
+                    if (lower) ..._extraButtons(s),
+                  ]),
                 ),
                 const SizedBox(width: RasqSpacing.sm),
                 RaiStatusRing(busy: s.busy, error: s.error),
@@ -585,6 +621,7 @@ class _RaiBarState extends State<RaiBar> {
       ),
       ),
     );
+    });
   }
 }
 

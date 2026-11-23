@@ -117,6 +117,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appNavMenuShowTabs => '탭 다시 표시';
 
   @override
+  String appNavMenuLastTrend(String tag) {
+    return '마지막 트렌드 #$tag(으)로';
+  }
+
+  @override
+  String get appNavMenuAstellNotifyOff => 'ASTell 알림 끄기';
+
+  @override
+  String get appNavMenuAstellNotifyOn => 'ASTell 알림 켜기';
+
+  @override
+  String get appNavMenuAstellCreate => '룸 만들기';
+
+  @override
+  String get appNavMenuAstellSearch => '트렌드 ASTell 검색';
+
+  @override
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override

@@ -8,6 +8,7 @@ import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/release_name.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_client/features/home/home_header.dart';
+import 'package:rasq_client/features/notifications/notification_prefs.dart' show notificationPrefsProvider;
 import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/l10n/l10n.dart';
 import 'package:rasq_client/shell/headers.dart';
@@ -15,6 +16,7 @@ import 'package:rasq_client/shell/nav.dart';
 import 'package:rasq_client/shell/sidebar.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart' show TetheredPanel;
+import 'package:rasq_models/rasq_models.dart' show NotificationKind;
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
@@ -152,6 +154,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('全ての通知を既読'), findsOneWidget);
     expect(find.text('タブを一時的にしまう'), findsOneWidget);
-    expect(find.byKey(const ValueKey('shell.nav.longPress.search')), findsNothing, reason: '検索はまだ出さない');
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    // ASTell: ルームを作成・検索・通知。
+    await tester.longPress(find.byKey(const ValueKey('shell.nav.longPress.vc')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('ルームを作成'), findsOneWidget);
+    expect(find.text('ASTell の通知を切る'), findsOneWidget);
+    await tester.tap(find.text('ASTell の通知を切る'));
+    await tester.pumpAndSettle();
+    expect(c.read(notificationPrefsProvider).isOn(NotificationKind.vc), isFalse);
+  });
+
+  testWidgets('横付き(レール)でも長押しのメニューが出る', (tester) async {
+    await pump(tester, const Size(1280, 800));
+    await tester.longPress(find.byKey(const ValueKey('shell.nav.longPress.home')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('タブを一時的にしまう'), findsOneWidget);
   });
 }

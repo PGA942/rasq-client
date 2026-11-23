@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_models/rasq_models.dart' show NotificationKind;
 import 'package:rasq_overlay/rasq_overlay.dart' show FowStickPadding, OverlayPresets, RasqDropdownItem;
 
+import '../app/navigation.dart' show RasqNavigation, lastOpenedTrend;
 import '../app/providers.dart';
+import '../app/router.dart' show Routes, routerProvider;
 import '../backend/rasq_account.dart';
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../features/child_safe/child_safe_screens.dart' show ChildSafeWindowBanner;
 import '../features/home/home_header.dart' show homeHeaderArea, homeHeaderCollapsedProvider, setHomeHeaderCollapsed;
 import '../features/notifications/notification_prefs.dart' show notificationPrefsProvider;
+import '../features/vc/astell_fows.dart' show openAstellCreateFow;
+import '../features/vc/vc_screen.dart' show astellSearchRequests;
 import '../l10n/l10n.dart';
 import 'header_collapse.dart';
 import 'nav_badges.dart';
@@ -161,43 +166,68 @@ class _LongPressable extends ConsumerWidget {
   final Widget child;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final area = switch (tab) {
-      RasqNavTab.home => homeHeaderArea,
-      RasqNavTab.notifications => notificationsHeaderArea,
-      RasqNavTab.dm => dmHeaderArea,
-      _ => null,
-    };
-    if (area == null) return child;
     return GestureDetector(
       key: ValueKey('shell.nav.longPress.${tab.name}'),
       onLongPress: () {
         final box = context.findRenderObject() as RenderBox;
-        showNavTabMenu(ref, tab, area, box.localToGlobal(Offset.zero) & box.size, icon: child);
+        showNavTabMenu(context, ref, tab, box.localToGlobal(Offset.zero) & box.size, icon: child);
       },
       child: child,
     );
   }
 }
 
-/// 下のタブの長押しのメニュー([_LongPressable])。
-Future<void> showNavTabMenu(WidgetRef ref, RasqNavTab tab, String headerArea, Rect anchor, {Widget? icon}) async {
+/// 下のタブ(横付きのときはレール)の長押しのメニュー([_LongPressable])。
+/// - ホーム: タブを一時的にしまう / 再表示・通知オフ
+/// - 検索: 最後に開いたトレンドへ(開いていれば)
+/// - ASTell: ルームを作成・トレンド ASTell を検索・ASTell の通知を切る / 入れる
+/// - 通知 / DM: 既読・タブをしまう / 再表示・通知オフ
+Future<void> showNavTabMenu(BuildContext context, WidgetRef ref, RasqNavTab tab, Rect anchor, {Widget? icon}) async {
   final manager = ref.read(overlayManagerProvider);
   final l10n = appL10n;
-  final collapsed = tab == RasqNavTab.home ? ref.read(homeHeaderCollapsedProvider) : ref.read(headerCollapsedProvider(headerArea));
+  final headerArea = switch (tab) {
+    RasqNavTab.home => homeHeaderArea,
+    RasqNavTab.notifications => notificationsHeaderArea,
+    RasqNavTab.dm => dmHeaderArea,
+    _ => null,
+  };
+  final collapsed = headerArea == null ? false : (tab == RasqNavTab.home ? ref.read(homeHeaderCollapsedProvider) : ref.read(headerCollapsedProvider(headerArea)));
   final notif = tab == RasqNavTab.notifications || tab == RasqNavTab.dm;
-  final pick = await manager.showDropdown<String>(id: 'shell.nav.menu', anchor: anchor, tetherAnchorChild: icon, items: [
+  final trend = lastOpenedTrend.value;
+  final astellOn = ref.read(notificationPrefsProvider).isOn(NotificationKind.vc);
+  final items = <RasqDropdownItem<String>>[
     if (notif) RasqDropdownItem(l10n.notificationsQuickReadAll, 'readAll'),
     if (notif) RasqDropdownItem(l10n.notificationsQuickReadFollowing, 'readFollowing'),
-    RasqDropdownItem(collapsed ? l10n.appNavMenuShowTabs : l10n.appNavMenuHideTabs, 'tabs'),
-    RasqDropdownItem(l10n.notificationsQuickOff, 'off'),
-  ]);
+    if (tab == RasqNavTab.search && trend != null) RasqDropdownItem(l10n.appNavMenuLastTrend(trend.tag), 'trend'),
+    if (tab == RasqNavTab.vc) ...[
+      RasqDropdownItem(l10n.appNavMenuAstellCreate, 'astellCreate'),
+      RasqDropdownItem(l10n.appNavMenuAstellSearch, 'astellSearch'),
+      RasqDropdownItem(astellOn ? l10n.appNavMenuAstellNotifyOff : l10n.appNavMenuAstellNotifyOn, 'astellNotify'),
+    ],
+    if (headerArea != null) RasqDropdownItem(collapsed ? l10n.appNavMenuShowTabs : l10n.appNavMenuHideTabs, 'tabs'),
+    if (headerArea != null) RasqDropdownItem(l10n.notificationsQuickOff, 'off'),
+  ];
+  if (items.isEmpty) return;
+  final pick = await manager.showDropdown<String>(id: 'shell.nav.menu', anchor: anchor, tetherAnchorChild: icon, items: items);
+  if (!context.mounted) return;
   switch (pick) {
     case 'readAll' || 'readFollowing':
       await markAllNotificationsRead(ref);
     case 'tabs':
-      await setHeaderCollapsed(ref, headerArea, !collapsed);
+      await setHeaderCollapsed(ref, headerArea!, !collapsed);
     case 'off':
       ref.read(notificationPrefsProvider.notifier).setEnabled(false);
+    case 'trend':
+      ref.read(routerProvider).go(Routes.search);
+      if (context.mounted) context.pushTrend(trend!.tag, account: trend.account);
+    case 'astellCreate':
+      ref.read(routerProvider).go(Routes.vc);
+      await openAstellCreateFow(context, ref);
+    case 'astellSearch':
+      ref.read(routerProvider).go(Routes.vc);
+      WidgetsBinding.instance.addPostFrameCallback((_) => astellSearchRequests.value++);
+    case 'astellNotify':
+      ref.read(notificationPrefsProvider.notifier).setKind(NotificationKind.vc, !astellOn);
   }
 }
 
@@ -273,8 +303,9 @@ class _TabletLayout extends ConsumerWidget {
                         tooltip: _tabBlocked(ref, t) ?? t.label,
                         isSelected: shell.currentIndex == t.index,
                         onPressed: () => _goTab(ref, shell, t.index),
-                        icon: _greyed(_tabBlocked(ref, t) != null, RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: false))),
-                        selectedIcon: RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: true)),
+                        // 横付き(レール)でも長押しのメニュー (2026-11-23)。
+                        icon: _greyed(_tabBlocked(ref, t) != null, _LongPressable(tab: t, child: RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: false)))),
+                        selectedIcon: _LongPressable(tab: t, child: RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: true))),
                       ),
                     ),
                 ]),
