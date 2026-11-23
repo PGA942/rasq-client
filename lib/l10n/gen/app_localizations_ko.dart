@@ -8918,8 +8918,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingDiscoverShareChooserTitle => '화면 공유를 시작했습니다';
 
   @override
-  String get onboardingDiscoverShareChooserMessage =>
-      '무엇에 쓰시겠어요? (ASTell을 만들어 바로 공유, 녹화해서 작성기에 첨부는 준비 중입니다)';
+  String get onboardingDiscoverShareChooserMessage => '화면을 어디에 사용할까요?';
+
+  @override
+  String get onboardingDiscoverShareChooserAstell => 'ASTell을 만들고 화면 공유';
+
+  @override
+  String get onboardingDiscoverShareChooserRecord => '사진에 녹화 영상을 저장하고 게시물에 첨부';
+
+  @override
+  String get onboardingDiscoverRecordingFailed =>
+      '녹화할 수 없습니다. 사진 접근 권한과 저장 공간을 확인하세요.';
+
+  @override
+  String get onboardingDiscoverAttachmentFailed =>
+      '녹화 영상은 사진에 저장되었지만 게시물에 첨부할 수 없습니다.';
+
+  @override
+  String get onboardingDiscoverShareFailed => '화면을 공유할 수 없습니다.';
 
   @override
   String get onboardingDiscoverShareChooserFind => '서버 찾기(화면 읽기)';
@@ -12349,10 +12365,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiDiag3dOff => '3D RAi: 사용 안 함(2D로 표시)';
 
   @override
-  String get raiDiag3dOffAndroid =>
-      '3D RAi: 사용 안 함(Android는 기본 2D. 개발자 모드의 \'3D RAi 사용해 보기(Android)\'로 켜기)';
-
-  @override
   String raiDiag3dFailed(String reason) {
     return '3D RAi: 실패하여 2D로 전환했습니다($reason)';
   }
@@ -15487,18 +15499,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseDetail =>
       '일부 기기에서 화면 읽기의 Broadcast Upload Extension(ScreenGlimpseBroadcast)이 화면 녹화 선택에 나타나지 않아(미해결) iOS에서는 기본적으로 숨깁니다. 켜면 진입점을 표시합니다. Android에서는 항상 표시합니다.';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dTitle =>
-      '3D RAi 사용해 보기(Android)';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dSubtitle =>
-      'Android에서도 RAi 마스코트를 3D로 표시합니다';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dDetail =>
-      'Android에서 RAi가 열리지 않는다는 보고가 있고 3D 기반(flutter_angle)의 초기화가 의심되어 기본값은 2D입니다. 켜면 3D를 시도합니다. 20초가 지나도 나타나지 않거나 실패하면 자동으로 2D로 되돌리고 RAi 사이드바의 \'진단\'에 이유를 남깁니다. iPhone / iPad / Mac은 항상 3D입니다.';
 
   @override
   String get settingsPagesAboutHelpTitle => '도움말';

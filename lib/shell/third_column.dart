@@ -249,7 +249,11 @@ class ThirdColumnView extends ConsumerWidget {
   final RasqNavTab? leftTab;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => PrimaryScrollController.none(
+        child: ScrollConfiguration(behavior: const _PaneScrollBehavior(), child: _contents(context, ref)),
+      );
+
+  Widget _contents(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final entry = ref.watch(thirdColumnProvider);
     // チャイルドセーフ (D-307): 検索 / 通知を止めていれば出さない。開いたあとに止めたページも([15]、ルーターと同じ関所)。
@@ -330,5 +334,17 @@ class ThirdColumnView extends ConsumerWidget {
         },
       ),
     );
+  }
+}
+
+/// 右カラムの縦リストごとに、そのリストの controller でつまみを動かす。
+/// RasqSlideBar を自分で持つページでは、その内側の自動バーは無効になっている。
+class _PaneScrollBehavior extends MaterialScrollBehavior {
+  const _PaneScrollBehavior();
+
+  @override
+  Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) {
+    if (axisDirectionToAxis(details.direction) != Axis.vertical) return child;
+    return RasqSlideBar(controller: details.controller, child: child);
   }
 }

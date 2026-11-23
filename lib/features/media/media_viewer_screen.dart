@@ -187,7 +187,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
       maxWidth: viewerFowMaxWidth, // 下側中央 (D-326)
     );
     spec.heightFactor.addListener(_syncBarrier);
-    spec.heightFactor.addListener(_syncExpanding);
     // FOW の伸び縮み / 移動に追従 (D-326)。
     for (final l in _geometryOf(spec)) {
       l.addListener(_scheduleRelayout);
@@ -382,7 +381,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
         l.removeListener(_scheduleRelayout);
       }
       spec.heightFactor.removeListener(_syncBarrier);
-      spec.heightFactor.removeListener(_syncExpanding);
     }
     for (final c in _zoom.values) {
       c.dispose();
@@ -421,15 +419,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
       barrierEnabled: _barrier,
       builder: (_, _) => _ViewerPanel(slideAt: _slide, page: _page, sessionOf: _session, isOpen: (i) => _gate(i) == _ViewerGate.open, spec: _spec),
     );
-  }
-
-  /// 下側の FOW を折りたたみより伸ばし始めたか(2 カラムの投稿した人のタイルは、伸ばし始めたら隠す)。
-  bool _expanding = false;
-  void _syncExpanding() {
-    final stops = _spec.heightStops;
-    final collapsed = stops.isEmpty ? viewerFowCollapsedFactor : stops.first;
-    final v = _spec.heightFactor.value > collapsed + 0.02;
-    if (v != _expanding && mounted) setState(() => _expanding = v);
   }
 
   /// 画面の操作の表示切替 (ユーザー指定 2026-11-23「他インターフェースが消えているときにアクションバーの FOW を非表示」):
@@ -581,13 +570,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
     final post = _post;
     final slide = _slide(_page.value);
     final manager = ref.watch(overlayManagerProvider);
-    // 投稿した人のタイル (ユーザー指定 2026-11-23): 1 カラム = < の横、2 カラム = 下側の FOW と逆のカラムに浮かべる
-    // (FOW を伸ばし始めたら隠す)。どちらも FOW が消えている間は出さない。
-    final wide = MediaQuery.sizeOf(context).width >= RasqSizes.tabletBreakpoint;
     final fowShown = _chrome && manager.contains(viewerFowId);
-    final fowRect = _specOrNull?.laidOut;
-    final screenW = MediaQuery.sizeOf(context).width;
-    final tileOnRight = fowRect == null || fowRect.center.dx < screenW / 2;
     // 閲覧注意の設定 / 開いた記録が変わったら描き直す (D-510)。
     ref.watch(safetySettingsProvider);
     ref.watch(mediaRevealProvider);
@@ -688,11 +671,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
                 return Row(children: [
                   _Circle(child: RasqIconButton(icon: Icons.arrow_back_ios_new, size: 18, color: Colors.white, onPressed: () => Navigator.of(context).maybePop(), tooltip: context.l10n.mediaViewerBack)),
                   // 枚数はいま見ている投稿の中で (D-565: 投稿をまたいでも、その投稿の何枚目か)。
-                  // 1 カラムでは、その欄の左(< の横)に投稿した人のタイル (ユーザー指定 2026-11-23)。下側の FOW が消えている間は出さない。
+                  // 画面幅にかかわらず、その欄の左(< の横)に投稿した人のタイル (ユーザー指定 2026-11-23)。下側の FOW が消えている間は出さない。
                   // 右のボタン群の幅(上の fixed / barMax)は変えない: タイルは枚数の欄の中だけを使う。
                   Expanded(
                     child: Row(children: [
-                      if (!wide && fowShown)
+                      if (fowShown)
                         Flexible(
                           flex: 3,
                           child: Padding(
@@ -733,16 +716,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
                   ),
                 ]);
               }),
-            ),
-          ),
-        if (wide && fowShown && !_expanding)
-          Positioned(
-            top: viewerHeaderBottom(context) + RasqSpacing.sm,
-            left: tileOnRight ? null : RasqSpacing.page,
-            right: tileOnRight ? RasqSpacing.page : null,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: math.min(320, screenW / 2 - RasqSpacing.page * 2)),
-              child: _ViewerAuthorTile(key: const ValueKey('viewer.author.side'), user: post.author, account: post.account.key),
             ),
           ),
       ]),

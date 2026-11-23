@@ -11,6 +11,8 @@ enum GlimpseShared {
   static let started = "com.example.rasqClient.glimpse.started" as CFString
   static let finished = "com.example.rasqClient.glimpse.finished" as CFString
   static let cancel = "com.example.rasqClient.glimpse.cancel" as CFString
+  static let configure = "com.example.rasqClient.glimpse.configure" as CFString
+  static let probe = "com.example.rasqClient.glimpse.probe" as CFString
   static let doneNotificationId = "rasq.glimpse.done"
 
   static func post(_ name: CFString) {
@@ -62,6 +64,37 @@ enum GlimpseStore {
     return SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess ? out as? Data : nil
   }
 
+  static func saveMovie(_ asset: String, id: String) -> Bool {
+    var q = query(id)
+    q[kSecAttrService as String] = service + ".movies"
+    q[kSecValueData as String] = Data(asset.utf8)
+    q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
+  }
+
+  static func movies() -> [String: String] {
+    var q = query()
+    q[kSecAttrService as String] = service + ".movies"
+    q[kSecReturnData as String] = true
+    q[kSecReturnAttributes as String] = true
+    q[kSecMatchLimit as String] = kSecMatchLimitAll
+    var items: CFTypeRef?
+    guard SecItemCopyMatching(q as CFDictionary, &items) == errSecSuccess else { return [:] }
+    var result: [String: String] = [:]
+    for item in items as? [[String: Any]] ?? [] {
+      if let id = item[kSecAttrAccount as String] as? String, let data = item[kSecValueData as String] as? Data {
+        result[id] = String(data: data, encoding: .utf8)
+      }
+    }
+    return result
+  }
+
+  static func forgetMovie(_ id: String) {
+    var q = query(id)
+    q[kSecAttrService as String] = service + ".movies"
+    SecItemDelete(q as CFDictionary)
+  }
+
   static func clear() {
     SecItemDelete(query() as CFDictionary)
   }
@@ -79,5 +112,28 @@ enum GlimpseStore {
     let frames = (0..<r.frameCount).compactMap { get("frame_\($0)") }
     clear()
     return (r, frames)
+  }
+}
+
+/// Control messages belong to a particular ReplayKit run. Media never enters the keychain for these two modes.
+struct BroadcastCommand: Codable {
+  static let frameLimit = 1024 * 1024
+  let id: String
+  let mode: String
+  var port: UInt16? = nil
+  var key: Data? = nil
+
+  static var active: String? { GlimpseStore.get("active").flatMap { String(data: $0, encoding: .utf8) } }
+
+  func store() -> Bool {
+    guard Self.active == id, let data = try? JSONEncoder().encode(self), GlimpseStore.put("command", data) else { return false }
+    GlimpseShared.post(GlimpseShared.configure)
+    return true
+  }
+
+  static func load(for id: String) -> BroadcastCommand? {
+    guard let bytes = GlimpseStore.get("command"), let command = try? JSONDecoder().decode(Self.self, from: bytes),
+          command.id == id else { return nil }
+    return command
   }
 }

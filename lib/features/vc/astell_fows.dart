@@ -2401,12 +2401,12 @@ String _guessMime(String name) {
 
 // ── 作成 FOW ──────────────────────────────────────────────────────
 
-Future<void> openAstellCreateFow(BuildContext context, WidgetRef ref) async {
+Future<void> openAstellCreateFow(BuildContext context, WidgetRef ref, {Future<void> Function(AstellRoom room)? onJoined}) async {
   final manager = ref.read(overlayManagerProvider);
   // ヘッダーの共有アイコン (D-159): オンなら作成後に投稿コンポーザーへリンクを転送。
   final shareAfter = ValueNotifier<bool>(false);
   final l = context.l10n;
-  await manager.showFow<void>(
+  final room = await manager.showFow<AstellRoom>(
     id: astellCreateFowId,
     spec: _spec(
       title: context.l10n.vcCreateTooltip,
@@ -2425,21 +2425,22 @@ Future<void> openAstellCreateFow(BuildContext context, WidgetRef ref) async {
       ),
     ),
     barrierBehavior: OverlayBarrierBehavior.dismissDiscard,
-    builder: (ctx, handle) => _CreateBody(onCreated: (room) async {
-      handle.close();
-      ref.invalidate(astellHomeProvider);
-      if (shareAfter.value && context.mounted) await shareAstellRoom(context, ref, room);
-      if (!context.mounted) return;
-      if (room.isScheduled) {
-        // 予約 (D-159): オーナーが接続すると開催になるので、今は入らない。
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.vcCreateScheduled(room.title, formatAstellSchedule(room.scheduledAt!)))));
-        return;
-      }
-      await ref.read(astellSessionProvider.notifier).join(room);
-      if (context.mounted) await openAstellRoomFow(context, ref);
-    }),
+    builder: (ctx, handle) => _CreateBody(immediate: onJoined != null, onCreated: (room) async => handle.close(result: room)),
   );
+  final share = shareAfter.value;
   shareAfter.dispose();
+  if (room == null || !context.mounted) return;
+  ref.invalidate(astellHomeProvider);
+  if (share) await shareAstellRoom(context, ref, room);
+  if (!context.mounted) return;
+  if (room.isScheduled) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.vcCreateScheduled(room.title, formatAstellSchedule(room.scheduledAt!)))));
+    return;
+  }
+  await ref.read(astellSessionProvider.notifier).join(room);
+  if (!context.mounted || ref.read(astellSessionProvider)?.room.id != room.id) return;
+  unawaited(openAstellRoomFow(context, ref));
+  await onJoined?.call(room);
 }
 
 /// ヘッダーのブックマーク (D-160): 保存済みなら塗り。
@@ -2454,7 +2455,8 @@ class AstellBookmarkButton extends ConsumerWidget {
 }
 
 class _CreateBody extends ConsumerStatefulWidget {
-  const _CreateBody({required this.onCreated});
+  const _CreateBody({required this.immediate, required this.onCreated});
+  final bool immediate;
   final Future<void> Function(AstellRoom room) onCreated;
   @override
   ConsumerState<_CreateBody> createState() => _CreateBodyState();
@@ -2680,7 +2682,7 @@ class _CreateBodyState extends ConsumerState<_CreateBody> {
           ],
           const Divider(height: 1),
           // 開催予約 (D-159): オンで日付/時刻。予約中はオーナーが入るまで他の人は参加できない。
-          RasqSwitchListTile(
+          if (!widget.immediate) RasqSwitchListTile(
             title: context.l10n.vcCreateSchedule,
             value: _scheduledAt != null,
             onChanged: (v) {

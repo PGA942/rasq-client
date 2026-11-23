@@ -8790,8 +8790,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingDiscoverShareChooserTitle => '已开始共享屏幕';
 
   @override
-  String get onboardingDiscoverShareChooserMessage =>
-      '要用来做什么?(创建 ASTell 直接共享、录制后附加到编辑器,正在准备中)';
+  String get onboardingDiscoverShareChooserMessage => '要如何使用屏幕？';
+
+  @override
+  String get onboardingDiscoverShareChooserAstell => '创建 ASTell 并直播屏幕';
+
+  @override
+  String get onboardingDiscoverShareChooserRecord => '将录像保存到“照片”并附加到帖子';
+
+  @override
+  String get onboardingDiscoverRecordingFailed => '无法录制。请检查“照片”权限及可用空间。';
+
+  @override
+  String get onboardingDiscoverAttachmentFailed => '录像已保存在“照片”中，但无法附加到帖子。';
+
+  @override
+  String get onboardingDiscoverShareFailed => '无法共享屏幕。';
 
   @override
   String get onboardingDiscoverShareChooserFind => '查找服务器(读取屏幕)';
@@ -12171,10 +12185,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiDiag3dOff => '3D RAi:不使用（以 2D 显示）';
 
   @override
-  String get raiDiag3dOffAndroid =>
-      '3D RAi:不使用(Android 默认为 2D。可在开发者模式的“试用 3D RAi(Android)”中开启)';
-
-  @override
   String raiDiag3dFailed(String reason) {
     return '3D RAi:失败，已切换为 2D($reason)';
   }
@@ -15269,18 +15279,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseDetail =>
       '由于在部分设备上，屏幕读取的 Broadcast Upload Extension（ScreenGlimpseBroadcast）不会出现在屏幕录制的选项中（未解决），iOS 上默认隐藏。开启后会显示入口。Android 上始终显示。';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dTitle =>
-      '试用 3D RAi(Android)';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dSubtitle =>
-      '在 Android 上也以 3D 显示 RAi 吉祥物';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dDetail =>
-      '由于有报告称 RAi 在 Android 上无法打开，且怀疑是 3D 基础（flutter_angle）的初始化问题，默认使用 2D。开启后会尝试 3D。若 20 秒后仍未显示或失败，会自动恢复为 2D，并在 RAi 侧边栏的“诊断”中记录原因。iPhone / iPad / Mac 始终使用 3D。';
 
   @override
   String get settingsPagesAboutHelpTitle => '帮助';
@@ -30359,8 +30357,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingDiscoverShareChooserTitle => '已開始分享畫面';
 
   @override
-  String get onboardingDiscoverShareChooserMessage =>
-      '要用來做什麼?(建立 ASTell 直接分享、錄影後附加到編輯器,正在準備中)';
+  String get onboardingDiscoverShareChooserMessage => '要如何使用螢幕？';
+
+  @override
+  String get onboardingDiscoverShareChooserAstell => '建立 ASTell 並直播螢幕';
+
+  @override
+  String get onboardingDiscoverShareChooserRecord => '將錄影儲存至「照片」並附加到貼文';
+
+  @override
+  String get onboardingDiscoverRecordingFailed => '無法錄影。請檢查「照片」權限及可用空間。';
+
+  @override
+  String get onboardingDiscoverAttachmentFailed => '錄影已儲存至「照片」，但無法附加到貼文。';
+
+  @override
+  String get onboardingDiscoverShareFailed => '無法分享螢幕。';
 
   @override
   String get onboardingDiscoverShareChooserFind => '尋找伺服器(讀取畫面)';
@@ -33730,10 +33742,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get raiDiag3dOff => '3D RAi:不使用（以 2D 顯示）';
 
   @override
-  String get raiDiag3dOffAndroid =>
-      '3D RAi:不使用(Android 預設為 2D。可在開發者模式的「試用 3D RAi(Android)」中開啟)';
-
-  @override
   String raiDiag3dFailed(String reason) {
     return '3D RAi:失敗，已切換為 2D($reason)';
   }
@@ -36806,18 +36814,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseDetail =>
       '由於在部分裝置上，螢幕讀取的 Broadcast Upload Extension（ScreenGlimpseBroadcast）不會出現在螢幕錄影的選項中（尚未解決），iOS 上預設隱藏。開啟後會顯示入口。Android 上一律顯示。';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dTitle =>
-      '試用 3D RAi(Android)';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dSubtitle =>
-      '在 Android 上也以 3D 顯示 RAi 吉祥物';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dDetail =>
-      '由於有回報指出 RAi 在 Android 上無法開啟，且懷疑是 3D 基礎（flutter_angle）的初始化問題，預設使用 2D。開啟後會嘗試 3D。若 20 秒後仍未顯示或失敗，會自動恢復為 2D，並在 RAi 側邊欄的「診斷」中記錄原因。iPhone / iPad / Mac 一律使用 3D。';
 
   @override
   String get settingsPagesAboutHelpTitle => '說明';

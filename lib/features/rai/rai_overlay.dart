@@ -452,7 +452,7 @@ class _RaiMascotLayerState extends ConsumerState<RaiMascotLayer> with SingleTick
   Widget build(BuildContext context) {
     final s = ref.watch(raiProvider);
     final screen = MediaQuery.sizeOf(context);
-    final three = ref.watch(raiMascot3dProvider);
+    final three = raiMascotUses3d(context, ref.watch(raiMascot3dProvider));
     // 描かない (D-466、ホームページのシーンの撮影): 動き(コントローラーの位置 / 腕 / 計画)は同じに進め、絵だけ出さない。
     final hidden = ref.watch(raiMascotHiddenProvider);
     _threeMode = three;

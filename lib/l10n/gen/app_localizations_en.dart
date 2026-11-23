@@ -9265,7 +9265,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingDiscoverShareChooserMessage =>
-      'What is it for? (Sharing into a new ASTell and recording for the composer are coming soon.)';
+      'How would you like to use your screen?';
+
+  @override
+  String get onboardingDiscoverShareChooserAstell =>
+      'Create an ASTell and share the screen';
+
+  @override
+  String get onboardingDiscoverShareChooserRecord =>
+      'Record to Photos and attach to a post';
+
+  @override
+  String get onboardingDiscoverRecordingFailed =>
+      'Recording failed. Check Photos access and available storage.';
+
+  @override
+  String get onboardingDiscoverAttachmentFailed =>
+      'The recording is in Photos. It could not be attached to the post.';
+
+  @override
+  String get onboardingDiscoverShareFailed => 'Screen sharing failed.';
 
   @override
   String get onboardingDiscoverShareChooserFind =>
@@ -12818,10 +12837,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiDiag3dOff => '3D RAi: off (shown in 2D)';
 
   @override
-  String get raiDiag3dOffAndroid =>
-      '3D RAi: off (2D by default on Android; turn on with \"Try 3D RAi (Android)\" in developer mode)';
-
-  @override
   String raiDiag3dFailed(String reason) {
     return '3D RAi: failed, so switched to 2D ($reason)';
   }
@@ -16066,18 +16081,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseDetail =>
       'Hidden by default on iOS because on some devices the screen reading Broadcast Upload Extension (ScreenGlimpseBroadcast) does not appear in the screen recording picker (unresolved). Turn on to show the entry point. Always shown on Android.';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dTitle =>
-      'Try 3D RAi (Android)';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dSubtitle =>
-      'Shows the RAi mascot in 3D on Android too';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dDetail =>
-      'Defaults to 2D because RAi was reported not to open on Android and the 3D foundation (flutter_angle) initialization is suspect. Turn on to try 3D. If it does not appear within 20 seconds or fails, it automatically falls back to 2D and records the reason in \"Diagnostics\" in the RAi sidebar. iPhone / iPad / Mac always use 3D.';
 
   @override
   String get settingsPagesAboutHelpTitle => 'Help';

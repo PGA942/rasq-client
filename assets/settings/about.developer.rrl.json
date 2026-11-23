@@ -4,8 +4,7 @@
   "title": "@l10n:settingsPagesAboutDeveloperTitle",
   "defaults": {
     "enabled": false,
-    "iosScreenGlimpse": false,
-    "raiAndroid3d": false
+    "iosScreenGlimpse": false
   },
   "root": {
     "t": "Column",
@@ -38,20 +37,6 @@
           "value": "$.settings.iosScreenGlimpse",
           "subtitle": "@l10n:settingsPagesAboutDeveloperIosScreenGlimpseSubtitle",
           "detail": "@l10n:settingsPagesAboutDeveloperIosScreenGlimpseDetail",
-          "dev": true
-        },
-        "on": {
-          "change": "settings.set"
-        }
-      },
-      {
-        "t": "SwitchListTile",
-        "k": "raiAndroid3d",
-        "p": {
-          "title": "@l10n:settingsPagesAboutDeveloperRaiAndroid3dTitle",
-          "value": "$.settings.raiAndroid3d",
-          "subtitle": "@l10n:settingsPagesAboutDeveloperRaiAndroid3dSubtitle",
-          "detail": "@l10n:settingsPagesAboutDeveloperRaiAndroid3dDetail",
           "dev": true
         },
         "on": {

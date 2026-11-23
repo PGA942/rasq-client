@@ -7,6 +7,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 import 'package:livekit_client/livekit_client.dart' as lk;
 
 import '../../l10n/l10n.dart';
+import '../onboarding/broadcast_media.dart';
 import 'astell_media.dart';
 import 'astell_models.dart';
 import 'astell_stream.dart';
@@ -15,7 +16,7 @@ import 'astell_web_audio.dart' show astellOnNextUserGesture;
 /// 配信の実物 (D-317): livekit_client。
 ///
 /// - 画面の取り込み: Android は MediaProjection の同意 + 前面サービス(flutter_background、`mediaProjection`)、
-///   iOS は**アプリの中だけ**(端末全体は ReplayKit の Broadcast Extension が要る — まだ作っていない)、
+///   iOS はアプリ内の画面、またはコントロールセンターから始めた ReplayKit 配信の映像、
 ///   デスクトップは画面 / ウィンドウを選ぶ([pickAstellScreenSource])、Web はブラウザの選択。
 ///   iOS は `setScreenShareEnabled` を使わない: livekit_client(2.4 から)は iOS だとそこで Broadcast Extension の
 ///   選択を出すだけで、拡張が無いと**何も上げずに** null を返す(エラーにもならない)。自分でトラックを作って上げる
@@ -30,6 +31,7 @@ class LiveKitAstellStreamer extends AstellStreamer {
   bool _canPublish = false;
   String? _publishing;
   bool _background = false;
+  String? _broadcastId;
   bool Function(String identity) _play = _always;
 
   static bool _always(String _) => true;
@@ -99,7 +101,9 @@ class LiveKitAstellStreamer extends AstellStreamer {
         final options = lk.ScreenShareCaptureOptions(sourceId: screenSourceId, maxFrameRate: 15);
         if (astellScreenCaptureInApp() && lp.getTrackPublicationBySource(source) == null) {
           // iOS: このアプリの画面(ReplayKit の RPScreenRecorder)を自分でトラックにして上げる。
-          final track = await lk.LocalVideoTrack.createScreenShareTrack(options);
+          final track = screenSourceId != null && screenSourceId.startsWith('replaykit:')
+              ? await _broadcastTrack(screenSourceId.substring('replaykit:'.length))
+              : await lk.LocalVideoTrack.createScreenShareTrack(options);
           try {
             await lp.publishVideoTrack(track);
           } catch (_) {
@@ -128,6 +132,25 @@ class LiveKitAstellStreamer extends AstellStreamer {
     }
     _publishing = kind;
     notifyListeners();
+  }
+
+  /// Attach the extension's first decoded frame before announcing a screen-share publication.
+  Future<lk.LocalVideoTrack> _broadcastTrack(String id) async {
+    final stream = await rtc.createLocalMediaStream('RASQ ReplayKit');
+    _broadcastId = id;
+    try {
+      final ready = await IosBroadcastMedia.channel.invokeMethod<bool>('live', {'id': id, 'stream': stream.id});
+      if (ready != true || _broadcastId != id) throw StateError(appL10n.vcStreamPublishFailed);
+      // getVideoTracks() reads the Dart cache. Refresh it after the native bridge added its track.
+      // ignore: deprecated_member_use
+      await stream.getMediaTracks();
+      // LiveKit exposes no factory for a platform-supplied MediaStream.
+      // ignore: invalid_use_of_internal_member
+      return lk.LocalVideoTrack(lk.TrackSource.screenShareVideo, stream, stream.getVideoTracks().single, const lk.ScreenShareCaptureOptions());
+    } catch (_) {
+      await stream.dispose();
+      rethrow;
+    }
   }
 
   /// Web: 自動再生が断られた声を、次の操作で鳴らし直す(まだ断られていれば、また次の操作で)。
@@ -160,6 +183,9 @@ class LiveKitAstellStreamer extends AstellStreamer {
   }
 
   Future<void> _stopScreenCapture() async {
+    final id = _broadcastId;
+    _broadcastId = null;
+    if (id != null) await const IosBroadcastMedia().select(id, 'endBroadcast');
     if (!_background) return;
     _background = false;
     try {

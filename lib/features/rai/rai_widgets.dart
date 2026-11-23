@@ -36,7 +36,7 @@ class RaiMascot extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final three = !flat && ref.watch(raiMascot3dProvider);
+    final three = !flat && raiMascotUses3d(context, ref.watch(raiMascot3dProvider));
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       label: 'RAi',

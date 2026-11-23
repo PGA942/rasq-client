@@ -33,15 +33,27 @@ class SampleHandler: RPBroadcastSampleHandler {
   private var lastKept = Date.distantPast
   private var id = UUID().uuidString.lowercased()
   private var startedAt = Date()
-  private var cancelled = false
   private var finishedOutcome: String?
+  private var mode = "hold"
+  private var movie: BroadcastMovie?
+  private var live: BroadcastFrames?
   private var idleTimer: DispatchSourceTimer?
 
   override func broadcastStarted(withSetupInfo setupInfo: [String: NSObject]?) {
     id = UUID().uuidString.lowercased()
     startedAt = Date()
     GlimpseStore.clear()
+    GlimpseStore.put("active", Data(id.utf8))
     let center = CFNotificationCenterGetDarwinNotifyCenter()
+    let observer = Unmanaged.passUnretained(self).toOpaque()
+    CFNotificationCenterAddObserver(center, observer, { _, observer, _, _, _ in
+      guard let observer else { return }
+      let handler = Unmanaged<SampleHandler>.fromOpaque(observer).takeUnretainedValue()
+      handler.queue.async { handler.applyCommand() }
+    }, GlimpseShared.configure, nil, .deliverImmediately)
+    CFNotificationCenterAddObserver(center, observer, { _, _, _, _, _ in
+      GlimpseShared.post(GlimpseShared.started)
+    }, GlimpseShared.probe, nil, .deliverImmediately)
     CFNotificationCenterAddObserver(center, Unmanaged.passUnretained(self).toOpaque(), { _, observer, _, _, _ in
       guard let observer else { return }
       Unmanaged<SampleHandler>.fromOpaque(observer).takeUnretainedValue().stop(outcome: "cancel", message: "RASQ で画面の読み取りをやめました")
@@ -59,7 +71,8 @@ class SampleHandler: RPBroadcastSampleHandler {
   private func stop(outcome: String, message: String) {
     let first: Bool = queue.sync {
       guard finishedOutcome == nil else { return false }
-      cancelled = true
+      movie?.cancel()
+      live?.close()
       finishedOutcome = outcome
       frames.removeAll()
       idleTimer?.cancel()
@@ -73,30 +86,53 @@ class SampleHandler: RPBroadcastSampleHandler {
   }
 
   override func processSampleBuffer(_ sampleBuffer: CMSampleBuffer, with sampleBufferType: RPSampleBufferType) {
-    guard sampleBufferType == .video else { return }
-    let now = Date()
-    // 画面が変わらないと ReplayKit はコマを送ってこない(最後のコマが、そのまま「いまの画面」)。
-    guard now.timeIntervalSince(lastKept) >= interval, let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-    lastKept = now
+    queue.sync {
+      guard finishedOutcome == nil else { return }
+      if mode == "record" { movie?.append(sampleBuffer, type: sampleBufferType); return }
+      guard sampleBufferType == .video, let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+      if mode == "live" {
+        live?.send { self.frame(pixels, sample: sampleBuffer, edge: 960, quality: 0.68)?.jpeg }
+        return
+      }
+      let now = Date()
+      guard mode == "find", now.timeIntervalSince(lastKept) >= interval else { return }
+      lastKept = now
+      guard let item = frame(pixels, sample: sampleBuffer, edge: longEdge, quality: 0.8) else { return }
+      frames.append(item)
+      let keepFrom = now.addingTimeInterval(-(window + tailSkip + 3))
+      while frames.count > 2, let first = frames.first, first.at < keepFrom { frames.removeFirst() }
+    }
+  }
+
+  private func applyCommand() {
+    guard finishedOutcome == nil, let c = BroadcastCommand.load(for: id), c.mode != mode else { return }
+    switch (mode, c.mode) {
+    case ("hold", "find"), ("find", "hold"): break
+    case ("find", "record"), ("hold", "record"): movie = BroadcastMovie()
+    case ("hold", "live"):
+      live = BroadcastFrames(command: c) { [weak self] in
+        self?.stop(outcome: "ended", message: "ASTell の画面共有を終了しました")
+      }
+    default: return
+    }
+    mode = c.mode
+    frames.removeAll()
+    if mode == "record" || mode == "live" { idleTimer?.cancel() }
+  }
+
+  private func frame(_ pixels: CVPixelBuffer, sample sampleBuffer: CMSampleBuffer, edge: CGFloat, quality: Double) -> Frame? {
     var image = CIImage(cvPixelBuffer: pixels)
     if let raw = CMGetAttachment(sampleBuffer, key: RPVideoSampleOrientationKey as CFString, attachmentModeOut: nil) as? NSNumber,
        let o = CGImagePropertyOrientation(rawValue: raw.uint32Value) {
       image = image.oriented(o)
     }
     let extent = image.extent
-    let scale = min(1, longEdge / max(extent.width, extent.height))
+    let scale = min(1, edge / max(extent.width, extent.height))
     if scale < 1 { image = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale)) }
     let space = CGColorSpace(name: CGColorSpace.sRGB)!
-    let opts = [CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String): 0.8]
-    guard let jpeg = context.jpegRepresentation(of: image, colorSpace: space, options: opts) else { return }
-    let frame = Frame(at: now, jpeg: jpeg, width: Int(image.extent.width.rounded()), height: Int(image.extent.height.rounded()))
-    queue.async {
-      guard !self.cancelled else { return }
-      self.frames.append(frame)
-      // 窓 + 使わない長さ + 余裕のぶんだけ持つ。
-      let keepFrom = now.addingTimeInterval(-(self.window + self.tailSkip + 3))
-      while self.frames.count > 2, let first = self.frames.first, first.at < keepFrom { self.frames.removeFirst() }
-    }
+    let opts = [CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String): quality]
+    guard let jpeg = context.jpegRepresentation(of: image, colorSpace: space, options: opts) else { return nil }
+    return Frame(at: Date(), jpeg: jpeg, width: Int(image.extent.width.rounded()), height: Int(image.extent.height.rounded()))
   }
 
   override func broadcastFinished() {
@@ -105,7 +141,17 @@ class SampleHandler: RPBroadcastSampleHandler {
     let saved: Bool = queue.sync {
       idleTimer?.cancel()
       if finishedOutcome != nil { return false }
+      // A stop may race the Darwin notification; honor the selected destination even then.
+      applyCommand()
       finishedOutcome = "finished"
+      if mode != "find" {
+        live?.close()
+        var outcome = mode == "record" ? "recordError" : "ended"
+        if let asset = movie?.finish(), GlimpseStore.saveMovie(asset, id: id) { outcome = "recorded" }
+        GlimpseStore.save(GlimpseResult(id: id, capturedAtMillis: millis(stoppedAt), width: 0, height: 0,
+                                      outcome: outcome, frameCount: 0), frames: [])
+        return true
+      }
       do {
         let picked = pick(stoppedAt: stoppedAt)
         let outcome = picked.isEmpty ? (frames.isEmpty ? "empty" : "short") : "done"

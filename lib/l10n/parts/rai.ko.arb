@@ -139,7 +139,6 @@
   "raiDiagTitle": "진단(개발자 모드)",
   "raiDiag3dOn": "3D RAi: 사용",
   "raiDiag3dOff": "3D RAi: 사용 안 함(2D로 표시)",
-  "raiDiag3dOffAndroid": "3D RAi: 사용 안 함(Android는 기본 2D. 개발자 모드의 '3D RAi 사용해 보기(Android)'로 켜기)",
   "raiDiag3dFailed": "3D RAi: 실패하여 2D로 전환했습니다({reason})",
   "raiDiagLlm": "기기 내 LLM: {phase}({message})",
   "raiDiagEmbedding": "임베딩 모델: {phase}({message})",

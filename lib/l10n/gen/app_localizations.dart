@@ -14880,8 +14880,38 @@ abstract class AppLocalizations {
   /// 画面の共有の使い道を選ぶ窓の説明
   ///
   /// In ja, this message translates to:
-  /// **'何に使いますか?(ASTell を作ってそのまま共有・録画してコンポーザーに添える、は準備中です)'**
+  /// **'何に使いますか？'**
   String get onboardingDiscoverShareChooserMessage;
+
+  /// No description provided for @onboardingDiscoverShareChooserAstell.
+  ///
+  /// In ja, this message translates to:
+  /// **'ASTell を作って画面を配信'**
+  String get onboardingDiscoverShareChooserAstell;
+
+  /// No description provided for @onboardingDiscoverShareChooserRecord.
+  ///
+  /// In ja, this message translates to:
+  /// **'録画して「写真」に保存し、投稿に添付'**
+  String get onboardingDiscoverShareChooserRecord;
+
+  /// No description provided for @onboardingDiscoverRecordingFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'録画できませんでした。「写真」のアクセス許可と空き容量を確認してください。'**
+  String get onboardingDiscoverRecordingFailed;
+
+  /// No description provided for @onboardingDiscoverAttachmentFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'録画は「写真」に保存されています。動画を投稿に添付できませんでした。'**
+  String get onboardingDiscoverAttachmentFailed;
+
+  /// No description provided for @onboardingDiscoverShareFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'画面を共有できませんでした。'**
+  String get onboardingDiscoverShareFailed;
 
   /// 画面の共有の使い道: サーバーを探す
   ///
@@ -20546,12 +20576,6 @@ abstract class AppLocalizations {
   /// **'3D の RAi: 使わない(2D で表示)'**
   String get raiDiag3dOff;
 
-  /// No description provided for @raiDiag3dOffAndroid.
-  ///
-  /// In ja, this message translates to:
-  /// **'3D の RAi: 使わない(Android は既定で 2D。開発者モードの「3D の RAi を試す(Android)」でオン)'**
-  String get raiDiag3dOffAndroid;
-
   /// reason は失敗の理由(英語のログの文のまま)
   ///
   /// In ja, this message translates to:
@@ -25468,24 +25492,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'画面の読み取りの Broadcast Upload Extension(ScreenGlimpseBroadcast)が画面収録の選択に出ない端末があるため(未解決)、iOS では既定で隠しています。オンにすると入口を出します。Android は常に出します。'**
   String get settingsPagesAboutDeveloperIosScreenGlimpseDetail;
-
-  /// 設定のページ「開発者モード」のスイッチの名前
-  ///
-  /// In ja, this message translates to:
-  /// **'3D の RAi を試す(Android)'**
-  String get settingsPagesAboutDeveloperRaiAndroid3dTitle;
-
-  /// 設定のページ「開発者モード」のスイッチの補足
-  ///
-  /// In ja, this message translates to:
-  /// **'Android でも RAi のマスコットを 3D で表示します'**
-  String get settingsPagesAboutDeveloperRaiAndroid3dSubtitle;
-
-  /// 設定のページ「開発者モード」のスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない
-  ///
-  /// In ja, this message translates to:
-  /// **'Android で RAi が開かない報告があり、3D の土台(flutter_angle)の初期化が疑わしいため、既定は 2D です。オンにすると 3D を試します。20 秒たっても出ない / 失敗したときは自動で 2D に戻し、RAi のサイドバーの「診断」に理由を残します。iPhone / iPad / Mac は常に 3D です。'**
-  String get settingsPagesAboutDeveloperRaiAndroid3dDetail;
 
   /// 設定のページ「ヘルプ」の見出し(設定の一覧の行の名前と揃える)
   ///

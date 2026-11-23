@@ -12,10 +12,12 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		49E80DEE16EFFE56BC230551 /* SampleHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 597704BAB8538F4F5479DB5F /* SampleHandler.swift */; };
+		C98400000000000000000002 /* BroadcastMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98400000000000000000001 /* BroadcastMedia.swift */; };
 		5C04CA9B90F12CF77C9EBAC4 /* ReplayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E69A707EDDA7D5065F1AAB01 /* ReplayKit.framework */; };
 		5D4E22AD3944E70946E97E6C /* GlimpseShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28004769E8C1641270BEB9D9 /* GlimpseShared.swift */; };
 		6763C4C125482EDDA491AE6A /* GlimpseShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28004769E8C1641270BEB9D9 /* GlimpseShared.swift */; };
 		69F3357764B04E07BCEF4E2B /* ScreenGlimpseBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20A584D4E54BDB290F0693D /* ScreenGlimpseBridge.swift */; };
+		C98400000000000000000004 /* BroadcastTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = C98400000000000000000003 /* BroadcastTrack.swift */; };
 		5D0A1E2B3C4D5E6F70819203 /* MediaDropBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D0A1E2B3C4D5E6F70819204 /* MediaDropBridge.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
@@ -93,6 +95,7 @@
 		379C965410853C7555CC03CA /* Runner.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		597704BAB8538F4F5479DB5F /* SampleHandler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SampleHandler.swift; sourceTree = "<group>"; };
+		C98400000000000000000001 /* BroadcastMedia.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BroadcastMedia.swift; sourceTree = "<group>"; };
 		6B5D66E170B5669077BD8CE2 /* ScreenGlimpseBroadcast.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ScreenGlimpseBroadcast.entitlements; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -107,6 +110,7 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20A584D4E54BDB290F0693D /* ScreenGlimpseBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenGlimpseBridge.swift; sourceTree = "<group>"; };
+		C98400000000000000000003 /* BroadcastTrack.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BroadcastTrack.swift; sourceTree = "<group>"; };
 		5D0A1E2B3C4D5E6F70819204 /* MediaDropBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MediaDropBridge.swift; sourceTree = "<group>"; };
 		E69A707EDDA7D5065F1AAB01 /* ReplayKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ReplayKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/ReplayKit.framework; sourceTree = DEVELOPER_DIR; };
 		E7BE5AAD4E8454DE755E2CAE /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -222,6 +226,7 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				379C965410853C7555CC03CA /* Runner.entitlements */,
 				A20A584D4E54BDB290F0693D /* ScreenGlimpseBridge.swift */,
+				C98400000000000000000003 /* BroadcastTrack.swift */,
 				5D0A1E2B3C4D5E6F70819204 /* MediaDropBridge.swift */,
 			);
 			path = Runner;
@@ -231,6 +236,7 @@
 			isa = PBXGroup;
 			children = (
 				597704BAB8538F4F5479DB5F /* SampleHandler.swift */,
+				C98400000000000000000001 /* BroadcastMedia.swift */,
 				E7BE5AAD4E8454DE755E2CAE /* Info.plist */,
 				6B5D66E170B5669077BD8CE2 /* ScreenGlimpseBroadcast.entitlements */,
 				2B5FF1FDB3DFDAE8E02A46F4 /* ScreenGlimpseBroadcast.xcconfig */,
@@ -486,6 +492,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				49E80DEE16EFFE56BC230551 /* SampleHandler.swift in Sources */,
+				C98400000000000000000002 /* BroadcastMedia.swift in Sources */,
 				5D4E22AD3944E70946E97E6C /* GlimpseShared.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -499,6 +506,7 @@
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				6763C4C125482EDDA491AE6A /* GlimpseShared.swift in Sources */,
 				69F3357764B04E07BCEF4E2B /* ScreenGlimpseBridge.swift in Sources */,
+				C98400000000000000000004 /* BroadcastTrack.swift in Sources */,
 				5D0A1E2B3C4D5E6F70819203 /* MediaDropBridge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -99,6 +99,36 @@ void main() {
     expect(inCol3(find.byType(SearchScreen)), findsOneWidget);
   });
 
+  testWidgets('右カラムの一覧は自身のバーでドラッグでき、左カラムのスクロール位置は動かない', (tester) async {
+    final c = await pump(tester);
+    final leftBar = tester.widget<RasqSlideBar>(find.byType(RasqSlideBar).first);
+    final left = leftBar.controller!;
+    final offset = left.offset;
+    c.read(thirdColumnProvider.notifier).open(ThirdColumnEntry(
+      id: 'long-list',
+      title: '一覧',
+      location: '/search',
+      builder: (_) => ListView.builder(itemCount: 200, itemExtent: 50, itemBuilder: (_, i) => Text('行 $i')),
+    ));
+    await tester.pumpAndSettle();
+    final slider = inCol3(find.byType(RasqSlideBar));
+    expect(slider, findsOneWidget);
+    final right = tester.widget<RasqSlideBar>(slider).controller!;
+    right.jumpTo(100);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final box = tester.getRect(slider);
+    final drag = await tester.startGesture(Offset(box.right - 5, box.top + 32));
+    await tester.pump();
+    await drag.moveBy(const Offset(0, 25));
+    await tester.pump();
+    await drag.moveBy(const Offset(0, 220));
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(right.offset, greaterThan(800));
+    expect(left.offset, offset);
+  });
+
   testWidgets('通知を選んでいれば、起動時から第3カラムは通知', (tester) async {
     await pump(tester, extra: {'thirdColumn.v1': jsonEncode({'empty': 'notifications'})});
     expect(inCol3(find.byType(NotificationsScreen)), findsOneWidget);

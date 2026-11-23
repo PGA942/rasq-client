@@ -139,7 +139,6 @@
   "raiDiagTitle": "診斷（開發者模式）",
   "raiDiag3dOn": "3D RAi:使用",
   "raiDiag3dOff": "3D RAi:不使用（以 2D 顯示）",
-  "raiDiag3dOffAndroid": "3D RAi:不使用(Android 預設為 2D。可在開發者模式的「試用 3D RAi(Android)」中開啟)",
   "raiDiag3dFailed": "3D RAi:失敗，已切換為 2D({reason})",
   "raiDiagLlm": "裝置端 LLM:{phase}({message})",
   "raiDiagEmbedding": "嵌入模型：{phase}({message})",
