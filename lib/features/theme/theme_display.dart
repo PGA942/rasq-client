@@ -284,7 +284,15 @@ class _ThemedSurfaceState extends State<ThemedSurface> {
   void dispose() {
     final container = _container;
     // 破棄の最中に状態を書かない(次のマイクロタスクで外す)。
-    if (container != null && _registered != null) Future.microtask(() => container.read(columnThemesProvider.notifier).remove(this));
+    if (container != null && _registered != null) {
+      Future.microtask(() {
+        try {
+          container.read(columnThemesProvider.notifier).remove(this);
+        } on StateError {
+          // アプリごと閉じた(入れ物が先に捨てられた)。外すものは残っていない。
+        }
+      });
+    }
     super.dispose();
   }
 
