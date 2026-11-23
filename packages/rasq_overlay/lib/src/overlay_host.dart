@@ -471,6 +471,8 @@ class _FowColumn extends StatelessWidget {
           // 反対側へ押し出す — 入力部が被らない。子の heightFactor は
           // AnimatedBuilder が購読済み → リサイズにリアルタイム追従する。
           double liftFor(RasqOverlayEntry p) {
+            // 子を外側に積む親は持ち上げない([FowSpec.stackChildrenOutside])。
+            if (p.fow?.stackChildrenOutside ?? false) return 0;
             var lift = 0.0;
             for (final c in entries) {
               if (c.ownerId != p.id) continue;
@@ -506,13 +508,18 @@ class _FowColumn extends StatelessWidget {
               // 親を持ち上げる子 (D-517): 開いたときに取ったボタンの矩形は持ち上げる前のもの。親の中のボタンは持ち上げたぶん上にある。
               final shift = tether.liftOwner && e.ownerId != null ? (lifted[e.ownerId] ?? 0.0) : 0.0;
               s.laidOut = null;
+              // 子を外側に積む親 ([FowSpec.stackChildrenOutside]) のボタンから開くものは、親の外側の向きに開く
+              // (下付きの親ならボタンの上、上付きの親ならボタンの下)。親は持ち上げない。
+              final owner = e.ownerId == null ? null : byId[e.ownerId]?.fow;
+              final outward = owner != null && owner.stackChildrenOutside;
+              final side = outward ? (owner.attachTop ? TetherSide.below : TetherSide.above) : tether.preferredSide;
               children.add(Positioned.fill(
                 key: ValueKey('rasqOverlay.fow.${e.id}'),
                 child: Offstage(
                   offstage: suspended?.call(e) ?? false,
                   child: _FowTethered(
                     entry: e,
-                    tether: tether,
+                    tether: outward ? FowTether(anchorChild: tether.anchorChild, preferredSide: side, width: tether.width, fitContent: tether.fitContent, iconExtent: tether.iconExtent) : tether,
                     anchor: anchor.translate(0, -shift),
                     bounds: Rect.fromLTWH(slot.x, 0, slot.width, hostH),
                     height: s.heightFactor.value * avail,
@@ -534,7 +541,20 @@ class _FowColumn extends StatelessWidget {
             var topSide = false; // 上側基準(ヘッダー下付き / アンカー下付き)
             var padTop = 0.0;
             var padBottom = insets;
-            if (anchor != null) {
+            // 親の外側に積む子 ([FowSpec.stackChildrenOutside]): 下付きの親なら親の上辺の上へ、上付きの親なら親の下辺の下へ。
+            final outside = follow && parentSpec.stackChildrenOutside ? parentSpec.laidOut : null;
+            if (outside != null) {
+              if (attachTopEff) {
+                topSide = true;
+                padTop = outside.bottom.clamp(0.0, hostH);
+                final space = hostH - padTop - insets;
+                if (space > 0 && h > space) h = space;
+              } else {
+                padBottom = (hostH - outside.top).clamp(0.0, hostH);
+                final space = outside.top - topInsetV;
+                if (space > 0 && h > space) h = space;
+              }
+            } else if (anchor != null) {
               final spaceBelow = hostH - insets - anchor.bottom;
               final spaceAbove = anchor.top - topInsetV;
               // 基本は下付き(ボタンの下辺に FOW 上辺)。下の余白が最小段より

@@ -113,6 +113,7 @@ class FowSpec {
     this.showHandle = true,
     this.avoidKeyboard = true,
     this.dockAboveFooter = false,
+    this.stackChildrenOutside = false,
     this.columnIndex = 0,
     this.maxWidth,
     this.bodyMove = true,
@@ -167,6 +168,10 @@ class FowSpec {
   /// **上**にドックする(通常 FOW は画面最下端まで覆う)。インセット値は
   /// [OverlayHost.fowDockInset] がレイアウトから供給する。
   final bool dockAboveFooter;
+
+  /// 子 FOW を、この FOW の**外側に積む**(下付きなら上へ、上付きなら下へ)。この FOW は持ち上げない(FowChildGap も 0)。
+  /// コンポーザーのアクションバーから出すピッカー(ユーザー指定 2026-11-23「下付きの時は上方向、上付きの時は下向きに出現」)。
+  final bool stackChildrenOutside;
 
   /// 高さの段階 (D-049): factor の昇順配列。ドラッグを離すと最も近い段階へ
   /// スナップする。空 = 段階なし(従来のシームレスな連続リサイズ)。

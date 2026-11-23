@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/features/compose/composer_sheet.dart' show composerFowId;
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/features/compose/emoji_panel.dart';
@@ -99,10 +100,10 @@ void main() {
     expect(find.text('x2'), findsOneWidget);
     expect(find.text('2倍に拡大'), findsOneWidget);
 
-    // 親子 FOW (D-067): 子ピッカーはコンポーザー(親)の下側に付き、親は
-    // 子の高さぶん持ち上がる — 入力部がピッカーに被らない。
-    expect(tester.getBottomLeft(find.byType(TextField).first).dy,
-        lessThanOrEqualTo(tester.getTopLeft(find.byType(MfmPickerPanel)).dy + 1));
+    // 親子 FOW (D-067 → 2026-11-23): 下付きのコンポーザーのアクションバーから出すピッカーは、コンポーザーの**上**に積む
+    // (コンポーザーは持ち上げない)。入力部はピッカーに被らない。
+    expect(tester.getBottomLeft(find.byType(MfmPickerPanel)).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.byType(TextField).first).dy + 1));
     await tester.scrollUntilVisible(find.text('rotate'), 80, scrollable: find.descendant(of: find.byType(MfmPickerPanel), matching: find.byType(Scrollable)));
     await tester.ensureVisible(find.text('rotate'));
     await tester.pumpAndSettle();
@@ -122,6 +123,28 @@ void main() {
     final body = tester.widget<TextField>(find.byType(TextField).last);
     expect(body.controller!.text, r'$[rotate.deg=30 ]');
     expect(body.controller!.selection.baseOffset, r'$[rotate.deg=30 '.length);
+  });
+
+  testWidgets('上付きのコンポーザー: アクションバーが上・見出しが下に入れ替わり、アクションバーから出すピッカーは下に出る', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await openHomeComposer(tester);
+    await tester.pumpAndSettle();
+    final manager = ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first)).read(overlayManagerProvider);
+    final spec = manager.entries.firstWhere((e) => e.id == composerFowId).fow!;
+    expect(tester.getTopLeft(find.byKey(const ValueKey('composer.cancel'))).dy, lessThan(tester.getTopLeft(find.byKey(const ValueKey('composer.send'))).dy), reason: '下付きは見出しが上');
+    spec.attachTop = true;
+    spec.geometryRev.value++;
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byKey(const ValueKey('composer.send'))).dy, lessThan(tester.getTopLeft(find.byKey(const ValueKey('composer.cancel'))).dy), reason: '上付きはアクションバーが上');
+    await tester.ensureVisible(find.byTooltip('MFM'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('MFM'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(MfmPickerPanel)).dy, greaterThanOrEqualTo(spec.laidOut!.bottom - 1), reason: 'ピッカーはコンポーザーの下');
   });
 
   testWidgets('ダイレクト投稿への返信 (D-047): stick FOW + specified 固定・宛先/連合の継承', (tester) async {
