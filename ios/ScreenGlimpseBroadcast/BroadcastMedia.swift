@@ -1,8 +1,24 @@
 import AVFoundation
+import CoreImage
 import CryptoKit
 import Network
 import Photos
 import ReplayKit
+
+/// ReplayKit marks the device orientation. A portrait buffer needs the inverse
+/// quarter turn for display, as in flutter_webrtc's broadcast frame reader.
+enum BroadcastImage {
+  static func upright(_ pixels: CVPixelBuffer, sample: CMSampleBuffer) -> CIImage {
+    let image = CIImage(cvPixelBuffer: pixels)
+    guard let raw = CMGetAttachment(sample, key: RPVideoSampleOrientationKey as CFString, attachmentModeOut: nil) as? NSNumber,
+          let orientation = CGImagePropertyOrientation(rawValue: raw.uint32Value) else { return image }
+    switch orientation {
+    case .left: return image.oriented(.right)
+    case .right: return image.oriented(.left)
+    default: return image.oriented(orientation)
+    }
+  }
+}
 
 /// 記録中は拡張機能の一時領域に MP4 を書く。停止時に「写真」へ登録し、その ID だけを本体へ返す。
 final class BroadcastMovie {
@@ -10,33 +26,35 @@ final class BroadcastMovie {
   private var writer: AVAssetWriter?
   private var video: AVAssetWriterInput?
   private var audio: AVAssetWriterInput?
+  private var adaptor: AVAssetWriterInputPixelBufferAdaptor?
+  private let context = CIContext(options: [.cacheIntermediates: false])
+  private var canvas = CGRect.zero
   private var startTime: CMTime?
   private var failed = false
 
   func append(_ sample: CMSampleBuffer, type: RPSampleBufferType) {
     guard !failed, CMSampleBufferDataIsReady(sample) else { return }
     do {
+      let image = type == .video ? CMSampleBufferGetImageBuffer(sample).map { BroadcastImage.upright($0, sample: sample) } : nil
       if writer == nil {
-        guard type == .video, let pixels = CMSampleBufferGetImageBuffer(sample) else { return }
-        let width = CVPixelBufferGetWidth(pixels), height = CVPixelBufferGetHeight(pixels)
-        let scale = min(1, 1280.0 / Double(max(width, height)))
+        guard let image else { return }
+        let scale = min(1, 1280 / max(image.extent.width, image.extent.height))
+        let width = max(2, Int(image.extent.width * scale) / 2 * 2)
+        let height = max(2, Int(image.extent.height * scale) / 2 * 2)
+        canvas = CGRect(x: 0, y: 0, width: width, height: height)
         let output = try AVAssetWriter(outputURL: url, fileType: .mp4)
         let picture = AVAssetWriterInput(mediaType: .video, outputSettings: [
           AVVideoCodecKey: AVVideoCodecType.h264,
-          AVVideoWidthKey: max(2, Int(Double(width) * scale) / 2 * 2),
-          AVVideoHeightKey: max(2, Int(Double(height) * scale) / 2 * 2),
+          AVVideoWidthKey: width, AVVideoHeightKey: height,
           AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: 2_000_000]
         ])
-        if let orientation = CMGetAttachment(sample, key: RPVideoSampleOrientationKey as CFString, attachmentModeOut: nil) as? NSNumber {
-          let angle: CGFloat
-          switch CGImagePropertyOrientation(rawValue: orientation.uint32Value) {
-          case .right: angle = .pi / 2
-          case .left: angle = -.pi / 2
-          case .down: angle = .pi
-          default: angle = 0
-          }
-          picture.transform = CGAffineTransform(rotationAngle: angle)
-        }
+        // Encode upright pixels, so Photos and previews agree even if a player
+        // ignores track transforms. Later device rotations fit the same canvas.
+        adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: picture, sourcePixelBufferAttributes: [
+          kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+          kCVPixelBufferWidthKey as String: width, kCVPixelBufferHeightKey as String: height,
+          kCVPixelBufferIOSurfacePropertiesKey as String: [:]
+        ])
         picture.expectsMediaDataInRealTime = true
         let sound = AVAssetWriterInput(mediaType: .audio, outputSettings: [
           AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 44100, AVNumberOfChannelsKey: 2, AVEncoderBitRateKey: 96000
@@ -54,8 +72,17 @@ final class BroadcastMovie {
         audio = sound
       }
       guard let startTime, CMSampleBufferGetPresentationTimeStamp(sample) >= startTime else { return }
-      let input = type == .video ? video : type == .audioApp ? audio : nil
-      if let input, input.isReadyForMoreMediaData, !input.append(sample) { failed = true }
+      if let image, video?.isReadyForMoreMediaData == true, let adaptor, let pool = adaptor.pixelBufferPool {
+        var target: CVPixelBuffer?
+        guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &target) == kCVReturnSuccess, let target else { return }
+        let scale = min(canvas.width / image.extent.width, canvas.height / image.extent.height)
+        let scaled = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+        let centered = scaled.transformed(by: CGAffineTransform(translationX: canvas.midX - scaled.extent.midX,
+                                                                 y: canvas.midY - scaled.extent.midY))
+        let frame = centered.composited(over: CIImage(color: .black).cropped(to: canvas))
+        context.render(frame, to: target)
+        if !adaptor.append(target, withPresentationTime: CMSampleBufferGetPresentationTimeStamp(sample)) { failed = true }
+      } else if type == .audioApp, let audio, audio.isReadyForMoreMediaData, !audio.append(sample) { failed = true }
     } catch { failed = true }
   }
 

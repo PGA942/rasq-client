@@ -121,11 +121,7 @@ class SampleHandler: RPBroadcastSampleHandler {
   }
 
   private func frame(_ pixels: CVPixelBuffer, sample sampleBuffer: CMSampleBuffer, edge: CGFloat, quality: Double) -> Frame? {
-    var image = CIImage(cvPixelBuffer: pixels)
-    if let raw = CMGetAttachment(sampleBuffer, key: RPVideoSampleOrientationKey as CFString, attachmentModeOut: nil) as? NSNumber,
-       let o = CGImagePropertyOrientation(rawValue: raw.uint32Value) {
-      image = image.oriented(o)
-    }
+    var image = BroadcastImage.upright(pixels, sample: sampleBuffer)
     let extent = image.extent
     let scale = min(1, edge / max(extent.width, extent.height))
     if scale < 1 { image = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale)) }
