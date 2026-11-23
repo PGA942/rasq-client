@@ -123,6 +123,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appNavMenuShowTabs => 'Show tabs';
 
   @override
+  String appNavMenuLastTrend(String tag) {
+    return 'Back to #$tag';
+  }
+
+  @override
+  String get appNavMenuAstellNotifyOff => 'Turn off ASTell notifications';
+
+  @override
+  String get appNavMenuAstellNotifyOn => 'Turn on ASTell notifications';
+
+  @override
+  String get appNavMenuAstellCreate => 'Create a room';
+
+  @override
+  String get appNavMenuAstellSearch => 'Search trending ASTell';
+
+  @override
   String get atmosThreadCaption => 'Promoted · Theme for this thread only';
 
   @override
@@ -9244,6 +9261,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingDiscoverGlimpseFailed => 'Couldn\'t read the screen';
 
   @override
+  String get onboardingDiscoverShareChooserTitle => 'Screen sharing started';
+
+  @override
+  String get onboardingDiscoverShareChooserMessage =>
+      'How would you like to use your screen?';
+
+  @override
+  String get onboardingDiscoverShareChooserAstell =>
+      'Create an ASTell and share the screen';
+
+  @override
+  String get onboardingDiscoverShareChooserRecord =>
+      'Record to Photos and attach to a post';
+
+  @override
+  String get onboardingDiscoverRecordingFailed =>
+      'Recording failed. Check Photos access and available storage.';
+
+  @override
+  String get onboardingDiscoverAttachmentFailed =>
+      'The recording is in Photos. It could not be attached to the post.';
+
+  @override
+  String get onboardingDiscoverShareFailed => 'Screen sharing failed.';
+
+  @override
+  String get onboardingDiscoverShareChooserFind =>
+      'Find servers (read the screen)';
+
+  @override
+  String get onboardingDiscoverShareChooserStop => 'Stop';
+
+  @override
   String get onboardingDiscoverGlimpseBroadcastDenied =>
       'The screen broadcast didn\'t start. To read the screen, tap again and choose \"Start Broadcast\" (only the last 3 seconds before you stop the broadcast are read)';
 
@@ -12460,6 +12510,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiHistory => 'Message history';
 
   @override
+  String get raiFeedback => 'Send feedback';
+
+  @override
+  String get raiFeedbackTitle => 'Feedback on RAi';
+
+  @override
+  String get raiFeedbackSend => 'Send';
+
+  @override
+  String get raiFeedbackCancel => 'Cancel';
+
+  @override
+  String get raiFeedbackQuestion => 'Your question to RAi';
+
+  @override
+  String get raiFeedbackAnswer => 'What RAi did';
+
+  @override
+  String get raiFeedbackNone => '(nothing yet)';
+
+  @override
+  String get raiFeedbackDesiredHint => 'What you expected RAi to do';
+
+  @override
+  String raiFeedbackNote(String address) {
+    return 'Send opens your mail app with the address and text filled in (beta contact: $address). Check the text before sending and remove anything personal.';
+  }
+
+  @override
+  String raiFeedbackNoMailApp(String address) {
+    return 'Couldn\'t open a mail app, so the text was copied. Paste it into a mail to $address.';
+  }
+
+  @override
   String get raiClose => 'Close RAi';
 
   @override
@@ -12751,10 +12835,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raiDiag3dOff => '3D RAi: off (shown in 2D)';
-
-  @override
-  String get raiDiag3dOffAndroid =>
-      '3D RAi: off (2D by default on Android; turn on with \"Try 3D RAi (Android)\" in developer mode)';
 
   @override
   String raiDiag3dFailed(String reason) {
@@ -16001,18 +16081,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseDetail =>
       'Hidden by default on iOS because on some devices the screen reading Broadcast Upload Extension (ScreenGlimpseBroadcast) does not appear in the screen recording picker (unresolved). Turn on to show the entry point. Always shown on Android.';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dTitle =>
-      'Try 3D RAi (Android)';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dSubtitle =>
-      'Shows the RAi mascot in 3D on Android too';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dDetail =>
-      'Defaults to 2D because RAi was reported not to open on Android and the 3D foundation (flutter_angle) initialization is suspect. Turn on to try 3D. If it does not appear within 20 seconds or fails, it automatically falls back to 2D and records the reason in \"Diagnostics\" in the RAi sidebar. iPhone / iPad / Mac always use 3D.';
 
   @override
   String get settingsPagesAboutHelpTitle => 'Help';

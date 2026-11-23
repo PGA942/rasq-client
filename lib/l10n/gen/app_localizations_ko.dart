@@ -117,6 +117,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appNavMenuShowTabs => '탭 다시 표시';
 
   @override
+  String appNavMenuLastTrend(String tag) {
+    return '마지막 트렌드 #$tag(으)로';
+  }
+
+  @override
+  String get appNavMenuAstellNotifyOff => 'ASTell 알림 끄기';
+
+  @override
+  String get appNavMenuAstellNotifyOn => 'ASTell 알림 켜기';
+
+  @override
+  String get appNavMenuAstellCreate => '룸 만들기';
+
+  @override
+  String get appNavMenuAstellSearch => '트렌드 ASTell 검색';
+
+  @override
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override
@@ -8898,6 +8915,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingDiscoverGlimpseFailed => '화면을 읽지 못했습니다';
 
   @override
+  String get onboardingDiscoverShareChooserTitle => '화면 공유를 시작했습니다';
+
+  @override
+  String get onboardingDiscoverShareChooserMessage => '화면을 어디에 사용할까요?';
+
+  @override
+  String get onboardingDiscoverShareChooserAstell => 'ASTell을 만들고 화면 공유';
+
+  @override
+  String get onboardingDiscoverShareChooserRecord => '사진에 녹화 영상을 저장하고 게시물에 첨부';
+
+  @override
+  String get onboardingDiscoverRecordingFailed =>
+      '녹화할 수 없습니다. 사진 접근 권한과 저장 공간을 확인하세요.';
+
+  @override
+  String get onboardingDiscoverAttachmentFailed =>
+      '녹화 영상은 사진에 저장되었지만 게시물에 첨부할 수 없습니다.';
+
+  @override
+  String get onboardingDiscoverShareFailed => '화면을 공유할 수 없습니다.';
+
+  @override
+  String get onboardingDiscoverShareChooserFind => '서버 찾기(화면 읽기)';
+
+  @override
+  String get onboardingDiscoverShareChooserStop => '그만두기';
+
+  @override
   String get onboardingDiscoverGlimpseBroadcastDenied =>
       '화면 방송이 시작되지 않았습니다. 읽으려면 다시 누르고 \'방송 시작\'을 선택하세요(방송을 중지하기 직전 3초만 읽습니다)';
 
@@ -12007,6 +12053,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiHistory => '발언 기록';
 
   @override
+  String get raiFeedback => '피드백 보내기';
+
+  @override
+  String get raiFeedbackTitle => 'RAi 피드백';
+
+  @override
+  String get raiFeedbackSend => '보내기';
+
+  @override
+  String get raiFeedbackCancel => '취소';
+
+  @override
+  String get raiFeedbackQuestion => 'RAi에게 한 질문';
+
+  @override
+  String get raiFeedbackAnswer => 'RAi의 결과';
+
+  @override
+  String get raiFeedbackNone => '(아직 없음)';
+
+  @override
+  String get raiFeedbackDesiredHint => '기대한 동작(어떻게 되길 바랐는지)';
+
+  @override
+  String raiFeedbackNote(String address) {
+    return '보내기를 누르면 받는 사람과 본문이 채워진 메일 앱이 열립니다(베타 기간 창구: $address). 보내기 전에 본문을 확인하고 개인적인 내용은 지워 주세요.';
+  }
+
+  @override
+  String raiFeedbackNoMailApp(String address) {
+    return '메일 앱을 열 수 없어 본문을 복사했습니다. $address 앞으로 붙여 넣어 보내 주세요.';
+  }
+
+  @override
   String get raiClose => 'RAi 닫기';
 
   @override
@@ -12283,10 +12363,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get raiDiag3dOff => '3D RAi: 사용 안 함(2D로 표시)';
-
-  @override
-  String get raiDiag3dOffAndroid =>
-      '3D RAi: 사용 안 함(Android는 기본 2D. 개발자 모드의 \'3D RAi 사용해 보기(Android)\'로 켜기)';
 
   @override
   String raiDiag3dFailed(String reason) {
@@ -15423,18 +15499,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseDetail =>
       '일부 기기에서 화면 읽기의 Broadcast Upload Extension(ScreenGlimpseBroadcast)이 화면 녹화 선택에 나타나지 않아(미해결) iOS에서는 기본적으로 숨깁니다. 켜면 진입점을 표시합니다. Android에서는 항상 표시합니다.';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dTitle =>
-      '3D RAi 사용해 보기(Android)';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dSubtitle =>
-      'Android에서도 RAi 마스코트를 3D로 표시합니다';
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dDetail =>
-      'Android에서 RAi가 열리지 않는다는 보고가 있고 3D 기반(flutter_angle)의 초기화가 의심되어 기본값은 2D입니다. 켜면 3D를 시도합니다. 20초가 지나도 나타나지 않거나 실패하면 자동으로 2D로 되돌리고 RAi 사이드바의 \'진단\'에 이유를 남깁니다. iPhone / iPad / Mac은 항상 3D입니다.';
 
   @override
   String get settingsPagesAboutHelpTitle => '도움말';

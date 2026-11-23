@@ -301,6 +301,36 @@ abstract class AppLocalizations {
   /// **'タブを再表示'**
   String get appNavMenuShowTabs;
 
+  /// 検索のタブの長押し: 最後に開いたトレンド TL へ
+  ///
+  /// In ja, this message translates to:
+  /// **'最後に開いたトレンド #{tag} へ'**
+  String appNavMenuLastTrend(String tag);
+
+  /// ASTell のタブの長押し: ASTell の通知を切る
+  ///
+  /// In ja, this message translates to:
+  /// **'ASTell の通知を切る'**
+  String get appNavMenuAstellNotifyOff;
+
+  /// ASTell のタブの長押し: ASTell の通知を入れ直す
+  ///
+  /// In ja, this message translates to:
+  /// **'ASTell の通知を入れる'**
+  String get appNavMenuAstellNotifyOn;
+
+  /// ASTell のタブの長押し: ルームを作る
+  ///
+  /// In ja, this message translates to:
+  /// **'ルームを作成'**
+  String get appNavMenuAstellCreate;
+
+  /// ASTell のタブの長押し: ASTell の検索欄へ
+  ///
+  /// In ja, this message translates to:
+  /// **'トレンド ASTell を検索'**
+  String get appNavMenuAstellSearch;
+
   /// RASQ Atmos のスレッドの上の帯の一言(広告であることを示す)
   ///
   /// In ja, this message translates to:
@@ -14841,6 +14871,60 @@ abstract class AppLocalizations {
   /// **'画面を読み取れませんでした'**
   String get onboardingDiscoverGlimpseFailed;
 
+  /// 何も開いていないときに画面の共有を始めたときの窓の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'画面の共有を始めました'**
+  String get onboardingDiscoverShareChooserTitle;
+
+  /// 画面の共有の使い道を選ぶ窓の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'何に使いますか？'**
+  String get onboardingDiscoverShareChooserMessage;
+
+  /// No description provided for @onboardingDiscoverShareChooserAstell.
+  ///
+  /// In ja, this message translates to:
+  /// **'ASTell を作って画面を配信'**
+  String get onboardingDiscoverShareChooserAstell;
+
+  /// No description provided for @onboardingDiscoverShareChooserRecord.
+  ///
+  /// In ja, this message translates to:
+  /// **'録画して「写真」に保存し、投稿に添付'**
+  String get onboardingDiscoverShareChooserRecord;
+
+  /// No description provided for @onboardingDiscoverRecordingFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'録画できませんでした。「写真」のアクセス許可と空き容量を確認してください。'**
+  String get onboardingDiscoverRecordingFailed;
+
+  /// No description provided for @onboardingDiscoverAttachmentFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'録画は「写真」に保存されています。動画を投稿に添付できませんでした。'**
+  String get onboardingDiscoverAttachmentFailed;
+
+  /// No description provided for @onboardingDiscoverShareFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'画面を共有できませんでした。'**
+  String get onboardingDiscoverShareFailed;
+
+  /// 画面の共有の使い道: サーバーを探す
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバーを探す(画面を読み取る)'**
+  String get onboardingDiscoverShareChooserFind;
+
+  /// 画面の共有をやめる
+  ///
+  /// In ja, this message translates to:
+  /// **'やめる'**
+  String get onboardingDiscoverShareChooserStop;
+
   /// No description provided for @onboardingDiscoverGlimpseBroadcastDenied.
   ///
   /// In ja, this message translates to:
@@ -19964,6 +20048,66 @@ abstract class AppLocalizations {
   /// **'発言の履歴'**
   String get raiHistory;
 
+  /// RAi のウィジェットの、フィードバックのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'フィードバックを送る'**
+  String get raiFeedback;
+
+  /// フィードバックの FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi へのフィードバック'**
+  String get raiFeedbackTitle;
+
+  /// フィードバックの FOW の決定(メールアプリを開く)
+  ///
+  /// In ja, this message translates to:
+  /// **'送信'**
+  String get raiFeedbackSend;
+
+  /// フィードバックの FOW のキャンセル
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get raiFeedbackCancel;
+
+  /// フィードバックの FOW の見出し: 最後の質問
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi への質問'**
+  String get raiFeedbackQuestion;
+
+  /// フィードバックの FOW の見出し: RAi の返事
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi の結果'**
+  String get raiFeedbackAnswer;
+
+  /// 質問や返事がまだ無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'(まだありません)'**
+  String get raiFeedbackNone;
+
+  /// フィードバックの入力欄のヒント
+  ///
+  /// In ja, this message translates to:
+  /// **'望ましい動作(どうなってほしかったか)'**
+  String get raiFeedbackDesiredHint;
+
+  /// フィードバックの FOW の注意書き
+  ///
+  /// In ja, this message translates to:
+  /// **'送信を押すと、宛先と本文を入れたメールアプリが開きます(ベータ版の間の窓口: {address})。送る前に本文を確かめてください。質問に個人的なことが入っていれば消してください。'**
+  String raiFeedbackNote(String address);
+
+  /// メールアプリが無いときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'メールアプリを開けなかったので、本文をコピーしました。{address} 宛てに貼り付けて送ってください。'**
+  String raiFeedbackNoMailApp(String address);
+
   /// No description provided for @raiClose.
   ///
   /// In ja, this message translates to:
@@ -20431,12 +20575,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'3D の RAi: 使わない(2D で表示)'**
   String get raiDiag3dOff;
-
-  /// No description provided for @raiDiag3dOffAndroid.
-  ///
-  /// In ja, this message translates to:
-  /// **'3D の RAi: 使わない(Android は既定で 2D。開発者モードの「3D の RAi を試す(Android)」でオン)'**
-  String get raiDiag3dOffAndroid;
 
   /// reason は失敗の理由(英語のログの文のまま)
   ///
@@ -25354,24 +25492,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'画面の読み取りの Broadcast Upload Extension(ScreenGlimpseBroadcast)が画面収録の選択に出ない端末があるため(未解決)、iOS では既定で隠しています。オンにすると入口を出します。Android は常に出します。'**
   String get settingsPagesAboutDeveloperIosScreenGlimpseDetail;
-
-  /// 設定のページ「開発者モード」のスイッチの名前
-  ///
-  /// In ja, this message translates to:
-  /// **'3D の RAi を試す(Android)'**
-  String get settingsPagesAboutDeveloperRaiAndroid3dTitle;
-
-  /// 設定のページ「開発者モード」のスイッチの補足
-  ///
-  /// In ja, this message translates to:
-  /// **'Android でも RAi のマスコットを 3D で表示します'**
-  String get settingsPagesAboutDeveloperRaiAndroid3dSubtitle;
-
-  /// 設定のページ「開発者モード」のスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない
-  ///
-  /// In ja, this message translates to:
-  /// **'Android で RAi が開かない報告があり、3D の土台(flutter_angle)の初期化が疑わしいため、既定は 2D です。オンにすると 3D を試します。20 秒たっても出ない / 失敗したときは自動で 2D に戻し、RAi のサイドバーの「診断」に理由を残します。iPhone / iPad / Mac は常に 3D です。'**
-  String get settingsPagesAboutDeveloperRaiAndroid3dDetail;
 
   /// 設定のページ「ヘルプ」の見出し(設定の一覧の行の名前と揃える)
   ///

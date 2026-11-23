@@ -118,28 +118,18 @@ void main() {
     expect(manager.contains(viewerFowId), isTrue);
   });
 
-  testWidgets('2 カラムでは、投稿した人のタイルを下側の FOW と逆のカラムに浮かべ、FOW を伸ばし始めたら隠す', (tester) async {
+  testWidgets('2 カラムでも投稿した人は戻るボタンの横に出る。FOW を伸ばしても同じ位置', (tester) async {
     final (c, _) = await open(tester, media: [image], size: const Size(2000, 1390));
-    final manager = c.read(overlayManagerProvider);
-    final spec = manager.entries.firstWhere((e) => e.id == viewerFowId).fow!;
-    await tester.pumpAndSettle();
-    final tile = find.byKey(const ValueKey('viewer.author.side'));
+    final tile = find.byKey(const ValueKey('viewer.author.inline'));
     expect(tile, findsOneWidget);
-    expect(find.byKey(const ValueKey('viewer.author.inline')), findsNothing);
-    final r = spec.laidOut!;
-    final t = tester.getRect(tile);
-    final screenW = tester.getSize(find.byType(MediaViewerScreen)).width;
-    if (r.center.dx < screenW / 2) {
-      expect(t.left, greaterThanOrEqualTo(screenW / 2), reason: 'FOW が左なら右に');
-    } else {
-      expect(t.right, lessThanOrEqualTo(screenW / 2), reason: 'FOW が右なら左に');
-    }
-    spec.heightFactor.value = spec.heightStops.first + 0.1;
+    final back = tester.getRect(find.byTooltip('戻る'));
+    final rect = tester.getRect(tile);
+    expect(rect.left, closeTo(back.right + 4, 2));
+    expect(rect.center.dy, closeTo(back.center.dy, 1));
+    final spec = c.read(overlayManagerProvider).entries.firstWhere((e) => e.id == viewerFowId).fow!;
+    spec.heightFactor.value = spec.maxHeightFactor;
     await tester.pumpAndSettle();
-    expect(tile, findsNothing, reason: '伸ばし始めたら隠す');
-    spec.heightFactor.value = spec.heightStops.first;
-    await tester.pumpAndSettle();
-    expect(tile, findsOneWidget);
+    expect(tester.getRect(tile), rect);
   });
 
   testWidgets('下向きにスワイプすると閉じる(短ければ戻る)', (tester) async {

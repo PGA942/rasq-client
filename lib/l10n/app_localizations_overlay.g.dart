@@ -41,7 +41,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'adsShowLessDone': [],
     'appNavFollowersTitle': [],
     'appNavFollowingTitle': [],
+    'appNavMenuAstellCreate': [],
+    'appNavMenuAstellNotifyOff': [],
+    'appNavMenuAstellNotifyOn': [],
+    'appNavMenuAstellSearch': [],
     'appNavMenuHideTabs': [],
+    'appNavMenuLastTrend': ['tag'],
     'appNavMenuShowTabs': [],
     'appNavPostTitle': [],
     'appNavReactionsTitle': [],
@@ -2349,6 +2354,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingDiscoverAskModelLabel': [],
     'onboardingDiscoverAskSubtitle': [],
     'onboardingDiscoverAskTitle': [],
+    'onboardingDiscoverAttachmentFailed': [],
     'onboardingDiscoverBrowseAddressHint': [],
     'onboardingDiscoverBrowseButton': [],
     'onboardingDiscoverBrowseCapture': [],
@@ -2441,10 +2447,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingDiscoverPictureIndex': ['index'],
     'onboardingDiscoverQueryHeading': [],
     'onboardingDiscoverRaiBlocked': [],
+    'onboardingDiscoverRecordingFailed': [],
     'onboardingDiscoverSearchFailed': [],
     'onboardingDiscoverSearchMany': ['count'],
     'onboardingDiscoverSearchOne': [],
     'onboardingDiscoverServersHeading': [],
+    'onboardingDiscoverShareChooserAstell': [],
+    'onboardingDiscoverShareChooserFind': [],
+    'onboardingDiscoverShareChooserMessage': [],
+    'onboardingDiscoverShareChooserRecord': [],
+    'onboardingDiscoverShareChooserStop': [],
+    'onboardingDiscoverShareChooserTitle': [],
+    'onboardingDiscoverShareFailed': [],
     'onboardingDiscoverSignupButton': [],
     'onboardingDiscoverTakePhoto': [],
     'onboardingDiscoverTitle': [],
@@ -3348,7 +3362,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiCopy': [],
     'raiDiag3dFailed': ['reason'],
     'raiDiag3dOff': [],
-    'raiDiag3dOffAndroid': [],
     'raiDiag3dOn': [],
     'raiDiagEmbedding': ['phase', 'message'],
     'raiDiagEmpty': [],
@@ -3359,6 +3372,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiExpand': [],
     'raiFailureDevice': ['message'],
     'raiFailureFallUp': ['message'],
+    'raiFeedback': [],
+    'raiFeedbackAnswer': [],
+    'raiFeedbackCancel': [],
+    'raiFeedbackDesiredHint': [],
+    'raiFeedbackNoMailApp': ['address'],
+    'raiFeedbackNone': [],
+    'raiFeedbackNote': ['address'],
+    'raiFeedbackQuestion': [],
+    'raiFeedbackSend': [],
+    'raiFeedbackTitle': [],
     'raiFunctionsActionDone': ['label', 'state'],
     'raiFunctionsActionDoneNo': [],
     'raiFunctionsActionDoneYes': [],
@@ -4217,9 +4240,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAboutDeveloperIosScreenGlimpseSubtitle': [],
     'settingsPagesAboutDeveloperIosScreenGlimpseTitle': [],
     'settingsPagesAboutDeveloperNotice1': [],
-    'settingsPagesAboutDeveloperRaiAndroid3dDetail': [],
-    'settingsPagesAboutDeveloperRaiAndroid3dSubtitle': [],
-    'settingsPagesAboutDeveloperRaiAndroid3dTitle': [],
     'settingsPagesAboutDeveloperTitle': [],
     'settingsPagesAboutHelpRaiTitle': [],
     'settingsPagesAboutHelpSection1Title': [],
@@ -6274,7 +6294,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get appNavFollowingTitle => RasqLangOverride.text(localeName, domain, 'appNavFollowingTitle') ?? base.appNavFollowingTitle;
 
   @override
+  String get appNavMenuAstellCreate => RasqLangOverride.text(localeName, domain, 'appNavMenuAstellCreate') ?? base.appNavMenuAstellCreate;
+
+  @override
+  String get appNavMenuAstellNotifyOff => RasqLangOverride.text(localeName, domain, 'appNavMenuAstellNotifyOff') ?? base.appNavMenuAstellNotifyOff;
+
+  @override
+  String get appNavMenuAstellNotifyOn => RasqLangOverride.text(localeName, domain, 'appNavMenuAstellNotifyOn') ?? base.appNavMenuAstellNotifyOn;
+
+  @override
+  String get appNavMenuAstellSearch => RasqLangOverride.text(localeName, domain, 'appNavMenuAstellSearch') ?? base.appNavMenuAstellSearch;
+
+  @override
   String get appNavMenuHideTabs => RasqLangOverride.text(localeName, domain, 'appNavMenuHideTabs') ?? base.appNavMenuHideTabs;
+
+  @override
+  String appNavMenuLastTrend(String tag) => RasqLangOverride.text(localeName, domain, 'appNavMenuLastTrend', {'tag': tag}) ?? base.appNavMenuLastTrend(tag);
 
   @override
   String get appNavMenuShowTabs => RasqLangOverride.text(localeName, domain, 'appNavMenuShowTabs') ?? base.appNavMenuShowTabs;
@@ -13198,6 +13233,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get onboardingDiscoverAskTitle => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverAskTitle') ?? base.onboardingDiscoverAskTitle;
 
   @override
+  String get onboardingDiscoverAttachmentFailed => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverAttachmentFailed') ?? base.onboardingDiscoverAttachmentFailed;
+
+  @override
   String get onboardingDiscoverBrowseAddressHint => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverBrowseAddressHint') ?? base.onboardingDiscoverBrowseAddressHint;
 
   @override
@@ -13474,6 +13512,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get onboardingDiscoverRaiBlocked => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverRaiBlocked') ?? base.onboardingDiscoverRaiBlocked;
 
   @override
+  String get onboardingDiscoverRecordingFailed => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverRecordingFailed') ?? base.onboardingDiscoverRecordingFailed;
+
+  @override
   String get onboardingDiscoverSearchFailed => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverSearchFailed') ?? base.onboardingDiscoverSearchFailed;
 
   @override
@@ -13484,6 +13525,27 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get onboardingDiscoverServersHeading => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverServersHeading') ?? base.onboardingDiscoverServersHeading;
+
+  @override
+  String get onboardingDiscoverShareChooserAstell => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserAstell') ?? base.onboardingDiscoverShareChooserAstell;
+
+  @override
+  String get onboardingDiscoverShareChooserFind => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserFind') ?? base.onboardingDiscoverShareChooserFind;
+
+  @override
+  String get onboardingDiscoverShareChooserMessage => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserMessage') ?? base.onboardingDiscoverShareChooserMessage;
+
+  @override
+  String get onboardingDiscoverShareChooserRecord => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserRecord') ?? base.onboardingDiscoverShareChooserRecord;
+
+  @override
+  String get onboardingDiscoverShareChooserStop => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserStop') ?? base.onboardingDiscoverShareChooserStop;
+
+  @override
+  String get onboardingDiscoverShareChooserTitle => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserTitle') ?? base.onboardingDiscoverShareChooserTitle;
+
+  @override
+  String get onboardingDiscoverShareFailed => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareFailed') ?? base.onboardingDiscoverShareFailed;
 
   @override
   String get onboardingDiscoverSignupButton => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverSignupButton') ?? base.onboardingDiscoverSignupButton;
@@ -16195,9 +16257,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get raiDiag3dOff => RasqLangOverride.text(localeName, domain, 'raiDiag3dOff') ?? base.raiDiag3dOff;
 
   @override
-  String get raiDiag3dOffAndroid => RasqLangOverride.text(localeName, domain, 'raiDiag3dOffAndroid') ?? base.raiDiag3dOffAndroid;
-
-  @override
   String get raiDiag3dOn => RasqLangOverride.text(localeName, domain, 'raiDiag3dOn') ?? base.raiDiag3dOn;
 
   @override
@@ -16226,6 +16285,36 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String raiFailureFallUp(String message) => RasqLangOverride.text(localeName, domain, 'raiFailureFallUp', {'message': message}) ?? base.raiFailureFallUp(message);
+
+  @override
+  String get raiFeedback => RasqLangOverride.text(localeName, domain, 'raiFeedback') ?? base.raiFeedback;
+
+  @override
+  String get raiFeedbackAnswer => RasqLangOverride.text(localeName, domain, 'raiFeedbackAnswer') ?? base.raiFeedbackAnswer;
+
+  @override
+  String get raiFeedbackCancel => RasqLangOverride.text(localeName, domain, 'raiFeedbackCancel') ?? base.raiFeedbackCancel;
+
+  @override
+  String get raiFeedbackDesiredHint => RasqLangOverride.text(localeName, domain, 'raiFeedbackDesiredHint') ?? base.raiFeedbackDesiredHint;
+
+  @override
+  String raiFeedbackNoMailApp(String address) => RasqLangOverride.text(localeName, domain, 'raiFeedbackNoMailApp', {'address': address}) ?? base.raiFeedbackNoMailApp(address);
+
+  @override
+  String get raiFeedbackNone => RasqLangOverride.text(localeName, domain, 'raiFeedbackNone') ?? base.raiFeedbackNone;
+
+  @override
+  String raiFeedbackNote(String address) => RasqLangOverride.text(localeName, domain, 'raiFeedbackNote', {'address': address}) ?? base.raiFeedbackNote(address);
+
+  @override
+  String get raiFeedbackQuestion => RasqLangOverride.text(localeName, domain, 'raiFeedbackQuestion') ?? base.raiFeedbackQuestion;
+
+  @override
+  String get raiFeedbackSend => RasqLangOverride.text(localeName, domain, 'raiFeedbackSend') ?? base.raiFeedbackSend;
+
+  @override
+  String get raiFeedbackTitle => RasqLangOverride.text(localeName, domain, 'raiFeedbackTitle') ?? base.raiFeedbackTitle;
 
   @override
   String raiFunctionsActionDone(String label, String state) => RasqLangOverride.text(localeName, domain, 'raiFunctionsActionDone', {'label': label, 'state': state}) ?? base.raiFunctionsActionDone(label, state);
@@ -18800,15 +18889,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAboutDeveloperNotice1 => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperNotice1') ?? base.settingsPagesAboutDeveloperNotice1;
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperRaiAndroid3dDetail') ?? base.settingsPagesAboutDeveloperRaiAndroid3dDetail;
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperRaiAndroid3dSubtitle') ?? base.settingsPagesAboutDeveloperRaiAndroid3dSubtitle;
-
-  @override
-  String get settingsPagesAboutDeveloperRaiAndroid3dTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperRaiAndroid3dTitle') ?? base.settingsPagesAboutDeveloperRaiAndroid3dTitle;
 
   @override
   String get settingsPagesAboutDeveloperTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperTitle') ?? base.settingsPagesAboutDeveloperTitle;

@@ -12,8 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:three_js/three_js.dart' as three;
 
 import '../../platform/web_gl_bindings.dart';
-import '../settings/developer_mode.dart';
-import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import 'rai_diagnostics.dart';
 import 'rai_face.dart';
 import 'rai_motion.dart';
@@ -23,14 +21,14 @@ import 'rai_space.dart';
 /// glb のクリップ(idle / run_* / accident)を [RaiMascot3dController] の計画どおりに再生する。
 /// LLM の推論中は [RaiMascot3dController.paused] でミキサーを止める。
 ///
-/// テスト(FLUTTER_TEST)と Web では使わず、2D の painter に落ちる([raiMascot3dProvider])。
+/// テスト(FLUTTER_TEST)と WebGL が使えない環境では、2D の painter に落ちる([raiMascot3dProvider])。
 // Web 版 (D-300 → D-303 → D-304): three_js の土台 (flutter_angle) は、Web では `gles_bindings.js`(index.html で読み込む。
 // `web/vendor/flutter_angle/`)の関数を呼ぶ。**読み込まれていないと最初のフレームが返らず、アプリごと起動しなくなる**ので、
 // あるときだけ 3D、無ければ 2D([RaiMascot] の painter)。`Platform` は Web では触れないので、先に kIsWeb を見る。
 //
 // Android (D-516): 3D の土台 flutter_angle は Android では ANGLE(arm64-v8a だけ同梱)/ 端末の GLES を切り替えて使い、
 // 実機で RAi が開かなくなった(初期化が失敗 / 止まると、three_js の読み込み中の表示 = 画面いっぱいの不透明な面が
-// RAi のバーとホームの上に残る)。Android は既定で 2D。開発者モードの「3D の RAi を試す(Android)」でだけ 3D を試す。
+// RAi のバーとホームの上に残る)。
 // どの端末でも、3D が失敗したら [raiMascot3dFallbackProvider] に理由を残して 2D に切り替える。
 //
 // Android の 3D (D-520): 実機(Adreno 730)で ANGLE の初期化とテクスチャ(画面いっぱい 1078x2354)は通ったのに、20 秒たっても
@@ -46,22 +44,16 @@ final raiMascot3dProvider = Provider<bool>((ref) => ref.watch(raiMascot3dSupport
 /// この端末で 3D を使ってよいか(失敗の切り替えは含まない)。
 final raiMascot3dSupportedProvider = Provider<bool>((ref) {
   if (kIsWeb) return webGlBindingsLoaded();
-  return raiMascot3dAllowed(
-    test: Platform.environment.containsKey('FLUTTER_TEST'),
-    android: Platform.isAndroid,
-    androidOptIn: ref.watch(developerModeProvider) && ref.watch(settingsAreaProvider(developerModeArea)).value?[raiAndroid3dKey] == true,
-  );
+  return raiMascot3dAllowed(test: Platform.environment.containsKey('FLUTTER_TEST'));
 });
 
-/// 開発者モードの設定(`about.developer`)の「3D の RAi を試す(Android)」の項目 (D-516)。
-const raiAndroid3dKey = 'raiAndroid3d';
+/// 端末(Web 以外)で 3D を使うか。テストでは使わない。Android も 3D(ユーザー指定 2026-11-23。D-516 で既定を 2D にしていた。
+/// 初期化に失敗したら [RaiMascot3dFallback] で 2D に落ちる)。「モーションの抑制」のときの 2D は描く側
+/// ([raiMascotUses3d]、MediaQuery.disableAnimations)で決める。
+bool raiMascot3dAllowed({required bool test}) => !test;
 
-/// 端末(Web 以外)で 3D を使うか (D-516)。テストでは使わない。Android は開発者モードで試すときだけ。
-bool raiMascot3dAllowed({required bool test, required bool android, required bool androidOptIn}) {
-  if (test) return false;
-  if (android) return androidOptIn;
-  return true;
-}
+/// この場所で 3D の RAi を描くか: 使える端末で、モーションの抑制(アプリの設定 / 端末の設定)がオフのとき。
+bool raiMascotUses3d(BuildContext context, bool supported) => supported && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
 
 /// 3D の初期化が失敗したら理由を持つ (D-516)。null = 失敗していない。持っている間は 2D で描く(このセッションの間)。
 class RaiMascot3dFallback extends Notifier<String?> {

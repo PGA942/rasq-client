@@ -13,6 +13,7 @@ import '../../app/router.dart';
 import '../../shell/app_overlay_root.dart';
 import '../../shell/column_layout.dart';
 import '../../shell/third_column.dart';
+import 'rai_feedback.dart' show showRaiFeedback;
 import 'rai_face.dart';
 import 'rai_layout.dart';
 import 'rai_llm.dart';
@@ -158,6 +159,7 @@ class _RaiBarHostState extends ConsumerState<_RaiBarHost> {
         onClose: () => hideRai(ref),
         onModelTap: () => showRaiModelsFow(ref, context),
         onHistoryToggle: n.toggleHistory,
+        onFeedback: (anchor) => showRaiFeedback(ref, anchor: anchor),
         onAskMore: n.cancelInstruction,
         onSuggest: n.suggest,
         onPredict: n.predict,
@@ -450,7 +452,7 @@ class _RaiMascotLayerState extends ConsumerState<RaiMascotLayer> with SingleTick
   Widget build(BuildContext context) {
     final s = ref.watch(raiProvider);
     final screen = MediaQuery.sizeOf(context);
-    final three = ref.watch(raiMascot3dProvider);
+    final three = raiMascotUses3d(context, ref.watch(raiMascot3dProvider));
     // 描かない (D-466、ホームページのシーンの撮影): 動き(コントローラーの位置 / 腕 / 計画)は同じに進め、絵だけ出さない。
     final hidden = ref.watch(raiMascotHiddenProvider);
     _threeMode = three;

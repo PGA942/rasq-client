@@ -11,5 +11,10 @@
   "appNavShortcutGuardianPending": "在監護人完成設定之前無法使用",
   "appNavShortcutLoginHint": "登入 SNS 帳號後即可使用",
   "appNavMenuHideTabs": "暫時收起分頁",
-  "appNavMenuShowTabs": "重新顯示分頁"
+  "appNavMenuShowTabs": "重新顯示分頁",
+  "appNavMenuLastTrend": "前往最後開啟的趨勢 #{tag}",
+  "appNavMenuAstellNotifyOff": "關閉 ASTell 通知",
+  "appNavMenuAstellNotifyOn": "開啟 ASTell 通知",
+  "appNavMenuAstellCreate": "建立房間",
+  "appNavMenuAstellSearch": "搜尋熱門 ASTell"
 }

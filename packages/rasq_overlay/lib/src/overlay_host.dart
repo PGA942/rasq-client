@@ -471,6 +471,8 @@ class _FowColumn extends StatelessWidget {
           // 反対側へ押し出す — 入力部が被らない。子の heightFactor は
           // AnimatedBuilder が購読済み → リサイズにリアルタイム追従する。
           double liftFor(RasqOverlayEntry p) {
+            // 子を外側に積む親は持ち上げない([FowSpec.stackChildrenOutside])。
+            if (p.fow?.stackChildrenOutside ?? false) return 0;
             var lift = 0.0;
             for (final c in entries) {
               if (c.ownerId != p.id) continue;
@@ -506,13 +508,18 @@ class _FowColumn extends StatelessWidget {
               // 親を持ち上げる子 (D-517): 開いたときに取ったボタンの矩形は持ち上げる前のもの。親の中のボタンは持ち上げたぶん上にある。
               final shift = tether.liftOwner && e.ownerId != null ? (lifted[e.ownerId] ?? 0.0) : 0.0;
               s.laidOut = null;
+              // 子を外側に積む親 ([FowSpec.stackChildrenOutside]) のボタンから開くものは、親の外側の向きに開く
+              // (下付きの親ならボタンの上、上付きの親ならボタンの下)。親は持ち上げない。
+              final owner = e.ownerId == null ? null : byId[e.ownerId]?.fow;
+              final outward = owner != null && owner.stackChildrenOutside;
+              final side = outward ? (owner.attachTop ? TetherSide.below : TetherSide.above) : tether.preferredSide;
               children.add(Positioned.fill(
                 key: ValueKey('rasqOverlay.fow.${e.id}'),
                 child: Offstage(
                   offstage: suspended?.call(e) ?? false,
                   child: _FowTethered(
                     entry: e,
-                    tether: tether,
+                    tether: outward ? FowTether(anchorChild: tether.anchorChild, preferredSide: side, width: tether.width, fitContent: tether.fitContent, iconExtent: tether.iconExtent) : tether,
                     anchor: anchor.translate(0, -shift),
                     bounds: Rect.fromLTWH(slot.x, 0, slot.width, hostH),
                     height: s.heightFactor.value * avail,
@@ -534,7 +541,20 @@ class _FowColumn extends StatelessWidget {
             var topSide = false; // 上側基準(ヘッダー下付き / アンカー下付き)
             var padTop = 0.0;
             var padBottom = insets;
-            if (anchor != null) {
+            // 親の外側に積む子 ([FowSpec.stackChildrenOutside]): 下付きの親なら親の上辺の上へ、上付きの親なら親の下辺の下へ。
+            final outside = follow && parentSpec.stackChildrenOutside ? parentSpec.laidOut : null;
+            if (outside != null) {
+              if (attachTopEff) {
+                topSide = true;
+                padTop = outside.bottom.clamp(0.0, hostH);
+                final space = hostH - padTop - insets;
+                if (space > 0 && h > space) h = space;
+              } else {
+                padBottom = (hostH - outside.top).clamp(0.0, hostH);
+                final space = outside.top - topInsetV;
+                if (space > 0 && h > space) h = space;
+              }
+            } else if (anchor != null) {
               final spaceBelow = hostH - insets - anchor.bottom;
               final spaceAbove = anchor.top - topInsetV;
               // 基本は下付き(ボタンの下辺に FOW 上辺)。下の余白が最小段より
@@ -602,6 +622,17 @@ class _FowColumn extends StatelessWidget {
             }
             // 閉じかけ (D-476) は閉じる直前のパネルの写しを描く(中身のウィジェットはもう無い)。
             final shot = isLeaving ? leavingById[e.id] : null;
+            // つながりを外した FOW の元のボタンを丸い線で囲む([FowSpec.anchorRing])。
+            if (!isLeaving && anchor != null && s.anchorRing) {
+              final r = anchor.shortestSide / 2 + 4;
+              children.add(Positioned.fromRect(
+                key: ValueKey('rasqOverlay.fow.ring.${e.id}'),
+                rect: Rect.fromCircle(center: anchor.center, radius: r),
+                child: IgnorePointer(
+                  child: Builder(builder: (ctx) => DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Theme.of(ctx).colorScheme.primary, width: 2)))),
+                ),
+              ));
+            }
             children.add(Positioned(
               // id でキー付け (D-476): 閉じかけに変わっても同じ Element のまま動かし、後ろの FOW が閉じても前の FOW の中身を作り直さない。
               key: ValueKey('rasqOverlay.fow.${e.id}'),
@@ -722,11 +753,11 @@ class _FowTethered extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [?header, Expanded(child: child), ?spec.footer]),
                   ),
                 );
-          // 見出しをつかんで動かしている間は、パネルを指に付けて動かす。
+          // 見出しをつかんで動かしている間は、首を外して(融合の枠を消して)パネルだけを指に付けて動かす。元のボタンはその場に残る。
           return AnimatedBuilder(
-            animation: Listenable.merge([spec.moveDx, spec.moveDy]),
-            builder: (context, panel) => Transform.translate(offset: Offset(spec.moveDx.value, spec.moveDy.value), child: panel),
-            child: TetheredPanel(
+            animation: Listenable.merge([spec.moveDx, spec.moveDy, spec.dragging]),
+            builder: (context, _) => Transform.translate(offset: Offset(spec.moveDx.value, spec.moveDy.value), child: TetheredPanel(
+            detach: spec.dragging.value,
             key: ValueKey('rasqOverlay.fow.tether.${entry.id}'),
             anchor: anchor,
             bounds: bounds,
@@ -738,7 +769,7 @@ class _FowTethered extends StatelessWidget {
             progress: progress,
             lockSide: tether.liftOwner,
             child: body,
-          ));
+          )));
         });
     final panelTheme = FowPanelSkin.of(context)?.theme;
     Widget themed(Widget w) {
@@ -765,6 +796,9 @@ class _FowTethered extends StatelessWidget {
 /// 上下にもカラムの間にも動かせなくなっていた。見出しの中のボタン(キャンセル / 決定)は、押すだけならそのまま効く。
 class _TetherHeaderGrip extends StatelessWidget {
   const _TetherHeaderGrip({required this.spec, required this.child});
+
+  /// これより短く動かして離したら、またつながる(px)。
+  static const double reattach = 48;
   final FowSpec spec;
   final Widget child;
 
@@ -791,9 +825,15 @@ class _TetherHeaderGrip extends StatelessWidget {
           final dx = spec.moveDx.value;
           final dy = spec.moveDy.value;
           _reset();
-          // つながりを外す: 以後はボタンの上下にドックするアンカーの FOW。上下はつかんで動かした向き、
-          // ほかのカラムへ動かしたら壁付き(ホストの精算 [FowSpec.settleMove])。
+          // 離したところで決め直す: ほとんど動かしていなければ、またボタンにつながる。
+          if (math.sqrt(dx * dx + dy * dy) < _TetherHeaderGrip.reattach) {
+            spec.geometryRev.value++;
+            return;
+          }
+          // 離れた: つながりを外し、元のボタンを丸い線で囲む。以後はボタンの上下にドックするアンカーの FOW。
+          // 上下はつかんで動かした向き、ほかのカラムへ動かしたら壁付き(ホストの精算 [FowSpec.settleMove]、アンカーは外れる)。
           spec.tether = null;
+          spec.anchorRing = true;
           if (dy != 0) spec.anchorBelow = dy > 0;
           final settle = spec.settleMove;
           if (settle != null) {

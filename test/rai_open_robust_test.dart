@@ -88,15 +88,22 @@ class _StagedThree extends three.ThreeJS {
 /// RAi が開かない(Android、D-516)の再発防止: 3D のマスコット / 端末内モデルの準備が失敗しても RAi ホームとバーは出る。
 void main() {
   group('3D を使うか (raiMascot3dAllowed)', () {
-    test('テストでは使わない', () {
-      expect(raiMascot3dAllowed(test: true, android: false, androidOptIn: true), isFalse);
+    test('テストでは使わない。端末は Android も含めて 3D(2026-11-23)', () {
+      expect(raiMascot3dAllowed(test: true), isFalse);
+      expect(raiMascot3dAllowed(test: false), isTrue);
     });
-    test('Android は既定で 2D、開発者モードで試すときだけ 3D', () {
-      expect(raiMascot3dAllowed(test: false, android: true, androidOptIn: false), isFalse);
-      expect(raiMascot3dAllowed(test: false, android: true, androidOptIn: true), isTrue);
-    });
-    test('iOS / iPadOS / macOS など(Android 以外の端末)は 3D', () {
-      expect(raiMascot3dAllowed(test: false, android: false, androidOptIn: false), isTrue);
+    testWidgets('モーションの抑制のときだけ 2D', (tester) async {
+      late bool on, off;
+      await tester.pumpWidget(MediaQuery(data: const MediaQueryData(disableAnimations: true), child: Builder(builder: (c) {
+        on = raiMascotUses3d(c, true);
+        return const SizedBox();
+      })));
+      await tester.pumpWidget(MediaQuery(data: const MediaQueryData(), child: Builder(builder: (c) {
+        off = raiMascotUses3d(c, true);
+        return const SizedBox();
+      })));
+      expect(on, isFalse);
+      expect(off, isTrue);
     });
   });
 

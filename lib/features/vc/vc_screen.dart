@@ -39,6 +39,9 @@ class VcScreen extends ConsumerStatefulWidget {
 }
 
 /// 検索の節(チップ)。
+/// 検索欄へ移る頼み(ASTell のタブの長押しの「トレンド ASTell を検索」、2026-11-23)。
+final astellSearchRequests = ValueNotifier<int>(0);
+
 Map<String, String> get astellSearchSections => astellSearchSectionsOf(appL10n);
 
 /// [astellSearchSections] を [l] の言語で。
@@ -88,12 +91,19 @@ class _VcScreenState extends ConsumerState<VcScreen> {
     super.initState();
     _focus.addListener(_changed);
     _query.addListener(_changed);
+    astellSearchRequests.addListener(_onSearchRequest);
+  }
+
+  /// ASTell のタブの長押しの「トレンド ASTell を検索」: 検索欄へ。
+  void _onSearchRequest() {
+    if (mounted) _focus.requestFocus();
   }
 
   void _changed() => setState(() {});
 
   @override
   void dispose() {
+    astellSearchRequests.removeListener(_onSearchRequest);
     _query.dispose();
     _focus.dispose();
     super.dispose();

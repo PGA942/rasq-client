@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -104,7 +103,7 @@ class _StandbySlotState extends ConsumerState<_StandbySlot> {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _report());
-    final three = ref.watch(raiMascot3dProvider);
+    final three = raiMascotUses3d(context, ref.watch(raiMascot3dProvider));
     // 描かない (D-466、ホームページのシーンの撮影): 枠(スタンバイの位置)は報告し続ける。
     final hidden = ref.watch(raiMascotHiddenProvider);
     return SizedBox(
@@ -339,10 +338,10 @@ class RaiDiagnosticsSection extends ConsumerWidget {
     final String mascot;
     if (fallback != null) {
       mascot = l.raiDiag3dFailed(fallback);
-    } else if (supported) {
+    } else if (raiMascotUses3d(context, supported)) {
       mascot = l.raiDiag3dOn;
     } else {
-      mascot = defaultTargetPlatform == TargetPlatform.android && !kIsWeb ? l.raiDiag3dOffAndroid : l.raiDiag3dOff;
+      mascot = l.raiDiag3dOff;
     }
     final llm = ref.watch(raiLlmStatusProvider).value ?? ref.read(raiLlmProvider).current;
     final emb = ref.watch(raiEmbeddingStatusProvider).value ?? ref.read(raiEmbeddingModelProvider).current;

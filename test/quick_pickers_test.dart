@@ -227,7 +227,7 @@ void main() {
       expect(find.byType(EmojiPanel), findsOneWidget);
     });
 
-    testWidgets('コンポーザーの絵文字のボタン: タップ / 長押しの「その他」で、ボタンにつながったピッカー全体が下に開き、コンポーザーを持ち上げる', (tester) async {
+    testWidgets('コンポーザーの絵文字のボタン: タップ / 長押しの「その他」で、ボタンにつながったピッカー全体が上に開く(下付きのコンポーザーは持ち上げない、2026-11-23)', (tester) async {
       await pump(tester);
       await openHomeComposer(tester);
       await tester.pumpAndSettle();
@@ -239,10 +239,9 @@ void main() {
       expect(find.descendant(of: find.byType(TetheredPanel), matching: find.byType(EmojiPanel)), findsOneWidget);
       final panel = tester.getRect(find.byKey(kTetherPanelKey));
       final b = tester.getCenter(button);
-      expect(panel.top, greaterThan(b.dy), reason: 'ボタンの下に開く(持ち上がったボタンにつながる)');
-      expect(panel.top - b.dy, lessThan(16));
-      expect(tester.getRect(input).top, lessThan(inputBefore.top), reason: 'コンポーザーが持ち上がる');
-      expect(tester.getRect(input).bottom, lessThanOrEqualTo(panel.top), reason: '入力欄を覆わない');
+      expect(panel.bottom, lessThan(b.dy), reason: 'ボタンの上に開く');
+      expect(b.dy - panel.bottom, lessThan(16));
+      expect(tester.getRect(input).top, closeTo(inputBefore.top, 0.5), reason: 'コンポーザーは持ち上げない');
       final manager = ProviderScope.containerOf(tester.element(find.byType(RasqApp))).read(overlayManagerProvider);
       expect(manager.entries.firstWhere((e) => e.id == 'fow.emoji').fow!.tether!.liftOwner, isTrue);
       await tester.tap(find.byKey(const ValueKey('rasqOverlay.tether.hit')));
@@ -256,7 +255,7 @@ void main() {
       await g.up();
       await tester.pumpAndSettle();
       expect(find.descendant(of: find.byType(TetheredPanel), matching: find.byType(EmojiPanel)), findsOneWidget);
-      expect(tester.getRect(find.byKey(kTetherPanelKey)).top, greaterThan(tester.getCenter(button).dy));
+      expect(tester.getRect(find.byKey(kTetherPanelKey)).bottom, lessThan(tester.getCenter(button).dy));
     });
   });
 

@@ -100,6 +100,7 @@ Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager ma
           minHeightFactor: 0.10,
           maxHeightFactor: 0.8,
           dockAboveFooter: true,
+          stackChildrenOutside: true,
           columnIndex: column,
           // 高さの段階 (D-049): 折りたたみ/全部ピッタリの 2 段(実測が入ると
           // 本体が差し替える)。最上段より上はシームレス、最下段で止まる。
@@ -117,6 +118,7 @@ Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager ma
           minHeightFactor: 0.2,
           maxHeightFactor: 0.9,
           dockAboveFooter: true,
+          stackChildrenOutside: true,
           columnIndex: column,
           heightStops: const [0.45],
           freeAboveStops: true,
@@ -639,6 +641,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   @override
   void initState() {
     super.initState();
+    // 上付き ⇄ 下付きで見出しとアクションバーを入れ替えるので、付け先が変わったら描き直す。
+    (widget.spec ?? widget.hostSpec)?.geometryRev.addListener(_onGeometry);
     _drafts = ref.read(composeDraftsProvider.notifier);
     _focus.addListener(_onFocusChanged);
     // 公開範囲の既定 (D-614): DM 以外は、開くたびに設定の既定へ(「前回の選択」なら今まで通り)。組み立ての最中には変えない。
@@ -842,8 +846,15 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     });
   }
 
+  bool? _attachTop;
+  void _onGeometry() {
+    final top = (widget.spec ?? widget.hostSpec)?.attachTop ?? false;
+    if (top != _attachTop && mounted) setState(() => _attachTop = top);
+  }
+
   @override
   void dispose() {
+    (widget.spec ?? widget.hostSpec)?.geometryRev.removeListener(_onGeometry);
     _textPluginTimer?.cancel();
     _mentionTimer?.cancel();
     _tagTimer?.cancel();
@@ -2145,20 +2156,10 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     _scheduleStickFit(); // 高さ段階の実測 (D-049/D-051: 全ターゲット共通)
 
     // 他のアプリからメディアを落とす (D-571): コンポーザー全体が受け口。ホバー中は枠と「あと n 件」の案内。
-    return ComposerMediaDropTarget(
-      enabled: !_busy,
-      remaining: _maxFiles - _files.length,
-      max: _maxFiles,
-      blockedReason: _rasqTextOnlyReply ? _rasqTextOnlyTip : null,
-      onDrop: _addDropped,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Flexible(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0),
-          child: Column(key: _stickContentKey, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // パネル内ヘッダー (D-047/D-051): タイトル + 投稿オプション + ✕ と
-            // 対象タイル。常駐 stick ではフォーカスで上から割り込んでくる。
-            AnimatedSize(
+    // 上付き(アプリのヘッダーの下)に置いたときは、見出しとアクションバーを入れ替える(ユーザー指定 2026-11-23)。
+    // アクションバーが上、見出し(キャンセル / タイトル / 下書き)が下。アクションバーから出すピッカーは下へ出る(stackChildrenOutside)。
+    final top = (widget.spec ?? widget.hostSpec)?.attachTop ?? false;
+    final header = AnimatedSize(
               key: _stickHeaderAnimKey,
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,
@@ -2197,7 +2198,111 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                       if (_directReply) Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(context.l10n.composeDirectReplyNote, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant))),
                       if (_replyTo != null || _quoteOf != null) Padding(padding: const EdgeInsets.only(bottom: RasqSpacing.sm), child: widget.targetPreview ?? _TargetPreview(post: (_replyTo ?? _quoteOf)!, emojis: emojis)),
                     ]),
+            );
+    // Toolbar (コンポーザーツールバー = アクションバーの左寄せバリエーション)
+    // FOW 内フッター = 掴んで左右カラム間移動 (D-062)。
+    final toolbar = _grip(Container(
+        key: _stickToolbarKey,
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: scheme.outlineVariant))),
+        padding: const EdgeInsets.fromLTRB(RasqSpacing.sm, 4, RasqSpacing.sm, 4),
+        child: Row(children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                // RASQ の返信は文字だけ (D-292)。Swing のスレッドへの返信は付けられる (D-421)。付けられないときは押せない理由を出す。
+                RasqActionButton.icon(key: const ValueKey('composer.tool.camera'), icon: Icons.photo_camera_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolCamera, onTap: _busy || _rasqTextOnlyReply ? null : () => _pick(camera: true)),
+                RasqActionButton.icon(key: const ValueKey('composer.tool.image'), icon: Icons.image_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolImage, onTap: _busy || _rasqTextOnlyReply || _files.length >= _maxFiles ? null : () => _pick()),
+                Builder(builder: (ctx) => RasqActionButton.icon(key: const ValueKey('composer.tool.video'), icon: Icons.videocam_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolVideo, onTap: _busy || _rasqTextOnlyReply || _files.length >= _maxFiles ? null : () {
+                  final box = ctx.findRenderObject() as RenderBox;
+                  _pickVideo(box.localToGlobal(Offset.zero) & box.size);
+                })),
+                RasqActionButton.icon(key: const ValueKey('composer.tool.cw'), icon: Icons.visibility_outlined, doneIcon: Icons.visibility, done: _cwOn, tooltip: context.l10n.composeToolCw, onTap: () => setState(() => _cwOn = !_cwOn)),
+                if (!_isDm) RasqActionButton.icon(key: const ValueKey('composer.tool.poll'), icon: Icons.poll_outlined, doneIcon: Icons.poll, done: _poll != null, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolPoll, onTap: _rasqTextOnlyReply && _poll == null ? null : () => setState(() => _poll = _poll == null ? PollDraft() : null)),
+                Builder(
+                  builder: (ctx) => RasqActionButton.icon(
+                    key: const ValueKey('composer.tool.emoji'),
+                    icon: Icons.emoji_emotions_outlined,
+                    tooltip: context.l10n.composeToolEmoji,
+                    // 絵文字は、**投稿するアカウント**のサーバーのもの (D-278。切り替えに追従する)。
+                    // ピッカー全体はボタンにつながった形 (D-517)。
+                    onTap: () => _openEmojiPickerFrom(ctx),
+                    // 長押し (D-512): ボタンにつながったすぐ選べる絵文字。指を滑らせて離した絵文字を入れる。バーは画面の下なので上に開く。
+                    onLongPress: () {
+                      final box = ctx.findRenderObject() as RenderBox;
+                      openQuickEmojiPicker(
+                        ref,
+                        id: 'composer.emoji.quick',
+                        ownerId: _ownerId,
+                        anchor: box.localToGlobal(Offset.zero) & box.size,
+                        column: _column,
+                        accountKey: _effectivePostAs?.account.key,
+                        preferredSide: TetherSide.above,
+                        anchorChild: const Icon(Icons.emoji_emotions_outlined, size: 20),
+                        onPick: (e) {
+                          _insert(e);
+                          _focus.requestFocus();
+                        },
+                        // 「その他」(D-517): ピッカー全体も同じ絵文字のボタンにつなげ直す。
+                        onMore: () => _openEmojiPickerFrom(ctx),
+                      );
+                    },
+                  ),
+                ),
+                // テキスト加工プラグイン (契約 v0.14 §2.3 → D-474): 入力欄の上のチップから、この行の絵文字の隣へ(本文を触るボタンの並び)。
+                ..._textPluginButtons(ref.watch(composerTextPluginsProvider)),
+                // MFM/Markdown ピッカー (D-045/D-046: 起動ボタンはツールバー側)。
+                Builder(builder: (context) {
+                  // 投稿するアカウントの SNS に合わせる (D-278。切り替えに追従する)。RASQ 指定のときは装飾を送れないので Markdown 側。
+                  final mfm = !_rasqTarget && (_effectivePostAs?.account ?? ref.watch(currentAccountProvider))?.kind == SnsKind.misskey;
+                  return RasqActionButton.icon(
+                    icon: Icons.code,
+                    tooltip: mfm ? 'MFM' : 'Markdown',
+                    onTap: () => openMfmPicker(ref, ownerId: _ownerId, mfm: mfm, column: _column, onApply: (p, s) {
+                      _wrapSelection(p, s);
+                      _focus.requestFocus();
+                    }),
+                  );
+                }),
+                // 投稿オプション (D-052: ヘッダーからツールバーへ移動)。RASQ の返信は公開範囲 / 受け入れを送らないので出さない
+                // (D-421。Swing のスレッドへの返信は、Swing を見られる人だけに決まっている)。
+                // 選べる公開範囲は投稿先の SNS に合わせる (#8。Bluesky は公開だけ)。
+                if (!_isDm && !_directReply && !_rasqReply)
+                  ComposerHeaderControls(visibilities: _rasqTarget ? composeAllVisibilities : composeVisibilitiesFor((_effectivePostAs?.account ?? ref.watch(currentAccountProvider))?.kind)),
+              ]),
             ),
+          ),
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: over ? tokens.danger : scheme.primary, width: 1.5)),
+            child: Text('$count', style: RasqTypography.caption.copyWith(color: over ? tokens.danger : scheme.primary, fontSize: 10)),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            key: const ValueKey('composer.send'),
+            onPressed: _canSend ? _send : null,
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 16)),
+            child: _busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Text(switch (target) { ComposeReply() => context.l10n.composeSendReply, ComposeDm() => context.l10n.composeSend, _ => context.l10n.composeSend }),
+          ),
+        ]),
+      ));
+    return ComposerMediaDropTarget(
+      enabled: !_busy,
+      remaining: _maxFiles - _files.length,
+      max: _maxFiles,
+      blockedReason: _rasqTextOnlyReply ? _rasqTextOnlyTip : null,
+      onDrop: _addDropped,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+      if (top) toolbar,
+      Flexible(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0),
+          child: Column(key: _stickContentKey, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // パネル内ヘッダー (D-047/D-051): タイトル + 投稿オプション + ✕ と
+            // 対象タイル。常駐 stick ではフォーカスで上から割り込んでくる。
+            if (!top) header,
             // アカウントバンドルタイル (D-089/D-091): **アバターをタップすると
             // 出てくる**(常設だと引用時に場所が取れないため)。行タップで
             // 投稿先切替、設定リンクはノードプログラミングの入口。DM 以外で有効。
@@ -2318,98 +2423,11 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
               onPressed: () => _applyHashtag(t.tag),
             ),
         ]),
-      // Toolbar (コンポーザーツールバー = アクションバーの左寄せバリエーション)
-      // FOW 内フッター = 掴んで左右カラム間移動 (D-062)。
-      _grip(Container(
-        key: _stickToolbarKey,
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: scheme.outlineVariant))),
-        padding: const EdgeInsets.fromLTRB(RasqSpacing.sm, 4, RasqSpacing.sm, 4),
-        child: Row(children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                // RASQ の返信は文字だけ (D-292)。Swing のスレッドへの返信は付けられる (D-421)。付けられないときは押せない理由を出す。
-                RasqActionButton.icon(key: const ValueKey('composer.tool.camera'), icon: Icons.photo_camera_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolCamera, onTap: _busy || _rasqTextOnlyReply ? null : () => _pick(camera: true)),
-                RasqActionButton.icon(key: const ValueKey('composer.tool.image'), icon: Icons.image_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolImage, onTap: _busy || _rasqTextOnlyReply || _files.length >= _maxFiles ? null : () => _pick()),
-                Builder(builder: (ctx) => RasqActionButton.icon(key: const ValueKey('composer.tool.video'), icon: Icons.videocam_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolVideo, onTap: _busy || _rasqTextOnlyReply || _files.length >= _maxFiles ? null : () {
-                  final box = ctx.findRenderObject() as RenderBox;
-                  _pickVideo(box.localToGlobal(Offset.zero) & box.size);
-                })),
-                RasqActionButton.icon(key: const ValueKey('composer.tool.cw'), icon: Icons.visibility_outlined, doneIcon: Icons.visibility, done: _cwOn, tooltip: context.l10n.composeToolCw, onTap: () => setState(() => _cwOn = !_cwOn)),
-                if (!_isDm) RasqActionButton.icon(key: const ValueKey('composer.tool.poll'), icon: Icons.poll_outlined, doneIcon: Icons.poll, done: _poll != null, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolPoll, onTap: _rasqTextOnlyReply && _poll == null ? null : () => setState(() => _poll = _poll == null ? PollDraft() : null)),
-                Builder(
-                  builder: (ctx) => RasqActionButton.icon(
-                    key: const ValueKey('composer.tool.emoji'),
-                    icon: Icons.emoji_emotions_outlined,
-                    tooltip: context.l10n.composeToolEmoji,
-                    // 絵文字は、**投稿するアカウント**のサーバーのもの (D-278。切り替えに追従する)。
-                    // ピッカー全体はボタンにつながった形 (D-517)。
-                    onTap: () => _openEmojiPickerFrom(ctx),
-                    // 長押し (D-512): ボタンにつながったすぐ選べる絵文字。指を滑らせて離した絵文字を入れる。バーは画面の下なので上に開く。
-                    onLongPress: () {
-                      final box = ctx.findRenderObject() as RenderBox;
-                      openQuickEmojiPicker(
-                        ref,
-                        id: 'composer.emoji.quick',
-                        ownerId: _ownerId,
-                        anchor: box.localToGlobal(Offset.zero) & box.size,
-                        column: _column,
-                        accountKey: _effectivePostAs?.account.key,
-                        preferredSide: TetherSide.above,
-                        anchorChild: const Icon(Icons.emoji_emotions_outlined, size: 20),
-                        onPick: (e) {
-                          _insert(e);
-                          _focus.requestFocus();
-                        },
-                        // 「その他」(D-517): ピッカー全体も同じ絵文字のボタンにつなげ直す。
-                        onMore: () => _openEmojiPickerFrom(ctx),
-                      );
-                    },
-                  ),
-                ),
-                // テキスト加工プラグイン (契約 v0.14 §2.3 → D-474): 入力欄の上のチップから、この行の絵文字の隣へ(本文を触るボタンの並び)。
-                ..._textPluginButtons(ref.watch(composerTextPluginsProvider)),
-                // MFM/Markdown ピッカー (D-045/D-046: 起動ボタンはツールバー側)。
-                Builder(builder: (context) {
-                  // 投稿するアカウントの SNS に合わせる (D-278。切り替えに追従する)。RASQ 指定のときは装飾を送れないので Markdown 側。
-                  final mfm = !_rasqTarget && (_effectivePostAs?.account ?? ref.watch(currentAccountProvider))?.kind == SnsKind.misskey;
-                  return RasqActionButton.icon(
-                    icon: Icons.code,
-                    tooltip: mfm ? 'MFM' : 'Markdown',
-                    onTap: () => openMfmPicker(ref, ownerId: _ownerId, mfm: mfm, column: _column, onApply: (p, s) {
-                      _wrapSelection(p, s);
-                      _focus.requestFocus();
-                    }),
-                  );
-                }),
-                // 投稿オプション (D-052: ヘッダーからツールバーへ移動)。RASQ の返信は公開範囲 / 受け入れを送らないので出さない
-                // (D-421。Swing のスレッドへの返信は、Swing を見られる人だけに決まっている)。
-                // 選べる公開範囲は投稿先の SNS に合わせる (#8。Bluesky は公開だけ)。
-                if (!_isDm && !_directReply && !_rasqReply)
-                  ComposerHeaderControls(visibilities: _rasqTarget ? composeAllVisibilities : composeVisibilitiesFor((_effectivePostAs?.account ?? ref.watch(currentAccountProvider))?.kind)),
-              ]),
-            ),
-          ),
-          Container(
-            width: 28,
-            height: 28,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: over ? tokens.danger : scheme.primary, width: 1.5)),
-            child: Text('$count', style: RasqTypography.caption.copyWith(color: over ? tokens.danger : scheme.primary, fontSize: 10)),
-          ),
-          const SizedBox(width: 8),
-          FilledButton(
-            key: const ValueKey('composer.send'),
-            onPressed: _canSend ? _send : null,
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 16)),
-            child: _busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Text(switch (target) { ComposeReply() => context.l10n.composeSendReply, ComposeDm() => context.l10n.composeSend, _ => context.l10n.composeSend }),
-          ),
-        ]),
-      )),
+      if (!top) toolbar,
       // 子 FOW の回避伸縮 (D-068): バー後ろ側の可変 padding(下ドック時は
       // こちらが伸びて、バーが子ピッカーの上辺に載る)。
       if ((widget.spec ?? widget.hostSpec) case final gap?) FowChildGap(spec: gap),
+      if (top) Padding(padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page), child: header),
     ]),
     );
   }

@@ -11,5 +11,10 @@
   "appNavShortcutGuardianPending": "보호자가 설정을 마칠 때까지 사용할 수 없습니다",
   "appNavShortcutLoginHint": "SNS 계정에 로그인하면 사용할 수 있습니다",
   "appNavMenuHideTabs": "탭을 잠시 숨기기",
-  "appNavMenuShowTabs": "탭 다시 표시"
+  "appNavMenuShowTabs": "탭 다시 표시",
+  "appNavMenuLastTrend": "마지막 트렌드 #{tag}(으)로",
+  "appNavMenuAstellNotifyOff": "ASTell 알림 끄기",
+  "appNavMenuAstellNotifyOn": "ASTell 알림 켜기",
+  "appNavMenuAstellCreate": "룸 만들기",
+  "appNavMenuAstellSearch": "트렌드 ASTell 검색"
 }

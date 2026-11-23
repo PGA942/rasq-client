@@ -21,6 +21,9 @@ import 'dart:typed_data';
 import '../l10n/l10n.dart';
 
 /// Navigation helpers shared by rows/screens.
+/// 最後に開いたトレンド TL(検索のタブの長押しの「最後に開いたトレンドへ」、2026-11-23)。アプリを閉じるまで覚える。
+final lastOpenedTrend = ValueNotifier<({String tag, String? account})?>(null);
+
 extension RasqNavigation on BuildContext {
   /// 現在地がタブ(StatefulShellRoute)配下か。
   ///
@@ -143,6 +146,7 @@ extension RasqNavigation on BuildContext {
   /// トレンドTL。[account] (D-397) = そのアカウント(`AccountId.key`)で開く(トレンドを出したアカウント /
   /// 「別のアカウントで開く」)。null = 現在のアカウント。
   void pushTrend(String tag, {String? account}) {
+    lastOpenedTrend.value = (tag: tag, account: account);
     final loc = '${_inTab ? '${Routes.search}/trend' : '/trend'}/${Uri.encodeComponent(tag)}${_trendQuery(account)}';
     if (_inTab && openPageInPanes(this, id: 'trend:$tag${account == null ? '' : '@$account'}', title: '#$tag', location: loc, builder: (_) => TrendScreen(tag: tag, account: account))) return;
     push(loc);

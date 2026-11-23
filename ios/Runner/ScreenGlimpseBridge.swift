@@ -1,4 +1,6 @@
 import Flutter
+import Photos
+import AVFoundation
 import ReplayKit
 import UIKit
 import UserNotifications
@@ -13,6 +15,9 @@ import UserNotifications
 final class ScreenGlimpseBridge: NSObject {
   private let channel: FlutterMethodChannel
   private var running = false
+  private var runID: String?
+  private var liveTrack: BroadcastTrack?
+  private var announcedMovies = Set<String>()
   private var pendingStart: FlutterResult?
   private var startWatch: Timer?
   private var dartReady = false
@@ -36,7 +41,7 @@ final class ScreenGlimpseBridge: NSObject {
       DispatchQueue.main.async { bridge.collect() }
     }, GlimpseShared.finished, nil, .deliverImmediately)
     // 後ろにいるあいだの Darwin 通知は届かないことがあるので、前に来たときにも見る。
-    NotificationCenter.default.addObserver(self, selector: #selector(collect), name: UIApplication.didBecomeActiveNotification, object: nil)
+    NotificationCenter.default.addObserver(self, selector: #selector(becameActive), name: UIApplication.didBecomeActiveNotification, object: nil)
   }
 
   private static var dir: URL {
@@ -45,17 +50,24 @@ final class ScreenGlimpseBridge: NSObject {
 
   private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     switch call.method {
+    case "find", "hold", "record", "live", "endBroadcast", "takeMovie", "ackMovie":
+      handleBroadcast(call, result)
     case "start": start(result)
     case "cancel":
       if running { GlimpseShared.post(GlimpseShared.cancel) }
       running = false
       finishStart("denied")
       result(nil)
+    case "probeBroadcast":
+      runID = nil
+      announcedMovies.removeAll()
+      becameActive()
+      result(nil)
     case "state": result(running ? "running" : "idle")
     case "dir": result(Self.dir.path)
     case "takeLaunchOpen":
-      collect()
       dartReady = true
+      becameActive()
       let id = launchOpen
       launchOpen = nil
       result(id)
@@ -109,10 +121,20 @@ final class ScreenGlimpseBridge: NSObject {
     DispatchQueue.main.asyncAfter(deadline: .now() + 1) { picker.removeFromSuperview() }
   }
 
+  @objc private func becameActive() {
+    collect()
+    announceMovies()
+    GlimpseShared.post(GlimpseShared.probe)
+  }
+
   private func onStarted() {
+    guard let id = BroadcastCommand.active, runID != id || !dartReady else { return }
+    if dartReady { runID = id }
     running = true
+    if pendingStart != nil { _ = BroadcastCommand(id: id, mode: "find").store() }
     finishStart("started")
-    channel.invokeMethod("event", arguments: ["type": "armed"])
+    let mode = BroadcastCommand.load(for: id)?.mode
+    if mode != "record" && mode != "live" { emit(["type": "armed", "id": id]) }
   }
 
   private func finishStart(_ status: String) {
@@ -127,8 +149,12 @@ final class ScreenGlimpseBridge: NSObject {
   @objc private func collect() {
     guard let (r, frames) = GlimpseStore.take() else { return }
     running = false
+    runID = nil
+    liveTrack?.close()
+    liveTrack = nil
+    if r.outcome == "recorded" { announceMovies() }
     guard r.outcome == "done", !frames.isEmpty, Self.isValidId(r.id) else {
-      emit(["type": "stopped", "reason": r.outcome])
+      emit(["type": "stopped", "id": r.id, "reason": r.outcome])
       return
     }
     let dir = Self.dir.appendingPathComponent(r.id, isDirectory: true)
@@ -153,6 +179,76 @@ final class ScreenGlimpseBridge: NSObject {
       emit(["type": "open", "id": r.id])
     } else {
       launchOpen = r.id
+    }
+  }
+
+  private func announceMovies() {
+    guard dartReady else { return }
+    for id in GlimpseStore.movies().keys where announcedMovies.insert(id).inserted {
+      emit(["type": "movie", "id": id])
+    }
+  }
+
+  private func handleBroadcast(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
+    let args = call.arguments as? [String: Any]
+    guard let id = args?["id"] as? String, Self.isValidId(id) else { result(false); return }
+    if call.method == "ackMovie" { GlimpseStore.forgetMovie(id); announcedMovies.remove(id); result(nil); return }
+    if call.method == "takeMovie" {
+      guard let asset = GlimpseStore.movies()[id] else { result(nil); return }
+      exportMovie(asset, id: id, maxBytes: args?["maxBytes"] as? Int ?? 32 * 1024 * 1024, result: result)
+      return
+    }
+    guard BroadcastCommand.active == id else { result(false); return }
+    switch call.method {
+    case "find", "hold": result(BroadcastCommand(id: id, mode: call.method).store())
+    case "record":
+      PHPhotoLibrary.requestAuthorization(for: .readWrite) { status in
+        DispatchQueue.main.async {
+          result((status == .authorized || status == .limited) && BroadcastCommand(id: id, mode: "record").store())
+        }
+      }
+    case "endBroadcast":
+      GlimpseShared.post(GlimpseShared.cancel)
+      liveTrack?.close()
+      liveTrack = nil
+      result(true)
+    case "live":
+      guard liveTrack == nil, let stream = args?["stream"] as? String,
+            let track = BroadcastTrack(run: id, streamId: stream, lost: {
+              if BroadcastCommand.active == id { GlimpseShared.post(GlimpseShared.cancel) }
+            }) else { result(false); return }
+      liveTrack = track
+      track.start { result($0) }
+    default: result(false)
+    }
+  }
+
+  /// Export only the asset identified by the extension. Keep the original in Photos even if attachment fails.
+  private func exportMovie(_ assetID: String, id: String, maxBytes: Int, result: @escaping FlutterResult) {
+    guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else { result(nil); return }
+    let options = PHVideoRequestOptions()
+    options.isNetworkAccessAllowed = true
+    PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { input, _, _ in
+      guard let input, let export = AVAssetExportSession(asset: input, presetName: AVAssetExportPresetMediumQuality) else {
+        DispatchQueue.main.async { result(nil) }; return
+      }
+      let dir = Self.dir.appendingPathComponent(id, isDirectory: true)
+      let file = dir.appendingPathComponent("recording.mp4")
+      do {
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        if FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
+      } catch { DispatchQueue.main.async { result(nil) }; return }
+      export.outputFileType = .mp4
+      export.outputURL = file
+      let limit = min(128 * 1024 * 1024, max(1, maxBytes))
+      export.fileLengthLimit = Int64(limit)
+      export.shouldOptimizeForNetworkUse = true
+      export.exportAsynchronously {
+        let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        let ok = export.status == .completed && size > 0 && size <= limit
+        if !ok { try? FileManager.default.removeItem(at: file) }
+        DispatchQueue.main.async { result(ok ? file.path : nil) }
+      }
     }
   }
 

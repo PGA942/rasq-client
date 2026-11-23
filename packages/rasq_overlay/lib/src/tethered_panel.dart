@@ -243,10 +243,15 @@ class TetheredPanel extends StatelessWidget {
     this.progress = 1,
     this.bounds,
     this.lockSide = false,
+    this.detach = false,
   });
 
   final Rect anchor;
   final Widget child;
+
+  /// 首を外して角丸のパネルだけで描く(首の中のボタンの見た目と首のタップも出さない)。見出しをつかんで動かしている間
+  /// (ユーザー指定 2026-11-23「ヘッダーを持った時点で一旦融合枠が消える」)。置く場所はつながっているときと同じ。
+  final bool detach;
 
   /// 開く側を [preferredSide] に固定する(空きで反対側へ回さない。[FowTether.liftOwner])。
   final bool lockSide;
@@ -303,6 +308,7 @@ class TetheredPanel extends StatelessWidget {
         insets: EdgeInsets.fromLTRB(mq.padding.left + margin, mq.padding.top + margin, mq.padding.right + margin, math.max(mq.padding.bottom, mq.viewInsets.bottom) + margin),
         bounds: bounds,
         lockSide: lockSide,
+        detach: detach,
       ),
       children: [
         LayoutId(
@@ -353,7 +359,8 @@ class _TetherHolder {
 }
 
 class _TetherDelegate extends MultiChildLayoutDelegate {
-  _TetherDelegate({required this.holder, required this.anchor, required this.width, required this.preferred, required this.offset, required this.clearance, required this.reach, required this.neckAngle, required this.neckFlare, required this.insets, this.bounds, this.lockSide = false});
+  _TetherDelegate({required this.holder, required this.anchor, required this.width, required this.preferred, required this.offset, required this.clearance, required this.reach, required this.neckAngle, required this.neckFlare, required this.insets, this.bounds, this.lockSide = false, this.detach = false});
+  final bool detach;
   final _TetherHolder holder;
   final Rect anchor;
   final double width;
@@ -404,9 +411,17 @@ class _TetherDelegate extends MultiChildLayoutDelegate {
     final top = place.side == TetherSide.below ? c.dy + reach : c.dy - reach - h;
     final rect = Rect.fromLTWH(place.left, top, w, h);
     positionChild(_TetherSlot.panel, rect.topLeft + Offset(offset, offset));
-    holder.outline = TetherOutline(rect: rect, button: c, buttonRadius: buttonRadius, side: place.side, clearance: clearance, neckAngle: neckAngle, neckFlare: neckFlare);
+    holder.outline = TetherOutline(rect: rect, button: c, buttonRadius: buttonRadius, side: place.side, clearance: clearance, neckAngle: neckAngle, neckFlare: neckFlare, detached: detach);
     layoutChild(_TetherSlot.paint, BoxConstraints.tight(size));
     positionChild(_TetherSlot.paint, Offset.zero);
+    if (detach) {
+      // 首を外している: 首の中のボタンの見た目と首のタップは出さない(元のボタンはその場に見えている)。
+      layoutChild(_TetherSlot.head, BoxConstraints.tight(Size.zero));
+      positionChild(_TetherSlot.head, c);
+      layoutChild(_TetherSlot.hit, BoxConstraints.tight(Size.zero));
+      positionChild(_TetherSlot.hit, c);
+      return;
+    }
     layoutChild(_TetherSlot.head, BoxConstraints.tight(Size.square(buttonRadius * 2)));
     positionChild(_TetherSlot.head, c - Offset(buttonRadius, buttonRadius));
     final hit = tetherHitRect(button: c, buttonRadius: buttonRadius, reach: reach, side: place.side);
@@ -419,7 +434,7 @@ class _TetherDelegate extends MultiChildLayoutDelegate {
       old.anchor != anchor || old.width != width || old.preferred != preferred || old.offset != offset || old.clearance != clearance ||
       old.reach != reach ||
       old.neckAngle != neckAngle ||
-      old.neckFlare != neckFlare || old.insets != insets || old.bounds != bounds || old.lockSide != lockSide || old.holder != holder;
+      old.neckFlare != neckFlare || old.insets != insets || old.bounds != bounds || old.lockSide != lockSide || old.holder != holder || old.detach != detach;
 }
 
 class _TetherPainter extends CustomPainter {
