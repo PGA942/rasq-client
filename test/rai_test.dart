@@ -11,6 +11,7 @@ import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/rai/rai_embedding_model.dart';
 import 'package:rasq_client/features/profile/profile_edit_screen.dart';
 import 'package:rasq_client/features/rai/rai_achievements_screen.dart';
+import 'package:rasq_client/features/rai/rai_feedback.dart';
 import 'package:rasq_client/features/rai/rai_home_screen.dart';
 import 'package:rasq_client/features/rai/rai_llm.dart';
 import 'package:rasq_client/features/rai/rai_llm_device.dart';
@@ -219,6 +220,27 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('rai.history')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('rai.history.list')), findsNothing);
+    // フィードバック (2026-11-23): 最後の質問と結果を見せ、望ましい動作を書いて送信 → メールアプリ(無ければ本文をコピー)。
+    Uri? mailed;
+    raiFeedbackLauncher = (uri) async {
+      mailed = uri;
+      return false; // メールアプリが無い端末
+    };
+    addTearDown(() => raiFeedbackLauncher = (uri) async => false);
+    await tester.tap(find.byKey(const ValueKey('rai.feedback')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(const ValueKey('rai.feedback.question')), matching: find.text('何かできる？')), findsOneWidget);
+    expect(tester.widget<Text>(find.descendant(of: find.byKey(const ValueKey('rai.feedback.answer')), matching: find.byType(Text))).data, contains('まだダウンロードされていません'));
+    await tester.enterText(find.byKey(const ValueKey('rai.feedback.desired')), 'できることを一覧で見せてほしい');
+    expect(find.text('送信'), findsWidgets);
+    await tester.tap(find.widgetWithText(TextButton, '送信').last);
+    await tester.pumpAndSettle();
+    expect(copied, contains('[Question]\n何かできる？'));
+    expect(copied, contains('[Expected]\nできることを一覧で見せてほしい'));
+    expect(mailed?.path, 'rasq.beta@gmail.com');
+    expect(find.textContaining('rasq.beta@gmail.com'), findsWidgets, reason: 'メールアプリが無いので、コピーして宛先を知らせる');
+    await tester.tap(find.text('キャンセル').last);
+    await tester.pumpAndSettle();
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
     final screen = tester.getSize(find.byType(RasqApp));
     final overlayMascot = find.descendant(of: find.byType(RaiMascotLayer), matching: find.byType(RaiMascot));
@@ -702,4 +724,15 @@ void main() {
       }
     });
   }
+
+  test('RAi のフィードバック: 宛先は β の窓口、件名と本文は URL エンコード', () {
+    final body = raiFeedbackBody(question: 'Q & A?', answer: '結果', desired: 'こうしてほしい', model: 'm1');
+    expect(body, contains('[RAi result]\n結果'));
+    expect(body, contains('model: m1'));
+    final uri = raiFeedbackMailUri(body);
+    expect(uri.scheme, 'mailto');
+    expect(uri.path, 'rasq.beta@gmail.com');
+    expect(Uri.decodeComponent(uri.query.split('&body=').last), body);
+    expect(uri.query, isNot(contains(' ')));
+  });
 }

@@ -19964,6 +19964,66 @@ abstract class AppLocalizations {
   /// **'発言の履歴'**
   String get raiHistory;
 
+  /// RAi のウィジェットの、フィードバックのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'フィードバックを送る'**
+  String get raiFeedback;
+
+  /// フィードバックの FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi へのフィードバック'**
+  String get raiFeedbackTitle;
+
+  /// フィードバックの FOW の決定(メールアプリを開く)
+  ///
+  /// In ja, this message translates to:
+  /// **'送信'**
+  String get raiFeedbackSend;
+
+  /// フィードバックの FOW のキャンセル
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get raiFeedbackCancel;
+
+  /// フィードバックの FOW の見出し: 最後の質問
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi への質問'**
+  String get raiFeedbackQuestion;
+
+  /// フィードバックの FOW の見出し: RAi の返事
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi の結果'**
+  String get raiFeedbackAnswer;
+
+  /// 質問や返事がまだ無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'(まだありません)'**
+  String get raiFeedbackNone;
+
+  /// フィードバックの入力欄のヒント
+  ///
+  /// In ja, this message translates to:
+  /// **'望ましい動作(どうなってほしかったか)'**
+  String get raiFeedbackDesiredHint;
+
+  /// フィードバックの FOW の注意書き
+  ///
+  /// In ja, this message translates to:
+  /// **'送信を押すと、宛先と本文を入れたメールアプリが開きます(ベータ版の間の窓口: {address})。送る前に本文を確かめてください。質問に個人的なことが入っていれば消してください。'**
+  String raiFeedbackNote(String address);
+
+  /// メールアプリが無いときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'メールアプリを開けなかったので、本文をコピーしました。{address} 宛てに貼り付けて送ってください。'**
+  String raiFeedbackNoMailApp(String address);
+
   /// No description provided for @raiClose.
   ///
   /// In ja, this message translates to:

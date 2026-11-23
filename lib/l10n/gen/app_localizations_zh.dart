@@ -11829,6 +11829,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiHistory => '发言历史';
 
   @override
+  String get raiFeedback => '发送反馈';
+
+  @override
+  String get raiFeedbackTitle => 'RAi 反馈';
+
+  @override
+  String get raiFeedbackSend => '发送';
+
+  @override
+  String get raiFeedbackCancel => '取消';
+
+  @override
+  String get raiFeedbackQuestion => '对 RAi 的提问';
+
+  @override
+  String get raiFeedbackAnswer => 'RAi 的结果';
+
+  @override
+  String get raiFeedbackNone => '(暂无)';
+
+  @override
+  String get raiFeedbackDesiredHint => '期望的动作(希望怎样)';
+
+  @override
+  String raiFeedbackNote(String address) {
+    return '点击发送会打开已填好收件人和正文的邮件应用(测试期间联系地址:$address)。发送前请确认正文,并删除个人信息。';
+  }
+
+  @override
+  String raiFeedbackNoMailApp(String address) {
+    return '无法打开邮件应用,已复制正文。请粘贴后发送到 $address。';
+  }
+
+  @override
   String get raiClose => '关闭 RAi';
 
   @override
@@ -33322,6 +33356,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get raiHistory => '發言紀錄';
+
+  @override
+  String get raiFeedback => '傳送意見回饋';
+
+  @override
+  String get raiFeedbackTitle => 'RAi 意見回饋';
+
+  @override
+  String get raiFeedbackSend => '傳送';
+
+  @override
+  String get raiFeedbackCancel => '取消';
+
+  @override
+  String get raiFeedbackQuestion => '對 RAi 的提問';
+
+  @override
+  String get raiFeedbackAnswer => 'RAi 的結果';
+
+  @override
+  String get raiFeedbackNone => '(暫無)';
+
+  @override
+  String get raiFeedbackDesiredHint => '期望的動作(希望怎樣)';
+
+  @override
+  String raiFeedbackNote(String address) {
+    return '按下傳送會開啟已填好收件人與內文的郵件 App(測試期間聯絡地址:$address)。傳送前請確認內文,並刪除個人資訊。';
+  }
+
+  @override
+  String raiFeedbackNoMailApp(String address) {
+    return '無法開啟郵件 App,已複製內文。請貼上後寄到 $address。';
+  }
 
   @override
   String get raiClose => '關閉 RAi';

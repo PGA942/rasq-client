@@ -13,6 +13,7 @@ import '../../app/router.dart';
 import '../../shell/app_overlay_root.dart';
 import '../../shell/column_layout.dart';
 import '../../shell/third_column.dart';
+import 'rai_feedback.dart' show showRaiFeedback;
 import 'rai_face.dart';
 import 'rai_layout.dart';
 import 'rai_llm.dart';
@@ -158,6 +159,7 @@ class _RaiBarHostState extends ConsumerState<_RaiBarHost> {
         onClose: () => hideRai(ref),
         onModelTap: () => showRaiModelsFow(ref, context),
         onHistoryToggle: n.toggleHistory,
+        onFeedback: () => showRaiFeedback(ref),
         onAskMore: n.cancelInstruction,
         onSuggest: n.suggest,
         onPredict: n.predict,

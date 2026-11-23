@@ -12460,6 +12460,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiHistory => 'Message history';
 
   @override
+  String get raiFeedback => 'Send feedback';
+
+  @override
+  String get raiFeedbackTitle => 'Feedback on RAi';
+
+  @override
+  String get raiFeedbackSend => 'Send';
+
+  @override
+  String get raiFeedbackCancel => 'Cancel';
+
+  @override
+  String get raiFeedbackQuestion => 'Your question to RAi';
+
+  @override
+  String get raiFeedbackAnswer => 'What RAi did';
+
+  @override
+  String get raiFeedbackNone => '(nothing yet)';
+
+  @override
+  String get raiFeedbackDesiredHint => 'What you expected RAi to do';
+
+  @override
+  String raiFeedbackNote(String address) {
+    return 'Send opens your mail app with the address and text filled in (beta contact: $address). Check the text before sending and remove anything personal.';
+  }
+
+  @override
+  String raiFeedbackNoMailApp(String address) {
+    return 'Couldn\'t open a mail app, so the text was copied. Paste it into a mail to $address.';
+  }
+
+  @override
   String get raiClose => 'Close RAi';
 
   @override

@@ -11961,6 +11961,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raiHistory => '発言の履歴';
 
   @override
+  String get raiFeedback => 'フィードバックを送る';
+
+  @override
+  String get raiFeedbackTitle => 'RAi へのフィードバック';
+
+  @override
+  String get raiFeedbackSend => '送信';
+
+  @override
+  String get raiFeedbackCancel => 'キャンセル';
+
+  @override
+  String get raiFeedbackQuestion => 'RAi への質問';
+
+  @override
+  String get raiFeedbackAnswer => 'RAi の結果';
+
+  @override
+  String get raiFeedbackNone => '(まだありません)';
+
+  @override
+  String get raiFeedbackDesiredHint => '望ましい動作(どうなってほしかったか)';
+
+  @override
+  String raiFeedbackNote(String address) {
+    return '送信を押すと、宛先と本文を入れたメールアプリが開きます(ベータ版の間の窓口: $address)。送る前に本文を確かめてください。質問に個人的なことが入っていれば消してください。';
+  }
+
+  @override
+  String raiFeedbackNoMailApp(String address) {
+    return 'メールアプリを開けなかったので、本文をコピーしました。$address 宛てに貼り付けて送ってください。';
+  }
+
+  @override
   String get raiClose => 'RAi を閉じる';
 
   @override

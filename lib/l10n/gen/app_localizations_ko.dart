@@ -12007,6 +12007,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiHistory => '발언 기록';
 
   @override
+  String get raiFeedback => '피드백 보내기';
+
+  @override
+  String get raiFeedbackTitle => 'RAi 피드백';
+
+  @override
+  String get raiFeedbackSend => '보내기';
+
+  @override
+  String get raiFeedbackCancel => '취소';
+
+  @override
+  String get raiFeedbackQuestion => 'RAi에게 한 질문';
+
+  @override
+  String get raiFeedbackAnswer => 'RAi의 결과';
+
+  @override
+  String get raiFeedbackNone => '(아직 없음)';
+
+  @override
+  String get raiFeedbackDesiredHint => '기대한 동작(어떻게 되길 바랐는지)';
+
+  @override
+  String raiFeedbackNote(String address) {
+    return '보내기를 누르면 받는 사람과 본문이 채워진 메일 앱이 열립니다(베타 기간 창구: $address). 보내기 전에 본문을 확인하고 개인적인 내용은 지워 주세요.';
+  }
+
+  @override
+  String raiFeedbackNoMailApp(String address) {
+    return '메일 앱을 열 수 없어 본문을 복사했습니다. $address 앞으로 붙여 넣어 보내 주세요.';
+  }
+
+  @override
   String get raiClose => 'RAi 닫기';
 
   @override

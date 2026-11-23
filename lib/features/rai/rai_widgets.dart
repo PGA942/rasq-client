@@ -379,7 +379,7 @@ class RaiPromptBar extends StatelessWidget {
 BuildContext? raiBarContext;
 
 class RaiBar extends StatefulWidget {
-  const RaiBar({super.key, required this.state, required this.onToggleExpanded, required this.onMode, required this.onSubmit, required this.onClose, this.llmNote, this.onModelTap, this.onHistoryToggle, this.historyMaxHeight = 320, this.onSuggest, this.onPredict, this.modelLabel, this.onAskMore, this.onDragUpdate, this.onDragEnd});
+  const RaiBar({super.key, required this.state, required this.onToggleExpanded, required this.onMode, required this.onSubmit, required this.onClose, this.llmNote, this.onModelTap, this.onHistoryToggle, this.historyMaxHeight = 320, this.onSuggest, this.onPredict, this.modelLabel, this.onAskMore, this.onDragUpdate, this.onDragEnd, this.onFeedback});
   final RaiState state;
 
   /// 掴んで移動 (D-233): 左上の掴み手をドラッグ。大きさは変えない。null なら掴み手を出さない。
@@ -397,6 +397,9 @@ class RaiBar extends StatefulWidget {
 
   /// 履歴ボタン (D-187): ウィジェットが上に広がって発言の履歴(コピー付き)が出る。
   final VoidCallback? onHistoryToggle;
+
+  /// フィードバック (ユーザー指定 2026-11-23): 質問と結果、望ましい動作を送る。null なら出さない。
+  final VoidCallback? onFeedback;
 
   /// 「さらに尋ねる」(D-219): 進行中の案内を打ち切って入力に戻る。案内中だけ出す。
   final VoidCallback? onAskMore;
@@ -552,6 +555,7 @@ class _RaiBarState extends State<RaiBar> {
                   style: TextButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 8), tapTargetSize: MaterialTapTargetSize.shrinkWrap, visualDensity: VisualDensity.compact),
                   child: Text(context.l10n.raiAskMore, style: RasqTypography.bodySmall.copyWith(color: RasqColors.link, fontWeight: FontWeight.w600)),
                 ),
+              if (widget.onFeedback != null) RasqIconButton(key: const ValueKey('rai.feedback'), icon: Icons.feedback_outlined, size: 20, tooltip: context.l10n.raiFeedback, onPressed: widget.onFeedback),
               RasqIconButton(key: const ValueKey('rai.history'), icon: s.historyOpen ? Icons.expand_more : Icons.history, size: 20, tooltip: s.historyOpen ? context.l10n.raiHistoryClose : context.l10n.raiHistory, onPressed: widget.onHistoryToggle),
               RasqIconButton(icon: Icons.close, size: 18, tooltip: context.l10n.raiClose, onPressed: widget.onClose),
             ]),

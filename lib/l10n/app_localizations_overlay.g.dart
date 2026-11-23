@@ -3359,6 +3359,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiExpand': [],
     'raiFailureDevice': ['message'],
     'raiFailureFallUp': ['message'],
+    'raiFeedback': [],
+    'raiFeedbackAnswer': [],
+    'raiFeedbackCancel': [],
+    'raiFeedbackDesiredHint': [],
+    'raiFeedbackNoMailApp': ['address'],
+    'raiFeedbackNone': [],
+    'raiFeedbackNote': ['address'],
+    'raiFeedbackQuestion': [],
+    'raiFeedbackSend': [],
+    'raiFeedbackTitle': [],
     'raiFunctionsActionDone': ['label', 'state'],
     'raiFunctionsActionDoneNo': [],
     'raiFunctionsActionDoneYes': [],
@@ -16226,6 +16236,36 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String raiFailureFallUp(String message) => RasqLangOverride.text(localeName, domain, 'raiFailureFallUp', {'message': message}) ?? base.raiFailureFallUp(message);
+
+  @override
+  String get raiFeedback => RasqLangOverride.text(localeName, domain, 'raiFeedback') ?? base.raiFeedback;
+
+  @override
+  String get raiFeedbackAnswer => RasqLangOverride.text(localeName, domain, 'raiFeedbackAnswer') ?? base.raiFeedbackAnswer;
+
+  @override
+  String get raiFeedbackCancel => RasqLangOverride.text(localeName, domain, 'raiFeedbackCancel') ?? base.raiFeedbackCancel;
+
+  @override
+  String get raiFeedbackDesiredHint => RasqLangOverride.text(localeName, domain, 'raiFeedbackDesiredHint') ?? base.raiFeedbackDesiredHint;
+
+  @override
+  String raiFeedbackNoMailApp(String address) => RasqLangOverride.text(localeName, domain, 'raiFeedbackNoMailApp', {'address': address}) ?? base.raiFeedbackNoMailApp(address);
+
+  @override
+  String get raiFeedbackNone => RasqLangOverride.text(localeName, domain, 'raiFeedbackNone') ?? base.raiFeedbackNone;
+
+  @override
+  String raiFeedbackNote(String address) => RasqLangOverride.text(localeName, domain, 'raiFeedbackNote', {'address': address}) ?? base.raiFeedbackNote(address);
+
+  @override
+  String get raiFeedbackQuestion => RasqLangOverride.text(localeName, domain, 'raiFeedbackQuestion') ?? base.raiFeedbackQuestion;
+
+  @override
+  String get raiFeedbackSend => RasqLangOverride.text(localeName, domain, 'raiFeedbackSend') ?? base.raiFeedbackSend;
+
+  @override
+  String get raiFeedbackTitle => RasqLangOverride.text(localeName, domain, 'raiFeedbackTitle') ?? base.raiFeedbackTitle;
 
   @override
   String raiFunctionsActionDone(String label, String state) => RasqLangOverride.text(localeName, domain, 'raiFunctionsActionDone', {'label': label, 'state': state}) ?? base.raiFunctionsActionDone(label, state);
