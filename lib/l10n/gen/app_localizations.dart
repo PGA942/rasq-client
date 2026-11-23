@@ -295,6 +295,12 @@ abstract class AppLocalizations {
   /// **'プロモーション · このスレッドだけのテーマ'**
   String get atmosThreadCaption;
 
+  /// RASQ Atmos の付いた投稿の上の行「#タグ プロモーション」のタグの後ろの語(リノートの行と同じ場所。広告であることを示す)
+  ///
+  /// In ja, this message translates to:
+  /// **'プロモーション'**
+  String get atmosPromotion;
+
   /// Mastodon の連携で、ブラウザの許可から戻る前に「認証を確認」を押したとき。ブラウザから戻るまで確かめられない(受領証が届いていない)
   ///
   /// In ja, this message translates to:

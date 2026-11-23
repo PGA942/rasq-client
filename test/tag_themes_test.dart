@@ -190,6 +190,9 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50))); // 同梱の SVG を読む
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('atmos.badge.rasqfes')), findsOneWidget);
+      // リノートの行と同じ所に「#タグ プロモーション」(広告と分かるように)。
+      expect(find.byKey(const ValueKey('postTile.promotion')), findsOneWidget);
+      expect(find.text('#RasqFes プロモーション'), findsOneWidget);
       await tester.tap(find.byTooltip('返信'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byKey(const ValueKey('atmos.burst.sparkle')), findsOneWidget);
@@ -202,9 +205,15 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('atmos.badge.rasqfes')), findsNothing);
+      expect(find.byKey(const ValueKey('postTile.promotion')), findsNothing);
       await tester.tap(find.byTooltip('返信'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.byKey(const ValueKey('atmos.burst.sparkle')), findsNothing);
+    });
+
+    test('「#タグ プロモーション」のタグは本文に書かれた綴りで(無ければ配られた形)', () {
+      expect(postHashtagAsWritten(post('a1', 'お祭り #RASQfes です'), 'rasqfes'), 'RASQfes');
+      expect(postHashtagAsWritten(post('a2', 'タグなし'), 'rasqfes'), 'rasqfes');
     });
 
     testWidgets('「動きを減らす」ではアニメーションを再生しない', (tester) async {
@@ -247,6 +256,18 @@ void main() {
       c.read(routerProvider).push('/post/p2');
       await tester.pumpAndSettle();
       expect(themedBy(RasqThemeSource.atmos), findsNothing, reason: 'ほかのスレッドには付けない');
+    });
+
+    testWidgets('リノートを開いたスレッド: 読み直したあともリノートの行と「#タグ プロモーション」を出す', (tester) async {
+      final c = await pumpApp(tester, const RasqFeatureFlags(atmos: true));
+      final opened = post('p1', 'お祭り #RasqFes #RasqArt');
+      final renote = Post(id: opened.id, account: opened.account, visibility: 'public', author: opened.author, createdAt: opened.createdAt, body: opened.body,
+          repostedBy: UserSummary(id: 'u-rn', account: opened.account, displayName: 'リノートした人'));
+      c.read(routerProvider).push('/post/p1', extra: renote);
+      await tester.pumpAndSettle();
+      // 偽の SNS のスレッドは repostedBy の無い中身を返す(Misskey は純リノートを中身のスレッドで読み直す)。
+      expect(find.text('リノートした人がリノートしました'), findsOneWidget);
+      expect(find.text('#RasqFes プロモーション'), findsOneWidget);
     });
 
     testWidgets('コミュハッシュタグ: そのタグのページにテーマ。無効なら付けない', (tester) async {

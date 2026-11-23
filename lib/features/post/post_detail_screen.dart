@@ -200,6 +200,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           onShowReactions: () => context.pushReactions(post),
           // ↓ で別アカウントのコピーを選んだら、そのアカウントでスレッドを開き直す (D-155)。
           onActAs: (alt) => context.pushPost(alt),
+          repostedBy: initial?.repostedBy,
         );
 
     // どのアカウントで読んでいるか (D-415、D-411 の左下に浮かべたタイルをヘッダーへ移した): 戻る < の右の丸いアイコン。
@@ -297,7 +298,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 }
 
 class _ThreadBody extends ConsumerWidget {
-  const _ThreadBody({required this.post, required this.ancestors, required this.descendants, required this.actions, required this.onAction, this.loading = false, this.order = ThreadSortOrder.none, this.mode = ThreadSectionMode.replies, this.onSortTap, this.onModeTap, this.onShowReactions, this.onActAs});
+  const _ThreadBody({required this.post, required this.ancestors, required this.descendants, required this.actions, required this.onAction, this.loading = false, this.order = ThreadSortOrder.none, this.mode = ThreadSectionMode.replies, this.onSortTap, this.onModeTap, this.onShowReactions, this.onActAs, this.repostedBy});
   final Post post;
   final List<Post> ancestors;
   final List<Post> descendants;
@@ -312,6 +313,9 @@ class _ThreadBody extends ConsumerWidget {
 
   /// ↓ で別アカウントのコピーを選んだ (D-155)。
   final ValueChanged<Post>? onActAs;
+
+  /// 開いた投稿のリノートの人(リノートを開いたとき)。スレッドは中身の投稿で読み直すので、ここから出し続ける。
+  final UserSummary? repostedBy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -337,7 +341,8 @@ class _ThreadBody extends ConsumerWidget {
       for (final (i, a) in ancestors.indexed) ThreadParentRow(key: ValueKey('threadAncestor.${a.key}'), post: a, actions: actions, lineAbove: i > 0),
       // スレッド展開はインラインフレームモード (D-156): 引用は小表示。
       // メイン投稿は添付を全部並べる(5 枚目以降も、D-177)。
-      PostRow(post: post, actions: actions, onAction: (d, {args = const {}}) => onAction(post, d, args: args), showReplyParent: ancestors.isEmpty, onActAs: onActAs, compactQuote: true, showAllMedia: true, selectableBody: true, liveEmbeds: true, inThread: true, threadAbove: ancestors.isNotEmpty),
+      // リノートを開いたとき (D-111): スレッドは中身の投稿で読み直すので、リノートの行は開いたリノートの人を出し続ける。
+      PostRow(post: post, actions: actions, onAction: (d, {args = const {}}) => onAction(post, d, args: args), showReplyParent: ancestors.isEmpty, onActAs: onActAs, compactQuote: true, showAllMedia: true, selectableBody: true, liveEmbeds: true, inThread: true, threadAbove: ancestors.isNotEmpty, repostedBy: post.repostedBy ?? repostedBy),
       // 返信欄の上の帯は、RASQ の投稿の詳細と共通の部品 (D-292)。
       ThreadSectionBar(
         label: mode.shortLabel,

@@ -112,6 +112,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override
+  String get atmosPromotion => 'プロモーション';
+
+  @override
   String get backendOauthReturnToApp =>
       'ブラウザで許可したあと、アプリに戻ってきてください(ブラウザの「RASQ を開く」を押すと戻れます)。';
 
