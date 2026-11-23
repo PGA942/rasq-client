@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -119,7 +121,16 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         if (!mounted) return;
-        await showComposer(ref, ComposeReply(target), resident: true, column: fowColumnOf(context), onPosted: (_) => ref.invalidate(threadProvider(threadKey)));
+        // 出すカラム: 返信コンポーザーをほかのカラムへ動かしていれば、そのカラム(ユーザー指定 2026-11-23)。
+        final page = fowColumnOf(context);
+        await showComposer(
+          ref,
+          ComposeReply(target),
+          resident: true,
+          column: lastReplyComposerColumn ?? page,
+          onPosted: (_) => ref.invalidate(threadProvider(threadKey)),
+          onClosedInColumn: (c) => lastReplyComposerColumn = c == page ? null : c,
+        );
         // ページが最前面のまま閉じた = ユーザーの ✕(遷移で消えた場合は除外)。
         // 遷移直後はナビゲーターが未反映のことがあるので 1 フレーム待つ。
         if (!mounted) return;
@@ -239,7 +250,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           leadingAvatar: accountButton == null ? me : null,
           leading: accountButton,
           actions: [if (replyTarget != null) PostBookmarkButton(post: replyTarget, session: session)],
-          onMore: pageTheme == null ? () {} : () => _themeMenu(context, manager, pageTheme),
+          onMore: pageTheme == null ? null : () => _themeMenu(context, manager, pageTheme),
         ),
         body: content,
       )),
@@ -327,13 +338,13 @@ class _ThreadBody extends ConsumerWidget {
     // この画面の表示だけに付ける(ほかの画面・TL には付けない)。
     final atmos = [ref.watchAtmos(ancestors.isEmpty ? post : ancestors.first), if (ancestors.isNotEmpty) ref.watchAtmos(post)].nonNulls.where((e) => e.thread).firstOrNull;
     final scroll = PrimaryScrollController.of(context);
-    final parents = {for (final d in descendants) d.replyToId ?? d.replyTo?.id};
     final replyAction = actions.where((a) => a.genreTag == 'Reply').firstOrNull;
-    // さらに返信があるか (D-649): 読めたスレッドの中に返信があるか、SNS が返信の数を返しているか(まだ読んでいない返信)。
-    bool hasReplies(Post d) =>
-        parents.contains(d.id) ||
-        (d.counts['reply'] ?? 0) > 0 ||
-        (replyAction != null && (ref.watch(actionStateOfProvider((postKey: d.key, actionId: replyAction.id))).count ?? 0) > 0);
+    // 返信の数 (D-649): 読めたスレッドの中の返信と、SNS が返す返信の数(まだ読んでいない返信)の多いほう。
+    int replyCountOf(Post d) => [
+          replies.where((x) => (x.replyToId ?? x.replyTo?.id) == d.id).length,
+          d.counts['reply'] ?? 0,
+          if (replyAction != null) ref.watch(actionStateOfProvider((postKey: d.key, actionId: replyAction.id))).count ?? 0,
+        ].reduce(math.max);
     final list = ListView(controller: scroll, physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.only(bottom: 24), children: [
       if (atmos != null) TagThemeBanner(entry: atmos, caption: context.l10n.atmosThreadCaption, followBrightness: ref.watch(themeFollowBrightnessProvider)),
       // 1 つ前の投稿(ancestors)は省略タイル (D-069: ワイヤーフレーム p.5
@@ -353,23 +364,112 @@ class _ThreadBody extends ConsumerWidget {
       ),
       if (loading) const RasqLoading(),
       if (mode == ThreadSectionMode.replies) ...[
+        // 返信の木 (ユーザー指定 2026-11-23): 返信が 1 件ならそのまま続けて読み込み、2 件以上なら直下に「さらに表示」
+        // (アイコンの下の線は点線)。上に並べるのは、表示中の投稿への返信と、親がこのスレッドに無い返信。
         // 返信の間の広告 (D-438)。
-        ...withTimelineAds(ref, replies, scope: 'thread', [
+        ...withTimelineAds(ref, [for (final d in replies) if (!_hasParentIn(d, replies)) d], scope: 'thread', [
           for (final d in replies)
-            Column(key: ValueKey('threadReply.${d.key}'), mainAxisSize: MainAxisSize.min, children: [
-              // 直接の返信は親(表示中の投稿)が見えているので省略タイルは出さない
-              // (孫返信など別の親のものだけ出す、D-069)。
-              PostRow(post: d, actions: actions, onAction: (x, {args = const {}}) => onAction(d, x, args: args), onTap: () => context.pushPost(d), showReplyParent: (d.replyToId ?? d.replyTo?.id) != post.id, compactQuote: true, inThread: true, threadAbove: true, threadBelow: hasReplies(d)),
-              const Divider(),
-            ]),
+            if (!_hasParentIn(d, replies))
+              ThreadReplyTree(
+                key: ValueKey('threadReply.${d.key}'),
+                post: d,
+                root: post,
+                all: replies,
+                actions: actions,
+                onAction: onAction,
+                countOf: replyCountOf,
+              ),
         ]),
-        if (replies.isNotEmpty) Center(child: TextButton(onPressed: () {}, child: Text(context.l10n.postDetailShowMore))),
       ] else
         _ModeSection(mode: mode, post: post, order: order, actions: actions),
     ]);
     // 色と背景はページ全体に付ける(PostDetailScreen の ThemedSurface、D-587)。ここはプロモーションの帯だけ。
     return RasqSlideBar(controller: scroll, child: list);
   }
+}
+
+/// 親がこのスレッドの返信の中にあるか(あれば、親の下の木に描く)。
+bool _hasParentIn(Post d, List<Post> replies) {
+  final parent = d.replyToId ?? d.replyTo?.id;
+  return parent != null && replies.any((x) => x.id == parent);
+}
+
+/// 返信の木 (ユーザー指定 2026-11-23「スレッドの『さらに表示』は返信が 2 個以上ある場合のみスレッド直下に付随して出現(返信の
+/// アイコン下の線は点線)、そうでない場合はそのまま返信も読み込む」)。
+///
+/// - 返信が 1 件: その返信を続けて描く(スレッドに無ければ、その投稿のスレッドを読んで出す)。
+/// - 2 件以上: すぐ下に「さらに表示」。押すとその場に広げる(スレッドに無いぶんは読んで出す)。広げる前の線は点線。
+/// 深くなりすぎないよう、続けて読み込むのは [maxDepth] 段まで(その先は「さらに表示」)。
+class ThreadReplyTree extends ConsumerStatefulWidget {
+  const ThreadReplyTree({super.key, required this.post, required this.root, required this.all, required this.actions, required this.onAction, required this.countOf, this.depth = 0});
+  final Post post;
+  final Post root;
+  final List<Post> all;
+  final List<ActionDescriptor> actions;
+  final Future<void> Function(Post, ActionDescriptor, {Map<String, Object?> args}) onAction;
+  final int Function(Post) countOf;
+  final int depth;
+
+  static const maxDepth = 4;
+
+  @override
+  ConsumerState<ThreadReplyTree> createState() => _ThreadReplyTreeState();
+}
+
+class _ThreadReplyTreeState extends ConsumerState<ThreadReplyTree> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.post;
+    final count = widget.countOf(d);
+    final known = [for (final x in widget.all) if ((x.replyToId ?? x.replyTo?.id) == d.id) x];
+    final auto = count == 1 && widget.depth < ThreadReplyTree.maxDepth;
+    final open = auto || _expanded;
+    // スレッドに無い返信は、その投稿のスレッドを読んで足す(開くときだけ)。
+    final loaded = open && known.length < count ? ref.watch(threadProvider((id: d.id, account: d.account.key))) : null;
+    final kids = [
+      ...known,
+      for (final x in loaded?.value?.descendants ?? const <Post>[])
+        if ((x.replyToId ?? x.replyTo?.id) == d.id && !known.any((k) => k.id == x.id)) x,
+    ];
+    final scheme = Theme.of(context).colorScheme;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // 直接の返信は親(表示中の投稿)が見えているので省略タイルは出さない(孫返信など別の親のものだけ、D-069)。木の中の返信は親が真上にある。
+      PostRow(
+        post: d,
+        actions: widget.actions,
+        onAction: (x, {args = const {}}) => widget.onAction(d, x, args: args),
+        onTap: () => context.pushPost(d),
+        showReplyParent: widget.depth == 0 && (d.replyToId ?? d.replyTo?.id) != widget.root.id && !_inThread(d),
+        compactQuote: true,
+        inThread: true,
+        threadAbove: true,
+        threadBelow: count > 0,
+        threadBelowDashed: count >= 2 && !open,
+      ),
+      if (count >= 2 && !open)
+        Padding(
+          padding: const EdgeInsets.only(left: RasqSpacing.page + RasqSizes.avatarLg + RasqSpacing.md),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: ValueKey('threadReply.more.${d.key}'),
+              onPressed: () => setState(() => _expanded = true),
+              child: Text(context.l10n.postDetailShowMore, style: TextStyle(color: scheme.primary)),
+            ),
+          ),
+        ),
+      const Divider(),
+      if (open) ...[
+        for (final k in kids)
+          ThreadReplyTree(key: ValueKey('threadReply.${k.key}'), post: k, root: widget.root, all: widget.all, actions: widget.actions, onAction: widget.onAction, countOf: widget.countOf, depth: widget.depth + 1),
+        if (loaded != null && loaded.isLoading) const Padding(padding: EdgeInsets.all(RasqSpacing.sm), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))),
+      ],
+    ]);
+  }
+
+  bool _inThread(Post d) => widget.all.any((x) => x.id == (d.replyToId ?? d.replyTo?.id));
 }
 
 /// 返信以外の欄 (D-070): 引用(リノートした人)/ リアクション / 共有(引用

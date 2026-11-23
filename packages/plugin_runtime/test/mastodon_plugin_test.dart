@@ -258,6 +258,56 @@ void main() {
       expect(rooms.single.unreadCount, 1);
     });
 
+    test('DM のルーム (dm:<相手>): ホームではなく会話の direct 投稿を新しい順に出し、未読の会話を既読にする', () async {
+      Map<String, Object?> status(String id, String visibility, String at) =>
+          {'id': id, 'content': '<p>$id</p>', 'visibility': visibility, 'created_at': at, 'account': {'id': 'u1', 'acct': 'peer'}, 'media_attachments': []};
+      final s = sessionWith({
+        '/api/v1/conversations': [
+          {
+            'id': 'c9',
+            'unread': true,
+            'accounts': [
+              {'id': 'u1', 'acct': 'peer'},
+            ],
+            'last_status': status('d3', 'direct', '2026-11-23T03:00:00.000Z'),
+          },
+        ],
+        '/api/v1/statuses/d3/context': {
+          'ancestors': [status('d1', 'direct', '2026-11-23T01:00:00.000Z'), status('p2', 'public', '2026-11-23T02:00:00.000Z')],
+          'descendants': <Object?>[],
+        },
+        '/api/v1/conversations/c9/read': {'id': 'c9', 'unread': false},
+        '/api/v1/timelines/home': cannedStatuses,
+      });
+      final page = await s.session.timeline(const TimelineKind('dm:u1', 'DM'));
+      expect([for (final p in page.items) p.body], ['d3', 'd1']);
+      expect(page.nextCursor, isNull);
+      expect(s.paths, contains('/api/v1/conversations/c9/read'));
+      expect(s.paths, isNot(contains('/api/v1/timelines/home')));
+      // 知らない相手は空(ホームに倒さない)。
+      expect((await s.session.timeline(const TimelineKind('dm:nobody', 'DM'))).items, isEmpty);
+    });
+
+    test('sns.markNotificationsRead: いちばん新しい通知の id をマーカーに送る(空の本文ではなく)', () async {
+      String? markerBody;
+      final env = RasqHostEnvironment(permissions: _samplePermissions, fetchHosts: _sampleHosts, fetch: (req) {
+        if (req.url.path == '/api/v1/notifications') return const SyncFetchResponse(status: 200, bodyText: '[{"id":"n42","type":"mention","created_at":"2026-11-23T00:00:00.000Z"}]');
+        if (req.url.path == '/api/v1/markers') {
+          markerBody = req.body;
+          return const SyncFetchResponse(status: 200, bodyText: '{}');
+        }
+        return const SyncFetchResponse(status: 404, bodyText: '{}');
+      });
+      final controller = WasmPluginController(wasmBytes: bytes, env: env);
+      addTearDown(controller.dispose);
+      controller.load();
+      final session = WasmSnsSession(account: viewer, extraArgs: const {'host': 'mastodon.example', 'token': 't'}, invoke: (fn, a) async => controller.invoke(fn, a));
+      await session.markNotificationsRead();
+      expect(jsonDecode(markerBody!), {
+        'notifications': {'last_read_id': 'n42'},
+      });
+    });
+
     test('sns.sendDm: 本文に相手のメンションが前置される', () async {
       String? sentBody;
       final env = RasqHostEnvironment(permissions: _samplePermissions, fetchHosts: _sampleHosts, fetch: (req) {

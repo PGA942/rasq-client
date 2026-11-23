@@ -289,6 +289,18 @@ abstract class AppLocalizations {
   /// **'SNS アカウントにログインすると使えます'**
   String get appNavShortcutLoginHint;
 
+  /// 下のタブを長押ししたメニュー: ヘッダーとタブの行をしまう
+  ///
+  /// In ja, this message translates to:
+  /// **'タブを一時的にしまう'**
+  String get appNavMenuHideTabs;
+
+  /// 下のタブを長押ししたメニュー: しまったヘッダーとタブの行を戻す
+  ///
+  /// In ja, this message translates to:
+  /// **'タブを再表示'**
+  String get appNavMenuShowTabs;
+
   /// RASQ Atmos のスレッドの上の帯の一言(広告であることを示す)
   ///
   /// In ja, this message translates to:
@@ -5028,6 +5040,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'装飾を無効化'**
   String get composeMfmFnPlain;
+
+  /// MFM ピッカーの見出し: $[…] の関数
+  ///
+  /// In ja, this message translates to:
+  /// **'関数(\$[…])'**
+  String get composeMfmSectionFunctions;
+
+  /// MFM ピッカーの見出し: $[…] でない書式
+  ///
+  /// In ja, this message translates to:
+  /// **'書式(** や <i> など)'**
+  String get composeMfmSectionMarkup;
+
+  /// MFM ピッカーの <i> の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'<i>斜体</i> で表示'**
+  String get composeMfmItalicTagDescription;
+
+  /// MFM ピッカーの > 引用の名前
+  ///
+  /// In ja, this message translates to:
+  /// **'引用'**
+  String get composeMfmQuoteName;
+
+  /// MFM ピッカーの > 引用の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'行の頭に > を付けて引用'**
+  String get composeMfmQuoteDescription;
 
   /// MFM の関数 font の説明
   ///

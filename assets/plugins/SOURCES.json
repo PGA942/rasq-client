@@ -46,9 +46,9 @@
     },
     "mastodon_wasm.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/rasq-sdk-sample.git",
-      "commit": "350e291ecc16549fecb9adf1fa0e773f01a969a3",
-      "version": "0.1.0",
-      "sha256": "e6ecbf4fcdd4326f63b36a14712723ba0dfaf90ca3e431a2cf750e0f2d29c354"
+      "commit": "5d6d95884be7bc185548d34c33a3c39a98c71c38",
+      "version": "0.1.1",
+      "sha256": "8f2f19eede027a49d1087502575681d9270131431b95865db5901a70a5c68154"
     },
     "media_draw_plugin.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/plugin-sample/media-draw-plugin.git",

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,6 +102,48 @@ void main() {
       await tester.pumpAndSettle();
       expect(backs, isEmpty);
       await tester.dragFrom(const Offset(100, 300), const Offset(160, 10));
+      await tester.pumpAndSettle();
+      expect(backs, ['back']);
+    });
+
+    testWidgets('文字を選んでいる間は戻らない: 長押ししてから引く・マウスで選べる文字の上から引く・入力欄で範囲を選んでいる', (tester) async {
+      final field = TextEditingController(text: 'えらぶ文字');
+      final focus = FocusNode();
+      addTearDown(field.dispose);
+      addTearDown(focus.dispose);
+      final backs = await pump(
+        tester,
+        ListView(children: [
+          const SelectionArea(child: SizedBox(height: 200, child: Text('選べる本文'))),
+          TextField(controller: field, focusNode: focus),
+          const SizedBox(height: 400),
+        ]),
+      );
+      // 長押ししてから右へ。
+      final g = await tester.startGesture(const Offset(100, 300));
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      for (var i = 0; i < 8; i++) {
+        await g.moveBy(const Offset(20, 0));
+        await tester.pump();
+      }
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(backs, isEmpty);
+      // マウスで、選べる文字の上から右へ。
+      await tester.dragFrom(const Offset(100, 100), const Offset(160, 0), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(backs, isEmpty);
+      // 入力欄で範囲を選んでいる間。
+      focus.requestFocus();
+      field.selection = const TextSelection(baseOffset: 0, extentOffset: 3);
+      await tester.pump();
+      await tester.dragFrom(const Offset(100, 500), const Offset(160, 0));
+      await tester.pumpAndSettle();
+      expect(backs, isEmpty);
+      // 選び終えたら(範囲が無い)、ふつうに戻る。
+      field.selection = const TextSelection.collapsed(offset: 0);
+      await tester.pump();
+      await tester.dragFrom(const Offset(100, 500), const Offset(160, 0));
       await tester.pumpAndSettle();
       expect(backs, ['back']);
     });

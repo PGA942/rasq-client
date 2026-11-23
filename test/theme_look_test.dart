@@ -23,6 +23,7 @@ import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_client/session/session_providers.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
 
 /// ほかの人のテーマの明暗・強調色・ホバー (D-661、docs/TAG_THEMES.md の 1.1)。
 void main() {
@@ -341,6 +342,43 @@ void main() {
   });
 
   group('届く所', () {
+    testWidgets('カラムのページのテーマ(Atmos など)は、そのカラムから出した FOW にも。ほかのカラム・ページを閉じたあとは付かない', (tester) async {
+      final manager = OverlayManager();
+      final shown = ValueNotifier(true);
+      await tester.pumpWidget(app(Consumer(builder: (context, ref, _) {
+        final themes = ref.watch(columnThemesProvider);
+        return FowPanelSkin(
+          columnTheme: (ctx, column) => themes.values.where((e) => e.column == column).lastOrNull?.data,
+          child: OverlayHost(
+            manager: manager,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: shown,
+              builder: (_, on, _) => on ? ThemedSurface(spec: darkTheme, child: const Scaffold(body: SizedBox.expand())) : const Scaffold(body: SizedBox.expand()),
+            ),
+          ),
+        );
+      })));
+      await tester.pump(const Duration(milliseconds: 300));
+      Future<Brightness> open(int column) async {
+        late Brightness b;
+        manager.showFow<void>(id: 'f', spec: FowSpec(title: 't', columnIndex: column), builder: (ctx, _) {
+          b = Theme.of(ctx).brightness;
+          return const SizedBox.expand();
+        });
+        await tester.pump(const Duration(milliseconds: 400));
+        manager.close('f');
+        await tester.pump(const Duration(milliseconds: 400));
+        return b;
+      }
+
+      expect(await open(0), Brightness.dark, reason: 'ページ(カラム 0)が暗いテーマを着ている');
+      expect(await open(1), Brightness.light, reason: 'ほかのカラムはアプリのテーマ');
+      shown.value = false;
+      await tester.pump();
+      await tester.pump();
+      expect(await open(0), Brightness.light, reason: 'ページを閉じたら外れる');
+    });
+
     testWidgets('明暗を変えたページの見出しの帯・時計の色。明暗は範囲の外に漏れない', (tester) async {
       late BuildContext outer, inner;
       await tester.pumpWidget(app(Builder(builder: (context) {

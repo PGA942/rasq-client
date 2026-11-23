@@ -117,6 +117,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appNavShortcutLoginHint => 'Log in to an SNS account to use this';
 
   @override
+  String get appNavMenuHideTabs => 'Hide tabs for now';
+
+  @override
+  String get appNavMenuShowTabs => 'Show tabs';
+
+  @override
   String get atmosThreadCaption => 'Promoted · Theme for this thread only';
 
   @override
@@ -3196,6 +3202,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composeMfmFnPlain => 'Disable formatting';
+
+  @override
+  String get composeMfmSectionFunctions => 'Functions (\$[…])';
+
+  @override
+  String get composeMfmSectionMarkup => 'Formatting (**, <i> …)';
+
+  @override
+  String get composeMfmItalicTagDescription => 'Shows <i>italic</i>';
+
+  @override
+  String get composeMfmQuoteName => 'Quote';
+
+  @override
+  String get composeMfmQuoteDescription =>
+      'Quote with > at the start of the line';
 
   @override
   String get composeMfmFnFont => 'Change font';

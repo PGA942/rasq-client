@@ -79,7 +79,7 @@ class BookmarksScreen extends ConsumerWidget {
     final removed = ref.watch(_removedBookmarksProvider);
     final canRemove = bookmarkActionOf(ref.watch(currentSnsSessionProvider)) != null;
     return Scaffold(
-      appBar: RasqPageHeader(title: context.l10n.bookmarksTitle, onMore: () {}),
+      appBar: RasqPageHeader(title: context.l10n.bookmarksTitle),
       body: favs.when(
         loading: () => const RasqLoading(),
         error: (e, _) => RasqErrorView(code: e is SnsApiException ? e.code : ErrorCode.internalServerError.copyWith(message: e is StateError ? e.message : '$e'), onRetry: () => ref.invalidate(favoritesProvider), retryLabel: context.l10n.bookmarksRetry),

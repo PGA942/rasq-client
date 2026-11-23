@@ -85,6 +85,18 @@ List<MfmFn> get mfmFunctions {
   ];
 }
 
+/// MFM の中の、`$[…]` でない書式(ユーザー指定 2026-11-23「MFM ピッカーに MFM ではない系(<i> や ** など)も入れる」)。
+/// Misskey の描画が知っている形だけ(`**` / `<i>` / `~~` / コード / 引用 / リンク)。
+List<MfmFn> get mfmMarkupFunctions => <MfmFn>[
+  MfmFn(appL10n.composeMfmMarkdownBoldName, appL10n.composeMfmMarkdownBoldDescription, prefix: '**', suffix: '**'),
+  MfmFn(appL10n.composeMfmMarkdownItalicName, appL10n.composeMfmItalicTagDescription, prefix: '<i>', suffix: '</i>'),
+  MfmFn(appL10n.composeMfmMarkdownStrikeName, appL10n.composeMfmMarkdownStrikeDescription, prefix: '~~', suffix: '~~'),
+  MfmFn(appL10n.composeMfmMarkdownInlineCodeName, appL10n.composeMfmMarkdownInlineCodeDescription, prefix: '`', suffix: '`'),
+  MfmFn(appL10n.composeMfmMarkdownCodeBlockName, appL10n.composeMfmMarkdownCodeBlockDescription, prefix: '```\n', suffix: '\n```'),
+  MfmFn(appL10n.composeMfmQuoteName, appL10n.composeMfmQuoteDescription, prefix: '> ', suffix: ''),
+  MfmFn(appL10n.composeMfmMarkdownLinkName, appL10n.composeMfmMarkdownLinkDescription, prefix: '[', suffix: '](url)'),
+];
+
 /// Markdown カタログ(MFM 非対応 SNS 向け。固定スニペット)。
 List<MfmFn> get markdownFunctions => <MfmFn>[
   MfmFn(appL10n.composeMfmMarkdownBoldName, appL10n.composeMfmMarkdownBoldDescription, prefix: '**', suffix: '**'),
@@ -191,10 +203,23 @@ class _MfmPickerPanelState extends ConsumerState<MfmPickerPanel> {
   /// ホーム画面: 関数名 + 説明文の縦方向リスト。
   Widget _home() => ListView(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        children: [for (final fn in _catalog) RasqListTile(title: fn.name, subtitle: fn.description, onTap: () => _open(fn))],
+        children: [
+          // MFM: 関数のあとに、$[…] でない書式を見出しを分けて並べる。
+          if (widget.mfm) _section(context.l10n.composeMfmSectionFunctions),
+          for (final fn in _catalog) RasqListTile(title: fn.name, subtitle: fn.description, onTap: () => _open(fn)),
+          if (widget.mfm) ...[
+            _section(context.l10n.composeMfmSectionMarkup),
+            for (final fn in mfmMarkupFunctions) RasqListTile(key: ValueKey('mfm.markup.${fn.prefix}'), title: fn.name, subtitle: fn.description, onTap: () => _open(fn)),
+          ],
+        ],
       );
 
   /// サブページ: プレビュー + プロパティータイル + 右上の決定。
+  Widget _section(String label) => Padding(
+        padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.md, RasqSpacing.page, RasqSpacing.xs),
+        child: Text(label, style: RasqTypography.caption.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
+      );
+
   Widget _detail(MfmFn fn) {
     final scheme = Theme.of(context).colorScheme;
     final emojiUrls = <String, Uri?>{};

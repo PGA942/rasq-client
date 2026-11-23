@@ -275,4 +275,39 @@ void main() {
       await tester.pumpAndSettle();
     }
   });
+
+  testWidgets('ボタンにつながった FOW: 見出しをつかんで動かすと、つながりを外してふつうの FOW になり、ハンドルで動かせる', (tester) async {
+    final manager = OverlayManager();
+    await tester.pumpWidget(MaterialApp(home: OverlayHost(manager: manager, child: const SizedBox.expand())));
+    final spec = FowSpec(title: 'つかむ', cancelText: 'キャンセル', anchor: const Rect.fromLTWH(100, 60, 44, 44), tether: const FowTether(), initialHeightFactor: 0.4);
+    manager.showFow<void>(id: 'f', spec: spec, builder: (_, _) => const SizedBox.expand(key: ValueKey('body')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('rasqOverlay.fow.tether.f')), findsOneWidget);
+    // 見出しのボタンは押すだけならそのまま効く(つながりは外れない)。
+    final before = tester.getRect(find.byKey(const ValueKey('body')));
+    // 見出しを下へ引いて離す。
+    await tester.drag(find.text('つかむ'), const Offset(0, 120));
+    await tester.pumpAndSettle();
+    expect(spec.tether, isNull);
+    expect(find.byKey(const ValueKey('rasqOverlay.fow.tether.f')), findsNothing);
+    expect(find.byKey(const ValueKey('body')), findsOneWidget);
+    expect(spec.anchorBelow, isTrue);
+    // 動かしている間の見た目のずれは、離したら残らない。
+    expect(spec.moveDx.value, 0);
+    expect(spec.moveDy.value, 0);
+    expect(tester.getRect(find.byKey(const ValueKey('body'))), isNot(before));
+  });
+
+  testWidgets('ボタンにつながった FOW: 見出しのボタンを押すだけなら、つながったまま', (tester) async {
+    final manager = OverlayManager();
+    await tester.pumpWidget(MaterialApp(home: OverlayHost(manager: manager, child: const SizedBox.expand())));
+    final spec = FowSpec(title: 't', cancelText: 'キャンセル', anchor: const Rect.fromLTWH(100, 60, 44, 44), tether: const FowTether());
+    final done = manager.showFow<void>(id: 'f', spec: spec, builder: (_, _) => const SizedBox.expand());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('キャンセル'));
+    await tester.pumpAndSettle();
+    await done;
+    expect(manager.contains('f'), isFalse);
+    expect(spec.tether, isNotNull);
+  });
 }

@@ -101,6 +101,8 @@ Future<AccountId?> showAccountPickerPanel(
   AccountId? selected,
   List<AccountId> marked = const [],
   String markLabel = '',
+  String? settingsLabel,
+  VoidCallback? onSettings,
 }) async {
   if (accounts.isEmpty) return null;
   final rasq = ref.read(rasqAccountProvider);
@@ -108,20 +110,41 @@ Future<AccountId?> showAccountPickerPanel(
   final origin = box.localToGlobal(Offset.zero);
   // ボタンの上に重ねて開く。錨は高さ 0 の線にして、その下に出す。
   final anchor = Rect.fromLTWH(origin.dx - RasqSpacing.sm, origin.dy, 0, 0);
+  // 押したボタンの丸から広がって出て、閉じるときはその丸へ縮んで消える (ユーザー指定 2026-11-23)。
+  final morph = GlobalKey<AccountPickerMorphState>();
+  final button = Size.square(box.size.shortestSide);
   final picked = await ref.read(overlayManagerProvider).show(RasqOverlayEntry(
     id: '$id.pick',
     layer: OverlayLayer.dropdown,
     anchor: anchor,
     semanticsLabel: ctx.l10n.shellAccountPickerSemantics,
-    builder: (context, handle) => AccountPickerPanel(
-      id: id,
-      rasq: rasq,
-      accounts: accounts,
-      selected: selected,
-      marked: marked,
-      markLabel: markLabel,
-      onClose: handle.cancel,
-      onPick: (a) => handle.close(result: a.key),
+    builder: (context, handle) => AccountPickerMorph(
+      key: morph,
+      from: button,
+      child: AccountPickerPanel(
+        id: id,
+        rasq: rasq,
+        accounts: accounts,
+        selected: selected,
+        marked: marked,
+        markLabel: markLabel,
+        settingsLabel: settingsLabel,
+        onSettings: onSettings == null
+            ? null
+            : () async {
+                await morph.currentState?.dismiss();
+                handle.cancel();
+                onSettings();
+              },
+        onClose: () async {
+          await morph.currentState?.dismiss();
+          handle.cancel();
+        },
+        onPick: (a) async {
+          await morph.currentState?.dismiss();
+          handle.close(result: a.key);
+        },
+      ),
     ),
   ));
   if (picked is! String) return null;
@@ -141,7 +164,16 @@ class AccountPickerPanel extends StatelessWidget {
     required this.onClose,
     this.marked = const [],
     this.markLabel = '',
+    this.settingsLabel,
+    this.onSettings,
   });
+
+  /// アカウントの選択の幅(スレッドの見出し・共有の FOW などで揃える、ユーザー指定 2026-11-23)。
+  static const double width = 320;
+
+  /// 下の ⚙ の行(呼び出し側が文言と行き先を決める。null なら出さない)。
+  final String? settingsLabel;
+  final VoidCallback? onSettings;
 
   final String id;
   final UserSummary rasq;
@@ -158,7 +190,7 @@ class AccountPickerPanel extends StatelessWidget {
     final tokens = RasqTokens.of(context);
     return ConstrainedBox(
       key: ValueKey('$id.picker'),
-      constraints: const BoxConstraints(minWidth: 260, maxWidth: 320),
+      constraints: const BoxConstraints.tightFor(width: AccountPickerPanel.width),
       child: Material(
         color: scheme.surface,
         // ボタンに付く FOW の見た目 (D-659)。
@@ -205,9 +237,93 @@ class AccountPickerPanel extends StatelessWidget {
                   ]),
                 ),
               ),
+            if (settingsLabel != null && onSettings != null)
+              Center(
+                child: TextButton.icon(
+                  key: ValueKey('$id.settings'),
+                  onPressed: onSettings,
+                  icon: Icon(Icons.settings, size: 18, color: tokens.link),
+                  label: Text(settingsLabel!, style: RasqTypography.bodySmall.copyWith(color: tokens.link)),
+                ),
+              ),
           ]),
         ),
       ),
     );
   }
+}
+
+/// 押したボタンの丸から、角丸のパネルへ変形して出る(中身はあとから見えてくる)。[dismiss] で逆に縮んで消える。
+/// 動きを減らす設定のときは動かさない。
+class AccountPickerMorph extends StatefulWidget {
+  const AccountPickerMorph({super.key, required this.from, required this.child});
+
+  /// 元のボタンの大きさ(丸の直径)。
+  final Size from;
+  final Widget child;
+
+  @override
+  State<AccountPickerMorph> createState() => AccountPickerMorphState();
+}
+
+class AccountPickerMorphState extends State<AccountPickerMorph> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
+
+  /// 縮んで消える(終わるまで待つ)。
+  Future<void> dismiss() async {
+    if (!mounted || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) return;
+    try {
+      await _c.reverse().orCancel;
+    } on TickerCanceled {
+      // 先に閉じられた。
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        child: widget.child,
+        builder: (context, child) {
+          final t = Curves.easeInOutCubic.transform(_c.value);
+          final fade = Curves.easeIn.transform(((_c.value - 0.35) / 0.65).clamp(0.0, 1.0));
+          return ClipPath(clipper: _MorphClipper(t, widget.from), child: Opacity(opacity: fade, child: child));
+        },
+      );
+}
+
+/// 丸(元のボタン、左上を合わせる)→ 角丸の矩形。
+class _MorphClipper extends CustomClipper<Path> {
+  _MorphClipper(this.t, this.from);
+  final double t;
+  final Size from;
+
+  @override
+  Path getClip(Size size) {
+    final w = from.width + (size.width - from.width) * t;
+    final h = from.height + (size.height - from.height) * t;
+    final r = from.shortestSide / 2 + (RasqSizes.radiusLg - from.shortestSide / 2) * t;
+    return Path()..addRRect(RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, w, h), Radius.circular(r)));
+  }
+
+  @override
+  bool shouldReclip(_MorphClipper old) => old.t != t || old.from != from;
 }

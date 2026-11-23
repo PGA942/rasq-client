@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -306,7 +308,10 @@ class _UserPosts extends ConsumerWidget {
   final ValueListenable<String> query;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final page = ref.watch(userPostsProvider((id: userId, filter: filter, account: account)));
+    final key = (id: userId, filter: filter, account: account);
+    final page = ref.watch(userPostsProvider(key));
+    // 下まで来たら続きを読む (ユーザー指定 2026-11-23)。
+    final more = ref.watch(userPostsMoreProvider(key));
     // チャイルドセーフ (D-454、セキュリティ確認 2026-10-09 の [9]): ピン留め(プロフィールに付いてくる投稿)にも、投稿一覧
     // (userPostsProvider)と同じ保護者の表示制限を掛けてから混ぜる。
     final pinned = ref.watch(childGateProvider).filterPosts(this.pinned);
@@ -321,7 +326,7 @@ class _UserPosts extends ConsumerWidget {
       error: (e, _) => RasqErrorView(code: e is SnsApiException ? e.code : ErrorCode.internalServerError.copyWith(message: '$e'), onRetry: () => ref.invalidate(userPostsProvider((id: userId, filter: filter, account: account))), retryLabel: context.l10n.usersReload),
       data: (p) => ValueListenableBuilder<String>(valueListenable: query, builder: (context, q, _) {
         // 並べ替え・絞り込み (D-514): ピン留めは絞るだけで上に(並べ替えない)、残りに並べ替えも掛ける。
-        final rest = p.items.where((x) => !pinned.any((pin) => pin.id == x.id)).toList();
+        final rest = [...p.items, ...more.items].where((x) => !pinned.any((pin) => pin.id == x.id)).toList();
         if (pinned.isEmpty && rest.isEmpty) return RasqEmptyView(title: context.l10n.usersPostsEmpty);
         final shownPinned = view.pinned ? applyUserTabView(pinned, view, query: q, base: base, sorted: false) : const <Post>[];
         final items = [...shownPinned, ...applyUserTabView(rest, view, query: q, base: base)];
@@ -330,11 +335,13 @@ class _UserPosts extends ConsumerWidget {
         // 投稿の間の広告 (D-438)。ピン留めの間には置かない。
         final ads = {for (final g in timelineAdGaps(ref, items)) if (g > pinnedCount) g};
         final adOrdinal = {for (final (n, g) in (ads.toList()..sort()).indexed) g: n};
-        return ListView.separated(
+        final list = ListView.separated(
+          key: ValueKey('user.posts.${filter.name}'),
           padding: const EdgeInsets.only(bottom: 80),
-          itemCount: items.length,
+          itemCount: items.length + (more.loading ? 1 : 0),
           separatorBuilder: (_, _) => const Divider(),
           itemBuilder: (_, i) {
+            if (i >= items.length) return const Padding(key: ValueKey('user.posts.more'), padding: EdgeInsets.all(RasqSpacing.md), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))));
             final post = items[i];
             final isPinned = i < pinnedCount;
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -347,6 +354,16 @@ class _UserPosts extends ConsumerWidget {
                 PostRow(post: post, actions: actions, onAction: (a, {args = const {}}) => notifier.perform(post, a, args: args), onTap: () => context.pushPost(post)),
             ]);
           },
+        );
+        // 右端のつまめるバー (D-651、ユーザー指定 2026-11-23「スライダーを右カラムにも」)と、下まで来たら続き。
+        return NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n.depth == 0 && n.metrics.axis == Axis.vertical && n.metrics.extentAfter < 600 && !more.done && !more.loading) {
+              unawaited(ref.read(userPostsMoreProvider(key).notifier).load());
+            }
+            return false;
+          },
+          child: RasqSlideBar(child: list),
         );
       }),
     );

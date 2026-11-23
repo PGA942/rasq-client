@@ -9,5 +9,7 @@
   "appNavShortcutNewMessage": "写消息",
   "appNavShortcutAskRai": "和 RAi 一起找",
   "appNavShortcutGuardianPending": "在监护人完成设置之前无法使用",
-  "appNavShortcutLoginHint": "登录 SNS 账号后即可使用"
+  "appNavShortcutLoginHint": "登录 SNS 账号后即可使用",
+  "appNavMenuHideTabs": "暂时收起标签",
+  "appNavMenuShowTabs": "重新显示标签"
 }

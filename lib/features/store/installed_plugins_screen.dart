@@ -29,7 +29,7 @@ class InstalledPluginsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final installed = ref.watch(installedPluginsProvider);
     return Scaffold(
-      appBar: RasqPageHeader(title: context.l10n.storeInstalledTitle, onMore: () {}),
+      appBar: RasqPageHeader(title: context.l10n.storeInstalledTitle),
       body: installed.isEmpty
           ? RasqEmptyView(title: context.l10n.storeNoInstalledPlugins, hint: context.l10n.storeInstalledEmptyHint)
           : ListView(children: [
@@ -59,7 +59,7 @@ class InstalledPluginScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final record = ref.watch(installedPluginsProvider).where((p) => p.id == pluginId).firstOrNull;
     if (record == null) {
-      return Scaffold(appBar: RasqPageHeader(title: context.l10n.storeInstalledTitle, onMore: () {}), body: RasqEmptyView(title: context.l10n.storeNotInstalled, hint: context.l10n.storeInstalledMissingHint));
+      return Scaffold(appBar: RasqPageHeader(title: context.l10n.storeInstalledTitle), body: RasqEmptyView(title: context.l10n.storeNotInstalled, hint: context.l10n.storeInstalledMissingHint));
     }
     // いまの掲載(あれば)。無くても / つながらなくても、このページは手元の情報で描く。
     final live = ref.watch(storePluginProvider(pluginId));
@@ -86,7 +86,7 @@ class InstalledPluginScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: RasqPageHeader(title: context.l10n.storeInstalledTitle, onMore: () {}),
+      appBar: RasqPageHeader(title: context.l10n.storeInstalledTitle),
       body: ListView(padding: const EdgeInsets.only(bottom: RasqSpacing.lg), children: [
         // ── 見出し部(ストアのページの「プレビューより上」と同じ並び)──
         Padding(

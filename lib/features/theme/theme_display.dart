@@ -14,6 +14,7 @@ import '../settings/settings_dsl.dart';
 import 'icon_theme/icon_theme_backdrop.dart' show IconThemeBackdrop, iconThemeBackground;
 import 'icon_theme/rasq_theme_spec.dart';
 import 'theme_look.dart';
+import '../../shell/third_column.dart' show fowColumnOf;
 import 'theme_packs.dart' show activeSkinProvider, themeSettingsArea;
 
 /// ほかの人のテーマを、どこに・どれだけ出すか (D-587)。
@@ -219,6 +220,27 @@ RasqSkin _lookSkin(ResolvedThemeLook look) {
 ///
 /// テーマの有無が後から変わっても(アイコンの読み取りは非同期)、中身(ページの状態・スクロール位置)は作り直さない。
 /// [followBrightness] = [themeFollowBrightnessProvider](false で、見る人の明暗に合う色が無ければ何もしない)。
+/// カラムのページが着ているテーマ (ユーザー指定 2026-11-23「Atmos テーマはそのカラムから呼び出された FOW にも適用する」)。
+/// [ThemedSurface] が、見えている間(ナビゲーターの下に隠れていない間)だけ自分のカラムに登録する。同じカラムに
+/// 2 つあれば後から登録したもの(上に積んだページ)。FOW の地のテーマになる(`FowPanelSkin.columnTheme`)。
+class ColumnThemes extends Notifier<Map<Object, ({int column, ThemeData data})>> {
+  @override
+  Map<Object, ({int column, ThemeData data})> build() => const {};
+
+  void put(Object token, int column, ThemeData data) {
+    final cur = state[token];
+    if (cur != null && cur.column == column && identical(cur.data, data)) return;
+    state = {...Map.of(state)..remove(token), token: (column: column, data: data)};
+  }
+
+  void remove(Object token) {
+    if (!state.containsKey(token)) return;
+    state = Map.of(state)..remove(token);
+  }
+}
+
+final columnThemesProvider = NotifierProvider<ColumnThemes, Map<Object, ({int column, ThemeData data})>>(ColumnThemes.new);
+
 class ThemedSurface extends StatefulWidget {
   const ThemedSurface({super.key, required this.spec, required this.child, this.followBrightness = true});
   final RasqThemeSpec? spec;
@@ -231,6 +253,48 @@ class ThemedSurface extends StatefulWidget {
 
 class _ThemedSurfaceState extends State<ThemedSurface> {
   final _content = GlobalKey(debugLabel: 'themedSurface.content');
+
+  /// カラムのテーマの登録 ([ColumnThemes])。build の中では書けないので、描いたあとに合わせる。
+  ProviderContainer? _container;
+  ({int column, ThemeData data})? _registered;
+
+  void _syncColumnTheme(({int column, ThemeData data})? want) {
+    if (want?.column == _registered?.column && identical(want?.data, _registered?.data)) return;
+    _registered = want;
+    final container = _container;
+    if (container == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !identical(_registered, want)) return;
+      final themes = container.read(columnThemesProvider.notifier);
+      if (want == null) {
+        themes.remove(this);
+      } else {
+        themes.put(this, want.column, want.data);
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _container ??= ProviderScope.containerOf(context, listen: false);
+  }
+
+  @override
+  void dispose() {
+    final container = _container;
+    // 破棄の最中に状態を書かない(次のマイクロタスクで外す)。
+    if (container != null && _registered != null) {
+      Future.microtask(() {
+        try {
+          container.read(columnThemesProvider.notifier).remove(this);
+        } on StateError {
+          // アプリごと閉じた(入れ物が先に捨てられた)。外すものは残っていない。
+        }
+      });
+    }
+    super.dispose();
+  }
 
   // 色の計算とテーマの組み立ては、元が変わったときだけ(毎回作ると、中身がテーマの変化として組み立て直される)。
   ({RasqThemeSpec spec, bool follow, ThemeData ambient})? _from;
@@ -248,11 +312,20 @@ class _ThemedSurfaceState extends State<ThemedSurface> {
   Widget build(BuildContext context) {
     final content = KeyedSubtree(key: _content, child: widget.child);
     final spec = widget.spec;
-    if (spec == null) return content;
+    // ナビゲーターの下に隠れたページ(上に別のページを積んだ)は、カラムのテーマを手放す。
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (spec == null) {
+      _syncColumnTheme(null);
+      return content;
+    }
     _update(spec, Theme.of(context));
     final made = _made;
-    if (made == null) return content;
+    if (made == null) {
+      _syncColumnTheme(null);
+      return content;
+    }
     final (:look, :skin, :data) = made;
+    _syncColumnTheme(visible ? (column: fowColumnOf(context), data: data) : null);
     final app = skin.surfaces[RasqSkinSurfaceId.app]!;
     final on = data.colorScheme.onSurface;
     return AnnotatedRegion<SystemUiOverlayStyle>(

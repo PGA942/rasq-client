@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:rasq_models/rasq_models.dart';
 
@@ -73,6 +75,7 @@ class RasqPostTile extends StatelessWidget {
     this.padding,
     this.threadAbove = false,
     this.threadBelow = false,
+    this.threadBelowDashed = false,
   });
 
   final RasqPostTileVariant variant;
@@ -136,6 +139,9 @@ class RasqPostTile extends StatelessWidget {
   /// スレッドの線 (D-649): 上の投稿からアイコンへ来る線 / アイコンから下の返信へ伸びる線。
   final bool threadAbove;
   final bool threadBelow;
+
+  /// 下へ伸びる線を点線に(返信が 2 件以上あって、すぐ下に「さらに表示」を出しているとき)。
+  final bool threadBelowDashed;
 
   bool get _showsActions => variant == RasqPostTileVariant.normal && actionBar != null;
 
@@ -216,7 +222,15 @@ class RasqPostTile extends StatelessWidget {
       final line = ColoredBox(color: scheme.outlineVariant);
       return Stack(clipBehavior: Clip.none, children: [
         if (threadAbove) Positioned(key: const ValueKey('postTile.threadAbove'), left: avatarSize / 2 - 1, top: -pad.top, width: 2, height: pad.top, child: line),
-        if (threadBelow) Positioned(key: const ValueKey('postTile.threadBelow'), left: avatarSize / 2 - 1, top: avatarSize + 2, bottom: -pad.bottom, width: 2, child: line),
+        if (threadBelow)
+          Positioned(
+            key: ValueKey(threadBelowDashed ? 'postTile.threadBelow.dashed' : 'postTile.threadBelow'),
+            left: avatarSize / 2 - 1,
+            top: avatarSize + 2,
+            bottom: -pad.bottom,
+            width: 2,
+            child: threadBelowDashed ? CustomPaint(painter: _DashedLine(scheme.outlineVariant)) : line,
+          ),
         row,
       ]);
     }
@@ -308,4 +322,24 @@ class _Name extends StatelessWidget {
     if (spans != null) return RasqRichText(spans, style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
     return Text(author.displayName, style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
   }
+}
+
+/// 縦の点線(スレッドの線、返信がまだ畳まれているとき)。
+class _DashedLine extends CustomPainter {
+  _DashedLine(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = size.width;
+    const dash = 4.0, gap = 4.0;
+    for (var y = 0.0; y < size.height; y += dash + gap) {
+      canvas.drawLine(Offset(size.width / 2, y), Offset(size.width / 2, math.min(y + dash, size.height)), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedLine old) => old.color != color;
 }

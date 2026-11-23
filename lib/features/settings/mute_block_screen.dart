@@ -33,7 +33,6 @@ class _MuteBlockScreenState extends ConsumerState<MuteBlockScreen> {
       child: Scaffold(
         appBar: RasqPageHeader(
           title: l.settingsMuteBlockTitle,
-          onMore: () {},
           bottom: RasqTabs(
             items: tabs,
             mode: RasqTabsMode.fixed,

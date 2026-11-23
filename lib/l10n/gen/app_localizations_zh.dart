@@ -109,6 +109,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appNavShortcutLoginHint => '登录 SNS 账号后即可使用';
 
   @override
+  String get appNavMenuHideTabs => '暂时收起标签';
+
+  @override
+  String get appNavMenuShowTabs => '重新显示标签';
+
+  @override
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override
@@ -3002,6 +3008,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get composeMfmFnPlain => '禁用装饰';
+
+  @override
+  String get composeMfmSectionFunctions => '函数(\$[…])';
+
+  @override
+  String get composeMfmSectionMarkup => '格式(**、<i> 等)';
+
+  @override
+  String get composeMfmItalicTagDescription => '以 <i>斜体</i> 显示';
+
+  @override
+  String get composeMfmQuoteName => '引用';
+
+  @override
+  String get composeMfmQuoteDescription => '在行首加 > 引用';
 
   @override
   String get composeMfmFnFont => '更改字体';
@@ -22358,6 +22379,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get appNavShortcutLoginHint => '登入 SNS 帳號後即可使用';
 
   @override
+  String get appNavMenuHideTabs => '暫時收起分頁';
+
+  @override
+  String get appNavMenuShowTabs => '重新顯示分頁';
+
+  @override
   String get backendOauthReturnToApp =>
       '在瀏覽器中允許後，請返回 App（點按瀏覽器中的「開啟 RASQ」即可返回）。';
 
@@ -25069,6 +25096,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get composeMfmFnPlain => '停用裝飾';
+
+  @override
+  String get composeMfmSectionFunctions => '函式(\$[…])';
+
+  @override
+  String get composeMfmSectionMarkup => '格式(**、<i> 等)';
+
+  @override
+  String get composeMfmItalicTagDescription => '以 <i>斜體</i> 顯示';
+
+  @override
+  String get composeMfmQuoteName => '引用';
+
+  @override
+  String get composeMfmQuoteDescription => '在行首加 > 引用';
 
   @override
   String get composeMfmFnFont => '變更字型';

@@ -242,7 +242,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       appBar: RasqPageHeader(
         title: l10n.profileEditTitle,
         actions: [TextButton(onPressed: _busy || _hintBusy || _loaded == null ? null : _save, child: Text(l10n.profileEditSave))],
-        onMore: () {},
       ),
       body: profile.when(
         loading: () => const RasqLoading(),

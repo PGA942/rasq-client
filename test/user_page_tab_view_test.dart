@@ -85,7 +85,7 @@ void main() {
 
   group('ユーザーページ', () {
     late MemorySessionStorage storage;
-    Future<ProviderContainer> pump(WidgetTester tester, {List<Post>? posts}) async {
+    Future<ProviderContainer> pump(WidgetTester tester, {List<Post>? posts, int? pageSize}) async {
       // 縦に長め(ヘッダーの下に 4 件とも並ぶように)。
       tester.view.physicalSize = const Size(1080, 3600);
       tester.view.devicePixelRatio = 3;
@@ -94,7 +94,7 @@ void main() {
         SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key}),
       });
       final all = posts ?? [curry, angry, renote, rocket];
-      final registry = PluginRegistry()..register(FakeSnsPlugin(posts: (_) => all));
+      final registry = PluginRegistry()..register(FakeSnsPlugin(posts: (_) => all)..userPostsPageSize = pageSize);
       await tester.pumpWidget(ProviderScope(
         overrides: [sessionStorageProvider.overrideWithValue(storage), pluginRegistryProvider.overrideWithValue(registry)],
         child: const RasqApp(),
@@ -106,6 +106,22 @@ void main() {
       expect(find.byType(UserPageScreen), findsOneWidget);
       return c;
     }
+
+    testWidgets('下まで来たら続きを読む(30 件より先も)。右端につまめるバー', (tester) async {
+      final many = [
+        for (var i = 0; i < 70; i++) Post(id: 'm$i', account: fakeSession().account, author: alice, createdAt: DateTime.utc(2026, 11, 23).subtract(Duration(minutes: i)), body: 'たくさん $i'),
+      ];
+      await pump(tester, posts: many, pageSize: 30);
+      final list = find.byKey(const ValueKey('user.posts.posts'));
+      expect(find.descendant(of: find.byType(UserPageScreen), matching: find.byType(RasqSlideBar)), findsWidgets);
+      expect(find.text('たくさん 45'), findsNothing);
+      // 下まで送る。
+      for (var i = 0; i < 40 && find.text('たくさん 69').evaluate().isEmpty; i++) {
+        await tester.drag(list, const Offset(0, -1500));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('たくさん 69'), findsOneWidget, reason: '3 ページ目まで読めた');
+    });
 
     final panel = find.byKey(const ValueKey('user.tabView.panel'));
     Finder tab(String label) => find.descendant(of: find.byType(TabBar), matching: find.text(label));

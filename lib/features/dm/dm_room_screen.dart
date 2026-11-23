@@ -33,6 +33,10 @@ class _DmRoomScreenState extends ConsumerState<DmRoomScreen> {
   /// 常駐 stick (D-050)。このページへ戻ってきたときも無ければ置き直す。
   bool _composerScheduled = false;
   bool _composerDismissed = false; // ✕ で閉じた(このページ滞在中は再表示しない)
+
+  /// 開いて読み込めたら、ルームの一覧(未読の数 = DM タブのバッジ)を読み直す。Mastodon は開いた会話を
+  /// プラグインが既読にするので、読み直さないとバッジが消えなかった。
+  bool _roomsRefreshed = false;
   void _ensureComposer(DmRoom room) {
     if (_composerDismissed || _composerScheduled || ref.read(overlayManagerProvider).contains(composerFowId)) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return; // 最前面のときだけ
@@ -63,13 +67,18 @@ class _DmRoomScreenState extends ConsumerState<DmRoomScreen> {
     final kind = resolved == null ? DynamicTimelines.dm(peerId) : DynamicTimelines.forRoom(resolved);
     final tl = ref.watch(timelineProvider(kind));
     final notifier = ref.read(timelineProvider(kind).notifier);
+    if (tl.hasValue && !_roomsRefreshed) {
+      _roomsRefreshed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.invalidate(dmRoomsProvider);
+      });
+    }
     final actions = ref.watch(currentSnsSessionProvider)?.actions ?? const [];
     final title = resolved?.displayTitle ?? tl.value?.posts.where((p) => p.author.id == peerId).firstOrNull?.author.displayName ?? 'DM';
     if (resolved != null) _ensureComposer(resolved);
     return Scaffold(
       appBar: RasqPageHeader(
         title: title,
-        onMore: () {},
         // このページだけの DM 設定 (D-127: 未設定なら tl.dm の共通設定が効く)。
         actions: [RasqIconButton(icon: Icons.settings, size: 20, tooltip: context.l10n.dmRoomSettings, onPressed: () => context.push(Routes.tlConfig('tl.${kind.id}')))],
       ),

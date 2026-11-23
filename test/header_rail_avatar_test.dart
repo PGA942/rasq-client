@@ -14,6 +14,7 @@ import 'package:rasq_client/shell/headers.dart';
 import 'package:rasq_client/shell/nav.dart';
 import 'package:rasq_client/shell/sidebar.dart';
 import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_overlay/rasq_overlay.dart' show TetheredPanel;
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
@@ -98,13 +99,18 @@ void main() {
     expect(find.byKey(const ValueKey('home.header.expand')), findsOneWidget);
   });
 
-  testWidgets('D-624: 📡RASQ は左から 40px、長押しで版の名前のチップ', (tester) async {
+  testWidgets('D-624: 📡RASQ の左端は下の SNS アカウントの @ハンドルの列に揃う、長押しで版の名前のチップ', (tester) async {
     await pump(tester, const Size(1280, 800));
     await tester.tap(find.byKey(const ValueKey('rail.avatar')));
     await tester.pumpAndSettle();
     final logo = find.byKey(const ValueKey('sidebar.logo'));
     final sidebar = tester.getRect(find.byType(RasqSidebar));
-    expect(tester.getTopLeft(logo).dx - sidebar.left, greaterThanOrEqualTo(40 + RasqSpacing.page), reason: '前より 40px 右');
+    final sns = find.byKey(const ValueKey('sidebar.account.sns'));
+    if (sns.evaluate().isNotEmpty) {
+      expect(tester.getTopLeft(logo).dx, closeTo(tester.getTopRight(sns.first).dx + RasqSpacing.sm, 1), reason: '@ハンドルの列に揃う');
+    } else {
+      expect(tester.getTopLeft(logo).dx - sidebar.left, closeTo(RasqSpacing.page + 16 + RasqSpacing.sm, 1));
+    }
     expect(find.byKey(const ValueKey('sidebar.logo.versionChip')), findsNothing);
     await tester.longPress(logo);
     await tester.pumpAndSettle();
@@ -127,5 +133,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(homeHeaderCollapsedProvider), isFalse);
     expect(find.byKey(const ValueKey('shell.footer')), findsOneWidget, reason: 'ヘッダーを戻すとタブの行も戻る');
+  });
+
+  testWidgets('下のタブの長押し: ボタンにつながった見出しの無い FOW。ホームは「タブを一時的にしまう」、通知は既読も', (tester) async {
+    await pump(tester, const Size(400, 800));
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    await tester.longPress(find.byKey(const ValueKey('shell.nav.longPress.home')).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(TetheredPanel), findsOneWidget, reason: 'ボタンにつながった形');
+    expect(find.text('全ての通知を既読'), findsNothing, reason: 'ホームには通知の既読は出さない');
+    await tester.tap(find.text('タブを一時的にしまう'));
+    await tester.pumpAndSettle();
+    expect(c.read(homeHeaderCollapsedProvider), isTrue);
+    expect(find.byKey(const ValueKey('shell.footer')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('home.header.expand')));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.byKey(const ValueKey('shell.nav.longPress.notifications')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('全ての通知を既読'), findsOneWidget);
+    expect(find.text('タブを一時的にしまう'), findsOneWidget);
+    expect(find.byKey(const ValueKey('shell.nav.longPress.search')), findsNothing, reason: '検索はまだ出さない');
   });
 }

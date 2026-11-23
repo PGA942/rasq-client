@@ -8,17 +8,25 @@ import 'tethered_panel.dart';
 /// FOW の背景の着せ替え (D-335): アプリが OverlayHost の上に置く。[decorate] はパネルの中身を受け取り、背景(色 / 画像の
 /// レイヤー)を足して返す。[color] はパネルの地の色(null = テーマの surface)。rasq_overlay は rasq_design に依らないので口だけ持つ。
 class FowPanelSkin extends InheritedWidget {
-  const FowPanelSkin({super.key, this.color, this.decorate, this.theme, required super.child});
+  const FowPanelSkin({super.key, this.color, this.decorate, this.theme, this.columnTheme, required super.child});
   final Color? Function(BuildContext context)? color;
   final Widget Function(BuildContext context, Widget panel)? decorate;
 
   /// パネル全体(ハンドル / 見出し / 中身)のテーマの上書き([base] = FOW 自身のテーマかアプリのテーマ)。面の文字色 (D-337) など。
   final ThemeData Function(BuildContext context, ThemeData base)? theme;
 
+  /// カラムのテーマ(そのカラムのページが着ているテーマ。スレッドの RASQ Atmos など)。カラムから出した FOW([FowSpec.columnIndex]、
+  /// 壁付けでないもの)の地のテーマにする。null = アプリのテーマ。FOW 自身のテーマ([FowSpec.theme])があればそちらが勝つ。
+  final ThemeData? Function(BuildContext context, int column)? columnTheme;
+
   static FowPanelSkin? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<FowPanelSkin>();
 
+  /// [spec] の FOW の地のテーマ: FOW 自身のテーマ → カラムのテーマ → 無し(null)。
+  static ThemeData? baseThemeFor(BuildContext context, FowSpec spec) =>
+      spec.theme?.call(context) ?? (spec.pinnedWall != 0 ? null : of(context)?.columnTheme?.call(context, spec.columnIndex));
+
   @override
-  bool updateShouldNotify(FowPanelSkin oldWidget) => oldWidget.color != color || oldWidget.decorate != decorate || oldWidget.theme != theme;
+  bool updateShouldNotify(FowPanelSkin oldWidget) => oldWidget.color != color || oldWidget.decorate != decorate || oldWidget.theme != theme || oldWidget.columnTheme != columnTheme;
 }
 
 /// FOW の外側のふち (D-479: 2026-10-19 のユーザーの指摘)。見出し / ハンドルのある FOW のパネル・ボタンにつながったパネル

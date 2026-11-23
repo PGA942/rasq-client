@@ -9,5 +9,7 @@
   "appNavShortcutNewMessage": "New message",
   "appNavShortcutAskRai": "Search with RAi",
   "appNavShortcutGuardianPending": "Unavailable until your guardian finishes the settings",
-  "appNavShortcutLoginHint": "Log in to an SNS account to use this"
+  "appNavShortcutLoginHint": "Log in to an SNS account to use this",
+  "appNavMenuHideTabs": "Hide tabs for now",
+  "appNavMenuShowTabs": "Show tabs"
 }

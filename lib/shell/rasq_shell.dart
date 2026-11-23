@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
-import 'package:rasq_overlay/rasq_overlay.dart' show FowStickPadding;
+import 'package:rasq_overlay/rasq_overlay.dart' show FowStickPadding, OverlayPresets, RasqDropdownItem;
 
 import '../app/providers.dart';
 import '../backend/rasq_account.dart';
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../features/child_safe/child_safe_screens.dart' show ChildSafeWindowBanner;
-import '../features/home/home_header.dart' show homeHeaderCollapsedProvider, setHomeHeaderCollapsed;
+import '../features/home/home_header.dart' show homeHeaderArea, homeHeaderCollapsedProvider, setHomeHeaderCollapsed;
+import '../features/notifications/notification_prefs.dart' show notificationPrefsProvider;
+import '../l10n/l10n.dart';
 import 'header_collapse.dart';
 import 'nav_badges.dart';
 import '../features/plugins/sideload_trust.dart' show ownDevKeyFingerprintsProvider;
@@ -148,21 +150,54 @@ class _MobileLayout extends ConsumerWidget {
 /// Material icons until the RASQ icon font lands.
 Widget _navIcon(RasqNavTab t, {required bool selected}) => t == RasqNavTab.vc ? RasqAsTellIcon(size: 26, selected: selected) : Icon(selected ? t.selectedIcon : t.icon);
 
-/// 通知 / DM ボタン長押し → 一括既読・通知オフ のドロップダウン (ワイヤーフレーム注釈).
+/// 下のタブの長押し (ユーザー指定 2026-11-23「フッターメニューを長押しした時に FOW メニュー(ヘッダーなしのボタン付き FOW)」):
+/// ボタンにつながった、見出しの無い FOW の選択肢。
+/// - ホーム: タブを一時的にしまう / 再表示・通知オフ
+/// - 通知 / DM: 全ての通知を既読・フォロー中の通知を既読・タブを一時的にしまう / 再表示・通知オフ
+/// 検索・ASTell は、まだ呼べる機能が無いので出さない(最後に開いたトレンド・画像検索・ルームを作成・画面共有は後で)。
 class _LongPressable extends ConsumerWidget {
   const _LongPressable({required this.tab, required this.child});
   final RasqNavTab tab;
   final Widget child;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (tab != RasqNavTab.notifications && tab != RasqNavTab.dm) return child;
+    final area = switch (tab) {
+      RasqNavTab.home => homeHeaderArea,
+      RasqNavTab.notifications => notificationsHeaderArea,
+      RasqNavTab.dm => dmHeaderArea,
+      _ => null,
+    };
+    if (area == null) return child;
     return GestureDetector(
+      key: ValueKey('shell.nav.longPress.${tab.name}'),
       onLongPress: () {
         final box = context.findRenderObject() as RenderBox;
-        showNotificationQuickMenu(ref, box.localToGlobal(Offset.zero) & box.size);
+        showNavTabMenu(ref, tab, area, box.localToGlobal(Offset.zero) & box.size, icon: child);
       },
       child: child,
     );
+  }
+}
+
+/// 下のタブの長押しのメニュー([_LongPressable])。
+Future<void> showNavTabMenu(WidgetRef ref, RasqNavTab tab, String headerArea, Rect anchor, {Widget? icon}) async {
+  final manager = ref.read(overlayManagerProvider);
+  final l10n = appL10n;
+  final collapsed = tab == RasqNavTab.home ? ref.read(homeHeaderCollapsedProvider) : ref.read(headerCollapsedProvider(headerArea));
+  final notif = tab == RasqNavTab.notifications || tab == RasqNavTab.dm;
+  final pick = await manager.showDropdown<String>(id: 'shell.nav.menu', anchor: anchor, tetherAnchorChild: icon, items: [
+    if (notif) RasqDropdownItem(l10n.notificationsQuickReadAll, 'readAll'),
+    if (notif) RasqDropdownItem(l10n.notificationsQuickReadFollowing, 'readFollowing'),
+    RasqDropdownItem(collapsed ? l10n.appNavMenuShowTabs : l10n.appNavMenuHideTabs, 'tabs'),
+    RasqDropdownItem(l10n.notificationsQuickOff, 'off'),
+  ]);
+  switch (pick) {
+    case 'readAll' || 'readFollowing':
+      await markAllNotificationsRead(ref);
+    case 'tabs':
+      await setHeaderCollapsed(ref, headerArea, !collapsed);
+    case 'off':
+      ref.read(notificationPrefsProvider.notifier).setEnabled(false);
   }
 }
 

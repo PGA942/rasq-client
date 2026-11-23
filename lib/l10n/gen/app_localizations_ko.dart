@@ -111,6 +111,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appNavShortcutLoginHint => 'SNS 계정에 로그인하면 사용할 수 있습니다';
 
   @override
+  String get appNavMenuHideTabs => '탭을 잠시 숨기기';
+
+  @override
+  String get appNavMenuShowTabs => '탭 다시 표시';
+
+  @override
   String get atmosThreadCaption => 'プロモーション · このスレッドだけのテーマ';
 
   @override
@@ -3048,6 +3054,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get composeMfmFnPlain => '꾸밈 비활성화';
+
+  @override
+  String get composeMfmSectionFunctions => '함수(\$[…])';
+
+  @override
+  String get composeMfmSectionMarkup => '서식(**, <i> 등)';
+
+  @override
+  String get composeMfmItalicTagDescription => '<i>기울임</i>으로 표시';
+
+  @override
+  String get composeMfmQuoteName => '인용';
+
+  @override
+  String get composeMfmQuoteDescription => '줄 앞에 > 를 붙여 인용';
 
   @override
   String get composeMfmFnFont => '글꼴 바꾸기';
