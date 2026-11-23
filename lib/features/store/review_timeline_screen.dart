@@ -47,7 +47,6 @@ class _ReviewTimelineScreenState extends ConsumerState<ReviewTimelineScreen> {
         appBar: RasqPageHeader(
           title: context.l10n.storeReviewsTitle,
           leadingAvatar: me,
-          onMore: () {},
           bottom: RasqTabs(
             items: [RasqTabItem(_leftSort.label), RasqTabItem(context.l10n.storeReviewSortRecent)],
             mode: RasqTabsMode.fixed,

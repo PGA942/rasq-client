@@ -68,7 +68,7 @@ class _ReactionsScreenState extends ConsumerState<ReactionsScreen> {
       length: tabs.length,
       initialIndex: 2,
       child: Scaffold(
-        appBar: RasqPageHeader(title: context.l10n.postReactionsTitle, leadingAvatar: me, actions: [RasqIconButton(icon: Icons.bookmark_border, onPressed: () {}, tooltip: context.l10n.postReactionsBookmarkTooltip)], onMore: () {}),
+        appBar: RasqPageHeader(title: context.l10n.postReactionsTitle, leadingAvatar: me, actions: [RasqIconButton(icon: Icons.bookmark_border, onPressed: () {}, tooltip: context.l10n.postReactionsBookmarkTooltip)]),
         body: Column(children: [
           // 対象投稿はインラインフレームの小表示 (D-156、ワイヤーフレーム p.1 右端)。
           if (post != null)

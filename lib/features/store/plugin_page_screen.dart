@@ -91,7 +91,7 @@ class _PluginPageScreenState extends ConsumerState<PluginPageScreen> {
   Widget build(BuildContext context) {
     final detail = ref.watch(storePluginProvider(widget.pluginId));
     return Scaffold(
-      appBar: RasqPageHeader(title: context.l10n.storePageTitle, onMore: () {}),
+      appBar: RasqPageHeader(title: context.l10n.storePageTitle),
       body: detail.when(
         loading: () => const RasqLoading(),
         // 掲載が無い / つながらないときも、インストール済みなら手元の情報のページ(削除もそこ)へ行ける (D-256)。

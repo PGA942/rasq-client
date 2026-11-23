@@ -651,12 +651,11 @@ class _FowColumn extends StatelessWidget {
                     );
                     final outside = onOutsideTap;
                     final Widget panel = s.closeOnOutsideTap && outside != null ? TapRegion(onTapOutside: (_) => outside(e), child: inner) : inner;
-                    final theme = s.theme;
-                    // 着せ替え (D-337): FOW の面の上の文字色(ハンドル / 見出しも含めて)。FOW 自身のテーマの上に重ねる。
+                    // 着せ替え (D-337): FOW の面の上の文字色(ハンドル / 見出しも含めて)。FOW 自身のテーマ(無ければカラムのテーマ)の上に重ねる。
                     final panelTheme = FowPanelSkin.of(ctx)?.theme;
-                    if (theme == null && panelTheme == null) return panel;
+                    if (FowPanelSkin.baseThemeFor(ctx, s) == null && panelTheme == null) return panel;
                     return Builder(builder: (bctx) {
-                      final base = theme?.call(bctx) ?? Theme.of(bctx);
+                      final base = FowPanelSkin.baseThemeFor(bctx, s) ?? Theme.of(bctx);
                       return Theme(data: panelTheme?.call(bctx, base) ?? base, child: panel);
                     });
                   }),
@@ -741,12 +740,11 @@ class _FowTethered extends StatelessWidget {
             child: body,
           ));
         });
-    final theme = spec.theme;
     final panelTheme = FowPanelSkin.of(context)?.theme;
     Widget themed(Widget w) {
-      if (theme == null && panelTheme == null) return w;
+      if (FowPanelSkin.baseThemeFor(context, spec) == null && panelTheme == null) return w;
       return Builder(builder: (bctx) {
-        final base = theme?.call(bctx) ?? Theme.of(bctx);
+        final base = FowPanelSkin.baseThemeFor(bctx, spec) ?? Theme.of(bctx);
         return Theme(data: panelTheme?.call(bctx, base) ?? base, child: w);
       });
     }

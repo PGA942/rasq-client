@@ -154,7 +154,7 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onMore;
   final List<Widget> actions;
 
-  /// 右端の … を出すか(ストアホームは … の代わりに歯車、D-353)。
+  /// 右端の … を出すか(ストアホームは … の代わりに歯車、D-353)。[onMore] が無ければ出さない。
   final bool showMore;
 
   /// Optional avatar between back and title (スレッド展開画面 / リアクション).
@@ -213,7 +213,8 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
       middle: Text(title, style: RasqTypography.title, overflow: TextOverflow.ellipsis),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         ...actions,
-        if (showMore) RasqIconButton(icon: Icons.more_horiz, onPressed: onMore, tooltip: context.l10n.shellHeaderMenuTooltip),
+        // … は押して何かが起きるページだけ(ユーザー指定 2026-11-23: 機能の割り当ての無いページでは出さない)。
+        if (showMore && onMore != null) RasqIconButton(icon: Icons.more_horiz, onPressed: onMore, tooltip: context.l10n.shellHeaderMenuTooltip),
       ]),
     );
     if (bottom == null) return bar;

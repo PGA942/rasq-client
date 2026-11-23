@@ -31,7 +31,7 @@ class SettingsSectionScreen extends ConsumerWidget {
     if (section == null) return Scaffold(appBar: RasqPageHeader(title: l.settingsHomeGenericTitle), body: RasqEmptyView(title: l.settingsHomeUnknownSection));
     final mode = ref.watch(themeModeProvider);
     return Scaffold(
-      appBar: RasqPageHeader(title: section.title, onMore: () {}),
+      appBar: RasqPageHeader(title: section.title),
       body: ListView(children: [
         // 「RASQについて」の最上部 (D-291): RASQ アカウントのタイル(サイドバーのバンドルタイルと同じ見た目)。
         // 押すとアカウントの FOW。これまでの「アカウント >」の行は、これに置き換えた。

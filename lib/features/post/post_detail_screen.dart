@@ -119,7 +119,16 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         if (!mounted) return;
-        await showComposer(ref, ComposeReply(target), resident: true, column: fowColumnOf(context), onPosted: (_) => ref.invalidate(threadProvider(threadKey)));
+        // 出すカラム: 返信コンポーザーをほかのカラムへ動かしていれば、そのカラム(ユーザー指定 2026-11-23)。
+        final page = fowColumnOf(context);
+        await showComposer(
+          ref,
+          ComposeReply(target),
+          resident: true,
+          column: lastReplyComposerColumn ?? page,
+          onPosted: (_) => ref.invalidate(threadProvider(threadKey)),
+          onClosedInColumn: (c) => lastReplyComposerColumn = c == page ? null : c,
+        );
         // ページが最前面のまま閉じた = ユーザーの ✕(遷移で消えた場合は除外)。
         // 遷移直後はナビゲーターが未反映のことがあるので 1 フレーム待つ。
         if (!mounted) return;
@@ -239,7 +248,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           leadingAvatar: accountButton == null ? me : null,
           leading: accountButton,
           actions: [if (replyTarget != null) PostBookmarkButton(post: replyTarget, session: session)],
-          onMore: pageTheme == null ? () {} : () => _themeMenu(context, manager, pageTheme),
+          onMore: pageTheme == null ? null : () => _themeMenu(context, manager, pageTheme),
         ),
         body: content,
       )),

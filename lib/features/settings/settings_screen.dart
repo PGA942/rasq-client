@@ -90,7 +90,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Scaffold(
-      appBar: RasqPageHeader(title: l.settingsHomeTitle, onMore: () {}),
+      appBar: RasqPageHeader(title: l.settingsHomeTitle),
       body: Column(
         children: [
           Padding(

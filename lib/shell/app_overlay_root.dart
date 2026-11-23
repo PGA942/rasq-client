@@ -8,6 +8,7 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import '../app/providers.dart';
 import '../app/router.dart';
 import 'column_layout.dart';
+import '../features/theme/theme_display.dart' show columnThemesProvider;
 import 'third_column.dart';
 
 /// stick FOW の根本を持ち上げる量 = フッターメニューの実高さ (D-047/D-049)。
@@ -77,7 +78,11 @@ class AppOverlayRoot extends ConsumerWidget {
       fowColumns: (ctx) => fowColumnSlotsOf(ctx, thirdColumnOccupied: ref.read(thirdColumnProvider) != null, layout: ref.read(columnLayoutProvider)),
       child: child,
     );
-    host = FowPanelSkin(color: fowSkin.color, decorate: fowSkin.decorate, theme: fowSkin.theme, child: host);
+    // カラムのページが着ているテーマ(スレッドの Atmos など)を、そのカラムから出した FOW にも (ColumnThemes)。
+    final columnThemes = ref.watch(columnThemesProvider);
+    ThemeData? columnTheme(BuildContext ctx, int column) =>
+        columnThemes.values.where((e) => e.column == column).lastOrNull?.data;
+    host = FowPanelSkin(color: fowSkin.color, decorate: fowSkin.decorate, theme: fowSkin.theme, columnTheme: columnThemes.isEmpty ? null : columnTheme, child: host);
     return OverlayScope(
       manager: manager,
       child: CallbackShortcuts(

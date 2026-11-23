@@ -213,7 +213,6 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
         appBar: RasqPageHeader(
           title: context.l10n.listsTitle,
           actions: [RasqIconButton(icon: Icons.download_outlined, onPressed: () => context.push('/lists/import'), tooltip: context.l10n.listsImportTitle)],
-          onMore: () {},
           bottom: RasqTabs(key: const ValueKey('lists.tabs'), items: tabs, showChevron: false),
         ),
         body: Column(children: [
@@ -656,7 +655,6 @@ class FeedTimelineScreen extends ConsumerWidget {
       appBar: RasqPageHeader(
         title: info?.name ?? l10n.listsFeedDefaultTitle,
         bottom: RasqTabs(items: [RasqTabItem(l10n.listsTabPosts, chevron: false), RasqTabItem(l10n.listsTabTopics, chevron: false)]),
-        onMore: () {},
         actions: [
           FeedSaveButton(uri: uri, size: 20),
           RasqIconButton(
@@ -803,7 +801,7 @@ class _ListImportScreenState extends ConsumerState<ListImportScreen> {
     final l10n = context.l10n;
     final searchHint = bluesky && hasRasq ? l10n.listsImportSearchHintBoth : (bluesky ? l10n.listsImportSearchHintFeeds : l10n.listsImportSearchHintRasq);
     return Scaffold(
-      appBar: RasqPageHeader(title: l10n.listsImportTitle, onMore: () {}),
+      appBar: RasqPageHeader(title: l10n.listsImportTitle),
       body: ListView(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 4),

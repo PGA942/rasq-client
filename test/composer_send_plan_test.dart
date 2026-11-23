@@ -247,6 +247,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(sessionOf(plugin, me).lastDraft?.text, 'これみて https://example.test/a');
   });
+
+  testWidgets('返信コンポーザーを閉じたときのカラムを知らせる(最後に動かしたカラムに次の返信コンポーザーを出すため)', (tester) async {
+    final (c, _) = await pumpApp(tester);
+    final manager = c.read(overlayManagerProvider);
+    int? closedIn;
+    final target = post('p1');
+    unawaited(showComposerWith(ComposeReply(target), manager: manager, router: c.read(routerProvider), resident: true, column: 0, onClosedInColumn: (col) => closedIn = col));
+    await tester.pumpAndSettle();
+    // ユーザーがほかのカラムへ動かした(ホストの精算が columnIndex を書き換える)。
+    manager.entries.firstWhere((e) => e.id == composerFowId).fow!.columnIndex = 1;
+    manager.close(composerFowId);
+    await tester.pumpAndSettle();
+    expect(closedIn, 1);
+  });
 }
 
 /// 変えられる見守りの関所。
@@ -256,4 +270,5 @@ class _GateBox extends Notifier<ChildGate> {
   @override
   ChildGate build() => initial;
   void set(ChildGate g) => state = g;
+
 }

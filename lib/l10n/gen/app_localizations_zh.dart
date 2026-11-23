@@ -3004,6 +3004,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeMfmFnPlain => '禁用装饰';
 
   @override
+  String get composeMfmSectionFunctions => '函数(\$[…])';
+
+  @override
+  String get composeMfmSectionMarkup => '格式(**、<i> 等)';
+
+  @override
+  String get composeMfmItalicTagDescription => '以 <i>斜体</i> 显示';
+
+  @override
+  String get composeMfmQuoteName => '引用';
+
+  @override
+  String get composeMfmQuoteDescription => '在行首加 > 引用';
+
+  @override
   String get composeMfmFnFont => '更改字体';
 
   @override
@@ -25069,6 +25084,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get composeMfmFnPlain => '停用裝飾';
+
+  @override
+  String get composeMfmSectionFunctions => '函式(\$[…])';
+
+  @override
+  String get composeMfmSectionMarkup => '格式(**、<i> 等)';
+
+  @override
+  String get composeMfmItalicTagDescription => '以 <i>斜體</i> 顯示';
+
+  @override
+  String get composeMfmQuoteName => '引用';
+
+  @override
+  String get composeMfmQuoteDescription => '在行首加 > 引用';
 
   @override
   String get composeMfmFnFont => '變更字型';

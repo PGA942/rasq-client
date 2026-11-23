@@ -752,6 +752,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeMfmFnX2': [],
     'composeMfmFnX3': [],
     'composeMfmFnX4': [],
+    'composeMfmItalicTagDescription': [],
     'composeMfmMarkdownBoldDescription': [],
     'composeMfmMarkdownBoldName': [],
     'composeMfmMarkdownCodeBlockDescription': [],
@@ -798,10 +799,14 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeMfmPropSpinY': [],
     'composeMfmPropTadaSpeed': [],
     'composeMfmPropTwitchSpeed': [],
+    'composeMfmQuoteDescription': [],
+    'composeMfmQuoteName': [],
     'composeMfmSample': [],
     'composeMfmSampleRuby': [],
     'composeMfmSampleWithEmoji': ['emoji'],
     'composeMfmSearchButton': [],
+    'composeMfmSectionFunctions': [],
+    'composeMfmSectionMarkup': [],
     'composeModerationDelay': ['seconds'],
     'composeMultiLinked': [],
     'composeMultiNormal': [],
@@ -8400,6 +8405,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get composeMfmFnX4 => RasqLangOverride.text(localeName, domain, 'composeMfmFnX4') ?? base.composeMfmFnX4;
 
   @override
+  String get composeMfmItalicTagDescription => RasqLangOverride.text(localeName, domain, 'composeMfmItalicTagDescription') ?? base.composeMfmItalicTagDescription;
+
+  @override
   String get composeMfmMarkdownBoldDescription => RasqLangOverride.text(localeName, domain, 'composeMfmMarkdownBoldDescription') ?? base.composeMfmMarkdownBoldDescription;
 
   @override
@@ -8538,6 +8546,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get composeMfmPropTwitchSpeed => RasqLangOverride.text(localeName, domain, 'composeMfmPropTwitchSpeed') ?? base.composeMfmPropTwitchSpeed;
 
   @override
+  String get composeMfmQuoteDescription => RasqLangOverride.text(localeName, domain, 'composeMfmQuoteDescription') ?? base.composeMfmQuoteDescription;
+
+  @override
+  String get composeMfmQuoteName => RasqLangOverride.text(localeName, domain, 'composeMfmQuoteName') ?? base.composeMfmQuoteName;
+
+  @override
   String get composeMfmSample => RasqLangOverride.text(localeName, domain, 'composeMfmSample') ?? base.composeMfmSample;
 
   @override
@@ -8548,6 +8562,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get composeMfmSearchButton => RasqLangOverride.text(localeName, domain, 'composeMfmSearchButton') ?? base.composeMfmSearchButton;
+
+  @override
+  String get composeMfmSectionFunctions => RasqLangOverride.text(localeName, domain, 'composeMfmSectionFunctions') ?? base.composeMfmSectionFunctions;
+
+  @override
+  String get composeMfmSectionMarkup => RasqLangOverride.text(localeName, domain, 'composeMfmSectionMarkup') ?? base.composeMfmSectionMarkup;
 
   @override
   String composeModerationDelay(int seconds) => RasqLangOverride.text(localeName, domain, 'composeModerationDelay', {'seconds': seconds}) ?? base.composeModerationDelay(seconds);

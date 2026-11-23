@@ -390,4 +390,14 @@ void main() {
     final bold = markdownFunctions.firstWhere((f) => f.name == '太字');
     expect(mfmSnippet(bold, {}), ('**', '**'));
   });
+
+  test(r'MFM ピッカー: $[…] でない書式(** / <i> / ~~ / コード / 引用 / リンク)も選べる', () {
+    final markup = {for (final f in mfmMarkupFunctions) f.prefix: mfmSnippet(f, {})};
+    expect(markup['**'], ('**', '**'));
+    expect(markup['<i>'], ('<i>', '</i>'));
+    expect(markup['~~'], ('~~', '~~'));
+    expect(markup['> '], ('> ', ''));
+    expect(markup['['], ('[', '](url)'));
+    expect(markup.keys, containsAll(['`', '```\n']));
+  });
 }

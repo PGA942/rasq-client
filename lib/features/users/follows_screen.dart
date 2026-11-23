@@ -27,7 +27,7 @@ class FollowsScreen extends ConsumerWidget {
       length: 2,
       initialIndex: initialFollowers ? 1 : 0,
       child: Scaffold(
-        appBar: RasqPageHeader(title: user?.displayName ?? context.l10n.usersFollowsTitle, onMore: () {}, bottom: RasqTabs(items: tabs)),
+        appBar: RasqPageHeader(title: user?.displayName ?? context.l10n.usersFollowsTitle, bottom: RasqTabs(items: tabs)),
         body: TabBarView(children: [
           _List(k: (id: userId, followers: false, account: acct)),
           _List(k: (id: userId, followers: true, account: acct)),

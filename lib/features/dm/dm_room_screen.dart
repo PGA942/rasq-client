@@ -79,7 +79,6 @@ class _DmRoomScreenState extends ConsumerState<DmRoomScreen> {
     return Scaffold(
       appBar: RasqPageHeader(
         title: title,
-        onMore: () {},
         // このページだけの DM 設定 (D-127: 未設定なら tl.dm の共通設定が効く)。
         actions: [RasqIconButton(icon: Icons.settings, size: 20, tooltip: context.l10n.dmRoomSettings, onPressed: () => context.push(Routes.tlConfig('tl.${kind.id}')))],
       ),

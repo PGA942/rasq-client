@@ -3306,6 +3306,26 @@
   "@composeMfmFnPlain": {
     "description": "MFM の関数 plain の説明"
   },
+  "composeMfmSectionFunctions": "関数($[…])",
+  "@composeMfmSectionFunctions": {
+    "description": "MFM ピッカーの見出し: $[…] の関数"
+  },
+  "composeMfmSectionMarkup": "書式(** や <i> など)",
+  "@composeMfmSectionMarkup": {
+    "description": "MFM ピッカーの見出し: $[…] でない書式"
+  },
+  "composeMfmItalicTagDescription": "<i>斜体</i> で表示",
+  "@composeMfmItalicTagDescription": {
+    "description": "MFM ピッカーの <i> の説明"
+  },
+  "composeMfmQuoteName": "引用",
+  "@composeMfmQuoteName": {
+    "description": "MFM ピッカーの > 引用の名前"
+  },
+  "composeMfmQuoteDescription": "行の頭に > を付けて引用",
+  "@composeMfmQuoteDescription": {
+    "description": "MFM ピッカーの > 引用の説明"
+  },
   "composeMfmFnFont": "書体を変える",
   "@composeMfmFnFont": {
     "description": "MFM の関数 font の説明"

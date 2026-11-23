@@ -3025,6 +3025,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeMfmFnPlain => '装飾を無効化';
 
   @override
+  String get composeMfmSectionFunctions => '関数(\$[…])';
+
+  @override
+  String get composeMfmSectionMarkup => '書式(** や <i> など)';
+
+  @override
+  String get composeMfmItalicTagDescription => '<i>斜体</i> で表示';
+
+  @override
+  String get composeMfmQuoteName => '引用';
+
+  @override
+  String get composeMfmQuoteDescription => '行の頭に > を付けて引用';
+
+  @override
   String get composeMfmFnFont => '書体を変える';
 
   @override

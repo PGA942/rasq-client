@@ -28,7 +28,7 @@ class FollowRequestsScreen extends ConsumerWidget {
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
-        appBar: RasqPageHeader(title: context.l10n.usersFollowRequestsTitle, onMore: () {}, bottom: RasqTabs(items: tabs)),
+        appBar: RasqPageHeader(title: context.l10n.usersFollowRequestsTitle, bottom: RasqTabs(items: tabs)),
         body: list.when(
           loading: () => const RasqLoading(),
           error: (e, _) => RasqErrorView(code: e is SnsApiException ? e.code : ErrorCode.internalServerError.copyWith(message: '$e'), onRetry: () => ref.invalidate(followRequestsProvider), retryLabel: context.l10n.usersReload),

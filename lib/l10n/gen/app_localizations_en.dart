@@ -3198,6 +3198,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeMfmFnPlain => 'Disable formatting';
 
   @override
+  String get composeMfmSectionFunctions => 'Functions (\$[…])';
+
+  @override
+  String get composeMfmSectionMarkup => 'Formatting (**, <i> …)';
+
+  @override
+  String get composeMfmItalicTagDescription => 'Shows <i>italic</i>';
+
+  @override
+  String get composeMfmQuoteName => 'Quote';
+
+  @override
+  String get composeMfmQuoteDescription =>
+      'Quote with > at the start of the line';
+
+  @override
   String get composeMfmFnFont => 'Change font';
 
   @override

@@ -76,12 +76,17 @@ const composerFowId = 'fow.composer';
 /// 残っていればそちらを優先する。
 /// [postAs] は投稿先アカウントの初期値(共有 FOW で選んだアカウント、D-170)。
 /// [rasqTarget] = RASQ 指定で開く (D-275。アカウントページの「RASQ に投稿」から)。
-Future<Post?> showComposer(WidgetRef ref, ComposeTarget target, {bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false}) =>
-    showComposerWith(manager: ref.read(overlayManagerProvider), router: ref.read(routerProvider), target, resident: resident, onPosted: onPosted, column: column, initialText: initialText, postAs: postAs, initialFiles: initialFiles, rasqTarget: rasqTarget);
+Future<Post?> showComposer(WidgetRef ref, ComposeTarget target, {bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, ValueChanged<int>? onClosedInColumn}) =>
+    showComposerWith(manager: ref.read(overlayManagerProvider), router: ref.read(routerProvider), target, resident: resident, onPosted: onPosted, column: column, initialText: initialText, postAs: postAs, initialFiles: initialFiles, rasqTarget: rasqTarget, onClosedInColumn: onClosedInColumn);
+
+/// 最後に動かした返信コンポーザーのカラム (ユーザー指定 2026-11-23「最後に操作した返信コンポーザーを出せるカラムに出現する」)。
+/// 返信コンポーザーをページのカラムからほかのカラムへ動かして閉じたら(ページを移ったら)覚え、次のスレッドの返信コンポーザーは
+/// そのカラムに出す。ページのカラムのまま閉じたら忘れる。カラムが無くなっていれば、ホストがいちばん近いカラムに収める。
+int? lastReplyComposerColumn;
 
 /// [showComposer] の本体 (D-225): Widget の外(RAi の関数 `post.reply` などのオートフィル)からも
 /// 開けるよう、[OverlayManager] と [GoRouter] を直接受ける。
-Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager manager, required GoRouter router, bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false}) async {
+Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager manager, required GoRouter router, bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, ValueChanged<int>? onClosedInColumn}) async {
   // 返信 / ダイレクト投稿は **stick FOW** (D-047): ヘッダー無しで根本が
   // フッターメニュー/キーボードの上に貼り付き、タップ(フォーカス)すると
   // ヘッダーと返信先タイルが上から割り込んでくる(書き込み領域とアクション
@@ -141,6 +146,8 @@ Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager ma
   } finally {
     if (stick) router.routerDelegate.removeListener(onNavigate);
     manager.closeOwnedBy(composerFowId);
+    // 閉じたときのカラム(壁付けにしていたら知らせない)。
+    if (spec.pinnedWall == 0) onClosedInColumn?.call(spec.columnIndex);
   }
 }
 
