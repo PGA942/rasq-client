@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/shell/header_account_button.dart' show AccountPickerMorph, AccountPickerPanel;
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
@@ -182,5 +183,29 @@ void main() {
     expect(picker, findsOneWidget);
     expect(Theme.of(tester.element(picker)).brightness, Brightness.dark);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('アカウントの選択: 幅は 1 つの値、押したボタンの丸から広がって出て、閉じるときは縮んで消える', (tester) async {
+    final c = await pump(tester);
+    c.read(routerProvider).go('${Routes.search}/trend/${Uri.encodeComponent('打上会')}');
+    await tester.pumpAndSettle();
+    final button = find.byKey(const ValueKey('trend.accountButton'));
+    await tester.tap(button);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+    final morph = find.byType(AccountPickerMorph);
+    expect(morph, findsOneWidget);
+    // 出始めは丸(中身はまだ見えない)。
+    final opacity = tester.widget<Opacity>(find.descendant(of: morph, matching: find.byType(Opacity)).first);
+    expect(opacity.opacity, lessThan(0.5));
+    await tester.pumpAndSettle();
+    final picker = find.byKey(const ValueKey('trend.account.picker'));
+    expect(tester.getSize(picker).width, inInclusiveRange(280, AccountPickerPanel.width), reason: '1 つの幅(狭ければ入る幅まで)');
+    // 閉じる(^)は縮んでから消える。
+    await tester.tap(find.byKey(const ValueKey('trend.account.close')));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(picker, findsOneWidget, reason: '縮んでいる途中');
+    await tester.pumpAndSettle();
+    expect(picker, findsNothing);
   });
 }
