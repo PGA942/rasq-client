@@ -98,6 +98,50 @@ void main() {
     }
   });
 
+  testWidgets('面を押して上の操作を消すと、下側の FOW も消える。もう一度押すと両方戻る。1 カラムでは < の横に投稿した人のタイル', (tester) async {
+    final (c, _) = await open(tester, media: [image]);
+    final manager = c.read(overlayManagerProvider);
+    expect(manager.contains(viewerFowId), isTrue);
+    expect(find.byKey(const ValueKey('viewer.author.inline')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('viewer.author.inline')), matching: find.text('テスター')), findsOneWidget);
+    final back = tester.getRect(find.byTooltip('戻る'));
+    expect(tester.getRect(find.byKey(const ValueKey('viewer.author.inline'))).left, greaterThan(back.right - 1));
+    final center = tester.getCenter(find.byType(MediaViewerScreen)) - const Offset(0, 200);
+    await tester.tapAt(center);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('戻る'), findsNothing);
+    expect(manager.contains(viewerFowId), isFalse, reason: '上の操作と一緒に FOW も消える');
+    expect(find.byKey(const ValueKey('viewer.author.inline')), findsNothing);
+    await tester.tapAt(center);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('戻る'), findsOneWidget);
+    expect(manager.contains(viewerFowId), isTrue);
+  });
+
+  testWidgets('2 カラムでは、投稿した人のタイルを下側の FOW と逆のカラムに浮かべ、FOW を伸ばし始めたら隠す', (tester) async {
+    final (c, _) = await open(tester, media: [image], size: const Size(2000, 1390));
+    final manager = c.read(overlayManagerProvider);
+    final spec = manager.entries.firstWhere((e) => e.id == viewerFowId).fow!;
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const ValueKey('viewer.author.side'));
+    expect(tile, findsOneWidget);
+    expect(find.byKey(const ValueKey('viewer.author.inline')), findsNothing);
+    final r = spec.laidOut!;
+    final t = tester.getRect(tile);
+    final screenW = tester.getSize(find.byType(MediaViewerScreen)).width;
+    if (r.center.dx < screenW / 2) {
+      expect(t.left, greaterThanOrEqualTo(screenW / 2), reason: 'FOW が左なら右に');
+    } else {
+      expect(t.right, lessThanOrEqualTo(screenW / 2), reason: 'FOW が右なら左に');
+    }
+    spec.heightFactor.value = spec.heightStops.first + 0.1;
+    await tester.pumpAndSettle();
+    expect(tile, findsNothing, reason: '伸ばし始めたら隠す');
+    spec.heightFactor.value = spec.heightStops.first;
+    await tester.pumpAndSettle();
+    expect(tile, findsOneWidget);
+  });
+
   testWidgets('下向きにスワイプすると閉じる(短ければ戻る)', (tester) async {
     await open(tester, media: [image]);
     final face = find.byKey(viewerMediaInsetKey);

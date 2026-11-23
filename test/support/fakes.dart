@@ -34,6 +34,9 @@ class FakeSnsPlugin extends SnsPlugin {
   /// 開いたセッション(テストから、送ったリアクションを見る)。
   final List<FakeSnsSession> opened = [];
 
+  /// 渡すと、人の投稿(`userPosts`)をこの件数ずつのページに分けて返す(続きのカーソル付き)。
+  int? userPostsPageSize;
+
   /// SNS 側のブックマーク(Misskey のお気に入りと同じ `favorite` / genreTag `Bookmark`)を持つか (D-342)。
   final bool bookmark;
   @override
@@ -54,7 +57,7 @@ class FakeSnsPlugin extends SnsPlugin {
   Future<AuthFlow> beginAuth(String host, {Uri? callback}) => throw UnimplementedError();
   @override
   SnsSession open(AccountSession session) {
-    final s = FakeSnsSession(session, posts(session.account), feeds: feeds, kind: kind, localEmojis: localEmojis, reactionActionId: reactionActionId, bookmark: bookmark, trends: trends, ads: ads, remoteMutedWords: mutedWords);
+    final s = FakeSnsSession(session, posts(session.account), feeds: feeds, kind: kind, localEmojis: localEmojis, reactionActionId: reactionActionId, bookmark: bookmark, trends: trends, ads: ads, remoteMutedWords: mutedWords)..userPostsPageSize = userPostsPageSize;
     s
       ..profiles = profiles
       ..failingUsers = failingUsers;
@@ -261,10 +264,22 @@ class FakeSnsSession extends SnsSessionBase {
   }
   /// 人の投稿を取りに来た回数(関連 TL のゲスト D-046 など。D-508 のテスト)。
   int userPostsFetches = 0;
+
+  /// 渡すと、人の投稿をこの件数ずつのページに分ける(カーソル = 次の位置)。
+  int? userPostsPageSize;
   @override
   Future<Page<Post>> userPosts(String id, {String? cursor, int limit = 20, UserPostsFilter filter = UserPostsFilter.posts}) async {
     userPostsFetches++;
-    return Page(items: _posts.where((p) {
+    final all = _userPosts(id, filter);
+    final size = userPostsPageSize;
+    if (size == null) return Page(items: all);
+    final from = int.tryParse(cursor ?? '') ?? 0;
+    final to = (from + size).clamp(0, all.length);
+    return Page(items: all.sublist(from.clamp(0, all.length), to), nextCursor: to < all.length ? '$to' : null);
+  }
+
+  List<Post> _userPosts(String id, UserPostsFilter filter) {
+    return _posts.where((p) {
         if (p.author.id != id) return false;
         final isReply = p.replyTo != null || p.replyToId != null;
         final isQuote = p.quote != null && p.body.isNotEmpty;
@@ -276,7 +291,7 @@ class FakeSnsSession extends SnsSessionBase {
           UserPostsFilter.posts => !isReply && !isQuote,
           UserPostsFilter.withReplies => true,
         };
-      }).toList());
+      }).toList();
   }
   @override
   Future<Page<UserSummary>> followers(String id, {String? cursor, int limit = 20}) async => Page(items: _posts.map((p) => p.author).toSet().toList());

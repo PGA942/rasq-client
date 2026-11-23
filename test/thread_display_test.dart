@@ -74,7 +74,7 @@ void main() {
       id: id, account: acc, author: author, createdAt: DateTime(2026, 11, 22), body: body, replyToId: parent, replyTo: replyTo, contentWarning: cw, media: media, counts: counts);
   MediaItem gif(String id, {bool sensitive = false}) => MediaItem(id: id, type: MediaType.gif, url: Uri.parse('https://example.test/$id.gif'), sensitive: sensitive);
 
-  Future<void> pump(WidgetTester tester, List<Post> timeline, {Thread? thread, List<Uri>? fetched}) async {
+  Future<void> pump(WidgetTester tester, List<Post> timeline, {Thread? thread, Map<String, Thread> others = const {}, List<Uri>? fetched}) async {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -82,7 +82,7 @@ void main() {
       overrides: [
         sessionStorageProvider.overrideWithValue(MemorySessionStorage({SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': acc.key})})),
         pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => timeline))),
-        if (thread != null) threadProvider.overrideWith((ref, k) async => thread),
+        if (thread != null) threadProvider.overrideWith((ref, k) async => others[k.id] ?? thread),
         webColumnWebViewSupportedProvider.overrideWithValue(false),
         oembedClientProvider.overrideWithValue(OEmbedClient(MockClient((r) async {
           fetched?.add(r.url);
@@ -156,13 +156,45 @@ void main() {
     await pump(tester, [p], thread: Thread(post: p, descendants: [a, b, c, a1]));
     await tester.tap(find.text('開いた投稿'));
     await tester.pumpAndSettle();
-    for (final id in ['a', 'b', 'c']) {
-      expect(inReply(id, 'postTile.threadAbove'), findsOneWidget, reason: id);
+    for (final id in ['a', 'a1', 'b', 'c']) {
+      expect(inReply(id, 'postTile.threadAbove'), findsWidgets, reason: id);
     }
+    expect(inReply('a1', 'postTile.threadBelow'), findsNothing);
     expect(inReply('a', 'postTile.threadBelow'), findsOneWidget);
     expect(inReply('b', 'postTile.threadBelow'), findsNothing);
-    expect(inReply('c', 'postTile.threadBelow'), findsOneWidget);
-    expect(inReply('a1', 'postTile.threadBelow'), findsNothing);
+    expect(inReply('c', 'postTile.threadBelow.dashed'), findsOneWidget);
+  });
+
+  testWidgets('返信が 1 件ならそのまま続けて読み込み、2 件以上なら直下に「さらに表示」(線は点線)。押すとその場に広がる', (tester) async {
+    final p = post('p', '開いた投稿');
+    final one = post('one', '返信が 1 件', parent: 'p', counts: {'reply': 1});
+    final many = post('many', '返信が 2 件', parent: 'p', counts: {'reply': 2});
+    final oneKid = post('one1', '読み込んだ返信', parent: 'one');
+    final m1 = post('m1', '広げた返信 1', parent: 'many');
+    final m2 = post('m2', '広げた返信 2', parent: 'many');
+    await pump(tester, [p], thread: Thread(post: p, descendants: [one, many]), others: {
+      'one': Thread(post: one, descendants: [oneKid]),
+      'many': Thread(post: many, descendants: [m1, m2]),
+    });
+    await tester.tap(find.text('開いた投稿'));
+    await tester.pumpAndSettle();
+    // 1 件: スレッドに無くても、その投稿のスレッドを読んでそのまま出す(ボタンは無い)。
+    expect(find.text('読み込んだ返信'), findsOneWidget);
+    expect(find.byKey(ValueKey('threadReply.more.${one.key}')), findsNothing);
+    expect(inReply('one', 'postTile.threadBelow'), findsOneWidget);
+    // 2 件以上: 直下に「さらに表示」、線は点線。まだ読まない。
+    final more = find.byKey(ValueKey('threadReply.more.${many.key}'));
+    expect(more, findsOneWidget);
+    expect(inReply('many', 'postTile.threadBelow.dashed'), findsOneWidget);
+    expect(find.text('広げた返信 1'), findsNothing);
+    // 全体の下の(押しても何もしない)「さらに表示」は無くなった。
+    expect(find.text('さらに表示'), findsOneWidget);
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    expect(find.text('広げた返信 1'), findsOneWidget);
+    expect(find.text('広げた返信 2'), findsOneWidget);
+    expect(more, findsNothing);
+    expect(inReply('many', 'postTile.threadBelow.dashed'), findsNothing);
   });
 
   testWidgets('省略表示: 高さ 80、アイコンの隣に正方形の見本、押すとその場でふつうの形 (D-650)', (tester) async {

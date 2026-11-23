@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 /// TL などの右端の、つまんで動かせるバー (D-651)。スクロールすると出て、しばらくすると消える。
 /// つまみを引くと一気に動ける。高さの違う行は読むまで分からないので、つまみの長さと位置は目安(読むにつれて動く)。
 class RasqSlideBar extends StatelessWidget {
-  const RasqSlideBar({super.key, required this.controller, required this.child});
+  const RasqSlideBar({super.key, this.controller, required this.child});
 
-  final ScrollController controller;
+  /// null = 近くの [PrimaryScrollController](NestedScrollView の中のタブのリストなど、自分の controller を持てないもの)。
+  final ScrollController? controller;
   final Widget child;
 
   @override

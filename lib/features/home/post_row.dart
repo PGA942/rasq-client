@@ -78,7 +78,7 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.initiallyExpanded = false, this.repostedBy});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.threadBelowDashed = false, this.initiallyExpanded = false, this.repostedBy});
 
   final Post post;
   final List<ActionDescriptor> actions;
@@ -121,6 +121,9 @@ class PostRow extends ConsumerStatefulWidget {
   /// スレッドの線 (D-649): 上から来る / 下の返信へ伸びる。
   final bool threadAbove;
   final bool threadBelow;
+
+  /// 下へ伸びる線を点線に(返信が畳まれていて、すぐ下に「さらに表示」があるとき)。
+  final bool threadBelowDashed;
 
   /// リノートの行に出す人(null = [post] の `repostedBy`)。スレッドの画面は、リノートを開いても中身の投稿を読み直すので、
   /// 開いたリノートの人をここで渡す(表示だけ。取り消しなどの判定は [post] のまま)。
@@ -458,6 +461,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       dense: widget.dense,
       threadAbove: widget.threadAbove || (widget.inThread && widget.showReplyParent && post.replyTo != null),
       threadBelow: widget.threadBelow,
+      threadBelowDashed: widget.threadBelowDashed,
       content: content,
       media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? RasqMediaGrid(items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => showVideoFow(ref, mediaItems[i], post: post, column: fowColumnOf(context))) : null,
       poll: !collapsible && !hasCw && post.poll != null ? PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: widget.shareEnd == null) : null,

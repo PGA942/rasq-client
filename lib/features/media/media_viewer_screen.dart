@@ -187,6 +187,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
       maxWidth: viewerFowMaxWidth, // 下側中央 (D-326)
     );
     spec.heightFactor.addListener(_syncBarrier);
+    spec.heightFactor.addListener(_syncExpanding);
     // FOW の伸び縮み / 移動に追従 (D-326)。
     for (final l in _geometryOf(spec)) {
       l.addListener(_scheduleRelayout);
@@ -381,6 +382,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
         l.removeListener(_scheduleRelayout);
       }
       spec.heightFactor.removeListener(_syncBarrier);
+      spec.heightFactor.removeListener(_syncExpanding);
     }
     for (final c in _zoom.values) {
       c.dispose();
@@ -419,6 +421,27 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
       barrierEnabled: _barrier,
       builder: (_, _) => _ViewerPanel(slideAt: _slide, page: _page, sessionOf: _session, isOpen: (i) => _gate(i) == _ViewerGate.open, spec: _spec),
     );
+  }
+
+  /// 下側の FOW を折りたたみより伸ばし始めたか(2 カラムの投稿した人のタイルは、伸ばし始めたら隠す)。
+  bool _expanding = false;
+  void _syncExpanding() {
+    final stops = _spec.heightStops;
+    final collapsed = stops.isEmpty ? viewerFowCollapsedFactor : stops.first;
+    final v = _spec.heightFactor.value > collapsed + 0.02;
+    if (v != _expanding && mounted) setState(() => _expanding = v);
+  }
+
+  /// 画面の操作の表示切替 (ユーザー指定 2026-11-23「他インターフェースが消えているときにアクションバーの FOW を非表示」):
+  /// 上の操作を消すときは下側の FOW も消し、出すときは一緒に出す。
+  void _toggleChrome(OverlayManager manager) {
+    if (!_chrome) {
+      setState(() => _chrome = true);
+      if (!manager.contains(viewerFowId)) _openPanel();
+      return;
+    }
+    setState(() => _chrome = false);
+    manager.close(viewerFowId);
   }
 
   /// 展開中だけバリア(外側タップで折りたたみ)。折りたたみ中は背面(ページ送り / 動画のタップ)を触れる。
@@ -558,6 +581,13 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
     final post = _post;
     final slide = _slide(_page.value);
     final manager = ref.watch(overlayManagerProvider);
+    // 投稿した人のタイル (ユーザー指定 2026-11-23): 1 カラム = < の横、2 カラム = 下側の FOW と逆のカラムに浮かべる
+    // (FOW を伸ばし始めたら隠す)。どちらも FOW が消えている間は出さない。
+    final wide = MediaQuery.sizeOf(context).width >= RasqSizes.tabletBreakpoint;
+    final fowShown = _chrome && manager.contains(viewerFowId);
+    final fowRect = _specOrNull?.laidOut;
+    final screenW = MediaQuery.sizeOf(context).width;
+    final tileOnRight = fowRect == null || fowRect.center.dx < screenW / 2;
     // 閲覧注意の設定 / 開いた記録が変わったら描き直す (D-510)。
     ref.watch(safetySettingsProvider);
     ref.watch(mediaRevealProvider);
@@ -586,11 +616,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
                 // タップ (D-203): 下側の FOW が消えていれば開き直す(開く手段が無くならないように)。出ていれば上のクロームの表示切替。
                 // 動画の面のタップでは再生を止めない。
                 onTap: () {
-                  if (!manager.contains(viewerFowId)) {
+                  if (_chrome && !manager.contains(viewerFowId)) {
                     _openPanel();
                     return;
                   }
-                  setState(() => _chrome = !_chrome);
+                  _toggleChrome(manager);
                 },
                 // 拡大中は InteractiveViewer のパンに譲る(登録しない)。
                 onVerticalDragUpdate: _zoomed ? null : _onSwipeUpdate,
@@ -658,7 +688,21 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
                 return Row(children: [
                   _Circle(child: RasqIconButton(icon: Icons.arrow_back_ios_new, size: 18, color: Colors.white, onPressed: () => Navigator.of(context).maybePop(), tooltip: context.l10n.mediaViewerBack)),
                   // 枚数はいま見ている投稿の中で (D-565: 投稿をまたいでも、その投稿の何枚目か)。
-                  Expanded(child: post.media.length > 1 ? Text('${slide.media + 1} / ${post.media.length}', key: const ValueKey('viewer.count'), style: const TextStyle(color: Colors.white70), textAlign: TextAlign.center) : const SizedBox.shrink()),
+                  // 1 カラムでは、その欄の左(< の横)に投稿した人のタイル (ユーザー指定 2026-11-23)。下側の FOW が消えている間は出さない。
+                  // 右のボタン群の幅(上の fixed / barMax)は変えない: タイルは枚数の欄の中だけを使う。
+                  Expanded(
+                    child: Row(children: [
+                      if (!wide && fowShown)
+                        Flexible(
+                          flex: 3,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 4),
+                            child: Align(alignment: Alignment.centerLeft, heightFactor: 1, child: _ViewerAuthorTile(key: const ValueKey('viewer.author.inline'), user: post.author, account: post.account.key)),
+                          ),
+                        ),
+                      Expanded(child: post.media.length > 1 ? Text('${slide.media + 1} / ${post.media.length}', key: const ValueKey('viewer.count'), style: const TextStyle(color: Colors.white70), textAlign: TextAlign.center) : const SizedBox.shrink()),
+                    ]),
+                  ),
                   // 全画面アクションバー (D-212 → D-214): `viewer:<accountKey>` の構成。全画面表示プラグインの
                   // トグルもこのバーのボタン(編集画面で並べ替え / 削除 / 検索)。狭ければ横スクロール。
                   ConstrainedBox(
@@ -691,9 +735,54 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
               }),
             ),
           ),
+        if (wide && fowShown && !_expanding)
+          Positioned(
+            top: viewerHeaderBottom(context) + RasqSpacing.sm,
+            left: tileOnRight ? null : RasqSpacing.page,
+            right: tileOnRight ? RasqSpacing.page : null,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: math.min(320, screenW / 2 - RasqSpacing.page * 2)),
+              child: _ViewerAuthorTile(key: const ValueKey('viewer.author.side'), user: post.author, account: post.account.key),
+            ),
+          ),
       ]),
     );
   }
+}
+
+/// 全画面表示の、投稿した人のタイル(アイコン + 名前 + @ハンドル)。押すとその人のページ。
+class _ViewerAuthorTile extends StatelessWidget {
+  const _ViewerAuthorTile({super.key, required this.user, required this.account});
+  final UserSummary user;
+  final String account;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        // 狭いとき(上の操作のボタンが多い)はアイコンだけ、それも入らなければ出さない。
+        if (c.maxWidth < 40) return const SizedBox.shrink();
+        final iconOnly = c.maxWidth < 120;
+        return Material(
+        color: Colors.black.withValues(alpha: 0.45),
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.pushUser(user, account: account),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(4, 4, iconOnly ? 4 : 12, 4),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              RasqAvatar(imageUrl: user.avatarUrl, size: 32, fallbackLabel: user.displayName),
+              if (!iconOnly) const SizedBox(width: RasqSpacing.sm),
+              if (!iconOnly) Flexible(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(user.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                  Text('@${user.handle}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      );
+      });
 }
 
 /// 全画面表示の 1 枚の見せ方 (D-510)。

@@ -81,7 +81,7 @@ class RasqSidebar extends ConsumerWidget {
               child: Row(children: [
                 // RASQ の文字バナー (D-597 で 22 → 32 → 64 に拡大)。版の番号は、いちばん下の「Web コンソール」を引き上げると出る
                 // ([_PullUpVersion]。前はバナーの横に出していた)。
-                // D-624: 右へ 40px。押すと Web コンソール、長押しで版の名前のチップ([_SidebarLogo])。
+                // D-624 → 2026-11-23: 左端を下の SNS アカウントの @ハンドルの列に揃える。押すと Web コンソール、長押しで版の名前のチップ([_SidebarLogo])。
                 Expanded(child: Align(alignment: Alignment.centerLeft, child: _SidebarLogo(onOpen: () => openWebConsole(context, ref, onDone: handle.close)))),
                 // … の左横 (D-272 → D-291): **いま使っていない RASQ アカウント**(ゲスト = 「この端末のみ」のバンドルも含む)を、2 つまで。
                 // 押すと、そのアカウントに切り替える(開いたアカウントページの履歴を出すのは、やめた)。
@@ -217,7 +217,7 @@ class RasqSidebar extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: 6),
         child: Row(children: [
-          RasqSnsPill(account: s.account, showLabel: false, dotSize: 16),
+          RasqSnsPill(key: const ValueKey('sidebar.account.sns'), account: s.account, showLabel: false, dotSize: 16),
           const SizedBox(width: RasqSpacing.sm),
           Expanded(child: Text('${s.account}', style: RasqTypography.bodySmall.copyWith(fontWeight: selected ? FontWeight.w700 : null), overflow: TextOverflow.ellipsis)),
           Builder(builder: (buttonContext) {
@@ -318,12 +318,13 @@ Future<void> openWebConsole(BuildContext context, WidgetRef ref, {VoidCallback? 
   await launchUrl(url, mode: LaunchMode.externalApplication);
 }
 
-/// サイドバーの 📡RASQ (D-624): 左から 40px 寄せて置く。押すと Web コンソール、長押しで版の名前のチップを数秒出す。
+/// サイドバーの 📡RASQ (D-624): 左端を、下の SNS アカウントの行の @ハンドルの列(SNS の点 16px + 間 8px のあと)に揃える
+/// (ユーザー指定 2026-11-23「これを揃える」。D-624 で右へ 40px にしたのは寄せすぎだった)。押すと Web コンソール、長押しで版の名前のチップを数秒出す。
 class _SidebarLogo extends StatefulWidget {
   const _SidebarLogo({required this.onOpen});
   final VoidCallback onOpen;
 
-  static const double inset = 40;
+  static const double inset = 16 + RasqSpacing.sm;
 
   @override
   State<_SidebarLogo> createState() => _SidebarLogoState();

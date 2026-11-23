@@ -98,13 +98,18 @@ void main() {
     expect(find.byKey(const ValueKey('home.header.expand')), findsOneWidget);
   });
 
-  testWidgets('D-624: 📡RASQ は左から 40px、長押しで版の名前のチップ', (tester) async {
+  testWidgets('D-624: 📡RASQ の左端は下の SNS アカウントの @ハンドルの列に揃う、長押しで版の名前のチップ', (tester) async {
     await pump(tester, const Size(1280, 800));
     await tester.tap(find.byKey(const ValueKey('rail.avatar')));
     await tester.pumpAndSettle();
     final logo = find.byKey(const ValueKey('sidebar.logo'));
     final sidebar = tester.getRect(find.byType(RasqSidebar));
-    expect(tester.getTopLeft(logo).dx - sidebar.left, greaterThanOrEqualTo(40 + RasqSpacing.page), reason: '前より 40px 右');
+    final sns = find.byKey(const ValueKey('sidebar.account.sns'));
+    if (sns.evaluate().isNotEmpty) {
+      expect(tester.getTopLeft(logo).dx, closeTo(tester.getTopRight(sns.first).dx + RasqSpacing.sm, 1), reason: '@ハンドルの列に揃う');
+    } else {
+      expect(tester.getTopLeft(logo).dx - sidebar.left, closeTo(RasqSpacing.page + 16 + RasqSpacing.sm, 1));
+    }
     expect(find.byKey(const ValueKey('sidebar.logo.versionChip')), findsNothing);
     await tester.longPress(logo);
     await tester.pumpAndSettle();
