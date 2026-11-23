@@ -692,8 +692,11 @@ class _FowTethered extends StatelessWidget {
     final spec = entry.fow ?? FowSpec();
     Widget panel(double progress) => Builder(builder: (context) {
           final scheme = Theme.of(context).colorScheme;
+          // 見出し = つかむ所 ([_TetherHeaderGrip])。
           final header = spec.hasHeader
-              ? SizedBox(
+              ? _TetherHeaderGrip(
+                  spec: spec,
+                  child: SizedBox(
                   key: const ValueKey('rasqOverlay.fow.header'),
                   height: 40,
                   child: Row(children: [
@@ -709,7 +712,7 @@ class _FowTethered extends StatelessWidget {
                     else
                       const SizedBox(width: 56),
                   ]),
-                )
+                ))
               : null;
           final body = tether.fitContent
               ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [?header, Flexible(child: child), ?spec.footer])
@@ -720,7 +723,11 @@ class _FowTethered extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [?header, Expanded(child: child), ?spec.footer]),
                   ),
                 );
-          return TetheredPanel(
+          // 見出しをつかんで動かしている間は、パネルを指に付けて動かす。
+          return AnimatedBuilder(
+            animation: Listenable.merge([spec.moveDx, spec.moveDy]),
+            builder: (context, panel) => Transform.translate(offset: Offset(spec.moveDx.value, spec.moveDy.value), child: panel),
+            child: TetheredPanel(
             key: ValueKey('rasqOverlay.fow.tether.${entry.id}'),
             anchor: anchor,
             bounds: bounds,
@@ -732,7 +739,7 @@ class _FowTethered extends StatelessWidget {
             progress: progress,
             lockSide: tether.liftOwner,
             child: body,
-          );
+          ));
         });
     final theme = spec.theme;
     final panelTheme = FowPanelSkin.of(context)?.theme;
@@ -753,6 +760,53 @@ class _FowTethered extends StatelessWidget {
       builder: (context, t, _) => panel(t),
     ));
   }
+}
+
+/// ボタンにつながった FOW の見出し = つかむ所。つかんで動かすと、離したときに**ボタンとのつながりを外し**、ふつうの FOW
+/// (ハンドルで伸び縮み・上下の付け先・ほかのカラムへ)として置き直す。D-513 でつながった形にしてからハンドルが無く、
+/// 上下にもカラムの間にも動かせなくなっていた。見出しの中のボタン(キャンセル / 決定)は、押すだけならそのまま効く。
+class _TetherHeaderGrip extends StatelessWidget {
+  const _TetherHeaderGrip({required this.spec, required this.child});
+  final FowSpec spec;
+  final Widget child;
+
+  void _reset() {
+    spec.dragging.value = false;
+    spec.moveDx.value = 0;
+    spec.moveDy.value = 0;
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        key: const ValueKey('rasqOverlay.fow.tether.grip'),
+        behavior: HitTestBehavior.translucent,
+        onPanStart: (_) {
+          spec.dragging.value = true;
+          spec.moveDx.value = 0;
+          spec.moveDy.value = 0;
+        },
+        onPanUpdate: (d) {
+          spec.moveDx.value += d.delta.dx;
+          spec.moveDy.value += d.delta.dy;
+        },
+        onPanEnd: (_) {
+          final dx = spec.moveDx.value;
+          final dy = spec.moveDy.value;
+          _reset();
+          // つながりを外す: 以後はボタンの上下にドックするアンカーの FOW。上下はつかんで動かした向き、
+          // ほかのカラムへ動かしたら壁付き(ホストの精算 [FowSpec.settleMove])。
+          spec.tether = null;
+          if (dy != 0) spec.anchorBelow = dy > 0;
+          final settle = spec.settleMove;
+          if (settle != null) {
+            settle(dx, dy);
+          } else {
+            spec.geometryRev.value++;
+          }
+        },
+        onPanCancel: _reset,
+        child: child,
+      );
 }
 
 BorderRadius _fowPanelRadius(FowSpec spec, {required bool anchored, required bool topSide}) => anchored

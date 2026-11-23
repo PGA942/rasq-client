@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
 
+import '../app/providers.dart' show overlayManagerProvider;
 import 'third_column.dart' show PaneScope;
 
 /// カラムを置き換えて開く画面 (D-413): 幅の広い画面(≥840dp)で、ボタンを押したカラム(第2カラム = 0 / 第3カラム = 1)の中身の
@@ -28,6 +30,12 @@ class ColumnTakeoverStore extends Notifier<Map<int, ColumnTakeover>> {
     final t = ColumnTakeover(id: id, builder: builder, done: Completer<Object?>());
     state = {...state, column: t};
     if (prev != null && !prev.done.isCompleted) prev.done.complete(null);
+    // そのカラムのボタンにつながった FOW は、ボタンごと隠れるので閉じる。
+    final manager = ref.read(overlayManagerProvider);
+    for (final e in manager.entries) {
+      final fow = e.fow;
+      if (fow != null && fow.tether != null && fow.anchor != null && fow.columnIndex == column) manager.close(e.id, reason: OverlayCloseReason.host);
+    }
     return t.done.future.then((v) => v is T ? v : null);
   }
 
