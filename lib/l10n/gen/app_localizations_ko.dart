@@ -8898,6 +8898,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingDiscoverGlimpseFailed => '화면을 읽지 못했습니다';
 
   @override
+  String get onboardingDiscoverShareChooserTitle => '화면 공유를 시작했습니다';
+
+  @override
+  String get onboardingDiscoverShareChooserMessage =>
+      '무엇에 쓰시겠어요? (ASTell을 만들어 바로 공유, 녹화해서 작성기에 첨부는 준비 중입니다)';
+
+  @override
+  String get onboardingDiscoverShareChooserFind => '서버 찾기(화면 읽기)';
+
+  @override
+  String get onboardingDiscoverShareChooserStop => '그만두기';
+
+  @override
   String get onboardingDiscoverGlimpseBroadcastDenied =>
       '화면 방송이 시작되지 않았습니다. 읽으려면 다시 누르고 \'방송 시작\'을 선택하세요(방송을 중지하기 직전 3초만 읽습니다)';
 

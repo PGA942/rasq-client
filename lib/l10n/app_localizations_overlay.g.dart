@@ -2445,6 +2445,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingDiscoverSearchMany': ['count'],
     'onboardingDiscoverSearchOne': [],
     'onboardingDiscoverServersHeading': [],
+    'onboardingDiscoverShareChooserFind': [],
+    'onboardingDiscoverShareChooserMessage': [],
+    'onboardingDiscoverShareChooserStop': [],
+    'onboardingDiscoverShareChooserTitle': [],
     'onboardingDiscoverSignupButton': [],
     'onboardingDiscoverTakePhoto': [],
     'onboardingDiscoverTitle': [],
@@ -13494,6 +13498,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get onboardingDiscoverServersHeading => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverServersHeading') ?? base.onboardingDiscoverServersHeading;
+
+  @override
+  String get onboardingDiscoverShareChooserFind => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserFind') ?? base.onboardingDiscoverShareChooserFind;
+
+  @override
+  String get onboardingDiscoverShareChooserMessage => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserMessage') ?? base.onboardingDiscoverShareChooserMessage;
+
+  @override
+  String get onboardingDiscoverShareChooserStop => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserStop') ?? base.onboardingDiscoverShareChooserStop;
+
+  @override
+  String get onboardingDiscoverShareChooserTitle => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverShareChooserTitle') ?? base.onboardingDiscoverShareChooserTitle;
 
   @override
   String get onboardingDiscoverSignupButton => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverSignupButton') ?? base.onboardingDiscoverSignupButton;

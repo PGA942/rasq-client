@@ -8770,6 +8770,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingDiscoverGlimpseFailed => '未能读取屏幕';
 
   @override
+  String get onboardingDiscoverShareChooserTitle => '已开始共享屏幕';
+
+  @override
+  String get onboardingDiscoverShareChooserMessage =>
+      '要用来做什么?(创建 ASTell 直接共享、录制后附加到编辑器,正在准备中)';
+
+  @override
+  String get onboardingDiscoverShareChooserFind => '查找服务器(读取屏幕)';
+
+  @override
+  String get onboardingDiscoverShareChooserStop => '停止';
+
+  @override
   String get onboardingDiscoverGlimpseBroadcastDenied =>
       '屏幕直播未能开始。如需读取，请再次点按并选择“开始直播”（仅读取停止直播前的 3 秒）';
 
@@ -30307,6 +30320,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingDiscoverGlimpseFailed => '未能讀取螢幕';
+
+  @override
+  String get onboardingDiscoverShareChooserTitle => '已開始分享畫面';
+
+  @override
+  String get onboardingDiscoverShareChooserMessage =>
+      '要用來做什麼?(建立 ASTell 直接分享、錄影後附加到編輯器,正在準備中)';
+
+  @override
+  String get onboardingDiscoverShareChooserFind => '尋找伺服器(讀取畫面)';
+
+  @override
+  String get onboardingDiscoverShareChooserStop => '停止';
 
   @override
   String get onboardingDiscoverGlimpseBroadcastDenied =>

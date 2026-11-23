@@ -9,6 +9,7 @@ import '../app/providers.dart';
 import '../app/router.dart';
 import 'column_layout.dart';
 import '../features/theme/theme_display.dart' show columnThemesProvider;
+import '../features/onboarding/screen_share_chooser.dart' show ScreenShareChooserHost;
 import 'third_column.dart';
 
 /// stick FOW の根本を持ち上げる量 = フッターメニューの実高さ (D-047/D-049)。
@@ -83,6 +84,8 @@ class AppOverlayRoot extends ConsumerWidget {
     ThemeData? columnTheme(BuildContext ctx, int column) =>
         columnThemes.values.where((e) => e.column == column).lastOrNull?.data;
     host = FowPanelSkin(color: fowSkin.color, decorate: fowSkin.decorate, theme: fowSkin.theme, columnTheme: columnThemes.isEmpty ? null : columnTheme, child: host);
+    // 何も開いていないときに画面の共有を始めたら、使い道を選ぶ窓 (2026-11-23)。
+    host = ScreenShareChooserHost(child: host);
     return OverlayScope(
       manager: manager,
       child: CallbackShortcuts(

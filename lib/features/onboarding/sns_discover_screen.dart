@@ -33,6 +33,7 @@ import 'discover_image_crop.dart';
 import 'onboarding_previews.dart' show signupFromList;
 import 'page_search_screen.dart';
 import 'screen_glimpse.dart';
+import 'screen_share_chooser.dart' show glimpseListeners;
 import 'server_signup.dart';
 import 'web_snapshot.dart';
 
@@ -410,7 +411,10 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
   void initState() {
     super.initState();
     _glimpseRequests.addListener(_onGlimpseTap);
-    if (_glimpser.native) _glimpseEvents = _glimpser.events.listen(_onGlimpseEvent);
+    if (_glimpser.native) {
+      _glimpseEvents = _glimpser.events.listen(_onGlimpseEvent);
+      glimpseListeners.value++; // 共有の知らせはこの画面が受ける(使い道の窓は出さない)
+    }
     final i = widget.initial;
     final resultId = widget.glimpseResultId;
     if (resultId != null) {
@@ -425,6 +429,7 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
   @override
   void dispose() {
     _glimpseRequests.removeListener(_onGlimpseTap);
+    if (_glimpseEvents != null) glimpseListeners.value--;
     unawaited(_glimpseEvents?.cancel());
     super.dispose();
   }

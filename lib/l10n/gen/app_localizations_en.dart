@@ -9244,6 +9244,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingDiscoverGlimpseFailed => 'Couldn\'t read the screen';
 
   @override
+  String get onboardingDiscoverShareChooserTitle => 'Screen sharing started';
+
+  @override
+  String get onboardingDiscoverShareChooserMessage =>
+      'What is it for? (Sharing into a new ASTell and recording for the composer are coming soon.)';
+
+  @override
+  String get onboardingDiscoverShareChooserFind =>
+      'Find servers (read the screen)';
+
+  @override
+  String get onboardingDiscoverShareChooserStop => 'Stop';
+
+  @override
   String get onboardingDiscoverGlimpseBroadcastDenied =>
       'The screen broadcast didn\'t start. To read the screen, tap again and choose \"Start Broadcast\" (only the last 3 seconds before you stop the broadcast are read)';
 

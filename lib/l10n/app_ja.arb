@@ -10190,6 +10190,22 @@
   "onboardingDiscoverGlimpseStoppedKilled": "画面の読み取りが端末に止められました。もう一度始めてください",
   "onboardingDiscoverGlimpseStoppedEmpty": "画面を読み取れませんでした(写しが取れませんでした)",
   "onboardingDiscoverGlimpseFailed": "画面を読み取れませんでした",
+  "onboardingDiscoverShareChooserTitle": "画面の共有を始めました",
+  "@onboardingDiscoverShareChooserTitle": {
+    "description": "何も開いていないときに画面の共有を始めたときの窓の見出し"
+  },
+  "onboardingDiscoverShareChooserMessage": "何に使いますか?(ASTell を作ってそのまま共有・録画してコンポーザーに添える、は準備中です)",
+  "@onboardingDiscoverShareChooserMessage": {
+    "description": "画面の共有の使い道を選ぶ窓の説明"
+  },
+  "onboardingDiscoverShareChooserFind": "サーバーを探す(画面を読み取る)",
+  "@onboardingDiscoverShareChooserFind": {
+    "description": "画面の共有の使い道: サーバーを探す"
+  },
+  "onboardingDiscoverShareChooserStop": "やめる",
+  "@onboardingDiscoverShareChooserStop": {
+    "description": "画面の共有をやめる"
+  },
   "onboardingDiscoverGlimpseBroadcastDenied": "画面配信を開始できませんでした。もう一度押し「ブロードキャストを開始」を選んでください(停止直前の 3 秒のみ読み取ります)",
   "onboardingDiscoverGlimpseDenied": "画面の読み取りが許可されませんでした。もう一度押し「開始」を選んでください(押下後の 3 秒のみ読み取ります)",
   "onboardingDiscoverGlimpseNotificationsDenied": "通知を出せませんでした。端末の設定で RASQ の通知を許可してください",

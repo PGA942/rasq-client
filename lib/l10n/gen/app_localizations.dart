@@ -14841,6 +14841,30 @@ abstract class AppLocalizations {
   /// **'画面を読み取れませんでした'**
   String get onboardingDiscoverGlimpseFailed;
 
+  /// 何も開いていないときに画面の共有を始めたときの窓の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'画面の共有を始めました'**
+  String get onboardingDiscoverShareChooserTitle;
+
+  /// 画面の共有の使い道を選ぶ窓の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'何に使いますか?(ASTell を作ってそのまま共有・録画してコンポーザーに添える、は準備中です)'**
+  String get onboardingDiscoverShareChooserMessage;
+
+  /// 画面の共有の使い道: サーバーを探す
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバーを探す(画面を読み取る)'**
+  String get onboardingDiscoverShareChooserFind;
+
+  /// 画面の共有をやめる
+  ///
+  /// In ja, this message translates to:
+  /// **'やめる'**
+  String get onboardingDiscoverShareChooserStop;
+
   /// No description provided for @onboardingDiscoverGlimpseBroadcastDenied.
   ///
   /// In ja, this message translates to:

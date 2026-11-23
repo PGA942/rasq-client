@@ -8860,6 +8860,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingDiscoverGlimpseFailed => '画面を読み取れませんでした';
 
   @override
+  String get onboardingDiscoverShareChooserTitle => '画面の共有を始めました';
+
+  @override
+  String get onboardingDiscoverShareChooserMessage =>
+      '何に使いますか?(ASTell を作ってそのまま共有・録画してコンポーザーに添える、は準備中です)';
+
+  @override
+  String get onboardingDiscoverShareChooserFind => 'サーバーを探す(画面を読み取る)';
+
+  @override
+  String get onboardingDiscoverShareChooserStop => 'やめる';
+
+  @override
   String get onboardingDiscoverGlimpseBroadcastDenied =>
       '画面配信を開始できませんでした。もう一度押し「ブロードキャストを開始」を選んでください(停止直前の 3 秒のみ読み取ります)';
 
