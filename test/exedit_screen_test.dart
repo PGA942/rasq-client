@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_client/features/media/exedit/exedit_model.dart';
 import 'package:rasq_client/features/media/exedit/exedit_screen.dart';
 import 'package:rasq_client/l10n/gen/app_localizations.dart';
@@ -11,15 +14,22 @@ void main() {
     tester.view.physicalSize = const Size(1200, 2000);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      theme: RasqTheme.light(),
-      locale: const Locale('ja'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: ExEditScreen(project: p, preview: (_, top, _) {
-        shown.add(top?.id ?? '-');
-        return const ColoredBox(color: Colors.black);
-      }),
+    final manager = OverlayManager();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [overlayManagerProvider.overrideWithValue(manager)],
+      child: MaterialApp(
+        theme: RasqTheme.light(),
+        locale: const Locale('ja'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: OverlayHost(
+          manager: manager,
+          child: ExEditScreen(project: p, preview: (_, top, _) {
+            shown.add(top?.id ?? '-');
+            return const ColoredBox(color: Colors.black);
+          }),
+        ),
+      ),
     ));
     await tester.pumpAndSettle();
   }
@@ -41,7 +51,7 @@ void main() {
     expect(shown.last, 'v2');
   });
 
-  testWidgets('選ぶと効果のパネル、音声を分離すると音声のオブジェクトができる', (tester) async {
+  testWidgets('選ぶと帯から効果の FOW、音声を分離すると音声のオブジェクトができて閉じる', (tester) async {
     await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]), []);
     await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));
     await tester.pumpAndSettle();
@@ -50,6 +60,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('exedit.splitAudio')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('exedit.splitAudio')), findsNothing);
+    expect(find.byKey(const ValueKey('exedit.panel')), findsNothing, reason: '分離で確定して閉じる');
     expect(find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.object.o')), findsOneWidget);
   });
 
@@ -72,7 +83,43 @@ void main() {
     await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]), []);
     await tester.tap(find.byKey(const ValueKey('exedit.addFilter')));
     await tester.pumpAndSettle();
+    final added = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.object.o'));
+    expect(added, findsOneWidget);
+    await tester.tap(added);
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('exedit.brightness')), findsOneWidget);
     expect(find.text('色の補正'), findsWidgets);
+  });
+
+  testWidgets('FOW のキャンセルで開いたときに戻す / OK でそのまま。閉じたあとも選んだまま、右のハンドルで長さ', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]), []);
+    double opacity() => tester.widget<Slider>(find.byKey(const ValueKey('exedit.opacity'))).value;
+    Future<void> open() async {
+      await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));
+      await tester.pumpAndSettle();
+    }
+
+    await open();
+    await tester.drag(find.byKey(const ValueKey('exedit.opacity')), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(opacity(), lessThan(0.5));
+    await tester.tap(find.text('キャンセル'));
+    await tester.pumpAndSettle();
+    await open();
+    expect(opacity(), 1, reason: 'キャンセルで戻る');
+    await tester.drag(find.byKey(const ValueKey('exedit.opacity')), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await open();
+    expect(opacity(), lessThan(0.5), reason: 'OK でそのまま');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    // 閉じたあとも選んだまま: 右のハンドルで 1 秒短く。
+    double width() => tester.getSize(find.byKey(const ValueKey('exedit.object.v1'))).width;
+    final w0 = width();
+    await tester.drag(find.byKey(const ValueKey('exedit.handle.end.v1')), const Offset(-60, 0));
+    await tester.pumpAndSettle();
+    expect(width(), closeTo(w0 - 60, 4));
   });
 }

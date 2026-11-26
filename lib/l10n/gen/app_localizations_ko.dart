@@ -4187,6 +4187,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditSaturation => '채도';
 
   @override
+  String get exEditSpeed => '재생 속도';
+
+  @override
   String get exEditOpenFromEditor => 'ExEdit에서 편집';
 
   @override

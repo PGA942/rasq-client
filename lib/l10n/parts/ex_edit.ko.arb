@@ -42,5 +42,6 @@
   "exEditBrightness": "밝기",
   "exEditContrast": "대비",
   "exEditSaturation": "채도",
+  "exEditSpeed": "재생 속도",
   "exEditOpenFromEditor": "ExEdit에서 편집"
 }

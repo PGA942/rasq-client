@@ -4,12 +4,16 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart' as fs;
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../app/providers.dart' show overlayManagerProvider;
 import '../../../l10n/l10n.dart';
 import '../../../shell/headers.dart' show RasqPageHeader;
 import '../../plugins/media_plugin_panel.dart' show MediaEditResult;
@@ -46,6 +50,14 @@ class _ExEditScreenState extends State<ExEditScreen> {
   String? _error;
   double? _progress;
   int _seq = 0;
+
+  /// 中身が変わった印(オブジェクトの FOW が描き直すため、D-714)。
+  final _rev = ValueNotifier<int>(0);
+
+  void _set(ExEditProject p) {
+    setState(() => _p = p);
+    _rev.value++;
+  }
 
   static const _rowH = 44.0;
   static const _labelW = 72.0;
@@ -91,6 +103,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _rev.dispose();
     for (final c in _players.values) {
       unawaited(c.dispose());
     }
@@ -184,16 +197,36 @@ class _ExEditScreenState extends State<ExEditScreen> {
     while (!p.isFree(layer, o.start, o.length)) {
       layer++;
     }
-    setState(() {
-      _p = p.add(o.copyWith(layer: layer));
-      _selected = o.id;
-    });
+    _set(p.add(o.copyWith(layer: layer)));
+    setState(() => _selected = o.id);
   }
 
   // ── 書き出す ────────────────────────────────────────────────────
 
   Future<void> _export() async {
-    final data = _p?.toRenderData(id: 'exedit-${DateTime.now().microsecondsSinceEpoch}');
+    final p = _p;
+    if (p == null) return;
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    // 再生速度を変えたオブジェクト (D-714): 合成の前に、その速さで書き出し直した素材を作る(合成は速さを変えられない)。
+    final rendered = <String, String>{};
+    final jobs = p.speedJobs(idPrefix: 'exedit-speed-$stamp');
+    if (jobs.isNotEmpty) {
+      setState(() => _progress = null);
+      try {
+        final dir = await getTemporaryDirectory();
+        for (final e in jobs.entries) {
+          final bytes = await pve.ProVideoEditor.instance.renderVideo(e.value);
+          final f = await videoEditTempFile(dir, 'speed-$stamp-${rendered.length}.mp4');
+          await f.writeAsBytes(bytes, flush: true);
+          rendered[e.key] = f.path;
+        }
+      } catch (e) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.exEditExportFailed('$e'))));
+        return;
+      }
+      if (!mounted) return;
+    }
+    final data = p.toRenderData(id: 'exedit-$stamp', speedRendered: rendered);
     if (data == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.exEditNeedVideo)));
       return;
@@ -241,7 +274,6 @@ class _ExEditScreenState extends State<ExEditScreen> {
                   _toolbar(context, p),
                   const Divider(height: 1),
                   Expanded(child: _timeline(context, p)),
-                  if (p.byId(_selected ?? '') case final o?) _panel(context, p, o),
                 ]),
     );
   }
@@ -262,7 +294,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
           key: const ValueKey('exedit.blur'),
           icon: Icon(Icons.blur_on, color: p.blur > 0 ? Theme.of(context).colorScheme.primary : null),
           tooltip: l.exEditSceneBlur,
-          onSelected: (v) => setState(() => _p = p.copyWith(blur: v)),
+          onSelected: (v) => _set(p.copyWith(blur: v)),
           itemBuilder: (_) => [for (final v in const [0.0, 2.0, 5.0, 10.0]) CheckedPopupMenuItem(value: v, checked: p.blur == v, child: Text(v == 0 ? l.exEditBlurOff : '${v.toInt()}'))],
         ),
         IconButton(icon: const Icon(Icons.zoom_out), tooltip: l.exEditZoomOut, onPressed: () => setState(() => _pxPerSec = math.max(15, _pxPerSec / 1.5))),
@@ -343,9 +375,13 @@ class _ExEditScreenState extends State<ExEditScreen> {
       top: 24 + o.layer * _rowH + 4,
       width: math.max(12, _px(o.length)),
       height: _rowH - 8,
-      child: GestureDetector(
+      child: Builder(builder: (barContext) => GestureDetector(
         key: ValueKey('exedit.object.${o.id}'),
-        onTap: () => setState(() => _selected = o.id),
+        // 押すと選び、効果の FOW をこの帯から出す (D-714)。
+        onTap: () {
+          setState(() => _selected = o.id);
+          unawaited(_openPanel(barContext, o.id));
+        },
         // 長押しして動かす: 横 = 時間、縦 = レイヤー。
         onLongPressStart: (d) => setState(() {
           _selected = o.id;
@@ -356,24 +392,78 @@ class _ExEditScreenState extends State<ExEditScreen> {
           final from = _dragFrom, base = _dragObject;
           if (from == null || base == null) return;
           final delta = d.globalPosition - from;
-          setState(() => _p = _p!.move(o.id, start: base.start + _time(delta.dx), layer: base.layer + (delta.dy / _rowH).round()));
+          _set(_p!.move(o.id, start: base.start + _time(delta.dx), layer: base.layer + (delta.dy / _rowH).round()));
         },
         onLongPressEnd: (_) => setState(() {
           _dragFrom = null;
           _dragObject = null;
         }),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
           alignment: Alignment.centerLeft,
           decoration: BoxDecoration(
             color: color.withValues(alpha: o.kind == ExEditKind.video && o.audioSplit ? 0.6 : 0.85),
             borderRadius: BorderRadius.circular(6),
             border: Border.all(color: selected ? scheme.onSurface : Colors.transparent, width: 2),
           ),
-          child: Text(o.name.isEmpty ? o.kind.name : o.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12)),
+          child: Stack(children: [
+            Positioned.fill(left: selected ? 14 : 6, right: selected ? 14 : 6, child: Align(alignment: Alignment.centerLeft, child: Text(o.name.isEmpty ? o.kind.name : o.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12)))),
+            // 両端のハンドル (D-714): 選んだ帯の左右をつまんで、始まり(素材の開始も)/ 長さを変える。
+            if (selected) ...[
+              Positioned(left: 0, top: 0, bottom: 0, child: _handle('exedit.handle.start.${o.id}', (dx) => _set(_p!.trimStart(o.id, _time(dx))))),
+              Positioned(right: 0, top: 0, bottom: 0, child: _handle('exedit.handle.end.${o.id}', (dx) => _set(_p!.trimEnd(o.id, _time(dx))))),
+            ],
+          ]),
         ),
+      )),
+    );
+  }
+
+  Widget _handle(String key, ValueChanged<double> onDx) => GestureDetector(
+        key: ValueKey(key),
+        behavior: HitTestBehavior.opaque,
+        // 指を置いた所から数える(動き出しの遊びのぶんも帯の端が付いてくる)。
+        dragStartBehavior: DragStartBehavior.down,
+        onHorizontalDragUpdate: (d) => onDx(d.delta.dx),
+        child: Container(
+          width: 12,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(3)),
+          child: Container(width: 2, height: 14, color: Colors.black54),
+        ),
+      );
+
+  /// 効果の FOW (D-714、ユーザー指定 2026-11-27「オブジェクトの調節は FOW で」): 選んだ帯から出る。動かすとすぐ効き、
+  /// 「キャンセル」= 開いたときに戻す / 「OK」= そのまま(FOW の作法)。分離・削除は押した時点で確定して閉じる。
+  Future<void> _openPanel(BuildContext barContext, String id) async {
+    final box = barContext.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached) return;
+    final anchor = box.localToGlobal(Offset.zero) & box.size;
+    final manager = ProviderScope.containerOf(context, listen: false).read(overlayManagerProvider);
+    final before = _p;
+    var committed = false;
+    final ok = await manager.showTetheredPanel<bool>(
+      id: 'exedit.object',
+      anchor: anchor,
+      title: _p?.byId(id)?.name ?? '',
+      width: 340,
+      onConfirm: () => true,
+      builder: (ctx) => ValueListenableBuilder<int>(
+        valueListenable: _rev,
+        builder: (ctx, _, _) {
+          final p = _p, o = _p?.byId(id);
+          if (p == null || o == null) return const SizedBox.shrink();
+          return ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.45),
+            child: _panel(ctx, p, o, close: () {
+              committed = true;
+              manager.close('exedit.object');
+            }),
+          );
+        },
       ),
     );
+    if (!mounted) return;
+    if (ok != true && !committed && before != null) _set(before);
   }
 
   Widget _slider(String key, String label, double value, double min, double max, ValueChanged<double> onChanged) => Row(children: [
@@ -383,30 +473,41 @@ class _ExEditScreenState extends State<ExEditScreen> {
       ]);
 
   /// 選んだオブジェクトの効果。
-  Widget _panel(BuildContext context, ExEditProject p, ExEditObject o) {
+  Widget _panel(BuildContext context, ExEditProject p, ExEditObject o, {required VoidCallback close}) {
     final l = context.l10n;
-    void put(ExEditObject next) => setState(() => _p = p.replace(next));
-    final maxLen = (o.sourceLength != null ? o.sourceLength! - o.sourceIn : const Duration(seconds: 60)).inMilliseconds / 1000;
+    void put(ExEditObject next) => _set(p.replace(next));
+    final maxLen = (o.sourceLength != null ? Duration(microseconds: ((o.sourceLength! - o.sourceIn).inMicroseconds / o.speed).floor()) : const Duration(seconds: 60)).inMilliseconds / 1000;
     return Material(
-      elevation: 4,
+      type: MaterialType.transparency,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.32),
+        constraints: const BoxConstraints(),
         child: ListView(key: const ValueKey('exedit.panel'), shrinkWrap: true, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), children: [
           Row(children: [
             Expanded(child: Text(o.name.isEmpty ? o.kind.name : o.name, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis)),
             if (o.kind == ExEditKind.video && !o.audioSplit)
-              TextButton.icon(key: const ValueKey('exedit.splitAudio'), icon: const Icon(Icons.call_split, size: 18), label: Text(l.exEditSplitAudio), onPressed: () => setState(() => _p = p.splitAudio(o.id, newId: _newId()))),
-            IconButton(key: const ValueKey('exedit.delete'), icon: const Icon(Icons.delete_outline), tooltip: l.exEditDelete, onPressed: () => setState(() {
-                  _p = p.remove(o.id);
-                  _selected = null;
-                })),
+              TextButton.icon(key: const ValueKey('exedit.splitAudio'), icon: const Icon(Icons.call_split, size: 18), label: Text(l.exEditSplitAudio), onPressed: () {
+                _set(p.splitAudio(o.id, newId: _newId()));
+                close();
+              }),
+            IconButton(key: const ValueKey('exedit.delete'), icon: const Icon(Icons.delete_outline), tooltip: l.exEditDelete, onPressed: () {
+              _set(p.remove(o.id));
+              setState(() => _selected = null);
+              close();
+            }),
           ]),
           _slider('length', l.exEditLength, o.length.inMilliseconds / 1000, 0.1, math.max(0.1, maxLen), (v) {
             final len = Duration(milliseconds: (v * 1000).round());
             if (p.isFree(o.layer, o.start, len, except: o.id)) put(o.copyWith(length: len));
           }),
           if (o.kind != ExEditKind.filter && o.sourceLength != null)
-            _slider('in', l.exEditSourceIn, o.sourceIn.inMilliseconds / 1000, 0, math.max(0.0, (o.sourceLength! - o.length).inMilliseconds / 1000), (v) => put(o.copyWith(sourceIn: Duration(milliseconds: (v * 1000).round())))),
+            _slider('in', l.exEditSourceIn, o.sourceIn.inMilliseconds / 1000, 0, math.max(0.0, (o.sourceLength! - o.sourceSpan).inMilliseconds / 1000), (v) => put(o.copyWith(sourceIn: Duration(milliseconds: (v * 1000).round())))),
+          // 再生速度 (D-714)。分離した相手(動画 ⇄ 音声)も同じ速さに。
+          if (o.canChangeSpeed)
+            _slider('speed', l.exEditSpeed, o.speed, 0.25, 4, (v) {
+              var next = p.setSpeed(o.id, v);
+              if (o.linkId != null) next = next.setSpeed(o.linkId!, v);
+              _set(next);
+            }),
           if (o.kind == ExEditKind.video) ...[
             _slider('opacity', l.exEditOpacity, o.opacity, 0, 1, (v) => put(o.copyWith(opacity: v))),
             _slider('scale', l.exEditScale, o.scale, 0.1, 2, (v) => put(o.copyWith(scale: v))),

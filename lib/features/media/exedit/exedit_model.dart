@@ -40,6 +40,7 @@ class ExEditObject {
     this.brightness = 0,
     this.contrast = 0,
     this.saturation = 0,
+    this.speed = 1,
   });
 
   final String id;
@@ -83,7 +84,17 @@ class ExEditObject {
   final double contrast;
   final double saturation;
 
+  /// 再生速度 (D-714、0.25〜4)。タイムラインの長さ [length] の間に、素材を `length × speed` ぶん使う。
+  /// 書き出しでは、合成の前にこの速さで書き出し直した素材を使う([ExEditProject.speedJobs])。
+  final double speed;
+
   Duration get end => start + length;
+
+  /// 素材を使う長さ(= タイムラインの長さ × 再生速度)。
+  Duration get sourceSpan => Duration(microseconds: (length.inMicroseconds * speed).round());
+
+  /// 再生速度を変えられるか: 動画と、動画から分離した音声(素材が動画なので書き出し直せる)。
+  bool get canChangeSpeed => kind == ExEditKind.video || (kind == ExEditKind.audio && linkId != null);
 
   bool get isTransformed => x != 0 || y != 0 || scale != 1;
 
@@ -104,6 +115,7 @@ class ExEditObject {
     double? brightness,
     double? contrast,
     double? saturation,
+    double? speed,
   }) =>
       ExEditObject(
         id: id,
@@ -126,6 +138,7 @@ class ExEditObject {
         brightness: brightness ?? this.brightness,
         contrast: contrast ?? this.contrast,
         saturation: saturation ?? this.saturation,
+        speed: speed ?? this.speed,
       );
 }
 
@@ -179,6 +192,71 @@ class ExEditProject {
     return replace(o.copyWith(start: s, layer: l));
   }
 
+  /// 右の端のハンドル (D-714): 長さを [delta] だけ変える。素材の残り・次のオブジェクト・0.1 秒より短くはしない。
+  ExEditProject trimEnd(String id, Duration delta) {
+    final o = byId(id);
+    if (o == null) return this;
+    var len = o.length + delta;
+    const minLen = Duration(milliseconds: 100);
+    if (len < minLen) len = minLen;
+    if (o.sourceLength != null) {
+      final maxLen = Duration(microseconds: ((o.sourceLength! - o.sourceIn).inMicroseconds / o.speed).floor());
+      if (len > maxLen) len = maxLen;
+    }
+    if (!isFree(o.layer, o.start, len, except: id)) return this;
+    return replace(o.copyWith(length: len));
+  }
+
+  /// 左の端のハンドル (D-714): 始まりを [delta] だけ動かし、終わりはそのまま(素材の開始も同じだけずらす)。
+  ExEditProject trimStart(String id, Duration delta) {
+    final o = byId(id);
+    if (o == null) return this;
+    var d = delta;
+    const minLen = Duration(milliseconds: 100);
+    if (o.length - d < minLen) d = o.length - minLen;
+    if (o.start + d < Duration.zero) d = -o.start;
+    if (o.kind != ExEditKind.filter) {
+      final inDelta = Duration(microseconds: (d.inMicroseconds * o.speed).round());
+      if (o.sourceIn + inDelta < Duration.zero) d = Duration(microseconds: (-o.sourceIn.inMicroseconds / o.speed).round());
+    }
+    final next = o.copyWith(start: o.start + d, length: o.length - d, sourceIn: o.kind == ExEditKind.filter ? o.sourceIn : o.sourceIn + Duration(microseconds: (d.inMicroseconds * o.speed).round()));
+    if (!isFree(next.layer, next.start, next.length, except: id)) return this;
+    return replace(next);
+  }
+
+  /// 再生速度を変える (D-714): タイムラインの長さはそのまま(素材を使う長さが変わる)、素材の残りに収まらなければ短くする。
+  ExEditProject setSpeed(String id, double speed) {
+    final o = byId(id);
+    if (o == null || !o.canChangeSpeed) return this;
+    final sp = speed.clamp(0.25, 4.0).toDouble();
+    var len = o.length;
+    if (o.sourceLength != null) {
+      final maxLen = Duration(microseconds: ((o.sourceLength! - o.sourceIn).inMicroseconds / sp).floor());
+      if (len > maxLen) len = maxLen;
+    }
+    return replace(o.copyWith(speed: sp, length: len));
+  }
+
+  /// 書き出しの前に、再生速度を変えたオブジェクトの素材をその速さで書き出し直す仕事 (D-714)。
+  /// キー = 素材と範囲と速さ(分離した動画と音声は同じ 1 本を使う)。
+  Map<String, pve.VideoRenderData> speedJobs({required String idPrefix}) {
+    final jobs = <String, pve.VideoRenderData>{};
+    for (final o in objects) {
+      if (o.speed == 1 || o.path == null || !o.canChangeSpeed) continue;
+      final key = speedKey(o);
+      jobs.putIfAbsent(
+          key,
+          () => pve.VideoRenderData(
+                id: '$idPrefix-${jobs.length}',
+                videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(o.path!), startTime: o.sourceIn, endTime: o.sourceIn + o.sourceSpan, playbackSpeed: o.speed)],
+                outputFormat: pve.VideoOutputFormat.mp4,
+              ));
+    }
+    return jobs;
+  }
+
+  static String speedKey(ExEditObject o) => '${o.path}|${o.sourceIn.inMicroseconds}|${o.sourceSpan.inMicroseconds}|${o.speed}';
+
   /// 動画の音声を分離する: 動画は無音、同じ時間の音声オブジェクトを、下(番号の小さい側でなく、空いている次のレイヤー)に。
   ExEditProject splitAudio(String id, {required String newId}) {
     final v = byId(id);
@@ -199,12 +277,16 @@ class ExEditProject {
       sourceLength: v.sourceLength,
       volume: v.volume,
       linkId: v.id,
+      speed: v.speed,
     );
     return replace(v.copyWith(audioSplit: true, linkId: newId)).add(a);
   }
 
   /// 書き出しの指示。動画が 1 つも無ければ null(合成は動画のレイヤーが要る)。
-  pve.VideoRenderData? toRenderData({required String id, int? bitrate}) {
+  /// [speedRendered] = [speedJobs] で書き出し直した素材(キー → ファイル)。あるオブジェクトは、その素材の頭から使う。
+  pve.VideoRenderData? toRenderData({required String id, int? bitrate, Map<String, String> speedRendered = const {}}) {
+    String pathOf(ExEditObject o) => speedRendered[speedKey(o)] ?? o.path!;
+    Duration inOf(ExEditObject o) => speedRendered.containsKey(speedKey(o)) ? Duration.zero : o.sourceIn;
     final videos = [for (final o in objects) if (o.kind == ExEditKind.video && o.path != null) o]
       ..sort((a, b) => a.layer != b.layer ? a.layer.compareTo(b.layer) : a.start.compareTo(b.start));
     if (videos.isEmpty) return null;
@@ -219,9 +301,9 @@ class ExEditProject {
               opacity: v.opacity.clamp(0, 1).toDouble(),
               clips: [
                 pve.VideoSegment(
-                  video: pve.EditorVideo.file(v.path!),
-                  startTime: v.sourceIn,
-                  endTime: v.sourceIn + v.length,
+                  video: pve.EditorVideo.file(pathOf(v)),
+                  startTime: inOf(v),
+                  endTime: inOf(v) + v.length,
                   timelineStart: v.start,
                   volume: v.audioSplit ? 0 : v.volume,
                   transform: v.isTransformed ? pve.SegmentTransform(offset: Offset(v.x * w, v.y * h), size: Size(w * v.scale, h * v.scale), fit: pve.SegmentFit.contain) : null,
@@ -234,7 +316,7 @@ class ExEditProject {
       audioTracks: [
         for (final a in objects)
           if (a.kind == ExEditKind.audio && a.path != null)
-            pve.VideoAudioTrack(path: a.path!, volume: a.volume, audioStartTime: a.sourceIn, audioEndTime: a.sourceIn + a.length, startTime: a.start, endTime: a.end),
+            pve.VideoAudioTrack(path: pathOf(a), volume: a.volume, audioStartTime: inOf(a), audioEndTime: inOf(a) + a.length, startTime: a.start, endTime: a.end),
       ],
       colorFilters: [
         for (final f in objects)

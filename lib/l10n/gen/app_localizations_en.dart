@@ -4373,6 +4373,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditSaturation => 'Saturation';
 
   @override
+  String get exEditSpeed => 'Speed';
+
+  @override
   String get exEditOpenFromEditor => 'Edit in ExEdit';
 
   @override

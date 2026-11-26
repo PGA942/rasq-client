@@ -42,5 +42,6 @@
   "exEditBrightness": "亮度",
   "exEditContrast": "对比度",
   "exEditSaturation": "饱和度",
+  "exEditSpeed": "播放速度",
   "exEditOpenFromEditor": "在 ExEdit 中编辑"
 }

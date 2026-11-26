@@ -4162,6 +4162,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditSaturation => '彩度';
 
   @override
+  String get exEditSpeed => '再生速度';
+
+  @override
   String get exEditOpenFromEditor => 'ExEdit で編集';
 
   @override

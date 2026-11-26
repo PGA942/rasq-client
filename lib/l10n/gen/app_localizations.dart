@@ -6894,6 +6894,12 @@ abstract class AppLocalizations {
   /// **'彩度'**
   String get exEditSaturation;
 
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'再生速度'**
+  String get exEditSpeed;
+
   /// 動画の加工の画面のボタン
   ///
   /// In ja, this message translates to:

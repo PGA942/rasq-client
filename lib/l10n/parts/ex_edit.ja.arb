@@ -121,6 +121,8 @@
   "@exEditSaturation": {
     "description": "効果"
   },
+  "exEditSpeed": "再生速度",
+  "@exEditSpeed": {"description": "効果"},
   "exEditOpenFromEditor": "ExEdit で編集",
   "@exEditOpenFromEditor": {
     "description": "動画の加工の画面のボタン"

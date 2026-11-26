@@ -42,5 +42,6 @@
   "exEditBrightness": "Brightness",
   "exEditContrast": "Contrast",
   "exEditSaturation": "Saturation",
+  "exEditSpeed": "Speed",
   "exEditOpenFromEditor": "Edit in ExEdit"
 }

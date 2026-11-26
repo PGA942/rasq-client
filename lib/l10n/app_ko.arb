@@ -1098,6 +1098,7 @@
   "exEditBrightness": "밝기",
   "exEditContrast": "대비",
   "exEditSaturation": "채도",
+  "exEditSpeed": "재생 속도",
   "exEditOpenFromEditor": "ExEdit에서 편집",
   "headerHintFromHeader": "헤더에서",
   "headerHintUnlinkedTitle": "보고 있던 SNS 계정과 연결되어 있지 않습니다",

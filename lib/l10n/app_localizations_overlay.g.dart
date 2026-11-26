@@ -1143,6 +1143,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditScale': [],
     'exEditSceneBlur': [],
     'exEditSourceIn': [],
+    'exEditSpeed': [],
     'exEditSplitAudio': [],
     'exEditTitle': [],
     'exEditVolume': [],
@@ -9764,6 +9765,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get exEditSourceIn => RasqLangOverride.text(localeName, domain, 'exEditSourceIn') ?? base.exEditSourceIn;
+
+  @override
+  String get exEditSpeed => RasqLangOverride.text(localeName, domain, 'exEditSpeed') ?? base.exEditSpeed;
 
   @override
   String get exEditSplitAudio => RasqLangOverride.text(localeName, domain, 'exEditSplitAudio') ?? base.exEditSplitAudio;

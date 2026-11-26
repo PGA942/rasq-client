@@ -4133,6 +4133,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditSaturation => '饱和度';
 
   @override
+  String get exEditSpeed => '播放速度';
+
+  @override
   String get exEditOpenFromEditor => '在 ExEdit 中编辑';
 
   @override
@@ -26849,6 +26852,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditSaturation => '飽和度';
+
+  @override
+  String get exEditSpeed => '播放速度';
 
   @override
   String get exEditOpenFromEditor => '在 ExEdit 中編輯';
