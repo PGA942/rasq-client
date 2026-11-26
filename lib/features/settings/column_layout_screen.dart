@@ -69,21 +69,6 @@ class _ColumnLayoutScreenState extends ConsumerState<ColumnLayoutScreen> {
           detail: l.settingsColumnsIntroDetail,
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.md, RasqSpacing.page, 0),
         ),
-        SwitchListTile(
-          title: Text(l.settingsColumnsTimelineDeckMode), value: settings?['timelineDeck'] == true,
-          onChanged: (enabled) => _store.set('timelineDeck', enabled),
-        ),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page), child: TextFormField(
-          key: ValueKey('timelineWidth.${settings != null}'),
-          initialValue: timelineWidth?.toString() ?? '',
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(labelText: l.settingsColumnsTimelineColumnWidth, hintText: l.settingsColumnsTimelineWidthAuto),
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: (s) => (s ?? '').trim().isEmpty ? null : columnPxError(s!),
-          onChanged: (s) {
-            if (s.trim().isEmpty || validColumnPx(s.trim()) != null) _store.set('timelineWidth', validColumnPx(s.trim()));
-          },
-        )),
         RasqSectionHeader(title: l.settingsColumnsSplitHeader),
         for (final s in ColumnSplit.values)
           RasqRadioListTile<ColumnSplit>(
@@ -145,6 +130,21 @@ class _ColumnLayoutScreenState extends ConsumerState<ColumnLayoutScreen> {
                   padding: EdgeInsets.zero,
                 ),
         ),
+        SwitchListTile(
+          title: Text(l.settingsColumnsTimelineDeckMode), value: settings?['timelineDeck'] == true,
+          onChanged: (enabled) => _store.set('timelineDeck', enabled),
+        ),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page), child: TextFormField(
+          key: ValueKey('timelineWidth.${settings != null}'),
+          initialValue: timelineWidth?.toString() ?? '',
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(labelText: l.settingsColumnsTimelineColumnWidth, hintText: l.settingsColumnsTimelineWidthAuto),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: (s) => (s ?? '').trim().isEmpty ? null : columnPxError(s!),
+          onChanged: (s) {
+            if (s.trim().isEmpty || validColumnPx(s.trim()) != null) _store.set('timelineWidth', validColumnPx(s.trim()));
+          },
+        )),
       ]),
     );
   }

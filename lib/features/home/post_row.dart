@@ -1,4 +1,3 @@
-import '../rai/rai_redirect.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -631,14 +630,8 @@ class _PostRowState extends ConsumerState<PostRow> {
           ? (anchor) => _repostBundle(a, st, anchor, holding: true)
           : isReaction && reactionMode == PostReactionMode.emoji
               ? (anchor) => _openQuickReaction(a, anchor, glyph: glyph)
-              : _raiSettingsFor(a),
+              : raiRedirectLongPress(context, ref, a.id),
     );
-  }
-
-  void Function(Rect)? _raiSettingsFor(ActionDescriptor action) {
-    if (!isPluginActionId(action.id)) return null;
-    final pluginAction = ref.read(pluginActionsProvider).where((p) => p.id == action.id && p.decl.redirectsToRai).firstOrNull;
-    return pluginAction == null ? null : (_) => editRaiRedirect(context, ref, '${pluginAction.plugin.id}/${pluginAction.decl.id}');
   }
 
   /// 短押し。リアクションは**予測絵文字**を添えて実行する (D-039:

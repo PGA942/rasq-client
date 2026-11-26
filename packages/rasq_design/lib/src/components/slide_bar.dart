@@ -33,6 +33,46 @@ class RasqPaneScrollBehavior extends MaterialScrollBehavior {
   @override
   Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) {
     if (axisDirectionToAxis(details.direction) != Axis.vertical) return super.buildScrollbar(context, child, details);
-    return RasqSlideBar(controller: details.controller, automatic: true, child: child);
+    // Nested tab pages can share a PrimaryScrollController. Each thumb must
+    // drive only the position owned by the Scrollable that requested it.
+    final position = details.controller?.positions.where((p) => identical(p.context.storageContext, context)).firstOrNull;
+    return position == null ? child : _PaneThumb(position: position, child: child);
   }
+}
+
+class _PaneThumb extends StatefulWidget {
+  const _PaneThumb({required this.position, required this.child});
+  final ScrollPosition position;
+  final Widget child;
+  @override
+  State<_PaneThumb> createState() => _PaneThumbState();
+}
+
+class _PaneThumbState extends State<_PaneThumb> {
+  final _thumb = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _thumb.attach(widget.position);
+  }
+
+  @override
+  void didUpdateWidget(_PaneThumb old) {
+    super.didUpdateWidget(old);
+    if (old.position != widget.position) {
+      _thumb.detach(old.position);
+      _thumb.attach(widget.position);
+    }
+  }
+
+  @override
+  void dispose() {
+    _thumb.detach(widget.position);
+    _thumb.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RasqSlideBar(controller: _thumb, automatic: true, child: widget.child);
 }

@@ -1,13 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show Rect;
+import 'package:flutter/widgets.dart' show BuildContext, Rect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import '../../app/providers.dart';
 import '../plugins/slot_plugins.dart';
+import '../rai/rai_redirect.dart';
 import '../settings/settings_dsl.dart';
 import '../vc/astell_bar.dart';
 import 'action_bar_config.dart';
@@ -200,6 +201,12 @@ final pluginActionsProvider = Provider<List<PluginAction>>((ref) => [
         for (final a in p.manifest.actions)
           if (a.isPostAction) PluginAction(plugin: p, decl: a), // ほかのスロット向けの宣言(viewer.overlay など)は投稿のボタンにしない
     ]);
+
+void Function(Rect)? raiRedirectLongPress(BuildContext context, WidgetRef ref, String id) {
+  if (!isPluginActionId(id)) return null;
+  final action = ref.read(pluginActionsProvider).where((p) => p.id == id && p.decl.redirectsToRai).firstOrNull;
+  return action == null ? null : (_) => editRaiRedirect(context, ref, '${action.plugin.id}/${action.decl.id}');
+}
 
 /// 全画面表示プラグインのトグル (D-214): `viewer.overlay` を宣言したプラグイン(QR コード検出など)は
 /// **全画面アクションバーのボタン**(ON / OFF)として扱う。id は `slot:<pluginId>:viewer.overlay`。

@@ -140,6 +140,26 @@ void main() {
     expect(find.byType(MediaViewerScreen), findsOneWidget);
   });
 
+  testWidgets('同じメディアをダブルタップするとその位置を中心に拡大し、次のダブルタップで戻る', (tester) async {
+    final c = await pump(tester);
+    c.read(routerProvider).push(Routes.viewer, extra: (post: p3, index: 0));
+    await tester.pumpAndSettle();
+    final viewer = find.byType(InteractiveViewer);
+    final zoom = tester.widget<InteractiveViewer>(viewer).transformationController!;
+    final point = tester.getTopLeft(viewer) + const Offset(80, 100);
+    Future<void> doubleTap() async {
+      await tester.tapAt(point);
+      await tester.pump(const Duration(milliseconds: 70));
+      await tester.tapAt(point);
+      await tester.pumpAndSettle();
+    }
+    await doubleTap();
+    expect(zoom.value.getMaxScaleOnAxis(), 2);
+    await tester.pump(const Duration(milliseconds: 350));
+    await doubleTap();
+    expect(zoom.value, Matrix4.identity());
+  });
+
   group('上下に引っ張って閉じる (D-566)', () {
     testWidgets('拡大していなければ、上へ引いても閉じる(短ければ戻る)', (tester) async {
       final c = await pump(tester);

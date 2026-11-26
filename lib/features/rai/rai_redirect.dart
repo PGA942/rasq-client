@@ -13,6 +13,13 @@ class RaiLaunch {
   final String text;
   final String? model;
   final bool submit;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RaiLaunch && other.text == text && other.model == model && other.submit == submit;
+
+  @override
+  int get hashCode => Object.hash(text, model, submit);
 }
 
 final raiInputProvider = Provider.autoDispose<TextEditingController>((ref) {

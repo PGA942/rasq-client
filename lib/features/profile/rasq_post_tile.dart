@@ -404,7 +404,8 @@ class RasqPostTileView extends ConsumerWidget {
               onAnchorTap: (r) => perform(a, r),
               onAnchorLongPress: (r) => _queue(context, ref, r),
             ),
-          _ => RasqActionBarItem(id: a.id, label: a.label, icon: PostRow.iconFor(a.icon, Icons.extension_outlined), showCount: false, onAnchorTap: (r) => perform(a, r)),
+          _ => RasqActionBarItem(id: a.id, label: a.label, icon: PostRow.iconFor(a.icon, Icons.extension_outlined), showCount: false, onAnchorTap: (r) => perform(a, r),
+              onAnchorLongPress: raiRedirectLongPress(context, ref, a.id)),
         };
 
     // SNS の投稿と同じタイル(L2 の RasqPostTile)に載せる: ヘッダー / … / 本文 / メディア / リアクションのチップ / アクションバー。

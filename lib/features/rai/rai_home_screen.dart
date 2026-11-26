@@ -145,13 +145,13 @@ class _RaiHomeScreenState extends ConsumerState<RaiHomeScreen> {
   @override
   void didUpdateWidget(RaiHomeScreen old) {
     super.didUpdateWidget(old);
-    if (old.launch?.text != widget.launch?.text || old.mode != widget.mode || old.ask != widget.ask) _open();
+    if (old.launch != widget.launch || old.mode != widget.mode || old.ask != widget.ask) _open();
   }
 
   void _open() {
     final launch = widget.launch;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted || !identical(launch, widget.launch)) return;
+      if (!mounted || launch != widget.launch) return;
       try {
         showRai(ref, mode: widget.mode, asking: widget.ask || launch != null);
         if (launch == null) return;
@@ -159,7 +159,7 @@ class _RaiHomeScreenState extends ConsumerState<RaiHomeScreen> {
         draft.value = TextEditingValue(text: launch.text, selection: TextSelection.collapsed(offset: launch.text.length));
         final model = raiModelSpecs.where((m) => m.id == launch.model).firstOrNull;
         if (model != null) await ref.read(raiLlmProvider).select(model);
-        if (!mounted || !identical(launch, widget.launch) || draft.text != launch.text) return;
+        if (!mounted || launch != widget.launch || draft.text != launch.text) return;
         if (launch.submit && launch.text.isNotEmpty) {
           draft.clear();
           await _rai.ask(launch.text);
