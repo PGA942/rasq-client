@@ -4464,6 +4464,25 @@
   "settingsSectionsIconGovernment": "政府",
   "settingsSectionsLauncherIconApply": "使用此图标",
   "settingsSectionsLauncherIconUnsupported": "此设备无法更改应用图标",
+  "settingsSectionsProfileExportTitle": "导出设置配置",
+  "settingsSectionsProfileExportSubtitle": "将外观、静音、RAi 等设置存为一个文件(不含登录和令牌)",
+  "settingsSectionsProfileImportTitle": "导入设置配置",
+  "settingsSectionsProfileImportSubtitle": "用导出的文件中的设置替换",
+  "settingsSectionsProfileImportInvalid": "无法作为 RASQ 设置配置读取",
+  "settingsSectionsProfileImportConfirmTitle": "要导入设置吗?",
+  "settingsSectionsProfileImportConfirmMessage": "将用文件中的内容替换 {areas} 项设置(共 {values} 个值)。文件中没有的设置保持不变。",
+  "@settingsSectionsProfileImportConfirmMessage": {
+    "placeholders": {
+      "areas": {
+        "type": "int"
+      },
+      "values": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSectionsProfileImportConfirm": "导入",
+  "settingsSectionsProfileImportDone": "已导入设置",
   "settingsSectionsGuideSafari": "启用 Safari 扩展",
   "settingsSectionsGuideNotifications": "设备通知样式",
   "settingsSectionsGuideSafariSteps": "打开设置 → App → Safari → 扩展，启用 RASQ 并选择允许的网站。旧版系统可从设置直接进入 Safari。视频为日文。",

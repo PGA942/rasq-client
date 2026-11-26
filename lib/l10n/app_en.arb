@@ -4706,6 +4706,25 @@
   "settingsSectionsIconGovernment": "Government",
   "settingsSectionsLauncherIconApply": "Use this icon",
   "settingsSectionsLauncherIconUnsupported": "This device can't change the app icon",
+  "settingsSectionsProfileExportTitle": "Export settings profile",
+  "settingsSectionsProfileExportSubtitle": "Appearance, mutes, RAi and other settings in one file (no logins or tokens)",
+  "settingsSectionsProfileImportTitle": "Import settings profile",
+  "settingsSectionsProfileImportSubtitle": "Replaces settings with those in an exported file",
+  "settingsSectionsProfileImportInvalid": "This file isn't a RASQ settings profile",
+  "settingsSectionsProfileImportConfirmTitle": "Import these settings?",
+  "settingsSectionsProfileImportConfirmMessage": "{areas} settings ({values} values) will be replaced with the file's. Settings not in the file stay as they are.",
+  "@settingsSectionsProfileImportConfirmMessage": {
+    "placeholders": {
+      "areas": {
+        "type": "int"
+      },
+      "values": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSectionsProfileImportConfirm": "Import",
+  "settingsSectionsProfileImportDone": "Settings imported",
   "settingsSectionsGuideSafari": "Enable the RASQ Safari extension",
   "settingsSectionsGuideNotifications": "Device notification style",
   "settingsSectionsGuideSafariSteps": "In Settings, open Apps → Safari → Extensions. On older versions, go directly to Safari. Enable RASQ and choose the sites it can access. The video is in Japanese.",

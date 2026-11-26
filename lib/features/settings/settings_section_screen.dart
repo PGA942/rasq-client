@@ -18,6 +18,7 @@ import '../theme/theme_packs.dart';
 import '../trend/tendency_fows.dart';
 import 'launcher_icon.dart';
 import 'settings_dsl.dart' show settingsRowVisible, SettingsDslScreen;
+import 'settings_profile.dart';
 import 'settings_sections.dart';
 import '../../l10n/l10n.dart';
 import '../../app/feature_flags.dart';
@@ -66,6 +67,11 @@ class SettingsSectionScreen extends ConsumerWidget {
               trailing: r.external ? const Icon(Icons.north_east, size: 18) : null,
               onTap: () => openSettingsRow(context, ref, r),
             ),
+        // 設定のプロファイル (D-710)。
+        if (sectionId == 'about') ...[
+          RasqListTile(key: const ValueKey('settings.profile.export'), title: l.settingsSectionsProfileExportTitle, subtitle: l.settingsSectionsProfileExportSubtitle, onTap: () => shareSettingsProfile(context, ref)),
+          RasqListTile(key: const ValueKey('settings.profile.import'), title: l.settingsSectionsProfileImportTitle, subtitle: l.settingsSectionsProfileImportSubtitle, onTap: () => importSettingsProfile(context, ref)),
+        ],
         if (section.note != null) RasqCaption(section.note!, detail: section.noteDetail, padding: const EdgeInsets.all(RasqSpacing.page)),
       ]),
     );

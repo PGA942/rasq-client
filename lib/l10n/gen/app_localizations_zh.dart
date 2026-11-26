@@ -16832,6 +16832,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsLauncherIconUnsupported => '此设备无法更改应用图标';
 
   @override
+  String get settingsSectionsProfileExportTitle => '导出设置配置';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      '将外观、静音、RAi 等设置存为一个文件(不含登录和令牌)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => '导入设置配置';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle => '用导出的文件中的设置替换';
+
+  @override
+  String get settingsSectionsProfileImportInvalid => '无法作为 RASQ 设置配置读取';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle => '要导入设置吗?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '将用文件中的内容替换 $areas 项设置(共 $values 个值)。文件中没有的设置保持不变。';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => '导入';
+
+  @override
+  String get settingsSectionsProfileImportDone => '已导入设置';
+
+  @override
   String get settingsSectionsGuideSafari => '启用 Safari 扩展';
 
   @override
@@ -38744,6 +38774,36 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsLauncherIconUnsupported => '此裝置無法變更 App 圖示';
+
+  @override
+  String get settingsSectionsProfileExportTitle => '匯出設定設定檔';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      '將外觀、靜音、RAi 等設定存為一個檔案(不含登入和權杖)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => '匯入設定設定檔';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle => '以匯出檔案中的設定取代';
+
+  @override
+  String get settingsSectionsProfileImportInvalid => '無法作為 RASQ 設定設定檔讀取';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle => '要匯入設定嗎?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '將以檔案內容取代 $areas 項設定(共 $values 個值)。檔案中沒有的設定保持不變。';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => '匯入';
+
+  @override
+  String get settingsSectionsProfileImportDone => '已匯入設定';
 
   @override
   String get settingsSectionsGuideSafari => '啟用 Safari 延伸功能';

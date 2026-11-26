@@ -17778,6 +17778,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'This device can\'t change the app icon';
 
   @override
+  String get settingsSectionsProfileExportTitle => 'Export settings profile';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      'Appearance, mutes, RAi and other settings in one file (no logins or tokens)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => 'Import settings profile';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle =>
+      'Replaces settings with those in an exported file';
+
+  @override
+  String get settingsSectionsProfileImportInvalid =>
+      'This file isn\'t a RASQ settings profile';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle =>
+      'Import these settings?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '$areas settings ($values values) will be replaced with the file\'s. Settings not in the file stay as they are.';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => 'Import';
+
+  @override
+  String get settingsSectionsProfileImportDone => 'Settings imported';
+
+  @override
   String get settingsSectionsGuideSafari => 'Enable the RASQ Safari extension';
 
   @override

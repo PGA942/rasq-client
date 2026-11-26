@@ -4663,6 +4663,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsPluginsTimelineTitle': [],
     'settingsSectionsPluginsTitle': [],
     'settingsSectionsPluginsTrendTitle': [],
+    'settingsSectionsProfileExportSubtitle': [],
+    'settingsSectionsProfileExportTitle': [],
+    'settingsSectionsProfileImportConfirm': [],
+    'settingsSectionsProfileImportConfirmMessage': ['areas', 'values'],
+    'settingsSectionsProfileImportConfirmTitle': [],
+    'settingsSectionsProfileImportDone': [],
+    'settingsSectionsProfileImportInvalid': [],
+    'settingsSectionsProfileImportSubtitle': [],
+    'settingsSectionsProfileImportTitle': [],
     'settingsSectionsRaiGraphTitle': [],
     'settingsSectionsRaiRedirectsEmpty': [],
     'settingsSectionsRaiRedirectsSubmitOff': [],
@@ -20268,6 +20277,33 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsPluginsTrendTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsPluginsTrendTitle') ?? base.settingsSectionsPluginsTrendTitle;
+
+  @override
+  String get settingsSectionsProfileExportSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsProfileExportSubtitle') ?? base.settingsSectionsProfileExportSubtitle;
+
+  @override
+  String get settingsSectionsProfileExportTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsProfileExportTitle') ?? base.settingsSectionsProfileExportTitle;
+
+  @override
+  String get settingsSectionsProfileImportConfirm => RasqLangOverride.text(localeName, domain, 'settingsSectionsProfileImportConfirm') ?? base.settingsSectionsProfileImportConfirm;
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) => RasqLangOverride.text(localeName, domain, 'settingsSectionsProfileImportConfirmMessage', {'areas': areas, 'values': values}) ?? base.settingsSectionsProfileImportConfirmMessage(areas, values);
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsProfileImportConfirmTitle') ?? base.settingsSectionsProfileImportConfirmTitle;
+
+  @override
+  String get settingsSectionsProfileImportDone => RasqLangOverride.text(localeName, domain, 'settingsSectionsProfileImportDone') ?? base.settingsSectionsProfileImportDone;
+
+  @override
+  String get settingsSectionsProfileImportInvalid => RasqLangOverride.text(localeName, domain, 'settingsSectionsProfileImportInvalid') ?? base.settingsSectionsProfileImportInvalid;
+
+  @override
+  String get settingsSectionsProfileImportSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsProfileImportSubtitle') ?? base.settingsSectionsProfileImportSubtitle;
+
+  @override
+  String get settingsSectionsProfileImportTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsProfileImportTitle') ?? base.settingsSectionsProfileImportTitle;
 
   @override
   String get settingsSectionsRaiGraphTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsRaiGraphTitle') ?? base.settingsSectionsRaiGraphTitle;

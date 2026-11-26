@@ -17097,6 +17097,36 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기기에서는 앱 아이콘을 바꿀 수 없습니다';
 
   @override
+  String get settingsSectionsProfileExportTitle => '설정 프로필 내보내기';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      '외관·뮤트·RAi 등의 설정을 하나의 파일로(로그인·토큰은 포함하지 않음)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => '설정 프로필 가져오기';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle => '내보낸 파일의 설정으로 바꿉니다';
+
+  @override
+  String get settingsSectionsProfileImportInvalid => 'RASQ 설정 프로필로 읽을 수 없습니다';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle => '설정을 가져올까요?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '$areas개의 설정(값 $values개)을 파일의 것으로 바꿉니다. 파일에 없는 설정은 그대로입니다.';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => '가져오기';
+
+  @override
+  String get settingsSectionsProfileImportDone => '설정을 가져왔습니다';
+
+  @override
   String get settingsSectionsGuideSafari => 'Safari 확장 활성화';
 
   @override

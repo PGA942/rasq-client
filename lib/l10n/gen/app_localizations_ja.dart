@@ -17036,6 +17036,37 @@ class AppLocalizationsJa extends AppLocalizations {
       'この端末ではアプリのアイコンを替えられません';
 
   @override
+  String get settingsSectionsProfileExportTitle => '設定のプロファイルを書き出す';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      '外観・ミュート・RAi などの設定を 1 つのファイルに(ログインやトークンは含みません)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => '設定のプロファイルを読み込む';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle => '書き出したファイルの設定に置き換えます';
+
+  @override
+  String get settingsSectionsProfileImportInvalid =>
+      'RASQ の設定のプロファイルとして読めませんでした';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle => '設定を読み込みますか?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '$areas 個の設定(値 $values 個)を、ファイルのものに置き換えます。ファイルに無い設定はそのままです。';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => '読み込む';
+
+  @override
+  String get settingsSectionsProfileImportDone => '設定を読み込みました';
+
+  @override
   String get settingsSectionsGuideSafari => 'Safari 拡張を有効にする';
 
   @override

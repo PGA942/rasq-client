@@ -28307,6 +28307,60 @@ abstract class AppLocalizations {
   /// **'この端末ではアプリのアイコンを替えられません'**
   String get settingsSectionsLauncherIconUnsupported;
 
+  /// RASQについての行
+  ///
+  /// In ja, this message translates to:
+  /// **'設定のプロファイルを書き出す'**
+  String get settingsSectionsProfileExportTitle;
+
+  /// 書き出しの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'外観・ミュート・RAi などの設定を 1 つのファイルに(ログインやトークンは含みません)'**
+  String get settingsSectionsProfileExportSubtitle;
+
+  /// RASQについての行
+  ///
+  /// In ja, this message translates to:
+  /// **'設定のプロファイルを読み込む'**
+  String get settingsSectionsProfileImportTitle;
+
+  /// 読み込みの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出したファイルの設定に置き換えます'**
+  String get settingsSectionsProfileImportSubtitle;
+
+  /// 読めないファイル
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ の設定のプロファイルとして読めませんでした'**
+  String get settingsSectionsProfileImportInvalid;
+
+  /// 確認の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'設定を読み込みますか?'**
+  String get settingsSectionsProfileImportConfirmTitle;
+
+  /// 確認の文
+  ///
+  /// In ja, this message translates to:
+  /// **'{areas} 個の設定(値 {values} 個)を、ファイルのものに置き換えます。ファイルに無い設定はそのままです。'**
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values);
+
+  /// 確認のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込む'**
+  String get settingsSectionsProfileImportConfirm;
+
+  /// 完了
+  ///
+  /// In ja, this message translates to:
+  /// **'設定を読み込みました'**
+  String get settingsSectionsProfileImportDone;
+
   /// No description provided for @settingsSectionsGuideSafari.
   ///
   /// In ja, this message translates to:
