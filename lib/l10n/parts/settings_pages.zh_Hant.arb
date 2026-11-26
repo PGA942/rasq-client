@@ -96,6 +96,14 @@
   "settingsPagesAppearanceVideoAutoplayDetail": "在全螢幕檢視器與小視窗（PiP）中，準備就緒後立即播放",
   "settingsPagesAppearanceVideoPipKeepPositionTitle": "切換到小視窗時延續播放位置",
   "settingsPagesAppearanceVideoPipKeepPositionSubtitle": "在全螢幕中按下「在小視窗中播放」時，從目前位置繼續播放",
+  "settingsPagesSafetyNsfwTitle": "圖片自動敏感提示",
+  "settingsPagesSafetyNsfwEnabledTitle": "停止捲動時檢查圖片",
+  "settingsPagesSafetyNsfwEnabledSubtitle": "像 CW 一樣隱藏疑似敏感的圖片",
+  "settingsPagesSafetyNsfwEnabledDetail": "僅在本裝置上判斷,不會把圖片傳送到外部。判斷模型為 GantMan/nsfw_model(MIT)。網頁版無法使用。",
+  "settingsPagesSafetyNsfwThresholdSection": "隱藏的嚴格程度",
+  "settingsPagesSafetyNsfwStrict": "僅明確的",
+  "settingsPagesSafetyNsfwModerate": "普通",
+  "settingsPagesSafetyNsfwPermissive": "可疑的也隱藏",
   "settingsPagesAppearanceVideoSection2Title": "預設播放速度",
   "settingsPagesAppearanceVideoDefaultSpeed10Title": "1.0×（標準）",
   "settingsPagesAppearanceVideoText1": "可以拖曳小視窗到任意位置。",
@@ -244,5 +252,9 @@
   "settingsPagesTrendCdnText1": "準備中。目前直接從各 SNS 取得。",
   "settingsPagesTrendCdnText1Detail": "從 CDN（快取網路）讀取趨勢取得結果的機制，將與 RASQ 伺服器的發布平台同時推出。目前直接從各 SNS 取得。快取網路：未提供。",
   "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "在應用程式中開啟 RASQ 連結",
-  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "在應用程式內而不是瀏覽器中開啟分享的 RASQ 網頁用戶端連結"
+  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "在應用程式內而不是瀏覽器中開啟分享的 RASQ 網頁用戶端連結",
+  "settingsPagesAppearanceTimelineTabHideTitle": "暫時收起分頁時",
+  "settingsPagesAppearanceTimelineTabHideHour": "1 小時後恢復",
+  "settingsPagesAppearanceTimelineTabHideSession": "直到關閉 App",
+  "settingsPagesAppearanceTimelineTabHideForever": "一直(用「重新顯示分頁」恢復)"
 }

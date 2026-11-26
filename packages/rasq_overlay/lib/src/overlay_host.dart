@@ -497,7 +497,9 @@ class _FowColumn extends StatelessWidget {
             // 閉じかけは位置だけ借りる: 精算 / 子の隙間 / 置いた矩形 / stick の予約は書かない(開いている FOW のもの)。
             if (!isLeaving) s.settleMove = (dx, dy) => settle(s, dx, dy);
             final pinned = s.pinnedWall != 0;
-            var h = (pinned ? 1.0 : s.heightFactor.value) * avail;
+            // 壁付け (D-063) も高さはハンドルで変えられる(ユーザー指定 2026-11-26「カラム端モードでもサイズ変更できるように」。
+            // 前は全高で固定だった)。
+            var h = s.heightFactor.value * avail;
             final anchor = pinned ? null : s.anchor;
             // ボタンにつながった形 (D-513): ドックせず、ボタンにつながったパネルを画面いっぱいの層に置く(パネルはボタンの
             // カラムの中に収める、D-481)。閉じる動きの写しは撮らない(閉じたらすぐ消える)。

@@ -102,6 +102,15 @@ abstract class SnsSession {
   Future<List<UserSummary>> listMembers(String listId);
   Future<UserListInfo> createList(String name);
   Future<void> addToList(String listId, String userId);
+
+  /// リノート(ブースト)のミュート (2026-11-26)。対応している SNS だけ([supportsRenoteMute])。
+  bool get supportsRenoteMute;
+  Future<void> setRenoteMuted(String userId, bool muted);
+
+  /// アンテナ (Misskey、2026-11-26)。対応している SNS だけ([supportsAntennas])。[addToAntenna] は「ユーザーを指定」のアンテナに足す。
+  bool get supportsAntennas;
+  Future<List<({String id, String name})>> antennas();
+  Future<void> addToAntenna(String antennaId, UserSummary user);
   Future<void> removeFromList(String listId, String userId);
   Future<Page<Post>> favorites({String? cursor, int limit = 20});
 
@@ -314,6 +323,16 @@ abstract class SnsSessionBase implements SnsSession {
   Future<UserListInfo> createList(String name) => _unsupported('createList');
   @override
   Future<void> addToList(String listId, String userId) => _unsupported('addToList');
+  @override
+  bool get supportsRenoteMute => false;
+  @override
+  Future<void> setRenoteMuted(String userId, bool muted) => _unsupported('setRenoteMuted');
+  @override
+  bool get supportsAntennas => false;
+  @override
+  Future<List<({String id, String name})>> antennas() => _unsupported('antennas');
+  @override
+  Future<void> addToAntenna(String antennaId, UserSummary user) => _unsupported('addToAntenna');
   @override
   Future<void> removeFromList(String listId, String userId) => _unsupported('removeFromList');
   @override

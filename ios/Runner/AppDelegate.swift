@@ -11,8 +11,6 @@ import WebKit
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var screenGlimpse: ScreenGlimpseBridge?
-  // 他のアプリからのメディアのドロップ (D-571)。desktop_drop を 0.9(iOS 対応)に上げたら消す。
-  private var mediaDrop: MediaDropBridge?
   private var webSnapshot: WebSnapshotBridge?
   // プラグインの Web カラムのログインの置き場 (D-635)。
   private var webStore: FlutterMethodChannel?
@@ -28,11 +26,28 @@ import WebKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RasqLauncherIcon") {
+      let channel = FlutterMethodChannel(name: "rasq/launcher_icon", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        let icons = ["default", "VerifiedPerson", "VerifiedCompany", "VerifiedGovernment"]
+        switch call.method {
+        case "get": result(UIApplication.shared.alternateIconName ?? "default")
+        case "set":
+          guard let icon = call.arguments as? String, icons.contains(icon), UIApplication.shared.supportsAlternateIcons else {
+            result(FlutterError(code: "icon_unavailable", message: nil, details: nil)); return
+          }
+          UIApplication.shared.setAlternateIconName(icon == "default" ? nil : icon) { error in
+            DispatchQueue.main.async {
+              if let error { result(FlutterError(code: "icon_change_failed", message: error.localizedDescription, details: nil)) }
+              else { result(nil) }
+            }
+          }
+        default: result(FlutterMethodNotImplemented)
+        }
+      }
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenGlimpseBridge") {
       screenGlimpse = ScreenGlimpseBridge(messenger: registrar.messenger())
-    }
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "MediaDropBridge") {
-      mediaDrop = MediaDropBridge(messenger: registrar.messenger())
     }
     // アプリの中のブラウザの「この画面を探す」(D-552): 見えている範囲の写し。
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WebSnapshotBridge") {

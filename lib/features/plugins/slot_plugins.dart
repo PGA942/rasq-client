@@ -23,6 +23,7 @@ import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../home/plugin_actions.dart' show actionButtonPrefsProvider, migrateViewerPluginSettings, postTransformActionId;
 import '../media/image_scale.dart';
 import '../settings/settings_dsl.dart';
+import '../rai/rai_redirect.dart';
 import '../store/plugin_scope.dart' show PluginScope, selfReportExcess;
 import '../store/rasqpkg.dart';
 import '../store/store_models.dart' show InstalledPlugin;
@@ -127,6 +128,7 @@ class SlotManifest {
             if (a is Map && a['id'] is String)
               SlotActionDecl(
                 id: a['id'] as String,
+                redirectsToRai: a['redirect'] == 'rai',
                 label: a['label'] as String? ?? a['id'] as String,
                 icon: a['icon'] as String?,
                 tags: [for (final t in (a['tags'] as List? ?? const [])) if (t is String) t],
@@ -182,7 +184,7 @@ class SlotManifest {
 /// `post.action` のボタン宣言 (§2.9): タグ = 希望スロット(既存ボタンのタグと比べて束ねる)。
 /// ボタン共通の属性 (契約 v0.14 §2.11、D-305): [auto](temp = 面が作られた瞬間の初期状態)と [placement](自動配置か手動か)。
 class SlotActionDecl {
-  const SlotActionDecl({required this.id, required this.label, this.icon, this.tags = const [], this.slot, this.accepts = const [], this.output, this.auto, this.placement = placementAuto, this.destructive = false, this.autoHookForbidden = false, this.scopes = const []});
+  const SlotActionDecl({required this.id, required this.label, this.icon, this.tags = const [], this.slot, this.accepts = const [], this.output, this.auto, this.placement = placementAuto, this.destructive = false, this.autoHookForbidden = false, this.redirectsToRai = false, this.scopes = const []});
   static const placementAuto = 'auto';
   static const placementManual = 'manual';
   final String id;
@@ -226,12 +228,13 @@ class SlotActionDecl {
   /// `destructive` / `autoHookForbidden`(契約 v0.14): どちらかが立っていれば post.action の自動実行(temp)はしない。
   final bool destructive;
   final bool autoHookForbidden;
+  final bool redirectsToRai;
 
   /// 手動配置か: `placement: "manual"`、または tags を省いた post.action のボタン(契約 v0.14 §2.9)。
   bool get isManual => isFabAction || placement == placementManual || (isPostAction && tags.isEmpty);
 
   /// ラベルだけ別の言語にしたもの (D-484)。
-  SlotActionDecl withLabel(String label) => SlotActionDecl(id: id, label: label, icon: icon, tags: tags, slot: slot, accepts: accepts, output: output, auto: auto, placement: placement, destructive: destructive, autoHookForbidden: autoHookForbidden, scopes: scopes);
+  SlotActionDecl withLabel(String label) => SlotActionDecl(id: id, label: label, icon: icon, tags: tags, slot: slot, accepts: accepts, output: output, auto: auto, placement: placement, destructive: destructive, autoHookForbidden: autoHookForbidden, redirectsToRai: redirectsToRai, scopes: scopes);
 }
 
 /// 添付(MIME + ファイル名)が宣言の `accepts` に当てはまるか(契約 v0.10)。空の宣言は `image/*`。
@@ -578,13 +581,16 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
 
   /// FOW の着き方 (D-169、契約 v0.2): プラグインの `fow.open` は呼び出し元の面の子として
   /// 開く。呼び出し元(コンポーザー / ルーム FOW / メディアエディター)が入口で指定する。
-  final Map<String, ({String? ownerId, int column, bool barrierless})> _fowContext = {};
+  final Map<String, ({String? ownerId, int column, bool barrierless, Rect? anchor, Widget? anchorIcon})> _fowContext = {};
 
   /// 開いているプラグイン FOW の entry id(エディターがプレビューを縮める判定に使う)。
   final ValueNotifier<Set<String>> openFows = ValueNotifier(const {});
 
   /// [barrierless] = 余白タップで閉じないし、外のボタン(エディターの丸ボタン列)にタップが通る。
-  void _setFowContext(SlotPlugin plugin, String? ownerId, int column, {bool barrierless = false}) => _fowContext[plugin.id] = (ownerId: ownerId, column: column, barrierless: barrierless);
+  /// [anchor] / [anchorIcon] = 呼び出し元のボタン(コンポーザーの加工プラグインのボタン)。あれば、プラグインの FOW はそのボタンに
+  /// つながった形で、呼び出し元の上に出る(ユーザー指定 2026-11-26「コンポーザーより上のレイヤー、コンポーザーのボタンから生える」)。
+  void _setFowContext(SlotPlugin plugin, String? ownerId, int column, {bool barrierless = false, Rect? anchor, Widget? anchorIcon}) =>
+      _fowContext[plugin.id] = (ownerId: ownerId, column: column, barrierless: barrierless, anchor: anchor, anchorIcon: anchorIcon);
 
   /// AsTell: プラグインごとの現在のトークン(FOW を開いている間の通知先)。
   final Map<String, String> _astellTokens = {};
@@ -926,6 +932,10 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
     if (req.anchorNode != null || req.anchorRole != null) {
       final scope = req.document.scope;
       fowSpec.anchor = controller.geometry.lookup(nodeId: req.anchorNode == null ? null : '$scope:${req.anchorNode}', role: req.anchorRole);
+    } else if (ctx?.anchor != null && req.parentId == null) {
+      // 呼び出し元のボタンにつながった形(上に開く。入らなければ下)。
+      fowSpec.anchor = ctx!.anchor;
+      fowSpec.tether = FowTether(anchorChild: ctx.anchorIcon, preferredSide: TetherSide.above, width: 360);
     }
     final onCancelFn = req.onCancel;
     if (onCancelFn != null) {
@@ -1437,8 +1447,8 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
   }
 
   /// コンポーザー本文 (CONTRACT §2.3)。`token` は入力欄ごとに 1 つ。
-  void textChanged(SlotPlugin plugin, {required String token, required String text, required int selectionStart, required int selectionEnd, required void Function(int start, int end, String text) onReplace, String? fowOwner, int column = 0}) {
-    _setFowContext(plugin, fowOwner, column);
+  void textChanged(SlotPlugin plugin, {required String token, required String text, required int selectionStart, required int selectionEnd, required void Function(int start, int end, String text) onReplace, String? fowOwner, int column = 0, Rect? anchor, Widget? anchorIcon}) {
+    _setFowContext(plugin, fowOwner, column, anchor: anchor, anchorIcon: anchorIcon);
     _textReplace[token] = onReplace;
     plugin.value('text.changed', {'token': token, 'text': text, 'selectionStart': selectionStart, 'selectionEnd': selectionEnd, 'trigger': ?triggerBeforeCursor(text, selectionStart)});
   }
@@ -1618,6 +1628,17 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
       final v = await plugin.value('post.action', {'token': token, 'actionId': actionId, 'post': post, 'account': account, if (auto) 'auto': true});
       if (auto) return null;
       final r = (v?['result'] as Map?)?.cast<String, Object?>();
+      final redirect = r?['redirect'];
+      if (redirect is Map && redirect['target'] == 'rai' && redirect['text'] is String &&
+          plugin.manifest.actions.any((a) => a.id == actionId && a.isPostAction && a.redirectsToRai)) {
+        final text = redirect['text'] as String;
+        if (text.length <= raiRedirectLimit) {
+          final prefs = (await ref.read(settingsAreaProvider(raiRedirectArea).future))['${plugin.id}/$actionId'];
+          final saved = prefs is Map ? prefs : const {};
+          unawaited(ref.read(routerProvider).push<void>(Routes.rai,
+              extra: RaiLaunch(text, model: saved['model'] is String ? saved['model'] as String : null, submit: saved['submit'] == true)));
+        }
+      }
       return r?['message'] as String?;
     } finally {
       // composer.open は少し遅れて来ることがある(FOW のボタン経由)ので受け口は残す。上限で古いものから捨てる。

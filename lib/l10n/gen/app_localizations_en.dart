@@ -2400,6 +2400,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeDraftsDelete => 'Delete';
 
   @override
+  String get composeDraftsSwipeDelete => 'Delete';
+
+  @override
+  String get composeDraftsSwipeCopy => 'Copy text';
+
+  @override
+  String get composeDraftsCopied => 'Draft text copied';
+
+  @override
+  String get composePreview => 'Preview';
+
+  @override
+  String get composePreviewClose => 'Close';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '$count attachment(s) (added when sent)';
+  }
+
+  @override
   String get composeDraftsSaveAndClose => 'Save current content and close';
 
   @override
@@ -10976,6 +10996,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postDetailShowReactions => 'Show reactions';
 
   @override
+  String postDetailReadOnOrigin(String host) {
+    return 'Read on the origin server ($host)';
+  }
+
+  @override
+  String get postSelectionSearch => 'Search';
+
+  @override
+  String get postSelectionShare => 'Share';
+
+  @override
   String get postDetailShowMore => 'Show more';
 
   @override
@@ -13852,6 +13883,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiModelsNoteNotInstalled => 'Not DL\'d';
 
   @override
+  String get raiModelsRedirectTitle => 'Open in RAi';
+
+  @override
+  String get raiModelsRedirectCurrent => 'Current model';
+
+  @override
+  String get raiModelsRedirectSubmit => 'Send the prompt immediately';
+
+  @override
   String get regionHeading => 'Where you live';
 
   @override
@@ -14310,6 +14350,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serversOpen => 'Open server';
+
+  @override
+  String get serversMenuSignup => 'Sign up on this server';
+
+  @override
+  String get serversMenuLogin => 'Log in on this server';
+
+  @override
+  String get serversMenuBrowser => 'Open in browser';
 
   @override
   String serversUsers(String count) {
@@ -14971,6 +15020,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsColumnsPreviewLarge => 'Large';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => 'Show timelines side by side';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth =>
+      'Timeline width (logical pixels)';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => 'Automatic';
 
   @override
   String get settingsCommonSeparator => ' · ';
@@ -16342,6 +16401,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Continues from where you were when you tap \"Play in mini window\" in full screen';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => 'Automatic sensitive-image check';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle =>
+      'Check images when scrolling stops';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle =>
+      'Hides images that look sensitive, the same way as a CW';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      'Checks run only on this device; images are not sent anywhere. The model is GantMan/nsfw_model (MIT). Not available on the web version.';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => 'How readily to hide';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => 'Only clear cases';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => 'Normal';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => 'Doubtful ones too';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title =>
       'Default playback speed';
 
@@ -16929,6 +17015,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Opens shared RASQ web client links inside the app instead of the browser';
 
   @override
+  String get settingsPagesAppearanceTimelineTabHideTitle =>
+      'When hiding a tab for now';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour =>
+      'Bring it back after 1 hour';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession =>
+      'Until the app is closed';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever =>
+      'Until you show it again';
+
+  @override
   String get settingsSearchCdnTitle => 'Cache network';
 
   @override
@@ -17179,6 +17281,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Photos (camera roll) / Files / Ask every time';
 
   @override
+  String get settingsSectionsAppearanceNsfwTitle =>
+      'Automatic sensitive-image check';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle =>
       'Notification style';
 
@@ -17416,6 +17522,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSectionsAboutDeveloperSubtitle =>
       'Show detailed explanations on screens';
+
+  @override
+  String get settingsSectionsLauncherIcon => 'App icon';
+
+  @override
+  String get settingsSectionsIconDefault => 'Default';
+
+  @override
+  String get settingsSectionsIconPerson => 'Person';
+
+  @override
+  String get settingsSectionsIconCompany => 'Company';
+
+  @override
+  String get settingsSectionsIconGovernment => 'Government';
 
   @override
   String get settingsSecurityAgoJustNow => 'Just now';
@@ -21933,6 +22054,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usersMenuReport => 'Report';
+
+  @override
+  String get usersMenuRenoteMute => 'Mute renotes';
+
+  @override
+  String get usersMenuAddToList => 'Add to list';
+
+  @override
+  String get usersMenuAddToAntenna => 'Add to antenna';
+
+  @override
+  String get usersMenuDm => 'Send a DM';
+
+  @override
+  String get usersMenuNoLists => 'No lists';
+
+  @override
+  String usersMenuAdded(String name) {
+    return 'Added to $name';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => 'Renotes muted';
 
   @override
   String usersBlockConfirmTitle(String name) {

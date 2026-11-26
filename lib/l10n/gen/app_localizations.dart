@@ -3811,6 +3811,42 @@ abstract class AppLocalizations {
   /// **'削除'**
   String get composeDraftsDelete;
 
+  /// 下書きの行を左へスワイプしたときの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get composeDraftsSwipeDelete;
+
+  /// 下書きの行を右へスワイプしたときの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'内容をコピー'**
+  String get composeDraftsSwipeCopy;
+
+  /// 下書きの内容をコピーしたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'下書きの内容をコピーしました'**
+  String get composeDraftsCopied;
+
+  /// コンポーザーのツールバーのボタン / FOW の見出し: 投稿の見え方
+  ///
+  /// In ja, this message translates to:
+  /// **'プレビュー'**
+  String get composePreview;
+
+  /// プレビューの FOW を閉じる
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get composePreviewClose;
+
+  /// プレビューの下の、添付の数の知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'添付 {count} 件(送ると付きます)'**
+  String composePreviewAttachments(int count);
+
   /// No description provided for @composeDraftsSaveAndClose.
   ///
   /// In ja, this message translates to:
@@ -17666,6 +17702,24 @@ abstract class AppLocalizations {
   /// **'リアクションを表示'**
   String get postDetailShowReactions;
 
+  /// スレッドの見出しのボタン: 投稿のあるサーバーで読み直す
+  ///
+  /// In ja, this message translates to:
+  /// **'元のサーバー({host})で読む'**
+  String postDetailReadOnOrigin(String host);
+
+  /// 文字を選んだときのメニュー: 選んだ文字で検索のタイムラインを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'検索'**
+  String get postSelectionSearch;
+
+  /// 文字を選んだときのメニュー: 選んだ文字をほかのアプリへ共有
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get postSelectionShare;
+
   /// 投稿の詳細の返信の一覧の下のボタン
   ///
   /// In ja, this message translates to:
@@ -22058,6 +22112,24 @@ abstract class AppLocalizations {
   /// **'未DL'**
   String get raiModelsNoteNotInstalled;
 
+  /// No description provided for @raiModelsRedirectTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi へのリダイレクト'**
+  String get raiModelsRedirectTitle;
+
+  /// No description provided for @raiModelsRedirectCurrent.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在のモデル'**
+  String get raiModelsRedirectCurrent;
+
+  /// No description provided for @raiModelsRedirectSubmit.
+  ///
+  /// In ja, this message translates to:
+  /// **'開いたときに送信する'**
+  String get raiModelsRedirectSubmit;
+
   /// No description provided for @regionHeading.
   ///
   /// In ja, this message translates to:
@@ -22741,6 +22813,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'サーバーを開く'**
   String get serversOpen;
+
+  /// サーバーのタイルのメニュー: 登録へ
+  ///
+  /// In ja, this message translates to:
+  /// **'このサーバーに登録'**
+  String get serversMenuSignup;
+
+  /// サーバーのタイルのメニュー: ログインへ
+  ///
+  /// In ja, this message translates to:
+  /// **'このサーバーでログイン'**
+  String get serversMenuLogin;
+
+  /// サーバーのタイルのメニュー: ブラウザで開く
+  ///
+  /// In ja, this message translates to:
+  /// **'ブラウザで開く'**
+  String get serversMenuBrowser;
 
   /// サーバー情報のタイルの数の並び。登録している人の数。count は書式済みの数(1.2万 など)
   ///
@@ -23723,6 +23813,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'大型'**
   String get settingsColumnsPreviewLarge;
+
+  /// No description provided for @settingsColumnsTimelineDeckMode.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインを横に並べる'**
+  String get settingsColumnsTimelineDeckMode;
+
+  /// No description provided for @settingsColumnsTimelineColumnWidth.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインの幅（論理ピクセル）'**
+  String get settingsColumnsTimelineColumnWidth;
+
+  /// No description provided for @settingsColumnsTimelineWidthAuto.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動'**
+  String get settingsColumnsTimelineWidthAuto;
 
   /// 設定の画面で、行の補足に並べる項目の区切り(前後に空白)
   ///
@@ -25925,6 +26033,54 @@ abstract class AppLocalizations {
   /// **'全画面の「小窓で再生」を押したときの続きから再生します'**
   String get settingsPagesAppearanceVideoPipKeepPositionSubtitle;
 
+  /// 設定のページ「画像の自動の閲覧注意」の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'画像の自動の閲覧注意'**
+  String get settingsPagesSafetyNsfwTitle;
+
+  /// NSFW の判定のスイッチの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'スクロールが止まったら画像を判定する'**
+  String get settingsPagesSafetyNsfwEnabledTitle;
+
+  /// NSFW の判定のスイッチの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'閲覧注意らしい画像を、CW と同じように隠します'**
+  String get settingsPagesSafetyNsfwEnabledSubtitle;
+
+  /// NSFW の判定のスイッチの詳しい説明
+  ///
+  /// In ja, this message translates to:
+  /// **'判定は端末の中だけで行い、画像を外へ送りません。判定のモデルは GantMan/nsfw_model(MIT)です。Web 版では使えません。'**
+  String get settingsPagesSafetyNsfwEnabledDetail;
+
+  /// NSFW のしきい値の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'どのくらいで隠すか'**
+  String get settingsPagesSafetyNsfwThresholdSection;
+
+  /// しきい値 0.85
+  ///
+  /// In ja, this message translates to:
+  /// **'はっきりしたものだけ'**
+  String get settingsPagesSafetyNsfwStrict;
+
+  /// しきい値 0.7
+  ///
+  /// In ja, this message translates to:
+  /// **'ふつう'**
+  String get settingsPagesSafetyNsfwModerate;
+
+  /// しきい値 0.5
+  ///
+  /// In ja, this message translates to:
+  /// **'疑わしいものも'**
+  String get settingsPagesSafetyNsfwPermissive;
+
   /// 設定のページ「ピクチャインピクチャ」の節の見出しの名前
   ///
   /// In ja, this message translates to:
@@ -26903,6 +27059,30 @@ abstract class AppLocalizations {
   /// **'共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます'**
   String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle;
 
+  /// 設定のページ「タイムライン」の節の見出し: ホームのタブの長押しで TL をしまったあと、いつ戻すか
+  ///
+  /// In ja, this message translates to:
+  /// **'タブを一時的にしまったとき'**
+  String get settingsPagesAppearanceTimelineTabHideTitle;
+
+  /// しまった TL を 1 時間で戻す
+  ///
+  /// In ja, this message translates to:
+  /// **'1 時間で戻す'**
+  String get settingsPagesAppearanceTimelineTabHideHour;
+
+  /// しまった TL をアプリを閉じるまでしまう
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリを閉じるまで'**
+  String get settingsPagesAppearanceTimelineTabHideSession;
+
+  /// しまった TL を、再表示するまでずっとしまう
+  ///
+  /// In ja, this message translates to:
+  /// **'ずっと(「タブを再表示」で戻す)'**
+  String get settingsPagesAppearanceTimelineTabHideForever;
+
   /// 設定: 検索 / トレンドの CDN (D-620)
   ///
   /// In ja, this message translates to:
@@ -27335,6 +27515,12 @@ abstract class AppLocalizations {
   /// **'写真(カメラロール)/ ファイル / 保存するたびに選ぶ'**
   String get settingsSectionsAppearanceMediaSaveSubtitle;
 
+  /// 設定の「表示」の行の名前(NSFW の判定)
+  ///
+  /// In ja, this message translates to:
+  /// **'画像の自動の閲覧注意'**
+  String get settingsSectionsAppearanceNsfwTitle;
+
   /// No description provided for @settingsSectionsAppearanceNotificationsTitle.
   ///
   /// In ja, this message translates to:
@@ -27748,6 +27934,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'画面の説明を詳しく表示する'**
   String get settingsSectionsAboutDeveloperSubtitle;
+
+  /// No description provided for @settingsSectionsLauncherIcon.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリアイコン'**
+  String get settingsSectionsLauncherIcon;
+
+  /// No description provided for @settingsSectionsIconDefault.
+  ///
+  /// In ja, this message translates to:
+  /// **'標準'**
+  String get settingsSectionsIconDefault;
+
+  /// No description provided for @settingsSectionsIconPerson.
+  ///
+  /// In ja, this message translates to:
+  /// **'人物'**
+  String get settingsSectionsIconPerson;
+
+  /// No description provided for @settingsSectionsIconCompany.
+  ///
+  /// In ja, this message translates to:
+  /// **'企業'**
+  String get settingsSectionsIconCompany;
+
+  /// No description provided for @settingsSectionsIconGovernment.
+  ///
+  /// In ja, this message translates to:
+  /// **'政府'**
+  String get settingsSectionsIconGovernment;
 
   /// No description provided for @settingsSecurityAgoJustNow.
   ///
@@ -34827,6 +35043,48 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'報告'**
   String get usersMenuReport;
+
+  /// ユーザーのメニュー: この人のリノートを TL に出さない
+  ///
+  /// In ja, this message translates to:
+  /// **'リノートをミュート'**
+  String get usersMenuRenoteMute;
+
+  /// ユーザーのメニュー: SNS のリストに追加
+  ///
+  /// In ja, this message translates to:
+  /// **'リストに追加'**
+  String get usersMenuAddToList;
+
+  /// ユーザーのメニュー: Misskey のアンテナ(ユーザーを指定)に追加
+  ///
+  /// In ja, this message translates to:
+  /// **'アンテナに追加'**
+  String get usersMenuAddToAntenna;
+
+  /// ユーザーのメニュー / ページのボタン: この人との DM
+  ///
+  /// In ja, this message translates to:
+  /// **'DM を送る'**
+  String get usersMenuDm;
+
+  /// 追加できるリスト / アンテナが無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'リストがありません'**
+  String get usersMenuNoLists;
+
+  /// リスト / アンテナに追加したときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} に追加しました'**
+  String usersMenuAdded(String name);
+
+  /// リノートをミュートしたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'リノートをミュートしました'**
+  String get usersMenuRenoteMuted;
 
   /// ユーザーのブロックの確認の見出し。name はその人の表示名
   ///

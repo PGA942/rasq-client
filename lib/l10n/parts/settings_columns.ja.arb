@@ -31,5 +31,8 @@
     "placeholders": {"breakpoint": {"type": "String"}}
   },
   "settingsColumnsPreviewSmall": "小型",
-  "settingsColumnsPreviewLarge": "大型"
+  "settingsColumnsPreviewLarge": "大型",
+  "settingsColumnsTimelineDeckMode": "タイムラインを横に並べる",
+  "settingsColumnsTimelineColumnWidth": "タイムラインの幅（論理ピクセル）",
+  "settingsColumnsTimelineWidthAuto": "自動"
 }

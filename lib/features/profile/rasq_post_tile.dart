@@ -163,6 +163,7 @@ class RasqPostTileView extends ConsumerWidget {
     final (items, index) = ref.watch(safetySettingsProvider).applyToPost(asPost);
     if (items.isEmpty) return null;
     return RasqMediaGrid(
+      maxHeight: RasqSizes.inlineMediaMaxHeight,
       items: items,
       maxVisible: 6,
       revealed: watchRevealedMedia(ref, asPost),
@@ -312,7 +313,7 @@ class RasqPostTileView extends ConsumerWidget {
       author: p.author,
       createdAt: p.createdAt,
       content: Text(q.cw.isNotEmpty ? q.cw : q.body, style: RasqTypography.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis),
-      media: q.cw.isEmpty && p.media.isNotEmpty ? RasqMediaGrid(items: p.media) : null,
+      media: q.cw.isEmpty && p.media.isNotEmpty ? RasqMediaGrid(maxHeight: RasqSizes.inlineMediaMaxHeight, items: p.media) : null,
       onTap: () => context.push(Routes.rasqPost(q.id)),
     );
   }
@@ -403,7 +404,8 @@ class RasqPostTileView extends ConsumerWidget {
               onAnchorTap: (r) => perform(a, r),
               onAnchorLongPress: (r) => _queue(context, ref, r),
             ),
-          _ => RasqActionBarItem(id: a.id, label: a.label, icon: PostRow.iconFor(a.icon, Icons.extension_outlined), showCount: false, onAnchorTap: (r) => perform(a, r)),
+          _ => RasqActionBarItem(id: a.id, label: a.label, icon: PostRow.iconFor(a.icon, Icons.extension_outlined), showCount: false, onAnchorTap: (r) => perform(a, r),
+              onAnchorLongPress: raiRedirectLongPress(context, ref, a.id)),
         };
 
     // SNS の投稿と同じタイル(L2 の RasqPostTile)に載せる: ヘッダー / … / 本文 / メディア / リアクションのチップ / アクションバー。

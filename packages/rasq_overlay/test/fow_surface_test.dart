@@ -192,7 +192,8 @@ void main() {
     expect(spec.pinnedWall, 1);
     expect(tester.getTopLeft(fowPanel()).dx, closeTo(1200 - 320, 1));
     expect(tester.getSize(fowPanel()).width, closeTo(320, 1));
-    expect(tester.getSize(fowPanel()).height, closeTo(800, 1));
+    // 高さは壁付けにしても変えない(ハンドルで変えられる、2026-11-26。前は全高に固定)。
+    expect(tester.getSize(fowPanel()).height, closeTo(spec.heightFactor.value * 800, 1));
   });
 
   testWidgets('上辺の余白 (D-178): 下端ドック / 壁付けの FOW は fowTopClearance より上へ伸びず、ハンドルは 26px', (tester) async {
@@ -206,11 +207,16 @@ void main() {
     final handle = find.bySemanticsLabel('サイズ変更ハンドル');
     expect(tester.getSize(handle).height, kFowHandleHeight);
     expect(tester.getTopLeft(handle).dy, greaterThanOrEqualTo(100));
-    // 壁付け(高さ 1.0 固定)も同じ。
+    // 壁付けも同じ。
     final spec = m.entries.single.fow!..pinnedWall = -1;
     spec.geometryRev.value++;
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(handle).dy, greaterThanOrEqualTo(100));
+    // 壁付けでも高さを変えられる (2026-11-26)。
+    final before = spec.laidOut!.height;
+    spec.heightFactor.value = 0.4;
+    await tester.pumpAndSettle();
+    expect(spec.laidOut!.height, lessThan(before - 50));
   });
 
   testWidgets('サイドバーの前に出る FOW (D-274): 後ろを暗くしてサイドバーに被さる。戻る / Escape は FOW が先。狭いカラムなら全カラムにまたがる', (tester) async {

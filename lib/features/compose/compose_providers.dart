@@ -103,7 +103,7 @@ bool composeVisibilitySupported(SnsKind? kind, String? visibility) => composeVis
 /// ターゲットのコンポーザーを開くと復元される(送信で消える)。
 /// 添付画像・投票は対象外(テキストと注釈のみ)。
 class ComposeDraft {
-  const ComposeDraft({required this.text, this.cw = '', this.cwOn = false, this.files = const [], this.id = '', this.targetKey = 'normal', this.createdAt});
+  const ComposeDraft({required this.text, this.cw = '', this.cwOn = false, this.files = const [], this.id = '', this.targetKey = 'normal', this.createdAt, this.target});
   final String text;
   final String cw;
   final bool cwOn;
@@ -115,6 +115,10 @@ class ComposeDraft {
   final String id;
   final String targetKey;
   final DateTime? createdAt;
+
+  /// 書いていた相手(返信 / 引用 / DM の元の投稿・ルーム。2026-11-26)。下書きはメモリの中なので投稿ごと持つ。
+  /// 一覧から開いたとき、いまのコンポーザーと相手が違えば、この相手のコンポーザーで開き直す(返信の下書きは元の返信に付く)。
+  final ComposeTarget? target;
 
   bool get isLinked => id.startsWith('linked:');
 
@@ -135,7 +139,7 @@ class ComposeDraft {
               ? 'DM'
               : appL10n.composeDraftTargetPost;
 
-  ComposeDraft copyWith({String? id, DateTime? createdAt}) => ComposeDraft(text: text, cw: cw, cwOn: cwOn, files: files, id: id ?? this.id, targetKey: targetKey, createdAt: createdAt ?? this.createdAt);
+  ComposeDraft copyWith({String? id, DateTime? createdAt}) => ComposeDraft(text: text, cw: cw, cwOn: cwOn, files: files, id: id ?? this.id, targetKey: targetKey, createdAt: createdAt ?? this.createdAt, target: target);
 }
 
 /// コンポーザーに最初から載せる添付 (D-170: 共有プラグインの `composer.open`、D-174: 下書きの復元)。

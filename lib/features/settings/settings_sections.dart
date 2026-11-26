@@ -1,6 +1,7 @@
 import '../../app/feature_flags.dart';
 import '../../app/router.dart';
 import '../../l10n/l10n.dart';
+import 'nsfw_check.dart' show nsfwSettingsArea;
 
 /// 設定第一階層 (テキストベース仕様 — UI_status「設定第2階層以降はテキストベースで仕様を決める方針」).
 /// Wireframe P7: 各セクションの項目名。この画面群は M4 で FOW/DSL 描画に置き換わる。
@@ -73,6 +74,8 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     SettingsRow(l.settingsSectionsAppearancePipTitle, route: '/settings/dsl/appearance.video'),
     SettingsRow(l.settingsSectionsAppearanceFabTitle, subtitle: l.settingsSectionsAppearanceFabSubtitle, route: '/settings/dsl/appearance.fab'),
     SettingsRow(l.settingsSectionsAppearanceMediaSaveTitle, subtitle: l.settingsSectionsAppearanceMediaSaveSubtitle, route: '/settings/dsl/media.save'),
+    // 画像の自動の閲覧注意 (D-697)。
+    SettingsRow(l.settingsSectionsAppearanceNsfwTitle, route: '/settings/dsl/$nsfwSettingsArea'),
     SettingsRow(l.settingsSectionsAppearanceNotificationsTitle, route: '/settings/dsl/appearance.notifications'),
     // 表示の言語 (D-484)。
     SettingsRow(l.languageSettingsTitle, subtitle: l.languageSettingsRowSubtitle, route: Routes.settingsLanguage),

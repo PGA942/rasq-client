@@ -457,6 +457,9 @@ void main() {
       expect(app.kind, NotificationKind.system);
       expect(app.title, 'メンテナンスのお知らせ');
       expect(app.body, '本日 2 時から');
+      expect(app.icon, isNull);
+      // アプリの通知の画像 (D-695)。
+      expect(map({'type': 'app', 'header': 'h', 'icon': 'https://misskey.test/app.png'}).icon, 'https://misskey.test/app.png');
 
       final role = map({'type': 'roleAssigned', 'role': {'name': 'モデレーター'}});
       expect(role.kind, NotificationKind.system);

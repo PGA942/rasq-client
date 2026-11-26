@@ -13,9 +13,11 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_secure_storage_windows
   flutter_webrtc
   gal
+  irondash_engine_context
   livekit_client
   pro_video_editor
   share_plus
+  super_native_extensions
   url_launcher_windows
 )
 
@@ -23,6 +25,7 @@ list(APPEND FLUTTER_FFI_PLUGIN_LIST
   flutter_local_notifications_windows
   jni
   onnxruntime
+  tflite_flutter
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

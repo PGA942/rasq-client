@@ -47,6 +47,8 @@ class _ColumnLayoutScreenState extends ConsumerState<ColumnLayoutScreen> {
   @override
   Widget build(BuildContext context) {
     final layout = ref.watch(columnLayoutProvider);
+    final settings = ref.watch(settingsAreaProvider(columnLayoutArea)).value;
+    final timelineWidth = validColumnPx(settings?['timelineWidth']);
     // 保存値の読み込みや種類の切り替えで、入力欄を選んだ種類の幅に合わせる(入力中は触らない)。
     ref.listen(columnLayoutProvider, (prev, next) {
       if (prev?.split != next.split || !_focus.hasFocus) {
@@ -128,6 +130,21 @@ class _ColumnLayoutScreenState extends ConsumerState<ColumnLayoutScreen> {
                   padding: EdgeInsets.zero,
                 ),
         ),
+        SwitchListTile(
+          title: Text(l.settingsColumnsTimelineDeckMode), value: settings?['timelineDeck'] == true,
+          onChanged: (enabled) => _store.set('timelineDeck', enabled),
+        ),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page), child: TextFormField(
+          key: ValueKey('timelineWidth.${settings != null}'),
+          initialValue: timelineWidth?.toString() ?? '',
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(labelText: l.settingsColumnsTimelineColumnWidth, hintText: l.settingsColumnsTimelineWidthAuto),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: (s) => (s ?? '').trim().isEmpty ? null : columnPxError(s!),
+          onChanged: (s) {
+            if (s.trim().isEmpty || validColumnPx(s.trim()) != null) _store.set('timelineWidth', validColumnPx(s.trim()));
+          },
+        )),
       ]),
     );
   }

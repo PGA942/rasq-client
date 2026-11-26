@@ -96,6 +96,14 @@
   "settingsPagesAppearanceVideoAutoplayDetail": "在全屏查看器和小窗口（PiP）中，准备就绪后立即播放",
   "settingsPagesAppearanceVideoPipKeepPositionTitle": "切换到小窗口时延续播放位置",
   "settingsPagesAppearanceVideoPipKeepPositionSubtitle": "在全屏中按下“在小窗口中播放”时，从当前位置继续播放",
+  "settingsPagesSafetyNsfwTitle": "图片自动敏感提示",
+  "settingsPagesSafetyNsfwEnabledTitle": "停止滚动时检查图片",
+  "settingsPagesSafetyNsfwEnabledSubtitle": "像 CW 一样隐藏疑似敏感的图片",
+  "settingsPagesSafetyNsfwEnabledDetail": "仅在本设备上判断,不会把图片发送到外部。判断模型为 GantMan/nsfw_model(MIT)。网页版不可用。",
+  "settingsPagesSafetyNsfwThresholdSection": "隐藏的严格程度",
+  "settingsPagesSafetyNsfwStrict": "仅明确的",
+  "settingsPagesSafetyNsfwModerate": "普通",
+  "settingsPagesSafetyNsfwPermissive": "可疑的也隐藏",
   "settingsPagesAppearanceVideoSection2Title": "默认播放速度",
   "settingsPagesAppearanceVideoDefaultSpeed10Title": "1.0×（标准）",
   "settingsPagesAppearanceVideoText1": "可以拖动小窗口到任意位置。",
@@ -244,5 +252,9 @@
   "settingsPagesTrendCdnText1": "正在准备中。目前直接从各 SNS 获取。",
   "settingsPagesTrendCdnText1Detail": "从 CDN（缓存网络）读取趋势获取结果的机制，将与 RASQ 服务器的分发平台同时推出。目前直接从各 SNS 获取。缓存网络：未提供。",
   "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "在应用中打开 RASQ 链接",
-  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "在应用内而不是浏览器中打开分享的 RASQ 网页客户端链接"
+  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "在应用内而不是浏览器中打开分享的 RASQ 网页客户端链接",
+  "settingsPagesAppearanceTimelineTabHideTitle": "暂时收起标签时",
+  "settingsPagesAppearanceTimelineTabHideHour": "1 小时后恢复",
+  "settingsPagesAppearanceTimelineTabHideSession": "直到关闭应用",
+  "settingsPagesAppearanceTimelineTabHideForever": "一直(用“重新显示标签”恢复)"
 }

@@ -97,18 +97,41 @@ ServerAd? pickServerAd(List<ServerAd> ads, int ordinal, {bool Function(ServerAd 
 }
 
 /// 広告枠 1 つ。[ordinal] = 並びの中で何番目の広告枠か(交互にするため)。
-class TimelineAdSlot extends ConsumerWidget {
+class TimelineAdSlot extends ConsumerStatefulWidget {
   const TimelineAdSlot({super.key, required this.ordinal});
   final int ordinal;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TimelineAdSlot> createState() => _TimelineAdSlotState();
+}
+
+class _TimelineAdSlotState extends ConsumerState<TimelineAdSlot> {
+  String? _host;
+  bool? _reserve;
+
+  @override
+  Widget build(BuildContext context) {
     if (!timelineAdsOn(ref)) return const SizedBox.shrink();
     final host = ref.watch(currentSnsSessionProvider)?.account.instance;
     final muted = ref.watch(mutedServerAdsProvider);
+    final ordinal = widget.ordinal;
     final ad = ordinal.isOdd ? pickServerAd(ref.watch(serverAdsProvider).value ?? const [], ordinal ~/ 2, muted: (a) => muted.contains(mutedServerAdKey(host, a))) : null;
-    if (ad != null) return ServerAdBanner(ad: ad, host: host);
-    return const Center(child: ExportAdSlot());
+    // Reserve the same extent before the SDK or the network image has loaded.
+    // Otherwise revealing an ad above the thumb changes its scroll coordinates.
+    final network = ref.watch(exportAdNetworkProvider);
+    if (_host != host) {
+      _host = host;
+      _reserve = null;
+    }
+    // A server-only slot that was already laid out empty stays empty until
+    // recycled. New rows can display ads as soon as the server responds.
+    _reserve ??= ad != null || network != null;
+    if (!_reserve!) return const SizedBox.shrink();
+    const bannerHeight = 100.0;
+    final captionHeight = MediaQuery.textScalerOf(context).scale(16).clamp(48.0, double.infinity) + 2 * RasqSpacing.sm + 2;
+    return SizedBox(height: bannerHeight + captionHeight, child: Center(
+      child: ad == null ? const ExportAdSlot(maxHeight: bannerHeight) : ServerAdBanner(ad: ad, host: host, maxHeight: bannerHeight),
+    ));
   }
 }
 

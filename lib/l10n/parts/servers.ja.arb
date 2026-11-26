@@ -1,6 +1,12 @@
 {
   "serversOpen": "サーバーを開く",
   "@serversOpen": {"description": "サーバー情報のタイルの右下のボタン(既定)。サーバーのページをブラウザで開く"},
+  "serversMenuSignup": "このサーバーに登録",
+  "@serversMenuSignup": {"description": "サーバーのタイルのメニュー: 登録へ"},
+  "serversMenuLogin": "このサーバーでログイン",
+  "@serversMenuLogin": {"description": "サーバーのタイルのメニュー: ログインへ"},
+  "serversMenuBrowser": "ブラウザで開く",
+  "@serversMenuBrowser": {"description": "サーバーのタイルのメニュー: ブラウザで開く"},
   "serversUsers": "{count} 人",
   "@serversUsers": {"description": "サーバー情報のタイルの数の並び。登録している人の数。count は書式済みの数(1.2万 など)", "placeholders": {"count": {"type": "String"}}},
   "serversPosts": "{count} 投稿",

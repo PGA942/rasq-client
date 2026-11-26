@@ -19,6 +19,7 @@ import '../../text/inline_spans.dart';
 import '../child_safe/child_safe_providers.dart' show ChildSafeUserSearchBlocked, childGateProvider, childSafeSearchUsers, childUserSearchBlockReason;
 import '../child_safe/child_safe_screens.dart' show ChildSafeBlockedView;
 import '../search/search_filter_bar_view.dart' show SearchFilterBox;
+import '../search/search_recent_users.dart' show recentSearchUsersProvider;
 import 'dm_providers.dart';
 import 'dm_search.dart';
 import '../../l10n/l10n.dart';
@@ -132,7 +133,12 @@ Future<void> _startNewDm(BuildContext context, WidgetRef ref) =>
 /// から。Widget の外からも開けるよう [OverlayManager] と [GoRouter] を直接受ける。[rooms] は相手を選んでから読む
 /// (起動直後のショートカットでは、シートを出した時点でまだ読み終えていないことがある)。
 Future<void> startNewDm({required OverlayManager manager, required GoRouter router, required List<DmRoom> Function() rooms}) async {
-  final picked = await manager.showBottomSheet<UserSummary>(id: dmNewSheetId, title: appL10n.dmNewMessage, builder: (_) => const _UserPickSheet());
+  // ユーザーの候補を探す FOW (2026-11-26: 前は下からのシート)。検索の入力欄と、検索の「最近の人」と同じ横の並び(打つと候補に替わる)。
+  final picked = await manager.showFow<UserSummary>(
+    id: dmNewSheetId,
+    spec: FowSpec(title: appL10n.dmNewMessage, cancelText: appL10n.usersCancel, initialHeightFactor: 0.45, minHeightFactor: 0.3, maxHeightFactor: 0.85),
+    builder: (_, _) => const _UserPickSheet(),
+  );
   if (picked == null) return;
   // 既存ルームがあればそれを開く(重複ルームを作らない)。
   final existing = rooms().where((r) => r.peer.id == picked.id).firstOrNull;
@@ -170,33 +176,27 @@ class _UserPickSheetState extends ConsumerState<_UserPickSheet> {
     if (childUserSearchBlockReason(ref.watch(childGateProvider)) case final why?) {
       return Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: ChildSafeBlockedView(key: const ValueKey('dm.userSearch.blocked'), message: why));
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.page, RasqSpacing.sm),
-        child: RasqSearchBar(hintText: context.l10n.dmUserSearchHint, onChanged: _search),
-      ),
-      Flexible(
-        child: _results == null
-            ? Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: Text(context.l10n.dmUserSearchIntro, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)))
-            : FutureBuilder(
-                future: _results,
-                builder: (context, snap) {
-                  if (!snap.hasData && snap.error == null) return const RasqLoading();
-                  if (snap.error case final ChildSafeUserSearchBlocked e) return ChildSafeBlockedView(message: e.message);
-                  final users = snap.data ?? const <UserSummary>[];
-                  if (users.isEmpty) return RasqEmptyView(title: context.l10n.dmUserNotFound);
-                  return ListView(shrinkWrap: true, children: [
-                    for (final u in users)
-                      RasqListTile(
-                        leading: RasqAvatar(imageUrl: u.avatarUrl, size: RasqSizes.avatarMd, fallbackLabel: u.displayName),
-                        title: u.displayName,
-                        subtitle: '@${u.handle}',
-                        onTap: () => ref.read(overlayManagerProvider).close(dmNewSheetId, result: u),
-                      ),
-                  ]);
-                },
-              ),
-      ),
+    void pick(UserSummary u) => ref.read(overlayManagerProvider).close(dmNewSheetId, result: u);
+    final recent = [for (final e in ref.watch(recentSearchUsersProvider)) e.user];
+    return ListView(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.md), children: [
+      RasqSearchBar(key: const ValueKey('dm.userSearch.input'), hintText: context.l10n.dmUserSearchHint, onChanged: _search),
+      const SizedBox(height: RasqSpacing.sm),
+      // 打つまでは「最近の人」、打つと候補(同じ横の並び)。
+      if (_results == null)
+        recent.isEmpty
+            ? Text(context.l10n.dmUserSearchIntro, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant))
+            : _UserRow(key: const ValueKey('dm.userSearch.recent'), users: recent, onPick: pick)
+      else
+        FutureBuilder(
+          future: _results,
+          builder: (context, snap) {
+            if (!snap.hasData && snap.error == null) return const SizedBox(height: 100, child: RasqLoading());
+            if (snap.error case final ChildSafeUserSearchBlocked e) return ChildSafeBlockedView(message: e.message);
+            final users = snap.data ?? const <UserSummary>[];
+            if (users.isEmpty) return RasqEmptyView(title: context.l10n.dmUserNotFound);
+            return _UserRow(key: const ValueKey('dm.userSearch.results'), users: users, onPick: pick);
+          },
+        ),
     ]);
   }
 }
@@ -281,4 +281,41 @@ class _RoomRow extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 人の横の並び(検索の「最近の人」と同じ見た目: アイコン + 名前)。押すと選ぶ。
+class _UserRow extends StatelessWidget {
+  const _UserRow({super.key, required this.users, required this.onPick});
+  final List<UserSummary> users;
+  final ValueChanged<UserSummary> onPick;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 100,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: users.length,
+          separatorBuilder: (_, _) => const SizedBox(width: RasqSpacing.xs),
+          itemBuilder: (context, i) {
+            final u = users[i];
+            return SizedBox(
+              key: ValueKey('dm.userSearch.user.${u.id}'),
+              width: 72,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
+                onTap: () => onPick(u),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    RasqAvatar(imageUrl: u.avatarUrl, size: 48, fallbackLabel: u.displayName),
+                    const SizedBox(height: 4),
+                    Text(u.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: RasqTypography.caption),
+                    Text('@${u.handle}', maxLines: 1, overflow: TextOverflow.ellipsis, style: RasqTypography.caption.copyWith(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  ]),
+                ),
+              ),
+            );
+          },
+        ),
+      );
 }

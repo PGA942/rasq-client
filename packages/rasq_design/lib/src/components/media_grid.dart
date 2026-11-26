@@ -34,6 +34,7 @@ class RasqMediaGrid extends StatefulWidget {
     this.gridAspectRatio = 1,
     this.arrangement = RasqMediaArrangement.auto,
     this.overflowAxis = Axis.horizontal,
+    this.maxHeight,
   });
 
   final List<MediaItem> items;
@@ -53,6 +54,9 @@ class RasqMediaGrid extends StatefulWidget {
   final double borderRadius;
   final double singleAspectRatio;
   final double gridAspectRatio;
+
+  /// 格子の最大の高さ(null = 上限なし)。越えるぶんは枠で切る(各マスは cover なので、真ん中が残る)。
+  final double? maxHeight;
 
   /// 並べ方 (D-580)。既定は枚数で決める今の並び。投稿者のアイコンのテーマの予約 3 ビット(並び 横 / 縦・隙間 そのまま / 詰める)で
   /// 替えるときに渡す。
@@ -128,7 +132,8 @@ class _RasqMediaGridState extends State<RasqMediaGrid> {
           ],
         ]),
     };
-    return ClipRRect(borderRadius: radius, child: body);
+    final capped = widget.maxHeight == null ? body : ConstrainedBox(constraints: BoxConstraints(maxHeight: widget.maxHeight!), child: body);
+    return ClipRRect(borderRadius: radius, child: capped);
   }
 }
 

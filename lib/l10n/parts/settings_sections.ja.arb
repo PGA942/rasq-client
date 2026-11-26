@@ -58,6 +58,8 @@
   "settingsSectionsAppearanceFabSubtitle": "押したときに始めるもの",
   "settingsSectionsAppearanceMediaSaveTitle": "画像・動画の保存先",
   "settingsSectionsAppearanceMediaSaveSubtitle": "写真(カメラロール)/ ファイル / 保存するたびに選ぶ",
+  "settingsSectionsAppearanceNsfwTitle": "画像の自動の閲覧注意",
+  "@settingsSectionsAppearanceNsfwTitle": {"description": "設定の「表示」の行の名前(NSFW の判定)"},
   "settingsSectionsAppearanceNotificationsTitle": "通知の表示形式",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "ASTell 4Uを購読",
@@ -126,5 +128,10 @@
   "settingsSectionsAboutResourcesTitle": "リソースと広告",
   "settingsSectionsAboutLegalTitle": "ヘルプ、法的表示",
   "settingsSectionsAboutDeveloperTitle": "開発者モード",
-  "settingsSectionsAboutDeveloperSubtitle": "画面の説明を詳しく表示する"
+  "settingsSectionsAboutDeveloperSubtitle": "画面の説明を詳しく表示する",
+  "settingsSectionsLauncherIcon": "アプリアイコン",
+  "settingsSectionsIconDefault": "標準",
+  "settingsSectionsIconPerson": "人物",
+  "settingsSectionsIconCompany": "企業",
+  "settingsSectionsIconGovernment": "政府"
 }

@@ -489,6 +489,52 @@ class MisskeySession extends SnsSessionBase {
   @override
   Future<void> removeFromList(String listId, String userId) => api.call('users/lists/pull', {'listId': listId, 'userId': userId});
 
+  // --- リノートのミュート / アンテナ (2026-11-26) ---
+  @override
+  bool get supportsRenoteMute => true;
+  @override
+  Future<void> setRenoteMuted(String userId, bool muted) async {
+    try {
+      await api.call(muted ? 'renote-mute/create' : 'renote-mute/delete', {'userId': userId});
+    } on SnsApiException catch (e) {
+      // すでにミュート済み / していない(ALREADY_MUTING / NOT_MUTING)は、望んだ状態なので成功とする。
+      if (!'${e.code.message}'.contains('MUTING')) rethrow;
+    }
+  }
+
+  @override
+  bool get supportsAntennas => true;
+  @override
+  Future<List<({String id, String name})>> antennas() async => [
+        for (final a in await api.callList('antennas/list', {})) (id: '${a['id']}', name: '${a['name'] ?? ''}'),
+      ];
+
+  /// 「ユーザーを指定」のアンテナの users に `@name@host`(同じサーバーなら `@name`)を足す。ほかの欄は今のまま送り直す
+  /// (antennas/update は全部の欄を求める)。ほかの種類のアンテナ(全て / リストなど)なら「ユーザーを指定」に変えずに断る。
+  @override
+  Future<void> addToAntenna(String antennaId, UserSummary user) async {
+    final a = await api.callMap('antennas/show', {'antennaId': antennaId});
+    if (a['src'] != 'users') throw SnsApiException(ErrorCode.http(400, title: 'Bad Request', message: 'antenna is not a users antenna'));
+    final acct = user.account.instance == host ? '@${user.handle}' : '@${user.handle}@${user.account.instance}';
+    final users = [for (final u in (a['users'] as List? ?? const [])) '$u'];
+    if (users.contains(acct)) return;
+    await api.call('antennas/update', {
+      'antennaId': antennaId,
+      'name': a['name'],
+      'src': a['src'],
+      'userListId': a['userListId'],
+      'keywords': a['keywords'] ?? const [],
+      'excludeKeywords': a['excludeKeywords'] ?? const [],
+      'users': [...users, acct],
+      'caseSensitive': a['caseSensitive'] ?? false,
+      'localOnly': a['localOnly'] ?? false,
+      'withReplies': a['withReplies'] ?? false,
+      'withFile': a['withFile'] ?? false,
+      if (a.containsKey('excludeBots')) 'excludeBots': a['excludeBots'],
+      if (a.containsKey('notify')) 'notify': a['notify'],
+    });
+  }
+
   // --- クリップ (D-032: Misskey ネイティブ) ---
   @override
   Future<List<ClipInfo>> clips({String? userId}) async => [
@@ -782,7 +828,8 @@ class MisskeySession extends SnsSessionBase {
           if (info != null) list.add(info);
         }
       }
-      _emojis ??= {for (final e in list) e.name: e.url};
+      // 読み直したら、本文の :name: の引き当ても新しいものに(2026-11-26: ピッカーを引っ張って全部読み直す)。
+      if (list.isNotEmpty || _emojis == null) _emojis = {for (final e in list) e.name: e.url};
       return list;
     } on SnsApiException {
       return const [];

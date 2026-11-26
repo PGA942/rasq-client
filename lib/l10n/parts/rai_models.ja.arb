@@ -132,5 +132,8 @@
   "raiModelsWebFailed": "検索に失敗: {error}",
   "@raiModelsWebFailed": {"placeholders": {"error": {"type": "String"}}},
   "raiModelsNoteNotInstalled": "未DL",
-  "@raiModelsNoteNotInstalled": {"description": "RAi バーのモデルのチップの横の短い状態(未ダウンロード)"}
+  "@raiModelsNoteNotInstalled": {"description": "RAi バーのモデルのチップの横の短い状態(未ダウンロード)"},
+  "raiModelsRedirectTitle": "RAi へのリダイレクト",
+  "raiModelsRedirectCurrent": "現在のモデル",
+  "raiModelsRedirectSubmit": "開いたときに送信する"
 }

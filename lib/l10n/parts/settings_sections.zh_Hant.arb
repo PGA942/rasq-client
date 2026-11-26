@@ -59,6 +59,7 @@
   "settingsSectionsAppearanceFabSubtitle": "點按時開始的動作",
   "settingsSectionsAppearanceMediaSaveTitle": "圖片與影片的儲存位置",
   "settingsSectionsAppearanceMediaSaveSubtitle": "照片（相簿）/ 檔案 / 每次儲存時選擇",
+  "settingsSectionsAppearanceNsfwTitle": "圖片自動敏感提示",
   "settingsSectionsAppearanceNotificationsTitle": "通知顯示樣式",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "訂閱 ASTell 4U",
@@ -127,5 +128,10 @@
   "settingsSectionsAboutResourcesTitle": "資源與廣告",
   "settingsSectionsAboutLegalTitle": "說明與法律聲明",
   "settingsSectionsAboutDeveloperTitle": "開發者模式",
-  "settingsSectionsAboutDeveloperSubtitle": "顯示更詳細的畫面說明"
+  "settingsSectionsAboutDeveloperSubtitle": "顯示更詳細的畫面說明",
+  "settingsSectionsLauncherIcon": "應用程式圖示",
+  "settingsSectionsIconDefault": "預設",
+  "settingsSectionsIconPerson": "個人",
+  "settingsSectionsIconCompany": "企業",
+  "settingsSectionsIconGovernment": "政府"
 }

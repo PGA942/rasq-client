@@ -7,6 +7,8 @@ import '../features/rai/rai_embedding_model_device.dart';
 import '../features/rai/rai_llm.dart';
 import '../features/rai/rai_llm_device.dart';
 import '../features/relational/post_embeddings.dart';
+import '../features/settings/nsfw_check.dart' show nsfwClassifierProvider;
+import '../features/settings/nsfw_tflite.dart';
 import '../backend/orgate_client.dart' show centralBaseUrlProvider;
 
 /// 端末の実装: RAi の端末内モデル (D-181) は flutter_gemma(LiteRT-LM)、埋め込みは onnxruntime。テストは既定(使えない骨格)か偽物。
@@ -34,6 +36,8 @@ List<Override> deviceOverrides() => [
         final e = await OnnxEmojiImageEmbedder.load(model: file);
         return (embedder: e, dispose: e.dispose);
       }),
+      // 画像の自動の閲覧注意 (D-699): GantMan/nsfw_model の TFLite。設定がオンのときに初めて読み込む。
+      nsfwClassifierProvider.overrideWith((_) => TfliteNsfwClassifier()),
     ];
 
 /// 起動時の支度。端末では何もしない(Web 版は zstd の wasm を読み込む)。

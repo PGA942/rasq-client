@@ -16,5 +16,8 @@
   "settingsColumnsNarrowCaption": "当前屏幕较窄，因此只有一栏。",
   "settingsColumnsNarrowDetail": "当前屏幕较窄，因此只显示一栏（宽度达到 {breakpoint} px 以上时分为小栏 / 大栏）。",
   "settingsColumnsPreviewSmall": "小",
-  "settingsColumnsPreviewLarge": "大"
+  "settingsColumnsPreviewLarge": "大",
+  "settingsColumnsTimelineDeckMode": "并排显示时间线",
+  "settingsColumnsTimelineColumnWidth": "时间线宽度（逻辑像素）",
+  "settingsColumnsTimelineWidthAuto": "自动"
 }

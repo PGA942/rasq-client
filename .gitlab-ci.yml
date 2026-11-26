@@ -44,6 +44,8 @@ flutter:
       - .pub-cache/
       - .cargo/
   before_script:
+    # super_native_extensions builds its GTK backend for Linux-hosted tests.
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends pkg-config libgtk-3-dev
     # cirruslabs のイメージは 3.44.0 までしか無い(3.47.x は manifest unknown)。
     # 3.44.0 のイメージに入っている Flutter の checkout を 3.47.2 のタグへ切り替える(Dart 3.13 が要る)。
     - git config --global --add safe.directory "$FLUTTER_HOME"
@@ -152,7 +154,7 @@ web:
     - export PATH="$CARGO_HOME/bin:$PATH"
     # Web のテストを走らせるブラウザ(イメージには入っていない)。
     - curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-    - apt-get update -qq && apt-get install -y -qq --no-install-recommends /tmp/chrome.deb && rm -f /tmp/chrome.deb
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends pkg-config libgtk-3-dev /tmp/chrome.deb && rm -f /tmp/chrome.deb
     - export CHROME_EXECUTABLE=/usr/bin/google-chrome
   script:
     - flutter pub get

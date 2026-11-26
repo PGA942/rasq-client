@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/features/compose/compose_providers.dart';
+import 'package:rasq_client/features/compose/compose_target.dart';
 import 'package:rasq_client/features/compose/drafts_fow.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_models/rasq_models.dart';
@@ -134,5 +136,42 @@ void main() {
     await tester.tap(find.text('送信'));
     await tester.pumpAndSettle();
     expect(c.read(composeDraftsProvider.notifier).list.map((d) => d.text), ['下書き A']);
+  });
+
+  testWidgets('返信の下書きは、一覧から開くと元の返信のコンポーザーで開く。行のスワイプ(右 = コピー / 左 = 削除)と長押しで選ぶモード', (tester) async {
+    final c = await pump(tester);
+    final store = c.read(composeDraftsProvider.notifier);
+    final target = post('p1', 'こんにちは');
+    store.save('d-reply', ComposeDraft(id: 'd-reply', text: '返信の下書き', targetKey: draftKeyOf(ComposeReply(target)), createdAt: DateTime(2026, 11, 26, 10), target: ComposeReply(target)));
+    store.save('d-other', ComposeDraft(id: 'd-other', text: 'ふつうの下書き', createdAt: DateTime(2026, 11, 26, 9)));
+    await openComposer(tester);
+    await tester.tap(find.text('下書き'));
+    await tester.pumpAndSettle();
+    // 長押し → 選ぶモード(その行が選ばれている)。
+    await tester.longPress(find.byKey(const ValueKey('drafts.item.d-other')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(draftsConfirmKey), findsOneWidget);
+    await tester.tap(find.byKey(draftsSelectKey));
+    await tester.pumpAndSettle();
+    // 右へスワイプ = コピー(行は残る)。
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.drag(find.byKey(const ValueKey('drafts.item.d-other')), const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(copied, 'ふつうの下書き');
+    expect(find.byKey(const ValueKey('drafts.item.d-other')), findsOneWidget);
+    // 左へスワイプ = 削除。
+    await tester.drag(find.byKey(const ValueKey('drafts.item.d-other')), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(store.list.map((d) => d.id), ['d-reply']);
+    // 返信の下書きを開く → 返信のコンポーザー(元の投稿のタイル付き)に入る。
+    await tester.tap(find.byKey(const ValueKey('drafts.item.d-reply')));
+    await tester.pumpAndSettle();
+    expect(composerText(tester), '返信の下書き');
+    expect(find.text('返信'), findsWidgets, reason: '返信のコンポーザー');
   });
 }

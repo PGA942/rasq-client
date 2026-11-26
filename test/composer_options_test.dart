@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/features/compose/composer_sheet.dart' show composerFowId;
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/features/home/post_row.dart' show PostRow;
 import 'package:rasq_client/features/compose/emoji_panel.dart';
 import 'package:rasq_client/features/compose/mfm_picker_fow.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -145,6 +146,33 @@ void main() {
     await tester.tap(find.byTooltip('MFM'));
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(find.byType(MfmPickerPanel)).dy, greaterThanOrEqualTo(spec.laidOut!.bottom - 1), reason: 'ピッカーはコンポーザーの下');
+  });
+
+  testWidgets(r'MFM の予測タイル: $[ を打つと関数の候補、押すと $[name と閉じの ]。プレビューは投稿の形で、ボタンにつながった FOW', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await openHomeComposer(tester);
+    await tester.pumpAndSettle();
+    final input = find.byKey(const ValueKey('composer.input'));
+    await tester.enterText(input, r'ゆれる $[sh');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('composer.mfmHits')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('composer.mfmHit.shake')));
+    await tester.pumpAndSettle();
+    final c = tester.widget<TextField>(input).controller!;
+    expect(c.text, r'ゆれる $[shake ]');
+    expect(c.selection.baseOffset, r'ゆれる $[shake '.length);
+    expect(find.byKey(const ValueKey('composer.mfmHits')), findsNothing);
+    // プレビュー。
+    await tester.ensureVisible(find.byKey(const ValueKey('composer.preview')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('composer.preview')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TetheredPanel), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('composer.preview.body')), matching: find.byType(PostRow)), findsOneWidget);
   });
 
   testWidgets('ダイレクト投稿への返信 (D-047): stick FOW + specified 固定・宛先/連合の継承', (tester) async {

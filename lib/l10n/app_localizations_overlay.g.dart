@@ -644,6 +644,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeDraftsAttachmentCount': ['count'],
     'composeDraftsButton': [],
     'composeDraftsCancel': [],
+    'composeDraftsCopied': [],
     'composeDraftsDelete': [],
     'composeDraftsEmpty': [],
     'composeDraftsOpenNow': [],
@@ -653,6 +654,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeDraftsSelect': [],
     'composeDraftsSelectOff': [],
     'composeDraftsSelectedCount': ['count'],
+    'composeDraftsSwipeCopy': [],
+    'composeDraftsSwipeDelete': [],
     'composeDraftsTitle': [],
     'composeDropFull': ['max'],
     'composeDropHint': ['count'],
@@ -855,6 +858,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composePollUnitMinutes': [],
     'composePollUnitSeconds': [],
     'composePostNoticeForAccount': ['account', 'message'],
+    'composePreview': [],
+    'composePreviewAttachments': ['count'],
+    'composePreviewClose': [],
     'composeRasqMaxChars': ['count'],
     'composeRasqMaxImages': ['count'],
     'composeRasqMaxPollChoices': ['count'],
@@ -2911,6 +2917,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postDetailNotFound': [],
     'postDetailNotFoundOnAccount': ['account'],
     'postDetailOpenedAccount': [],
+    'postDetailReadOnOrigin': ['host'],
     'postDetailShowMore': [],
     'postDetailShowReactions': [],
     'postDetailTitle': [],
@@ -2963,6 +2970,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postSaveToFilesSubtitle': [],
     'postSaveToPhotosSubtitle': [],
     'postSelectTextTitle': [],
+    'postSelectionSearch': [],
+    'postSelectionShare': [],
     'postShareAccountFixedTooltip': [],
     'postShareAccountTooltip': [],
     'postShareAstellShared': ['room'],
@@ -3620,6 +3629,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiModelsRamUnknown': [],
     'raiModelsRamUnknownVerdict': [],
     'raiModelsRateExcluded': [],
+    'raiModelsRedirectCurrent': [],
+    'raiModelsRedirectSubmit': [],
+    'raiModelsRedirectTitle': [],
     'raiModelsRelease': [],
     'raiModelsSearchNgram': [],
     'raiModelsSearchNgramDetail': [],
@@ -3789,6 +3801,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'serversCountTenThousands': ['value'],
     'serversInfoTitle': [],
     'serversInfoUnavailable': ['host'],
+    'serversMenuBrowser': [],
+    'serversMenuLogin': [],
+    'serversMenuSignup': [],
     'serversOpen': [],
     'serversPosts': ['count'],
     'serversRaiSource': ['count'],
@@ -3947,6 +3962,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsColumnsSplitHeader': [],
     'settingsColumnsSwingInColumnSubtitle': [],
     'settingsColumnsSwingInColumnTitle': [],
+    'settingsColumnsTimelineColumnWidth': [],
+    'settingsColumnsTimelineDeckMode': [],
+    'settingsColumnsTimelineWidthAuto': [],
     'settingsColumnsTitle': [],
     'settingsCommonBullet': ['text'],
     'settingsCommonRange': ['min', 'max'],
@@ -4321,6 +4339,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceTimelineOpenRasqLinksSubtitle': [],
     'settingsPagesAppearanceTimelineOpenRasqLinksTitle': [],
     'settingsPagesAppearanceTimelineSection1Title': [],
+    'settingsPagesAppearanceTimelineTabHideForever': [],
+    'settingsPagesAppearanceTimelineTabHideHour': [],
+    'settingsPagesAppearanceTimelineTabHideSession': [],
+    'settingsPagesAppearanceTimelineTabHideTitle': [],
     'settingsPagesAppearanceTimelineTitle': [],
     'settingsPagesAppearanceVideoAutoplayDetail': [],
     'settingsPagesAppearanceVideoAutoplaySubtitle': [],
@@ -4470,6 +4492,14 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesResourcesValueRow1Value': [],
     'settingsPagesResourcesValueRow2Title': [],
     'settingsPagesResourcesValueRow2Value': [],
+    'settingsPagesSafetyNsfwEnabledDetail': [],
+    'settingsPagesSafetyNsfwEnabledSubtitle': [],
+    'settingsPagesSafetyNsfwEnabledTitle': [],
+    'settingsPagesSafetyNsfwModerate': [],
+    'settingsPagesSafetyNsfwPermissive': [],
+    'settingsPagesSafetyNsfwStrict': [],
+    'settingsPagesSafetyNsfwThresholdSection': [],
+    'settingsPagesSafetyNsfwTitle': [],
     'settingsPagesTrendCdnSection1Title': [],
     'settingsPagesTrendCdnText1': [],
     'settingsPagesTrendCdnText1Detail': [],
@@ -4523,6 +4553,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsAppearanceMediaSaveTitle': [],
     'settingsSectionsAppearanceMotionTitle': [],
     'settingsSectionsAppearanceNotificationsTitle': [],
+    'settingsSectionsAppearanceNsfwTitle': [],
     'settingsSectionsAppearancePipTitle': [],
     'settingsSectionsAppearanceThemeSubtitle': [],
     'settingsSectionsAppearanceThemeTitle': [],
@@ -4543,6 +4574,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsAstellTilesTitle': [],
     'settingsSectionsAstellTitle': [],
     'settingsSectionsAstellTrendTitle': [],
+    'settingsSectionsIconCompany': [],
+    'settingsSectionsIconDefault': [],
+    'settingsSectionsIconGovernment': [],
+    'settingsSectionsIconPerson': [],
+    'settingsSectionsLauncherIcon': [],
     'settingsSectionsNotificationsAccessTokenDetail': [],
     'settingsSectionsNotificationsAccessTokenSubtitle': [],
     'settingsSectionsNotificationsAccessTokenTitle': [],
@@ -5787,10 +5823,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'usersFollowsTabFollowing': [],
     'usersFollowsTitle': [],
     'usersImageViewerBack': [],
+    'usersMenuAddToAntenna': [],
+    'usersMenuAddToList': [],
     'usersMenuAddToRasqList': [],
+    'usersMenuAdded': ['name'],
     'usersMenuBlock': [],
     'usersMenuCopyLink': [],
+    'usersMenuDm': [],
     'usersMenuMute': [],
+    'usersMenuNoLists': [],
+    'usersMenuRenoteMute': [],
+    'usersMenuRenoteMuted': [],
     'usersMenuReport': [],
     'usersMenuServerInfo': [],
     'usersMenuShareExternal': [],
@@ -8103,6 +8146,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get composeDraftsCancel => RasqLangOverride.text(localeName, domain, 'composeDraftsCancel') ?? base.composeDraftsCancel;
 
   @override
+  String get composeDraftsCopied => RasqLangOverride.text(localeName, domain, 'composeDraftsCopied') ?? base.composeDraftsCopied;
+
+  @override
   String get composeDraftsDelete => RasqLangOverride.text(localeName, domain, 'composeDraftsDelete') ?? base.composeDraftsDelete;
 
   @override
@@ -8128,6 +8174,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String composeDraftsSelectedCount(int count) => RasqLangOverride.text(localeName, domain, 'composeDraftsSelectedCount', {'count': count}) ?? base.composeDraftsSelectedCount(count);
+
+  @override
+  String get composeDraftsSwipeCopy => RasqLangOverride.text(localeName, domain, 'composeDraftsSwipeCopy') ?? base.composeDraftsSwipeCopy;
+
+  @override
+  String get composeDraftsSwipeDelete => RasqLangOverride.text(localeName, domain, 'composeDraftsSwipeDelete') ?? base.composeDraftsSwipeDelete;
 
   @override
   String get composeDraftsTitle => RasqLangOverride.text(localeName, domain, 'composeDraftsTitle') ?? base.composeDraftsTitle;
@@ -8734,6 +8786,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String composePostNoticeForAccount(String account, String message) => RasqLangOverride.text(localeName, domain, 'composePostNoticeForAccount', {'account': account, 'message': message}) ?? base.composePostNoticeForAccount(account, message);
+
+  @override
+  String get composePreview => RasqLangOverride.text(localeName, domain, 'composePreview') ?? base.composePreview;
+
+  @override
+  String composePreviewAttachments(int count) => RasqLangOverride.text(localeName, domain, 'composePreviewAttachments', {'count': count}) ?? base.composePreviewAttachments(count);
+
+  @override
+  String get composePreviewClose => RasqLangOverride.text(localeName, domain, 'composePreviewClose') ?? base.composePreviewClose;
 
   @override
   String composeRasqMaxChars(int count) => RasqLangOverride.text(localeName, domain, 'composeRasqMaxChars', {'count': count}) ?? base.composeRasqMaxChars(count);
@@ -14904,6 +14965,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postDetailOpenedAccount => RasqLangOverride.text(localeName, domain, 'postDetailOpenedAccount') ?? base.postDetailOpenedAccount;
 
   @override
+  String postDetailReadOnOrigin(String host) => RasqLangOverride.text(localeName, domain, 'postDetailReadOnOrigin', {'host': host}) ?? base.postDetailReadOnOrigin(host);
+
+  @override
   String get postDetailShowMore => RasqLangOverride.text(localeName, domain, 'postDetailShowMore') ?? base.postDetailShowMore;
 
   @override
@@ -15058,6 +15122,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get postSelectTextTitle => RasqLangOverride.text(localeName, domain, 'postSelectTextTitle') ?? base.postSelectTextTitle;
+
+  @override
+  String get postSelectionSearch => RasqLangOverride.text(localeName, domain, 'postSelectionSearch') ?? base.postSelectionSearch;
+
+  @override
+  String get postSelectionShare => RasqLangOverride.text(localeName, domain, 'postSelectionShare') ?? base.postSelectionShare;
 
   @override
   String get postShareAccountFixedTooltip => RasqLangOverride.text(localeName, domain, 'postShareAccountFixedTooltip') ?? base.postShareAccountFixedTooltip;
@@ -17031,6 +17101,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get raiModelsRateExcluded => RasqLangOverride.text(localeName, domain, 'raiModelsRateExcluded') ?? base.raiModelsRateExcluded;
 
   @override
+  String get raiModelsRedirectCurrent => RasqLangOverride.text(localeName, domain, 'raiModelsRedirectCurrent') ?? base.raiModelsRedirectCurrent;
+
+  @override
+  String get raiModelsRedirectSubmit => RasqLangOverride.text(localeName, domain, 'raiModelsRedirectSubmit') ?? base.raiModelsRedirectSubmit;
+
+  @override
+  String get raiModelsRedirectTitle => RasqLangOverride.text(localeName, domain, 'raiModelsRedirectTitle') ?? base.raiModelsRedirectTitle;
+
+  @override
   String get raiModelsRelease => RasqLangOverride.text(localeName, domain, 'raiModelsRelease') ?? base.raiModelsRelease;
 
   @override
@@ -17538,6 +17617,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String serversInfoUnavailable(String host) => RasqLangOverride.text(localeName, domain, 'serversInfoUnavailable', {'host': host}) ?? base.serversInfoUnavailable(host);
 
   @override
+  String get serversMenuBrowser => RasqLangOverride.text(localeName, domain, 'serversMenuBrowser') ?? base.serversMenuBrowser;
+
+  @override
+  String get serversMenuLogin => RasqLangOverride.text(localeName, domain, 'serversMenuLogin') ?? base.serversMenuLogin;
+
+  @override
+  String get serversMenuSignup => RasqLangOverride.text(localeName, domain, 'serversMenuSignup') ?? base.serversMenuSignup;
+
+  @override
   String get serversOpen => RasqLangOverride.text(localeName, domain, 'serversOpen') ?? base.serversOpen;
 
   @override
@@ -18010,6 +18098,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsColumnsSwingInColumnTitle => RasqLangOverride.text(localeName, domain, 'settingsColumnsSwingInColumnTitle') ?? base.settingsColumnsSwingInColumnTitle;
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => RasqLangOverride.text(localeName, domain, 'settingsColumnsTimelineColumnWidth') ?? base.settingsColumnsTimelineColumnWidth;
+
+  @override
+  String get settingsColumnsTimelineDeckMode => RasqLangOverride.text(localeName, domain, 'settingsColumnsTimelineDeckMode') ?? base.settingsColumnsTimelineDeckMode;
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => RasqLangOverride.text(localeName, domain, 'settingsColumnsTimelineWidthAuto') ?? base.settingsColumnsTimelineWidthAuto;
 
   @override
   String get settingsColumnsTitle => RasqLangOverride.text(localeName, domain, 'settingsColumnsTitle') ?? base.settingsColumnsTitle;
@@ -19134,6 +19231,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsPagesAppearanceTimelineSection1Title => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineSection1Title') ?? base.settingsPagesAppearanceTimelineSection1Title;
 
   @override
+  String get settingsPagesAppearanceTimelineTabHideForever => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTabHideForever') ?? base.settingsPagesAppearanceTimelineTabHideForever;
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTabHideHour') ?? base.settingsPagesAppearanceTimelineTabHideHour;
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTabHideSession') ?? base.settingsPagesAppearanceTimelineTabHideSession;
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTabHideTitle') ?? base.settingsPagesAppearanceTimelineTabHideTitle;
+
+  @override
   String get settingsPagesAppearanceTimelineTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTitle') ?? base.settingsPagesAppearanceTimelineTitle;
 
   @override
@@ -19581,6 +19690,30 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsPagesResourcesValueRow2Value => RasqLangOverride.text(localeName, domain, 'settingsPagesResourcesValueRow2Value') ?? base.settingsPagesResourcesValueRow2Value;
 
   @override
+  String get settingsPagesSafetyNsfwEnabledDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwEnabledDetail') ?? base.settingsPagesSafetyNsfwEnabledDetail;
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwEnabledSubtitle') ?? base.settingsPagesSafetyNsfwEnabledSubtitle;
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwEnabledTitle') ?? base.settingsPagesSafetyNsfwEnabledTitle;
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwModerate') ?? base.settingsPagesSafetyNsfwModerate;
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwPermissive') ?? base.settingsPagesSafetyNsfwPermissive;
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwStrict') ?? base.settingsPagesSafetyNsfwStrict;
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwThresholdSection') ?? base.settingsPagesSafetyNsfwThresholdSection;
+
+  @override
+  String get settingsPagesSafetyNsfwTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwTitle') ?? base.settingsPagesSafetyNsfwTitle;
+
+  @override
   String get settingsPagesTrendCdnSection1Title => RasqLangOverride.text(localeName, domain, 'settingsPagesTrendCdnSection1Title') ?? base.settingsPagesTrendCdnSection1Title;
 
   @override
@@ -19740,6 +19873,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsSectionsAppearanceNotificationsTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceNotificationsTitle') ?? base.settingsSectionsAppearanceNotificationsTitle;
 
   @override
+  String get settingsSectionsAppearanceNsfwTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceNsfwTitle') ?? base.settingsSectionsAppearanceNsfwTitle;
+
+  @override
   String get settingsSectionsAppearancePipTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearancePipTitle') ?? base.settingsSectionsAppearancePipTitle;
 
   @override
@@ -19798,6 +19934,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsAstellTrendTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAstellTrendTitle') ?? base.settingsSectionsAstellTrendTitle;
+
+  @override
+  String get settingsSectionsIconCompany => RasqLangOverride.text(localeName, domain, 'settingsSectionsIconCompany') ?? base.settingsSectionsIconCompany;
+
+  @override
+  String get settingsSectionsIconDefault => RasqLangOverride.text(localeName, domain, 'settingsSectionsIconDefault') ?? base.settingsSectionsIconDefault;
+
+  @override
+  String get settingsSectionsIconGovernment => RasqLangOverride.text(localeName, domain, 'settingsSectionsIconGovernment') ?? base.settingsSectionsIconGovernment;
+
+  @override
+  String get settingsSectionsIconPerson => RasqLangOverride.text(localeName, domain, 'settingsSectionsIconPerson') ?? base.settingsSectionsIconPerson;
+
+  @override
+  String get settingsSectionsLauncherIcon => RasqLangOverride.text(localeName, domain, 'settingsSectionsLauncherIcon') ?? base.settingsSectionsLauncherIcon;
 
   @override
   String get settingsSectionsNotificationsAccessTokenDetail => RasqLangOverride.text(localeName, domain, 'settingsSectionsNotificationsAccessTokenDetail') ?? base.settingsSectionsNotificationsAccessTokenDetail;
@@ -23532,7 +23683,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get usersImageViewerBack => RasqLangOverride.text(localeName, domain, 'usersImageViewerBack') ?? base.usersImageViewerBack;
 
   @override
+  String get usersMenuAddToAntenna => RasqLangOverride.text(localeName, domain, 'usersMenuAddToAntenna') ?? base.usersMenuAddToAntenna;
+
+  @override
+  String get usersMenuAddToList => RasqLangOverride.text(localeName, domain, 'usersMenuAddToList') ?? base.usersMenuAddToList;
+
+  @override
   String get usersMenuAddToRasqList => RasqLangOverride.text(localeName, domain, 'usersMenuAddToRasqList') ?? base.usersMenuAddToRasqList;
+
+  @override
+  String usersMenuAdded(String name) => RasqLangOverride.text(localeName, domain, 'usersMenuAdded', {'name': name}) ?? base.usersMenuAdded(name);
 
   @override
   String get usersMenuBlock => RasqLangOverride.text(localeName, domain, 'usersMenuBlock') ?? base.usersMenuBlock;
@@ -23541,7 +23701,19 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get usersMenuCopyLink => RasqLangOverride.text(localeName, domain, 'usersMenuCopyLink') ?? base.usersMenuCopyLink;
 
   @override
+  String get usersMenuDm => RasqLangOverride.text(localeName, domain, 'usersMenuDm') ?? base.usersMenuDm;
+
+  @override
   String get usersMenuMute => RasqLangOverride.text(localeName, domain, 'usersMenuMute') ?? base.usersMenuMute;
+
+  @override
+  String get usersMenuNoLists => RasqLangOverride.text(localeName, domain, 'usersMenuNoLists') ?? base.usersMenuNoLists;
+
+  @override
+  String get usersMenuRenoteMute => RasqLangOverride.text(localeName, domain, 'usersMenuRenoteMute') ?? base.usersMenuRenoteMute;
+
+  @override
+  String get usersMenuRenoteMuted => RasqLangOverride.text(localeName, domain, 'usersMenuRenoteMuted') ?? base.usersMenuRenoteMuted;
 
   @override
   String get usersMenuReport => RasqLangOverride.text(localeName, domain, 'usersMenuReport') ?? base.usersMenuReport;

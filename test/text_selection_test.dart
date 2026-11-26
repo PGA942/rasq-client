@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/features/post/rasq_selection_area.dart';
+import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
@@ -85,5 +87,18 @@ void main() {
     await tester.tap(find.descendant(of: selectable.first, matching: find.byType(RichText)).first);
     await tester.pumpAndSettle();
     expect(find.byType(PostDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('選んだときのメニューに「検索」と「共有」が足される (2026-11-26)', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ja'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const Scaffold(body: Center(child: RasqSelectionArea(child: Text('ねこ が すき')))),
+    ));
+    await tester.longPress(find.text('ねこ が すき'));
+    await tester.pumpAndSettle();
+    expect(find.text('検索'), findsOneWidget);
+    expect(find.text('共有'), findsOneWidget, reason: '端末の既定にあればそれ、無ければ足したもの(どちらか 1 つ)');
   });
 }

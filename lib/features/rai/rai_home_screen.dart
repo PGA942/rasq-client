@@ -13,6 +13,7 @@ import 'rai_embedding_model.dart';
 import 'rai_llm.dart';
 import 'rai_mascot_3d.dart';
 import 'rai_overlay.dart';
+import 'rai_redirect.dart';
 import 'rai_providers.dart';
 import 'rai_stats.dart';
 import 'rai_widgets.dart';
@@ -121,10 +122,12 @@ class _StandbySlotState extends ConsumerState<_StandbySlot> {
 /// サイドバー (D-214): ヘッダーの ← の右の RAi アイコンで開く。開いている間は入力タイルが消え、
 /// 「新しい会話」/ 会話の履歴 / アチーブメント / マクロ(ダミー)が出る。
 class RaiHomeScreen extends ConsumerStatefulWidget {
-  const RaiHomeScreen({super.key, this.ask = false});
+  const RaiHomeScreen({super.key, this.ask = false, this.launch, this.mode = RaiMode.assistant});
 
   /// 開いたら入力欄にフォーカスする (D-483: ホーム画面のショートカット「RAiと探す」、`/rai?ask=1`)。
   final bool ask;
+  final RaiLaunch? launch;
+  final RaiMode mode;
   @override
   ConsumerState<RaiHomeScreen> createState() => _RaiHomeScreenState();
 }
@@ -136,13 +139,33 @@ class _RaiHomeScreenState extends ConsumerState<RaiHomeScreen> {
   void initState() {
     super.initState();
     _rai; // ignore: unnecessary_statements, dispose では ref を使えないので先に解決しておく
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // バー / マスコットの層を出せなくても、ホーム(チャットの列とサイドバー)は出したままにする (D-516)。
+    _open();
+  }
+
+  @override
+  void didUpdateWidget(RaiHomeScreen old) {
+    super.didUpdateWidget(old);
+    if (old.launch != widget.launch || old.mode != widget.mode || old.ask != widget.ask) _open();
+  }
+
+  void _open() {
+    final launch = widget.launch;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || launch != widget.launch) return;
       try {
-        showRai(ref, mode: RaiMode.assistant, asking: widget.ask);
+        showRai(ref, mode: widget.mode, asking: widget.ask || launch != null);
+        if (launch == null) return;
+        final draft = ref.read(raiInputProvider);
+        draft.value = TextEditingValue(text: launch.text, selection: TextSelection.collapsed(offset: launch.text.length));
+        final model = raiModelSpecs.where((m) => m.id == launch.model).firstOrNull;
+        if (model != null) await ref.read(raiLlmProvider).select(model);
+        if (!mounted || launch != widget.launch || draft.text != launch.text) return;
+        if (launch.submit && launch.text.isNotEmpty) {
+          draft.clear();
+          await _rai.ask(launch.text);
+        }
       } catch (e, st) {
-        ref.read(raiDiagnosticsProvider.notifier).add('open', '$e\n$st');
+        if (mounted) ref.read(raiDiagnosticsProvider.notifier).add('open', '$e\n$st');
       }
     });
   }
@@ -163,6 +186,7 @@ class _RaiHomeScreenState extends ConsumerState<RaiHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(raiInputProvider);
     final scheme = Theme.of(context).colorScheme;
     final s = ref.watch(raiProvider);
     final screen = MediaQuery.sizeOf(context);

@@ -564,6 +564,19 @@
   "composeDraftsTitle": "草稿",
   "composeDraftsCancel": "取消",
   "composeDraftsDelete": "删除",
+  "composeDraftsSwipeDelete": "删除",
+  "composeDraftsSwipeCopy": "复制内容",
+  "composeDraftsCopied": "已复制草稿内容",
+  "composePreview": "预览",
+  "composePreviewClose": "关闭",
+  "composePreviewAttachments": "附件 {count} 个(发送时附上)",
+  "@composePreviewAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "composeDraftsSaveAndClose": "保存当前内容并关闭",
   "composeDraftsOverwriteAndClose": "用当前内容覆盖保存并关闭",
   "composeDraftsSaveNewAndClose": "将当前内容存为新草稿并关闭",
@@ -2693,6 +2706,16 @@
   "postDetailNotFound": "帖子不存在",
   "postReload": "重新加载",
   "postDetailShowReactions": "显示回应",
+  "postDetailReadOnOrigin": "在原服务器({host})阅读",
+  "@postDetailReadOnOrigin": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionSearch": "搜索",
+  "postSelectionShare": "分享",
   "postDetailShowMore": "显示更多",
   "postRenotesEmpty": "没有转帖",
   "postShareAccountTooltip": "用于分享的账号",
@@ -3421,6 +3444,9 @@
   "raiModelsWebAnswerTitle": "网络答案",
   "raiModelsWebFailed": "搜索失败：{error}",
   "raiModelsNoteNotInstalled": "未下载",
+  "raiModelsRedirectTitle": "在 RAi 中打开",
+  "raiModelsRedirectCurrent": "当前模型",
+  "raiModelsRedirectSubmit": "立即发送",
   "regionHeading": "居住地区",
   "regionCaption": "请选择您居住的国家或地区(自行申报)。如在美国,还需选择所在的州。",
   "regionChoose": "请选择",
@@ -3535,6 +3561,9 @@
   "searchAgoHours": "{count, plural, other{{count} 小时前}}",
   "searchAgoDays": "{count, plural, other{{count} 天前}}",
   "serversOpen": "打开服务器",
+  "serversMenuSignup": "在此服务器注册",
+  "serversMenuLogin": "使用此服务器登录",
+  "serversMenuBrowser": "在浏览器中打开",
   "serversUsers": "{count} 位用户",
   "serversPosts": "{count} 条帖子",
   "serversRegistrationOpen": "开放注册",
@@ -3691,6 +3720,9 @@
   "settingsColumnsNarrowDetail": "当前屏幕较窄，因此只显示一栏（宽度达到 {breakpoint} px 以上时分为小栏 / 大栏）。",
   "settingsColumnsPreviewSmall": "小",
   "settingsColumnsPreviewLarge": "大",
+  "settingsColumnsTimelineDeckMode": "并排显示时间线",
+  "settingsColumnsTimelineColumnWidth": "时间线宽度（逻辑像素）",
+  "settingsColumnsTimelineWidthAuto": "自动",
   "settingsCommonSeparator": " · ",
   "settingsCommonBullet": "• {text}",
   "settingsCommonRange": "{min}–{max}",
@@ -4067,6 +4099,14 @@
   "settingsPagesAppearanceVideoAutoplayDetail": "在全屏查看器和小窗口（PiP）中，准备就绪后立即播放",
   "settingsPagesAppearanceVideoPipKeepPositionTitle": "切换到小窗口时延续播放位置",
   "settingsPagesAppearanceVideoPipKeepPositionSubtitle": "在全屏中按下“在小窗口中播放”时，从当前位置继续播放",
+  "settingsPagesSafetyNsfwTitle": "图片自动敏感提示",
+  "settingsPagesSafetyNsfwEnabledTitle": "停止滚动时检查图片",
+  "settingsPagesSafetyNsfwEnabledSubtitle": "像 CW 一样隐藏疑似敏感的图片",
+  "settingsPagesSafetyNsfwEnabledDetail": "仅在本设备上判断,不会把图片发送到外部。判断模型为 GantMan/nsfw_model(MIT)。网页版不可用。",
+  "settingsPagesSafetyNsfwThresholdSection": "隐藏的严格程度",
+  "settingsPagesSafetyNsfwStrict": "仅明确的",
+  "settingsPagesSafetyNsfwModerate": "普通",
+  "settingsPagesSafetyNsfwPermissive": "可疑的也隐藏",
   "settingsPagesAppearanceVideoSection2Title": "默认播放速度",
   "settingsPagesAppearanceVideoDefaultSpeed10Title": "1.0×（标准）",
   "settingsPagesAppearanceVideoText1": "可以拖动小窗口到任意位置。",
@@ -4216,6 +4256,10 @@
   "settingsPagesTrendCdnText1Detail": "从 CDN（缓存网络）读取趋势获取结果的机制，将与 RASQ 服务器的分发平台同时推出。目前直接从各 SNS 获取。缓存网络：未提供。",
   "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "在应用中打开 RASQ 链接",
   "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "在应用内而不是浏览器中打开分享的 RASQ 网页客户端链接",
+  "settingsPagesAppearanceTimelineTabHideTitle": "暂时收起标签时",
+  "settingsPagesAppearanceTimelineTabHideHour": "1 小时后恢复",
+  "settingsPagesAppearanceTimelineTabHideSession": "直到关闭应用",
+  "settingsPagesAppearanceTimelineTabHideForever": "一直(用“重新显示标签”恢复)",
   "settingsSearchCdnTitle": "缓存网络设置",
   "settingsSearchCdnCaption": "从 CDN(缓存网络)读取搜索和趋势。若 CDN 提供媒体搜索，可在搜索框的 + 中按图片、音频、视频搜索。不会向 CDN 发送是谁在搜索。",
   "settingsSearchCdnUrl": "CDN 网址",
@@ -4288,6 +4332,7 @@
   "settingsSectionsAppearanceFabSubtitle": "点按时开始的操作",
   "settingsSectionsAppearanceMediaSaveTitle": "图片和视频的保存位置",
   "settingsSectionsAppearanceMediaSaveSubtitle": "照片（相册）/ 文件 / 每次保存时选择",
+  "settingsSectionsAppearanceNsfwTitle": "图片自动敏感提示",
   "settingsSectionsAppearanceNotificationsTitle": "通知显示样式",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "订阅 ASTell 4U",
@@ -4357,6 +4402,11 @@
   "settingsSectionsAboutLegalTitle": "帮助与法律声明",
   "settingsSectionsAboutDeveloperTitle": "开发者模式",
   "settingsSectionsAboutDeveloperSubtitle": "显示更详细的界面说明",
+  "settingsSectionsLauncherIcon": "应用图标",
+  "settingsSectionsIconDefault": "默认",
+  "settingsSectionsIconPerson": "个人",
+  "settingsSectionsIconCompany": "企业",
+  "settingsSectionsIconGovernment": "政府",
   "settingsSecurityAgoJustNow": "刚刚",
   "settingsSecurityAgoMinutes": "{count, plural, other{{count} 分钟前}}",
   "settingsSecurityAgoHours": "{count, plural, other{{count} 小时前}}",
@@ -5518,6 +5568,20 @@
   "usersMenuUnblock": "取消屏蔽",
   "usersMenuBlock": "屏蔽",
   "usersMenuReport": "举报",
+  "usersMenuRenoteMute": "屏蔽转帖",
+  "usersMenuAddToList": "添加到列表",
+  "usersMenuAddToAntenna": "添加到天线",
+  "usersMenuDm": "发送私信",
+  "usersMenuNoLists": "没有列表",
+  "usersMenuAdded": "已添加到 {name}",
+  "@usersMenuAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersMenuRenoteMuted": "已屏蔽转帖",
   "usersBlockConfirmTitle": "要屏蔽 {name} 吗？",
   "usersBlockConfirmMessage": "将不再收到对方的关注、回应和回复。",
   "usersCancel": "取消",

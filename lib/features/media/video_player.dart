@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -12,7 +13,7 @@ import '../../app/navigation.dart';
 import '../../backend/limited_http.dart';
 import '../../l10n/l10n.dart';
 import '../../app/providers.dart';
-import '../home/post_row.dart';
+
 import '../../app/fow_menu.dart';
 
 /// 動画の再生 (D-201): 1 本の動画のセッション(video_player のコントローラー + 状態)。
@@ -283,12 +284,15 @@ class VideoControls extends StatelessWidget {
 /// 動画 + 操作のブロック (D-201: インライン再生の FOW)。高さを揃え、動画の幅が枠の 1/2 未満(縦長)なら
 /// 操作を右に、動画を左寄せに。
 class VideoPlayerBlock extends StatelessWidget {
-  const VideoPlayerBlock({super.key, required this.session, this.height = 240});
+  const VideoPlayerBlock({super.key, required this.session, this.height = 240, this.compact = false, this.postButton});
   final VideoSession session;
   final double height;
+  final bool compact;
+  final Widget? postButton;
 
   @override
   Widget build(BuildContext context) {
+    if (compact) return _PipPlayer(session: session, postButton: postButton);
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) {
@@ -311,6 +315,105 @@ class VideoPlayerBlock extends StatelessWidget {
   }
 }
 
+class _PipPlayer extends StatefulWidget {
+  const _PipPlayer({required this.session, this.postButton});
+  final VideoSession session;
+  final Widget? postButton;
+  @override
+  State<_PipPlayer> createState() => _PipPlayerState();
+}
+
+class _PipPlayerState extends State<_PipPlayer> {
+  Timer? _timer;
+  bool _visible = true;
+  bool _playing = false;
+  bool _accessible = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final accessible = MediaQuery.accessibleNavigationOf(context);
+    if (_accessible != accessible) {
+      _accessible = accessible;
+      _reveal();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.session.addListener(_playback);
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _playback(); });
+  }
+
+  void _playback() {
+    if (_playing == widget.session.playing) return;
+    _playing = widget.session.playing;
+    _reveal();
+  }
+
+  void _reveal() {
+    _timer?.cancel();
+    if (!_visible) setState(() => _visible = true);
+    if (_playing && !_accessible) {
+      _timer = Timer(const Duration(seconds: 3), () { if (mounted) setState(() => _visible = false); });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    widget.session.removeListener(_playback);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+    final session = widget.session;
+    return ColoredBox(color: Colors.black, child: ListenableBuilder(listenable: session, builder: (context, _) {
+      final ar = session.controller?.value.aspectRatio ?? 16 / 9;
+      final size = applyBoxFit(BoxFit.contain, Size(ar > 0 ? ar : 1, 1), box.biggest).destination;
+      final side = (box.maxWidth - size.width) / 2 >= 56;
+      final below = (box.maxHeight - size.height) / 2 >= 52;
+      final buttons = [
+        IconButton(color: Colors.white, tooltip: context.l10n.mediaVideoBack5, icon: const Icon(Icons.replay_5), onPressed: session.ready ? () => session.seekBy(-5) : null),
+        IconButton(key: const ValueKey('video.play'), color: Colors.white, tooltip: session.playing ? context.l10n.mediaVideoPause : context.l10n.mediaVideoPlay,
+            icon: Icon(session.playing ? Icons.pause : Icons.play_arrow), onPressed: session.ready ? session.toggle : null),
+        IconButton(color: Colors.white, tooltip: context.l10n.mediaVideoForward5, icon: const Icon(Icons.forward_5), onPressed: session.ready ? () => session.seekBy(5) : null),
+      ];
+      return Stack(fit: StackFit.expand, children: [
+        GestureDetector(behavior: HitTestBehavior.opaque, onTap: _reveal, child: RasqVideoView(session: session, tapToggles: false)),
+        IgnorePointer(ignoring: !_visible, child: ExcludeSemantics(excluding: !_visible, child: AnimatedOpacity(
+          key: const ValueKey('video.controls'),
+          duration: const Duration(milliseconds: 180), opacity: _visible ? 1 : 0, child: Listener(
+            onPointerDown: (_) => _reveal(),
+            child: Stack(children: [
+            Align(alignment: below ? Alignment.bottomCenter : side ? Alignment.centerRight : Alignment.center,
+              child: Material(color: Colors.black54, borderRadius: BorderRadius.circular(24),
+                child: FittedBox(fit: BoxFit.scaleDown, child: side && !below ? Column(mainAxisSize: MainAxisSize.min, children: buttons) : Row(mainAxisSize: MainAxisSize.min, children: buttons)))),
+            if (widget.postButton != null) Align(alignment: Alignment.topLeft, child: widget.postButton),
+            Align(alignment: Alignment.topRight, child: Builder(builder: (buttonContext) => TextButton(
+              onPressed: !session.ready ? null : () async {
+                final speed = await showFowMenu<double>(buttonContext, id: 'video.speed', items: [
+                  for (final speed in VideoSession.speeds) RasqDropdownItem('${speed}x', speed, checked: speed == session.speed),
+                ]);
+                if (speed != null && mounted) session.setSpeed(speed);
+              },
+              child: Text('${session.speed}x', style: const TextStyle(color: Colors.white)),
+            ))),
+            if (session.ready && session.duration > Duration.zero && box.maxHeight > 130)
+              Align(alignment: below ? Alignment.topCenter : Alignment.bottomCenter, child: FractionallySizedBox(widthFactor: 0.6,
+                child: Slider(key: const ValueKey('video.seek'),
+                  value: (session.position.inMilliseconds / session.duration.inMilliseconds).clamp(0, 1),
+                  onChanged: (v) => session.seekTo(Duration(milliseconds: (session.duration.inMilliseconds * v).round())),
+                ))),
+          ])),
+        ))),
+      ]);
+    }));
+  });
+}
+
 const videoFowId = 'fow.video';
 
 /// インライン再生の FOW (D-201): TL のタイルの再生バッジから(▶ を押したので再生して開く)。
@@ -326,29 +429,12 @@ Future<void> showVideoFowWith(OverlayManager manager, MediaItem item, {Post? pos
     await manager.showFow<void>(
       id: videoFowId,
       spec: FowSpec(title: appL10n.mediaVideoFowTitle, cancelText: appL10n.mediaVideoFowClose, initialHeightFactor: 0.6, maxHeightFactor: 0.9, columnIndex: column ?? 0),
-      // 高さは FOW に合わせる(足りなければスクロール)。動画の高さは枠の高さから操作 + 投稿ぶんを引いた分。
-      builder: (_, _) => LayoutBuilder(builder: (context, c) {
-        final h = (c.maxHeight.isFinite ? c.maxHeight - (post == null ? 120 : 220) : 240.0).clamp(120.0, 480.0).toDouble();
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(RasqSpacing.page),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            VideoPlayerBlock(session: session, height: h),
-            if (post != null)
-              Padding(
-                padding: const EdgeInsets.only(top: RasqSpacing.sm),
-                child: InlinePostFrame(
-                  key: const ValueKey('video.fow.post'),
-                  post: post,
-                  maxLines: 4,
-                  onTap: () {
-                    context.pushPost(post);
-                    manager.close(videoFowId);
-                  },
-                ),
-              ),
-          ]),
-        );
-      }),
+      builder: (context, _) => VideoPlayerBlock(session: session, compact: true,
+        postButton: post == null ? null : IconButton(
+          key: const ValueKey('video.fow.post'), color: Colors.white, tooltip: post.author.displayName,
+          icon: const Icon(Icons.open_in_new), onPressed: () { context.pushPost(post); manager.close(videoFowId); },
+        ),
+      ),
     );
   } finally {
     session.dispose();

@@ -7,7 +7,9 @@ import 'package:sns_misskey/sns_misskey.dart';
 
 import 'app/app.dart';
 import 'app/error_journal.dart';
+import 'app/share_in.dart' show installShareInListener;
 import 'backend/oauth_return.dart' show installOAuthReturnListener;
+import 'features/settings/nsfw_check.dart' show registerNsfwModelLicense;
 import 'features/post/open_link.dart' show captureOpenLinkFragment;
 import 'features/plugins/svgz.dart' show installSvgzDecoder;
 import 'platform/device_overrides.dart';
@@ -34,9 +36,11 @@ Future<void> main() async {
   installSvgzDecoder();
   // SNS のロゴの出典 (D-555) を「ライセンス」の一覧に。
   registerRasqBrandLicenses();
+  registerNsfwModelLicense();
   // Mastodon の連携の戻り (D-593): rasq://oauth のリンクはルーターより先に受け(ログイン画面のまま受領証だけを渡す)、
   // Web 版は Central の戻りページからの知らせを聞く。ルーターの監視より先に足す(先に足したものから順に聞かれる)。
   installOAuthReturnListener();
+  installShareInListener();
   runApp(ProviderScope(
     // 端末だけの実装(端末内モデルなど)。Web 版では空 (D-295)。
     overrides: deviceOverrides(),

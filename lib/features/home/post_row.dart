@@ -12,6 +12,7 @@ import '../../backend/rasq_account_page_api.dart';
 import '../profile/rasq_post_tile.dart';
 import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
 import '../theme/tag_themes/atmos.dart';
+import '../post/rasq_selection_area.dart';
 import '../theme/tag_themes/tag_themes.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
@@ -42,6 +43,7 @@ import '../../backend/rasq_collections_api.dart' show rasqCollectionLinkIn;
 import '../../backend/server_info_api.dart' show serverHostLinkIn;
 import '../collections/rasq_collection_tile.dart';
 import '../servers/server_info_tile.dart';
+import '../settings/nsfw_check.dart';
 import '../settings/safety.dart';
 import 'action_bar_config.dart';
 import 'account_affinity.dart';
@@ -354,7 +356,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       // 本文を直接選べる (D-599)。選ぶ範囲(SelectionArea)は押すのも取るので、本文の上のタップはその中で受け直す。
       if (widget.selectableBody && post.body.isNotEmpty) {
         final tap = _tileTap;
-        body = SelectionArea(key: const ValueKey('post.body.selectable'), child: tap == null ? body : GestureDetector(onTap: tap, child: body));
+        body = RasqSelectionArea(key: const ValueKey('post.body.selectable'), child: tap == null ? body : GestureDetector(onTap: tap, child: body));
       }
       // AsTell のリンクを含む投稿 (D-160): 本文の下にルームのタイル(ブックマーク/通知/見てみる)。
       final astellId = astellRoomIdIn(post.body);
@@ -463,7 +465,8 @@ class _PostRowState extends ConsumerState<PostRow> {
       threadBelow: widget.threadBelow,
       threadBelowDashed: widget.threadBelowDashed,
       content: content,
-      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? RasqMediaGrid(items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => showVideoFow(ref, mediaItems[i], post: post, column: fowColumnOf(context))) : null,
+      // 端末の中の閲覧注意の判定 (D-697): スクロールが止まったら。
+      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => showVideoFow(ref, mediaItems[i], post: post, column: fowColumnOf(context)))) : null,
       poll: !collapsible && !hasCw && post.poll != null ? PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: widget.shareEnd == null) : null,
       quote: !collapsible && !hasCw && post.quote != null ? (widget.compactQuote ? InlinePostFrame(post: post.quote!) : quoteTile(context, post.quote!, emojis: emojis, safety: safety)) : null,
       actionBar: widget.actionBarAbove != null ? null : bar,
@@ -627,7 +630,7 @@ class _PostRowState extends ConsumerState<PostRow> {
           ? (anchor) => _repostBundle(a, st, anchor, holding: true)
           : isReaction && reactionMode == PostReactionMode.emoji
               ? (anchor) => _openQuickReaction(a, anchor, glyph: glyph)
-              : null,
+              : raiRedirectLongPress(context, ref, a.id),
     );
   }
 
@@ -790,7 +793,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       createdAt: q.createdAt,
       nameSpans: InlineSpans.name(q.author, emojis: emojis),
       content: excerpt.isNotEmpty ? RasqRichText(InlineSpans.parse(excerpt, emojis: emojis), style: RasqTypography.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis) : const SizedBox.shrink(),
-      media: mediaItems.isNotEmpty ? RasqMediaGrid(items: mediaItems) : null,
+      media: mediaItems.isNotEmpty ? RasqMediaGrid(maxHeight: RasqSizes.inlineMediaMaxHeight, items: mediaItems) : null,
       onTap: () => context.pushPost(q),
     );
   }
@@ -938,7 +941,7 @@ class _CwBody extends ConsumerWidget {
     final revealed = watchRevealedMedia(ref, post);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       body,
-      if (mediaItems.isNotEmpty) ...[const SizedBox(height: RasqSpacing.sm), RasqMediaGrid(items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]))],
+      if (mediaItems.isNotEmpty) ...[const SizedBox(height: RasqSpacing.sm), NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i])))],
       if (post.poll != null) ...[const SizedBox(height: RasqSpacing.sm), PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: interactive)],
       if (post.quote != null) ...[const SizedBox(height: RasqSpacing.sm), _PostRowState.quoteTile(context, post.quote!, emojis: emojis, safety: safety)],
     ]);

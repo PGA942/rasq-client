@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/features/dm/dm_room_screen.dart';
 import 'package:rasq_client/features/home/post_row.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart' show settingsAreaProvider;
 import 'package:rasq_client/features/trend/tendency_controls.dart';
@@ -121,6 +122,20 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.text('たくさん 69'), findsOneWidget, reason: '3 ページ目まで読めた');
+    });
+
+    testWidgets('ユーザーのページ: DM のボタンと、メニューの「DM を送る」「リストに追加」(対応していないアンテナ / リノートのミュートは出さない)', (tester) async {
+      await pump(tester);
+      expect(find.byKey(const ValueKey('user.dm')), findsOneWidget);
+      await tester.tap(find.byTooltip('メニュー').last);
+      await tester.pumpAndSettle();
+      expect(find.text('DM を送る'), findsOneWidget);
+      expect(find.text('リストに追加'), findsOneWidget);
+      expect(find.text('アンテナに追加'), findsNothing);
+      expect(find.text('リノートをミュート'), findsNothing);
+      await tester.tap(find.text('DM を送る'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DmRoomScreen), findsOneWidget);
     });
 
     final panel = find.byKey(const ValueKey('user.tabView.panel'));

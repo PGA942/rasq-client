@@ -16,5 +16,8 @@
   "settingsColumnsNarrowCaption": "The current screen is narrow, so there is one column.",
   "settingsColumnsNarrowDetail": "The current screen is narrow, so only one column is shown (it splits into small / large columns at {breakpoint} px or wider).",
   "settingsColumnsPreviewSmall": "Small",
-  "settingsColumnsPreviewLarge": "Large"
+  "settingsColumnsPreviewLarge": "Large",
+  "settingsColumnsTimelineDeckMode": "Show timelines side by side",
+  "settingsColumnsTimelineColumnWidth": "Timeline width (logical pixels)",
+  "settingsColumnsTimelineWidthAuto": "Automatic"
 }

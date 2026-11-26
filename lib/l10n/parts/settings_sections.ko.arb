@@ -59,6 +59,7 @@
   "settingsSectionsAppearanceFabSubtitle": "눌렀을 때 시작할 작업",
   "settingsSectionsAppearanceMediaSaveTitle": "이미지·동영상 저장 위치",
   "settingsSectionsAppearanceMediaSaveSubtitle": "사진(카메라 롤) / 파일 / 저장할 때마다 선택",
+  "settingsSectionsAppearanceNsfwTitle": "이미지 자동 열람 주의",
   "settingsSectionsAppearanceNotificationsTitle": "알림 표시 형식",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "ASTell 4U 구독",
@@ -127,5 +128,10 @@
   "settingsSectionsAboutResourcesTitle": "리소스 및 광고",
   "settingsSectionsAboutLegalTitle": "도움말, 법적 고지",
   "settingsSectionsAboutDeveloperTitle": "개발자 모드",
-  "settingsSectionsAboutDeveloperSubtitle": "화면 설명을 자세히 표시"
+  "settingsSectionsAboutDeveloperSubtitle": "화면 설명을 자세히 표시",
+  "settingsSectionsLauncherIcon": "앱 아이콘",
+  "settingsSectionsIconDefault": "기본",
+  "settingsSectionsIconPerson": "개인",
+  "settingsSectionsIconCompany": "기업",
+  "settingsSectionsIconGovernment": "정부"
 }

@@ -269,6 +269,8 @@ abstract final class SnsWire {
         },
         title: j['title'] as String?,
         body: j['body'] as String?,
+        icon: j['icon'] is String && (j['icon'] as String).isNotEmpty ? j['icon'] as String : null,
+        emojis: emojisFrom(j['emojis']),
       );
 
   static Page<NotificationItem> notificationPageFrom(Map<String, Object?> j, {required AccountId account}) => Page(

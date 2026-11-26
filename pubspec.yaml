@@ -121,6 +121,9 @@ dependencies:
   quick_actions: ^1.1.1
   zxing2: ^0.2.4
   share_plus: ^13.3.1
+  tflite_flutter: ^0.12.1
+  super_drag_and_drop: 0.10.0-dev.2
+  super_native_extensions: 0.10.0-dev.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

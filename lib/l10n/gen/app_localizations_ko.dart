@@ -2292,6 +2292,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeDraftsDelete => '삭제';
 
   @override
+  String get composeDraftsSwipeDelete => '삭제';
+
+  @override
+  String get composeDraftsSwipeCopy => '내용 복사';
+
+  @override
+  String get composeDraftsCopied => '초안 내용을 복사했습니다';
+
+  @override
+  String get composePreview => '미리보기';
+
+  @override
+  String get composePreviewClose => '닫기';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '첨부 $count개(보내면 붙습니다)';
+  }
+
+  @override
   String get composeDraftsSaveAndClose => '현재 내용을 저장하고 닫기';
 
   @override
@@ -10574,6 +10594,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postDetailShowReactions => '리액션 보기';
 
   @override
+  String postDetailReadOnOrigin(String host) {
+    return '원래 서버($host)에서 읽기';
+  }
+
+  @override
+  String get postSelectionSearch => '검색';
+
+  @override
+  String get postSelectionShare => '공유';
+
+  @override
   String get postDetailShowMore => '더 보기';
 
   @override
@@ -13360,6 +13391,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiModelsNoteNotInstalled => '미DL';
 
   @override
+  String get raiModelsRedirectTitle => 'RAi에서 열기';
+
+  @override
+  String get raiModelsRedirectCurrent => '현재 모델';
+
+  @override
+  String get raiModelsRedirectSubmit => '즉시 보내기';
+
+  @override
   String get regionHeading => '거주 지역';
 
   @override
@@ -13798,6 +13838,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get serversOpen => '서버 열기';
+
+  @override
+  String get serversMenuSignup => '이 서버에 가입';
+
+  @override
+  String get serversMenuLogin => '이 서버로 로그인';
+
+  @override
+  String get serversMenuBrowser => '브라우저에서 열기';
 
   @override
   String serversUsers(String count) {
@@ -14431,6 +14480,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsColumnsPreviewLarge => '대형';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => '타임라인 나란히 표시';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => '타임라인 너비(논리 픽셀)';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => '자동';
 
   @override
   String get settingsCommonSeparator => ' · ';
@@ -15748,6 +15806,32 @@ class AppLocalizationsKo extends AppLocalizations {
       '전체 화면에서 \'작은 창에서 재생\'을 누르면 이어서 재생합니다';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => '이미지 자동 열람 주의';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => '스크롤이 멈추면 이미지 판정';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle =>
+      '열람 주의로 보이는 이미지를 CW처럼 가립니다';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      '판정은 기기 안에서만 하며 이미지를 밖으로 보내지 않습니다. 판정 모델은 GantMan/nsfw_model(MIT)입니다. 웹 버전에서는 사용할 수 없습니다.';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => '얼마나 쉽게 가릴지';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => '확실한 것만';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => '보통';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => '의심스러운 것도';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '기본 재생 속도';
 
   @override
@@ -16310,6 +16394,19 @@ class AppLocalizationsKo extends AppLocalizations {
       '공유된 RASQ 웹 클라이언트 링크를 브라우저 대신 앱에서 엽니다';
 
   @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => '탭을 잠시 숨겼을 때';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => '1시간 뒤 되돌리기';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => '앱을 닫을 때까지';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever =>
+      '계속(\'탭 다시 표시\'로 되돌리기)';
+
+  @override
   String get settingsSearchCdnTitle => '캐시 네트워크 설정';
 
   @override
@@ -16540,6 +16637,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '사진(카메라 롤) / 파일 / 저장할 때마다 선택';
 
   @override
+  String get settingsSectionsAppearanceNsfwTitle => '이미지 자동 열람 주의';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle => '알림 표시 형식';
 
   @override
@@ -16754,6 +16854,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSectionsAboutDeveloperSubtitle => '화면 설명을 자세히 표시';
+
+  @override
+  String get settingsSectionsLauncherIcon => '앱 아이콘';
+
+  @override
+  String get settingsSectionsIconDefault => '기본';
+
+  @override
+  String get settingsSectionsIconPerson => '개인';
+
+  @override
+  String get settingsSectionsIconCompany => '기업';
+
+  @override
+  String get settingsSectionsIconGovernment => '정부';
 
   @override
   String get settingsSecurityAgoJustNow => '방금';
@@ -21105,6 +21220,29 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get usersMenuReport => '신고';
+
+  @override
+  String get usersMenuRenoteMute => '리노트 뮤트';
+
+  @override
+  String get usersMenuAddToList => '리스트에 추가';
+
+  @override
+  String get usersMenuAddToAntenna => '안테나에 추가';
+
+  @override
+  String get usersMenuDm => 'DM 보내기';
+
+  @override
+  String get usersMenuNoLists => '리스트가 없습니다';
+
+  @override
+  String usersMenuAdded(String name) {
+    return '$name에 추가했습니다';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => '리노트를 뮤트했습니다';
 
   @override
   String usersBlockConfirmTitle(String name) {

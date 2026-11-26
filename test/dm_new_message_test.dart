@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
+import 'package:rasq_client/features/search/search_recent_users.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/mock/mock_data.dart';
 import 'package:rasq_client/session/session_storage.dart';
@@ -42,6 +43,13 @@ void main() {
     expect(find.text('新規メッセージ'), findsOneWidget); // シート見出し
 
     final target = MockData.timeline(fakeSession().account).first.author;
+    // FOW の中に、検索の入力欄と「最近の人」の横の並び(打つと候補に替わる、2026-11-26)。
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    expect(find.byKey(const ValueKey('dm.userSearch.input')), findsOneWidget);
+    await c.read(recentSearchUsersProvider.notifier).record(target);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('dm.userSearch.recent')), findsOneWidget);
+    expect(find.byKey(ValueKey('dm.userSearch.user.${target.id}')), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, target.displayName);
     await tester.pumpAndSettle();
     await tester.tap(find.text('@${target.handle}').last);

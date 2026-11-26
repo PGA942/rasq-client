@@ -54,6 +54,8 @@ class NotificationItem {
     this.reactionsByActor = const {},
     this.title,
     this.body,
+    this.icon,
+    this.emojis = const {},
   });
 
   final String id;
@@ -78,6 +80,14 @@ class NotificationItem {
   /// システム通知 (D-045) の見出しと本文。
   final String? title;
   final String? body;
+
+  /// 通知の頭のアイコン (D-695)。SNS プラグインが好きに決める: 絵文字そのもの(`🎉`)、
+  /// カスタム絵文字(`:name:` / `:name@host:`、画像は [emojis] かサーバーの絵文字から)、画像の URL(`https://…`)。
+  /// 無ければ種類ごとのアイコン(リアクションは、その絵文字)。
+  final String? icon;
+
+  /// 見出し・本文・[icon] のカスタム絵文字(ショートコード → 画像の URL、D-695)。
+  final Map<String, Uri> emojis;
 
   String get key => '${account.key}:$id';
 }

@@ -33,6 +33,8 @@
 		5AFA11000000000000000014 /* _locales in Resources */ = {isa = PBXBuildFile; fileRef = 5AFA11000000000000000007 /* _locales */; };
 		5AFA11000000000000000015 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 5AFA11000000000000000008 /* icons */; };
 		5AFA11000000000000000016 /* src in Resources */ = {isa = PBXBuildFile; fileRef = 5AFA11000000000000000009 /* src */; };
+		5AFA12000000000000000011 /* RasqShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5AFA12000000000000000001 /* RasqShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5AFA12000000000000000012 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AFA12000000000000000002 /* ShareViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +59,13 @@
 			remoteGlobalIDString = 5AFA11000000000000000031;
 			remoteInfo = RasqRedirect;
 		};
+		5AFA12000000000000000032 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5AFA12000000000000000031;
+			remoteInfo = RasqShare;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -78,6 +87,7 @@
 			files = (
 				249513B7ADB93E232246592F /* ScreenGlimpseBroadcast.appex in Embed Foundation Extensions */,
 				5AFA11000000000000000011 /* RasqRedirect.appex in Embed Foundation Extensions */,
+				5AFA12000000000000000011 /* RasqShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -128,6 +138,10 @@
 		5AFA11000000000000000007 /* _locales */ = {isa = PBXFileReference; lastKnownFileType = folder; path = _locales; sourceTree = "<group>"; };
 		5AFA11000000000000000008 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; path = icons; sourceTree = "<group>"; };
 		5AFA11000000000000000009 /* src */ = {isa = PBXFileReference; lastKnownFileType = folder; path = src; sourceTree = "<group>"; };
+		5AFA12000000000000000001 /* RasqShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RasqShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5AFA12000000000000000002 /* ShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		5AFA12000000000000000004 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		5AFA12000000000000000005 /* RasqShare.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = RasqShare.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -149,6 +163,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5AFA11000000000000000023 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5AFA12000000000000000023 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -197,6 +218,7 @@
 				FF905458AF6D1C306C2DF70E /* Frameworks */,
 				B22900AA1F95D93BDB17F7A1 /* ScreenGlimpseBroadcast */,
 				5AFA11000000000000000021 /* RasqRedirect */,
+				5AFA12000000000000000021 /* RasqShare */,
 			);
 			sourceTree = "<group>";
 		};
@@ -207,6 +229,7 @@
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				F8EBCDFB4B06B8955A553EB7 /* ScreenGlimpseBroadcast.appex */,
 				5AFA11000000000000000001 /* RasqRedirect.appex */,
+				5AFA12000000000000000001 /* RasqShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -276,6 +299,16 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		5AFA12000000000000000021 /* RasqShare */ = {
+			isa = PBXGroup;
+			children = (
+				5AFA12000000000000000002 /* ShareViewController.swift */,
+				5AFA12000000000000000004 /* Info.plist */,
+				5AFA12000000000000000005 /* RasqShare.xcconfig */,
+			);
+			path = RasqShare;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -313,6 +346,7 @@
 			dependencies = (
 				87BB3ED27FC8F3A7EC81ADBF /* PBXTargetDependency */,
 				5AFA11000000000000000033 /* PBXTargetDependency */,
+				5AFA12000000000000000033 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -354,6 +388,22 @@
 			name = RasqRedirect;
 			productName = RasqRedirect;
 			productReference = 5AFA11000000000000000001 /* RasqRedirect.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		5AFA12000000000000000031 /* RasqShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5AFA12000000000000000034 /* Build configuration list for PBXNativeTarget "RasqShare" */;
+			buildPhases = (
+				5AFA12000000000000000022 /* Sources */,
+				5AFA12000000000000000023 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RasqShare;
+			productName = RasqShare;
+			productReference = 5AFA12000000000000000001 /* RasqShare.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -400,6 +450,7 @@
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				D788007538232DF3836DC0F7 /* ScreenGlimpseBroadcast */,
 				5AFA11000000000000000031 /* RasqRedirect */,
+				5AFA12000000000000000031 /* RasqShare */,
 			);
 		};
 /* End PBXProject section */
@@ -519,6 +570,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5AFA12000000000000000022 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5AFA12000000000000000012 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -538,6 +597,12 @@
 			name = RasqRedirect;
 			target = 5AFA11000000000000000031 /* RasqRedirect */;
 			targetProxy = 5AFA11000000000000000032 /* PBXContainerItemProxy */;
+		};
+		5AFA12000000000000000033 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = RasqShare;
+			target = 5AFA12000000000000000031 /* RasqShare */;
+			targetProxy = 5AFA12000000000000000032 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -631,6 +696,7 @@
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VerifiedPerson VerifiedCompany VerifiedGovernment";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -839,6 +905,7 @@
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VerifiedPerson VerifiedCompany VerifiedGovernment";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -862,6 +929,7 @@
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VerifiedPerson VerifiedCompany VerifiedGovernment";
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -1004,6 +1072,80 @@
 			};
 			name = Profile;
 		};
+		5AFA12000000000000000041 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5AFA12000000000000000005 /* RasqShare.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RasqShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.rasqClient.RasqShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5AFA12000000000000000042 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5AFA12000000000000000005 /* RasqShare.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RasqShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.rasqClient.RasqShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		5AFA12000000000000000043 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5AFA12000000000000000005 /* RasqShare.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RasqShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.rasqClient.RasqShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1053,6 +1195,16 @@
 				5AFA11000000000000000041 /* Debug */,
 				5AFA11000000000000000042 /* Release */,
 				5AFA11000000000000000043 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5AFA12000000000000000034 /* Build configuration list for PBXNativeTarget "RasqShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5AFA12000000000000000041 /* Debug */,
+				5AFA12000000000000000042 /* Release */,
+				5AFA12000000000000000043 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

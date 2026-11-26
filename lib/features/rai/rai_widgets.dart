@@ -379,7 +379,8 @@ class RaiPromptBar extends StatelessWidget {
 BuildContext? raiBarContext;
 
 class RaiBar extends StatefulWidget {
-  const RaiBar({super.key, required this.state, required this.onToggleExpanded, required this.onMode, required this.onSubmit, required this.onClose, this.llmNote, this.onModelTap, this.onHistoryToggle, this.historyMaxHeight = 320, this.onSuggest, this.onPredict, this.modelLabel, this.onAskMore, this.onDragUpdate, this.onDragEnd, this.onFeedback});
+  const RaiBar({super.key, this.inputController, required this.state, required this.onToggleExpanded, required this.onMode, required this.onSubmit, required this.onClose, this.llmNote, this.onModelTap, this.onHistoryToggle, this.historyMaxHeight = 320, this.onSuggest, this.onPredict, this.modelLabel, this.onAskMore, this.onDragUpdate, this.onDragEnd, this.onFeedback});
+  final TextEditingController? inputController;
   final RaiState state;
 
   /// 掴んで移動 (D-233): 左上の掴み手をドラッグ。大きさは変えない。null なら掴み手を出さない。
@@ -421,7 +422,8 @@ class RaiBar extends StatefulWidget {
 }
 
 class _RaiBarState extends State<RaiBar> {
-  final _input = TextEditingController();
+  final _localInput = TextEditingController();
+  TextEditingController get _input => widget.inputController ?? _localInput;
 
   /// 履歴とフィードバックのボタン(フィードバックは押したボタンにつながった FOW で開く)。
   List<Widget> _extraButtons(RaiState s) => [
@@ -456,7 +458,7 @@ class _RaiBarState extends State<RaiBar> {
 
   @override
   void dispose() {
-    _input.dispose();
+    _localInput.dispose();
     _focus.dispose();
     super.dispose();
   }

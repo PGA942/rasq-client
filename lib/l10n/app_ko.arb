@@ -564,6 +564,19 @@
   "composeDraftsTitle": "초안",
   "composeDraftsCancel": "취소",
   "composeDraftsDelete": "삭제",
+  "composeDraftsSwipeDelete": "삭제",
+  "composeDraftsSwipeCopy": "내용 복사",
+  "composeDraftsCopied": "초안 내용을 복사했습니다",
+  "composePreview": "미리보기",
+  "composePreviewClose": "닫기",
+  "composePreviewAttachments": "첨부 {count}개(보내면 붙습니다)",
+  "@composePreviewAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "composeDraftsSaveAndClose": "현재 내용을 저장하고 닫기",
   "composeDraftsOverwriteAndClose": "현재 내용으로 덮어쓰고 닫기",
   "composeDraftsSaveNewAndClose": "현재 내용을 새 초안으로 만들고 닫기",
@@ -2693,6 +2706,16 @@
   "postDetailNotFound": "게시물이 없습니다",
   "postReload": "다시 불러오기",
   "postDetailShowReactions": "리액션 보기",
+  "postDetailReadOnOrigin": "원래 서버({host})에서 읽기",
+  "@postDetailReadOnOrigin": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionSearch": "검색",
+  "postSelectionShare": "공유",
   "postDetailShowMore": "더 보기",
   "postRenotesEmpty": "리노트가 없습니다",
   "postShareAccountTooltip": "공유에 사용할 계정",
@@ -3421,6 +3444,9 @@
   "raiModelsWebAnswerTitle": "웹 답변",
   "raiModelsWebFailed": "검색 실패: {error}",
   "raiModelsNoteNotInstalled": "미DL",
+  "raiModelsRedirectTitle": "RAi에서 열기",
+  "raiModelsRedirectCurrent": "현재 모델",
+  "raiModelsRedirectSubmit": "즉시 보내기",
   "regionHeading": "거주 지역",
   "regionCaption": "거주하는 국가 또는 지역을 선택해 주세요(자기 신고). 미국의 경우 주도 선택합니다.",
   "regionChoose": "선택해 주세요",
@@ -3535,6 +3561,9 @@
   "searchAgoHours": "{count, plural, other{{count}시간 전}}",
   "searchAgoDays": "{count, plural, other{{count}일 전}}",
   "serversOpen": "서버 열기",
+  "serversMenuSignup": "이 서버에 가입",
+  "serversMenuLogin": "이 서버로 로그인",
+  "serversMenuBrowser": "브라우저에서 열기",
   "serversUsers": "{count}명",
   "serversPosts": "게시물 {count}개",
   "serversRegistrationOpen": "가입 가능",
@@ -3691,6 +3720,9 @@
   "settingsColumnsNarrowDetail": "현재 화면이 좁아서 칼럼을 하나만 표시합니다({breakpoint} px 이상이면 소형 / 대형 칼럼으로 나뉩니다).",
   "settingsColumnsPreviewSmall": "소형",
   "settingsColumnsPreviewLarge": "대형",
+  "settingsColumnsTimelineDeckMode": "타임라인 나란히 표시",
+  "settingsColumnsTimelineColumnWidth": "타임라인 너비(논리 픽셀)",
+  "settingsColumnsTimelineWidthAuto": "자동",
   "settingsCommonSeparator": " · ",
   "settingsCommonBullet": "• {text}",
   "settingsCommonRange": "{min}~{max}",
@@ -4067,6 +4099,14 @@
   "settingsPagesAppearanceVideoAutoplayDetail": "전체 화면 뷰어와 작은 창(PiP)에서 준비되는 대로 재생합니다",
   "settingsPagesAppearanceVideoPipKeepPositionTitle": "작은 창으로 옮길 때 재생 위치 이어가기",
   "settingsPagesAppearanceVideoPipKeepPositionSubtitle": "전체 화면에서 '작은 창에서 재생'을 누르면 이어서 재생합니다",
+  "settingsPagesSafetyNsfwTitle": "이미지 자동 열람 주의",
+  "settingsPagesSafetyNsfwEnabledTitle": "스크롤이 멈추면 이미지 판정",
+  "settingsPagesSafetyNsfwEnabledSubtitle": "열람 주의로 보이는 이미지를 CW처럼 가립니다",
+  "settingsPagesSafetyNsfwEnabledDetail": "판정은 기기 안에서만 하며 이미지를 밖으로 보내지 않습니다. 판정 모델은 GantMan/nsfw_model(MIT)입니다. 웹 버전에서는 사용할 수 없습니다.",
+  "settingsPagesSafetyNsfwThresholdSection": "얼마나 쉽게 가릴지",
+  "settingsPagesSafetyNsfwStrict": "확실한 것만",
+  "settingsPagesSafetyNsfwModerate": "보통",
+  "settingsPagesSafetyNsfwPermissive": "의심스러운 것도",
   "settingsPagesAppearanceVideoSection2Title": "기본 재생 속도",
   "settingsPagesAppearanceVideoDefaultSpeed10Title": "1.0×(표준)",
   "settingsPagesAppearanceVideoText1": "작은 창은 잡아서 원하는 곳으로 옮길 수 있습니다.",
@@ -4216,6 +4256,10 @@
   "settingsPagesTrendCdnText1Detail": "CDN(캐시 네트워크)에서 트렌드 결과를 읽는 구조는 RASQ 서버의 배포 기반과 함께 도입됩니다. 지금은 각 SNS에서 직접 가져옵니다. 캐시 네트워크: 미제공.",
   "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "RASQ 링크를 앱에서 열기",
   "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "공유된 RASQ 웹 클라이언트 링크를 브라우저 대신 앱에서 엽니다",
+  "settingsPagesAppearanceTimelineTabHideTitle": "탭을 잠시 숨겼을 때",
+  "settingsPagesAppearanceTimelineTabHideHour": "1시간 뒤 되돌리기",
+  "settingsPagesAppearanceTimelineTabHideSession": "앱을 닫을 때까지",
+  "settingsPagesAppearanceTimelineTabHideForever": "계속('탭 다시 표시'로 되돌리기)",
   "settingsSearchCdnTitle": "캐시 네트워크 설정",
   "settingsSearchCdnCaption": "검색과 트렌드를 CDN(캐시 네트워크)에서 읽습니다. CDN에 미디어 검색이 있으면 검색창의 + 에서 이미지·음성·동영상으로도 찾을 수 있습니다. 누가 검색했는지는 CDN에 보내지 않습니다.",
   "settingsSearchCdnUrl": "CDN URL",
@@ -4288,6 +4332,7 @@
   "settingsSectionsAppearanceFabSubtitle": "눌렀을 때 시작할 작업",
   "settingsSectionsAppearanceMediaSaveTitle": "이미지·동영상 저장 위치",
   "settingsSectionsAppearanceMediaSaveSubtitle": "사진(카메라 롤) / 파일 / 저장할 때마다 선택",
+  "settingsSectionsAppearanceNsfwTitle": "이미지 자동 열람 주의",
   "settingsSectionsAppearanceNotificationsTitle": "알림 표시 형식",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "ASTell 4U 구독",
@@ -4357,6 +4402,11 @@
   "settingsSectionsAboutLegalTitle": "도움말, 법적 고지",
   "settingsSectionsAboutDeveloperTitle": "개발자 모드",
   "settingsSectionsAboutDeveloperSubtitle": "화면 설명을 자세히 표시",
+  "settingsSectionsLauncherIcon": "앱 아이콘",
+  "settingsSectionsIconDefault": "기본",
+  "settingsSectionsIconPerson": "개인",
+  "settingsSectionsIconCompany": "기업",
+  "settingsSectionsIconGovernment": "정부",
   "settingsSecurityAgoJustNow": "방금",
   "settingsSecurityAgoMinutes": "{count, plural, other{{count}분 전}}",
   "settingsSecurityAgoHours": "{count, plural, other{{count}시간 전}}",
@@ -5518,6 +5568,20 @@
   "usersMenuUnblock": "차단 해제",
   "usersMenuBlock": "차단",
   "usersMenuReport": "신고",
+  "usersMenuRenoteMute": "리노트 뮤트",
+  "usersMenuAddToList": "리스트에 추가",
+  "usersMenuAddToAntenna": "안테나에 추가",
+  "usersMenuDm": "DM 보내기",
+  "usersMenuNoLists": "리스트가 없습니다",
+  "usersMenuAdded": "{name}에 추가했습니다",
+  "@usersMenuAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersMenuRenoteMuted": "리노트를 뮤트했습니다",
   "usersBlockConfirmTitle": "{name}님을 차단할까요?",
   "usersBlockConfirmMessage": "상대의 팔로우, 리액션, 답글이 더 이상 오지 않습니다.",
   "usersCancel": "취소",

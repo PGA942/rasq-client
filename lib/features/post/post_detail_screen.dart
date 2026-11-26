@@ -16,6 +16,7 @@ import '../../shell/third_column.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
+import 'open_link.dart' show openLinkFromPost;
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
 import '../settings/settings_dsl.dart';
@@ -97,6 +98,63 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       return;
     }
     _applySwitch(found);
+  }
+
+  Uri? _originUrl(Post post) {
+    final url = post.url;
+    if (url == null || !{'http', 'https'}.contains(url.scheme) || url.host.isEmpty || url.userInfo.isNotEmpty) return null;
+    return url.authority.toLowerCase() == post.account.instance.toLowerCase() ? null : url;
+  }
+
+  String? _originHost(Post post) {
+    final host = _originUrl(post)?.authority ?? post.author.account.instance;
+    if (host.isEmpty || host.toLowerCase() == post.account.instance.toLowerCase()) return null;
+    return host;
+  }
+
+  Future<void> _readOnOrigin(BuildContext context, Post post, String host) async {
+    if (_resolving) return;
+    setState(() => _resolving = true);
+    try {
+      var source = post;
+      if (_originUrl(source) == null) {
+        // Older cached copies from the WASM plugin can lack their canonical URL.
+        final viewer = ref.read(usableSessionsProvider).where((s) => s.account == post.account).firstOrNull;
+        if (viewer != null) {
+          final session = ref.read(pluginRegistryProvider).session(viewer);
+          source = await session.post(post.id);
+          if (!context.mounted) return;
+        }
+      }
+      final url = _originUrl(source);
+      final authority = url?.authority ?? host;
+      final there = ref.read(usableSessionsProvider).where((s) => s.account.instance.toLowerCase() == authority.toLowerCase()).firstOrNull;
+      if (there != null) {
+        Post? found;
+        try {
+          found = await ref.read(postResolverProvider)(source, there.account);
+        } catch (e) {
+          debugPrint('readOnOrigin(account $authority): $e');
+        }
+        if (!context.mounted) return;
+        if (found != null) {
+          _applySwitch(found);
+          return;
+        }
+      }
+      if (url != null) {
+        await openLinkFromPost(context, url);
+        return;
+      }
+    } catch (e) {
+      debugPrint('readOnOrigin($host): $e');
+    } finally {
+      if (mounted) setState(() => _resolving = false);
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(context.l10n.postDetailNotFoundOnAccount(host))),
+    );
   }
 
   void _applySwitch(Post? post) {
@@ -249,7 +307,19 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           title: context.l10n.postDetailTitle,
           leadingAvatar: accountButton == null ? me : null,
           leading: accountButton,
-          actions: [if (replyTarget != null) PostBookmarkButton(post: replyTarget, session: session)],
+          actions: [
+            // 元のサーバーで読む (2026-11-26): 投稿が、読んでいるアカウントのサーバーの外にあるとき。そのサーバーのアカウントを
+            // 持っていれば、そのアカウントで引き直す(リアクションもそのサーバーで)。無ければ元の投稿をアプリの中の Web で開く。
+            if (replyTarget != null && _originHost(replyTarget) != null)
+              RasqIconButton(
+                key: const ValueKey('post.readOnOrigin'),
+                icon: Icons.travel_explore,
+                size: 20,
+                tooltip: context.l10n.postDetailReadOnOrigin(_originHost(replyTarget)!),
+                onPressed: () => _readOnOrigin(context, replyTarget, _originHost(replyTarget)!),
+              ),
+            if (replyTarget != null) PostBookmarkButton(post: replyTarget, session: session),
+          ],
           onMore: pageTheme == null ? null : () => _themeMenu(context, manager, pageTheme),
         ),
         body: content,

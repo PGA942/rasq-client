@@ -618,6 +618,19 @@
   "composeDraftsTitle": "Drafts",
   "composeDraftsCancel": "Cancel",
   "composeDraftsDelete": "Delete",
+  "composeDraftsSwipeDelete": "Delete",
+  "composeDraftsSwipeCopy": "Copy text",
+  "composeDraftsCopied": "Draft text copied",
+  "composePreview": "Preview",
+  "composePreviewClose": "Close",
+  "composePreviewAttachments": "{count} attachment(s) (added when sent)",
+  "@composePreviewAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "composeDraftsSaveAndClose": "Save current content and close",
   "composeDraftsOverwriteAndClose": "Overwrite with current content and close",
   "composeDraftsSaveNewAndClose": "Save current content as a new draft and close",
@@ -2923,6 +2936,16 @@
   "postDetailNotFound": "Post not found",
   "postReload": "Reload",
   "postDetailShowReactions": "Show reactions",
+  "postDetailReadOnOrigin": "Read on the origin server ({host})",
+  "@postDetailReadOnOrigin": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionSearch": "Search",
+  "postSelectionShare": "Share",
   "postDetailShowMore": "Show more",
   "postRenotesEmpty": "No renotes",
   "postShareAccountTooltip": "Account to share with",
@@ -3654,6 +3677,9 @@
   "raiModelsWebAnswerTitle": "Web answer",
   "raiModelsWebFailed": "Search failed: {error}",
   "raiModelsNoteNotInstalled": "Not DL'd",
+  "raiModelsRedirectTitle": "Open in RAi",
+  "raiModelsRedirectCurrent": "Current model",
+  "raiModelsRedirectSubmit": "Send the prompt immediately",
   "regionHeading": "Where you live",
   "regionCaption": "Choose the country or region where you live (self-declared). In the United States, also choose your state.",
   "regionChoose": "Choose",
@@ -3768,6 +3794,9 @@
   "searchAgoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
   "searchAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
   "serversOpen": "Open server",
+  "serversMenuSignup": "Sign up on this server",
+  "serversMenuLogin": "Log in on this server",
+  "serversMenuBrowser": "Open in browser",
   "serversUsers": "{count} users",
   "serversPosts": "{count} posts",
   "serversRegistrationOpen": "Open for registration",
@@ -3930,6 +3959,9 @@
   "settingsColumnsNarrowDetail": "The current screen is narrow, so only one column is shown (it splits into small / large columns at {breakpoint} px or wider).",
   "settingsColumnsPreviewSmall": "Small",
   "settingsColumnsPreviewLarge": "Large",
+  "settingsColumnsTimelineDeckMode": "Show timelines side by side",
+  "settingsColumnsTimelineColumnWidth": "Timeline width (logical pixels)",
+  "settingsColumnsTimelineWidthAuto": "Automatic",
   "settingsCommonSeparator": " · ",
   "settingsCommonBullet": "• {text}",
   "settingsCommonRange": "{min}–{max}",
@@ -4295,6 +4327,14 @@
   "settingsPagesAppearanceVideoAutoplayDetail": "Plays as soon as ready in the full-screen viewer and the mini window (PiP)",
   "settingsPagesAppearanceVideoPipKeepPositionTitle": "Keep playback position when moving to the mini window",
   "settingsPagesAppearanceVideoPipKeepPositionSubtitle": "Continues from where you were when you tap \"Play in mini window\" in full screen",
+  "settingsPagesSafetyNsfwTitle": "Automatic sensitive-image check",
+  "settingsPagesSafetyNsfwEnabledTitle": "Check images when scrolling stops",
+  "settingsPagesSafetyNsfwEnabledSubtitle": "Hides images that look sensitive, the same way as a CW",
+  "settingsPagesSafetyNsfwEnabledDetail": "Checks run only on this device; images are not sent anywhere. The model is GantMan/nsfw_model (MIT). Not available on the web version.",
+  "settingsPagesSafetyNsfwThresholdSection": "How readily to hide",
+  "settingsPagesSafetyNsfwStrict": "Only clear cases",
+  "settingsPagesSafetyNsfwModerate": "Normal",
+  "settingsPagesSafetyNsfwPermissive": "Doubtful ones too",
   "settingsPagesAppearanceVideoSection2Title": "Default playback speed",
   "settingsPagesAppearanceVideoDefaultSpeed10Title": "1.0× (normal)",
   "settingsPagesAppearanceVideoText1": "You can drag the mini window anywhere you like.",
@@ -4458,6 +4498,10 @@
   "settingsPagesAppearanceTimelineMediaLimitFourDetail": "Attachments are laid out horizontally by default (5 or more scroll sideways in a 4:3 window, two per column). When on, the 4th shows \"+N\". Vertical layouts (from the author's icon theme) always show up to 4, and expanded threads always show all. Same setting as the toggle on the post bar (long-press it to edit the action bar)",
   "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "Open RASQ links in the app",
   "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "Opens shared RASQ web client links inside the app instead of the browser",
+  "settingsPagesAppearanceTimelineTabHideTitle": "When hiding a tab for now",
+  "settingsPagesAppearanceTimelineTabHideHour": "Bring it back after 1 hour",
+  "settingsPagesAppearanceTimelineTabHideSession": "Until the app is closed",
+  "settingsPagesAppearanceTimelineTabHideForever": "Until you show it again",
   "settingsSearchCdnTitle": "Cache network",
   "settingsSearchCdnCaption": "Read search and trends from a CDN (cache network). If the CDN offers media search, you can also search by image, audio or video from the + in the search box. Who searched is never sent to the CDN.",
   "settingsSearchCdnUrl": "CDN URL",
@@ -4530,6 +4574,7 @@
   "settingsSectionsAppearanceFabSubtitle": "What it starts when tapped",
   "settingsSectionsAppearanceMediaSaveTitle": "Image and video save location",
   "settingsSectionsAppearanceMediaSaveSubtitle": "Photos (camera roll) / Files / Ask every time",
+  "settingsSectionsAppearanceNsfwTitle": "Automatic sensitive-image check",
   "settingsSectionsAppearanceNotificationsTitle": "Notification style",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "Subscribe to ASTell 4U",
@@ -4599,6 +4644,11 @@
   "settingsSectionsAboutLegalTitle": "Help and legal",
   "settingsSectionsAboutDeveloperTitle": "Developer mode",
   "settingsSectionsAboutDeveloperSubtitle": "Show detailed explanations on screens",
+  "settingsSectionsLauncherIcon": "App icon",
+  "settingsSectionsIconDefault": "Default",
+  "settingsSectionsIconPerson": "Person",
+  "settingsSectionsIconCompany": "Company",
+  "settingsSectionsIconGovernment": "Government",
   "settingsSecurityAgoJustNow": "Just now",
   "settingsSecurityAgoMinutes": "{count, plural, =1{1 min ago} other{{count} min ago}}",
   "settingsSecurityAgoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
@@ -5783,6 +5833,20 @@
   "usersMenuUnblock": "Unblock",
   "usersMenuBlock": "Block",
   "usersMenuReport": "Report",
+  "usersMenuRenoteMute": "Mute renotes",
+  "usersMenuAddToList": "Add to list",
+  "usersMenuAddToAntenna": "Add to antenna",
+  "usersMenuDm": "Send a DM",
+  "usersMenuNoLists": "No lists",
+  "usersMenuAdded": "Added to {name}",
+  "@usersMenuAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersMenuRenoteMuted": "Renotes muted",
   "usersBlockConfirmTitle": "Block {name}?",
   "usersBlockConfirmMessage": "You'll no longer receive follows, reactions, or replies from them.",
   "usersCancel": "Cancel",

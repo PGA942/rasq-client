@@ -2274,6 +2274,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeDraftsDelete => '削除';
 
   @override
+  String get composeDraftsSwipeDelete => '削除';
+
+  @override
+  String get composeDraftsSwipeCopy => '内容をコピー';
+
+  @override
+  String get composeDraftsCopied => '下書きの内容をコピーしました';
+
+  @override
+  String get composePreview => 'プレビュー';
+
+  @override
+  String get composePreviewClose => '閉じる';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '添付 $count 件(送ると付きます)';
+  }
+
+  @override
   String get composeDraftsSaveAndClose => '今の内容を保存して閉じる';
 
   @override
@@ -10531,6 +10551,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postDetailShowReactions => 'リアクションを表示';
 
   @override
+  String postDetailReadOnOrigin(String host) {
+    return '元のサーバー($host)で読む';
+  }
+
+  @override
+  String get postSelectionSearch => '検索';
+
+  @override
+  String get postSelectionShare => '共有';
+
+  @override
   String get postDetailShowMore => 'さらに表示';
 
   @override
@@ -13312,6 +13343,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raiModelsNoteNotInstalled => '未DL';
 
   @override
+  String get raiModelsRedirectTitle => 'RAi へのリダイレクト';
+
+  @override
+  String get raiModelsRedirectCurrent => '現在のモデル';
+
+  @override
+  String get raiModelsRedirectSubmit => '開いたときに送信する';
+
+  @override
   String get regionHeading => '住んでいる地域';
 
   @override
@@ -13748,6 +13788,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get serversOpen => 'サーバーを開く';
+
+  @override
+  String get serversMenuSignup => 'このサーバーに登録';
+
+  @override
+  String get serversMenuLogin => 'このサーバーでログイン';
+
+  @override
+  String get serversMenuBrowser => 'ブラウザで開く';
 
   @override
   String serversUsers(String count) {
@@ -14377,6 +14426,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsColumnsPreviewLarge => '大型';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => 'タイムラインを横に並べる';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => 'タイムラインの幅（論理ピクセル）';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => '自動';
 
   @override
   String get settingsCommonSeparator => ' ・ ';
@@ -15689,6 +15747,32 @@ class AppLocalizationsJa extends AppLocalizations {
       '全画面の「小窓で再生」を押したときの続きから再生します';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => '画像の自動の閲覧注意';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => 'スクロールが止まったら画像を判定する';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle =>
+      '閲覧注意らしい画像を、CW と同じように隠します';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      '判定は端末の中だけで行い、画像を外へ送りません。判定のモデルは GantMan/nsfw_model(MIT)です。Web 版では使えません。';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => 'どのくらいで隠すか';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => 'はっきりしたものだけ';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => 'ふつう';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => '疑わしいものも';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '既定の再生速度';
 
   @override
@@ -16247,6 +16331,19 @@ class AppLocalizationsJa extends AppLocalizations {
       '共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます';
 
   @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => 'タブを一時的にしまったとき';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => '1 時間で戻す';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => 'アプリを閉じるまで';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever =>
+      'ずっと(「タブを再表示」で戻す)';
+
+  @override
   String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';
 
   @override
@@ -16476,6 +16573,9 @@ class AppLocalizationsJa extends AppLocalizations {
       '写真(カメラロール)/ ファイル / 保存するたびに選ぶ';
 
   @override
+  String get settingsSectionsAppearanceNsfwTitle => '画像の自動の閲覧注意';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知の表示形式';
 
   @override
@@ -16691,6 +16791,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSectionsAboutDeveloperSubtitle => '画面の説明を詳しく表示する';
+
+  @override
+  String get settingsSectionsLauncherIcon => 'アプリアイコン';
+
+  @override
+  String get settingsSectionsIconDefault => '標準';
+
+  @override
+  String get settingsSectionsIconPerson => '人物';
+
+  @override
+  String get settingsSectionsIconCompany => '企業';
+
+  @override
+  String get settingsSectionsIconGovernment => '政府';
 
   @override
   String get settingsSecurityAgoJustNow => 'たった今';
@@ -21026,6 +21141,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get usersMenuReport => '報告';
+
+  @override
+  String get usersMenuRenoteMute => 'リノートをミュート';
+
+  @override
+  String get usersMenuAddToList => 'リストに追加';
+
+  @override
+  String get usersMenuAddToAntenna => 'アンテナに追加';
+
+  @override
+  String get usersMenuDm => 'DM を送る';
+
+  @override
+  String get usersMenuNoLists => 'リストがありません';
+
+  @override
+  String usersMenuAdded(String name) {
+    return '$name に追加しました';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => 'リノートをミュートしました';
 
   @override
   String usersBlockConfirmTitle(String name) {

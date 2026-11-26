@@ -2253,6 +2253,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeDraftsDelete => '删除';
 
   @override
+  String get composeDraftsSwipeDelete => '删除';
+
+  @override
+  String get composeDraftsSwipeCopy => '复制内容';
+
+  @override
+  String get composeDraftsCopied => '已复制草稿内容';
+
+  @override
+  String get composePreview => '预览';
+
+  @override
+  String get composePreviewClose => '关闭';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '附件 $count 个(发送时附上)';
+  }
+
+  @override
   String get composeDraftsSaveAndClose => '保存当前内容并关闭';
 
   @override
@@ -10422,6 +10442,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postDetailShowReactions => '显示回应';
 
   @override
+  String postDetailReadOnOrigin(String host) {
+    return '在原服务器($host)阅读';
+  }
+
+  @override
+  String get postSelectionSearch => '搜索';
+
+  @override
+  String get postSelectionShare => '分享';
+
+  @override
   String get postDetailShowMore => '显示更多';
 
   @override
@@ -13175,6 +13206,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiModelsNoteNotInstalled => '未下载';
 
   @override
+  String get raiModelsRedirectTitle => '在 RAi 中打开';
+
+  @override
+  String get raiModelsRedirectCurrent => '当前模型';
+
+  @override
+  String get raiModelsRedirectSubmit => '立即发送';
+
+  @override
   String get regionHeading => '居住地区';
 
   @override
@@ -13611,6 +13651,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get serversOpen => '打开服务器';
+
+  @override
+  String get serversMenuSignup => '在此服务器注册';
+
+  @override
+  String get serversMenuLogin => '使用此服务器登录';
+
+  @override
+  String get serversMenuBrowser => '在浏览器中打开';
 
   @override
   String serversUsers(String count) {
@@ -14236,6 +14285,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsColumnsPreviewLarge => '大';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => '并排显示时间线';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => '时间线宽度（逻辑像素）';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => '自动';
 
   @override
   String get settingsCommonSeparator => ' · ';
@@ -15523,6 +15581,31 @@ class AppLocalizationsZh extends AppLocalizations {
       '在全屏中按下“在小窗口中播放”时，从当前位置继续播放';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => '图片自动敏感提示';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => '停止滚动时检查图片';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle => '像 CW 一样隐藏疑似敏感的图片';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      '仅在本设备上判断,不会把图片发送到外部。判断模型为 GantMan/nsfw_model(MIT)。网页版不可用。';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => '隐藏的严格程度';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => '仅明确的';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => '普通';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => '可疑的也隐藏';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '默认播放速度';
 
   @override
@@ -16059,6 +16142,18 @@ class AppLocalizationsZh extends AppLocalizations {
       '在应用内而不是浏览器中打开分享的 RASQ 网页客户端链接';
 
   @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => '暂时收起标签时';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => '1 小时后恢复';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => '直到关闭应用';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever => '一直(用“重新显示标签”恢复)';
+
+  @override
   String get settingsSearchCdnTitle => '缓存网络设置';
 
   @override
@@ -16285,6 +16380,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '照片（相册）/ 文件 / 每次保存时选择';
 
   @override
+  String get settingsSectionsAppearanceNsfwTitle => '图片自动敏感提示';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知显示样式';
 
   @override
@@ -16496,6 +16594,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSectionsAboutDeveloperSubtitle => '显示更详细的界面说明';
+
+  @override
+  String get settingsSectionsLauncherIcon => '应用图标';
+
+  @override
+  String get settingsSectionsIconDefault => '默认';
+
+  @override
+  String get settingsSectionsIconPerson => '个人';
+
+  @override
+  String get settingsSectionsIconCompany => '企业';
+
+  @override
+  String get settingsSectionsIconGovernment => '政府';
 
   @override
   String get settingsSecurityAgoJustNow => '刚刚';
@@ -20791,6 +20904,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usersMenuReport => '举报';
 
   @override
+  String get usersMenuRenoteMute => '屏蔽转帖';
+
+  @override
+  String get usersMenuAddToList => '添加到列表';
+
+  @override
+  String get usersMenuAddToAntenna => '添加到天线';
+
+  @override
+  String get usersMenuDm => '发送私信';
+
+  @override
+  String get usersMenuNoLists => '没有列表';
+
+  @override
+  String usersMenuAdded(String name) {
+    return '已添加到 $name';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => '已屏蔽转帖';
+
+  @override
   String usersBlockConfirmTitle(String name) {
     return '要屏蔽 $name 吗？';
   }
@@ -24401,6 +24537,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get composeDraftsDelete => '刪除';
+
+  @override
+  String get composeDraftsSwipeDelete => '刪除';
+
+  @override
+  String get composeDraftsSwipeCopy => '複製內容';
+
+  @override
+  String get composeDraftsCopied => '已複製草稿內容';
+
+  @override
+  String get composePreview => '預覽';
+
+  @override
+  String get composePreviewClose => '關閉';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '附件 $count 個(送出時附上)';
+  }
 
   @override
   String get composeDraftsSaveAndClose => '儲存目前內容並關閉';
@@ -31989,6 +32145,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get postDetailShowReactions => '顯示回應';
 
   @override
+  String postDetailReadOnOrigin(String host) {
+    return '在原伺服器($host)閱讀';
+  }
+
+  @override
+  String get postSelectionSearch => '搜尋';
+
+  @override
+  String get postSelectionShare => '分享';
+
+  @override
   String get postDetailShowMore => '顯示更多';
 
   @override
@@ -34732,6 +34899,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get raiModelsNoteNotInstalled => '未下載';
 
   @override
+  String get raiModelsRedirectTitle => '在 RAi 中開啟';
+
+  @override
+  String get raiModelsRedirectCurrent => '目前模型';
+
+  @override
+  String get raiModelsRedirectSubmit => '立即傳送';
+
+  @override
   String get regionHeading => '居住地區';
 
   @override
@@ -35168,6 +35344,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get serversOpen => '開啟伺服器';
+
+  @override
+  String get serversMenuSignup => '在此伺服器註冊';
+
+  @override
+  String get serversMenuLogin => '使用此伺服器登入';
+
+  @override
+  String get serversMenuBrowser => '在瀏覽器中開啟';
 
   @override
   String serversUsers(String count) {
@@ -35771,6 +35956,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsColumnsPreviewLarge => '大';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => '並排顯示時間軸';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => '時間軸寬度（邏輯像素）';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => '自動';
 
   @override
   String get settingsCommonSeparator => ' · ';
@@ -37058,6 +37252,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '在全螢幕中按下「在小視窗中播放」時，從目前位置繼續播放';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => '圖片自動敏感提示';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => '停止捲動時檢查圖片';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle => '像 CW 一樣隱藏疑似敏感的圖片';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      '僅在本裝置上判斷,不會把圖片傳送到外部。判斷模型為 GantMan/nsfw_model(MIT)。網頁版無法使用。';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => '隱藏的嚴格程度';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => '僅明確的';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => '普通';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => '可疑的也隱藏';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '預設播放速度';
 
   @override
@@ -37583,6 +37802,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '在應用程式內而不是瀏覽器中開啟分享的 RASQ 網頁用戶端連結';
 
   @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => '暫時收起分頁時';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => '1 小時後恢復';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => '直到關閉 App';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever => '一直(用「重新顯示分頁」恢復)';
+
+  @override
   String get settingsSearchCdnTitle => '快取網路設定';
 
   @override
@@ -37809,6 +38040,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '照片（相簿）/ 檔案 / 每次儲存時選擇';
 
   @override
+  String get settingsSectionsAppearanceNsfwTitle => '圖片自動敏感提示';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知顯示樣式';
 
   @override
@@ -38020,6 +38254,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsAboutDeveloperSubtitle => '顯示更詳細的畫面說明';
+
+  @override
+  String get settingsSectionsLauncherIcon => '應用程式圖示';
+
+  @override
+  String get settingsSectionsIconDefault => '預設';
+
+  @override
+  String get settingsSectionsIconPerson => '個人';
+
+  @override
+  String get settingsSectionsIconCompany => '企業';
+
+  @override
+  String get settingsSectionsIconGovernment => '政府';
 
   @override
   String get settingsSecurityAgoJustNow => '剛剛';
@@ -42261,6 +42510,29 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get usersMenuReport => '檢舉';
+
+  @override
+  String get usersMenuRenoteMute => '靜音轉貼';
+
+  @override
+  String get usersMenuAddToList => '加入清單';
+
+  @override
+  String get usersMenuAddToAntenna => '加入天線';
+
+  @override
+  String get usersMenuDm => '傳送私訊';
+
+  @override
+  String get usersMenuNoLists => '沒有清單';
+
+  @override
+  String usersMenuAdded(String name) {
+    return '已加入 $name';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => '已靜音轉貼';
 
   @override
   String usersBlockConfirmTitle(String name) {
