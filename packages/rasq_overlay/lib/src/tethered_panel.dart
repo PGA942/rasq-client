@@ -118,26 +118,16 @@ class TetherOutline {
   /// 輪郭(閉じたパス)。下に開くときの形を作り、上に開くときは上下を裏返す。
   Path path() {
     if (detached) return Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(cornerRadius)));
-    if (buttonBounds case final bounds?) {
-      // The bridge overlaps both rounded outlines, including at the column edge.
-      final cap = bounds.inflate(clearance);
-      final joinY = side == TetherSide.below ? rect.top : rect.bottom;
-      final bridge = Rect.fromLTRB(cap.left, math.min(cap.center.dy, joinY - 1),
-          cap.right, math.max(cap.center.dy, joinY + 1));
-      final head = Path()..addRRect(RRect.fromRectAndRadius(cap, Radius.circular(math.min(8, cap.height / 3))));
-      final panel = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(cornerRadius)));
-      return Path.combine(PathOperation.union, panel,
-          Path.combine(PathOperation.union, head, Path()..addRect(bridge.intersect(Rect.fromLTRB(rect.left, bridge.top, rect.right, bridge.bottom)))));
-    }
-    if (side == TetherSide.below) return _topNeck(rect, button);
-    final flipped = _topNeck(Rect.fromLTRB(rect.left, -rect.bottom, rect.right, -rect.top), Offset(button.dx, -button.dy));
+    if (side == TetherSide.below) return _topNeck(rect, button, buttonBounds);
+    Rect mirror(Rect r) => Rect.fromLTRB(r.left, -r.bottom, r.right, -r.top);
+    final bounds = buttonBounds;
+    final flipped = _topNeck(mirror(rect), Offset(button.dx, -button.dy), bounds == null ? null : mirror(bounds));
     return flipped.transform((Matrix4.identity()..scaleByDouble(1.0, -1.0, 1.0, 1.0)).storage);
   }
 
   /// 首の右半分(丸を離れる点 → パネルの辺)。左半分は左右を裏返して同じ計算をする([edge] = その側の横の辺の x)。
   /// 返すのは 3 次ベジェの 4 点と、その側の角の丸み(0 = 首を横の辺へ流した)。
-  ({Offset p0, Offset p1, Offset p2, Offset p3, double corner}) _half(Offset c, double top, double edge, double maxDrop) {
-    final a = headRadius;
+  ({Offset p0, Offset p1, Offset p2, Offset p3, double corner}) _half(Offset c, double a, double top, double edge, double maxDrop) {
     final th = neckAngle * math.pi / 180;
     final cosT = math.cos(th), sinT = math.sin(th);
     // 丸を離れる点(右上。y は下向き)と、そこでの進む向き(時計回りの接線 = 右下)。
@@ -161,16 +151,20 @@ class TetherOutline {
   }
 
   /// 首が上辺にある形。
-  Path _topNeck(Rect r, Offset c) {
+  Path _topNeck(Rect r, Offset c, Rect? bounds) {
     final top = r.top;
     final rb = math.min(cornerRadius, r.height / 2);
     final maxDrop = math.max(0.0, r.height - rb - 1);
-    final rh = _half(c, top, r.right, maxDrop);
-    // 左半分: x を c.dx で裏返して右半分と同じ計算をし、戻す(向きも逆になる)。
-    Offset m(Offset p) => Offset(2 * c.dx - p.dx, p.dy);
-    final lh = _half(c, top, 2 * c.dx - r.left, maxDrop);
+    // A wider button uses a flat crown between two rounded corners. Both
+    // shoulders keep the same tangent curves as the normal circular neck.
+    final cap = bounds?.inflate(clearance);
+    final a = cap == null ? headRadius : math.min(cap.width / 2, cap.height * .32);
+    final left = cap == null ? c : Offset(cap.left + a, cap.top + a);
+    final right = cap == null ? c : Offset(cap.right - a, cap.top + a);
+    final rh = _half(right, a, top, r.right, maxDrop);
+    Offset m(Offset p) => Offset(2 * left.dx - p.dx, p.dy);
+    final lh = _half(left, a, top, 2 * left.dx - r.left, maxDrop);
     final rl = lh.corner, rr = rh.corner;
-    final a = headRadius;
     final th = neckAngle * math.pi / 180;
     final p = Path()..moveTo(r.left, r.bottom - rb);
     // 左の辺 → 左上の角 → 上辺 → 首(左)。角が 0 なら首を横の辺から始める。
@@ -185,8 +179,10 @@ class TetherOutline {
     final l2 = m(lh.p2), l1 = m(lh.p1), l0 = m(lh.p0);
     p
       ..cubicTo(l2.dx, l2.dy, l1.dx, l1.dy, l0.dx, l0.dy)
-      // 丸の上側を時計回りに(左の離れる点 → 右の離れる点)。
-      ..arcTo(Rect.fromCircle(center: c, radius: a), math.pi + th, math.pi - 2 * th, false)
+      ..arcTo(Rect.fromCircle(center: left, radius: a), math.pi + th, math.pi / 2 - th, false);
+    if (left != right) p.lineTo(right.dx, right.dy - a);
+    p
+      ..arcTo(Rect.fromCircle(center: right, radius: a), -math.pi / 2, math.pi / 2 - th, false)
       ..cubicTo(rh.p1.dx, rh.p1.dy, rh.p2.dx, rh.p2.dy, rh.p3.dx, rh.p3.dy);
     if (rr > 0) {
       p

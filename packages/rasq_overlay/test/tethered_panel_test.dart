@@ -62,6 +62,9 @@ void main() {
         expect(path.contains(Offset(x, panel.bottom + 1)), isTrue);
       }
       expect(path.contains(anchor.bottomRight + const Offset(5, 5)), isFalse);
+      expect(path.contains(Offset(anchor.right + 12, panel.bottom + 2)), isTrue,
+          reason: 'ボタンの外からパネルに滑らかに広がる肩がある');
+      expect(maxTurn(path), lessThan(.3));
     });
 
     test('下に開く: 首は上辺から立ち上がってボタンを [clearance] 空けて包み、パネルとひと続きの輪郭になる', () {
@@ -345,6 +348,32 @@ void main() {
           inInclusiveRange(0, anchor.height / 2));
       expect(tester.getRect(find.byKey(const ValueKey('rasqOverlay.tether.hit'))).contains(anchor.center), isTrue);
     }
+  });
+
+  testWidgets('カラムを離れた間は元のボタンを囲み、戻ると元の側と幅で再融合する', (tester) async {
+    final manager = OverlayManager();
+    await tester.pumpWidget(MaterialApp(home: OverlayHost(manager: manager,
+        fowColumns: (_) => const [FowColumnSlot(x: 0, width: 400), FowColumnSlot(x: 400, width: 400)],
+        child: const SizedBox.expand())));
+    const anchor = Rect.fromLTWH(170, 270, 40, 40);
+    final spec = FowSpec(title: 'リアクション', anchor: anchor, anchorBelow: false,
+        tether: const FowTether(width: 300, anchorChild: Icon(Icons.add_reaction)));
+    manager.showFow<void>(id: 'reaction', spec: spec, builder: (_, _) => const SizedBox.expand());
+    await tester.pumpAndSettle();
+    final body = find.byKey(kTetherPanelKey);
+    final before = tester.getRect(body);
+    await tester.drag(find.text('リアクション'), const Offset(370, 0));
+    await tester.pumpAndSettle();
+    final ring = find.byKey(const ValueKey('rasqOverlay.fow.ring.reaction'));
+    expect(tester.getCenter(ring), anchor.center);
+    expect(find.byKey(kTetherPanelKey), findsNothing);
+    expect(tester.getCenter(find.text('リアクション')).dx, greaterThan(400));
+    await tester.drag(find.text('リアクション'), const Offset(-370, 0));
+    await tester.pumpAndSettle();
+    expect(spec.columnIndex, 0);
+    expect(spec.anchorRing, isFalse);
+    expect(tester.getRect(body), before);
+    expect(ring, findsNothing);
   });
 
   testWidgets('ボタンにつながった FOW: 見出しのボタンを押すだけなら、つながったまま', (tester) async {

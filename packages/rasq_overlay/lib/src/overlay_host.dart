@@ -402,6 +402,8 @@ class _FowColumn extends StatelessWidget {
       final moveThresholdX = totalW * 0.1;
       final moveThresholdY = hostH * 0.1;
       void settle(FowSpec s, double dx, double dy) {
+        final source = s.detachedButton;
+        final wasAway = source != null && (s.pinnedWall != 0 || s.columnIndex != source.column);
         final cur = slotOf(s);
         final center = cur.x + cur.width / 2 + dx;
         final first = effSlots.first;
@@ -429,7 +431,11 @@ class _FowColumn extends StatelessWidget {
           if (best != curIdx && s.anchor != null) {
             // アンカー FOW は別カラムへ動かした時点で壁付き表示 (D-065)。
             s.anchor = null;
-            s.pinnedWall = dx > 0 ? 1 : -1;
+            if (source == null) {
+              s.pinnedWall = dx > 0 ? 1 : -1;
+            } else {
+              s.columnIndex = best;
+            }
           } else {
             s.columnIndex = best;
           }
@@ -440,6 +446,13 @@ class _FowColumn extends StatelessWidget {
           } else {
             s.attachTop = dy < 0; // 上へ → アプリヘッダーに下付き
           }
+        }
+        if (source != null && wasAway && s.pinnedWall == 0 && s.columnIndex == source.column) {
+          s.anchor = source.anchor;
+          s.anchorBelow = source.below;
+          s.tether = source.tether;
+          s.anchorRing = false;
+          s.detachedButton = null;
         }
         s.geometryRev.value++;
       }
@@ -602,7 +615,8 @@ class _FowColumn extends StatelessWidget {
             if (!isLeaving && s.childGapBottom.value != gapBottom) s.childGapBottom.value = gapBottom;
             // 最大幅 (D-185): 指定があればカラムの中で [FowSpec.hAlign] の側に寄せる(既定は中央)。
             // アンカー付き (D-209) はアンカーの横位置に寄せる(ボタンから出現したように見える)。
-            final panelW = s.maxWidth != null && s.maxWidth! < slot.width ? s.maxWidth! : slot.width;
+            final maxWidth = s.maxWidth ?? s.detachedButton?.tether.width;
+            final panelW = math.min(maxWidth ?? slot.width, slot.width);
             double left;
             if (panelW >= slot.width) {
               left = slot.x;
@@ -628,11 +642,12 @@ class _FowColumn extends StatelessWidget {
             // 閉じかけ (D-476) は閉じる直前のパネルの写しを描く(中身のウィジェットはもう無い)。
             final shot = isLeaving ? leavingById[e.id] : null;
             // つながりを外した FOW の元のボタンを丸い線で囲む([FowSpec.anchorRing])。
-            if (!isLeaving && anchor != null && s.anchorRing) {
-              final r = anchor.shortestSide / 2 + 4;
+            final ring = s.detachedButton?.anchor ?? anchor;
+            if (!isLeaving && ring != null && s.anchorRing) {
+              final r = ring.shortestSide / 2 + 4;
               children.add(Positioned.fromRect(
                 key: ValueKey('rasqOverlay.fow.ring.${e.id}'),
-                rect: Rect.fromCircle(center: anchor.center, radius: r),
+                rect: Rect.fromCircle(center: ring.center, radius: r),
                 child: IgnorePointer(
                   child: Builder(builder: (ctx) => DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Theme.of(ctx).colorScheme.primary, width: 2)))),
                 ),
@@ -869,6 +884,10 @@ class _TetherHeaderGrip extends StatelessWidget {
           }
           // 離れた: つながりを外し、元のボタンを丸い線で囲む。以後はボタンの上下にドックするアンカーの FOW。
           // 上下はつかんで動かした向き、ほかのカラムへ動かしたら壁付き(ホストの精算 [FowSpec.settleMove]、アンカーは外れる)。
+          final original = spec.tether;
+          if (original != null) {
+            spec.detachedButton = (anchor: spec.anchor ?? anchor, column: spec.columnIndex, tether: original, below: spec.anchorBelow);
+          }
           spec.tether = null;
           spec.anchorRing = true;
           if (dy != 0) spec.anchorBelow = dy > 0;
