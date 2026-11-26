@@ -20156,6 +20156,18 @@ abstract class AppLocalizations {
   /// **'困ったとき、お手伝いします！'**
   String get raiInputHint;
 
+  /// RAi にファイルを落とすときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'離すと文字のファイルの中身を入力欄に入れます'**
+  String get raiDropHint;
+
+  /// RAi に読めないファイルを落としたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi は文字のファイルだけ読めます: {names}'**
+  String raiDropNotText(String names);
+
   /// 空の入力欄に薄く出す予測。prediction は予測した質問
   ///
   /// In ja, this message translates to:
@@ -37335,6 +37347,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ファイルを選択できませんでした: {error}'**
   String vcRoomPickFileFailed(String error);
+
+  /// ASTell のルームにファイルを落とすときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'離すとルームに共有します'**
+  String get vcRoomDropHint;
 
   /// ホストの配信(画面共有と並べる種別の名前)
   ///

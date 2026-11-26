@@ -12156,6 +12156,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiInputHint => '곤란할 때 도와드릴게요!';
 
   @override
+  String get raiDropHint => '놓으면 텍스트 파일의 내용을 입력란에 넣습니다';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi는 텍스트 파일만 읽을 수 있습니다: $names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction(스페이스로 입력)';
   }
@@ -22594,6 +22602,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String vcRoomPickFileFailed(String error) {
     return '파일을 선택하지 못했습니다: $error';
   }
+
+  @override
+  String get vcRoomDropHint => '놓으면 룸에 공유합니다';
 
   @override
   String get vcRoomStream => '방송';

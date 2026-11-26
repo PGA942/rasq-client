@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,7 +9,9 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../ads/export_ad.dart';
 
+import '../compose/media_drop.dart' show ComposerMediaDropTarget, DroppedMediaFile;
 import 'rai_mascot_3d.dart';
+import 'rai_redirect.dart' show raiRedirectLimit;
 import 'rai_providers.dart';
 import '../../l10n/l10n.dart';
 
@@ -425,6 +428,32 @@ class _RaiBarState extends State<RaiBar> {
   final _localInput = TextEditingController();
   TextEditingController get _input => widget.inputController ?? _localInput;
 
+  /// 落としたファイル (D-712): 文字のファイル(テキスト / Markdown / CSV / JSON …)は中身を入力欄の後ろへ足す
+  /// ([raiRedirectLimit] まで)。ほかは読めないと知らせる。
+  Future<void> _onDrop(List<DroppedMediaFile> files) async {
+    final texts = <String>[];
+    final skipped = <String>[];
+    for (final f in files) {
+      if (!raiDroppableText(f.name, f.mimeType)) {
+        skipped.add(f.name);
+        continue;
+      }
+      try {
+        texts.add(utf8.decode(await f.read(), allowMalformed: true).trim());
+      } catch (_) {
+        skipped.add(f.name);
+      }
+    }
+    if (!mounted) return;
+    if (texts.isNotEmpty) {
+      var next = [_input.text.trim(), ...texts].where((t) => t.isNotEmpty).join('\n');
+      if (next.length > raiRedirectLimit) next = next.substring(0, raiRedirectLimit);
+      _input.value = TextEditingValue(text: next, selection: TextSelection.collapsed(offset: next.length));
+      _focus.requestFocus();
+    }
+    if (skipped.isNotEmpty) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.raiDropNotText(skipped.join(', ')))));
+  }
+
   /// 履歴とフィードバックのボタン(フィードバックは押したボタンにつながった FOW で開く)。
   List<Widget> _extraButtons(RaiState s) => [
         RasqIconButton(key: const ValueKey('rai.history'), icon: s.historyOpen ? Icons.expand_more : Icons.history, size: 20, tooltip: s.historyOpen ? context.l10n.raiHistoryClose : context.l10n.raiHistory, onPressed: widget.onHistoryToggle),
@@ -512,7 +541,11 @@ class _RaiBarState extends State<RaiBar> {
     // 下段に履歴 / フィードバックを置けるだけの幅があるか(狭いバーでは上段のまま)。
     return LayoutBuilder(builder: (context, box) {
     final lower = s.expanded && box.maxWidth >= 380;
-    return GestureDetector(
+    // ファイルを落とす (D-712): 文字のファイルは中身を入力欄へ(送るのは押してから)。RAi は画像を読めないので、ほかは案内だけ。
+    return ComposerMediaDropTarget(
+      hint: context.l10n.raiDropHint,
+      onDrop: _onDrop,
+      child: GestureDetector(
       key: const ValueKey('rai.bar'),
       behavior: HitTestBehavior.translucent,
       onPanUpdate: widget.onDragUpdate == null ? null : (d) => widget.onDragUpdate!(d.delta),
@@ -622,7 +655,7 @@ class _RaiBarState extends State<RaiBar> {
         ]),
       ),
       ),
-    );
+    ));
     });
   }
 }
@@ -793,4 +826,12 @@ class RaiHistoryList extends StatelessWidget {
       },
     );
   }
+}
+
+/// RAi に落として読める文字のファイルか (D-712)。拡張子か、渡された MIME(`text/*` / JSON)で見る。
+bool raiDroppableText(String name, String? mime) {
+  if (mime != null && (mime.startsWith('text/') || mime == 'application/json')) return true;
+  final dot = name.lastIndexOf('.');
+  if (dot < 0) return false;
+  return const {'txt', 'md', 'markdown', 'csv', 'tsv', 'json', 'log', 'yaml', 'yml', 'xml', 'html', 'htm', 'srt', 'vtt'}.contains(name.substring(dot + 1).toLowerCase());
 }

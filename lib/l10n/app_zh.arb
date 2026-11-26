@@ -3119,6 +3119,15 @@
   "raiModeSemantics": "RAi 模式",
   "raiAskButton": "提问",
   "raiInputHint": "遇到困难时，我来帮你！",
+  "raiDropHint": "松开即可将文本文件的内容放入输入框",
+  "raiDropNotText": "RAi 只能读取文本文件:{names}",
+  "@raiDropNotText": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "raiInputPredicted": "{prediction}（按空格键输入）",
   "raiCollapse": "收起",
   "raiExpand": "展开",
@@ -5967,6 +5976,7 @@
   "vcRoomShareAsLinkLimited": "此帖子限制了公开范围，将以链接形式分享",
   "vcRoomShareAsLinkFailed": "无法获取帖子，将以链接形式分享：{error}",
   "vcRoomPickFileFailed": "无法选择文件：{error}",
+  "vcRoomDropHint": "松开即可分享到房间",
   "vcRoomStream": "直播",
   "vcRoomLiveCardTitle": "{kind}:{title}",
   "vcRoomPeerScreen": "{name} 的屏幕",

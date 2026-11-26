@@ -65,6 +65,7 @@
   "vcRoomShareAsLinkLimited": "공개 범위가 제한된 게시물이므로 링크로 공유합니다",
   "vcRoomShareAsLinkFailed": "게시물을 가져오지 못해 링크로 공유합니다: {error}",
   "vcRoomPickFileFailed": "파일을 선택하지 못했습니다: {error}",
+  "vcRoomDropHint": "놓으면 룸에 공유합니다",
   "vcRoomStream": "방송",
   "vcRoomLiveCardTitle": "{kind}: {title}",
   "vcRoomPeerScreen": "{name}님의 화면",

@@ -35,6 +35,7 @@ import '../custom/custom_astell.dart';
 import 'astell_stream.dart';
 import 'astell_stream_livekit.dart' show astellNeedsScreenPicker, pickAstellScreenSource;
 import 'hold_music.dart' show HoldMusicSource;
+import '../compose/media_drop.dart' show ComposerMediaDropTarget;
 
 /// AsTell の 3 つの FOW (D-139、ワイヤーフレーム p.3):
 ///
@@ -642,7 +643,18 @@ class _AstellRoomBodyState extends ConsumerState<AstellRoomBody> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  // ほかのアプリやデスクトップからファイルを落とすと、ルームに共有する (D-712、「共有する」と同じ)。
+  Widget build(BuildContext context) => ComposerMediaDropTarget(
+        hint: context.l10n.vcRoomDropHint,
+        onDrop: (files) async {
+          for (final f in files) {
+            await _shareBytes(f.name, f.mimeType ?? _guessMime(f.name), await f.read());
+          }
+        },
+        child: _buildRoom(context),
+      );
+
+  Widget _buildRoom(BuildContext context) {
     final spec = widget.spec;
     if (spec == null) return _body(context, compact: false);
     // タブ選択欄が隠れる高さで変形 (D-143)。目標(heightFactor)と実際の制約の
@@ -949,20 +961,27 @@ class _AstellRoomBodyState extends ConsumerState<AstellRoomBody> {
     try {
       final file = await pick();
       if (file == null) return;
-      final size = await file.length();
       // XFile.fromData は name が空になる実装がある → path の末尾 → 既定名。
       final name = file.name.isNotEmpty ? file.name : (file.path.isNotEmpty ? file.path.split('/').last : 'ファイル'); // l10n-ignore: サーバーへ送るファイル名の既定値(データ)
-      final mime = file.mimeType ?? _guessMime(name);
+      await _shareBytes(name, file.mimeType ?? _guessMime(name), await file.readAsBytes());
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.vcRoomPickFileFailed('$e'))));
+    }
+  }
+
+  /// ファイルをルームに共有する(選んだ / 落とした、D-142 / D-712)。
+  Future<void> _shareBytes(String name, String mime, Uint8List bytes) async {
+    try {
       // Central へアップロード (D-145: zstd 圧縮 — コーデックが無ければ無圧縮)して URL を共有に載せる。
       final s = ref.read(astellSessionProvider);
       if (s == null) return;
       final codec = ref.read(astellAssetCodecProvider);
-      final asset = await ref.read(astellClientProvider).uploadAsset(s.room.id, codec.encode(await file.readAsBytes()), name: name, contentType: mime, encoding: codec.encoding);
+      final asset = await ref.read(astellClientProvider).uploadAsset(s.room.id, codec.encode(bytes), name: name, contentType: mime, encoding: codec.encoding);
       ref.read(astellSessionProvider.notifier).share('media', {
         'name': name,
         'title': name,
         'mimeType': mime,
-        'sizeBytes': size,
+        'sizeBytes': bytes.length,
         'assetId': asset.id,
         'url': asset.url.toString(),
         if (mime.startsWith('image/')) 'thumbnailUrl': asset.url.toString(),

@@ -3119,6 +3119,15 @@
   "raiModeSemantics": "RAi 모드",
   "raiAskButton": "질문하기",
   "raiInputHint": "곤란할 때 도와드릴게요!",
+  "raiDropHint": "놓으면 텍스트 파일의 내용을 입력란에 넣습니다",
+  "raiDropNotText": "RAi는 텍스트 파일만 읽을 수 있습니다: {names}",
+  "@raiDropNotText": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "raiInputPredicted": "{prediction}(스페이스로 입력)",
   "raiCollapse": "접기",
   "raiExpand": "펼치기",
@@ -5967,6 +5976,7 @@
   "vcRoomShareAsLinkLimited": "공개 범위가 제한된 게시물이므로 링크로 공유합니다",
   "vcRoomShareAsLinkFailed": "게시물을 가져오지 못해 링크로 공유합니다: {error}",
   "vcRoomPickFileFailed": "파일을 선택하지 못했습니다: {error}",
+  "vcRoomDropHint": "놓으면 룸에 공유합니다",
   "vcRoomStream": "방송",
   "vcRoomLiveCardTitle": "{kind}: {title}",
   "vcRoomPeerScreen": "{name}님의 화면",

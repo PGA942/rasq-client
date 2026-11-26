@@ -11976,6 +11976,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiInputHint => '遇到困难时，我来帮你！';
 
   @override
+  String get raiDropHint => '松开即可将文本文件的内容放入输入框';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi 只能读取文本文件:$names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction（按空格键输入）';
   }
@@ -22260,6 +22268,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String vcRoomPickFileFailed(String error) {
     return '无法选择文件：$error';
   }
+
+  @override
+  String get vcRoomDropHint => '松开即可分享到房间';
 
   @override
   String get vcRoomStream => '直播';
@@ -33999,6 +34010,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get raiInputHint => '遇到困難時，我來幫你！';
 
   @override
+  String get raiDropHint => '放開即可將文字檔的內容放入輸入框';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi 只能讀取文字檔:$names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction（按空白鍵輸入）';
   }
@@ -44198,6 +44217,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String vcRoomPickFileFailed(String error) {
     return '無法選擇檔案：$error';
   }
+
+  @override
+  String get vcRoomDropHint => '放開即可分享到房間';
 
   @override
   String get vcRoomStream => '直播';

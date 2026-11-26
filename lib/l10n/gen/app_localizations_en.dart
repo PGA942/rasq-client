@@ -12619,6 +12619,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiInputHint => 'Stuck? I\'m here to help!';
 
   @override
+  String get raiDropHint => 'Drop a text file to put its contents in the input';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi can only read text files: $names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction (Space to enter)';
   }
@@ -23489,6 +23497,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String vcRoomPickFileFailed(String error) {
     return 'Couldn\'t select a file: $error';
   }
+
+  @override
+  String get vcRoomDropHint => 'Drop to share in the room';
 
   @override
   String get vcRoomStream => 'Stream';

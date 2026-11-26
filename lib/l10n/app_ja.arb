@@ -12865,6 +12865,19 @@
   "@raiInputHint": {
     "description": "RAi の入力欄のヒント"
   },
+  "raiDropHint": "離すと文字のファイルの中身を入力欄に入れます",
+  "@raiDropHint": {
+    "description": "RAi にファイルを落とすときの案内"
+  },
+  "raiDropNotText": "RAi は文字のファイルだけ読めます: {names}",
+  "@raiDropNotText": {
+    "description": "RAi に読めないファイルを落としたとき",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "raiInputPredicted": "{prediction}(スペースで入力)",
   "@raiInputPredicted": {
     "description": "空の入力欄に薄く出す予測。prediction は予測した質問",
@@ -22608,6 +22621,10 @@
         "type": "String"
       }
     }
+  },
+  "vcRoomDropHint": "離すとルームに共有します",
+  "@vcRoomDropHint": {
+    "description": "ASTell のルームにファイルを落とすときの案内"
   },
   "vcRoomStream": "配信",
   "@vcRoomStream": {

@@ -12111,6 +12111,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raiInputHint => '困ったとき、お手伝いします！';
 
   @override
+  String get raiDropHint => '離すと文字のファイルの中身を入力欄に入れます';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi は文字のファイルだけ読めます: $names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction(スペースで入力)';
   }
@@ -22513,6 +22521,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String vcRoomPickFileFailed(String error) {
     return 'ファイルを選択できませんでした: $error';
   }
+
+  @override
+  String get vcRoomDropHint => '離すとルームに共有します';
 
   @override
   String get vcRoomStream => '配信';

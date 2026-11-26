@@ -3352,6 +3352,15 @@
   "raiModeSemantics": "RAi mode",
   "raiAskButton": "Ask",
   "raiInputHint": "Stuck? I'm here to help!",
+  "raiDropHint": "Drop a text file to put its contents in the input",
+  "raiDropNotText": "RAi can only read text files: {names}",
+  "@raiDropNotText": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "raiInputPredicted": "{prediction} (Space to enter)",
   "raiCollapse": "Collapse",
   "raiExpand": "Expand",
@@ -6232,6 +6241,7 @@
   "vcRoomShareAsLinkLimited": "This post has limited visibility, so it will be shared as a link",
   "vcRoomShareAsLinkFailed": "Couldn't fetch the post, so sharing it as a link: {error}",
   "vcRoomPickFileFailed": "Couldn't select a file: {error}",
+  "vcRoomDropHint": "Drop to share in the room",
   "vcRoomStream": "Stream",
   "vcRoomLiveCardTitle": "{kind}: {title}",
   "vcRoomPeerScreen": "{name}'s screen",

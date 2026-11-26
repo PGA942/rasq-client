@@ -3119,6 +3119,15 @@
   "raiModeSemantics": "RAi 模式",
   "raiAskButton": "提問",
   "raiInputHint": "遇到困難時，我來幫你！",
+  "raiDropHint": "放開即可將文字檔的內容放入輸入框",
+  "raiDropNotText": "RAi 只能讀取文字檔:{names}",
+  "@raiDropNotText": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "raiInputPredicted": "{prediction}（按空白鍵輸入）",
   "raiCollapse": "收合",
   "raiExpand": "展開",
@@ -5967,6 +5976,7 @@
   "vcRoomShareAsLinkLimited": "此貼文限制了公開範圍，將以連結形式分享",
   "vcRoomShareAsLinkFailed": "無法取得貼文，將以連結形式分享：{error}",
   "vcRoomPickFileFailed": "無法選擇檔案：{error}",
+  "vcRoomDropHint": "放開即可分享到房間",
   "vcRoomStream": "直播",
   "vcRoomLiveCardTitle": "{kind}:{title}",
   "vcRoomPeerScreen": "{name} 的螢幕",

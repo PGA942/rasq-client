@@ -3393,6 +3393,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiDiagRetry3d': [],
     'raiDiagTitle': [],
     'raiDone': [],
+    'raiDropHint': [],
+    'raiDropNotText': ['names'],
     'raiExpand': [],
     'raiFailureDevice': ['message'],
     'raiFailureFallUp': ['message'],
@@ -6099,6 +6101,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'vcRoomDiagnosticsOpenSubtitle': [],
     'vcRoomDiagnosticsTitle': [],
     'vcRoomDraft': [],
+    'vcRoomDropHint': [],
     'vcRoomEditAutoGenres': [],
     'vcRoomEditBar': [],
     'vcRoomEditBarSubtitle': [],
@@ -16484,6 +16487,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get raiDone => RasqLangOverride.text(localeName, domain, 'raiDone') ?? base.raiDone;
 
   @override
+  String get raiDropHint => RasqLangOverride.text(localeName, domain, 'raiDropHint') ?? base.raiDropHint;
+
+  @override
+  String raiDropNotText(String names) => RasqLangOverride.text(localeName, domain, 'raiDropNotText', {'names': names}) ?? base.raiDropNotText(names);
+
+  @override
   String get raiExpand => RasqLangOverride.text(localeName, domain, 'raiExpand') ?? base.raiExpand;
 
   @override
@@ -24600,6 +24609,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get vcRoomDraft => RasqLangOverride.text(localeName, domain, 'vcRoomDraft') ?? base.vcRoomDraft;
+
+  @override
+  String get vcRoomDropHint => RasqLangOverride.text(localeName, domain, 'vcRoomDropHint') ?? base.vcRoomDropHint;
 
   @override
   String get vcRoomEditAutoGenres => RasqLangOverride.text(localeName, domain, 'vcRoomEditAutoGenres') ?? base.vcRoomEditAutoGenres;
