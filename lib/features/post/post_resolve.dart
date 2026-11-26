@@ -4,6 +4,7 @@ import 'package:rasq_models/rasq_models.dart';
 
 import '../../app/providers.dart';
 import '../home/post_duplicates.dart';
+import '../vc/astell_post_share.dart' show parseSnsPostUrl;
 
 /// 投稿を**別のアカウントで**引き直す (D-411、投稿の詳細の浮かべたアカウントのタイル)。見つからなければ null。
 ///
@@ -28,7 +29,16 @@ Future<Post?> resolvePostOn(Ref ref, Post post, AccountId target) async {
     debugPrint('resolvePostOn(id ${post.id} on $target): $e');
   }
   final url = post.url;
-  if (url == null) return null;
+  if (url == null || url.userInfo.isNotEmpty) return null;
+  final origin = parseSnsPostUrl(url.toString());
+  if (origin != null && origin.sns == target.kind.name &&
+      url.authority.toLowerCase() == target.instance.toLowerCase()) {
+    try {
+      return await session.post(origin.id);
+    } catch (e) {
+      debugPrint('resolvePostOn(origin ${origin.id} on $target): $e');
+    }
+  }
   try {
     final page = await session.searchPosts('$url', limit: 10);
     final key = postDupKey(post);

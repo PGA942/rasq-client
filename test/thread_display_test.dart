@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/features/post/open_link.dart';
+import 'package:rasq_client/features/post/post_resolve.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:image/image.dart' as img;
@@ -74,7 +76,20 @@ void main() {
       id: id, account: acc, author: author, createdAt: DateTime(2026, 11, 22), body: body, replyToId: parent, replyTo: replyTo, contentWarning: cw, media: media, counts: counts);
   MediaItem gif(String id, {bool sensitive = false}) => MediaItem(id: id, type: MediaType.gif, url: Uri.parse('https://example.test/$id.gif'), sensitive: sensitive);
 
-  Future<void> pump(WidgetTester tester, List<Post> timeline, {Thread? thread, Map<String, Thread> others = const {}, List<Uri>? fetched}) async {
+  test('連合したコピーの ID と異なる元投稿の ID を URL から引く', () async {
+    const origin = AccountId(kind: SnsKind.misskey, instance: 'origin.test', handle: 'viewer');
+    final url = Uri.parse('https://origin.test/notes/origin123');
+    final copy = Post(id: 'copy456', account: acc, author: author, createdAt: DateTime(2026), body: 'copy', url: url);
+    final original = Post(id: 'origin123', account: origin, author: author, createdAt: DateTime(2026), body: 'original', url: url);
+    final session = AccountSession(account: origin, pluginId: 'test.fake', token: 'test', createdAt: DateTime(2026));
+    final container = ProviderContainer.test(overrides: [
+      usableSessionsProvider.overrideWithValue([session]),
+      pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => [original]))),
+    ]);
+    expect(await container.read(postResolverProvider)(copy, origin), same(original));
+  });
+
+  Future<void> pump(WidgetTester tester, List<Post> timeline, {Thread? thread, Map<String, Thread> others = const {}, List<Uri>? fetched, List<Uri>? opened}) async {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -83,6 +98,7 @@ void main() {
         sessionStorageProvider.overrideWithValue(MemorySessionStorage({SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': acc.key})})),
         pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => timeline))),
         if (thread != null) threadProvider.overrideWith((ref, k) async => others[k.id] ?? thread),
+        if (opened != null) externalUrlLauncherProvider.overrideWithValue((uri) async => opened.add(uri)),
         webColumnWebViewSupportedProvider.overrideWithValue(false),
         oembedClientProvider.overrideWithValue(OEmbedClient(MockClient((r) async {
           fetched?.add(r.url);
@@ -271,7 +287,8 @@ void main() {
     final remoteAuthor = UserSummary(id: 'r', account: const AccountId(kind: SnsKind.misskey, instance: 'remote.example', handle: 'r'), displayName: 'よそ');
     final local = post('l1', 'ここの投稿');
     final remote = Post(id: 'r1', account: acc, author: remoteAuthor, createdAt: DateTime(2026, 11, 26), body: 'よその投稿', url: Uri.parse('https://remote.example/notes/r1'));
-    await pump(tester, [local, remote], thread: Thread(post: local), others: {'r1': Thread(post: remote)});
+    final opened = <Uri>[];
+    await pump(tester, [local, remote], thread: Thread(post: local), others: {'r1': Thread(post: remote)}, opened: opened);
     await tester.tap(find.text('ここの投稿'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('post.readOnOrigin')), findsNothing);
@@ -281,5 +298,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('post.readOnOrigin')), findsOneWidget);
     expect(find.byTooltip('元のサーバー(remote.example)で読む'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('post.readOnOrigin')));
+    await tester.pumpAndSettle();
+    expect(opened, [remote.url]);
   });
 }

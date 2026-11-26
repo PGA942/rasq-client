@@ -100,19 +100,61 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     _applySwitch(found);
   }
 
-  /// 投稿のあるサーバー(読んでいるアカウントのサーバーと同じなら null)。
+  Uri? _originUrl(Post post) {
+    final url = post.url;
+    if (url == null || !{'http', 'https'}.contains(url.scheme) || url.host.isEmpty || url.userInfo.isNotEmpty) return null;
+    return url.authority.toLowerCase() == post.account.instance.toLowerCase() ? null : url;
+  }
+
   String? _originHost(Post post) {
-    final host = (post.url?.host.isNotEmpty ?? false) ? post.url!.host : post.author.account.instance;
-    if (host.isEmpty || host == post.account.instance) return null;
+    final host = _originUrl(post)?.authority ?? post.author.account.instance;
+    if (host.isEmpty || host.toLowerCase() == post.account.instance.toLowerCase()) return null;
     return host;
   }
 
   Future<void> _readOnOrigin(BuildContext context, Post post, String host) async {
-    final accounts = ref.read(sessionsProvider).value?.sessions ?? const <AccountSession>[];
-    final there = accounts.where((s) => s.account.instance == host).firstOrNull;
-    if (there != null) return _switchAccount(post, there.account);
-    final url = post.url;
-    if (url != null) await openLinkFromPost(context, url);
+    if (_resolving) return;
+    setState(() => _resolving = true);
+    try {
+      var source = post;
+      if (_originUrl(source) == null) {
+        // Older cached copies from the WASM plugin can lack their canonical URL.
+        final viewer = ref.read(usableSessionsProvider).where((s) => s.account == post.account).firstOrNull;
+        if (viewer != null) {
+          final session = ref.read(pluginRegistryProvider).session(viewer);
+          source = await session.post(post.id);
+          if (!context.mounted) return;
+        }
+      }
+      final url = _originUrl(source);
+      final authority = url?.authority ?? host;
+      final there = ref.read(usableSessionsProvider).where((s) => s.account.instance.toLowerCase() == authority.toLowerCase()).firstOrNull;
+      if (there != null) {
+        Post? found;
+        try {
+          found = await ref.read(postResolverProvider)(source, there.account);
+        } catch (e) {
+          debugPrint('readOnOrigin(account $authority): $e');
+        }
+        if (!context.mounted) return;
+        if (found != null) {
+          _applySwitch(found);
+          return;
+        }
+      }
+      if (url != null) {
+        await openLinkFromPost(context, url);
+        return;
+      }
+    } catch (e) {
+      debugPrint('readOnOrigin($host): $e');
+    } finally {
+      if (mounted) setState(() => _resolving = false);
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text(context.l10n.postDetailNotFoundOnAccount(host))),
+    );
   }
 
   void _applySwitch(Post? post) {

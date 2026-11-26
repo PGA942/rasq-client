@@ -46,9 +46,9 @@
     },
     "mastodon_wasm.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/rasq-sdk-sample.git",
-      "commit": "5d6d95884be7bc185548d34c33a3c39a98c71c38",
+      "commit": "38e6855804db7da97fef4d9c94cbabfc827cb5bf",
       "version": "0.1.1",
-      "sha256": "8f2f19eede027a49d1087502575681d9270131431b95865db5901a70a5c68154"
+      "sha256": "806725093e582e5032264f112b13740a9ff6df2aa39c92b526f74a23f9de504d"
     },
     "media_draw_plugin.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/plugin-sample/media-draw-plugin.git",
@@ -76,9 +76,9 @@
     },
     "misskey_wasm_sample.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/rasq-sdk-sample.git",
-      "commit": "350e291ecc16549fecb9adf1fa0e773f01a969a3",
+      "commit": "38e6855804db7da97fef4d9c94cbabfc827cb5bf",
       "version": "0.1.0",
-      "sha256": "9295182a0e8f66dec735c2fbefa6fe5480186de5dc96da712b7ddcfa197ec158"
+      "sha256": "f1ab90c9a40363cb86b4a458bdef05b527276d8b8759f20299a20c39fb7385d3"
     },
     "mixi2_wasm.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/rasq-sdk-sample.git",
