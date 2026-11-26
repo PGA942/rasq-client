@@ -62,6 +62,8 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     SettingsRow(l.settingsSectionsSnsQuickEmojiTitle, subtitle: l.settingsSectionsSnsQuickEmojiSubtitle, route: Routes.settingsQuickEmoji),
     SettingsRow(l.settingsSectionsSnsAccountPickTitle, subtitle: l.settingsSectionsSnsAccountPickSubtitle, detail: l.settingsSectionsSnsAccountPickDetail, route: '/settings/dsl/plugins.accountPick'),
     SettingsRow(l.settingsSectionsSnsMfmTitle, route: '/settings/dsl/appearance.mfm'),
+    // AntiCarryMode (D-711)。
+    SettingsRow(l.settingsSectionsSnsAntiCarryTitle, subtitle: l.settingsSectionsSnsAntiCarrySubtitle, route: '/settings/dsl/anticarry'),
     SettingsRow(l.settingsSectionsSnsResourcesTitle, route: '/settings/dsl/resources'),
     SettingsRow(l.settingsSectionsSnsLegalTitle, route: Routes.settingsLegal),
   ],
@@ -73,6 +75,11 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     // コミュハッシュタグのテーマ (D-583): フラグが立っているときだけ。
     if (flags.communityTagThemes) SettingsRow(l.communityTagTitle, subtitle: l.communityTagRowSubtitle, route: Routes.settingsCommunityTags),
     SettingsRow(l.settingsSectionsAppearanceColumnsTitle, subtitle: l.settingsSectionsAppearanceColumnsSubtitle, detail: l.settingsSectionsAppearanceColumnsDetail, route: Routes.settingsColumns),
+    // HANDOFF 2026-11-26 (D-701): カラム・スレッド・ホームの見出し・プロフィールのタブの入口。値は画面の側と同じ置き場。
+    SettingsRow(l.settingsSectionsAppearanceThirdColumnTitle, subtitle: l.settingsSectionsAppearanceThirdColumnSubtitle, route: '/settings/dsl/thirdColumn'),
+    SettingsRow(l.settingsSectionsAppearanceThreadRepliesTitle, subtitle: l.settingsSectionsAppearanceThreadRepliesSubtitle, route: '/settings/dsl/threadReplies'),
+    SettingsRow(l.settingsSectionsAppearanceHomeHeaderTitle, route: '/settings/dsl/home.header'),
+    SettingsRow(l.settingsSectionsAppearanceUserTabsResetTitle, subtitle: l.settingsSectionsAppearanceUserTabsResetSubtitle, route: settingsActionUserTabsReset),
     SettingsRow(l.settingsSectionsAppearanceMotionTitle, route: '/settings/dsl/appearance.motion'),
     SettingsRow(l.settingsSectionsAppearanceTimelineTitle, subtitle: l.settingsSectionsAppearanceTimelineSubtitle, detail: l.settingsSectionsAppearanceTimelineDetail, route: '/settings/dsl/appearance.timeline'),
     SettingsRow(l.settingsSectionsAppearancePipTitle, route: '/settings/dsl/appearance.video'),
@@ -108,6 +115,8 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
   ]),
   'rai': SettingsSection(l.settingsSectionsRaiTitle, [
     SettingsRow(l.settingsSectionsRaiGraphTitle, route: '/settings/dsl/rai'),
+    // プラグインのアクションを RAi に渡すときのモデルと自動送信 (D-701、投稿のボタンの長押しと同じ編集)。
+    SettingsRow(l.settingsSectionsRaiRedirectsTitle, subtitle: l.settingsSectionsRaiRedirectsSubtitle, route: settingsActionRaiRedirects),
   ]),
   'notifications': SettingsSection(l.settingsSectionsNotificationsTitle, [
     if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android))
@@ -153,3 +162,9 @@ const settingsActionRelationalTuning = 'action:relational.tuning';
 
 /// AsTell のルームの下段のボタンの編集 (D-324、アクションバーの編集 FOW の AsTell の面)。
 const settingsActionAstellBar = 'action:astell.bar';
+
+/// RAi に渡すアクションの一覧 (D-701)。
+const settingsActionRaiRedirects = 'action:rai.redirects';
+
+/// プロフィールのタブの表示を既定に戻す (D-701)。
+const settingsActionUserTabsReset = 'action:userTabs.reset';

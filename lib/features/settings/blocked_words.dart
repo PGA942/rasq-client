@@ -4,6 +4,7 @@ import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart' show AccountSession, SnsSession;
 
 import '../../app/providers.dart';
+import 'anti_carry.dart';
 import 'settings_dsl.dart' show settingsAreaProvider;
 
 /// ブロックしたワード (D-615)。
@@ -54,10 +55,13 @@ class _Rule {
 /// ブロックしたワードに当たるかを見る。
 @immutable
 class BlockedWordMatcher {
-  BlockedWordMatcher(List<String> lines) : _rules = [for (final l in lines) ?_Rule.parse(l)];
+  BlockedWordMatcher(List<String> lines, {this.antiCarry = AntiCarry.off}) : _rules = [for (final l in lines) ?_Rule.parse(l)];
   final List<_Rule> _rules;
 
-  bool get isEmpty => _rules.isEmpty;
+  /// AntiCarryMode (D-711): 載っているサーバーのアカウントで取った投稿の、文化の定型と bot を外す。
+  final AntiCarry antiCarry;
+
+  bool get isEmpty => _rules.isEmpty && antiCarry.isOff;
 
   bool matchesText(String? text) {
     if (_rules.isEmpty || text == null || text.isEmpty) return false;
@@ -67,15 +71,16 @@ class BlockedWordMatcher {
 
   /// 本文・CW・投票の選択肢・引用の本文のどれかが当たるか。
   bool blocks(Post p) {
+    if (!antiCarry.isOff && antiCarry.blocks(p)) return true;
     if (_rules.isEmpty) return false;
     final texts = [p.body, ?p.contentWarning, for (final o in p.poll?.options ?? const <PollOption>[]) o.text];
     return texts.any(matchesText) || (p.quote != null && blocks(p.quote!));
   }
 
-  List<Post> filter(List<Post> posts) => _rules.isEmpty ? posts : [for (final p in posts) if (!blocks(p)) p];
+  List<Post> filter(List<Post> posts) => isEmpty ? posts : [for (final p in posts) if (!blocks(p)) p];
 
   /// 通知: メンション / 返信 / 引用 / リノートで、届いた投稿が当たるものは外す。リアクションなど自分の投稿への通知は残す。
-  List<NotificationItem> filterNotifications(List<NotificationItem> items) => _rules.isEmpty
+  List<NotificationItem> filterNotifications(List<NotificationItem> items) => isEmpty
       ? items
       : [
           for (final n in items)
@@ -90,7 +95,7 @@ final blockedWordsSignatureProvider = Provider<String>((ref) => ref.watch(blocke
 
 final blockedWordMatcherProvider = Provider<BlockedWordMatcher>((ref) {
   final sig = ref.watch(blockedWordsSignatureProvider);
-  return BlockedWordMatcher(sig.isEmpty ? const [] : sig.split('\n'));
+  return BlockedWordMatcher(sig.isEmpty ? const [] : sig.split('\n'), antiCarry: ref.watch(antiCarryProvider));
 });
 
 /// SNS へ反映した結果(アカウントの表記 → 誤り。うまくいったアカウントは入らない)。

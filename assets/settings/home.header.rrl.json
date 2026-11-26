@@ -1,0 +1,25 @@
+{
+  "schema": "rasq.settings-page/1",
+  "area": "home.header",
+  "title": "@l10n:settingsPagesHomeHeaderTitle",
+  "defaults": {
+    "collapsed": false
+  },
+  "root": {
+    "t": "Column",
+    "c": [
+      {
+        "t": "SwitchListTile",
+        "k": "collapsed",
+        "p": {
+          "title": "@l10n:settingsPagesHomeHeaderCollapsedTitle",
+          "value": "$.settings.collapsed",
+          "subtitle": "@l10n:settingsPagesHomeHeaderCollapsedSubtitle"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      }
+    ]
+  }
+}

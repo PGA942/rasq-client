@@ -22,6 +22,7 @@ class UserSummary {
     this.presence = UserPresence.none,
     this.verification = UserVerification.none,
     this.emojis = const {},
+    this.isBot = false,
   });
 
   /// Plugin-scoped stable id (DID / Misskey id …).
@@ -36,6 +37,9 @@ class UserSummary {
   /// 名前に使っている絵文字(ショートコード → 画像の URL、D-560)。Misskey のリモートの人の `emojis` / Mastodon の `emojis` など、
   /// 閲覧中のサーバーの絵文字の一覧には無いもの(認証マークの絵文字など)。無ければ空。
   final Map<String, Uri> emojis;
+
+  /// Bot のアカウント(Misskey の `isBot`、Mastodon の `bot`)。AntiCarryMode (D-711) が使う。
+  final bool isBot;
 
   String get handle => account.handle;
 

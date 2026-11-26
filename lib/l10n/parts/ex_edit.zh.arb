@@ -1,0 +1,46 @@
+{
+  "@@locale": "zh",
+  "exEditTitle": "ExEdit",
+  "exEditExport": "导出",
+  "exEditOpenFailed": "无法打开视频",
+  "exEditNeedVideo": "至少需要一个视频对象",
+  "exEditExportFailed": "导出失败:{error}",
+  "@exEditExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exEditPlay": "播放 / 暂停",
+  "exEditAddVideo": "添加视频",
+  "exEditAddAudio": "添加音频",
+  "exEditAddFilter": "添加滤镜",
+  "exEditFilter": "色彩校正",
+  "exEditSceneBlur": "整体模糊",
+  "exEditBlurOff": "无",
+  "exEditZoomIn": "放大时间轴",
+  "exEditZoomOut": "缩小时间轴",
+  "exEditLayer": "图层{n}",
+  "@exEditLayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exEditSplitAudio": "分离音频",
+  "exEditDelete": "删除对象",
+  "exEditLength": "长度(秒)",
+  "exEditSourceIn": "素材起点(秒)",
+  "exEditOpacity": "不透明度",
+  "exEditScale": "缩放",
+  "exEditX": "X 坐标",
+  "exEditY": "Y 坐标",
+  "exEditChromaKey": "色键(去除绿色)",
+  "exEditVolume": "音量",
+  "exEditBrightness": "亮度",
+  "exEditContrast": "对比度",
+  "exEditSaturation": "饱和度",
+  "exEditOpenFromEditor": "在 ExEdit 中编辑"
+}

@@ -51,6 +51,9 @@ import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../plugins/slot_plugins.dart';
 import 'poll_editor.dart';
+import '../media/exedit/exedit_screen.dart';
+import '../plugins/media_plugin_panel.dart' show MediaEditResult;
+import '../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction;
 
 /// 送った後に出す、プラグインの知らせ(契約 v0.25 の `notice`、D-500)の文。[notices] = (アカウント表記, 知らせ)。
 /// [multi] = 複数のアカウントへ送った(本体 + 連動)ので、どのアカウントの話かをアカウント名で添える。
@@ -838,11 +841,22 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     if (!_files.contains(a)) return;
     // 加工 (D-173): 基本動作は pro_image_editor、プラグイン(wasm / ONNX / アセットに無いフィルター)は
     // その下段バーからメディアエディター (D-169) へバイパス。結果(本サイズ)で添付を差し替える。
-    final result = await context.pushProMediaEditor(bytes: a.bytes, name: a.name, mimeType: a.mimeType ?? 'image/png');
-    if (!mounted || result == null) return;
+    // 動画は ExEdit モード (D-713) へも: 加工の画面の「ExEdit で編集」で閉じて、レイヤーのタイムラインで編集する。
+    final isVideo = (a.mimeType ?? '').startsWith('video/');
+    var toExEdit = false;
+    var result = await context.pushProMediaEditor(bytes: a.bytes, name: a.name, mimeType: a.mimeType ?? 'image/png', extraActions: [
+      if (isVideo)
+        ProEditorExtraAction(id: 'exedit', label: context.l10n.exEditOpenFromEditor, icon: Icons.view_timeline_outlined, onTap: (editor) {
+          toExEdit = true;
+          editor.close();
+        }),
+    ]);
+    if (toExEdit && mounted) result = await Navigator.of(context, rootNavigator: true).push<MediaEditResult>(MaterialPageRoute(builder: (_) => ExEditScreen(bytes: a.bytes, name: a.name)));
+    final edited = result;
+    if (!mounted || edited == null) return;
     final i = _files.indexOf(a);
     if (i < 0) return;
-    setState(() => _files[i] = _Attachment(bytes: result.bytes, name: result.name ?? a.name, mimeType: result.mimeType)..sensitive = a.sensitive);
+    setState(() => _files[i] = _Attachment(bytes: edited.bytes, name: edited.name ?? a.name, mimeType: edited.mimeType)..sensitive = a.sensitive);
   }
 
   /// 本文の変化をテキスト加工プラグインへ (D-167、CONTRACT §2.3)。200ms デバウンス。

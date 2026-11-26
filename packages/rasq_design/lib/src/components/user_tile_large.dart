@@ -57,6 +57,7 @@ class RasqUserTileLarge extends StatelessWidget {
     this.onAvatarTap,
     this.onBannerTap,
     this.nameSpans,
+    this.textSpans,
     this.onMentionTap,
     this.avatarRounded = false,
   });
@@ -81,6 +82,12 @@ class RasqUserTileLarge extends StatelessWidget {
 
   /// 名前の絵文字を描いた名前 (D-560)。null なら名前の文字のまま。
   final List<RasqSpan>? nameSpans;
+
+  /// 項目の名前と、リンクでない値の文字を絵文字つきで描く (D-703)。無ければ文字のまま。
+  final List<RasqSpan> Function(String text)? textSpans;
+
+  Widget _text(String t, TextStyle style, {TextOverflow? overflow, int? maxLines}) =>
+      textSpans == null ? Text(t, style: style, overflow: overflow, maxLines: maxLines) : RasqRichText(textSpans!(t), style: style, overflow: overflow ?? TextOverflow.clip, maxLines: maxLines);
 
   /// 項目の @ハンドルのタップ (D-560)。[host] が null ならこの人のサーバーの人。
   final void Function(String handle, String? host)? onMentionTap;
@@ -186,7 +193,7 @@ class RasqUserTileLarge extends StatelessWidget {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(c.kind == ProfileFieldKind.link ? Icons.link : Icons.alternate_email, size: 16, color: scheme.onSurfaceVariant),
                     const SizedBox(width: 4),
-                    Text(f.name, style: RasqTypography.bodySmall),
+                    _text(f.name, RasqTypography.bodySmall),
                     const SizedBox(width: 6),
                     Flexible(child: Text(c.kind == ProfileFieldKind.link ? _short(profileFieldText(f.value)) : profileFieldText(f.value), style: RasqTypography.bodySmall.copyWith(color: tokens.link), overflow: TextOverflow.ellipsis)),
                   ]),
@@ -205,10 +212,10 @@ class RasqUserTileLarge extends StatelessWidget {
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 140),
-                          child: Text(f.name, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant), overflow: TextOverflow.ellipsis),
+                          child: _text(f.name, RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant), overflow: TextOverflow.ellipsis, maxLines: 1),
                         ),
                         const SizedBox(width: RasqSpacing.sm),
-                        Expanded(child: Text(profileFieldText(f.value), style: RasqTypography.bodySmall)),
+                        Expanded(child: _text(profileFieldText(f.value), RasqTypography.bodySmall)),
                       ]),
                     ),
               ]),

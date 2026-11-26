@@ -1,0 +1,46 @@
+{
+  "@@locale": "zh_Hant",
+  "exEditTitle": "ExEdit",
+  "exEditExport": "匯出",
+  "exEditOpenFailed": "無法開啟影片",
+  "exEditNeedVideo": "至少需要一個影片物件",
+  "exEditExportFailed": "匯出失敗:{error}",
+  "@exEditExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exEditPlay": "播放 / 暫停",
+  "exEditAddVideo": "新增影片",
+  "exEditAddAudio": "新增音訊",
+  "exEditAddFilter": "新增濾鏡",
+  "exEditFilter": "色彩校正",
+  "exEditSceneBlur": "整體模糊",
+  "exEditBlurOff": "無",
+  "exEditZoomIn": "放大時間軸",
+  "exEditZoomOut": "縮小時間軸",
+  "exEditLayer": "圖層{n}",
+  "@exEditLayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exEditSplitAudio": "分離音訊",
+  "exEditDelete": "刪除物件",
+  "exEditLength": "長度(秒)",
+  "exEditSourceIn": "素材起點(秒)",
+  "exEditOpacity": "不透明度",
+  "exEditScale": "縮放",
+  "exEditX": "X 座標",
+  "exEditY": "Y 座標",
+  "exEditChromaKey": "色鍵(去除綠色)",
+  "exEditVolume": "音量",
+  "exEditBrightness": "亮度",
+  "exEditContrast": "對比度",
+  "exEditSaturation": "飽和度",
+  "exEditOpenFromEditor": "在 ExEdit 中編輯"
+}

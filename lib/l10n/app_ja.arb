@@ -4415,6 +4415,132 @@
   "@dmLastMessageHidden": {
     "description": "DM 一覧の最新の 1 行: 見守りで見せない本文の代わり"
   },
+  "exEditTitle": "ExEdit",
+  "@exEditTitle": {
+    "description": "ExEdit モードの見出し"
+  },
+  "exEditExport": "書き出す",
+  "@exEditExport": {
+    "description": "書き出しのボタン"
+  },
+  "exEditOpenFailed": "動画を開けませんでした",
+  "@exEditOpenFailed": {
+    "description": "開けないとき"
+  },
+  "exEditNeedVideo": "動画のオブジェクトが 1 つ以上要ります",
+  "@exEditNeedVideo": {
+    "description": "動画が無いとき"
+  },
+  "exEditExportFailed": "書き出せませんでした: {error}",
+  "@exEditExportFailed": {
+    "description": "書き出しの失敗",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exEditPlay": "再生 / 一時停止",
+  "@exEditPlay": {
+    "description": "ボタン"
+  },
+  "exEditAddVideo": "動画を足す",
+  "@exEditAddVideo": {
+    "description": "ボタン"
+  },
+  "exEditAddAudio": "音声を足す",
+  "@exEditAddAudio": {
+    "description": "ボタン"
+  },
+  "exEditAddFilter": "フィルタを足す",
+  "@exEditAddFilter": {
+    "description": "ボタン"
+  },
+  "exEditFilter": "色の補正",
+  "@exEditFilter": {
+    "description": "フィルタのオブジェクトの名前"
+  },
+  "exEditSceneBlur": "シーン全体のぼかし",
+  "@exEditSceneBlur": {
+    "description": "ボタン"
+  },
+  "exEditBlurOff": "なし",
+  "@exEditBlurOff": {
+    "description": "ぼかしなし"
+  },
+  "exEditZoomIn": "タイムラインを広げる",
+  "@exEditZoomIn": {
+    "description": "ボタン"
+  },
+  "exEditZoomOut": "タイムラインを縮める",
+  "@exEditZoomOut": {
+    "description": "ボタン"
+  },
+  "exEditLayer": "レイヤー{n}",
+  "@exEditLayer": {
+    "description": "レイヤーの番号",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exEditSplitAudio": "音声を分離",
+  "@exEditSplitAudio": {
+    "description": "ボタン"
+  },
+  "exEditDelete": "オブジェクトを消す",
+  "@exEditDelete": {
+    "description": "ボタン"
+  },
+  "exEditLength": "長さ(秒)",
+  "@exEditLength": {
+    "description": "効果"
+  },
+  "exEditSourceIn": "素材の開始(秒)",
+  "@exEditSourceIn": {
+    "description": "効果"
+  },
+  "exEditOpacity": "透明度",
+  "@exEditOpacity": {
+    "description": "効果"
+  },
+  "exEditScale": "拡大率",
+  "@exEditScale": {
+    "description": "効果"
+  },
+  "exEditX": "X 座標",
+  "@exEditX": {
+    "description": "効果"
+  },
+  "exEditY": "Y 座標",
+  "@exEditY": {
+    "description": "効果"
+  },
+  "exEditChromaKey": "クロマキー(緑を抜く)",
+  "@exEditChromaKey": {
+    "description": "効果"
+  },
+  "exEditVolume": "音量",
+  "@exEditVolume": {
+    "description": "効果"
+  },
+  "exEditBrightness": "明るさ",
+  "@exEditBrightness": {
+    "description": "効果"
+  },
+  "exEditContrast": "コントラスト",
+  "@exEditContrast": {
+    "description": "効果"
+  },
+  "exEditSaturation": "彩度",
+  "@exEditSaturation": {
+    "description": "効果"
+  },
+  "exEditOpenFromEditor": "ExEdit で編集",
+  "@exEditOpenFromEditor": {
+    "description": "動画の加工の画面のボタン"
+  },
   "headerHintFromHeader": "ヘッダーから",
   "@headerHintFromHeader": {
     "description": "SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足"
@@ -12865,6 +12991,19 @@
   "@raiInputHint": {
     "description": "RAi の入力欄のヒント"
   },
+  "raiDropHint": "離すと文字のファイルの中身を入力欄に入れます",
+  "@raiDropHint": {
+    "description": "RAi にファイルを落とすときの案内"
+  },
+  "raiDropNotText": "RAi は文字のファイルだけ読めます: {names}",
+  "@raiDropNotText": {
+    "description": "RAi に読めないファイルを落としたとき",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "raiInputPredicted": "{prediction}(スペースで入力)",
   "@raiInputPredicted": {
     "description": "空の入力欄に薄く出す予測。prediction は予測した質問",
@@ -16503,6 +16642,162 @@
   "@settingsPagesSafetyNsfwPermissive": {
     "description": "しきい値 0.5"
   },
+  "settingsPagesThirdColumnTitle": "第3カラム",
+  "@settingsPagesThirdColumnTitle": {
+    "description": "設定のページ「第3カラム」の見出し"
+  },
+  "settingsPagesThirdColumnEmptySection": "カラムが空のときに出すもの",
+  "@settingsPagesThirdColumnEmptySection": {
+    "description": "第3カラムの空のときの節"
+  },
+  "settingsPagesThirdColumnSearch": "検索",
+  "@settingsPagesThirdColumnSearch": {
+    "description": "第3カラムの選択肢"
+  },
+  "settingsPagesThirdColumnNotifications": "通知",
+  "@settingsPagesThirdColumnNotifications": {
+    "description": "第3カラムの選択肢"
+  },
+  "settingsPagesThirdColumnNone": "表示しない",
+  "@settingsPagesThirdColumnNone": {
+    "description": "第3カラムの選択肢"
+  },
+  "settingsPagesThirdColumnNote": "幅の広い画面の右のカラムです。カラムの歯車からも変えられます。左のカラムと同じものになるときは、もう片方を出します。",
+  "@settingsPagesThirdColumnNote": {
+    "description": "第3カラムの説明"
+  },
+  "settingsPagesThreadRepliesTitle": "スレッドの返信欄",
+  "@settingsPagesThreadRepliesTitle": {
+    "description": "設定のページ「スレッドの返信欄」の見出し"
+  },
+  "settingsPagesThreadRepliesOrderSection": "並び順",
+  "@settingsPagesThreadRepliesOrderSection": {
+    "description": "返信欄の並び順の節"
+  },
+  "settingsPagesThreadRepliesOrderRelevance": "関連順",
+  "@settingsPagesThreadRepliesOrderRelevance": {
+    "description": "並び順"
+  },
+  "settingsPagesThreadRepliesOrderReactions": "リアクション数",
+  "@settingsPagesThreadRepliesOrderReactions": {
+    "description": "並び順"
+  },
+  "settingsPagesThreadRepliesOrderKeyword": "キーワード順",
+  "@settingsPagesThreadRepliesOrderKeyword": {
+    "description": "並び順"
+  },
+  "settingsPagesThreadRepliesOrderNone": "デフォルト",
+  "@settingsPagesThreadRepliesOrderNone": {
+    "description": "並び順"
+  },
+  "settingsPagesThreadRepliesModeSection": "最初に出す欄(SNS の投稿)",
+  "@settingsPagesThreadRepliesModeSection": {
+    "description": "SNS の投稿の欄の節"
+  },
+  "settingsPagesThreadRepliesModeReplies": "返信",
+  "@settingsPagesThreadRepliesModeReplies": {
+    "description": "欄"
+  },
+  "settingsPagesThreadRepliesModeRenotes": "引用(リノート)",
+  "@settingsPagesThreadRepliesModeRenotes": {
+    "description": "欄"
+  },
+  "settingsPagesThreadRepliesModeReactions": "リアクション(Misskey だけ)",
+  "@settingsPagesThreadRepliesModeReactions": {
+    "description": "欄"
+  },
+  "settingsPagesThreadRepliesModeQuotes": "共有(引用ノート)",
+  "@settingsPagesThreadRepliesModeQuotes": {
+    "description": "欄"
+  },
+  "settingsPagesThreadRepliesRasqSection": "最初に出す欄(RASQ の投稿)",
+  "@settingsPagesThreadRepliesRasqSection": {
+    "description": "RASQ の投稿の欄の節"
+  },
+  "settingsPagesThreadRepliesRasqReplies": "返信",
+  "@settingsPagesThreadRepliesRasqReplies": {
+    "description": "RASQ の欄"
+  },
+  "settingsPagesThreadRepliesRasqQueues": "キュー",
+  "@settingsPagesThreadRepliesRasqQueues": {
+    "description": "RASQ の欄"
+  },
+  "settingsPagesThreadRepliesRasqRebroads": "リブロード",
+  "@settingsPagesThreadRepliesRasqRebroads": {
+    "description": "RASQ の欄"
+  },
+  "settingsPagesThreadRepliesRasqQuotes": "引用",
+  "@settingsPagesThreadRepliesRasqQuotes": {
+    "description": "RASQ の欄"
+  },
+  "settingsPagesThreadRepliesNote": "すべてのスレッドで共有します。スレッドの欄の見出しの短押し(並び順)と長押し(欄)でも変えられます。",
+  "@settingsPagesThreadRepliesNote": {
+    "description": "返信欄の説明"
+  },
+  "settingsPagesHomeHeaderTitle": "ホームの見出し",
+  "@settingsPagesHomeHeaderTitle": {
+    "description": "設定のページ「ホームの見出し」の見出し"
+  },
+  "settingsPagesHomeHeaderCollapsedTitle": "見出しをしまう",
+  "@settingsPagesHomeHeaderCollapsedTitle": {
+    "description": "ホームの見出しのスイッチ"
+  },
+  "settingsPagesHomeHeaderCollapsedSubtitle": "しまうと、浮かべたアイコンを押して戻せます",
+  "@settingsPagesHomeHeaderCollapsedSubtitle": {
+    "description": "ホームの見出しのスイッチの補足"
+  },
+  "settingsPagesAntiCarryTitle": "AntiCarryMode",
+  "@settingsPagesAntiCarryTitle": {
+    "description": "設定のページの見出し"
+  },
+  "settingsPagesAntiCarryNotice": "misskey.io・nijimiss.moe・misskey.niri.la のアカウントで取った投稿にだけ効きます。Misskey の文化の定型(与謝野晶子・レターパックなど)と、初心者を持ち上げる bot の投稿を TL・検索・通知から外します。",
+  "@settingsPagesAntiCarryNotice": {
+    "description": "AntiCarryMode の説明"
+  },
+  "settingsPagesAntiCarryLevelSection": "強さ",
+  "@settingsPagesAntiCarryLevelSection": {
+    "description": "段階の節"
+  },
+  "settingsPagesAntiCarryLevelOff": "オフ",
+  "@settingsPagesAntiCarryLevelOff": {
+    "description": "段階"
+  },
+  "settingsPagesAntiCarryLevelWeak": "弱: 初心者を持ち上げる bot だけ",
+  "@settingsPagesAntiCarryLevelWeak": {
+    "description": "段階"
+  },
+  "settingsPagesAntiCarryLevelMedium": "中: 文化の定型と、初心者を持ち上げる bot",
+  "@settingsPagesAntiCarryLevelMedium": {
+    "description": "段階"
+  },
+  "settingsPagesAntiCarryLevelStrong": "強: 文化の定型と、bot の投稿・リノートすべて",
+  "@settingsPagesAntiCarryLevelStrong": {
+    "description": "段階"
+  },
+  "settingsPagesAntiCarryWeakenTitle": "段階的に弱くする",
+  "@settingsPagesAntiCarryWeakenTitle": {
+    "description": "スイッチ"
+  },
+  "settingsPagesAntiCarryWeakenSubtitle": "選んだ強さから、下の間隔ごとに 1 段ずつ弱くなり、最後はオフになります",
+  "@settingsPagesAntiCarryWeakenSubtitle": {
+    "description": "スイッチの補足"
+  },
+  "settingsPagesAntiCarryStepSection": "弱くする間隔",
+  "@settingsPagesAntiCarryStepSection": {
+    "description": "間隔の節"
+  },
+  "settingsPagesAntiCarryStep3": "3 日ごと",
+  "@settingsPagesAntiCarryStep3": {
+    "description": "間隔"
+  },
+  "settingsPagesAntiCarryStep7": "1 週間ごと",
+  "@settingsPagesAntiCarryStep7": {
+    "description": "間隔"
+  },
+  "settingsPagesAntiCarryStep14": "2 週間ごと",
+  "@settingsPagesAntiCarryStep14": {
+    "description": "間隔"
+  },
   "settingsPagesAppearanceVideoSection2Title": "既定の再生速度",
   "@settingsPagesAppearanceVideoSection2Title": {
     "description": "設定のページ「ピクチャインピクチャ」の節の見出しの名前"
@@ -17290,6 +17585,62 @@
   "@settingsSectionsAppearanceNsfwTitle": {
     "description": "設定の「表示」の行の名前(NSFW の判定)"
   },
+  "settingsSectionsAppearanceThirdColumnTitle": "第3カラム",
+  "@settingsSectionsAppearanceThirdColumnTitle": {
+    "description": "設定の行"
+  },
+  "settingsSectionsAppearanceThirdColumnSubtitle": "幅の広い画面で、空のときに出すもの",
+  "@settingsSectionsAppearanceThirdColumnSubtitle": {
+    "description": "設定の行の補足"
+  },
+  "settingsSectionsAppearanceThreadRepliesTitle": "スレッドの返信欄",
+  "@settingsSectionsAppearanceThreadRepliesTitle": {
+    "description": "設定の行"
+  },
+  "settingsSectionsAppearanceThreadRepliesSubtitle": "並び順と最初に出す欄",
+  "@settingsSectionsAppearanceThreadRepliesSubtitle": {
+    "description": "設定の行の補足"
+  },
+  "settingsSectionsAppearanceHomeHeaderTitle": "ホームの見出し",
+  "@settingsSectionsAppearanceHomeHeaderTitle": {
+    "description": "設定の行"
+  },
+  "settingsSectionsAppearanceUserTabsResetTitle": "プロフィールのタブの表示を既定に戻す",
+  "@settingsSectionsAppearanceUserTabsResetTitle": {
+    "description": "設定の行"
+  },
+  "settingsSectionsAppearanceUserTabsResetSubtitle": "タブごとの並べ替え・表示(すべての人のページで共有)",
+  "@settingsSectionsAppearanceUserTabsResetSubtitle": {
+    "description": "設定の行の補足"
+  },
+  "settingsSectionsAppearanceUserTabsResetConfirm": "プロフィールのタブの並べ替えと表示を、すべて既定に戻しますか?",
+  "@settingsSectionsAppearanceUserTabsResetConfirm": {
+    "description": "確認の文"
+  },
+  "settingsSectionsAppearanceUserTabsResetDone": "既定に戻しました",
+  "@settingsSectionsAppearanceUserTabsResetDone": {
+    "description": "完了の文"
+  },
+  "settingsSectionsRaiRedirectsTitle": "RAi に渡すアクション",
+  "@settingsSectionsRaiRedirectsTitle": {
+    "description": "設定の行"
+  },
+  "settingsSectionsRaiRedirectsSubtitle": "使うモデルと、開いたときに送るか",
+  "@settingsSectionsRaiRedirectsSubtitle": {
+    "description": "設定の行の補足"
+  },
+  "settingsSectionsRaiRedirectsEmpty": "RAi に渡すアクションを持つプラグインが、いま動いていません。",
+  "@settingsSectionsRaiRedirectsEmpty": {
+    "description": "空のとき"
+  },
+  "settingsSectionsRaiRedirectsSubmitOn": "開いたら送る",
+  "@settingsSectionsRaiRedirectsSubmitOn": {
+    "description": "状態"
+  },
+  "settingsSectionsRaiRedirectsSubmitOff": "入力欄に入れるだけ",
+  "@settingsSectionsRaiRedirectsSubmitOff": {
+    "description": "状態"
+  },
   "settingsSectionsAppearanceNotificationsTitle": "通知の表示形式",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "ASTell 4Uを購読",
@@ -17364,6 +17715,66 @@
   "settingsSectionsIconPerson": "人物",
   "settingsSectionsIconCompany": "企業",
   "settingsSectionsIconGovernment": "政府",
+  "settingsSectionsLauncherIconApply": "このアイコンにする",
+  "@settingsSectionsLauncherIconApply": {
+    "description": "アプリのアイコンの見本のページのボタン"
+  },
+  "settingsSectionsLauncherIconUnsupported": "この端末ではアプリのアイコンを替えられません",
+  "@settingsSectionsLauncherIconUnsupported": {
+    "description": "アプリのアイコンを替えられない端末"
+  },
+  "settingsSectionsProfileExportTitle": "設定のプロファイルを書き出す",
+  "@settingsSectionsProfileExportTitle": {
+    "description": "RASQについての行"
+  },
+  "settingsSectionsProfileExportSubtitle": "外観・ミュート・RAi などの設定を 1 つのファイルに(ログインやトークンは含みません)",
+  "@settingsSectionsProfileExportSubtitle": {
+    "description": "書き出しの補足"
+  },
+  "settingsSectionsProfileImportTitle": "設定のプロファイルを読み込む",
+  "@settingsSectionsProfileImportTitle": {
+    "description": "RASQについての行"
+  },
+  "settingsSectionsProfileImportSubtitle": "書き出したファイルの設定に置き換えます",
+  "@settingsSectionsProfileImportSubtitle": {
+    "description": "読み込みの補足"
+  },
+  "settingsSectionsProfileImportInvalid": "RASQ の設定のプロファイルとして読めませんでした",
+  "@settingsSectionsProfileImportInvalid": {
+    "description": "読めないファイル"
+  },
+  "settingsSectionsProfileImportConfirmTitle": "設定を読み込みますか?",
+  "@settingsSectionsProfileImportConfirmTitle": {
+    "description": "確認の見出し"
+  },
+  "settingsSectionsProfileImportConfirmMessage": "{areas} 個の設定(値 {values} 個)を、ファイルのものに置き換えます。ファイルに無い設定はそのままです。",
+  "@settingsSectionsProfileImportConfirmMessage": {
+    "description": "確認の文",
+    "placeholders": {
+      "areas": {
+        "type": "int"
+      },
+      "values": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSectionsProfileImportConfirm": "読み込む",
+  "@settingsSectionsProfileImportConfirm": {
+    "description": "確認のボタン"
+  },
+  "settingsSectionsProfileImportDone": "設定を読み込みました",
+  "@settingsSectionsProfileImportDone": {
+    "description": "完了"
+  },
+  "settingsSectionsSnsAntiCarryTitle": "AntiCarryMode",
+  "@settingsSectionsSnsAntiCarryTitle": {
+    "description": "設定の行"
+  },
+  "settingsSectionsSnsAntiCarrySubtitle": "Misskey の文化の定型と初心者を持ち上げる bot を外す",
+  "@settingsSectionsSnsAntiCarrySubtitle": {
+    "description": "設定の行の補足"
+  },
   "settingsSectionsGuideSafari": "Safari 拡張を有効にする",
   "settingsSectionsGuideNotifications": "端末の通知スタイル",
   "settingsSectionsGuideSafariSteps": "設定 → アプリ → Safari → 機能拡張で RASQ を選び、有効にします。以前の OS では設定から直接 Safari を開きます。必要なサイトへのアクセスを選んでください。",
@@ -22336,6 +22747,10 @@
         "type": "String"
       }
     }
+  },
+  "vcRoomDropHint": "離すとルームに共有します",
+  "@vcRoomDropHint": {
+    "description": "ASTell のルームにファイルを落とすときの案内"
   },
   "vcRoomStream": "配信",
   "@vcRoomStream": {

@@ -122,6 +122,21 @@ bool openPageInPanes(
   return true;
 }
 
+/// 第2カラム(タブ)から開いたのと同じに、第3カラムへ開く (D-705)。全画面の画面(メディア / 共有リンクの着地)を閉じて
+/// タブへ戻ってから開くときに使う(そのときは開いた画面の context がもう無いので、入れ物を直に受ける)。
+void openPageInThirdColumn(
+  ProviderContainer container, {
+  required String id,
+  required String title,
+  required String location,
+  Object? extra,
+  required WidgetBuilder builder,
+}) {
+  if (_paneBlocked(container, location)) return;
+  if (container.read(thirdColumnProvider)?.location != null) container.read(overlayManagerProvider).close(composerFowId);
+  container.read(thirdColumnProvider.notifier).open(ThirdColumnEntry(id: id, title: title, location: location, extra: extra, builder: builder));
+}
+
 /// [entry] から辿れる previous のチェーン(近い順)。< 長押しの
 /// 「どこまで戻るか」ドロップダウンに使う。
 List<ThirdColumnEntry> paneBackChain(ThirdColumnEntry entry) => [

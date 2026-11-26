@@ -6726,6 +6726,180 @@ abstract class AppLocalizations {
   /// **'このメッセージは表示できません'**
   String get dmLastMessageHidden;
 
+  /// ExEdit モードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit'**
+  String get exEditTitle;
+
+  /// 書き出しのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出す'**
+  String get exEditExport;
+
+  /// 開けないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を開けませんでした'**
+  String get exEditOpenFailed;
+
+  /// 動画が無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'動画のオブジェクトが 1 つ以上要ります'**
+  String get exEditNeedVideo;
+
+  /// 書き出しの失敗
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出せませんでした: {error}'**
+  String exEditExportFailed(String error);
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'再生 / 一時停止'**
+  String get exEditPlay;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を足す'**
+  String get exEditAddVideo;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'音声を足す'**
+  String get exEditAddAudio;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'フィルタを足す'**
+  String get exEditAddFilter;
+
+  /// フィルタのオブジェクトの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'色の補正'**
+  String get exEditFilter;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'シーン全体のぼかし'**
+  String get exEditSceneBlur;
+
+  /// ぼかしなし
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get exEditBlurOff;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインを広げる'**
+  String get exEditZoomIn;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインを縮める'**
+  String get exEditZoomOut;
+
+  /// レイヤーの番号
+  ///
+  /// In ja, this message translates to:
+  /// **'レイヤー{n}'**
+  String exEditLayer(int n);
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'音声を分離'**
+  String get exEditSplitAudio;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'オブジェクトを消す'**
+  String get exEditDelete;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'長さ(秒)'**
+  String get exEditLength;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'素材の開始(秒)'**
+  String get exEditSourceIn;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'透明度'**
+  String get exEditOpacity;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'拡大率'**
+  String get exEditScale;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'X 座標'**
+  String get exEditX;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'Y 座標'**
+  String get exEditY;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'クロマキー(緑を抜く)'**
+  String get exEditChromaKey;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'音量'**
+  String get exEditVolume;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'明るさ'**
+  String get exEditBrightness;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'コントラスト'**
+  String get exEditContrast;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'彩度'**
+  String get exEditSaturation;
+
+  /// 動画の加工の画面のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit で編集'**
+  String get exEditOpenFromEditor;
+
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
   /// In ja, this message translates to:
@@ -20156,6 +20330,18 @@ abstract class AppLocalizations {
   /// **'困ったとき、お手伝いします！'**
   String get raiInputHint;
 
+  /// RAi にファイルを落とすときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'離すと文字のファイルの中身を入力欄に入れます'**
+  String get raiDropHint;
+
+  /// RAi に読めないファイルを落としたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi は文字のファイルだけ読めます: {names}'**
+  String raiDropNotText(String names);
+
   /// 空の入力欄に薄く出す予測。prediction は予測した質問
   ///
   /// In ja, this message translates to:
@@ -26171,6 +26357,240 @@ abstract class AppLocalizations {
   /// **'疑わしいものも'**
   String get settingsPagesSafetyNsfwPermissive;
 
+  /// 設定のページ「第3カラム」の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'第3カラム'**
+  String get settingsPagesThirdColumnTitle;
+
+  /// 第3カラムの空のときの節
+  ///
+  /// In ja, this message translates to:
+  /// **'カラムが空のときに出すもの'**
+  String get settingsPagesThirdColumnEmptySection;
+
+  /// 第3カラムの選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'検索'**
+  String get settingsPagesThirdColumnSearch;
+
+  /// 第3カラムの選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'通知'**
+  String get settingsPagesThirdColumnNotifications;
+
+  /// 第3カラムの選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'表示しない'**
+  String get settingsPagesThirdColumnNone;
+
+  /// 第3カラムの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'幅の広い画面の右のカラムです。カラムの歯車からも変えられます。左のカラムと同じものになるときは、もう片方を出します。'**
+  String get settingsPagesThirdColumnNote;
+
+  /// 設定のページ「スレッドの返信欄」の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'スレッドの返信欄'**
+  String get settingsPagesThreadRepliesTitle;
+
+  /// 返信欄の並び順の節
+  ///
+  /// In ja, this message translates to:
+  /// **'並び順'**
+  String get settingsPagesThreadRepliesOrderSection;
+
+  /// 並び順
+  ///
+  /// In ja, this message translates to:
+  /// **'関連順'**
+  String get settingsPagesThreadRepliesOrderRelevance;
+
+  /// 並び順
+  ///
+  /// In ja, this message translates to:
+  /// **'リアクション数'**
+  String get settingsPagesThreadRepliesOrderReactions;
+
+  /// 並び順
+  ///
+  /// In ja, this message translates to:
+  /// **'キーワード順'**
+  String get settingsPagesThreadRepliesOrderKeyword;
+
+  /// 並び順
+  ///
+  /// In ja, this message translates to:
+  /// **'デフォルト'**
+  String get settingsPagesThreadRepliesOrderNone;
+
+  /// SNS の投稿の欄の節
+  ///
+  /// In ja, this message translates to:
+  /// **'最初に出す欄(SNS の投稿)'**
+  String get settingsPagesThreadRepliesModeSection;
+
+  /// 欄
+  ///
+  /// In ja, this message translates to:
+  /// **'返信'**
+  String get settingsPagesThreadRepliesModeReplies;
+
+  /// 欄
+  ///
+  /// In ja, this message translates to:
+  /// **'引用(リノート)'**
+  String get settingsPagesThreadRepliesModeRenotes;
+
+  /// 欄
+  ///
+  /// In ja, this message translates to:
+  /// **'リアクション(Misskey だけ)'**
+  String get settingsPagesThreadRepliesModeReactions;
+
+  /// 欄
+  ///
+  /// In ja, this message translates to:
+  /// **'共有(引用ノート)'**
+  String get settingsPagesThreadRepliesModeQuotes;
+
+  /// RASQ の投稿の欄の節
+  ///
+  /// In ja, this message translates to:
+  /// **'最初に出す欄(RASQ の投稿)'**
+  String get settingsPagesThreadRepliesRasqSection;
+
+  /// RASQ の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'返信'**
+  String get settingsPagesThreadRepliesRasqReplies;
+
+  /// RASQ の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'キュー'**
+  String get settingsPagesThreadRepliesRasqQueues;
+
+  /// RASQ の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'リブロード'**
+  String get settingsPagesThreadRepliesRasqRebroads;
+
+  /// RASQ の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'引用'**
+  String get settingsPagesThreadRepliesRasqQuotes;
+
+  /// 返信欄の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのスレッドで共有します。スレッドの欄の見出しの短押し(並び順)と長押し(欄)でも変えられます。'**
+  String get settingsPagesThreadRepliesNote;
+
+  /// 設定のページ「ホームの見出し」の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ホームの見出し'**
+  String get settingsPagesHomeHeaderTitle;
+
+  /// ホームの見出しのスイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'見出しをしまう'**
+  String get settingsPagesHomeHeaderCollapsedTitle;
+
+  /// ホームの見出しのスイッチの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'しまうと、浮かべたアイコンを押して戻せます'**
+  String get settingsPagesHomeHeaderCollapsedSubtitle;
+
+  /// 設定のページの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'AntiCarryMode'**
+  String get settingsPagesAntiCarryTitle;
+
+  /// AntiCarryMode の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'misskey.io・nijimiss.moe・misskey.niri.la のアカウントで取った投稿にだけ効きます。Misskey の文化の定型(与謝野晶子・レターパックなど)と、初心者を持ち上げる bot の投稿を TL・検索・通知から外します。'**
+  String get settingsPagesAntiCarryNotice;
+
+  /// 段階の節
+  ///
+  /// In ja, this message translates to:
+  /// **'強さ'**
+  String get settingsPagesAntiCarryLevelSection;
+
+  /// 段階
+  ///
+  /// In ja, this message translates to:
+  /// **'オフ'**
+  String get settingsPagesAntiCarryLevelOff;
+
+  /// 段階
+  ///
+  /// In ja, this message translates to:
+  /// **'弱: 初心者を持ち上げる bot だけ'**
+  String get settingsPagesAntiCarryLevelWeak;
+
+  /// 段階
+  ///
+  /// In ja, this message translates to:
+  /// **'中: 文化の定型と、初心者を持ち上げる bot'**
+  String get settingsPagesAntiCarryLevelMedium;
+
+  /// 段階
+  ///
+  /// In ja, this message translates to:
+  /// **'強: 文化の定型と、bot の投稿・リノートすべて'**
+  String get settingsPagesAntiCarryLevelStrong;
+
+  /// スイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'段階的に弱くする'**
+  String get settingsPagesAntiCarryWeakenTitle;
+
+  /// スイッチの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ強さから、下の間隔ごとに 1 段ずつ弱くなり、最後はオフになります'**
+  String get settingsPagesAntiCarryWeakenSubtitle;
+
+  /// 間隔の節
+  ///
+  /// In ja, this message translates to:
+  /// **'弱くする間隔'**
+  String get settingsPagesAntiCarryStepSection;
+
+  /// 間隔
+  ///
+  /// In ja, this message translates to:
+  /// **'3 日ごと'**
+  String get settingsPagesAntiCarryStep3;
+
+  /// 間隔
+  ///
+  /// In ja, this message translates to:
+  /// **'1 週間ごと'**
+  String get settingsPagesAntiCarryStep7;
+
+  /// 間隔
+  ///
+  /// In ja, this message translates to:
+  /// **'2 週間ごと'**
+  String get settingsPagesAntiCarryStep14;
+
   /// 設定のページ「ピクチャインピクチャ」の節の見出しの名前
   ///
   /// In ja, this message translates to:
@@ -27611,6 +28031,90 @@ abstract class AppLocalizations {
   /// **'画像の自動の閲覧注意'**
   String get settingsSectionsAppearanceNsfwTitle;
 
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'第3カラム'**
+  String get settingsSectionsAppearanceThirdColumnTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'幅の広い画面で、空のときに出すもの'**
+  String get settingsSectionsAppearanceThirdColumnSubtitle;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'スレッドの返信欄'**
+  String get settingsSectionsAppearanceThreadRepliesTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'並び順と最初に出す欄'**
+  String get settingsSectionsAppearanceThreadRepliesSubtitle;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'ホームの見出し'**
+  String get settingsSectionsAppearanceHomeHeaderTitle;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'プロフィールのタブの表示を既定に戻す'**
+  String get settingsSectionsAppearanceUserTabsResetTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'タブごとの並べ替え・表示(すべての人のページで共有)'**
+  String get settingsSectionsAppearanceUserTabsResetSubtitle;
+
+  /// 確認の文
+  ///
+  /// In ja, this message translates to:
+  /// **'プロフィールのタブの並べ替えと表示を、すべて既定に戻しますか?'**
+  String get settingsSectionsAppearanceUserTabsResetConfirm;
+
+  /// 完了の文
+  ///
+  /// In ja, this message translates to:
+  /// **'既定に戻しました'**
+  String get settingsSectionsAppearanceUserTabsResetDone;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi に渡すアクション'**
+  String get settingsSectionsRaiRedirectsTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'使うモデルと、開いたときに送るか'**
+  String get settingsSectionsRaiRedirectsSubtitle;
+
+  /// 空のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi に渡すアクションを持つプラグインが、いま動いていません。'**
+  String get settingsSectionsRaiRedirectsEmpty;
+
+  /// 状態
+  ///
+  /// In ja, this message translates to:
+  /// **'開いたら送る'**
+  String get settingsSectionsRaiRedirectsSubmitOn;
+
+  /// 状態
+  ///
+  /// In ja, this message translates to:
+  /// **'入力欄に入れるだけ'**
+  String get settingsSectionsRaiRedirectsSubmitOff;
+
   /// No description provided for @settingsSectionsAppearanceNotificationsTitle.
   ///
   /// In ja, this message translates to:
@@ -28054,6 +28558,84 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'政府'**
   String get settingsSectionsIconGovernment;
+
+  /// アプリのアイコンの見本のページのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'このアイコンにする'**
+  String get settingsSectionsLauncherIconApply;
+
+  /// アプリのアイコンを替えられない端末
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末ではアプリのアイコンを替えられません'**
+  String get settingsSectionsLauncherIconUnsupported;
+
+  /// RASQについての行
+  ///
+  /// In ja, this message translates to:
+  /// **'設定のプロファイルを書き出す'**
+  String get settingsSectionsProfileExportTitle;
+
+  /// 書き出しの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'外観・ミュート・RAi などの設定を 1 つのファイルに(ログインやトークンは含みません)'**
+  String get settingsSectionsProfileExportSubtitle;
+
+  /// RASQについての行
+  ///
+  /// In ja, this message translates to:
+  /// **'設定のプロファイルを読み込む'**
+  String get settingsSectionsProfileImportTitle;
+
+  /// 読み込みの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出したファイルの設定に置き換えます'**
+  String get settingsSectionsProfileImportSubtitle;
+
+  /// 読めないファイル
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ の設定のプロファイルとして読めませんでした'**
+  String get settingsSectionsProfileImportInvalid;
+
+  /// 確認の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'設定を読み込みますか?'**
+  String get settingsSectionsProfileImportConfirmTitle;
+
+  /// 確認の文
+  ///
+  /// In ja, this message translates to:
+  /// **'{areas} 個の設定(値 {values} 個)を、ファイルのものに置き換えます。ファイルに無い設定はそのままです。'**
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values);
+
+  /// 確認のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込む'**
+  String get settingsSectionsProfileImportConfirm;
+
+  /// 完了
+  ///
+  /// In ja, this message translates to:
+  /// **'設定を読み込みました'**
+  String get settingsSectionsProfileImportDone;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'AntiCarryMode'**
+  String get settingsSectionsSnsAntiCarryTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey の文化の定型と初心者を持ち上げる bot を外す'**
+  String get settingsSectionsSnsAntiCarrySubtitle;
 
   /// No description provided for @settingsSectionsGuideSafari.
   ///
@@ -36939,6 +37521,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ファイルを選択できませんでした: {error}'**
   String vcRoomPickFileFailed(String error);
+
+  /// ASTell のルームにファイルを落とすときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'離すとルームに共有します'**
+  String get vcRoomDropHint;
 
   /// ホストの配信(画面共有と並べる種別の名前)
   ///

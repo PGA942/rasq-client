@@ -4045,6 +4045,97 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dmLastMessageHidden => '无法显示此消息';
 
   @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => '导出';
+
+  @override
+  String get exEditOpenFailed => '无法打开视频';
+
+  @override
+  String get exEditNeedVideo => '至少需要一个视频对象';
+
+  @override
+  String exEditExportFailed(String error) {
+    return '导出失败:$error';
+  }
+
+  @override
+  String get exEditPlay => '播放 / 暂停';
+
+  @override
+  String get exEditAddVideo => '添加视频';
+
+  @override
+  String get exEditAddAudio => '添加音频';
+
+  @override
+  String get exEditAddFilter => '添加滤镜';
+
+  @override
+  String get exEditFilter => '色彩校正';
+
+  @override
+  String get exEditSceneBlur => '整体模糊';
+
+  @override
+  String get exEditBlurOff => '无';
+
+  @override
+  String get exEditZoomIn => '放大时间轴';
+
+  @override
+  String get exEditZoomOut => '缩小时间轴';
+
+  @override
+  String exEditLayer(int n) {
+    return '图层$n';
+  }
+
+  @override
+  String get exEditSplitAudio => '分离音频';
+
+  @override
+  String get exEditDelete => '删除对象';
+
+  @override
+  String get exEditLength => '长度(秒)';
+
+  @override
+  String get exEditSourceIn => '素材起点(秒)';
+
+  @override
+  String get exEditOpacity => '不透明度';
+
+  @override
+  String get exEditScale => '缩放';
+
+  @override
+  String get exEditX => 'X 坐标';
+
+  @override
+  String get exEditY => 'Y 坐标';
+
+  @override
+  String get exEditChromaKey => '色键(去除绿色)';
+
+  @override
+  String get exEditVolume => '音量';
+
+  @override
+  String get exEditBrightness => '亮度';
+
+  @override
+  String get exEditContrast => '对比度';
+
+  @override
+  String get exEditSaturation => '饱和度';
+
+  @override
+  String get exEditOpenFromEditor => '在 ExEdit 中编辑';
+
+  @override
   String get headerHintFromHeader => '来自页眉';
 
   @override
@@ -11976,6 +12067,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiInputHint => '遇到困难时，我来帮你！';
 
   @override
+  String get raiDropHint => '松开即可将文本文件的内容放入输入框';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi 只能读取文本文件:$names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction（按空格键输入）';
   }
@@ -15698,6 +15797,125 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPagesSafetyNsfwPermissive => '可疑的也隐藏';
 
   @override
+  String get settingsPagesThirdColumnTitle => '第三栏';
+
+  @override
+  String get settingsPagesThirdColumnEmptySection => '栏为空时显示';
+
+  @override
+  String get settingsPagesThirdColumnSearch => '搜索';
+
+  @override
+  String get settingsPagesThirdColumnNotifications => '通知';
+
+  @override
+  String get settingsPagesThirdColumnNone => '不显示';
+
+  @override
+  String get settingsPagesThirdColumnNote => '宽屏右侧的栏。也可以从栏的齿轮更改。与左侧栏相同时显示另一项。';
+
+  @override
+  String get settingsPagesThreadRepliesTitle => '帖子串回复栏';
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => '排序';
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => '按相关性';
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => '回应数';
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => '按关键词';
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => '默认';
+
+  @override
+  String get settingsPagesThreadRepliesModeSection => '首先显示的栏(SNS 帖子)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => '回复';
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => '引用(转帖)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions => '回应(仅 Misskey)';
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => '分享(引用帖子)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection => '首先显示的栏(RASQ 帖子)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => '回复';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => 'Queue';
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => '转播';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => '引用';
+
+  @override
+  String get settingsPagesThreadRepliesNote =>
+      '所有帖子串共用。也可在帖子串栏标题上点按(排序)或长按(栏)更改。';
+
+  @override
+  String get settingsPagesHomeHeaderTitle => '主页标题';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => '收起标题';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle => '收起后,点按浮动图标即可恢复';
+
+  @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      '仅对通过 misskey.io、nijimiss.moe、misskey.niri.la 账号获取的帖子生效。从时间线、搜索和通知中隐藏 Misskey 文化的固定梗(与谢野晶子、Letter Pack 等)以及抬举新人的 bot 的帖子。';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => '强度';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => '关闭';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak => '弱:仅抬举新人的 bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium => '中:文化梗和抬举新人的 bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong => '强:文化梗以及所有 bot 的帖子和转帖';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => '逐步减弱';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle => '从所选强度起,按下方间隔每次减弱一级,最后关闭';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => '减弱间隔';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => '每 3 天';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => '每周';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => '每 2 周';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '默认播放速度';
 
   @override
@@ -16475,6 +16693,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsAppearanceNsfwTitle => '图片自动敏感提示';
 
   @override
+  String get settingsSectionsAppearanceThirdColumnTitle => '第三栏';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle => '宽屏上为空时显示的内容';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => '帖子串回复栏';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle => '排序和首先显示的栏';
+
+  @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => '主页标题';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle => '将个人资料标签显示恢复默认';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle =>
+      '各标签的排序和显示(所有个人资料共用)';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm =>
+      '要将所有个人资料标签的排序和显示恢复默认吗?';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => '已恢复默认';
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => '交给 RAi 的操作';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle => '使用的模型及打开时是否发送';
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty => '目前没有运行中的插件拥有交给 RAi 的操作。';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => '打开后发送';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => '仅填入输入框';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知显示样式';
 
   @override
@@ -16701,6 +16963,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSectionsIconGovernment => '政府';
+
+  @override
+  String get settingsSectionsLauncherIconApply => '使用此图标';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported => '此设备无法更改应用图标';
+
+  @override
+  String get settingsSectionsProfileExportTitle => '导出设置配置';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      '将外观、静音、RAi 等设置存为一个文件(不含登录和令牌)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => '导入设置配置';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle => '用导出的文件中的设置替换';
+
+  @override
+  String get settingsSectionsProfileImportInvalid => '无法作为 RASQ 设置配置读取';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle => '要导入设置吗?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '将用文件中的内容替换 $areas 项设置(共 $values 个值)。文件中没有的设置保持不变。';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => '导入';
+
+  @override
+  String get settingsSectionsProfileImportDone => '已导入设置';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle => '隐藏 Misskey 文化梗和抬举新人的 bot';
 
   @override
   String get settingsSectionsGuideSafari => '启用 Safari 扩展';
@@ -22057,6 +22361,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get vcRoomDropHint => '松开即可分享到房间';
+
+  @override
   String get vcRoomStream => '直播';
 
   @override
@@ -26454,6 +26761,97 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dmLastMessageHidden => '無法顯示此訊息';
+
+  @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => '匯出';
+
+  @override
+  String get exEditOpenFailed => '無法開啟影片';
+
+  @override
+  String get exEditNeedVideo => '至少需要一個影片物件';
+
+  @override
+  String exEditExportFailed(String error) {
+    return '匯出失敗:$error';
+  }
+
+  @override
+  String get exEditPlay => '播放 / 暫停';
+
+  @override
+  String get exEditAddVideo => '新增影片';
+
+  @override
+  String get exEditAddAudio => '新增音訊';
+
+  @override
+  String get exEditAddFilter => '新增濾鏡';
+
+  @override
+  String get exEditFilter => '色彩校正';
+
+  @override
+  String get exEditSceneBlur => '整體模糊';
+
+  @override
+  String get exEditBlurOff => '無';
+
+  @override
+  String get exEditZoomIn => '放大時間軸';
+
+  @override
+  String get exEditZoomOut => '縮小時間軸';
+
+  @override
+  String exEditLayer(int n) {
+    return '圖層$n';
+  }
+
+  @override
+  String get exEditSplitAudio => '分離音訊';
+
+  @override
+  String get exEditDelete => '刪除物件';
+
+  @override
+  String get exEditLength => '長度(秒)';
+
+  @override
+  String get exEditSourceIn => '素材起點(秒)';
+
+  @override
+  String get exEditOpacity => '不透明度';
+
+  @override
+  String get exEditScale => '縮放';
+
+  @override
+  String get exEditX => 'X 座標';
+
+  @override
+  String get exEditY => 'Y 座標';
+
+  @override
+  String get exEditChromaKey => '色鍵(去除綠色)';
+
+  @override
+  String get exEditVolume => '音量';
+
+  @override
+  String get exEditBrightness => '亮度';
+
+  @override
+  String get exEditContrast => '對比度';
+
+  @override
+  String get exEditSaturation => '飽和度';
+
+  @override
+  String get exEditOpenFromEditor => '在 ExEdit 中編輯';
 
   @override
   String get headerHintFromHeader => '來自橫幅';
@@ -33794,6 +34192,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get raiInputHint => '遇到困難時，我來幫你！';
 
   @override
+  String get raiDropHint => '放開即可將文字檔的內容放入輸入框';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi 只能讀取文字檔:$names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction（按空白鍵輸入）';
   }
@@ -37494,6 +37900,125 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsPagesSafetyNsfwPermissive => '可疑的也隱藏';
 
   @override
+  String get settingsPagesThirdColumnTitle => '第三欄';
+
+  @override
+  String get settingsPagesThirdColumnEmptySection => '欄位為空時顯示';
+
+  @override
+  String get settingsPagesThirdColumnSearch => '搜尋';
+
+  @override
+  String get settingsPagesThirdColumnNotifications => '通知';
+
+  @override
+  String get settingsPagesThirdColumnNone => '不顯示';
+
+  @override
+  String get settingsPagesThirdColumnNote => '寬螢幕右側的欄。也可以從欄的齒輪變更。與左側欄相同時顯示另一項。';
+
+  @override
+  String get settingsPagesThreadRepliesTitle => '討論串回覆欄';
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => '排序';
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => '依關聯性';
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => '回應數';
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => '依關鍵字';
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => '預設';
+
+  @override
+  String get settingsPagesThreadRepliesModeSection => '首先顯示的欄(SNS 貼文)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => '回覆';
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => '引用(轉貼)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions => '回應(僅 Misskey)';
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => '分享(引用貼文)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection => '首先顯示的欄(RASQ 貼文)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => '回覆';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => 'Queue';
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => '轉播';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => '引用';
+
+  @override
+  String get settingsPagesThreadRepliesNote =>
+      '所有討論串共用。也可在討論串欄標題上點按(排序)或長按(欄)變更。';
+
+  @override
+  String get settingsPagesHomeHeaderTitle => '首頁標題';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => '收起標題';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle => '收起後,點按浮動圖示即可恢復';
+
+  @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      '僅對透過 misskey.io、nijimiss.moe、misskey.niri.la 帳號取得的貼文生效。從時間軸、搜尋和通知中隱藏 Misskey 文化的固定梗(與謝野晶子、Letter Pack 等)以及抬舉新人的 bot 的貼文。';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => '強度';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => '關閉';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak => '弱:僅抬舉新人的 bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium => '中:文化梗和抬舉新人的 bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong => '強:文化梗以及所有 bot 的貼文和轉貼';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => '逐步減弱';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle => '從所選強度起,依下方間隔每次減弱一級,最後關閉';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => '減弱間隔';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => '每 3 天';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => '每週';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => '每 2 週';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '預設播放速度';
 
   @override
@@ -38260,6 +38785,50 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsSectionsAppearanceNsfwTitle => '圖片自動敏感提示';
 
   @override
+  String get settingsSectionsAppearanceThirdColumnTitle => '第三欄';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle => '寬螢幕上為空時顯示的內容';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => '討論串回覆欄';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle => '排序和首先顯示的欄';
+
+  @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => '首頁標題';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle => '將個人檔案分頁顯示恢復預設';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle =>
+      '各分頁的排序和顯示(所有個人檔案共用)';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm =>
+      '要將所有個人檔案分頁的排序和顯示恢復預設嗎?';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => '已恢復預設';
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => '交給 RAi 的操作';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle => '使用的模型及開啟時是否傳送';
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty => '目前沒有執行中的外掛擁有交給 RAi 的操作。';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => '開啟後傳送';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => '僅填入輸入框';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知顯示樣式';
 
   @override
@@ -38486,6 +39055,48 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsIconGovernment => '政府';
+
+  @override
+  String get settingsSectionsLauncherIconApply => '使用此圖示';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported => '此裝置無法變更 App 圖示';
+
+  @override
+  String get settingsSectionsProfileExportTitle => '匯出設定設定檔';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      '將外觀、靜音、RAi 等設定存為一個檔案(不含登入和權杖)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => '匯入設定設定檔';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle => '以匯出檔案中的設定取代';
+
+  @override
+  String get settingsSectionsProfileImportInvalid => '無法作為 RASQ 設定設定檔讀取';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle => '要匯入設定嗎?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '將以檔案內容取代 $areas 項設定(共 $values 個值)。檔案中沒有的設定保持不變。';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => '匯入';
+
+  @override
+  String get settingsSectionsProfileImportDone => '已匯入設定';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle => '隱藏 Misskey 文化梗和抬舉新人的 bot';
 
   @override
   String get settingsSectionsGuideSafari => '啟用 Safari 延伸功能';
@@ -43788,6 +44399,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String vcRoomPickFileFailed(String error) {
     return '無法選擇檔案：$error';
   }
+
+  @override
+  String get vcRoomDropHint => '放開即可分享到房間';
 
   @override
   String get vcRoomStream => '直播';

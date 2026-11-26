@@ -4099,6 +4099,97 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dmLastMessageHidden => '이 메시지는 표시할 수 없습니다';
 
   @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => '내보내기';
+
+  @override
+  String get exEditOpenFailed => '동영상을 열 수 없습니다';
+
+  @override
+  String get exEditNeedVideo => '동영상 오브젝트가 하나 이상 필요합니다';
+
+  @override
+  String exEditExportFailed(String error) {
+    return '내보내지 못했습니다: $error';
+  }
+
+  @override
+  String get exEditPlay => '재생 / 일시정지';
+
+  @override
+  String get exEditAddVideo => '동영상 추가';
+
+  @override
+  String get exEditAddAudio => '오디오 추가';
+
+  @override
+  String get exEditAddFilter => '필터 추가';
+
+  @override
+  String get exEditFilter => '색 보정';
+
+  @override
+  String get exEditSceneBlur => '장면 전체 흐림';
+
+  @override
+  String get exEditBlurOff => '없음';
+
+  @override
+  String get exEditZoomIn => '타임라인 확대';
+
+  @override
+  String get exEditZoomOut => '타임라인 축소';
+
+  @override
+  String exEditLayer(int n) {
+    return '레이어$n';
+  }
+
+  @override
+  String get exEditSplitAudio => '오디오 분리';
+
+  @override
+  String get exEditDelete => '오브젝트 삭제';
+
+  @override
+  String get exEditLength => '길이(초)';
+
+  @override
+  String get exEditSourceIn => '소재 시작(초)';
+
+  @override
+  String get exEditOpacity => '불투명도';
+
+  @override
+  String get exEditScale => '확대율';
+
+  @override
+  String get exEditX => 'X 좌표';
+
+  @override
+  String get exEditY => 'Y 좌표';
+
+  @override
+  String get exEditChromaKey => '크로마키(녹색 제거)';
+
+  @override
+  String get exEditVolume => '음량';
+
+  @override
+  String get exEditBrightness => '밝기';
+
+  @override
+  String get exEditContrast => '대비';
+
+  @override
+  String get exEditSaturation => '채도';
+
+  @override
+  String get exEditOpenFromEditor => 'ExEdit에서 편집';
+
+  @override
   String get headerHintFromHeader => '헤더에서';
 
   @override
@@ -12156,6 +12247,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiInputHint => '곤란할 때 도와드릴게요!';
 
   @override
+  String get raiDropHint => '놓으면 텍스트 파일의 내용을 입력란에 넣습니다';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi는 텍스트 파일만 읽을 수 있습니다: $names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction(스페이스로 입력)';
   }
@@ -15924,6 +16023,128 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsPagesSafetyNsfwPermissive => '의심스러운 것도';
 
   @override
+  String get settingsPagesThirdColumnTitle => '세 번째 칼럼';
+
+  @override
+  String get settingsPagesThirdColumnEmptySection => '칼럼이 비어 있을 때 표시';
+
+  @override
+  String get settingsPagesThirdColumnSearch => '검색';
+
+  @override
+  String get settingsPagesThirdColumnNotifications => '알림';
+
+  @override
+  String get settingsPagesThirdColumnNone => '표시하지 않음';
+
+  @override
+  String get settingsPagesThirdColumnNote =>
+      '넓은 화면의 오른쪽 칼럼입니다. 칼럼의 톱니바퀴에서도 바꿀 수 있습니다. 왼쪽 칼럼과 같아지면 다른 쪽을 표시합니다.';
+
+  @override
+  String get settingsPagesThreadRepliesTitle => '스레드 답글란';
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => '정렬';
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => '관련순';
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => '리액션 수';
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => '키워드순';
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => '기본';
+
+  @override
+  String get settingsPagesThreadRepliesModeSection => '처음 표시할 란(SNS 게시물)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => '답글';
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => '인용(리노트)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions => '리액션(Misskey만)';
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => '공유(인용 노트)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection => '처음 표시할 란(RASQ 게시물)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => '답글';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => '큐';
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => '리브로드';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => '인용';
+
+  @override
+  String get settingsPagesThreadRepliesNote =>
+      '모든 스레드에서 공유합니다. 스레드 란의 제목을 짧게 눌러(정렬) 또는 길게 눌러(란) 바꿀 수도 있습니다.';
+
+  @override
+  String get settingsPagesHomeHeaderTitle => '홈 헤더';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => '헤더 접기';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle =>
+      '접으면 떠 있는 아이콘을 눌러 되돌릴 수 있습니다';
+
+  @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      'misskey.io·nijimiss.moe·misskey.niri.la 계정으로 가져온 게시물에만 적용됩니다. Misskey 문화의 정형구(요사노 아키코·레터팩 등)와 초보자를 띄워 주는 봇의 게시물을 TL·검색·알림에서 숨깁니다.';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => '강도';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => '끄기';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak => '약: 초보자를 띄워 주는 봇만';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium => '중: 문화의 정형구와 초보자를 띄워 주는 봇';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong => '강: 문화의 정형구와 봇의 게시물·리노트 전부';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => '단계적으로 약하게';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle =>
+      '선택한 강도에서 아래 간격마다 한 단계씩 약해지고 마지막에는 꺼집니다';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => '약하게 하는 간격';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => '3일마다';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => '1주마다';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => '2주마다';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '기본 재생 속도';
 
   @override
@@ -16732,6 +16953,52 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionsAppearanceNsfwTitle => '이미지 자동 열람 주의';
 
   @override
+  String get settingsSectionsAppearanceThirdColumnTitle => '세 번째 칼럼';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle =>
+      '넓은 화면에서 비어 있을 때 표시할 것';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => '스레드 답글란';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle => '정렬과 처음 표시할 란';
+
+  @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => '홈 헤더';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle => '프로필 탭 표시를 기본값으로';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle =>
+      '탭별 정렬·표시(모든 프로필에서 공유)';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm =>
+      '모든 프로필 탭의 정렬과 표시를 기본값으로 되돌릴까요?';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => '기본값으로 되돌렸습니다';
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => 'RAi로 넘기는 액션';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle => '사용할 모델과 열 때 보낼지';
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty =>
+      'RAi로 넘기는 액션을 가진 플러그인이 지금 실행 중이 아닙니다.';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => '열면 보냄';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => '입력란에만 넣음';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle => '알림 표시 형식';
 
   @override
@@ -16961,6 +17228,50 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSectionsIconGovernment => '정부';
+
+  @override
+  String get settingsSectionsLauncherIconApply => '이 아이콘으로';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported =>
+      '이 기기에서는 앱 아이콘을 바꿀 수 없습니다';
+
+  @override
+  String get settingsSectionsProfileExportTitle => '설정 프로필 내보내기';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      '외관·뮤트·RAi 등의 설정을 하나의 파일로(로그인·토큰은 포함하지 않음)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => '설정 프로필 가져오기';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle => '내보낸 파일의 설정으로 바꿉니다';
+
+  @override
+  String get settingsSectionsProfileImportInvalid => 'RASQ 설정 프로필로 읽을 수 없습니다';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle => '설정을 가져올까요?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '$areas개의 설정(값 $values개)을 파일의 것으로 바꿉니다. 파일에 없는 설정은 그대로입니다.';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => '가져오기';
+
+  @override
+  String get settingsSectionsProfileImportDone => '설정을 가져왔습니다';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle =>
+      'Misskey 문화의 정형구와 초보자를 띄워 주는 봇을 숨김';
 
   @override
   String get settingsSectionsGuideSafari => 'Safari 확장 활성화';
@@ -22382,6 +22693,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String vcRoomPickFileFailed(String error) {
     return '파일을 선택하지 못했습니다: $error';
   }
+
+  @override
+  String get vcRoomDropHint => '놓으면 룸에 공유합니다';
 
   @override
   String get vcRoomStream => '방송';

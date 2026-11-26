@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_models/rasq_models.dart';
 
@@ -48,6 +49,8 @@ extension RasqNavigation on BuildContext {
       push(Routes.rasqPost(post.id));
       return;
     }
+    // 全画面のメディアなどの上から (D-705): 幅の広い画面では閉じてタブへ戻り、第3カラムに開く。
+    if (!_inTab && openOverFullScreen(this, (c, base) => openPostInThirdColumn(c, post, base: base))) return;
     final base = _inTab ? _tabBase : '';
     final loc = '$base/post/${Uri.encodeComponent(post.id)}';
     // ペインモデル (D-057): タブレット幅では第3カラム(current)に開く。
@@ -88,6 +91,7 @@ extension RasqNavigation on BuildContext {
   /// 一覧を引いたアカウント)。Misskey / Mastodon の人の id はそのサーバーの中でだけ通じるので、ページもそのアカウントの
   /// セッションで引く。null = 従来どおり(その人自身のアカウントがログイン中ならそれ、無ければ現在のアカウント)。
   void pushUser(UserSummary user, {String? account}) {
+    if (!_inTab && openOverFullScreen(this, (c, base) => openUserInThirdColumn(c, user, account: account, base: base))) return;
     final loc = '${_inTab ? _tabBase : ''}/user/${Uri.encodeComponent(user.id)}${_accountQuery(account)}';
     if (_inTab && openPageInPanes(this, id: 'user:${user.key}${account == null ? '' : '@$account'}', title: user.displayName, location: loc, extra: user, builder: (_) => UserPageScreen(userId: user.id, initial: user, account: account))) return;
     push(loc, extra: user);
@@ -147,6 +151,10 @@ extension RasqNavigation on BuildContext {
   /// 「別のアカウントで開く」)。null = 現在のアカウント。
   void pushTrend(String tag, {String? account}) {
     lastOpenedTrend.value = (tag: tag, account: account);
+    if (!_inTab &&
+        openOverFullScreen(this, (c, _) => openPageInThirdColumn(c, id: 'trend:$tag${account == null ? '' : '@$account'}', title: '#$tag', location: '${Routes.search}/trend/${Uri.encodeComponent(tag)}${_trendQuery(account)}', builder: (_) => TrendScreen(tag: tag, account: account)))) {
+      return;
+    }
     final loc = '${_inTab ? '${Routes.search}/trend' : '/trend'}/${Uri.encodeComponent(tag)}${_trendQuery(account)}';
     if (_inTab && openPageInPanes(this, id: 'trend:$tag${account == null ? '' : '@$account'}', title: '#$tag', location: loc, builder: (_) => TrendScreen(tag: tag, account: account))) return;
     push(loc);
@@ -163,6 +171,86 @@ extension RasqNavigation on BuildContext {
 
   void pushDmRoom(DmRoom room) => push(Routes.dmRoom(room.peer.id), extra: room);
 }
+
+/// タブの上に重ねて開く全画面の画面 (D-705): メディアの全画面表示・共有リンクの着地、そこから開いたアプリ直下の投稿 /
+/// ユーザー / トレンド / RASQ アカウントのページ。
+bool _isOverTabPage(String loc) =>
+    loc.startsWith(Routes.viewer) || loc.startsWith(Routes.openLink) || RegExp(r'^/(post|user|trend|rasq)/').hasMatch(loc);
+
+/// 積まれている画面を下から順に(タブ = その見えている場所 1 つ、push した画面 = 1 つずつ)。アプリ全体の ShellRoute の中も辿る。
+List<String> _pagesOf(List<RouteMatchBase> matches) => [
+      for (final m in matches)
+        if (m is ShellRouteMatch && m.route is StatefulShellRoute)
+          visibleLocationOf(RouteMatchList(matches: [m], uri: Uri.parse(m.matchedLocation), pathParameters: const {}))
+        else if (m is ShellRouteMatch)
+          ..._pagesOf(m.matches)
+        else if (m is ImperativeRouteMatch)
+          visibleLocationOf(m.matches)
+        else
+          m.matchedLocation,
+    ];
+
+/// タブまで戻るのに閉じる画面の数 (D-705)。一番上から、全画面の画面([_isOverTabPage])だけを数えてタブに着けばその数、
+/// ほかの画面(設定・リストなど)を挟む / タブが無ければ null。
+@visibleForTesting
+int? overTabPagesToClose(RouteMatchList config) {
+  var n = 0;
+  for (final loc in _pagesOf(config.matches).reversed) {
+    if (_isTabLocation(loc)) return n;
+    if (!_isOverTabPage(loc)) return null;
+    n++;
+  }
+  return null;
+}
+
+/// 全画面のメディア / Safari などから来た共有リンクの着地の上から、投稿・ユーザーなどを開く (D-705、ユーザー指摘 2026-11-26
+/// 「カラム分割表示が効かなくなる」)。前はタブの外として全画面のページに積み、幅の広い画面でもカラムが消えていた。
+/// 幅の広い画面(≥840dp)では、重なった全画面の画面を閉じてタブへ戻り、[open] で第3カラムに開く(true)。
+/// 狭い画面・タブまで戻れない(設定などの上)なら false(呼び出し側が今までどおり全画面で開く)。
+/// [open] には入れ物と、戻ったタブの場所の頭(`/home` など)を渡す。
+bool openOverFullScreen(BuildContext context, void Function(ProviderContainer container, String tabBase) open) {
+  if (MediaQuery.sizeOf(context).width < 840) return false;
+  final router = GoRouter.of(context);
+  final config = router.routerDelegate.currentConfiguration;
+  final close = overTabPagesToClose(config);
+  final container = ProviderScope.containerOf(context, listen: false);
+  if (close == null) {
+    // リンクから起動した(下にタブが無い): ホームへ移ってから開く。
+    final visible = visibleLocationOf(config);
+    if (!_isOverTabPage(visible) || router.canPop()) return false;
+    router.go(Routes.home);
+  } else {
+    for (var i = 0; i < close && router.canPop(); i++) {
+      router.pop();
+    }
+  }
+  WidgetsBinding.instance.addPostFrameCallback((_) => open(container, tabBaseOf(visibleLocationOf(router.routerDelegate.currentConfiguration))));
+  WidgetsBinding.instance.ensureVisualUpdate();
+  return true;
+}
+
+/// 場所 → そのタブの頭(`/home` / `/search` / `/notifications` / `/dm` / `/vc`)。
+String tabBaseOf(String loc) => loc.startsWith(Routes.dm)
+    ? Routes.dm
+    : loc.startsWith(Routes.search)
+        ? Routes.search
+        : loc.startsWith(Routes.notifications)
+            ? Routes.notifications
+            : loc.startsWith(Routes.vc)
+                ? Routes.vc
+                : Routes.home;
+
+/// 投稿を第3カラムに(pushPost と同じ id / 見出し)。
+void openPostInThirdColumn(ProviderContainer container, Post post, {String base = Routes.home}) => openPageInThirdColumn(container,
+    id: 'post:${post.key}', title: appL10n.appNavPostTitle, location: '$base/post/${Uri.encodeComponent(post.id)}', extra: post, builder: (_) => PostDetailScreen(postId: post.id, initial: post));
+
+/// ユーザーのページを第3カラムに(pushUser と同じ id / 見出し)。
+void openUserInThirdColumn(ProviderContainer container, UserSummary user, {String? account, String base = Routes.home}) => openPageInThirdColumn(container,
+    id: 'user:${user.key}${account == null ? '' : '@$account'}',
+    title: user.displayName,
+    location: '$base/user/${Uri.encodeComponent(user.id)}${_accountQuery(account)}',
+    extra: user,
+    builder: (_) => UserPageScreen(userId: user.id, initial: user, account: account));
 
 bool _isTabLocation(String loc) => loc.startsWith(Routes.home) || loc.startsWith(Routes.search) || loc.startsWith(Routes.vc) || loc.startsWith(Routes.notifications) || loc.startsWith(Routes.dm);
 

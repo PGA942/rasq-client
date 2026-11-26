@@ -146,6 +146,14 @@ class RasqSearchHeader extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// ページヘッダー: 戻る＋タイトル＋`…`. Used by every sub screen.
+/// 入れ子のナビゲータの印 (D-709): この下のページの [RasqPageHeader] の戻るは、ルーターではなくいちばん近い Navigator で戻る。
+class NestedBackScope extends InheritedWidget {
+  const NestedBackScope({super.key, required super.child});
+  static NestedBackScope? maybeOf(BuildContext context) => context.getInheritedWidgetOfExactType<NestedBackScope>();
+  @override
+  bool updateShouldNotify(NestedBackScope oldWidget) => false;
+}
+
 class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
   const RasqPageHeader({super.key, required this.title, this.onBack, this.onMore, this.actions = const [], this.leadingAvatar, this.leading, this.bottom, this.showMore = true});
 
@@ -174,8 +182,11 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
     // (この長押し履歴は将来他の画面の < にも広げる予定)。
     final paneEntry = PaneScope.maybeOf(context)?.entry;
     final inPane = paneEntry != null && paneEntry.location != null;
+    // 入れ子のナビゲータの中のページ (D-709、設定のカラム表示の右側): 戻るはその中で。いちばん上のページには戻るを出さない。
+    final nested = NestedBackScope.maybeOf(context) != null ? Navigator.of(context) : null;
     final bar = _HeaderBar(
       leading: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (nested == null || nested.canPop())
         // 既定の戻るは GoRouter を優先する — go_router 管理下のネスト
         // ナビゲータを直接 pop すると `!_debugLocked` アサーションで落ちる
         // ことがある(リストページ等の戻るボタン)。
@@ -185,6 +196,10 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
             tooltip: context.l10n.shellHeaderBackTooltip,
             onTap: onBack ??
                 () {
+                  if (nested != null) {
+                    nested.maybePop();
+                    return;
+                  }
                   if (inPane) return paneBackTo(ctx, paneEntry, target: paneEntry.previous);
                   final router = GoRouter.maybeOf(context);
                   if (router?.canPop() ?? false) {

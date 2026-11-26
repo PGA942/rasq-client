@@ -4285,6 +4285,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dmLastMessageHidden => 'This message can\'t be shown';
 
   @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => 'Export';
+
+  @override
+  String get exEditOpenFailed => 'Couldn\'t open the video';
+
+  @override
+  String get exEditNeedVideo => 'At least one video object is needed';
+
+  @override
+  String exEditExportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get exEditPlay => 'Play / pause';
+
+  @override
+  String get exEditAddVideo => 'Add video';
+
+  @override
+  String get exEditAddAudio => 'Add audio';
+
+  @override
+  String get exEditAddFilter => 'Add filter';
+
+  @override
+  String get exEditFilter => 'Color correction';
+
+  @override
+  String get exEditSceneBlur => 'Scene blur';
+
+  @override
+  String get exEditBlurOff => 'None';
+
+  @override
+  String get exEditZoomIn => 'Zoom in';
+
+  @override
+  String get exEditZoomOut => 'Zoom out';
+
+  @override
+  String exEditLayer(int n) {
+    return 'Layer $n';
+  }
+
+  @override
+  String get exEditSplitAudio => 'Split audio';
+
+  @override
+  String get exEditDelete => 'Delete object';
+
+  @override
+  String get exEditLength => 'Length (s)';
+
+  @override
+  String get exEditSourceIn => 'Source in (s)';
+
+  @override
+  String get exEditOpacity => 'Opacity';
+
+  @override
+  String get exEditScale => 'Scale';
+
+  @override
+  String get exEditX => 'X';
+
+  @override
+  String get exEditY => 'Y';
+
+  @override
+  String get exEditChromaKey => 'Chroma key (remove green)';
+
+  @override
+  String get exEditVolume => 'Volume';
+
+  @override
+  String get exEditBrightness => 'Brightness';
+
+  @override
+  String get exEditContrast => 'Contrast';
+
+  @override
+  String get exEditSaturation => 'Saturation';
+
+  @override
+  String get exEditOpenFromEditor => 'Edit in ExEdit';
+
+  @override
   String get headerHintFromHeader => 'from header';
 
   @override
@@ -12619,6 +12710,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiInputHint => 'Stuck? I\'m here to help!';
 
   @override
+  String get raiDropHint => 'Drop a text file to put its contents in the input';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi can only read text files: $names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction (Space to enter)';
   }
@@ -16526,6 +16625,135 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPagesSafetyNsfwPermissive => 'Doubtful ones too';
 
   @override
+  String get settingsPagesThirdColumnTitle => 'Third column';
+
+  @override
+  String get settingsPagesThirdColumnEmptySection =>
+      'When the column is empty, show';
+
+  @override
+  String get settingsPagesThirdColumnSearch => 'Search';
+
+  @override
+  String get settingsPagesThirdColumnNotifications => 'Notifications';
+
+  @override
+  String get settingsPagesThirdColumnNone => 'Don\'t show';
+
+  @override
+  String get settingsPagesThirdColumnNote =>
+      'The right-hand column on wide screens. You can also change this from the column\'s gear. If it would match the left column, the other choice is shown.';
+
+  @override
+  String get settingsPagesThreadRepliesTitle => 'Thread replies';
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => 'Order';
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => 'Relevance';
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => 'Reactions';
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => 'Keywords';
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => 'Default';
+
+  @override
+  String get settingsPagesThreadRepliesModeSection =>
+      'First section (SNS posts)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => 'Replies';
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => 'Quotes (renotes)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions =>
+      'Reactions (Misskey only)';
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => 'Shares (quote notes)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection =>
+      'First section (RASQ posts)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => 'Reply';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => 'Queue';
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => 'Rebroad';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => 'Quote';
+
+  @override
+  String get settingsPagesThreadRepliesNote =>
+      'Shared by all threads. You can also change these from the section header in a thread: tap for the order, long-press for the section.';
+
+  @override
+  String get settingsPagesHomeHeaderTitle => 'Home header';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => 'Collapse the header';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle =>
+      'When collapsed, tap the floating icon to bring it back';
+
+  @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      'Works only on posts fetched by accounts on misskey.io, nijimiss.moe and misskey.niri.la. Hides Misskey culture templates (Yosano Akiko, Letter Pack, etc.) and posts from bots that boost newcomers from timelines, search and notifications.';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => 'Strength';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => 'Off';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak =>
+      'Weak: newcomer-boosting bots only';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium =>
+      'Medium: culture templates and newcomer-boosting bots';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong =>
+      'Strong: culture templates and all bot posts and renotes';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => 'Weaken step by step';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle =>
+      'Steps down one level per interval below from the chosen strength, ending at off';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => 'Step interval';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => 'Every 3 days';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => 'Every week';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => 'Every 2 weeks';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title =>
       'Default playback speed';
 
@@ -17383,6 +17611,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'Automatic sensitive-image check';
 
   @override
+  String get settingsSectionsAppearanceThirdColumnTitle => 'Third column';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle =>
+      'What to show when empty on wide screens';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => 'Thread replies';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle =>
+      'Order and first section';
+
+  @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => 'Home header';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle =>
+      'Reset profile tab views';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle =>
+      'Per-tab sort and display (shared by all profiles)';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm =>
+      'Reset the sort and display of every profile tab?';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => 'Reset to defaults';
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => 'Actions that open RAi';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle =>
+      'Model to use and whether to send on open';
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty =>
+      'No running plugin has an action that opens RAi.';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => 'Sends on open';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => 'Fills the input only';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle =>
       'Notification style';
 
@@ -17635,6 +17912,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionsIconGovernment => 'Government';
+
+  @override
+  String get settingsSectionsLauncherIconApply => 'Use this icon';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported =>
+      'This device can\'t change the app icon';
+
+  @override
+  String get settingsSectionsProfileExportTitle => 'Export settings profile';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      'Appearance, mutes, RAi and other settings in one file (no logins or tokens)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => 'Import settings profile';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle =>
+      'Replaces settings with those in an exported file';
+
+  @override
+  String get settingsSectionsProfileImportInvalid =>
+      'This file isn\'t a RASQ settings profile';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle =>
+      'Import these settings?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '$areas settings ($values values) will be replaced with the file\'s. Settings not in the file stay as they are.';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => 'Import';
+
+  @override
+  String get settingsSectionsProfileImportDone => 'Settings imported';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle =>
+      'Hide Misskey culture templates and newcomer-boosting bots';
 
   @override
   String get settingsSectionsGuideSafari => 'Enable the RASQ Safari extension';
@@ -23264,6 +23588,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String vcRoomPickFileFailed(String error) {
     return 'Couldn\'t select a file: $error';
   }
+
+  @override
+  String get vcRoomDropHint => 'Drop to share in the room';
 
   @override
   String get vcRoomStream => 'Stream';

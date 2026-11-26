@@ -65,6 +65,7 @@
   "vcRoomShareAsLinkLimited": "This post has limited visibility, so it will be shared as a link",
   "vcRoomShareAsLinkFailed": "Couldn't fetch the post, so sharing it as a link: {error}",
   "vcRoomPickFileFailed": "Couldn't select a file: {error}",
+  "vcRoomDropHint": "Drop to share in the room",
   "vcRoomStream": "Stream",
   "vcRoomLiveCardTitle": "{kind}: {title}",
   "vcRoomPeerScreen": "{name}'s screen",

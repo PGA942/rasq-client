@@ -864,7 +864,12 @@ class MisskeySession extends SnsSessionBase implements AchievementSession {
           if (e is Map && e['name'] is String && e['url'] is String) e['name'] as String: Uri.parse(e['url'] as String),
       };
     } on SnsApiException {
-      return _emojis = const {};
+      // 読めなかった (D-703): 覚えずに、次の問い合わせで読み直す(前は空の表を覚え、アプリを閉じるまで絵文字が全部出なかった)。
+      _emojisLoad = null;
+      return const {};
+    } catch (_) {
+      _emojisLoad = null;
+      return const {};
     }
   }
 

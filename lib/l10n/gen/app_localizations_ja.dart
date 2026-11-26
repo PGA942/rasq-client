@@ -4074,6 +4074,97 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dmLastMessageHidden => 'このメッセージは表示できません';
 
   @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => '書き出す';
+
+  @override
+  String get exEditOpenFailed => '動画を開けませんでした';
+
+  @override
+  String get exEditNeedVideo => '動画のオブジェクトが 1 つ以上要ります';
+
+  @override
+  String exEditExportFailed(String error) {
+    return '書き出せませんでした: $error';
+  }
+
+  @override
+  String get exEditPlay => '再生 / 一時停止';
+
+  @override
+  String get exEditAddVideo => '動画を足す';
+
+  @override
+  String get exEditAddAudio => '音声を足す';
+
+  @override
+  String get exEditAddFilter => 'フィルタを足す';
+
+  @override
+  String get exEditFilter => '色の補正';
+
+  @override
+  String get exEditSceneBlur => 'シーン全体のぼかし';
+
+  @override
+  String get exEditBlurOff => 'なし';
+
+  @override
+  String get exEditZoomIn => 'タイムラインを広げる';
+
+  @override
+  String get exEditZoomOut => 'タイムラインを縮める';
+
+  @override
+  String exEditLayer(int n) {
+    return 'レイヤー$n';
+  }
+
+  @override
+  String get exEditSplitAudio => '音声を分離';
+
+  @override
+  String get exEditDelete => 'オブジェクトを消す';
+
+  @override
+  String get exEditLength => '長さ(秒)';
+
+  @override
+  String get exEditSourceIn => '素材の開始(秒)';
+
+  @override
+  String get exEditOpacity => '透明度';
+
+  @override
+  String get exEditScale => '拡大率';
+
+  @override
+  String get exEditX => 'X 座標';
+
+  @override
+  String get exEditY => 'Y 座標';
+
+  @override
+  String get exEditChromaKey => 'クロマキー(緑を抜く)';
+
+  @override
+  String get exEditVolume => '音量';
+
+  @override
+  String get exEditBrightness => '明るさ';
+
+  @override
+  String get exEditContrast => 'コントラスト';
+
+  @override
+  String get exEditSaturation => '彩度';
+
+  @override
+  String get exEditOpenFromEditor => 'ExEdit で編集';
+
+  @override
   String get headerHintFromHeader => 'ヘッダーから';
 
   @override
@@ -12111,6 +12202,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raiInputHint => '困ったとき、お手伝いします！';
 
   @override
+  String get raiDropHint => '離すと文字のファイルの中身を入力欄に入れます';
+
+  @override
+  String raiDropNotText(String names) {
+    return 'RAi は文字のファイルだけ読めます: $names';
+  }
+
+  @override
   String raiInputPredicted(String prediction) {
     return '$prediction(スペースで入力)';
   }
@@ -15866,6 +15965,128 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPagesSafetyNsfwPermissive => '疑わしいものも';
 
   @override
+  String get settingsPagesThirdColumnTitle => '第3カラム';
+
+  @override
+  String get settingsPagesThirdColumnEmptySection => 'カラムが空のときに出すもの';
+
+  @override
+  String get settingsPagesThirdColumnSearch => '検索';
+
+  @override
+  String get settingsPagesThirdColumnNotifications => '通知';
+
+  @override
+  String get settingsPagesThirdColumnNone => '表示しない';
+
+  @override
+  String get settingsPagesThirdColumnNote =>
+      '幅の広い画面の右のカラムです。カラムの歯車からも変えられます。左のカラムと同じものになるときは、もう片方を出します。';
+
+  @override
+  String get settingsPagesThreadRepliesTitle => 'スレッドの返信欄';
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => '並び順';
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => '関連順';
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => 'リアクション数';
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => 'キーワード順';
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => 'デフォルト';
+
+  @override
+  String get settingsPagesThreadRepliesModeSection => '最初に出す欄(SNS の投稿)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => '返信';
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => '引用(リノート)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions => 'リアクション(Misskey だけ)';
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => '共有(引用ノート)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection => '最初に出す欄(RASQ の投稿)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => '返信';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => 'キュー';
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => 'リブロード';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => '引用';
+
+  @override
+  String get settingsPagesThreadRepliesNote =>
+      'すべてのスレッドで共有します。スレッドの欄の見出しの短押し(並び順)と長押し(欄)でも変えられます。';
+
+  @override
+  String get settingsPagesHomeHeaderTitle => 'ホームの見出し';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => '見出しをしまう';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle =>
+      'しまうと、浮かべたアイコンを押して戻せます';
+
+  @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      'misskey.io・nijimiss.moe・misskey.niri.la のアカウントで取った投稿にだけ効きます。Misskey の文化の定型(与謝野晶子・レターパックなど)と、初心者を持ち上げる bot の投稿を TL・検索・通知から外します。';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => '強さ';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => 'オフ';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak => '弱: 初心者を持ち上げる bot だけ';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium => '中: 文化の定型と、初心者を持ち上げる bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong => '強: 文化の定型と、bot の投稿・リノートすべて';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => '段階的に弱くする';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle =>
+      '選んだ強さから、下の間隔ごとに 1 段ずつ弱くなり、最後はオフになります';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => '弱くする間隔';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => '3 日ごと';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => '1 週間ごと';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => '2 週間ごと';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '既定の再生速度';
 
   @override
@@ -16669,6 +16890,53 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSectionsAppearanceNsfwTitle => '画像の自動の閲覧注意';
 
   @override
+  String get settingsSectionsAppearanceThirdColumnTitle => '第3カラム';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle =>
+      '幅の広い画面で、空のときに出すもの';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => 'スレッドの返信欄';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle => '並び順と最初に出す欄';
+
+  @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => 'ホームの見出し';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle =>
+      'プロフィールのタブの表示を既定に戻す';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle =>
+      'タブごとの並べ替え・表示(すべての人のページで共有)';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm =>
+      'プロフィールのタブの並べ替えと表示を、すべて既定に戻しますか?';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => '既定に戻しました';
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => 'RAi に渡すアクション';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle => '使うモデルと、開いたときに送るか';
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty =>
+      'RAi に渡すアクションを持つプラグインが、いま動いていません。';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => '開いたら送る';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => '入力欄に入れるだけ';
+
+  @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知の表示形式';
 
   @override
@@ -16899,6 +17167,51 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSectionsIconGovernment => '政府';
+
+  @override
+  String get settingsSectionsLauncherIconApply => 'このアイコンにする';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported =>
+      'この端末ではアプリのアイコンを替えられません';
+
+  @override
+  String get settingsSectionsProfileExportTitle => '設定のプロファイルを書き出す';
+
+  @override
+  String get settingsSectionsProfileExportSubtitle =>
+      '外観・ミュート・RAi などの設定を 1 つのファイルに(ログインやトークンは含みません)';
+
+  @override
+  String get settingsSectionsProfileImportTitle => '設定のプロファイルを読み込む';
+
+  @override
+  String get settingsSectionsProfileImportSubtitle => '書き出したファイルの設定に置き換えます';
+
+  @override
+  String get settingsSectionsProfileImportInvalid =>
+      'RASQ の設定のプロファイルとして読めませんでした';
+
+  @override
+  String get settingsSectionsProfileImportConfirmTitle => '設定を読み込みますか?';
+
+  @override
+  String settingsSectionsProfileImportConfirmMessage(int areas, int values) {
+    return '$areas 個の設定(値 $values 個)を、ファイルのものに置き換えます。ファイルに無い設定はそのままです。';
+  }
+
+  @override
+  String get settingsSectionsProfileImportConfirm => '読み込む';
+
+  @override
+  String get settingsSectionsProfileImportDone => '設定を読み込みました';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle =>
+      'Misskey の文化の定型と初心者を持ち上げる bot を外す';
 
   @override
   String get settingsSectionsGuideSafari => 'Safari 拡張を有効にする';
@@ -22299,6 +22612,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String vcRoomPickFileFailed(String error) {
     return 'ファイルを選択できませんでした: $error';
   }
+
+  @override
+  String get vcRoomDropHint => '離すとルームに共有します';
 
   @override
   String get vcRoomStream => '配信';

@@ -65,6 +65,7 @@
   "vcRoomShareAsLinkLimited": "此帖子限制了公开范围，将以链接形式分享",
   "vcRoomShareAsLinkFailed": "无法获取帖子，将以链接形式分享：{error}",
   "vcRoomPickFileFailed": "无法选择文件：{error}",
+  "vcRoomDropHint": "松开即可分享到房间",
   "vcRoomStream": "直播",
   "vcRoomLiveCardTitle": "{kind}:{title}",
   "vcRoomPeerScreen": "{name} 的屏幕",

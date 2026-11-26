@@ -129,6 +129,8 @@
   "@vcRoomShareAsLinkFailed": {"description": "スナックバー。error は失敗の内容", "placeholders": {"error": {"type": "String"}}},
   "vcRoomPickFileFailed": "ファイルを選択できませんでした: {error}",
   "@vcRoomPickFileFailed": {"description": "スナックバー。error は失敗の内容", "placeholders": {"error": {"type": "String"}}},
+  "vcRoomDropHint": "離すとルームに共有します",
+  "@vcRoomDropHint": {"description": "ASTell のルームにファイルを落とすときの案内"},
   "vcRoomStream": "配信",
   "@vcRoomStream": {"description": "ホストの配信(画面共有と並べる種別の名前)"},
   "vcRoomLiveCardTitle": "{kind}: {title}",

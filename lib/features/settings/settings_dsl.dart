@@ -221,6 +221,19 @@ class SettingsAreaStore extends AsyncNotifier<Map<String, Object?>> {
       debugPrint('applySettings($_short): $e');
     }
   }
+
+  /// まるごと置き換える(設定のプロファイルの読み込み、D-710)。1 回で書く。SNS プラグインの設定には使わない。
+  Future<void> replaceAll(Map<String, Object?> values) async {
+    assert(!_isPlugin);
+    if (!state.hasValue) {
+      try {
+        await future;
+      } catch (_) {}
+    }
+    final next = Map<String, Object?>.unmodifiable(values);
+    state = AsyncData(next);
+    await ref.read(sessionStorageProvider).write(storageKey, jsonEncode(next));
+  }
 }
 
 final settingsAreaProvider = AsyncNotifierProvider.family<SettingsAreaStore, Map<String, Object?>, String>(SettingsAreaStore.new);

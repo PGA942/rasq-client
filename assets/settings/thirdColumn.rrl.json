@@ -1,0 +1,62 @@
+{
+  "schema": "rasq.settings-page/1",
+  "area": "thirdColumn",
+  "title": "@l10n:settingsPagesThirdColumnTitle",
+  "defaults": {
+    "empty": "search"
+  },
+  "root": {
+    "t": "Column",
+    "c": [
+      {
+        "t": "Notice",
+        "p": {
+          "kind": "info",
+          "text": "@l10n:settingsPagesThirdColumnNote"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesThirdColumnEmptySection"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "empty",
+        "p": {
+          "title": "@l10n:settingsPagesThirdColumnSearch",
+          "value": "search",
+          "group": "$.settings.empty"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "empty",
+        "p": {
+          "title": "@l10n:settingsPagesThirdColumnNotifications",
+          "value": "notifications",
+          "group": "$.settings.empty"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "empty",
+        "p": {
+          "title": "@l10n:settingsPagesThirdColumnNone",
+          "value": "none",
+          "group": "$.settings.empty"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      }
+    ]
+  }
+}
