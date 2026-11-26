@@ -10,6 +10,104 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get achievementsTitle => 'Misskey achievements';
+
+  @override
+  String get achievementsShow => 'Show achievements and unlock notices';
+
+  @override
+  String get achievementsEmpty =>
+      'This account has no unlocked achievements yet';
+
+  @override
+  String get achievementsUnlocked => 'Achievement unlocked';
+
+  @override
+  String get achievementsLogin => 'New sign-in';
+
+  @override
+  String get achievementsToken => 'Access token created';
+
+  @override
+  String get achievementsWeb => 'View on the web';
+
+  @override
+  String get achievementsReadError => 'Could not load achievements';
+
+  @override
+  String get achievementsClaimError =>
+      'Could not sync this achievement. Check the Misskey account write permission.';
+
+  @override
+  String get achievementsOpenError => 'Could not open the browser';
+
+  @override
+  String get achievementsDate => 'Unlocked on';
+
+  @override
+  String get achievementsServer => 'Server';
+
+  @override
+  String get achievementsId => 'Achievement ID';
+
+  @override
+  String achievementsMilestone(String kind, String id, String n) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'notes': 'Publish $n notes',
+      'login': 'Sign in on $n days',
+      'following': 'Follow $n accounts',
+      'followers': 'Reach $n followers',
+      'passedSinceAccountCreated': 'Reach account anniversary $n',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String achievementsCondition(String kind, String id) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'noteClipped1': 'Clip a note for the first time',
+      'noteFavorited1': 'Add a note to favorites for the first time',
+      'myNoteFavorited1': 'Have a note favorited for the first time',
+      'profileFilled': 'Fill out your profile',
+      'markedAsCat': 'Mark your profile as a cat',
+      'collectAchievements30': 'Collect 30 achievements',
+      'viewAchievements3min': 'View the achievements list for three minutes',
+      'iLoveMisskey': 'Publish a note expressing love for Misskey',
+      'foundTreasure': 'Find the hidden treasure',
+      'client30min': 'Keep the client open for 30 minutes',
+      'client60min': 'Keep the client open for an hour',
+      'noteDeletedWithin1min': 'Delete your note within one minute',
+      'postedAtLateNight': 'Publish a note between midnight and 4 am',
+      'postedAt0min0sec': 'Publish a note on the hour',
+      'selfQuote': 'Quote one of your own notes',
+      'htl20npm': 'See more than 20 home timeline notes in one minute',
+      'viewInstanceChart': 'View an instance chart',
+      'outputHelloWorldOnScratchpad': 'Print Hello World in the scratchpad',
+      'open3windows': 'Open three windows together',
+      'driveFolderCircularReference':
+          'Try to move a Drive folder inside itself',
+      'reactWithoutRead':
+          'React to a 100-character note within three seconds of publication',
+      'clickedClickHere': 'Click the hidden achievement link',
+      'justPlainLucky': 'Receive a random lucky achievement',
+      'setNameToSyuilo': 'Set your display name to syuilo',
+      'loggedInOnBirthday': 'Sign in on your birthday',
+      'loggedInOnNewYearsDay': 'Sign in on New Year\'s Day',
+      'cookieClicked': 'Click the cookie',
+      'brainDiver': 'Post a link to Brain Diver',
+      'smashTestNotificationButton':
+          'Trigger several test notifications in quick succession',
+      'tutorialCompleted': 'Finish the tutorial',
+      'bubbleGameExplodingHead': 'Make the largest bubble',
+      'bubbleGameDoubleExplodingHead':
+          'Have two of the largest bubbles at once',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get admissionBannerText =>
       'Your account is under review. You can keep using your own SNS accounts as usual. Public features become available once the review passes';
 
@@ -17537,6 +17635,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionsIconGovernment => 'Government';
+
+  @override
+  String get settingsSectionsGuideSafari => 'Enable the RASQ Safari extension';
+
+  @override
+  String get settingsSectionsGuideNotifications => 'Device notification style';
+
+  @override
+  String get settingsSectionsGuideSafariSteps =>
+      'In Settings, open Apps → Safari → Extensions. On older versions, go directly to Safari. Enable RASQ and choose the sites it can access. The video is in Japanese.';
+
+  @override
+  String get settingsSectionsGuideAppleSteps =>
+      'Open Settings → Notifications → RASQ, allow notifications and choose Lock Screen, Notification Center or Banners. The video is in Japanese.';
+
+  @override
+  String get settingsSectionsGuideAndroidSteps =>
+      'Open Settings → Notifications → App notifications → RASQ. Where supported, choose sounds and pop-ups for each category. Names vary by device. The video is in Japanese.';
+
+  @override
+  String get settingsSectionsGuidePlay => 'Play video';
+
+  @override
+  String get settingsSectionsGuidePause => 'Pause video';
+
+  @override
+  String get settingsSectionsGuidePlayPip => 'Watch in picture-in-picture';
+
+  @override
+  String get settingsSectionsGuideOpenSettings => 'Open device settings';
+
+  @override
+  String get settingsSectionsGuidePipUnavailable =>
+      'Could not start picture-in-picture. Check the device’s PiP permission and video playback.';
 
   @override
   String get settingsSecurityAgoJustNow => 'Just now';

@@ -25,8 +25,8 @@ import 'support/fakes.dart';
 void main() {
   test('設定の行き先は通知トークンの画面、ダミーのプッシュ端末トークンは dummy: で始まる', () {
     // 通知の節: アクセストークンの管理 (D-617) → 通知トークンの画面の順。
-    expect(settingsSections['notifications']!.rows[1].route, Routes.settingsTokens);
-    expect(settingsSections['notifications']!.rows[2].route, Routes.settingsNotifyToken);
+    final routes = settingsSections['notifications']!.rows.map((row) => row.route);
+    expect(routes, containsAllInOrder([Routes.settingsTokens, Routes.settingsNotifyToken]));
     expect(dummyPushToken(), startsWith('dummy:'));
     expect(dummyPushToken(), isNot(dummyPushToken()));
   });

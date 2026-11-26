@@ -216,7 +216,7 @@ class ThirdColumnSettingsButton extends ConsumerWidget {
         final box = context.findRenderObject() as RenderBox;
         final anchor = box.localToGlobal(Offset.zero) & box.size;
         final manager = ref.read(overlayManagerProvider);
-        final picked = await manager.showDropdown<String>(id: 'thirdColumn.empty', anchor: anchor, dense: true, items: [
+        final picked = await manager.showDropdown<String>(id: 'thirdColumn.empty', anchor: anchor, dense: true, tetherAnchorChild: Icon(Icons.settings, size: size), items: [
           for (final (v, label) in thirdColumnEmptyChoicesOf(context.l10n)) RasqDropdownItem(label, v, checked: v == empty),
         ]);
         if (picked != null) await ref.read(settingsAreaProvider('thirdColumn').notifier).set('empty', picked);

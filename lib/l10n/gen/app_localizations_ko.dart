@@ -10,6 +10,98 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get achievementsTitle => 'Misskey 업적';
+
+  @override
+  String get achievementsShow => '업적 및 달성 알림 표시';
+
+  @override
+  String get achievementsEmpty => '아직 달성한 업적이 없습니다';
+
+  @override
+  String get achievementsUnlocked => '업적을 달성했습니다';
+
+  @override
+  String get achievementsLogin => '새 로그인';
+
+  @override
+  String get achievementsToken => '액세스 토큰이 생성되었습니다';
+
+  @override
+  String get achievementsWeb => '웹에서 보기';
+
+  @override
+  String get achievementsReadError => '업적을 불러올 수 없습니다';
+
+  @override
+  String get achievementsClaimError => '업적을 동기화할 수 없습니다. 계정 쓰기 권한을 확인하세요.';
+
+  @override
+  String get achievementsOpenError => '브라우저를 열 수 없습니다';
+
+  @override
+  String get achievementsDate => '달성 일시';
+
+  @override
+  String get achievementsServer => '서버';
+
+  @override
+  String get achievementsId => '업적 ID';
+
+  @override
+  String achievementsMilestone(String kind, String id, String n) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'notes': '노트 $n개 게시',
+      'login': '누적 $n일 로그인',
+      'following': '$n명 팔로우',
+      'followers': '팔로워 $n명 달성',
+      'passedSinceAccountCreated': '계정 개설 $n주년',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String achievementsCondition(String kind, String id) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'noteClipped1': '처음으로 노트를 클립',
+      'noteFavorited1': '처음으로 노트를 즐겨찾기에 추가',
+      'myNoteFavorited1': '내 노트가 처음으로 즐겨찾기에 추가됨',
+      'profileFilled': '프로필 작성',
+      'markedAsCat': '프로필에서 고양이 선택',
+      'collectAchievements30': '업적 30개 달성',
+      'viewAchievements3min': '업적 목록을 3분 동안 계속 보기',
+      'iLoveMisskey': 'Misskey에 대한 애정을 노트로 표현',
+      'foundTreasure': '숨겨진 보물 발견',
+      'client30min': '클라이언트를 30분 동안 열어 두기',
+      'client60min': '클라이언트를 한 시간 동안 열어 두기',
+      'noteDeletedWithin1min': '게시한 노트를 1분 안에 삭제',
+      'postedAtLateNight': '자정부터 오전 4시 사이에 게시',
+      'postedAt0min0sec': '정각에 노트 게시',
+      'selfQuote': '내 노트 인용',
+      'htl20npm': '홈 타임라인에 1분간 20개가 넘는 노트가 표시됨',
+      'viewInstanceChart': '서버 차트 보기',
+      'outputHelloWorldOnScratchpad': '스크래치패드에서 Hello World 출력',
+      'open3windows': '창 세 개를 동시에 열기',
+      'driveFolderCircularReference': '드라이브 폴더를 자기 내부로 옮기려 하기',
+      'reactWithoutRead': '100자 이상의 노트 게시 후 3초 이내 반응',
+      'clickedClickHere': '숨겨진 업적 링크 클릭',
+      'justPlainLucky': '무작위 행운 업적 획득',
+      'setNameToSyuilo': '표시 이름을 syuilo로 설정',
+      'loggedInOnBirthday': '생일에 로그인',
+      'loggedInOnNewYearsDay': '새해 첫날 로그인',
+      'cookieClicked': '쿠키 클릭',
+      'brainDiver': 'Brain Diver 링크 게시',
+      'smashTestNotificationButton': '짧은 시간에 알림 테스트 반복',
+      'tutorialCompleted': '튜토리얼 완료',
+      'bubbleGameExplodingHead': '버블 게임에서 가장 큰 버블 만들기',
+      'bubbleGameDoubleExplodingHead': '가장 큰 버블 두 개를 동시에 만들기',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get admissionBannerText =>
       '심사 중입니다. 내 SNS 계정은 지금처럼 사용할 수 있습니다. 공개 기능은 심사를 통과하면 사용할 수 있습니다';
 
@@ -16869,6 +16961,40 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSectionsIconGovernment => '정부';
+
+  @override
+  String get settingsSectionsGuideSafari => 'Safari 확장 활성화';
+
+  @override
+  String get settingsSectionsGuideNotifications => '기기 알림 스타일';
+
+  @override
+  String get settingsSectionsGuideSafariSteps =>
+      '설정 → 앱 → Safari → 확장 프로그램에서 RASQ를 켜고 허용할 사이트를 선택하세요. 이전 OS에서는 설정에서 바로 Safari를 여세요. 영상은 일본어입니다.';
+
+  @override
+  String get settingsSectionsGuideAppleSteps =>
+      '설정 → 알림 → RASQ에서 알림을 허용하고 잠금 화면, 알림 센터, 배너를 선택하세요. 영상은 일본어입니다.';
+
+  @override
+  String get settingsSectionsGuideAndroidSteps =>
+      '설정 → 알림 → 앱 알림 → RASQ에서 카테고리별 소리와 팝업을 선택하세요. 기기에 따라 이름이 다릅니다. 영상은 일본어입니다.';
+
+  @override
+  String get settingsSectionsGuidePlay => '동영상 재생';
+
+  @override
+  String get settingsSectionsGuidePause => '일시 정지';
+
+  @override
+  String get settingsSectionsGuidePlayPip => '작은 창에서 보기';
+
+  @override
+  String get settingsSectionsGuideOpenSettings => '기기 설정 열기';
+
+  @override
+  String get settingsSectionsGuidePipUnavailable =>
+      '작은 창을 열 수 없습니다. 기기의 PiP 권한과 재생 상태를 확인하세요.';
 
   @override
   String get settingsSecurityAgoJustNow => '방금';

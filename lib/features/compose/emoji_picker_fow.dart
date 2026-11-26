@@ -4,6 +4,11 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
+import 'package:rasq_design/rasq_design.dart';
+import '../home/reaction_history.dart';
+import 'compose_providers.dart';
+import 'emoji_prediction.dart';
+import 'emoji_presets.dart';
 import 'emoji_panel.dart';
 
 /// 絵文字ピッカー FOW (widget type): docked, resizable, content behind stays
@@ -17,6 +22,7 @@ Future<void> openEmojiPicker(
   required ValueChanged<String> onPick,
   String? ownerId,
   bool closeOnPick = false,
+  bool compact = false,
   String? title,
   String? predictionContext,
   Map<String, int> existingReactions = const {},
@@ -32,14 +38,7 @@ Future<void> openEmojiPicker(
   List<EmojiPanelSticker>? stickers,
 }) async {
   final manager = ref.read(overlayManagerProvider);
-  // FOW のクロームは 2 系統 (D-055):
-  // ① ヘッダー行系(閉じる/タイトル + 上辺ハンドル) — 通常はこちら。
-  //    リアクションピッカーも現状この系統(投稿のバーの複製は置かない)。
-  // ② アクションバー系([actionBar] 指定時): バー自体が角丸枠の縁 =
-  //    掴めるヘッダー枠になり、ハンドルは反対側の外縁。掴んでいる間は
-  //    ハンドル消失 → 離した位置で上付き/下付き決定。**実物のアクション
-  //    バーへのアンカー付け**(ワイヤーフレーム 1p 左下)は FOW 再設計
-  //    (RRL 拡張)時にこの系統で実装する。
+  // The compact and expanded picker share their owner, anchor and overlay entry.
   final reaction = actionBar != null;
   final resolvedTitle = title ?? appL10n.composeEmojiPickerTitle;
   final spec = FowSpec(
@@ -59,15 +58,10 @@ Future<void> openEmojiPicker(
   // 矩形を受け取り、基本下付き(余白不足で上付き)で張り付く。縦ドラッグで
   // 反転、別カラムへ動かすと壁付き表示へ。
   spec.anchor = anchor;
-  // ボタンから出す (D-517): アクションのボタン(リアクション / コンポーザーの絵文字)から開いたときは、ボタンにつながった形
-  // (FowSpec.tether、D-513)。すぐ選べる絵文字の「その他」からも、同じ元のボタンにつなげ直す。
-  // 検索欄でキーボードが出ても中身の Element は同じ(つながる側が替わっても入力のフォーカスは外れない)。ボタンがキーボードに
-  // 隠れたときは首を外してキーボードの上に置き(TetheredPanel)、閉じればまたつながる。
   if (anchor != null && anchorChild != null) {
-    // 親の FOW(コンポーザー)の中のボタンから下に開くときは、親をパネルの高さぶん持ち上げる(入力欄を覆わない。以前の
-    // 子 FOW のドックと同じ並び: 入力欄 → ツールバー → ピッカー)。
-    spec.tether = FowTether(anchorChild: anchorChild, preferredSide: preferredSide, width: 380, liftOwner: ownerId != null && preferredSide == TetherSide.below);
+    spec.tether = FowTether(anchorChild: anchorChild, preferredSide: preferredSide, width: 380, fitContent: compact);
   }
+  spec.chromeHidden = compact;
   await manager.showFow<void>(
     id: emojiPickerFowId,
     ownerId: ownerId,
@@ -76,16 +70,51 @@ Future<void> openEmojiPicker(
     // (ポップアップは出ない)。
     barrierBehavior: OverlayBarrierBehavior.dismissDiscard,
     spec: spec,
-    builder: (ctx, handle) => EmojiPanel(
-      accountKey: accountKey,
-      predictionContext: predictionContext,
-      existingReactions: existingReactions,
-      actionBar: actionBar,
-      stickers: stickers,
-      spec: actionBar == null ? null : spec,
-      onPick: (e) {
-        onPick(e);
-        if (closeOnPick) handle.close(result: e);
+    builder: (ctx, handle) => ValueListenableBuilder<int>(
+      valueListenable: spec.geometryRev,
+      builder: (_, _, _) {
+        if (spec.chromeHidden) {
+          return Consumer(builder: (context, pickerRef, _) {
+            final custom = pickerRef.watch(customEmojisForProvider(accountKey)).value ?? const [];
+            bool usable(String e) => !e.startsWith(':') || quickEmojiUrl(e, custom) != null;
+            final presets = pickerRef.watch(quickEmojisProvider).where(usable).toSet().take(9).toList();
+            final predicted = predictEmojis(context: predictionContext ?? '', custom: custom,
+              history: pickerRef.watch(reactionHistoryProvider).value ?? const {}, existingReactions: existingReactions,
+              recent: pickerRef.watch(recentEmojiProvider), max: null,
+            ).where((e) => usable(e) && !presets.contains(e)).take(9).toList();
+            return HoldSlidePicker<String>(
+              anchor: anchor, layout: HoldSlideLayout.grid, groupBreak: predicted.length,
+              expandLabel: context.l10n.quickPickEmojiMore,
+              onExpand: () {
+                spec.chromeHidden = false;
+                spec.tether = FowTether(anchorChild: anchorChild, preferredSide: preferredSide, width: 380);
+                spec.geometryRev.value++;
+              },
+              onCancel: handle.cancel,
+              onSelect: (e) {
+                pickerRef.read(recentEmojiProvider.notifier).push(e);
+                onPick(e);
+                handle.close();
+              },
+              items: [
+                for (final e in [...predicted, ...presets]) HoldSlideItem(value: e, key: ValueKey('quickEmoji.$e'),
+                  label: emojiShortName(e), builder: (_, _) => RasqCustomEmoji(url: quickEmojiUrl(e, custom), fallbackText: e, height: 26)),
+              ],
+            );
+          });
+        }
+        return EmojiPanel(
+          accountKey: accountKey,
+          predictionContext: predictionContext,
+          existingReactions: existingReactions,
+          actionBar: actionBar,
+          stickers: stickers,
+          spec: actionBar == null ? null : spec,
+          onPick: (e) {
+            onPick(e);
+            if (closeOnPick) handle.close(result: e);
+          },
+        );
       },
     ),
   );

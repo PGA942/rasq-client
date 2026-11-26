@@ -69,7 +69,7 @@
     "message": "When opening a post"
   },
   "optPostModeNote": {
-    "message": "RASQ has no page for each SNS post, so the destination is the RASQ account page of the post's author."
+    "message": "Misskey, Mastodon and Bluesky posts open directly, including posts by authors without a linked RASQ account."
   },
   "modeRedirect": {
     "message": "Redirect to RASQ immediately"
@@ -81,7 +81,7 @@
     "message": "Do nothing"
   },
   "optOpenIn": {
-    "message": "Open in"
+    "message": "Open profiles in"
   },
   "openInWeb": {
     "message": "Web account page (/@handle)"
@@ -106,12 +106,6 @@
   },
   "kindX": {
     "message": "X"
-  },
-  "optResolveNotes": {
-    "message": "For Misskey notes (/notes/…), ask that server who wrote the note"
-  },
-  "optResolveNotesNote": {
-    "message": "Note URLs do not include the author, so the extension asks the public API of the server you are already viewing. Nothing is sent to the RASQ server."
   },
   "optSectionBanner": {
     "message": "Site access for the bar"
@@ -176,7 +170,22 @@
   "optClearIndex": {
     "message": "Delete the local table"
   },
+  "optSaveFailed": {
+    "message": "Could not save settings. Please try again."
+  },
+  "popupIndexMissing": {
+    "message": "The account index is unavailable. Check the Central URL and site access in extension settings, then sync the index."
+  },
   "optSaved": {
     "message": "Saved"
+  },
+  "postMatch": {
+    "message": "Open this post in RASQ"
+  },
+  "optPostOpenIn": {
+    "message": "Open posts in"
+  },
+  "snsProfileMatch": {
+    "message": "Open this SNS profile in RASQ"
   }
 }

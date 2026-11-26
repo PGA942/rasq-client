@@ -50,6 +50,38 @@ void main() {
   group('TetherOutline(形)', () {
     const button = Offset(180, 100);
 
+    test('リアクションの逆付きの頂点は初期表示の円弧を上下反転した形', () {
+      const anchor = Rect.fromLTWH(158, 78, 44, 44);
+      final lower = TetherOutline(rect: Rect.fromLTWH(30, button.dy + reach, 300, 160),
+          button: button, buttonRadius: r, side: TetherSide.below).path();
+      final upper = TetherOutline(rect: Rect.fromLTWH(30, button.dy - reach - 160, 300, 160),
+          button: button, buttonRadius: r, side: TetherSide.above, buttonBounds: anchor).path();
+      for (var x = -32.0; x <= 32; x += 1) {
+        for (var y = 1.5; y < r + 5; y += 1) {
+          expect(upper.contains(button + Offset(x, y)), lower.contains(button + Offset(x, -y)));
+        }
+      }
+      expect(upper.contains(button + Offset(0, r + 2)), isTrue);
+      expect(upper.contains(button + Offset(10, r + 2)), isFalse);
+    });
+
+    test('逆付きの横長ボタンは左右の端まで一つの輪郭でつながる', () {
+      const anchor = Rect.fromLTWH(60, 180, 180, 38);
+      const panel = Rect.fromLTWH(40, 50, 240, 135);
+      final outline = TetherOutline(rect: panel, button: anchor.center,
+        buttonRadius: r, side: TetherSide.above, buttonBounds: anchor);
+      final path = outline.path();
+      expect(path.computeMetrics().length, 1);
+      for (final x in [anchor.left + 2, anchor.center.dx, anchor.right - 2]) {
+        expect(path.contains(Offset(x, anchor.bottom - 3)), isTrue);
+        expect(path.contains(Offset(x, panel.bottom + 1)), isTrue);
+      }
+      expect(path.contains(anchor.bottomRight + const Offset(5, 5)), isFalse);
+      expect(path.contains(Offset(anchor.right + 12, panel.bottom + 2)), isTrue,
+          reason: 'ボタンの外からパネルに滑らかに広がる肩がある');
+      expect(maxTurn(path), lessThan(.3));
+    });
+
     test('下に開く: 首は上辺から立ち上がってボタンを [clearance] 空けて包み、パネルとひと続きの輪郭になる', () {
       final rect = Rect.fromLTWH(30, button.dy + reach, 300, 200);
       final o = TetherOutline(rect: rect, button: button, buttonRadius: r, side: TetherSide.below);
@@ -299,6 +331,64 @@ void main() {
     expect(spec.moveDx.value, 0);
     expect(spec.moveDy.value, 0);
     expect(tester.getRect(find.byKey(const ValueKey('body'))), isNot(before));
+  });
+
+  testWidgets('画面端のリアクションボタンから離れた見出しを上下に動かしても、同じ幅で反対側に融合する', (tester) async {
+    final manager = OverlayManager();
+    await tester.pumpWidget(MaterialApp(home: OverlayHost(manager: manager, child: const SizedBox.expand())));
+    const anchor = Rect.fromLTWH(28, 280, 40, 40);
+    final spec = FowSpec(title: 'リアクション', anchor: anchor,
+        tether: const FowTether(width: 380, anchorChild: Icon(Icons.add_reaction)));
+    manager.showFow<void>(id: 'fow.emoji', spec: spec, builder: (_, _) => const SizedBox.expand());
+    await tester.pumpAndSettle();
+    final body = find.byKey(kTetherPanelKey);
+    final width = tester.getSize(body).width;
+    final grip = find.byKey(const ValueKey('rasqOverlay.fow.tether.grip'));
+    for (final below in [false, true]) {
+      final title = tester.getCenter(grip);
+      expect(title.dx, greaterThan(anchor.right + 24));
+      final gesture = await tester.startGesture(title);
+      await gesture.moveBy(Offset(0, below ? 24 : -24));
+      await tester.pump();
+      await gesture.moveBy(Offset(0, below ? 86 : -86));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(spec.tether, isNotNull);
+      expect(spec.anchorRing, isFalse);
+      expect(spec.anchorBelow, below);
+      final rect = tester.getRect(body);
+      expect(rect.width, width);
+      expect(below ? rect.top - anchor.center.dy : anchor.center.dy - rect.bottom,
+          inInclusiveRange(0, anchor.height / 2));
+      expect(tester.getRect(find.byKey(const ValueKey('rasqOverlay.tether.hit'))).contains(anchor.center), isTrue);
+    }
+  });
+
+  testWidgets('カラムを離れた間は元のボタンを囲み、戻ると元の側と幅で再融合する', (tester) async {
+    final manager = OverlayManager();
+    await tester.pumpWidget(MaterialApp(home: OverlayHost(manager: manager,
+        fowColumns: (_) => const [FowColumnSlot(x: 0, width: 400), FowColumnSlot(x: 400, width: 400)],
+        child: const SizedBox.expand())));
+    const anchor = Rect.fromLTWH(170, 270, 40, 40);
+    final spec = FowSpec(title: 'リアクション', anchor: anchor, anchorBelow: false,
+        tether: const FowTether(width: 300, anchorChild: Icon(Icons.add_reaction)));
+    manager.showFow<void>(id: 'reaction', spec: spec, builder: (_, _) => const SizedBox.expand());
+    await tester.pumpAndSettle();
+    final body = find.byKey(kTetherPanelKey);
+    final before = tester.getRect(body);
+    await tester.drag(find.text('リアクション'), const Offset(370, 0));
+    await tester.pumpAndSettle();
+    final ring = find.byKey(const ValueKey('rasqOverlay.fow.ring.reaction'));
+    expect(tester.getCenter(ring), anchor.center);
+    expect(find.byKey(kTetherPanelKey), findsNothing);
+    expect(tester.getCenter(find.text('リアクション')).dx, greaterThan(400));
+    await tester.drag(find.text('リアクション'), const Offset(-370, 0));
+    await tester.pumpAndSettle();
+    expect(spec.columnIndex, 0);
+    expect(spec.anchorRing, isFalse);
+    expect(tester.getRect(body), before);
+    expect(ring, findsNothing);
   });
 
   testWidgets('ボタンにつながった FOW: 見出しのボタンを押すだけなら、つながったまま', (tester) async {

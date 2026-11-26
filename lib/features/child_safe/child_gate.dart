@@ -227,7 +227,7 @@ class ChildGate {
           for (final n in items)
             n.post == null || !postHidden(n.post!)
                 ? n
-                : NotificationItem(id: n.id, account: n.account, kind: n.kind, createdAt: n.createdAt, actors: n.actors, reaction: n.reaction, read: n.read, reactionsByActor: n.reactionsByActor, title: n.title, body: n.body, icon: n.icon, emojis: n.emojis),
+                : NotificationItem(id: n.id, account: n.account, kind: n.kind, createdAt: n.createdAt, actors: n.actors, reaction: n.reaction, read: n.read, reactionsByActor: n.reactionsByActor, title: n.title, body: n.body, systemType: n.systemType, achievementId: n.achievementId, icon: n.icon, emojis: n.emojis),
         ];
 
   /// 投稿の詳細を開けない理由。開けるなら null。

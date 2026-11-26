@@ -10,6 +10,98 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get achievementsTitle => 'Misskey 成就';
+
+  @override
+  String get achievementsShow => '显示成就和解锁通知';
+
+  @override
+  String get achievementsEmpty => '此账号尚未解锁任何成就';
+
+  @override
+  String get achievementsUnlocked => '已解锁成就';
+
+  @override
+  String get achievementsLogin => '有新的登录';
+
+  @override
+  String get achievementsToken => '已创建访问令牌';
+
+  @override
+  String get achievementsWeb => '在网页版查看';
+
+  @override
+  String get achievementsReadError => '无法加载成就';
+
+  @override
+  String get achievementsClaimError => '无法同步成就。请检查账号写入权限。';
+
+  @override
+  String get achievementsOpenError => '无法打开浏览器';
+
+  @override
+  String get achievementsDate => '解锁时间';
+
+  @override
+  String get achievementsServer => '服务器';
+
+  @override
+  String get achievementsId => '成就 ID';
+
+  @override
+  String achievementsMilestone(String kind, String id, String n) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'notes': '发布 $n 条笔记',
+      'login': '累计登录 $n 天',
+      'following': '关注 $n 人',
+      'followers': '达到 $n 位关注者',
+      'passedSinceAccountCreated': '账号注册满 $n 周年',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String achievementsCondition(String kind, String id) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'noteClipped1': '首次将笔记加入收藏夹',
+      'noteFavorited1': '首次将笔记加入最爱',
+      'myNoteFavorited1': '自己的笔记首次被加入最爱',
+      'profileFilled': '填写个人资料',
+      'markedAsCat': '将账号标记为猫',
+      'collectAchievements30': '解锁 30 项成就',
+      'viewAchievements3min': '连续浏览成就列表三分钟',
+      'iLoveMisskey': '发笔记表达对 Misskey 的喜爱',
+      'foundTreasure': '发现隐藏的宝藏',
+      'client30min': '保持客户端开启 30 分钟',
+      'client60min': '保持客户端开启一小时',
+      'noteDeletedWithin1min': '发布笔记后一分钟内删除',
+      'postedAtLateNight': '在凌晨零点至四点间发布笔记',
+      'postedAt0min0sec': '在整点发布笔记',
+      'selfQuote': '引用自己的笔记',
+      'htl20npm': '首页时间线一分钟内出现超过 20 条笔记',
+      'viewInstanceChart': '查看服务器图表',
+      'outputHelloWorldOnScratchpad': '在草稿工具中输出 Hello World',
+      'open3windows': '同时打开三个窗口',
+      'driveFolderCircularReference': '尝试将云盘文件夹移入自身',
+      'reactWithoutRead': '在百字以上笔记发布三秒内回应',
+      'clickedClickHere': '点击隐藏的成就链接',
+      'justPlainLucky': '随机抽中幸运成就',
+      'setNameToSyuilo': '把显示名称设为 syuilo',
+      'loggedInOnBirthday': '生日当天登录',
+      'loggedInOnNewYearsDay': '元旦登录',
+      'cookieClicked': '点击饼干',
+      'brainDiver': '发布 Brain Diver 的链接',
+      'smashTestNotificationButton': '短时间内多次测试通知',
+      'tutorialCompleted': '完成教程',
+      'bubbleGameExplodingHead': '在泡泡游戏中造出最大的泡泡',
+      'bubbleGameDoubleExplodingHead': '同时拥有两个最大的泡泡',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get admissionBannerText => '正在审核中。你可以照常使用自己的 SNS 账号。审核通过后即可使用公开功能';
 
   @override
@@ -16611,6 +16703,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsIconGovernment => '政府';
 
   @override
+  String get settingsSectionsGuideSafari => '启用 Safari 扩展';
+
+  @override
+  String get settingsSectionsGuideNotifications => '设备通知样式';
+
+  @override
+  String get settingsSectionsGuideSafariSteps =>
+      '打开设置 → App → Safari → 扩展，启用 RASQ 并选择允许的网站。旧版系统可从设置直接进入 Safari。视频为日文。';
+
+  @override
+  String get settingsSectionsGuideAppleSteps =>
+      '打开设置 → 通知 → RASQ，允许通知并选择锁定屏幕、通知中心或横幅。视频为日文。';
+
+  @override
+  String get settingsSectionsGuideAndroidSteps =>
+      '打开设置 → 通知 → 应用通知 → RASQ，可按类别选择声音或弹窗。名称因设备而异。视频为日文。';
+
+  @override
+  String get settingsSectionsGuidePlay => '播放视频';
+
+  @override
+  String get settingsSectionsGuidePause => '暂停视频';
+
+  @override
+  String get settingsSectionsGuidePlayPip => '在画中画中观看';
+
+  @override
+  String get settingsSectionsGuideOpenSettings => '打开设备设置';
+
+  @override
+  String get settingsSectionsGuidePipUnavailable => '无法启动画中画。请检查画中画权限和视频播放状态。';
+
+  @override
   String get settingsSecurityAgoJustNow => '刚刚';
 
   @override
@@ -22476,6 +22601,98 @@ class AppLocalizationsZh extends AppLocalizations {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get achievementsTitle => 'Misskey 成就';
+
+  @override
+  String get achievementsShow => '顯示成就與解鎖通知';
+
+  @override
+  String get achievementsEmpty => '此帳號尚未解鎖任何成就';
+
+  @override
+  String get achievementsUnlocked => '已解鎖成就';
+
+  @override
+  String get achievementsLogin => '有新的登入';
+
+  @override
+  String get achievementsToken => '已建立存取權杖';
+
+  @override
+  String get achievementsWeb => '在網頁版查看';
+
+  @override
+  String get achievementsReadError => '無法載入成就';
+
+  @override
+  String get achievementsClaimError => '無法同步成就。請檢查帳號寫入權限。';
+
+  @override
+  String get achievementsOpenError => '無法開啟瀏覽器';
+
+  @override
+  String get achievementsDate => '解鎖時間';
+
+  @override
+  String get achievementsServer => '伺服器';
+
+  @override
+  String get achievementsId => '成就 ID';
+
+  @override
+  String achievementsMilestone(String kind, String id, String n) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'notes': '發佈 $n 則筆記',
+      'login': '累計登入 $n 天',
+      'following': '追蹤 $n 人',
+      'followers': '達到 $n 位追蹤者',
+      'passedSinceAccountCreated': '帳號註冊滿 $n 週年',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String achievementsCondition(String kind, String id) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'noteClipped1': '首次將筆記加入收藏集',
+      'noteFavorited1': '首次將筆記加入最愛',
+      'myNoteFavorited1': '自己的筆記首次被加入最愛',
+      'profileFilled': '填寫個人資料',
+      'markedAsCat': '將帳號標記為貓',
+      'collectAchievements30': '解鎖 30 項成就',
+      'viewAchievements3min': '連續瀏覽成就清單三分鐘',
+      'iLoveMisskey': '發筆記表達對 Misskey 的喜愛',
+      'foundTreasure': '發現隱藏的寶藏',
+      'client30min': '保持用戶端開啟 30 分鐘',
+      'client60min': '保持用戶端開啟一小時',
+      'noteDeletedWithin1min': '發佈筆記後一分鐘內刪除',
+      'postedAtLateNight': '在凌晨零時至四時間發佈筆記',
+      'postedAt0min0sec': '在整點發佈筆記',
+      'selfQuote': '引用自己的筆記',
+      'htl20npm': '首頁時間軸一分鐘內出現超過 20 則筆記',
+      'viewInstanceChart': '查看伺服器圖表',
+      'outputHelloWorldOnScratchpad': '在草稿工具中輸出 Hello World',
+      'open3windows': '同時開啟三個視窗',
+      'driveFolderCircularReference': '嘗試將雲端資料夾移入自身',
+      'reactWithoutRead': '在百字以上筆記發佈三秒內回應',
+      'clickedClickHere': '點擊隱藏的成就連結',
+      'justPlainLucky': '隨機抽中幸運成就',
+      'setNameToSyuilo': '將顯示名稱設為 syuilo',
+      'loggedInOnBirthday': '生日當天登入',
+      'loggedInOnNewYearsDay': '元旦登入',
+      'cookieClicked': '點擊餅乾',
+      'brainDiver': '發佈 Brain Diver 的連結',
+      'smashTestNotificationButton': '短時間內多次測試通知',
+      'tutorialCompleted': '完成教學',
+      'bubbleGameExplodingHead': '在泡泡遊戲中造出最大的泡泡',
+      'bubbleGameDoubleExplodingHead': '同時擁有兩個最大的泡泡',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get admissionBannerText => '正在審核中。你可以照常使用自己的 SNS 帳號。審核通過後即可使用公開功能';
@@ -38269,6 +38486,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsIconGovernment => '政府';
+
+  @override
+  String get settingsSectionsGuideSafari => '啟用 Safari 延伸功能';
+
+  @override
+  String get settingsSectionsGuideNotifications => '裝置通知樣式';
+
+  @override
+  String get settingsSectionsGuideSafariSteps =>
+      '打開設定 → App → Safari → 延伸功能，啟用 RASQ 並選擇允許的網站。舊版系統可從設定直接開啟 Safari。影片為日文。';
+
+  @override
+  String get settingsSectionsGuideAppleSteps =>
+      '打開設定 → 通知 → RASQ，允許通知並選擇鎖定畫面、通知中心或橫幅。影片為日文。';
+
+  @override
+  String get settingsSectionsGuideAndroidSteps =>
+      '打開設定 → 通知 → 應用程式通知 → RASQ，可依類別選擇音效或彈出視窗。名稱依裝置而異。影片為日文。';
+
+  @override
+  String get settingsSectionsGuidePlay => '播放影片';
+
+  @override
+  String get settingsSectionsGuidePause => '暫停影片';
+
+  @override
+  String get settingsSectionsGuidePlayPip => '以子母畫面觀看';
+
+  @override
+  String get settingsSectionsGuideOpenSettings => '開啟裝置設定';
+
+  @override
+  String get settingsSectionsGuidePipUnavailable => '無法啟動子母畫面。請檢查權限及影片播放狀態。';
 
   @override
   String get settingsSecurityAgoJustNow => '剛剛';

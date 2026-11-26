@@ -11,7 +11,21 @@ import 'settings_pages.dart' show MisskeyAccountSettings;
 import 'l10n.dart';
 
 /// Authenticated Misskey session.
-class MisskeySession extends SnsSessionBase {
+class MisskeySession extends SnsSessionBase implements AchievementSession {
+
+  @override
+  Future<AccountAchievements> achievements() async {
+    final profile = await api.callMap('i');
+    final items = profile['achievements'] is List ? profile['achievements'] :
+        await api.callList('users/achievements', {'userId': profile['id']});
+    return AccountAchievements.fromWire({'items': items, 'notesCount': profile['notesCount']});
+  }
+
+  @override
+  Future<void> claimAchievement(String name) async {
+    await api.call('i/claim-achievement', {'name': name});
+  }
+
   MisskeySession(this.session, {http.Client? client, List<ActionDescriptor>? actions})
       : api = MisskeyApi(session.account.instance, token: session.token, client: client),
         _customActions = actions;

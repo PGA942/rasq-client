@@ -10,13 +10,12 @@ export const DEFAULTS = Object.freeze({
   enabled: true,
   /** アカウントのページを開いたとき: すぐ飛ばす。 */
   accountMode: 'redirect',
-  /** 投稿を開いたとき: 帯だけ(RASQ に投稿ごとのページが無く、飛ばすとアカウントページになって投稿を見失うため)。 */
+  /** 投稿を開いたときは元のページにボタンを出す。 */
   postMode: 'banner',
   /** 飛ばす先: Web のアカウントページ(`/@handle`)。アプリが無くても開け、ページの上から「アプリで開く」も選べる。 */
   openIn: 'web',
   kinds: Object.freeze({ misskey: true, mastodon: true, bluesky: true, x: true }),
-  /** Misskey のノート(URL に作者が無い)の作者を、そのノートのサーバーの公開 API で引く。 */
-  resolveMisskeyNotes: true,
+  postOpenIn: 'app',
   centralUrl: DEFAULT_CENTRAL_URL,
   /** 飛ばさないサイト(ホスト名、小文字)。 */
   excludedHosts: Object.freeze([]),
@@ -54,7 +53,7 @@ export function normalizeSettings(raw) {
     postMode: pick(r.postMode, MODES, DEFAULTS.postMode),
     openIn: pick(r.openIn, OPEN_IN, DEFAULTS.openIn),
     kinds,
-    resolveMisskeyNotes: typeof r.resolveMisskeyNotes === 'boolean' ? r.resolveMisskeyNotes : DEFAULTS.resolveMisskeyNotes,
+    postOpenIn: pick(r.postOpenIn, ['webClient', 'app'], r.openIn === 'webClient' ? 'webClient' : DEFAULTS.postOpenIn),
     centralUrl: normalizeCentralUrl(r.centralUrl) ?? DEFAULTS.centralUrl,
     excludedHosts: hosts,
   };

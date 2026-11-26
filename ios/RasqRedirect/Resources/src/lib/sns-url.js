@@ -8,8 +8,7 @@
 // - Bluesky: `bluesky:<handle か did>`(PDS のホストは URL に出ないので入れない)。
 // - X: `x:<screen name>`。
 //
-// 返り値: `{ kind, cid, page, host }` / Misskey のノート(作者が URL に無い)は `{ kind: 'fedi', page: 'post',
-// host, misskeyNoteId }`(cid は無い。作者は呼び出し側がその SNS の公開 API で引く)/ 当たらなければ null。
+// Account pages carry a lookup ID. Supported posts carry the validated RASQ open-link fragment.
 
 export const BLUESKY_HOSTS = new Set(['bsky.app', 'staging.bsky.app', 'main.bsky.dev']);
 export const X_HOSTS = new Set(['x.com', 'www.x.com', 'mobile.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com']);
@@ -36,11 +35,11 @@ const X_RESERVED = new Set([
 const FEDI_USER = /^[A-Za-z0-9_](?:[A-Za-z0-9_.-]{0,62}[A-Za-z0-9_])?$/;
 const DOMAIN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
 const DIGITS = /^[0-9]{1,30}$/;
-const ALNUM = /^[A-Za-z0-9]{1,40}$/;
+const ALNUM = /^[A-Za-z0-9]{1,64}$/;
 const X_USER = /^[A-Za-z0-9_]{1,15}$/;
 const BSKY_HANDLE = /^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
-const BSKY_DID = /^did:(?:plc:[a-z2-7]{24}|web:[a-z0-9.:-]{3,253})$/;
-const BSKY_RKEY = /^[A-Za-z0-9._:~-]{1,512}$/;
+const BSKY_DID = /^did:(?:plc:[a-z2-7]{24}|web:[a-z0-9.-]{3,253})$/;
+const BSKY_RKEY = /^[A-Za-z0-9_~-]{1,64}$/;
 
 function segments(u) {
   return u.pathname.split('/').filter((s) => s.length > 0).map((s) => {
@@ -70,7 +69,7 @@ export function parseSnsUrl(url) {
   try { u = new URL(url); } catch { return null; }
   if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
   const host = u.hostname.toLowerCase();
-  if (!host || u.username || u.password) return null;
+  if (!host || u.username || u.password || u.port) return null;
   const segs = segments(u);
 
   if (BLUESKY_HOSTS.has(host)) return parseBluesky(segs, host);
@@ -85,7 +84,7 @@ function parseBluesky(segs, host) {
   if (!BSKY_HANDLE.test(actor) && !BSKY_DID.test(actor)) return null;
   const cid = `bluesky:${actor}`;
   if (segs.length === 2) return { kind: 'bluesky', cid, page: 'account', host };
-  if (segs.length === 4 && segs[2] === 'post' && BSKY_RKEY.test(segs[3])) return { kind: 'bluesky', cid, page: 'post', host };
+  if (segs.length === 4 && segs[2] === 'post' && BSKY_RKEY.test(segs[3])) return { kind: 'bluesky', cid, page: 'post', host, fragment: `p/bluesky/bsky.app/${actor}/${segs[3]}` };
   return null;
 }
 
@@ -106,43 +105,18 @@ function parseFedi(segs, host) {
     const acct = parseFediAcct(segs[0], host);
     if (!acct) return null;
     const cid = fediCid(acct.user, acct.domain);
-    if (segs.length === 1) return { kind: 'fedi', cid, page: 'account', host };
-    if (segs.length === 2 && DIGITS.test(segs[1])) return { kind: 'fedi', cid, page: 'post', host };
+    if (segs.length === 1 || (segs.length === 2 && segs[1] === 'overview')) return { kind: 'fedi', cid, page: 'account', host };
+    if (segs.length === 2 && DIGITS.test(segs[1])) return { kind: 'mastodon', cid, page: 'post', host, fragment: `p/mastodon/${host}/${segs[1]}/${segs[0].slice(1)}` };
     return null;
   }
   if (segs[0] === 'users' && segs.length >= 2 && FEDI_USER.test(segs[1])) {
     const cid = fediCid(segs[1], host);
     if (segs.length === 2) return { kind: 'fedi', cid, page: 'account', host };
-    if (segs.length === 4 && segs[2] === 'statuses' && DIGITS.test(segs[3])) return { kind: 'fedi', cid, page: 'post', host };
+    if (segs.length === 4 && segs[2] === 'statuses' && DIGITS.test(segs[3])) return { kind: 'mastodon', cid, page: 'post', host, fragment: `p/mastodon/${host}/${segs[3]}/${segs[1]}` };
     return null;
   }
   if (segs.length === 2 && segs[0] === 'notes' && ALNUM.test(segs[1])) {
-    return { kind: 'fedi', page: 'post', host, misskeyNoteId: segs[1] };
+    return { kind: 'misskey', page: 'post', host, fragment: `p/misskey/${host}/${segs[1]}` };
   }
   return null;
-}
-
-/**
- * Misskey のノートの作者を、そのノートのサーバーの公開 API(`POST /api/notes/show`)で引く。
- * そのサーバーはもう閲覧を知っているので、新しく漏れるものは無い。RASQ のサーバーには何も送らない。
- * 引けなければ null。
- */
-export async function resolveMisskeyNoteAuthor(host, noteId, fetchFn = fetch) {
-  try {
-    const res = await fetchFn(`https://${host}/api/notes/show`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ noteId }),
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-    });
-    if (!res.ok) return null;
-    const j = await res.json();
-    const user = j?.user?.username;
-    const domain = (j?.user?.host ?? host);
-    if (typeof user !== 'string' || !FEDI_USER.test(user) || typeof domain !== 'string' || !DOMAIN.test(domain.toLowerCase())) return null;
-    return fediCid(user, domain);
-  } catch {
-    return null;
-  }
 }

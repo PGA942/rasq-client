@@ -26,6 +26,7 @@ import '../post/post_menu.dart';
 import '../home/timeline_providers.dart';
 import '../compose/post_video.dart' show isAudioMedia;
 import 'video_player.dart';
+import 'native_video_pip.dart';
 import 'viewer_plugin_overlay.dart';
 import 'viewer_sequence.dart';
 
@@ -521,12 +522,34 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
   }
 
   /// PiP (D-204): ビューワーを閉じてインライン再生 FOW を同じ位置から開く。
-  void _toPip() {
+  bool _startingPip = false;
+
+  Future<void> _toPip() async {
     final i = _page.value;
     final m = _mediaAt(i);
     if (m.type != MediaType.video || _gate(i) != _ViewerGate.open) return;
     final manager = ref.read(overlayManagerProvider);
     final at = VideoPrefs.pipKeepPosition ? _sessions[i]?.position : null; // 再生位置の引き継ぎ (D-238 の設定)
+    if (NativeVideoPip.isMobile) {
+      if (_startingPip) return;
+      _startingPip = true;
+      final session = _sessions[i];
+      final resume = session?.playing ?? false;
+      try {
+        await session?.pause();
+        if (!mounted) return;
+        final ok = await NativeVideoPip.start(url: m.url, cachedFile: session?.cachedFile,
+            position: at ?? Duration.zero, speed: session?.speed ?? VideoPrefs.defaultSpeed);
+        if (!mounted) return;
+        if (ok) {
+          if (ModalRoute.of(context)?.isCurrent == true) await Navigator.of(context).maybePop();
+        } else {
+          if (resume && i == _page.value) await session?.play();
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.settingsSectionsGuidePipUnavailable)));
+        }
+      } finally { _startingPip = false; }
+      return;
+    }
     final post = _post;
     Navigator.of(context).maybePop();
     WidgetsBinding.instance.addPostFrameCallback((_) => showVideoFowWith(manager, m, post: post, startAt: at));

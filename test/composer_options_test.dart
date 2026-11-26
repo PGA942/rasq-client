@@ -56,6 +56,11 @@ void main() {
     // 公開範囲 → ホーム
     await tester.tap(find.byTooltip('公開範囲: パブリック'));
     await tester.pumpAndSettle();
+    final visibility = find.byKey(const ValueKey('composer.visibility.tether'));
+    final panel = tester.widget<TetheredPanel>(visibility);
+    expect(panel.preferredSide, TetherSide.above);
+    expect(tester.getRect(find.descendant(of: visibility, matching: find.byKey(kTetherPanelKey))).center.dy,
+        lessThan(panel.anchor.center.dy));
     await tester.tap(find.text('ホーム').last);
     await tester.pumpAndSettle();
     expect(find.byTooltip('公開範囲: ホーム'), findsOneWidget);
@@ -101,10 +106,10 @@ void main() {
     expect(find.text('x2'), findsOneWidget);
     expect(find.text('2倍に拡大'), findsOneWidget);
 
-    // 親子 FOW (D-067 → 2026-11-23): 下付きのコンポーザーのアクションバーから出すピッカーは、コンポーザーの**上**に積む
-    // (コンポーザーは持ち上げない)。入力部はピッカーに被らない。
-    expect(tester.getBottomLeft(find.byType(MfmPickerPanel)).dy,
-        lessThanOrEqualTo(tester.getTopLeft(find.byType(TextField).first).dy + 1));
+    final editor = tester.getRect(find.byKey(const ValueKey('composer.input')));
+    final panel = tester.getRect(find.byType(MfmPickerPanel));
+    expect(panel.overlaps(editor), isTrue);
+    expect(panel.bottom, lessThan(tester.getCenter(find.byTooltip('MFM')).dy));
     await tester.scrollUntilVisible(find.text('rotate'), 80, scrollable: find.descendant(of: find.byType(MfmPickerPanel), matching: find.byType(Scrollable)));
     await tester.ensureVisible(find.text('rotate'));
     await tester.pumpAndSettle();
@@ -145,7 +150,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('MFM'));
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(find.byType(MfmPickerPanel)).dy, greaterThanOrEqualTo(spec.laidOut!.bottom - 1), reason: 'ピッカーはコンポーザーの下');
+    final panel = tester.getRect(find.byType(MfmPickerPanel));
+    expect(panel.top, greaterThan(tester.getCenter(find.byTooltip('MFM')).dy));
+    expect(panel.overlaps(spec.laidOut!), isTrue, reason: 'アクションバーから本文に重なる');
   });
 
   testWidgets(r'MFM の予測タイル: $[ を打つと関数の候補、押すと $[name と閉じの ]。プレビューは投稿の形で、ボタンにつながった FOW', (tester) async {

@@ -21,7 +21,17 @@ typedef WasmSnsInvoke = Future<Map<String, dynamic>> Function(String fn, Map<Str
 /// v1 は `timeline` のみ — 以降の関数(thread / createPost / performAction
 /// …)は同じ形で 1 本ずつ増やす。未実装は [UnsupportedError] のまま
 /// (ホストが UI を隠す既定動作)。
-class WasmSnsSession extends SnsSessionBase {
+class WasmSnsSession extends SnsSessionBase implements AchievementSession {
+
+  @override
+  Future<AccountAchievements> achievements() async =>
+      AccountAchievements.fromWire(await _call('sns.achievements', const {}));
+
+  @override
+  Future<void> claimAchievement(String name) async {
+    await _call('sns.claimAchievement', {'name': name});
+  }
+
   WasmSnsSession({required this.account, required WasmSnsInvoke invoke, this.pluginId = 'wasm', this.extraArgs = const {}, Future<void> Function()? onClose})
       : _invoke = invoke, // ignore: prefer_initializing_formals
         // ignore: prefer_initializing_formals

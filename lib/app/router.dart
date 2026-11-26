@@ -30,6 +30,7 @@ import '../features/media/viewer_sequence.dart';
 import '../features/login/bluesky_login_screen.dart';
 import '../features/login/mixi2_login_screen.dart';
 import '../features/plugins/pro_media_editor_screen.dart';
+import '../features/settings/system_video_guide.dart';
 import '../features/settings/column_layout_screen.dart';
 import '../features/settings/language_screen.dart';
 import '../features/compose/quick_emoji_picker.dart';
@@ -540,6 +541,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: 'emom', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const EmomThresholdScreen()),
             GoRoute(path: 'columns', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ColumnLayoutScreen()),
             GoRoute(path: 'language', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const LanguageSettingsScreen()),
+            for (final guide in SystemVideoGuide.values)
+              GoRoute(path: 'system-guide/${guide.asset}', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => SystemVideoGuideScreen(guide: guide)),
             GoRoute(path: 'quick-emoji', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const QuickEmojiSettingsScreen()),
             GoRoute(path: 'theme', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ThemeSettingsScreen()),
             GoRoute(path: 'theme-muted', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const MutedThemesScreen()),

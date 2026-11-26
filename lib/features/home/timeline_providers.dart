@@ -1,3 +1,4 @@
+import '../notifications/misskey_achievements.dart' show achievementTrackerProvider;
 import '../post/post_bookmark_button.dart' show keepKnownBookmarks;
 import '../settings/blocked_words.dart' show blockedWordMatcherProvider, blockedWordsSignatureProvider;
 import '../../backend/orgate_client.dart';
@@ -754,6 +755,9 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       final r = await session.performAction(action.id, post.id, args: {...args, 'undo': undo});
       // どのアカウントでこの相手と関わったか (D-280: 共有 / リノートに使うアカウントの予測の材料)。
       if (!undo) ref.read(accountAffinityProvider.notifier).record(post).ignore();
+      if (!undo && r.done && action.id == 'favorite' && session.account.kind == SnsKind.misskey) {
+        ref.read(achievementTrackerProvider(session.account))?.recordOnce('noteFavorited1');
+      }
       store.apply(post.key, action.id, ActionState(done: r.done, count: r.count ?? before.count, iconUrl: action.iconPerPost ? (r.icon?.url ?? before.iconUrl) : null, iconText: action.iconPerPost ? (r.icon?.text ?? (r.icon?.url != null ? null : before.iconText)) : null));
     } catch (e) {
       store.apply(post.key, action.id, before);

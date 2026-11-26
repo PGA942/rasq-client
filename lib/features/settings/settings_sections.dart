@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../app/feature_flags.dart';
 import '../../app/router.dart';
 import '../../l10n/l10n.dart';
@@ -39,6 +41,8 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     SettingsRow(l.settingsSectionsPluginsComposerTitle, route: '/settings/dsl/plugins.composer'),
     SettingsRow(l.settingsSectionsPluginsTimelineTitle, route: '/settings/dsl/plugins.timeline'),
     SettingsRow(l.settingsSectionsPluginsStoreTitle, subtitle: l.settingsSectionsPluginsStoreSubtitle, route: Routes.store),
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS)
+      SettingsRow(l.settingsSectionsGuideSafari, route: '/settings/system-guide/ios-safari'),
     SettingsRow(l.webLoginSettingsTitle, subtitle: l.webLoginSettingsRowSubtitle, route: Routes.settingsWebLogin),
     SettingsRow(l.settingsSectionsPluginsTelemetryTitle, subtitle: l.settingsSectionsPluginsTelemetrySubtitle, detail: l.settingsSectionsPluginsTelemetryDetail, route: '/settings/dsl/plugins.telemetry'),
   ]),
@@ -106,6 +110,9 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     SettingsRow(l.settingsSectionsRaiGraphTitle, route: '/settings/dsl/rai'),
   ]),
   'notifications': SettingsSection(l.settingsSectionsNotificationsTitle, [
+    if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android))
+      SettingsRow(l.settingsSectionsGuideNotifications, route: defaultTargetPlatform == TargetPlatform.iOS
+          ? '/settings/system-guide/ios-notifications' : '/settings/system-guide/android-notifications'),
     SettingsRow(l.settingsSectionsNotificationsProfileTitle, route: 'notificationPrefs'),
     // アクセストークンの管理 (D-617): 通知のトークンも、預けた鍵も、ここから。
     SettingsRow(l.settingsTokensTitle, subtitle: l.settingsTokensRowSubtitle, route: Routes.settingsTokens),
