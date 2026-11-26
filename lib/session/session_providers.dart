@@ -19,6 +19,7 @@ import '../features/plugins/fetch_shape_telemetry.dart';
 import '../features/child_safe/child_safe_policy.dart' show ChildSafeSnsAllow;
 import '../features/child_safe/child_safe_providers.dart' show childSnsAllowProvider;
 import '../l10n/l10n.dart';
+import '../text/inline_spans.dart' show InlineSpans;
 
 /// wasm SNS サンプルの pluginId(dev「実登録」とレジストリ解決で共用)。
 const wasmSamplePluginId = 'misskey-wasm-sample';
@@ -523,19 +524,43 @@ final _meProvider = FutureProvider<UserSummary?>((ref) async {
 class EmojiCache extends Notifier<Map<String, Uri?>> {
   final Set<String> _inflight = {};
 
+  /// 見つからなかった時刻 (D-703)。見つからない(null)も覚えるが、[retryAfter] を過ぎたらもう一度問い合わせる
+  /// (サーバーの絵文字の一覧を読めなかった / あとで足された絵文字が、アプリを閉じるまで出ないままにならないように)。
+  final Map<String, DateTime> _missedAt = {};
+  static const retryAfter = Duration(minutes: 3);
+
   @override
   Map<String, Uri?> build() {
     ref.watch(currentAccountProvider); // reset per account
     _inflight.clear();
     _pending.clear();
+    _missedAt.clear();
+    // 描くときに足りない絵文字を問い合わせる (D-703)。
+    void missing(String code) {
+      try {
+        request([code]);
+      } catch (_) {
+        // 捨てた入れ物(テストの後片付けなど)からは問い合わせない。
+      }
+    }
+
+    InlineSpans.onMissingEmoji = missing;
+    ref.onDispose(() {
+      if (InlineSpans.onMissingEmoji == missing) InlineSpans.onMissingEmoji = null;
+    });
     return const {};
   }
 
   void request(Iterable<String> shortcodes) {
     final session = ref.read(currentSnsSessionProvider);
     if (session == null) return;
+    final now = DateTime.now();
     for (final code in shortcodes) {
-      if (state.containsKey(code) || _inflight.contains(code)) continue;
+      if (code.isEmpty || _inflight.contains(code)) continue;
+      if (state.containsKey(code)) {
+        final missed = state[code] == null ? _missedAt[code] : null;
+        if (missed == null || now.difference(missed) < retryAfter) continue;
+      }
       _inflight.add(code);
       session.emojiUrl(code).then((u) => _resolved(code, u)).catchError((_) => _resolved(code, null));
     }
@@ -547,6 +572,11 @@ class EmojiCache extends Notifier<Map<String, Uri?>> {
 
   void _resolved(String code, Uri? url) {
     _inflight.remove(code);
+    if (url == null) {
+      _missedAt[code] = DateTime.now();
+    } else {
+      _missedAt.remove(code);
+    }
     _pending[code] = url;
     if (_flushQueued) return;
     _flushQueued = true;

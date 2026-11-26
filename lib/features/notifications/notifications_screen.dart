@@ -518,6 +518,9 @@ class _Reaction extends StatelessWidget {
     if (r.startsWith(':') && r.endsWith(':') && r.length > 2) {
       final code = r.substring(1, r.length - 1);
       final url = remote[code] ?? remote[code.replaceAll('@.', '')] ?? emojis[code] ?? emojis[code.replaceAll('@.', '')];
+      // まだ問い合わせていないサーバーの絵文字 (D-703): 問い合わせる(届けば表が替わって描き直す)。ほかのサーバーの絵文字は投稿の reactionEmojis から。
+      final bare = code.replaceAll('@.', '');
+      if (url == null && !bare.contains('@') && !emojis.containsKey(bare)) InlineSpans.onMissingEmoji?.call(bare);
       return url == null ? Text(r, style: RasqTypography.caption) : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, url.toString(), height: size, errorBuilder: (_, _, _) => Text(r, style: RasqTypography.caption));
     }
     // 画像の URL (D-695: プラグインの通知のアイコン)。

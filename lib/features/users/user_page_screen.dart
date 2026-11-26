@@ -63,6 +63,12 @@ class UserPageScreen extends ConsumerStatefulWidget {
 }
 
 class _UserPageScreenState extends ConsumerState<UserPageScreen> {
+  /// 自己紹介と項目の絵文字 (D-703): 閲覧中のサーバーの絵文字に、その人が持ってきた絵文字(リモートの人の分)を重ねる。
+  Map<String, Uri?> _emojisOf(UserSummary u) {
+    final server = ref.watch(emojiCacheProvider);
+    return u.emojis.isEmpty ? server : {...server, ...u.emojis};
+  }
+
   bool _showRestricted = false;
 
   /// 投稿のタブ(並び = タブの順。クリップ/Play はこの後ろ)。
@@ -215,7 +221,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 onAvatarTap: p.summary.avatarUrl == null ? null : () => context.openImage(p.summary.avatarUrl!, title: p.summary.displayName),
                 onBannerTap: p.bannerUrl == null ? null : () => context.openImage(p.bannerUrl!, title: p.summary.displayName),
                 // 自己紹介は直接選べる (D-599)。
-                bio: p.description == null ? null : RasqSelectionArea(key: const ValueKey('user.bio.selectable'), child: RasqRichText(InlineSpans.parse(p.description!, emojis: ref.watch(emojiCacheProvider), onLink: (u) => openLinkFromPost(context, u), onMention: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct), onHashtag: (t) => context.pushTrend(t)), style: RasqTypography.body)),
+                bio: p.description == null ? null : RasqSelectionArea(key: const ValueKey('user.bio.selectable'), child: RasqRichText(InlineSpans.parse(p.description!, emojis: _emojisOf(p.summary), onLink: (u) => openLinkFromPost(context, u), onMention: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct), onHashtag: (t) => context.pushTrend(t)), style: RasqTypography.body)),
                 onFollowTap: () => ref.read(userListHelperProvider).toggleFollow(p.summary, account: acct),
                 onEditTap: () => context.push(Routes.profileEdit),
                 onNotifyTap: () {},
@@ -224,6 +230,8 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 onLinkTap: (u) => openLinkFromPost(context, u),
                 // 名前の絵文字 (D-560): 閲覧中のサーバーの絵文字 + その人が持ってきた絵文字(認証マークなど)。
                 nameSpans: InlineSpans.name(p.summary, emojis: ref.watch(emojiCacheProvider)),
+                // 項目の名前と値の絵文字 (D-703): 名前と同じ表(サーバーの絵文字 + その人が持ってきた絵文字)。
+                textSpans: (t) => InlineSpans.parseSimple(t, emojis: _emojisOf(p.summary)),
                 // 項目の @ハンドル (D-560): その人のページへ。ホストが無ければ、このプロフィールの人のサーバーの人。
                 onMentionTap: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct),
               ),

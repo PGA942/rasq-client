@@ -580,6 +580,21 @@ void main() {
       expect((await s.customEmojis()).single.category, 'cats');
     });
 
+    test('絵文字の一覧を読めなかったら覚えずに読み直す (D-703)', () async {
+      var calls = 0;
+      final c = MockClient((req) async {
+        if (!req.url.path.endsWith('/emojis')) return http.Response('{}', 404);
+        calls++;
+        if (calls == 1) return http.Response(jsonEncode({'error': {'message': 'busy', 'code': 'RATE_LIMIT_EXCEEDED'}}), 429);
+        return http.Response(jsonEncode({'emojis': [{'name': 'kamo', 'url': 'https://e/kamo.png'}]}), 200, headers: {'content-type': 'application/json'});
+      });
+      final s = MisskeySession(AccountSession(account: viewer, pluginId: 'p', token: 'T', createdAt: DateTime(2026)), client: c);
+      expect(await s.emojiUrl('kamo'), isNull);
+      expect((await s.emojiUrl('kamo@.')).toString(), 'https://e/kamo.png');
+      await s.emojiUrl('kamo');
+      expect(calls, 2);
+    });
+
     test('chat: rooms + timeline when available; silently empty on 404', () async {
       Map<String, Object?> msg(String id, String from, String to, String text) => {'id': id, 'createdAt': '2026-08-22T00:00:00Z', 'fromUserId': from, 'toUserId': to, 'text': text, 'fromUser': user(from), 'toUser': user(to), 'isRead': false};
       final c = client({

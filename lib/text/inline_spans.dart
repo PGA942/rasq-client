@@ -20,6 +20,10 @@ import 'mfm/mfm_parser.dart';
 /// - HTML 風の MFM(`htmlFns: true` のときだけ、D-446 の RASQ の Markdown ページ): `<spin speed="1s">…</spin>` / `<x2>` /
 ///   `<fg color="f00">` / `<flip h v>` / `<rotate deg="30">` …(MFM の関数名をタグに、引数を属性に)、`<ruby>本<rt>ほん</rt></ruby>`。
 abstract final class InlineSpans {
+  /// 描くときに、表([emojis])にまだ無いサーバーの絵文字のショートコードを知らせる先 (D-703)。[EmojiCache] が置き、問い合わせる。
+  /// 前は TL の読み込みのときに本文の分だけを問い合わせていたので、通知・プロフィールの項目などの絵文字は、TL で一度見たものしか出なかった。
+  static void Function(String shortcode)? onMissingEmoji;
+
   static final _emojiToken = RegExp(r':([A-Za-z0-9_+-]+)(@[A-Za-z0-9.-]+)?:');
 
   /// HTML 風に書ける MFM の関数(`<b>` などの mfm.js のタグは除く)。
@@ -134,6 +138,7 @@ class _Converter {
         final code = p['name'] as String;
         // `:name@host:` / `:name@.:` はローカルキャッシュの `name` にフォールバック。
         final bare = code.split('@').first;
+        if (!emojis.containsKey(code) && !emojis.containsKey(bare)) InlineSpans.onMissingEmoji?.call(bare);
         return [RasqEmojiSpan(shortcode: code, url: emojis[code] ?? emojis[bare])];
       case 'unicodeEmoji':
         return [text(p['emoji'] as String)];
