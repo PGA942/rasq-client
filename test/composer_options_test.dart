@@ -56,6 +56,11 @@ void main() {
     // 公開範囲 → ホーム
     await tester.tap(find.byTooltip('公開範囲: パブリック'));
     await tester.pumpAndSettle();
+    final visibility = find.byKey(const ValueKey('composer.visibility.tether'));
+    final panel = tester.widget<TetheredPanel>(visibility);
+    expect(panel.preferredSide, TetherSide.above);
+    expect(tester.getRect(find.descendant(of: visibility, matching: find.byKey(kTetherPanelKey))).center.dy,
+        lessThan(panel.anchor.center.dy));
     await tester.tap(find.text('ホーム').last);
     await tester.pumpAndSettle();
     expect(find.byTooltip('公開範囲: ホーム'), findsOneWidget);

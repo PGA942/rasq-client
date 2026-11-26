@@ -155,7 +155,15 @@ Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager ma
 /// FOW ヘッダー右側のコントロール群 (D-045)。状態は [composeOptionsProvider]
 /// (本文側と共有、アプリ起動中は前回値を記憶)。
 class ComposerHeaderControls extends ConsumerWidget {
-  const ComposerHeaderControls({super.key, this.visibilities = composeAllVisibilities});
+  const ComposerHeaderControls({
+    super.key,
+    required this.ownerId,
+    required this.tetherSide,
+    this.visibilities = composeAllVisibilities,
+  });
+
+  final String ownerId;
+  final TetherSide tetherSide;
 
   /// 投稿先の SNS で選べる公開範囲 ([composeVisibilitiesFor]、#8)。1 つだけなら公開範囲のボタンは出さない。
   final List<String> visibilities;
@@ -183,7 +191,7 @@ class ComposerHeaderControls extends ConsumerWidget {
             icon: icon,
             tooltip: context.l10n.composeVisibilityTooltip(label),
             onTap: () async {
-              final picked = await manager.showDropdown<String>(id: 'composer.visibility', ownerId: composerFowId, anchor: _anchorOf(ctx), dense: true, tetherAnchorChild: Icon(icon, size: 20), items: [
+              final picked = await manager.showDropdown<String>(id: 'composer.visibility', ownerId: ownerId, anchor: _anchorOf(ctx), dense: true, tetherSide: tetherSide, tetherAnchorChild: Icon(icon, size: 20), items: [
                 if (visibilities.contains('public')) RasqDropdownItem(context.l10n.composeVisibilityPublic, 'public'),
                 if (visibilities.contains('home')) RasqDropdownItem(context.l10n.composeVisibilityHome, 'home'),
                 if (visibilities.contains('followers')) RasqDropdownItem(context.l10n.composeVisibilityFollowers, 'followers'),
@@ -206,7 +214,7 @@ class ComposerHeaderControls extends ConsumerWidget {
           done: opts.reactionAcceptance != null,
           tooltip: context.l10n.composeReactionAcceptanceTooltip('${reactionAcceptanceLabels[opts.reactionAcceptance]}'),
           onTap: () async {
-            final picked = await manager.showDropdown<(String?,)>(id: 'composer.reaction', ownerId: composerFowId, anchor: _anchorOf(ctx), dense: true, tetherAnchorChild: Icon(opts.reactionAcceptance == null ? Icons.add_reaction_outlined : Icons.add_reaction, size: 20), items: [
+            final picked = await manager.showDropdown<(String?,)>(id: 'composer.reaction', ownerId: ownerId, anchor: _anchorOf(ctx), dense: true, tetherSide: tetherSide, tetherAnchorChild: Icon(opts.reactionAcceptance == null ? Icons.add_reaction_outlined : Icons.add_reaction, size: 20), items: [
               for (final e in reactionAcceptanceLabels.entries) RasqDropdownItem(e.value, (e.key,)),
             ]);
             if (picked != null) store.setReactionAcceptance(picked.$1);
@@ -2344,7 +2352,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                 // (D-421。Swing のスレッドへの返信は、Swing を見られる人だけに決まっている)。
                 // 選べる公開範囲は投稿先の SNS に合わせる (#8。Bluesky は公開だけ)。
                 if (!_isDm && !_directReply && !_rasqReply)
-                  ComposerHeaderControls(visibilities: _rasqTarget ? composeAllVisibilities : composeVisibilitiesFor((_effectivePostAs?.account ?? ref.watch(currentAccountProvider))?.kind)),
+                  ComposerHeaderControls(ownerId: _ownerId, tetherSide: top ? TetherSide.below : TetherSide.above, visibilities: _rasqTarget ? composeAllVisibilities : composeVisibilitiesFor((_effectivePostAs?.account ?? ref.watch(currentAccountProvider))?.kind)),
               ]),
             ),
           ),
