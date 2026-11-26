@@ -33,6 +33,7 @@ import '../features/plugins/pro_media_editor_screen.dart';
 import '../features/settings/system_video_guide.dart';
 import '../features/settings/column_layout_screen.dart';
 import '../features/settings/language_screen.dart';
+import '../features/settings/launcher_icon.dart' show LauncherIconScreen;
 import '../features/compose/quick_emoji_picker.dart';
 import '../features/theme/theme_settings_screen.dart';
 import '../features/theme/muted_themes_screen.dart';
@@ -238,6 +239,9 @@ abstract final class Routes {
 
   /// 表示の言語 (D-484): システムに合わせる / 対応する言語。
   static const settingsLanguage = '/settings/language';
+
+  /// アプリのアイコンの見本 (D-708)。
+  static const settingsLauncherIcon = '/settings/launcher-icon';
 
   /// すぐ選べる絵文字 (D-512): リアクション / コンポーザーの絵文字のボタンの長押しで並ぶ絵文字。
   static const settingsQuickEmoji = '/settings/quick-emoji';
@@ -541,6 +545,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: 'emom', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const EmomThresholdScreen()),
             GoRoute(path: 'columns', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ColumnLayoutScreen()),
             GoRoute(path: 'language', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const LanguageSettingsScreen()),
+            GoRoute(path: 'launcher-icon', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const LauncherIconScreen()),
             for (final guide in SystemVideoGuide.values)
               GoRoute(path: 'system-guide/${guide.asset}', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => SystemVideoGuideScreen(guide: guide)),
             GoRoute(path: 'quick-emoji', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const QuickEmojiSettingsScreen()),

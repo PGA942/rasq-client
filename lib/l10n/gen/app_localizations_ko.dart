@@ -17090,6 +17090,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionsIconGovernment => '정부';
 
   @override
+  String get settingsSectionsLauncherIconApply => '이 아이콘으로';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported =>
+      '이 기기에서는 앱 아이콘을 바꿀 수 없습니다';
+
+  @override
   String get settingsSectionsGuideSafari => 'Safari 확장 활성화';
 
   @override

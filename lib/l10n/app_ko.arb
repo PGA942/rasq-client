@@ -4462,6 +4462,8 @@
   "settingsSectionsIconPerson": "개인",
   "settingsSectionsIconCompany": "기업",
   "settingsSectionsIconGovernment": "정부",
+  "settingsSectionsLauncherIconApply": "이 아이콘으로",
+  "settingsSectionsLauncherIconUnsupported": "이 기기에서는 앱 아이콘을 바꿀 수 없습니다",
   "settingsSectionsGuideSafari": "Safari 확장 활성화",
   "settingsSectionsGuideNotifications": "기기 알림 스타일",
   "settingsSectionsGuideSafariSteps": "설정 → 앱 → Safari → 확장 프로그램에서 RASQ를 켜고 허용할 사이트를 선택하세요. 이전 OS에서는 설정에서 바로 Safari를 여세요. 영상은 일본어입니다.",

@@ -16826,6 +16826,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsIconGovernment => '政府';
 
   @override
+  String get settingsSectionsLauncherIconApply => '使用此图标';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported => '此设备无法更改应用图标';
+
+  @override
   String get settingsSectionsGuideSafari => '启用 Safari 扩展';
 
   @override
@@ -38732,6 +38738,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsIconGovernment => '政府';
+
+  @override
+  String get settingsSectionsLauncherIconApply => '使用此圖示';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported => '此裝置無法變更 App 圖示';
 
   @override
   String get settingsSectionsGuideSafari => '啟用 Safari 延伸功能';

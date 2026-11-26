@@ -4639,6 +4639,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsIconGovernment': [],
     'settingsSectionsIconPerson': [],
     'settingsSectionsLauncherIcon': [],
+    'settingsSectionsLauncherIconApply': [],
+    'settingsSectionsLauncherIconUnsupported': [],
     'settingsSectionsNotificationsAccessTokenDetail': [],
     'settingsSectionsNotificationsAccessTokenSubtitle': [],
     'settingsSectionsNotificationsAccessTokenTitle': [],
@@ -20194,6 +20196,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsLauncherIcon => RasqLangOverride.text(localeName, domain, 'settingsSectionsLauncherIcon') ?? base.settingsSectionsLauncherIcon;
+
+  @override
+  String get settingsSectionsLauncherIconApply => RasqLangOverride.text(localeName, domain, 'settingsSectionsLauncherIconApply') ?? base.settingsSectionsLauncherIconApply;
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported => RasqLangOverride.text(localeName, domain, 'settingsSectionsLauncherIconUnsupported') ?? base.settingsSectionsLauncherIconUnsupported;
 
   @override
   String get settingsSectionsNotificationsAccessTokenDetail => RasqLangOverride.text(localeName, domain, 'settingsSectionsNotificationsAccessTokenDetail') ?? base.settingsSectionsNotificationsAccessTokenDetail;

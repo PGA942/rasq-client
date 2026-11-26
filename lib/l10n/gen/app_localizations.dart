@@ -28295,6 +28295,18 @@ abstract class AppLocalizations {
   /// **'政府'**
   String get settingsSectionsIconGovernment;
 
+  /// アプリのアイコンの見本のページのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'このアイコンにする'**
+  String get settingsSectionsLauncherIconApply;
+
+  /// アプリのアイコンを替えられない端末
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末ではアプリのアイコンを替えられません'**
+  String get settingsSectionsLauncherIconUnsupported;
+
   /// No description provided for @settingsSectionsGuideSafari.
   ///
   /// In ja, this message translates to:

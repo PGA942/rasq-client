@@ -4704,6 +4704,8 @@
   "settingsSectionsIconPerson": "Person",
   "settingsSectionsIconCompany": "Company",
   "settingsSectionsIconGovernment": "Government",
+  "settingsSectionsLauncherIconApply": "Use this icon",
+  "settingsSectionsLauncherIconUnsupported": "This device can't change the app icon",
   "settingsSectionsGuideSafari": "Enable the RASQ Safari extension",
   "settingsSectionsGuideNotifications": "Device notification style",
   "settingsSectionsGuideSafariSteps": "In Settings, open Apps → Safari → Extensions. On older versions, go directly to Safari. Enable RASQ and choose the sites it can access. The video is in Japanese.",

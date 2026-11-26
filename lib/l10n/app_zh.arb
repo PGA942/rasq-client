@@ -4462,6 +4462,8 @@
   "settingsSectionsIconPerson": "个人",
   "settingsSectionsIconCompany": "企业",
   "settingsSectionsIconGovernment": "政府",
+  "settingsSectionsLauncherIconApply": "使用此图标",
+  "settingsSectionsLauncherIconUnsupported": "此设备无法更改应用图标",
   "settingsSectionsGuideSafari": "启用 Safari 扩展",
   "settingsSectionsGuideNotifications": "设备通知样式",
   "settingsSectionsGuideSafariSteps": "打开设置 → App → Safari → 扩展，启用 RASQ 并选择允许的网站。旧版系统可从设置直接进入 Safari。视频为日文。",

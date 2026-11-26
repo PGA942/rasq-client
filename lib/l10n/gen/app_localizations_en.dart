@@ -17771,6 +17771,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionsIconGovernment => 'Government';
 
   @override
+  String get settingsSectionsLauncherIconApply => 'Use this icon';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported =>
+      'This device can\'t change the app icon';
+
+  @override
   String get settingsSectionsGuideSafari => 'Enable the RASQ Safari extension';
 
   @override

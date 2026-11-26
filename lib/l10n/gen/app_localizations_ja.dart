@@ -17029,6 +17029,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSectionsIconGovernment => '政府';
 
   @override
+  String get settingsSectionsLauncherIconApply => 'このアイコンにする';
+
+  @override
+  String get settingsSectionsLauncherIconUnsupported =>
+      'この端末ではアプリのアイコンを替えられません';
+
+  @override
   String get settingsSectionsGuideSafari => 'Safari 拡張を有効にする';
 
   @override
