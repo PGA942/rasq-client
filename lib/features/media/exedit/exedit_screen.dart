@@ -368,6 +368,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
       ExEditKind.video => const Color(0xFF4A7BD6),
       ExEditKind.audio => const Color(0xFF3FA66B),
       ExEditKind.filter => const Color(0xFF8E5BD0),
+      ExEditKind.shape => const Color(0xFFD08A2E),
+      ExEditKind.group => const Color(0xFF6B7280),
     };
     final selected = o.id == _selected;
     return Positioned(

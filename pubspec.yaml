@@ -132,6 +132,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  # ExEdit の組み込みの画面効果 (D-716)。
+  shaders:
+    - shaders/exedit_edge.frag
+    - shaders/exedit_noise.frag
   uses-material-design: true
   # 文言の生成 (D-484): l10n.yaml → lib/l10n/gen(生成物もコミットする。手順は docs/I18N.md)。
   generate: true
