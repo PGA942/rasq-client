@@ -16,11 +16,14 @@ function toast(text) {
 }
 
 async function patch(p) {
-  const r = await send({ type: 'setSettings', patch: p });
+  const r = await send({ type: 'setSettings', patch: p }).catch(() => null);
   if (r?.ok) {
     settings = r.settings;
     render();
     toast(t('optSaved'));
+  } else {
+    render();
+    toast(t('optSaveFailed'));
   }
 }
 
@@ -79,11 +82,11 @@ async function renderIndex(meta) {
 
 async function main() {
   applyI18n();
-  const r = await send({ type: 'getTabState', tabId: -1 });
+  const r = await send({ type: 'getSettings' });
   settings = r.settings;
   render();
-  await renderPermission();
-  await renderIndex();
+  void renderPermission().catch(() => {});
+  void renderIndex().catch(() => {});
 
   $('#enabled').addEventListener('change', (e) => patch({ enabled: e.target.checked }));
   for (const name of ['accountMode', 'postMode', 'openIn']) {

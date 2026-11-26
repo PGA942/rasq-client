@@ -17,6 +17,7 @@ import '../settings/settings_dsl.dart' show timelineNewPostsPillProvider;
 import '../users/user_list.dart';
 import 'notification_nodes.dart';
 import 'notification_prefs.dart';
+import 'misskey_achievements.dart';
 import 'notifications_screen.dart';
 import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
 import '../../backend/announcements_api.dart';
@@ -33,10 +34,12 @@ final accountNotificationsProvider = FutureProvider.family<Page<NotificationItem
   final s = ref.watch(pluginRegistryProvider).session(usable);
   // チャイルドセーフ (D-454): いまのアカウントの通知と同じ制限。
   final gate = ref.watch(childGateProvider);
+  final showAchievements = ref.watch(showMisskeyAchievementsProvider);
   final page = await s.notifications(limit: 40);
   await ref.read(userListHelperProvider).primeRelationships(page.items.expand((n) => n.actors.map((a) => a.id)), account: key);
   // ブロックしたワード (D-615)。
   final items = ref.watch(blockedWordMatcherProvider).filterNotifications(gate.supervised ? gate.filterNotifications(page.items) : page.items);
+  if (!showAchievements) return Page(items: items.where((n) => !n.isAchievement).toList(), nextCursor: page.nextCursor);
   return identical(items, page.items) ? page : Page(items: items, nextCursor: page.nextCursor);
 });
 

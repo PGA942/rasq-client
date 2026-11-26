@@ -424,3 +424,9 @@ Map<String, Map<String, ActionResult>> defaultActionStates(List<ActionDescriptor
                 : ActionResult(done: false, count: p.counts[a.id]),
         },
     };
+
+/// Optional account-scoped achievement API implemented by supporting plugins.
+abstract interface class AchievementSession {
+  Future<AccountAchievements> achievements();
+  Future<void> claimAchievement(String name);
+}

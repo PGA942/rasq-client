@@ -1,3 +1,4 @@
+import '../notifications/misskey_achievements.dart' show recordMisskeyPublication;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -1510,6 +1511,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
         if (childComposeFeatureBlock(ref.read(childGateProvider), media: files.isNotEmpty) != null || _usableSession(s.account.key) == null) throw StateError('blocked while uploading');
         final sent = await session.createPostWithNotice(NewPost(
             text: text, contentWarning: cw, visibility: visibility, localOnly: localOnly, reactionAcceptance: base.reactionAcceptance, mediaIds: ids, poll: base.poll));
+        recordMisskeyPublication(ref, session, sent.post);
         posted.add(label);
         if (sent.notice != null) notices.add((label, sent.notice!));
       } catch (e) {
@@ -2189,7 +2191,10 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       };
       final post = sent.post;
       // 見えている TL を読み直す (D-507)。連動の投稿の一部に失敗しても、本体は送れているので先に知らせる。DM は TL に出ないので知らせない。
-      if (widget.target is! ComposeDm) ref.read(ownPostsProvider.notifier).posted(post: post);
+      if (widget.target is! ComposeDm) {
+        ref.read(ownPostsProvider.notifier).posted(post: post);
+        recordMisskeyPublication(ref, session, post);
+      }
       await childComposeSent(ref);
       // 返信 / 引用した相手を、投稿したアカウントの「やりとり」として覚える (D-280: 共有 / リノートに使うアカウントの予測の材料)。
       final talkedTo = replyTo ?? quoteOf;

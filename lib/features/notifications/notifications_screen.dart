@@ -32,6 +32,8 @@ import '../vc/astell_links.dart';
 import 'notification_node_view.dart';
 import 'notification_nodes.dart';
 import 'notification_prefs.dart';
+import 'misskey_achievements.dart';
+import 'misskey_achievements_screen.dart';
 import 'notification_seen.dart';
 import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
 
@@ -42,6 +44,7 @@ final notificationsProvider = FutureProvider<Page<NotificationItem>>((ref) async
   // チャイルドセーフ (D-454、セキュリティ確認 2026-10-09 の [9]): 通知に付いてくる投稿(返信 / メンション / 引用の本文、
   // リアクションされた投稿)にも、ホームと同じ保護者の表示制限を掛ける。見せない投稿は外し、通知そのものは残す。
   final gate = ref.watch(childGateProvider);
+  final showAchievements = ref.watch(showMisskeyAchievementsProvider);
   final page = await s.notifications(limit: 40);
   await ref.read(userListHelperProvider).primeRelationships(page.items.expand((n) => n.actors.map((a) => a.id)));
   // 名前の絵文字 (D-560): 閲覧中のサーバーの絵文字を取りに行く(リモートの人の絵文字は UserSummary.emojis)。
@@ -49,6 +52,7 @@ final notificationsProvider = FutureProvider<Page<NotificationItem>>((ref) async
   // ブロックしたワード (D-615): 届いた投稿(メンション / 返信 / 引用 / リノート)が当たる通知は外す。
   final words = ref.watch(blockedWordMatcherProvider);
   final items = words.filterNotifications(gate.supervised ? gate.filterNotifications(page.items) : page.items);
+  if (!showAchievements) return Page(items: items.where((n) => !n.isAchievement).toList(), nextCursor: page.nextCursor);
   return identical(items, page.items) ? page : Page(items: items, nextCursor: page.nextCursor);
 });
 
@@ -326,7 +330,17 @@ class NotificationTile extends ConsumerWidget {
     };
     return InkWell(
       onTap: () {
-        if (item.post != null) {
+        final systemType = item.misskeyType;
+        if (item.isAchievement) {
+          final id = item.achievementId ?? item.body;
+          if (id != null && id.isNotEmpty) {
+            openAchievementDetails(context, item.account, SnsAchievement(id, item.createdAt));
+          } else {
+            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MisskeyAchievementsScreen(account: item.account)));
+          }
+        } else if (systemType == 'login' || systemType == 'createToken') {
+          openMisskeyWeb(context, item.account, systemType!);
+        } else if (item.post != null) {
           context.pushPost(item.post!);
         } else if (item.kind == NotificationKind.followRequest) {
           context.pushFollowRequests();
@@ -361,14 +375,25 @@ class _SystemTile extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     // 見出しと本文の絵文字 (D-695): サーバーの絵文字に、通知が持ってきた絵文字を重ねる。
     final emojis = notificationEmojis(ref.watch(emojiCacheProvider), item);
+    final l = context.l10n;
+    final type = item.misskeyType;
+    final title = switch (type) {
+      'achievementEarned' => l.achievementsUnlocked,
+      'login' => l.achievementsLogin,
+      'createToken' => l.achievementsToken,
+      _ => item.title ?? l.notificationsSystemFallbackTitle,
+    };
+    final id = item.achievementId ?? item.body;
+    final body = item.isAchievement && id != null ? achievementLabel(l, id) :
+        type == 'login' || type == 'createToken' ? '${l.achievementsWeb} · ${item.account.instance}' : item.body;
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      NotificationLeadIcon(item: item, fallback: Icons.campaign_outlined, color: scheme.primary, emojis: emojis),
+      NotificationLeadIcon(item: item, fallback: item.isAchievement ? Icons.emoji_events_outlined : Icons.campaign_outlined, color: scheme.primary, emojis: emojis),
       const SizedBox(width: RasqSpacing.md),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          RasqRichText(InlineSpans.parseSimple(item.title ?? context.l10n.notificationsSystemFallbackTitle, emojis: emojis), style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
-          if (item.body != null && item.body!.isNotEmpty)
-            Padding(padding: const EdgeInsets.only(top: 2), child: RasqRichText(InlineSpans.parseSimple(item.body!, emojis: emojis), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant), maxLines: 3, overflow: TextOverflow.ellipsis)),
+          RasqRichText(InlineSpans.parseSimple(title, emojis: emojis), style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+          if (body != null && body.isNotEmpty)
+            Padding(padding: const EdgeInsets.only(top: 2), child: RasqRichText(InlineSpans.parseSimple(body, emojis: emojis), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant), maxLines: 3, overflow: TextOverflow.ellipsis)),
         ]),
       ),
       const SizedBox(width: RasqSpacing.sm),

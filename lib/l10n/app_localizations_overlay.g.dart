@@ -18,6 +18,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   /// キー → 使えるプレースホルダ(言語パックを読み込むときの検証に使う)。
   static const placeholders = <String, List<String>>{
+    'achievementsClaimError': [],
+    'achievementsCondition': ['kind', 'id'],
+    'achievementsDate': [],
+    'achievementsEmpty': [],
+    'achievementsId': [],
+    'achievementsLogin': [],
+    'achievementsMilestone': ['kind', 'id', 'n'],
+    'achievementsOpenError': [],
+    'achievementsReadError': [],
+    'achievementsServer': [],
+    'achievementsShow': [],
+    'achievementsTitle': [],
+    'achievementsToken': [],
+    'achievementsUnlocked': [],
+    'achievementsWeb': [],
     'admissionBannerClose': [],
     'admissionBannerText': [],
     'admissionCodeAccepted': [],
@@ -6276,6 +6291,51 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'webReadNeverHere': [],
     'webReadNote': [],
   };
+
+  @override
+  String get achievementsClaimError => RasqLangOverride.text(localeName, domain, 'achievementsClaimError') ?? base.achievementsClaimError;
+
+  @override
+  String achievementsCondition(String kind, String id) => RasqLangOverride.text(localeName, domain, 'achievementsCondition', {'kind': kind, 'id': id}) ?? base.achievementsCondition(kind, id);
+
+  @override
+  String get achievementsDate => RasqLangOverride.text(localeName, domain, 'achievementsDate') ?? base.achievementsDate;
+
+  @override
+  String get achievementsEmpty => RasqLangOverride.text(localeName, domain, 'achievementsEmpty') ?? base.achievementsEmpty;
+
+  @override
+  String get achievementsId => RasqLangOverride.text(localeName, domain, 'achievementsId') ?? base.achievementsId;
+
+  @override
+  String get achievementsLogin => RasqLangOverride.text(localeName, domain, 'achievementsLogin') ?? base.achievementsLogin;
+
+  @override
+  String achievementsMilestone(String kind, String id, String n) => RasqLangOverride.text(localeName, domain, 'achievementsMilestone', {'kind': kind, 'id': id, 'n': n}) ?? base.achievementsMilestone(kind, id, n);
+
+  @override
+  String get achievementsOpenError => RasqLangOverride.text(localeName, domain, 'achievementsOpenError') ?? base.achievementsOpenError;
+
+  @override
+  String get achievementsReadError => RasqLangOverride.text(localeName, domain, 'achievementsReadError') ?? base.achievementsReadError;
+
+  @override
+  String get achievementsServer => RasqLangOverride.text(localeName, domain, 'achievementsServer') ?? base.achievementsServer;
+
+  @override
+  String get achievementsShow => RasqLangOverride.text(localeName, domain, 'achievementsShow') ?? base.achievementsShow;
+
+  @override
+  String get achievementsTitle => RasqLangOverride.text(localeName, domain, 'achievementsTitle') ?? base.achievementsTitle;
+
+  @override
+  String get achievementsToken => RasqLangOverride.text(localeName, domain, 'achievementsToken') ?? base.achievementsToken;
+
+  @override
+  String get achievementsUnlocked => RasqLangOverride.text(localeName, domain, 'achievementsUnlocked') ?? base.achievementsUnlocked;
+
+  @override
+  String get achievementsWeb => RasqLangOverride.text(localeName, domain, 'achievementsWeb') ?? base.achievementsWeb;
 
   @override
   String get admissionBannerClose => RasqLangOverride.text(localeName, domain, 'admissionBannerClose') ?? base.admissionBannerClose;

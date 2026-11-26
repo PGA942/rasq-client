@@ -269,6 +269,8 @@ abstract final class SnsWire {
         },
         title: j['title'] as String?,
         body: j['body'] as String?,
+        systemType: j['systemType'] is String ? j['systemType'] as String : null,
+        achievementId: j['achievementId'] is String ? j['achievementId'] as String : null,
         icon: j['icon'] is String && (j['icon'] as String).isNotEmpty ? j['icon'] as String : null,
         emojis: emojisFrom(j['emojis']),
       );

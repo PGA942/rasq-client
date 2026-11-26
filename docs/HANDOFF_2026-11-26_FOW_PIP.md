@@ -52,3 +52,9 @@
 3. 実機では長押しの選択と展開、投稿ボタンからのスライダー、第 3 カラム、コンポーザーへの重なりを確認する。PiP は設定アプリを前面にした状態で映像が進むかと、小窓を閉じた後に再度開けるかを見る。
 
 端末仕様の参照先は [Apple の PiP](https://developer.apple.com/documentation/avkit/adopting-picture-in-picture-in-a-custom-player)、[Android の PiP](https://developer.android.com/develop/ui/views/picture-in-picture)、[iPhone の通知設定](https://support.apple.com/ja-jp/guide/iphone/iph7c3d96bab/ios)、[Android の通知設定](https://support.google.com/android/answer/9079661?hl=ja)。
+
+## Misskey と Safari の追記
+
+- 設定 → 通知 →「Misskey の実績」でアカウント別に解除済み一覧と獲得日時を確認できる。「実績と獲得通知を表示」を切ると、この端末では一覧・獲得通知・RASQ からの新規申告を止める。ログイン通知からは受信先サーバーのセキュリティ設定、トークン作成通知からは同じサーバーのアプリ管理へ移る。ブラウザーでは該当アカウントでログインする。
+- RASQ が申告するのは、投稿成功後に確認できた投稿数の節目・自分への引用・深夜・正時・Misskey への愛の表明、Misskey 側へのお気に入り・クリップの追加、実績画面を前面で続けて3分表示した場合。RASQ 内のクリップ、送信失敗、下書きは対象外。同期には Misskey の `write:account` が必要。未対応の派生サーバーでは Web 版での確認に誘導する。
+- Safari の拡張設定と対応表は Safari が管理する。ツールバーの矢印は拡張の入口。投稿上の「RASQ で開く」は、サイトへのアクセスを許可し、投稿者が選択中の Central の公開対応表に載っているときに出る。開発環境は拡張の Central URL を `https://tui.tail346b42.ts.net:8443` にして同期する。公式 Web 版のプロフィール、アプリ、Web クライアントのどこを開くかは拡張設定で選ぶ。

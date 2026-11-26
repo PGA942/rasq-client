@@ -103,6 +103,96 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// No description provided for @achievementsTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey の実績'**
+  String get achievementsTitle;
+
+  /// No description provided for @achievementsShow.
+  ///
+  /// In ja, this message translates to:
+  /// **'実績と獲得通知を表示'**
+  String get achievementsShow;
+
+  /// No description provided for @achievementsEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'このアカウントの解除済み実績はまだありません'**
+  String get achievementsEmpty;
+
+  /// No description provided for @achievementsUnlocked.
+  ///
+  /// In ja, this message translates to:
+  /// **'実績を獲得しました'**
+  String get achievementsUnlocked;
+
+  /// No description provided for @achievementsLogin.
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインがありました'**
+  String get achievementsLogin;
+
+  /// No description provided for @achievementsToken.
+  ///
+  /// In ja, this message translates to:
+  /// **'アクセストークンが作成されました'**
+  String get achievementsToken;
+
+  /// No description provided for @achievementsWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'Web 版で確認'**
+  String get achievementsWeb;
+
+  /// No description provided for @achievementsReadError.
+  ///
+  /// In ja, this message translates to:
+  /// **'実績を読み込めませんでした'**
+  String get achievementsReadError;
+
+  /// No description provided for @achievementsClaimError.
+  ///
+  /// In ja, this message translates to:
+  /// **'実績を同期できませんでした。Misskey のアカウント書き込み権限を確認してください。'**
+  String get achievementsClaimError;
+
+  /// No description provided for @achievementsOpenError.
+  ///
+  /// In ja, this message translates to:
+  /// **'ブラウザーを開けませんでした'**
+  String get achievementsOpenError;
+
+  /// No description provided for @achievementsDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'獲得日時'**
+  String get achievementsDate;
+
+  /// No description provided for @achievementsServer.
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバー'**
+  String get achievementsServer;
+
+  /// No description provided for @achievementsId.
+  ///
+  /// In ja, this message translates to:
+  /// **'実績 ID'**
+  String get achievementsId;
+
+  /// No description provided for @achievementsMilestone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{kind, select, notes{ノートを{n}件投稿} login{通算{n}日ログイン} following{{n}人をフォロー} followers{フォロワーが{n}人に到達} passedSinceAccountCreated{アカウント開設から{n}周年} other{{id}}}'**
+  String achievementsMilestone(String kind, String id, String n);
+
+  /// No description provided for @achievementsCondition.
+  ///
+  /// In ja, this message translates to:
+  /// **'{kind, select, noteClipped1{初めてノートをクリップ} noteFavorited1{初めてお気に入りに追加} myNoteFavorited1{自分のノートが初めてお気に入りに} profileFilled{プロフィールを記入} markedAsCat{プロフィールで猫を選択} collectAchievements30{実績を30個集める} viewAchievements3min{実績一覧を続けて3分見る} iLoveMisskey{Misskey への愛をノートに書く} foundTreasure{隠された宝を発見} client30min{クライアントを30分開く} client60min{クライアントを60分開く} noteDeletedWithin1min{投稿後1分以内にノートを削除} postedAtLateNight{午前0〜3時台に投稿} postedAt0min0sec{正時ちょうどに投稿} selfQuote{自分のノートを引用} htl20npm{ホームに1分20件を超えるノートが流れる} viewInstanceChart{サーバーのチャートを見る} outputHelloWorldOnScratchpad{スクラッチパッドで Hello World を出力} open3windows{ウィンドウを3枚開く} driveFolderCircularReference{ドライブでフォルダーを自分の下へ移そうとする} reactWithoutRead{100文字以上のノートに投稿後3秒以内でリアクション} clickedClickHere{隠しリンクをクリック} justPlainLucky{抽選で実績を獲得} setNameToSyuilo{表示名を syuilo にする} loggedInOnBirthday{誕生日にログイン} loggedInOnNewYearsDay{元日にログイン} cookieClicked{クッキーをクリック} brainDiver{Brain Diver のリンクを投稿} smashTestNotificationButton{短時間に通知テストを繰り返す} tutorialCompleted{チュートリアルを最後まで進める} bubbleGameExplodingHead{バブルゲームで最大サイズを作る} bubbleGameDoubleExplodingHead{最大サイズのバブルを同時に2つ作る} other{{id}}}'**
+  String achievementsCondition(String kind, String id);
+
   /// 入場の審査を通っていないときの帯の文。止められた機能を使おうとしたとき(403 admission_pending)の案内にも使う
   ///
   /// In ja, this message translates to:

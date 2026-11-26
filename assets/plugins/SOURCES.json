@@ -76,9 +76,9 @@
     },
     "misskey_wasm_sample.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/rasq-sdk-sample.git",
-      "commit": "38e6855804db7da97fef4d9c94cbabfc827cb5bf",
+      "commit": "ffcd083c5cba8c67732942f3734eb5ce5db70564",
       "version": "0.1.0",
-      "sha256": "f1ab90c9a40363cb86b4a458bdef05b527276d8b8759f20299a20c39fb7385d3"
+      "sha256": "00074ea4ea211967cbf3f4808f45576c09c6070a79beca8f5bf25e90a2d63dd7"
     },
     "mixi2_wasm.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/rasq-sdk-sample.git",

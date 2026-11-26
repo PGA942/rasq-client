@@ -21,6 +21,10 @@ async function main() {
     });
   } else {
     $('#match').textContent = t('popupNoMatch');
+    if (settings.enabled && tab?.url && parseSnsUrl(tab.url)) {
+      const { meta } = await send({ type: 'indexStatus' });
+      if (!meta?.mode || meta.central !== settings.centralUrl) $('#match').textContent = t('popupIndexMissing');
+    }
   }
 
   // SNS のページらしいサイトなら「このサイトでは飛ばさない」(tabs の権限は無いので、URL はポップアップを開いた時の

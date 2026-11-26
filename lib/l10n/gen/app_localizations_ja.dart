@@ -10,6 +10,99 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get achievementsTitle => 'Misskey の実績';
+
+  @override
+  String get achievementsShow => '実績と獲得通知を表示';
+
+  @override
+  String get achievementsEmpty => 'このアカウントの解除済み実績はまだありません';
+
+  @override
+  String get achievementsUnlocked => '実績を獲得しました';
+
+  @override
+  String get achievementsLogin => 'ログインがありました';
+
+  @override
+  String get achievementsToken => 'アクセストークンが作成されました';
+
+  @override
+  String get achievementsWeb => 'Web 版で確認';
+
+  @override
+  String get achievementsReadError => '実績を読み込めませんでした';
+
+  @override
+  String get achievementsClaimError =>
+      '実績を同期できませんでした。Misskey のアカウント書き込み権限を確認してください。';
+
+  @override
+  String get achievementsOpenError => 'ブラウザーを開けませんでした';
+
+  @override
+  String get achievementsDate => '獲得日時';
+
+  @override
+  String get achievementsServer => 'サーバー';
+
+  @override
+  String get achievementsId => '実績 ID';
+
+  @override
+  String achievementsMilestone(String kind, String id, String n) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'notes': 'ノートを$n件投稿',
+      'login': '通算$n日ログイン',
+      'following': '$n人をフォロー',
+      'followers': 'フォロワーが$n人に到達',
+      'passedSinceAccountCreated': 'アカウント開設から$n周年',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String achievementsCondition(String kind, String id) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'noteClipped1': '初めてノートをクリップ',
+      'noteFavorited1': '初めてお気に入りに追加',
+      'myNoteFavorited1': '自分のノートが初めてお気に入りに',
+      'profileFilled': 'プロフィールを記入',
+      'markedAsCat': 'プロフィールで猫を選択',
+      'collectAchievements30': '実績を30個集める',
+      'viewAchievements3min': '実績一覧を続けて3分見る',
+      'iLoveMisskey': 'Misskey への愛をノートに書く',
+      'foundTreasure': '隠された宝を発見',
+      'client30min': 'クライアントを30分開く',
+      'client60min': 'クライアントを60分開く',
+      'noteDeletedWithin1min': '投稿後1分以内にノートを削除',
+      'postedAtLateNight': '午前0〜3時台に投稿',
+      'postedAt0min0sec': '正時ちょうどに投稿',
+      'selfQuote': '自分のノートを引用',
+      'htl20npm': 'ホームに1分20件を超えるノートが流れる',
+      'viewInstanceChart': 'サーバーのチャートを見る',
+      'outputHelloWorldOnScratchpad': 'スクラッチパッドで Hello World を出力',
+      'open3windows': 'ウィンドウを3枚開く',
+      'driveFolderCircularReference': 'ドライブでフォルダーを自分の下へ移そうとする',
+      'reactWithoutRead': '100文字以上のノートに投稿後3秒以内でリアクション',
+      'clickedClickHere': '隠しリンクをクリック',
+      'justPlainLucky': '抽選で実績を獲得',
+      'setNameToSyuilo': '表示名を syuilo にする',
+      'loggedInOnBirthday': '誕生日にログイン',
+      'loggedInOnNewYearsDay': '元日にログイン',
+      'cookieClicked': 'クッキーをクリック',
+      'brainDiver': 'Brain Diver のリンクを投稿',
+      'smashTestNotificationButton': '短時間に通知テストを繰り返す',
+      'tutorialCompleted': 'チュートリアルを最後まで進める',
+      'bubbleGameExplodingHead': 'バブルゲームで最大サイズを作る',
+      'bubbleGameDoubleExplodingHead': '最大サイズのバブルを同時に2つ作る',
+      'other': '$id',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get admissionBannerText => '審査中です。公開機能のみ制限中です。';
 
   @override

@@ -20,9 +20,17 @@ async function getSettings() {
 }
 
 async function saveSettings(next) {
-  settingsCache = normalizeSettings(next);
-  await chrome.storage.local.set({ [SETTINGS_KEY]: settingsCache });
+  const saved = normalizeSettings(next);
+  await chrome.storage.local.set({ [SETTINGS_KEY]: saved });
+  settingsCache = saved;
   return settingsCache;
+}
+
+let pendingWrite = Promise.resolve();
+function patchSettings(patch) {
+  const write = pendingWrite.then(async () => saveSettings(updateSettings(await getSettings(), patch)));
+  pendingWrite = write.catch(() => {});
+  return write;
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -38,20 +46,28 @@ const index = new RedirectIndex({
 const tabKey = (tabId) => `tab.${tabId}`;
 const bypassStoreKey = (tabId) => `bypass.${tabId}`;
 
+// Older Safari versions have no storage.session. Keep navigation data ephemeral.
+const volatileTabs = new Map();
+const tabStorage = chrome.storage.session ?? {
+  async get(key) { return { [key]: volatileTabs.get(key) }; },
+  async set(values) { for (const [key, value] of Object.entries(values)) volatileTabs.set(key, value); },
+  async remove(keys) { for (const key of [].concat(keys)) volatileTabs.delete(key); },
+};
+
 async function getBypass(tabId) {
-  return (await chrome.storage.session.get(bypassStoreKey(tabId)))[bypassStoreKey(tabId)] ?? [];
+  return (await tabStorage.get(bypassStoreKey(tabId)))[bypassStoreKey(tabId)] ?? [];
 }
 
 async function addBypass(tabId, url) {
   const list = await getBypass(tabId);
   const k = bypassKey(url);
   if (!list.includes(k)) list.push(k);
-  await chrome.storage.session.set({ [bypassStoreKey(tabId)]: list.slice(-50) });
+  await tabStorage.set({ [bypassStoreKey(tabId)]: list.slice(-50) });
 }
 
 async function setTabState(tabId, state) {
-  if (state) await chrome.storage.session.set({ [tabKey(tabId)]: state });
-  else await chrome.storage.session.remove(tabKey(tabId));
+  if (state) await tabStorage.set({ [tabKey(tabId)]: state });
+  else await tabStorage.remove(tabKey(tabId));
   try {
     await chrome.action.setBadgeText({ tabId, text: state ? 'R' : '' });
     if (state) await chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLOR });
@@ -59,12 +75,13 @@ async function setTabState(tabId, state) {
 }
 
 async function getTabState(tabId) {
-  return (await chrome.storage.session.get(tabKey(tabId)))[tabKey(tabId)] ?? null;
+  return (await tabStorage.get(tabKey(tabId)))[tabKey(tabId)] ?? null;
 }
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  chrome.storage.session.remove([tabKey(tabId), bypassStoreKey(tabId)]).catch(() => {});
+  tabStorage.remove([tabKey(tabId), bypassStoreKey(tabId)]).catch(() => {});
   navSeq.delete(tabId);
+  lastTabUrl.delete(tabId);
 });
 
 // ── 帯 ──
@@ -94,8 +111,10 @@ async function injectBanner(tabId, state) {
 
 // ── ページの移動 ──
 const navSeq = new Map();
+const lastTabUrl = new Map();
 
 async function onNavigate(tabId, url, kind) {
+  lastTabUrl.set(tabId, url);
   const seq = (navSeq.get(tabId) ?? 0) + 1;
   navSeq.set(tabId, seq);
   const settings = await getSettings();
@@ -127,12 +146,24 @@ async function onNavigate(tabId, url, kind) {
 }
 
 // (返す Promise は Chrome では使われない。テストで終わりを待つため)
-chrome.webNavigation.onBeforeNavigate.addListener((d) => (d.frameId === 0 ? onNavigate(d.tabId, d.url, 'load').catch(() => {}) : undefined));
-
-chrome.webNavigation.onHistoryStateUpdated.addListener((d) => (d.frameId === 0 ? onNavigate(d.tabId, d.url, 'spa').catch(() => {}) : undefined));
+if (chrome.webNavigation.onHistoryStateUpdated?.addListener) {
+  chrome.webNavigation.onBeforeNavigate.addListener((d) => d.frameId === 0 && onNavigate(d.tabId, d.url, 'load').catch(() => {}));
+  chrome.webNavigation.onHistoryStateUpdated.addListener((d) => d.frameId === 0 && onNavigate(d.tabId, d.url, 'spa').catch(() => {}));
+} else {
+  // Safari reports top-level URL changes (including pushState) through tabs.
+  chrome.tabs.onUpdated.addListener((id, change) => {
+    if (change.url) return onNavigate(id, change.url, 'load').catch(() => {});
+  });
+}
 
 chrome.webNavigation.onCompleted.addListener(async (d) => {
   if (d.frameId !== 0) return;
+  // Safari can omit change.url until the user grants site access. A completed
+  // top-level load also wakes a freshly restarted worker.
+  if (!chrome.webNavigation.onHistoryStateUpdated && lastTabUrl.get(d.tabId) !== d.url) {
+    await onNavigate(d.tabId, d.url, 'load');
+    return;
+  }
   const state = await getTabState(d.tabId);
   if (state && bypassKey(state.url) === bypassKey(d.url)) await injectBanner(d.tabId, state);
 });
@@ -146,6 +177,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 
 async function handleMessage(msg, sender) {
   switch (msg?.type) {
+    case 'getSettings':
+      return { ok: true, settings: await getSettings() };
     case 'getTabState':
       return { ok: true, state: await getTabState(msg.tabId), settings: await getSettings() };
     case 'openInRasq': {
@@ -169,7 +202,7 @@ async function handleMessage(msg, sender) {
       return { ok: true, host };
     }
     case 'setSettings':
-      return { ok: true, settings: await saveSettings(updateSettings(await getSettings(), msg.patch)) };
+      return { ok: true, settings: await patchSettings(msg.patch) };
     case 'syncNow':
       return { ok: true, result: await index.sync({ force: true }), meta: await index.meta() };
     case 'indexStatus':

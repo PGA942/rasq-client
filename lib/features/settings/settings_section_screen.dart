@@ -10,6 +10,7 @@ import '../../shell/headers.dart';
 import '../../shell/rasq_account_fow.dart';
 import '../home/action_bar_edit_sheet.dart';
 import '../notifications/notifications_screen.dart';
+import '../notifications/misskey_achievements_screen.dart';
 import '../relational/relational_timeline_view.dart' show openRelationalTuning;
 import '../theme/theme_packs.dart';
 import '../trend/tendency_fows.dart';
@@ -36,6 +37,7 @@ class SettingsSectionScreen extends ConsumerWidget {
       body: ListView(children: [
         // 「RASQについて」の最上部 (D-291): RASQ アカウントのタイル(サイドバーのバンドルタイルと同じ見た目)。
         // 押すとアカウントの FOW。これまでの「アカウント >」の行は、これに置き換えた。
+        if (sectionId == 'notifications') const MisskeyAchievementSettings(),
         if (sectionId == 'appearance') const LauncherIconSetting(),
         if (sectionId == 'about') const RasqAccountTile(key: ValueKey('settings.about.account')),
         // SNS プラグインの設定ページの行は、プラグインが宣言したものだけ (D-482)。

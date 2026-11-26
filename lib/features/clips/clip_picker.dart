@@ -1,3 +1,4 @@
+import '../notifications/misskey_achievements.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -20,6 +21,7 @@ Future<void> showAddToClipSheet(WidgetRef ref, Post post, {SnsSession? session})
   // 破棄されていることがある(「Looking up a deactivated widget's ancestor」)。
   final manager = ref.read(overlayManagerProvider);
   session ??= ref.read(currentSnsSessionProvider);
+  final tracker = session != null && session.account.kind == SnsKind.misskey ? ref.read(achievementTrackerProvider(session.account)) : null;
   final messenger = ref.read(rootMessengerKeyProvider).currentState;
   final hostStore = ref.read(hostClipsProvider.notifier);
   final hostClips = ref.read(hostClipsProvider).value ?? const <HostClip>[];
@@ -71,10 +73,11 @@ Future<void> showAddToClipSheet(WidgetRef ref, Post post, {SnsSession? session})
 
   try {
     if (picked == #create) {
-      final name = await _createAndAdd(manager, session, hostStore, post);
+      final name = await _createAndAdd(manager, session, hostStore, post, tracker);
       if (name != null) messenger?.showSnackBar(SnackBar(content: Text(appL10n.clipsAdded(name))));
     } else if (picked is ClipInfo) {
       await session?.addToClip(picked.id, post.id);
+      tracker?.recordOnce('noteClipped1');
       messenger?.showSnackBar(SnackBar(content: Text(appL10n.clipsAdded(picked.name))));
     } else if (picked is HostClip) {
       await hostStore.addPost(picked.id, post);
@@ -87,7 +90,7 @@ Future<void> showAddToClipSheet(WidgetRef ref, Post post, {SnsSession? session})
 
 /// 新規作成: 名前 + 説明文(任意)→ ネイティブ / RASQ(SNS 横断)の作成先を
 /// 選んで追加。説明文はクリップページのヘッダー(EventStyleHeader)に出る。
-Future<String?> _createAndAdd(OverlayManager manager, SnsSession? session, HostClipsStore hostStore, Post post) async {
+Future<String?> _createAndAdd(OverlayManager manager, SnsSession? session, HostClipsStore hostStore, Post post, MisskeyAchievementTracker? tracker) async {
   final controller = TextEditingController();
   final descController = TextEditingController();
   var toHost = session == null;
@@ -127,6 +130,7 @@ Future<String?> _createAndAdd(OverlayManager manager, SnsSession? session, HostC
   } else {
     final clip = await session.createClip(name, description: description);
     await session.addToClip(clip.id, post.id);
+    tracker?.recordOnce('noteClipped1');
   }
   return name;
 }

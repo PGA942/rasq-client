@@ -303,6 +303,8 @@ abstract final class MisskeyMappers {
       icon: type == 'app' && j['icon'] is String && (j['icon'] as String).isNotEmpty ? j['icon'] as String : null,
       read: j['isRead'] as bool? ?? false,
       raw: {'type': rawType},
+      systemType: type,
+      achievementId: type == 'achievementEarned' && j['achievement'] is String ? j['achievement'] as String : null,
       reactionsByActor: byActor,
     );
   }

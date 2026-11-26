@@ -54,6 +54,8 @@ class NotificationItem {
     this.reactionsByActor = const {},
     this.title,
     this.body,
+    this.systemType,
+    this.achievementId,
     this.icon,
     this.emojis = const {},
   });
@@ -80,6 +82,14 @@ class NotificationItem {
   /// システム通知 (D-045) の見出しと本文。
   final String? title;
   final String? body;
+  final String? systemType;
+  final String? achievementId;
+
+  String? get misskeyType => account.kind == SnsKind.misskey
+      ? systemType ?? (raw?['type'] is String ? raw!['type'] as String : null)
+      : null;
+  bool get isAchievement => misskeyType == 'achievementEarned';
+
 
   /// 通知の頭のアイコン (D-695)。SNS プラグインが好きに決める: 絵文字そのもの(`🎉`)、
   /// カスタム絵文字(`:name:` / `:name@host:`、画像は [emojis] かサーバーの絵文字から)、画像の URL(`https://…`)。

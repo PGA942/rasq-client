@@ -1,0 +1,18 @@
+{
+  "@@locale": "zh_Hant",
+  "achievementsTitle": "Misskey 成就",
+  "achievementsShow": "顯示成就與解鎖通知",
+  "achievementsEmpty": "此帳號尚未解鎖任何成就",
+  "achievementsUnlocked": "已解鎖成就",
+  "achievementsLogin": "有新的登入",
+  "achievementsToken": "已建立存取權杖",
+  "achievementsWeb": "在網頁版查看",
+  "achievementsReadError": "無法載入成就",
+  "achievementsClaimError": "無法同步成就。請檢查帳號寫入權限。",
+  "achievementsOpenError": "無法開啟瀏覽器",
+  "achievementsDate": "解鎖時間",
+  "achievementsServer": "伺服器",
+  "achievementsId": "成就 ID",
+  "achievementsMilestone": "{kind, select, notes{發佈 {n} 則筆記} login{累計登入 {n} 天} following{追蹤 {n} 人} followers{達到 {n} 位追蹤者} passedSinceAccountCreated{帳號註冊滿 {n} 週年} other{{id}}}",
+  "achievementsCondition": "{kind, select, noteClipped1{首次將筆記加入收藏集} noteFavorited1{首次將筆記加入最愛} myNoteFavorited1{自己的筆記首次被加入最愛} profileFilled{填寫個人資料} markedAsCat{將帳號標記為貓} collectAchievements30{解鎖 30 項成就} viewAchievements3min{連續瀏覽成就清單三分鐘} iLoveMisskey{發筆記表達對 Misskey 的喜愛} foundTreasure{發現隱藏的寶藏} client30min{保持用戶端開啟 30 分鐘} client60min{保持用戶端開啟一小時} noteDeletedWithin1min{發佈筆記後一分鐘內刪除} postedAtLateNight{在凌晨零時至四時間發佈筆記} postedAt0min0sec{在整點發佈筆記} selfQuote{引用自己的筆記} htl20npm{首頁時間軸一分鐘內出現超過 20 則筆記} viewInstanceChart{查看伺服器圖表} outputHelloWorldOnScratchpad{在草稿工具中輸出 Hello World} open3windows{同時開啟三個視窗} driveFolderCircularReference{嘗試將雲端資料夾移入自身} reactWithoutRead{在百字以上筆記發佈三秒內回應} clickedClickHere{點擊隱藏的成就連結} justPlainLucky{隨機抽中幸運成就} setNameToSyuilo{將顯示名稱設為 syuilo} loggedInOnBirthday{生日當天登入} loggedInOnNewYearsDay{元旦登入} cookieClicked{點擊餅乾} brainDiver{發佈 Brain Diver 的連結} smashTestNotificationButton{短時間內多次測試通知} tutorialCompleted{完成教學} bubbleGameExplodingHead{在泡泡遊戲中造出最大的泡泡} bubbleGameDoubleExplodingHead{同時擁有兩個最大的泡泡} other{{id}}}"
+}

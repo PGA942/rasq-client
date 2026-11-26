@@ -176,6 +176,12 @@
   "optClearIndex": {
     "message": "Delete the local table"
   },
+  "optSaveFailed": {
+    "message": "Could not save settings. Please try again."
+  },
+  "popupIndexMissing": {
+    "message": "The account index is unavailable. Check the Central URL and site access in extension settings, then sync the index."
+  },
   "optSaved": {
     "message": "Saved"
   }

@@ -176,6 +176,12 @@
   "optClearIndex": {
     "message": "手元の対応表を消す"
   },
+  "optSaveFailed": {
+    "message": "設定を保存できませんでした。もう一度お試しください。"
+  },
+  "popupIndexMissing": {
+    "message": "対応表を取得できていません。拡張の設定で Central の URL とサイトへのアクセス許可を確認し、対応表を同期してください。"
+  },
   "optSaved": {
     "message": "保存しました"
   }
