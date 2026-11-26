@@ -88,7 +88,7 @@
   "settingsPagesSafetyNsfwTitle": "Automatic sensitive-image check",
   "settingsPagesSafetyNsfwEnabledTitle": "Check images when scrolling stops",
   "settingsPagesSafetyNsfwEnabledSubtitle": "Hides images that look sensitive, the same way as a CW",
-  "settingsPagesSafetyNsfwEnabledDetail": "Checks run only on this device; images are not sent anywhere. Nothing happens until a detection model is installed.",
+  "settingsPagesSafetyNsfwEnabledDetail": "Checks run only on this device; images are not sent anywhere. The model is GantMan/nsfw_model (MIT). Not available on the web version.",
   "settingsPagesSafetyNsfwThresholdSection": "How readily to hide",
   "settingsPagesSafetyNsfwStrict": "Only clear cases",
   "settingsPagesSafetyNsfwModerate": "Normal",

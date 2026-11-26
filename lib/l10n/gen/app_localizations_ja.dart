@@ -15740,7 +15740,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsPagesSafetyNsfwEnabledDetail =>
-      '判定は端末の中だけで行い、画像を外へ送りません。判定のモデルが入っていないあいだは何もしません。';
+      '判定は端末の中だけで行い、画像を外へ送りません。判定のモデルは GantMan/nsfw_model(MIT)です。Web 版では使えません。';
 
   @override
   String get settingsPagesSafetyNsfwThresholdSection => 'どのくらいで隠すか';

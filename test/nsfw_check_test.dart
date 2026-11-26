@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:rasq_client/features/settings/nsfw_check.dart';
+import 'package:rasq_client/features/settings/nsfw_tflite.dart';
 import 'package:rasq_client/features/settings/safety.dart';
 import 'package:rasq_models/rasq_models.dart';
 
@@ -65,5 +69,23 @@ void main() {
     final (hide, map) = const SafetySettings(sensitiveMedia: 'hide', flaggedMedia: flagged).applyTo(items);
     expect(hide.single.id, 'b');
     expect(map, [1]);
+  });
+
+  test('判定器 (D-699): 入力は RGB を 0〜1、閲覧注意らしさ = hentai + porn + sexy', () {
+    final x = nsfwInputOf(Uint8List.fromList([255, 0, 51, 7, 0, 255, 0, 0]));
+    expect(x.length, 6);
+    expect(x[0], 1.0);
+    expect(x[2], closeTo(0.2, 1e-6));
+    expect(x[4], 1.0);
+    expect(nsfwScoreOf([0.1, 0.2, 0.3, 0.3, 0.1]), closeTo(0.6, 1e-9));
+    expect(nsfwScoreOf([0.9, 0, 0.1, 0, 0]), 0);
+    expect(nsfwScoreOf(const []), 0);
+  });
+
+  test('同梱のモデルとライセンス (D-699)', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final model = await rootBundle.load(TfliteNsfwClassifier.asset);
+    expect(String.fromCharCodes(model.buffer.asUint8List(model.offsetInBytes + 4, 4)), 'TFL3');
+    expect(await rootBundle.loadString('assets/models/nsfw_model_LICENSE.txt'), contains('MIT License'));
   });
 }

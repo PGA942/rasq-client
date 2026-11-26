@@ -15799,7 +15799,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsPagesSafetyNsfwEnabledDetail =>
-      '판정은 기기 안에서만 하며 이미지를 밖으로 보내지 않습니다. 판정 모델이 없는 동안에는 아무것도 하지 않습니다.';
+      '판정은 기기 안에서만 하며 이미지를 밖으로 보내지 않습니다. 판정 모델은 GantMan/nsfw_model(MIT)입니다. 웹 버전에서는 사용할 수 없습니다.';
 
   @override
   String get settingsPagesSafetyNsfwThresholdSection => '얼마나 쉽게 가릴지';

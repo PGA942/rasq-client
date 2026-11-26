@@ -15573,7 +15573,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPagesSafetyNsfwEnabledDetail =>
-      '仅在本设备上判断,不会把图片发送到外部。未安装判断模型时不做任何处理。';
+      '仅在本设备上判断,不会把图片发送到外部。判断模型为 GantMan/nsfw_model(MIT)。网页版不可用。';
 
   @override
   String get settingsPagesSafetyNsfwThresholdSection => '隐藏的严格程度';
@@ -37211,7 +37211,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesSafetyNsfwEnabledDetail =>
-      '僅在本裝置上判斷,不會把圖片傳送到外部。未安裝判斷模型時不做任何處理。';
+      '僅在本裝置上判斷,不會把圖片傳送到外部。判斷模型為 GantMan/nsfw_model(MIT)。網頁版無法使用。';
 
   @override
   String get settingsPagesSafetyNsfwThresholdSection => '隱藏的嚴格程度';

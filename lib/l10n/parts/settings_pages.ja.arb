@@ -175,7 +175,7 @@
   "@settingsPagesSafetyNsfwEnabledTitle": {"description": "NSFW の判定のスイッチの名前"},
   "settingsPagesSafetyNsfwEnabledSubtitle": "閲覧注意らしい画像を、CW と同じように隠します",
   "@settingsPagesSafetyNsfwEnabledSubtitle": {"description": "NSFW の判定のスイッチの補足"},
-  "settingsPagesSafetyNsfwEnabledDetail": "判定は端末の中だけで行い、画像を外へ送りません。判定のモデルが入っていないあいだは何もしません。",
+  "settingsPagesSafetyNsfwEnabledDetail": "判定は端末の中だけで行い、画像を外へ送りません。判定のモデルは GantMan/nsfw_model(MIT)です。Web 版では使えません。",
   "@settingsPagesSafetyNsfwEnabledDetail": {"description": "NSFW の判定のスイッチの詳しい説明"},
   "settingsPagesSafetyNsfwThresholdSection": "どのくらいで隠すか",
   "@settingsPagesSafetyNsfwThresholdSection": {"description": "NSFW のしきい値の見出し"},

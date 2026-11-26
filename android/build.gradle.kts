@@ -28,6 +28,16 @@ subprojects {
     }
     if (state.executed) raiseCompileSdk() else afterEvaluate { raiseCompileSdk() }
 }
+// tflite_flutter (D-699) は Java を 11 で組むのに Kotlin の出力の版を決めておらず、JDK の既定(Android Studio の JBR 25 なら 25)に
+// なって「Java と Kotlin の JVM の版が合わない」で止まる。このプラグインだけ、Kotlin を Java の版に揃える。
+subprojects {
+    // プラグインの build.gradle が Java を 11(compileOptions の VERSION_11)にしているので、Kotlin も 11 に。
+    if (name == "tflite_flutter") {
+        tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java).configureEach {
+            compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(":app")
 }

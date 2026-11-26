@@ -4096,7 +4096,7 @@
   "settingsPagesSafetyNsfwTitle": "图片自动敏感提示",
   "settingsPagesSafetyNsfwEnabledTitle": "停止滚动时检查图片",
   "settingsPagesSafetyNsfwEnabledSubtitle": "像 CW 一样隐藏疑似敏感的图片",
-  "settingsPagesSafetyNsfwEnabledDetail": "仅在本设备上判断,不会把图片发送到外部。未安装判断模型时不做任何处理。",
+  "settingsPagesSafetyNsfwEnabledDetail": "仅在本设备上判断,不会把图片发送到外部。判断模型为 GantMan/nsfw_model(MIT)。网页版不可用。",
   "settingsPagesSafetyNsfwThresholdSection": "隐藏的严格程度",
   "settingsPagesSafetyNsfwStrict": "仅明确的",
   "settingsPagesSafetyNsfwModerate": "普通",

@@ -16394,7 +16394,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPagesSafetyNsfwEnabledDetail =>
-      'Checks run only on this device; images are not sent anywhere. Nothing happens until a detection model is installed.';
+      'Checks run only on this device; images are not sent anywhere. The model is GantMan/nsfw_model (MIT). Not available on the web version.';
 
   @override
   String get settingsPagesSafetyNsfwThresholdSection => 'How readily to hide';

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_models/rasq_models.dart';
@@ -144,4 +145,11 @@ class _NsfwIdleCheckState extends ConsumerState<NsfwIdleCheck> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// 同梱の判定のモデル(GantMan/nsfw_model、MIT、D-699)をライセンスの一覧に載せる。起動のときに 1 度。
+void registerNsfwModelLicense() {
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const ['nsfw_model (GantMan)'], await rootBundle.loadString('assets/models/nsfw_model_LICENSE.txt'));
+  });
 }
