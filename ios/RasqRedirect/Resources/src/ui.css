@@ -70,3 +70,5 @@ body.popup .match { margin: 0; }
 body.popup button { width: 100%; }
 body.popup .link { color: var(--accent-strong); font-size: 13px; text-align: right; }
 .card .row { margin-top: 8px; }
+
+body.popup a.primary:not([hidden]) { display: block; box-sizing: border-box; text-align: center; text-decoration: none; padding: 8px 12px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }

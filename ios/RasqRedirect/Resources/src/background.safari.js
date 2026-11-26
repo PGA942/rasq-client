@@ -225,7 +225,13 @@ class RedirectIndex {
   async _get(path, etag) {
     const headers = { accept: 'application/json' };
     if (etag) headers['if-none-match'] = etag;
-    return this.fetch(this._url(path), { method: 'GET', headers, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 5000);
+    try {
+      return await this.fetch(this._url(path), { method: 'GET', headers, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: controller.signal });
+    } finally {
+      clearTimeout(deadline);
+    }
   }
 
   async meta() {
@@ -471,7 +477,7 @@ function parseFedi(segs, host) {
     const acct = parseFediAcct(segs[0], host);
     if (!acct) return null;
     const cid = fediCid(acct.user, acct.domain);
-    if (segs.length === 1) return { kind: 'fedi', cid, page: 'account', host };
+    if (segs.length === 1 || (segs.length === 2 && segs[1] === 'overview')) return { kind: 'fedi', cid, page: 'account', host };
     if (segs.length === 2 && DIGITS.test(segs[1])) return { kind: 'mastodon', cid, page: 'post', host, fragment: `p/mastodon/${host}/${segs[1]}/${segs[0].slice(1)}` };
     return null;
   }
@@ -534,7 +540,7 @@ function bypassKey(url) {
  * @param {Set<string>|string[]} [o.bypass] このタブで飛ばさない URL(bypassKey の形)
  * @returns {Promise<{action:'none', reason:string} | {action:'redirect'|'banner', target:string, kind:string, handle:string, page:string}>}
  */
-async function decide(url, { settings, lookup, bypass = [] }) {
+async function decide(url, { settings, lookup, bypass = [], detectFamily }) {
   const none = (reason) => ({ action: 'none', reason });
   if (!settings.enabled) return none('disabled');
   const parsed = parseSnsUrl(url);
@@ -555,8 +561,29 @@ async function decide(url, { settings, lookup, bypass = [] }) {
       ? `${settings.centralUrl}/app/open` : 'rasq://open';
     return { action, target: `${base}#${parsed.fragment}`, kind: parsed.kind, page: 'post' };
   }
-  const hit = await lookup(parsed.cid);
-  if (!hit) return none('not-registered');
+  let hit;
+  try { hit = await lookup(parsed.cid); } catch { /* linked profiles may be offline */ }
+  if (!hit) {
+    if (new URL(url).protocol !== 'https:') return none('not-registered');
+    let family = parsed.kind;
+    let fragment;
+    if (family === 'bluesky') {
+      fragment = `u/bluesky/bsky.app/${parsed.cid.slice('bluesky:'.length)}`;
+    } else if (family === 'fedi' && detectFamily) {
+      const knownFamily = {'misskey.io':'misskey', 'mastodon.social':'mastodon'}[parsed.host];
+      family = knownFamily ?? await detectFamily();
+      if (family !== 'misskey' && family !== 'mastodon') return none('unidentified-profile');
+      const [name, host] = parsed.cid.slice('fedi:'.length).split('@');
+      if (!/\.(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(host)) return none('unidentified-profile');
+      fragment = `u/${family}/${host}/${name}`;
+    } else {
+      return none('not-registered');
+    }
+    if (!kindEnabled(settings, family)) return none('kind-off');
+    // There is no Central public account page for an unlinked SNS account.
+    const base = settings.openIn === 'webClient' ? `${settings.centralUrl}/app/open` : 'rasq://open';
+    return { action, target: `${base}#${fragment}`, kind: family, page: 'snsProfile' };
+  }
   // URL から Misskey / Mastodon は分からないので、対応表の中身の kind で切り替えを見る。
   if (!kindEnabled(settings, hit.kind)) return none('kind-off');
   if (parsed.kind === 'fedi' && hit.kind !== 'misskey' && hit.kind !== 'mastodon') return none('kind-mismatch');
@@ -715,7 +742,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 // ── 帯 ──
 function bannerText(state) {
   const m = (k, s) => chrome.i18n.getMessage(k, s) || k;
-  return { region: m('bannerRegion'), message: state.page === 'post' ? m('postMatch') : m('bannerMessage', [state.handle]), open: m('bannerOpen'), neverHere: m('bannerNeverHere'), close: m('bannerClose') };
+  return { region: m('bannerRegion'), message: state.page === 'post' ? m('postMatch') : state.page === 'snsProfile' ? m('snsProfileMatch') : m('bannerMessage', [state.handle]), open: m('bannerOpen'), neverHere: m('bannerNeverHere'), close: m('bannerClose') };
 }
 
 async function injectBanner(tabId, state) {
@@ -732,6 +759,28 @@ async function injectBanner(tabId, state) {
 const navSeq = new Map();
 const lastTabUrl = new Map();
 
+// Identify a federated profile from the actual page. A /@name path alone
+// also occurs on unrelated sites. No request to another server is needed.
+async function pageFamily(tabId, url) {
+  try {
+    const [frame] = await chrome.scripting.executeScript({
+      target: {tabId},
+      func: (expected) => {
+        const url = new URL(expected);
+        if (location.origin !== url.origin || location.pathname !== url.pathname) return null;
+        const product = ['application-name', 'generator'].map(name =>
+          document.querySelector(`meta[name="${name}"]`)?.content ?? '').join(' ');
+        if (/misskey|sharkey|firefish|cherrypick|iceshrimp/i.test(product)) return 'misskey';
+        if (/mastodon/i.test(product) || (document.querySelector('link[rel="alternate"][type="application/activity+json"]') &&
+            document.querySelector('#initial-state, meta[property="og:site_name"][content*="mastodon" i]'))) return 'mastodon';
+        return null;
+      },
+      args: [url],
+    });
+    return frame?.result;
+  } catch { return null; }
+}
+
 async function onNavigate(tabId, url, kind) {
   lastTabUrl.set(tabId, url);
   const seq = (navSeq.get(tabId) ?? 0) + 1;
@@ -739,7 +788,7 @@ async function onNavigate(tabId, url, kind) {
   const settings = await getSettings();
   let result;
   try {
-    result = await decide(url, { settings, lookup: (cid) => index.lookup(cid), bypass: await getBypass(tabId) });
+    result = await decide(url, { settings, lookup: (cid) => index.lookup(cid), bypass: await getBypass(tabId), detectFamily: () => pageFamily(tabId, url) });
   } catch {
     result = { action: 'none', reason: 'error' };
   }
@@ -751,7 +800,7 @@ async function onNavigate(tabId, url, kind) {
     return;
   }
   const state = { url, target: result.target, handle: result.handle ?? null, kind: result.kind, page: result.page };
-  if (result.action === 'redirect') {
+  if (result.action === 'redirect' && kind !== 'popup') {
     await addBypass(tabId, url); // 戻るボタンで戻ってきたら、飛ばさずに帯だけ
     if (!result.target.startsWith('rasq:')) {
       await setTabState(tabId, null);
@@ -795,6 +844,7 @@ chrome.webNavigation.onCompleted.addListener(async (d) => {
   }
   const state = await getTabState(d.tabId);
   if (state && bypassKey(state.url) === bypassKey(d.url)) await injectBanner(d.tabId, state);
+  else if (!state && lastTabUrl.get(d.tabId) === d.url) await onNavigate(d.tabId, d.url, 'load');
 });
 
 // ── ポップアップ / オプション画面 / 帯 からの用事 ──
@@ -806,6 +856,12 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 
 async function handleMessage(msg, sender) {
   switch (msg?.type) {
+    case 'inspectTab': {
+      const tab = await chrome.tabs.get(msg.tabId);
+      const url = tab.url ?? (!sender.tab && typeof msg.url === 'string' ? msg.url : null);
+      if (url) await onNavigate(msg.tabId, url, 'popup');
+      return { ok: true, state: await getTabState(msg.tabId), settings: await getSettings() };
+    }
     case 'getSettings':
       return { ok: true, settings: await getSettings() };
     case 'getTabState':

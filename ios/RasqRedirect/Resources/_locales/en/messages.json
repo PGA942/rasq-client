@@ -184,5 +184,8 @@
   },
   "optPostOpenIn": {
     "message": "Open posts in"
+  },
+  "snsProfileMatch": {
+    "message": "Open this SNS profile in RASQ"
   }
 }

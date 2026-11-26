@@ -87,7 +87,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 // ── 帯 ──
 function bannerText(state) {
   const m = (k, s) => chrome.i18n.getMessage(k, s) || k;
-  return { region: m('bannerRegion'), message: state.page === 'post' ? m('postMatch') : m('bannerMessage', [state.handle]), open: m('bannerOpen'), neverHere: m('bannerNeverHere'), close: m('bannerClose') };
+  return { region: m('bannerRegion'), message: state.page === 'post' ? m('postMatch') : state.page === 'snsProfile' ? m('snsProfileMatch') : m('bannerMessage', [state.handle]), open: m('bannerOpen'), neverHere: m('bannerNeverHere'), close: m('bannerClose') };
 }
 
 async function injectBanner(tabId, state) {
@@ -104,6 +104,28 @@ async function injectBanner(tabId, state) {
 const navSeq = new Map();
 const lastTabUrl = new Map();
 
+// Identify a federated profile from the actual page. A /@name path alone
+// also occurs on unrelated sites. No request to another server is needed.
+async function pageFamily(tabId, url) {
+  try {
+    const [frame] = await chrome.scripting.executeScript({
+      target: {tabId},
+      func: (expected) => {
+        const url = new URL(expected);
+        if (location.origin !== url.origin || location.pathname !== url.pathname) return null;
+        const product = ['application-name', 'generator'].map(name =>
+          document.querySelector(`meta[name="${name}"]`)?.content ?? '').join(' ');
+        if (/misskey|sharkey|firefish|cherrypick|iceshrimp/i.test(product)) return 'misskey';
+        if (/mastodon/i.test(product) || (document.querySelector('link[rel="alternate"][type="application/activity+json"]') &&
+            document.querySelector('#initial-state, meta[property="og:site_name"][content*="mastodon" i]'))) return 'mastodon';
+        return null;
+      },
+      args: [url],
+    });
+    return frame?.result;
+  } catch { return null; }
+}
+
 async function onNavigate(tabId, url, kind) {
   lastTabUrl.set(tabId, url);
   const seq = (navSeq.get(tabId) ?? 0) + 1;
@@ -111,7 +133,7 @@ async function onNavigate(tabId, url, kind) {
   const settings = await getSettings();
   let result;
   try {
-    result = await decide(url, { settings, lookup: (cid) => index.lookup(cid), bypass: await getBypass(tabId) });
+    result = await decide(url, { settings, lookup: (cid) => index.lookup(cid), bypass: await getBypass(tabId), detectFamily: () => pageFamily(tabId, url) });
   } catch {
     result = { action: 'none', reason: 'error' };
   }
@@ -123,7 +145,7 @@ async function onNavigate(tabId, url, kind) {
     return;
   }
   const state = { url, target: result.target, handle: result.handle ?? null, kind: result.kind, page: result.page };
-  if (result.action === 'redirect') {
+  if (result.action === 'redirect' && kind !== 'popup') {
     await addBypass(tabId, url); // 戻るボタンで戻ってきたら、飛ばさずに帯だけ
     if (!result.target.startsWith('rasq:')) {
       await setTabState(tabId, null);
@@ -167,6 +189,7 @@ chrome.webNavigation.onCompleted.addListener(async (d) => {
   }
   const state = await getTabState(d.tabId);
   if (state && bypassKey(state.url) === bypassKey(d.url)) await injectBanner(d.tabId, state);
+  else if (!state && lastTabUrl.get(d.tabId) === d.url) await onNavigate(d.tabId, d.url, 'load');
 });
 
 // ── ポップアップ / オプション画面 / 帯 からの用事 ──
@@ -178,6 +201,12 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 
 async function handleMessage(msg, sender) {
   switch (msg?.type) {
+    case 'inspectTab': {
+      const tab = await chrome.tabs.get(msg.tabId);
+      const url = tab.url ?? (!sender.tab && typeof msg.url === 'string' ? msg.url : null);
+      if (url) await onNavigate(msg.tabId, url, 'popup');
+      return { ok: true, state: await getTabState(msg.tabId), settings: await getSettings() };
+    }
     case 'getSettings':
       return { ok: true, settings: await getSettings() };
     case 'getTabState':

@@ -65,7 +65,13 @@ export class RedirectIndex {
   async _get(path, etag) {
     const headers = { accept: 'application/json' };
     if (etag) headers['if-none-match'] = etag;
-    return this.fetch(this._url(path), { method: 'GET', headers, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 5000);
+    try {
+      return await this.fetch(this._url(path), { method: 'GET', headers, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: controller.signal });
+    } finally {
+      clearTimeout(deadline);
+    }
   }
 
   async meta() {

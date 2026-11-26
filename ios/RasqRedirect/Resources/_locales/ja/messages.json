@@ -184,5 +184,8 @@
   },
   "optPostOpenIn": {
     "message": "投稿を開く先"
+  },
+  "snsProfileMatch": {
+    "message": "この SNS プロフィールを RASQ で開けます"
   }
 }

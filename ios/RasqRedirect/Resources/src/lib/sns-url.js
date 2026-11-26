@@ -105,7 +105,7 @@ function parseFedi(segs, host) {
     const acct = parseFediAcct(segs[0], host);
     if (!acct) return null;
     const cid = fediCid(acct.user, acct.domain);
-    if (segs.length === 1) return { kind: 'fedi', cid, page: 'account', host };
+    if (segs.length === 1 || (segs.length === 2 && segs[1] === 'overview')) return { kind: 'fedi', cid, page: 'account', host };
     if (segs.length === 2 && DIGITS.test(segs[1])) return { kind: 'mastodon', cid, page: 'post', host, fragment: `p/mastodon/${host}/${segs[1]}/${segs[0].slice(1)}` };
     return null;
   }

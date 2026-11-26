@@ -7,18 +7,22 @@ const send = (msg) => chrome.runtime.sendMessage(msg);
 async function main() {
   applyI18n();
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const r = await send({ type: 'getTabState', tabId: tab?.id ?? -1 });
+  const r = await send({ type: 'inspectTab', tabId: tab?.id ?? -1, url: tab?.url });
   const { state, settings } = r;
   $('#enabled').checked = settings.enabled;
   $('#enabled').addEventListener('change', (e) => send({ type: 'setSettings', patch: { enabled: e.target.checked } }));
 
   if (state) {
-    $('#match').textContent = state.page === 'post' ? t('postMatch') : t('popupMatch', [state.handle]);
+    $('#match').textContent = state.page === 'post' ? t('postMatch') : state.page === 'snsProfile' ? t('snsProfileMatch') : t('popupMatch', [state.handle]);
     $('#open').hidden = false;
-    $('#open').addEventListener('click', async () => {
-      await send({ type: 'openInRasq', tabId: tab.id });
-      window.close();
-    });
+    $('#open').href = state.target;
+    if (!state.target.startsWith('rasq:')) {
+      $('#open').addEventListener('click', async (event) => {
+        event.preventDefault();
+        await send({type: 'openInRasq', tabId: tab.id});
+        window.close();
+      });
+    }
   } else {
     $('#match').textContent = t('popupNoMatch');
     if (settings.enabled && tab?.url && parseSnsUrl(tab.url)?.page === 'account') {

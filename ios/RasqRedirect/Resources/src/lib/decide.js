@@ -41,7 +41,7 @@ export function bypassKey(url) {
  * @param {Set<string>|string[]} [o.bypass] このタブで飛ばさない URL(bypassKey の形)
  * @returns {Promise<{action:'none', reason:string} | {action:'redirect'|'banner', target:string, kind:string, handle:string, page:string}>}
  */
-export async function decide(url, { settings, lookup, bypass = [] }) {
+export async function decide(url, { settings, lookup, bypass = [], detectFamily }) {
   const none = (reason) => ({ action: 'none', reason });
   if (!settings.enabled) return none('disabled');
   const parsed = parseSnsUrl(url);
@@ -62,8 +62,29 @@ export async function decide(url, { settings, lookup, bypass = [] }) {
       ? `${settings.centralUrl}/app/open` : 'rasq://open';
     return { action, target: `${base}#${parsed.fragment}`, kind: parsed.kind, page: 'post' };
   }
-  const hit = await lookup(parsed.cid);
-  if (!hit) return none('not-registered');
+  let hit;
+  try { hit = await lookup(parsed.cid); } catch { /* linked profiles may be offline */ }
+  if (!hit) {
+    if (new URL(url).protocol !== 'https:') return none('not-registered');
+    let family = parsed.kind;
+    let fragment;
+    if (family === 'bluesky') {
+      fragment = `u/bluesky/bsky.app/${parsed.cid.slice('bluesky:'.length)}`;
+    } else if (family === 'fedi' && detectFamily) {
+      const knownFamily = {'misskey.io':'misskey', 'mastodon.social':'mastodon'}[parsed.host];
+      family = knownFamily ?? await detectFamily();
+      if (family !== 'misskey' && family !== 'mastodon') return none('unidentified-profile');
+      const [name, host] = parsed.cid.slice('fedi:'.length).split('@');
+      if (!/\.(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(host)) return none('unidentified-profile');
+      fragment = `u/${family}/${host}/${name}`;
+    } else {
+      return none('not-registered');
+    }
+    if (!kindEnabled(settings, family)) return none('kind-off');
+    // There is no Central public account page for an unlinked SNS account.
+    const base = settings.openIn === 'webClient' ? `${settings.centralUrl}/app/open` : 'rasq://open';
+    return { action, target: `${base}#${fragment}`, kind: family, page: 'snsProfile' };
+  }
   // URL から Misskey / Mastodon は分からないので、対応表の中身の kind で切り替えを見る。
   if (!kindEnabled(settings, hit.kind)) return none('kind-off');
   if (parsed.kind === 'fedi' && hit.kind !== 'misskey' && hit.kind !== 'mastodon') return none('kind-mismatch');
