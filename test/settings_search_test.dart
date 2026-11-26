@@ -41,7 +41,7 @@ void main() {
     final astellOnly = searchSettings(index, 'トレンド', sections: {'astell'});
     expect(astellOnly, isNotEmpty);
     expect(astellOnly.every((h) => h.entry.sectionId == 'astell'), isTrue);
-    expect(searchSettings(index, '', sections: {'rai'}).map((h) => h.entry.title), ['工程グラフの自動表示'], reason: '語が無ければ節の行');
+    expect(searchSettings(index, '', sections: {'rai'}).map((h) => h.entry.title), ['工程グラフの自動表示', 'RAi に渡すアクション'], reason: '語が無ければ節の行');
   });
 
   test('ページの部品から名前を拾う(お知らせの本文は拾わない)', () {
