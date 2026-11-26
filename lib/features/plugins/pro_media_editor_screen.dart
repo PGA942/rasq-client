@@ -22,6 +22,7 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:rrl_renderer/rrl_renderer.dart' show SvgLite;
 
 import '../media/fow_avoid.dart';
+import '../compose/media_drop.dart';
 import '../../app/providers.dart';
 import '../../shell/column_takeover.dart';
 import '../../shell/extra_column.dart';
@@ -1486,6 +1487,13 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       final f = await ImagePicker().pickVideo(source: ImageSource.gallery);
       if (f == null || !mounted) return;
       final bytes = await f.readAsBytes();
+      await _addVideoBytes(editor, bytes);
+    } catch (e) {
+      _notify(appL10n.pluginsMediaAddFailed('$e'));
+    }
+  }
+
+  Future<void> _addVideoBytes(ProImageEditorState editor, Uint8List bytes) async {
       // 拡張子は中身から(ピッカーの名前に拡張子が無い / 違うことがある)。
       final ext = mediaContainerExt(bytes.length > 16 ? bytes.sublist(0, 16) : bytes) ?? 'mp4';
       final tmp = await videoEditTempFile(await getTemporaryDirectory(), 'object-pick.$ext');
@@ -1505,8 +1513,28 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       final asVideo = _isVideo || await _confirmToVideo(appL10n.pluginsMediaVideoAsObject);
       if (!mounted) return;
       await _addObject(editor, still: still, video: asVideo ? bytes : null, meta: const {'rasqMedia': 'video'});
-    } catch (e) {
-      _notify(appL10n.pluginsMediaAddFailed('$e'));
+  }
+
+  final _videoEditorKey = GlobalKey<ProImageEditorState>();
+  Future<void> _dropObjects(List<DroppedMediaFile> files) async {
+    final editor = (_isVideo ? _videoEditorKey : _editorKey).currentState;
+    if (editor == null || _panel != null) return;
+    for (final file in files) {
+      if (!mounted || !editor.mounted) return;
+      final mime = droppedMediaMime(file.name, reported: file.mimeType) ?? '';
+      try {
+        if (mime.startsWith('image/')) {
+          final bytes = await file.read();
+          if (!mounted || !editor.mounted) return;
+          await _addObject(editor, still: bytes, meta: const {'rasqMedia': 'image'});
+        } else if (mime.startsWith('video/') && audioVideoSupported) {
+          await _addVideoBytes(editor, await file.read());
+        } else {
+          _notify(appL10n.composeDropNotMedia(file.name));
+        }
+      } catch (e) {
+        if (mounted) _notify(appL10n.pluginsMediaAddFailed('$e'));
+      }
     }
   }
 
@@ -1588,7 +1616,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
   Widget _withPanel(Widget editor) {
     final p = _panel;
     return Stack(fit: StackFit.expand, children: [
-      editor,
+      ComposerMediaDropTarget(hint: [context.l10n.pluginsMediaAddImage, if (audioVideoSupported) context.l10n.pluginsMediaAddVideo].join(' / '), enabled: p == null, onDrop: _dropObjects, child: editor),
       if (p != null)
         Positioned.fill(
           child: MediaPluginPanel(
@@ -1687,9 +1715,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     ref.watch(pluginActionsForProvider(_configKey));
     ref.watch(actionBarConfigProvider(_configKey));
     ref.watch(slotActionSettingsProvider('editor'));
-    return _withPanel(ProImageEditor.video(
+    return KeyedSubtree(key: ValueKey('media.pro.video.$_videoGeneration'), child: _withPanel(ProImageEditor.video(
       v,
-      key: ValueKey('media.pro.video.$_videoGeneration'),
+      key: _videoEditorKey,
       callbacks: ProImageEditorCallbacks(
         mainEditorCallbacks: MainEditorCallbacks(onLayerTapUp: _editObject, onRemoveLayer: (l) => _objectPlayerHolders[l.meta?['rasqObject']]?.value?.pause()),
         onImageEditingStarted: () => _objectsLive.value = false,
@@ -1743,7 +1771,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           ),
         ),
       ),
-    ));
+    )));
   }
 }
 

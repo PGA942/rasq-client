@@ -16,5 +16,8 @@
   "settingsColumnsNarrowCaption": "目前螢幕較窄，因此只有一欄。",
   "settingsColumnsNarrowDetail": "目前螢幕較窄，因此只顯示一欄（寬度達到 {breakpoint} px 以上時分為小欄 / 大欄）。",
   "settingsColumnsPreviewSmall": "小",
-  "settingsColumnsPreviewLarge": "大"
+  "settingsColumnsPreviewLarge": "大",
+  "settingsColumnsTimelineDeckMode": "並排顯示時間軸",
+  "settingsColumnsTimelineColumnWidth": "時間軸寬度（邏輯像素）",
+  "settingsColumnsTimelineWidthAuto": "自動"
 }

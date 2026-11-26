@@ -96,5 +96,8 @@
   "raiModelsWebNoKey": "Brave Search 키가 설정되어 있지 않습니다",
   "raiModelsWebAnswerTitle": "웹 답변",
   "raiModelsWebFailed": "검색 실패: {error}",
-  "raiModelsNoteNotInstalled": "미DL"
+  "raiModelsNoteNotInstalled": "미DL",
+  "raiModelsRedirectTitle": "RAi에서 열기",
+  "raiModelsRedirectCurrent": "현재 모델",
+  "raiModelsRedirectSubmit": "즉시 보내기"
 }

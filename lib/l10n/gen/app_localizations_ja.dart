@@ -13343,6 +13343,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raiModelsNoteNotInstalled => '未DL';
 
   @override
+  String get raiModelsRedirectTitle => 'RAi へのリダイレクト';
+
+  @override
+  String get raiModelsRedirectCurrent => '現在のモデル';
+
+  @override
+  String get raiModelsRedirectSubmit => '開いたときに送信する';
+
+  @override
   String get regionHeading => '住んでいる地域';
 
   @override
@@ -14417,6 +14426,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsColumnsPreviewLarge => '大型';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => 'タイムラインを横に並べる';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => 'タイムラインの幅（論理ピクセル）';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => '自動';
 
   @override
   String get settingsCommonSeparator => ' ・ ';
@@ -16773,6 +16791,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSectionsAboutDeveloperSubtitle => '画面の説明を詳しく表示する';
+
+  @override
+  String get settingsSectionsLauncherIcon => 'アプリアイコン';
+
+  @override
+  String get settingsSectionsIconDefault => '標準';
+
+  @override
+  String get settingsSectionsIconPerson => '人物';
+
+  @override
+  String get settingsSectionsIconCompany => '企業';
+
+  @override
+  String get settingsSectionsIconGovernment => '政府';
 
   @override
   String get settingsSecurityAgoJustNow => 'たった今';

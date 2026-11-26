@@ -23,6 +23,7 @@ import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../home/plugin_actions.dart' show actionButtonPrefsProvider, migrateViewerPluginSettings, postTransformActionId;
 import '../media/image_scale.dart';
 import '../settings/settings_dsl.dart';
+import '../rai/rai_redirect.dart';
 import '../store/plugin_scope.dart' show PluginScope, selfReportExcess;
 import '../store/rasqpkg.dart';
 import '../store/store_models.dart' show InstalledPlugin;
@@ -127,6 +128,7 @@ class SlotManifest {
             if (a is Map && a['id'] is String)
               SlotActionDecl(
                 id: a['id'] as String,
+                redirectsToRai: a['redirect'] == 'rai',
                 label: a['label'] as String? ?? a['id'] as String,
                 icon: a['icon'] as String?,
                 tags: [for (final t in (a['tags'] as List? ?? const [])) if (t is String) t],
@@ -182,7 +184,7 @@ class SlotManifest {
 /// `post.action` のボタン宣言 (§2.9): タグ = 希望スロット(既存ボタンのタグと比べて束ねる)。
 /// ボタン共通の属性 (契約 v0.14 §2.11、D-305): [auto](temp = 面が作られた瞬間の初期状態)と [placement](自動配置か手動か)。
 class SlotActionDecl {
-  const SlotActionDecl({required this.id, required this.label, this.icon, this.tags = const [], this.slot, this.accepts = const [], this.output, this.auto, this.placement = placementAuto, this.destructive = false, this.autoHookForbidden = false, this.scopes = const []});
+  const SlotActionDecl({required this.id, required this.label, this.icon, this.tags = const [], this.slot, this.accepts = const [], this.output, this.auto, this.placement = placementAuto, this.destructive = false, this.autoHookForbidden = false, this.redirectsToRai = false, this.scopes = const []});
   static const placementAuto = 'auto';
   static const placementManual = 'manual';
   final String id;
@@ -226,12 +228,13 @@ class SlotActionDecl {
   /// `destructive` / `autoHookForbidden`(契約 v0.14): どちらかが立っていれば post.action の自動実行(temp)はしない。
   final bool destructive;
   final bool autoHookForbidden;
+  final bool redirectsToRai;
 
   /// 手動配置か: `placement: "manual"`、または tags を省いた post.action のボタン(契約 v0.14 §2.9)。
   bool get isManual => isFabAction || placement == placementManual || (isPostAction && tags.isEmpty);
 
   /// ラベルだけ別の言語にしたもの (D-484)。
-  SlotActionDecl withLabel(String label) => SlotActionDecl(id: id, label: label, icon: icon, tags: tags, slot: slot, accepts: accepts, output: output, auto: auto, placement: placement, destructive: destructive, autoHookForbidden: autoHookForbidden, scopes: scopes);
+  SlotActionDecl withLabel(String label) => SlotActionDecl(id: id, label: label, icon: icon, tags: tags, slot: slot, accepts: accepts, output: output, auto: auto, placement: placement, destructive: destructive, autoHookForbidden: autoHookForbidden, redirectsToRai: redirectsToRai, scopes: scopes);
 }
 
 /// 添付(MIME + ファイル名)が宣言の `accepts` に当てはまるか(契約 v0.10)。空の宣言は `image/*`。
@@ -1625,6 +1628,17 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
       final v = await plugin.value('post.action', {'token': token, 'actionId': actionId, 'post': post, 'account': account, if (auto) 'auto': true});
       if (auto) return null;
       final r = (v?['result'] as Map?)?.cast<String, Object?>();
+      final redirect = r?['redirect'];
+      if (redirect is Map && redirect['target'] == 'rai' && redirect['text'] is String &&
+          plugin.manifest.actions.any((a) => a.id == actionId && a.isPostAction && a.redirectsToRai)) {
+        final text = redirect['text'] as String;
+        if (text.length <= raiRedirectLimit) {
+          final prefs = (await ref.read(settingsAreaProvider(raiRedirectArea).future))['${plugin.id}/$actionId'];
+          final saved = prefs is Map ? prefs : const {};
+          unawaited(ref.read(routerProvider).push<void>(Routes.rai,
+              extra: RaiLaunch(text, model: saved['model'] is String ? saved['model'] as String : null, submit: saved['submit'] == true)));
+        }
+      }
       return r?['message'] as String?;
     } finally {
       // composer.open は少し遅れて来ることがある(FOW のボタン経由)ので受け口は残す。上限で古いものから捨てる。

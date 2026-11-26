@@ -14182,6 +14182,9 @@
   "@raiModelsNoteNotInstalled": {
     "description": "RAi バーのモデルのチップの横の短い状態(未ダウンロード)"
   },
+  "raiModelsRedirectTitle": "RAi へのリダイレクト",
+  "raiModelsRedirectCurrent": "現在のモデル",
+  "raiModelsRedirectSubmit": "開いたときに送信する",
   "regionHeading": "住んでいる地域",
   "regionCaption": "お住まいの国・地域を選んでください(自己申告です)。アメリカの場合は州も選びます。",
   "regionChoose": "選んでください",
@@ -15375,6 +15378,9 @@
   },
   "settingsColumnsPreviewSmall": "小型",
   "settingsColumnsPreviewLarge": "大型",
+  "settingsColumnsTimelineDeckMode": "タイムラインを横に並べる",
+  "settingsColumnsTimelineColumnWidth": "タイムラインの幅（論理ピクセル）",
+  "settingsColumnsTimelineWidthAuto": "自動",
   "settingsCommonSeparator": " ・ ",
   "@settingsCommonSeparator": {
     "description": "設定の画面で、行の補足に並べる項目の区切り(前後に空白)"
@@ -17315,6 +17321,11 @@
   "settingsSectionsAboutLegalTitle": "ヘルプ、法的表示",
   "settingsSectionsAboutDeveloperTitle": "開発者モード",
   "settingsSectionsAboutDeveloperSubtitle": "画面の説明を詳しく表示する",
+  "settingsSectionsLauncherIcon": "アプリアイコン",
+  "settingsSectionsIconDefault": "標準",
+  "settingsSectionsIconPerson": "人物",
+  "settingsSectionsIconCompany": "企業",
+  "settingsSectionsIconGovernment": "政府",
   "settingsSecurityAgoJustNow": "たった今",
   "settingsSecurityAgoMinutes": "{count, plural, other{{count} 分前}}",
   "@settingsSecurityAgoMinutes": {

@@ -96,5 +96,8 @@
   "raiModelsWebNoKey": "No Brave Search key is set",
   "raiModelsWebAnswerTitle": "Web answer",
   "raiModelsWebFailed": "Search failed: {error}",
-  "raiModelsNoteNotInstalled": "Not DL'd"
+  "raiModelsNoteNotInstalled": "Not DL'd",
+  "raiModelsRedirectTitle": "Open in RAi",
+  "raiModelsRedirectCurrent": "Current model",
+  "raiModelsRedirectSubmit": "Send the prompt immediately"
 }

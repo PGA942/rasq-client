@@ -13391,6 +13391,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiModelsNoteNotInstalled => '미DL';
 
   @override
+  String get raiModelsRedirectTitle => 'RAi에서 열기';
+
+  @override
+  String get raiModelsRedirectCurrent => '현재 모델';
+
+  @override
+  String get raiModelsRedirectSubmit => '즉시 보내기';
+
+  @override
   String get regionHeading => '거주 지역';
 
   @override
@@ -14471,6 +14480,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsColumnsPreviewLarge => '대형';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => '타임라인 나란히 표시';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => '타임라인 너비(논리 픽셀)';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => '자동';
 
   @override
   String get settingsCommonSeparator => ' · ';
@@ -16836,6 +16854,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSectionsAboutDeveloperSubtitle => '화면 설명을 자세히 표시';
+
+  @override
+  String get settingsSectionsLauncherIcon => '앱 아이콘';
+
+  @override
+  String get settingsSectionsIconDefault => '기본';
+
+  @override
+  String get settingsSectionsIconPerson => '개인';
+
+  @override
+  String get settingsSectionsIconCompany => '기업';
+
+  @override
+  String get settingsSectionsIconGovernment => '정부';
 
   @override
   String get settingsSecurityAgoJustNow => '방금';

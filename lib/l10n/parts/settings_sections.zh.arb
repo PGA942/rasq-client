@@ -128,5 +128,10 @@
   "settingsSectionsAboutResourcesTitle": "资源与广告",
   "settingsSectionsAboutLegalTitle": "帮助与法律声明",
   "settingsSectionsAboutDeveloperTitle": "开发者模式",
-  "settingsSectionsAboutDeveloperSubtitle": "显示更详细的界面说明"
+  "settingsSectionsAboutDeveloperSubtitle": "显示更详细的界面说明",
+  "settingsSectionsLauncherIcon": "应用图标",
+  "settingsSectionsIconDefault": "默认",
+  "settingsSectionsIconPerson": "个人",
+  "settingsSectionsIconCompany": "企业",
+  "settingsSectionsIconGovernment": "政府"
 }

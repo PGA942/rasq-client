@@ -61,10 +61,7 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
+
             <!-- チャイルドセーフのリンク (D-309): 保護者の画面の QR(rasq://child-safe/pair?code=… / …/login?code=…)を
                  端末のカメラで読むと、この画面がコード入りで開く。Flutter の deep link(既定で有効)が URI の全体を
                  ルーターへ渡す。つなぐ / ログインは画面で押すまで送らない。ほかの rasq:// は受けない(host を絞る)。 -->
@@ -90,6 +87,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="rasq" android:host="astell"/>
+                <data android:scheme="rasq" android:host="rai"/>
                 <data android:scheme="rasq" android:host="account"/>
                 <data android:scheme="rasq" android:host="custom-invite"/>
                 <!-- 文字だけの共有のリンク (D-646): rasq://open#… -->
@@ -119,6 +117,34 @@
                 <data android:mimeType="video/*"/>
             </intent-filter>
         </activity>
+        <activity-alias android:name=".LauncherDefault" android:targetActivity=".MainActivity"
+            android:exported="true" android:enabled="true" android:icon="@mipmap/ic_launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherVerifiedPerson" android:targetActivity=".MainActivity"
+            android:exported="true" android:enabled="false" android:icon="@mipmap/verified_person">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherVerifiedCompany" android:targetActivity=".MainActivity"
+            android:exported="true" android:enabled="false" android:icon="@mipmap/verified_company">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherVerifiedGovernment" android:targetActivity=".MainActivity"
+            android:exported="true" android:enabled="false" android:icon="@mipmap/verified_government">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <!-- 画面共有の前面サービス (D-317, flutter_background)。種類は mediaProjection。 -->
         <service
             android:name="de.julianassmann.flutter_background.IsolateHolderService"

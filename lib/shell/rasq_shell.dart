@@ -63,7 +63,8 @@ class RasqShell extends ConsumerWidget {
       child: RasqAccountNudgeListener(
         child: LayoutBuilder(builder: (context, constraints) {
           final tablet = constraints.maxWidth >= RasqSizes.tabletBreakpoint;
-          return tablet ? _TabletLayout(shell: navigationShell) : _MobileLayout(shell: navigationShell);
+          return ScrollConfiguration(behavior: const RasqPaneScrollBehavior(),
+              child: tablet ? _TabletLayout(shell: navigationShell) : _MobileLayout(shell: navigationShell));
         }),
       ),
     );

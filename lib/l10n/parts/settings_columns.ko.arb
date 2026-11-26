@@ -16,5 +16,8 @@
   "settingsColumnsNarrowCaption": "현재 화면이 좁아서 칼럼이 하나입니다.",
   "settingsColumnsNarrowDetail": "현재 화면이 좁아서 칼럼을 하나만 표시합니다({breakpoint} px 이상이면 소형 / 대형 칼럼으로 나뉩니다).",
   "settingsColumnsPreviewSmall": "소형",
-  "settingsColumnsPreviewLarge": "대형"
+  "settingsColumnsPreviewLarge": "대형",
+  "settingsColumnsTimelineDeckMode": "타임라인 나란히 표시",
+  "settingsColumnsTimelineColumnWidth": "타임라인 너비(논리 픽셀)",
+  "settingsColumnsTimelineWidthAuto": "자동"
 }

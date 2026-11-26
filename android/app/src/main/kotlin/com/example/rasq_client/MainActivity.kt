@@ -1,5 +1,8 @@
 package com.example.rasq_client
 
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import io.flutter.plugin.common.MethodChannel
 import android.content.Intent
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
@@ -13,6 +16,42 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rasq/launcher_icon").setMethodCallHandler { call, result ->
+            val icons = listOf("default", "VerifiedPerson", "VerifiedCompany", "VerifiedGovernment")
+            fun component(icon: String): ComponentName {
+                val suffix = if (icon == "default") "Default" else icon
+                return ComponentName(packageName, "com.example.rasq_client.Launcher$suffix")
+            }
+            fun active(icon: String): Boolean = when (packageManager.getComponentEnabledSetting(component(icon))) {
+                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> icon == "default"
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                else -> false
+            }
+            when (call.method) {
+                "get" -> result.success(icons.firstOrNull(::active) ?: "default")
+                "set" -> {
+                    val icon = call.arguments as? String
+                    if (icon == null || icon !in icons) result.error("unknown_icon", null, null)
+                    else try {
+                        val order = listOf(icon) + icons.filter { it != icon }
+                        val changes = order.filter { active(it) != (it == icon) }.map {
+                            component(it) to if (it == icon) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                        }
+                        if (android.os.Build.VERSION.SDK_INT >= 33 && changes.isNotEmpty()) {
+                            packageManager.setComponentEnabledSettings(changes.map { (name, state) ->
+                                PackageManager.ComponentEnabledSetting(name, state, PackageManager.DONT_KILL_APP)
+                            })
+                        } else {
+                            for ((name, state) in changes) packageManager.setComponentEnabledSetting(name, state, PackageManager.DONT_KILL_APP)
+                        }
+                        result.success(null)
+                    } catch (e: RuntimeException) {
+                        result.error("icon_change_failed", e.message, null)
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         glimpse = ScreenGlimpseBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         // AsTell の通話 (D-455): マイク / Bluetooth の許可と、ルームにいる間の前面サービス。
         astellAudio = AstellAudioBridge(this, flutterEngine.dartExecutor.binaryMessenger)

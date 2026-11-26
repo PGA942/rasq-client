@@ -13206,6 +13206,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiModelsNoteNotInstalled => '未下载';
 
   @override
+  String get raiModelsRedirectTitle => '在 RAi 中打开';
+
+  @override
+  String get raiModelsRedirectCurrent => '当前模型';
+
+  @override
+  String get raiModelsRedirectSubmit => '立即发送';
+
+  @override
   String get regionHeading => '居住地区';
 
   @override
@@ -14276,6 +14285,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsColumnsPreviewLarge => '大';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => '并排显示时间线';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => '时间线宽度（逻辑像素）';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => '自动';
 
   @override
   String get settingsCommonSeparator => ' · ';
@@ -16576,6 +16594,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSectionsAboutDeveloperSubtitle => '显示更详细的界面说明';
+
+  @override
+  String get settingsSectionsLauncherIcon => '应用图标';
+
+  @override
+  String get settingsSectionsIconDefault => '默认';
+
+  @override
+  String get settingsSectionsIconPerson => '个人';
+
+  @override
+  String get settingsSectionsIconCompany => '企业';
+
+  @override
+  String get settingsSectionsIconGovernment => '政府';
 
   @override
   String get settingsSecurityAgoJustNow => '刚刚';
@@ -34866,6 +34899,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get raiModelsNoteNotInstalled => '未下載';
 
   @override
+  String get raiModelsRedirectTitle => '在 RAi 中開啟';
+
+  @override
+  String get raiModelsRedirectCurrent => '目前模型';
+
+  @override
+  String get raiModelsRedirectSubmit => '立即傳送';
+
+  @override
   String get regionHeading => '居住地區';
 
   @override
@@ -35914,6 +35956,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsColumnsPreviewLarge => '大';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => '並排顯示時間軸';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => '時間軸寬度（邏輯像素）';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => '自動';
 
   @override
   String get settingsCommonSeparator => ' · ';
@@ -38203,6 +38254,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsAboutDeveloperSubtitle => '顯示更詳細的畫面說明';
+
+  @override
+  String get settingsSectionsLauncherIcon => '應用程式圖示';
+
+  @override
+  String get settingsSectionsIconDefault => '預設';
+
+  @override
+  String get settingsSectionsIconPerson => '個人';
+
+  @override
+  String get settingsSectionsIconCompany => '企業';
+
+  @override
+  String get settingsSectionsIconGovernment => '政府';
 
   @override
   String get settingsSecurityAgoJustNow => '剛剛';

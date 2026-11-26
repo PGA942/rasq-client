@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../app/rasq_open_link.dart';
+import '../../app/rasq_links.dart';
 import '../../app/router.dart';
 import '../../backend/orgate_client.dart' show centralBaseUrlProvider;
 import '../../l10n/l10n.dart';
@@ -29,6 +30,11 @@ final externalUrlLauncherProvider = Provider<Future<void> Function(Uri)>((ref) =
 /// 投稿 / プロフィールの中のリンクを押した: この Central の共有リンクなら初期設定でアプリの中へ、ほかはブラウザへ。
 Future<void> openLinkFromPost(BuildContext context, Uri url) async {
   final container = ProviderScope.containerOf(context, listen: false);
+  if (url.scheme == rasqLinkScheme && url.host == 'rai') {
+    final location = rasqDeepLinkLocation(url);
+    if (location != null && location != Routes.home) unawaited(container.read(routerProvider).push(location));
+    return;
+  }
   final target = rasqOpenTargetIn(url, container.read(centralBaseUrlProvider));
   if (target != null && (kIsWeb || await container.read(openRasqLinksInAppProvider.future))) {
     unawaited(container.read(routerProvider).push('${Routes.openLink}#${target.fragment}'));

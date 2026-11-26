@@ -15,6 +15,7 @@ import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../shell/headers.dart';
+import '../../shell/column_layout.dart';
 import '../../shell/rasq_admission.dart' show RasqAdmissionBanner;
 import '../../shell/rasq_shell.dart';
 import '../../shell/scroll_memory.dart';
@@ -93,6 +94,12 @@ class HomeScreen extends ConsumerWidget {
           dot: temporary.containsKey('tl.${k.id}') || searching.containsKey(k.id),
         ),
     ];
+    final layout = ref.watch(settingsAreaProvider(columnLayoutArea)).value;
+    final deck = !window && layout?['timelineDeck'] == true && kinds.length > 1;
+    final width = validColumnPx(layout?['timelineWidth']);
+    Widget timeline(TimelineKind k) => k == TimelineKind.relational
+        ? const RelationalTimelineView(key: ValueKey('tl.view.relational'))
+        : _TimelineView(key: ValueKey('tl.view.${k.id}'), kind: k);
     final initial = kinds.indexOf(bundle ? TimelineKind.bundle : TimelineKind.home).clamp(0, kinds.length - 1);
     // ヘッダー (D-377): 右上の ↑ でしまう(バーとタブ行を無くし、アイコン・新着だけを浮かべる。D-410: アイコンで戻す)。
     final collapsed = ref.watch(homeHeaderCollapsedProvider);
@@ -158,18 +165,15 @@ class HomeScreen extends ConsumerWidget {
           // 入場の審査を通っていない (D-548): 自分の SNS はこのまま使える案内。閉じられる(TL の読み書きの邪魔をしない)。
           const RasqAdmissionBanner(dismissible: true),
           Expanded(
-            child: TabBarView(children: [
-              // 見えているタブだけ動かす (D-505 / D-508): 隠れたタブは、いちばん上へ送らない / 読み直さない。
-              for (final (i, k) in kinds.indexed)
-                // 並べ替え (D-339) で位置が変わっても、TL ごとの State(スクロール位置)を取り違えない。
-                VisibleTabPage(
-                  key: ValueKey('tl.page.${k.id}'),
-                  index: i,
-                  child: k == TimelineKind.relational
-                      ? const RelationalTimelineView(key: ValueKey('tl.view.relational')) // D-022 v0 (ルールベース段)
-                      : _TimelineView(key: ValueKey('tl.view.${k.id}'), kind: k),
-                ),
-            ]),
+            child: deck
+                ? _TimelineDeck(kinds: kinds, width: (width ?? 360).toDouble(), buildTimeline: timeline)
+                : Align(child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: width?.toDouble() ?? double.infinity),
+                    child: TabBarView(children: [
+                      for (final (i, k) in kinds.indexed)
+                        VisibleTabPage(key: ValueKey('tl.page.${k.id}'), index: i, child: timeline(k)),
+                    ]),
+                  )),
           ),
           ]),
           // しまったヘッダー: TL の上に浮かべる。
@@ -220,6 +224,84 @@ class HomeScreen extends ConsumerWidget {
   }
 
   static String _label(TimelineKind k) => k == TimelineKind.social ? appL10n.homeTabRecommended : k.label;
+}
+
+class _TimelineDeck extends StatefulWidget {
+  const _TimelineDeck({required this.kinds, required this.width, required this.buildTimeline});
+  final List<TimelineKind> kinds;
+  final double width;
+  final Widget Function(TimelineKind) buildTimeline;
+
+  @override
+  State<_TimelineDeck> createState() => _TimelineDeckState();
+}
+
+class _TimelineDeckState extends State<_TimelineDeck> {
+  final _scroll = ScrollController();
+  TabController? _tabs;
+  double _extent = 360;
+  bool _syncing = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tabs = DefaultTabController.of(context);
+    if (_tabs == tabs) return;
+    _tabs?.removeListener(_followTab);
+    _tabs = tabs..addListener(_followTab);
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _followTab(); });
+  }
+
+  void _followTab() {
+    if (_syncing || !_scroll.hasClients) return;
+    final target = (_tabs!.index * _extent).clamp(0.0, _scroll.position.maxScrollExtent);
+    _scroll.animateTo(target, duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+  }
+
+  @override
+  void dispose() {
+    _tabs?.removeListener(_followTab);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+    _extent = widget.width.clamp(1.0, c.maxWidth);
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: (n) {
+        if (n.depth == 0 && n.metrics.axis == Axis.horizontal && !_tabs!.indexIsChanging) {
+          final first = (n.metrics.pixels / _extent).round().clamp(0, widget.kinds.length - 1);
+          final selectedEdge = _tabs!.index * _extent;
+          if (selectedEdge < n.metrics.pixels - 1 || selectedEdge >= n.metrics.pixels + n.metrics.viewportDimension) {
+            _syncing = true;
+            _tabs!.index = first;
+            _syncing = false;
+          }
+        }
+        return false;
+      },
+      child: ListView.builder(
+        key: const ValueKey('home.timeline.deck'),
+        controller: _scroll, scrollDirection: Axis.horizontal, itemExtent: _extent,
+        itemCount: widget.kinds.length,
+        findChildIndexCallback: (key) {
+          final index = widget.kinds.indexWhere((k) => ValueKey(k.id) == key);
+          return index < 0 ? null : index;
+        },
+        itemBuilder: (context, i) {
+          final kind = widget.kinds[i];
+          return DecoratedBox(key: ValueKey(kind.id),
+            decoration: BoxDecoration(border: BorderDirectional(end: BorderSide(color: Theme.of(context).dividerColor))),
+            child: Column(children: [
+              Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(HomeScreen._label(kind))),
+              Expanded(child: widget.buildTimeline(kind)),
+            ]),
+          );
+        },
+      ),
+    );
+  });
 }
 
 /// 開いているタブを揃える: 並べ替え (D-339) のあとも同じ TL を開いたまま、一時変更 FOW (D-338) のタブとホームのタブを

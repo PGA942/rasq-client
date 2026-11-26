@@ -15,6 +15,7 @@ import '../../shell/column_layout.dart';
 import '../../shell/third_column.dart';
 import 'rai_feedback.dart' show showRaiFeedback;
 import 'rai_face.dart';
+import 'rai_redirect.dart';
 import 'rai_layout.dart';
 import 'rai_llm.dart';
 import 'rai_models_fow.dart';
@@ -152,6 +153,7 @@ class _RaiBarHostState extends ConsumerState<_RaiBarHost> {
         // RAi の発言は入力ウィジェットの上に 1 行ずつ (D-182)。
         if (speech != null) Padding(padding: const EdgeInsets.only(bottom: RasqSpacing.sm), child: speech),
         RaiBar(
+        inputController: ref.watch(raiInputProvider),
         state: s,
         onToggleExpanded: n.toggleExpanded,
         onMode: n.setMode,

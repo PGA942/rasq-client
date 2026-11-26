@@ -1,3 +1,5 @@
+import '../features/rai/rai_redirect.dart';
+import '../features/rai/rai_providers.dart' show RaiMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -549,7 +551,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/rasq/:handle', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!, fromSns: s.uri.queryParameters['from'])),
           GoRoute(path: '/rasq-collections/:ref', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqCollectionScreen(idOrCode: s.pathParameters['ref']!)),
           GoRoute(path: Routes.profileEdit, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ProfileEditScreen()),
-          GoRoute(path: Routes.rai, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RaiHomeScreen(ask: s.uri.queryParameters['ask'] == '1'), routes: [
+          GoRoute(path: Routes.rai, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RaiHomeScreen(ask: s.uri.queryParameters['ask'] == '1',
+            mode: s.uri.queryParameters['mode'] == 'instruction' ? RaiMode.instruction : RaiMode.assistant,
+            launch: s.extra is RaiLaunch ? s.extra as RaiLaunch : switch (s.uri.queryParameters['text']) {
+              final String t when t.isNotEmpty && t.length <= raiRedirectLimit => RaiLaunch(t), _ => null,
+            }), routes: [
             GoRoute(path: 'achievements', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const RaiAchievementsScreen()),
           ]),
           GoRoute(path: Routes.bookmarks, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const BookmarksScreen()),

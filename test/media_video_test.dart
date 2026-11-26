@@ -99,6 +99,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(viewerPanelKey), findsNothing);
     await tester.tapAt(const Offset(180, 300));
+    await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
     expect(find.byKey(viewerPanelKey), findsOneWidget);
     // FOW を展開して投稿をタップ → スレッド展開画面 (D-204: ビューワーはタブ外なので二重マッチで落ちない)。

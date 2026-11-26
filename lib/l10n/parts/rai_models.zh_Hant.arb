@@ -96,5 +96,8 @@
   "raiModelsWebNoKey": "未設定 Brave Search 的金鑰",
   "raiModelsWebAnswerTitle": "網路答案",
   "raiModelsWebFailed": "搜尋失敗：{error}",
-  "raiModelsNoteNotInstalled": "未下載"
+  "raiModelsNoteNotInstalled": "未下載",
+  "raiModelsRedirectTitle": "在 RAi 中開啟",
+  "raiModelsRedirectCurrent": "目前模型",
+  "raiModelsRedirectSubmit": "立即傳送"
 }

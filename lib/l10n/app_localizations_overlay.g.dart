@@ -3629,6 +3629,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiModelsRamUnknown': [],
     'raiModelsRamUnknownVerdict': [],
     'raiModelsRateExcluded': [],
+    'raiModelsRedirectCurrent': [],
+    'raiModelsRedirectSubmit': [],
+    'raiModelsRedirectTitle': [],
     'raiModelsRelease': [],
     'raiModelsSearchNgram': [],
     'raiModelsSearchNgramDetail': [],
@@ -3959,6 +3962,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsColumnsSplitHeader': [],
     'settingsColumnsSwingInColumnSubtitle': [],
     'settingsColumnsSwingInColumnTitle': [],
+    'settingsColumnsTimelineColumnWidth': [],
+    'settingsColumnsTimelineDeckMode': [],
+    'settingsColumnsTimelineWidthAuto': [],
     'settingsColumnsTitle': [],
     'settingsCommonBullet': ['text'],
     'settingsCommonRange': ['min', 'max'],
@@ -4568,6 +4574,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsAstellTilesTitle': [],
     'settingsSectionsAstellTitle': [],
     'settingsSectionsAstellTrendTitle': [],
+    'settingsSectionsIconCompany': [],
+    'settingsSectionsIconDefault': [],
+    'settingsSectionsIconGovernment': [],
+    'settingsSectionsIconPerson': [],
+    'settingsSectionsLauncherIcon': [],
     'settingsSectionsNotificationsAccessTokenDetail': [],
     'settingsSectionsNotificationsAccessTokenSubtitle': [],
     'settingsSectionsNotificationsAccessTokenTitle': [],
@@ -17090,6 +17101,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get raiModelsRateExcluded => RasqLangOverride.text(localeName, domain, 'raiModelsRateExcluded') ?? base.raiModelsRateExcluded;
 
   @override
+  String get raiModelsRedirectCurrent => RasqLangOverride.text(localeName, domain, 'raiModelsRedirectCurrent') ?? base.raiModelsRedirectCurrent;
+
+  @override
+  String get raiModelsRedirectSubmit => RasqLangOverride.text(localeName, domain, 'raiModelsRedirectSubmit') ?? base.raiModelsRedirectSubmit;
+
+  @override
+  String get raiModelsRedirectTitle => RasqLangOverride.text(localeName, domain, 'raiModelsRedirectTitle') ?? base.raiModelsRedirectTitle;
+
+  @override
   String get raiModelsRelease => RasqLangOverride.text(localeName, domain, 'raiModelsRelease') ?? base.raiModelsRelease;
 
   @override
@@ -18078,6 +18098,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsColumnsSwingInColumnTitle => RasqLangOverride.text(localeName, domain, 'settingsColumnsSwingInColumnTitle') ?? base.settingsColumnsSwingInColumnTitle;
+
+  @override
+  String get settingsColumnsTimelineColumnWidth => RasqLangOverride.text(localeName, domain, 'settingsColumnsTimelineColumnWidth') ?? base.settingsColumnsTimelineColumnWidth;
+
+  @override
+  String get settingsColumnsTimelineDeckMode => RasqLangOverride.text(localeName, domain, 'settingsColumnsTimelineDeckMode') ?? base.settingsColumnsTimelineDeckMode;
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => RasqLangOverride.text(localeName, domain, 'settingsColumnsTimelineWidthAuto') ?? base.settingsColumnsTimelineWidthAuto;
 
   @override
   String get settingsColumnsTitle => RasqLangOverride.text(localeName, domain, 'settingsColumnsTitle') ?? base.settingsColumnsTitle;
@@ -19905,6 +19934,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsAstellTrendTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAstellTrendTitle') ?? base.settingsSectionsAstellTrendTitle;
+
+  @override
+  String get settingsSectionsIconCompany => RasqLangOverride.text(localeName, domain, 'settingsSectionsIconCompany') ?? base.settingsSectionsIconCompany;
+
+  @override
+  String get settingsSectionsIconDefault => RasqLangOverride.text(localeName, domain, 'settingsSectionsIconDefault') ?? base.settingsSectionsIconDefault;
+
+  @override
+  String get settingsSectionsIconGovernment => RasqLangOverride.text(localeName, domain, 'settingsSectionsIconGovernment') ?? base.settingsSectionsIconGovernment;
+
+  @override
+  String get settingsSectionsIconPerson => RasqLangOverride.text(localeName, domain, 'settingsSectionsIconPerson') ?? base.settingsSectionsIconPerson;
+
+  @override
+  String get settingsSectionsLauncherIcon => RasqLangOverride.text(localeName, domain, 'settingsSectionsLauncherIcon') ?? base.settingsSectionsLauncherIcon;
 
   @override
   String get settingsSectionsNotificationsAccessTokenDetail => RasqLangOverride.text(localeName, domain, 'settingsSectionsNotificationsAccessTokenDetail') ?? base.settingsSectionsNotificationsAccessTokenDetail;

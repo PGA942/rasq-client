@@ -128,5 +128,10 @@
   "settingsSectionsAboutResourcesTitle": "Resources and ads",
   "settingsSectionsAboutLegalTitle": "Help and legal",
   "settingsSectionsAboutDeveloperTitle": "Developer mode",
-  "settingsSectionsAboutDeveloperSubtitle": "Show detailed explanations on screens"
+  "settingsSectionsAboutDeveloperSubtitle": "Show detailed explanations on screens",
+  "settingsSectionsLauncherIcon": "App icon",
+  "settingsSectionsIconDefault": "Default",
+  "settingsSectionsIconPerson": "Person",
+  "settingsSectionsIconCompany": "Company",
+  "settingsSectionsIconGovernment": "Government"
 }

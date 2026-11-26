@@ -13883,6 +13883,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiModelsNoteNotInstalled => 'Not DL\'d';
 
   @override
+  String get raiModelsRedirectTitle => 'Open in RAi';
+
+  @override
+  String get raiModelsRedirectCurrent => 'Current model';
+
+  @override
+  String get raiModelsRedirectSubmit => 'Send the prompt immediately';
+
+  @override
   String get regionHeading => 'Where you live';
 
   @override
@@ -15011,6 +15020,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsColumnsPreviewLarge => 'Large';
+
+  @override
+  String get settingsColumnsTimelineDeckMode => 'Show timelines side by side';
+
+  @override
+  String get settingsColumnsTimelineColumnWidth =>
+      'Timeline width (logical pixels)';
+
+  @override
+  String get settingsColumnsTimelineWidthAuto => 'Automatic';
 
   @override
   String get settingsCommonSeparator => ' · ';
@@ -17503,6 +17522,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSectionsAboutDeveloperSubtitle =>
       'Show detailed explanations on screens';
+
+  @override
+  String get settingsSectionsLauncherIcon => 'App icon';
+
+  @override
+  String get settingsSectionsIconDefault => 'Default';
+
+  @override
+  String get settingsSectionsIconPerson => 'Person';
+
+  @override
+  String get settingsSectionsIconCompany => 'Company';
+
+  @override
+  String get settingsSectionsIconGovernment => 'Government';
 
   @override
   String get settingsSecurityAgoJustNow => 'Just now';

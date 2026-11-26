@@ -22112,6 +22112,24 @@ abstract class AppLocalizations {
   /// **'未DL'**
   String get raiModelsNoteNotInstalled;
 
+  /// No description provided for @raiModelsRedirectTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi へのリダイレクト'**
+  String get raiModelsRedirectTitle;
+
+  /// No description provided for @raiModelsRedirectCurrent.
+  ///
+  /// In ja, this message translates to:
+  /// **'現在のモデル'**
+  String get raiModelsRedirectCurrent;
+
+  /// No description provided for @raiModelsRedirectSubmit.
+  ///
+  /// In ja, this message translates to:
+  /// **'開いたときに送信する'**
+  String get raiModelsRedirectSubmit;
+
   /// No description provided for @regionHeading.
   ///
   /// In ja, this message translates to:
@@ -23795,6 +23813,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'大型'**
   String get settingsColumnsPreviewLarge;
+
+  /// No description provided for @settingsColumnsTimelineDeckMode.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインを横に並べる'**
+  String get settingsColumnsTimelineDeckMode;
+
+  /// No description provided for @settingsColumnsTimelineColumnWidth.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインの幅（論理ピクセル）'**
+  String get settingsColumnsTimelineColumnWidth;
+
+  /// No description provided for @settingsColumnsTimelineWidthAuto.
+  ///
+  /// In ja, this message translates to:
+  /// **'自動'**
+  String get settingsColumnsTimelineWidthAuto;
 
   /// 設定の画面で、行の補足に並べる項目の区切り(前後に空白)
   ///
@@ -27898,6 +27934,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'画面の説明を詳しく表示する'**
   String get settingsSectionsAboutDeveloperSubtitle;
+
+  /// No description provided for @settingsSectionsLauncherIcon.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリアイコン'**
+  String get settingsSectionsLauncherIcon;
+
+  /// No description provided for @settingsSectionsIconDefault.
+  ///
+  /// In ja, this message translates to:
+  /// **'標準'**
+  String get settingsSectionsIconDefault;
+
+  /// No description provided for @settingsSectionsIconPerson.
+  ///
+  /// In ja, this message translates to:
+  /// **'人物'**
+  String get settingsSectionsIconPerson;
+
+  /// No description provided for @settingsSectionsIconCompany.
+  ///
+  /// In ja, this message translates to:
+  /// **'企業'**
+  String get settingsSectionsIconCompany;
+
+  /// No description provided for @settingsSectionsIconGovernment.
+  ///
+  /// In ja, this message translates to:
+  /// **'政府'**
+  String get settingsSectionsIconGovernment;
 
   /// No description provided for @settingsSecurityAgoJustNow.
   ///

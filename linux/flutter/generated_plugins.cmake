@@ -10,8 +10,10 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_gemma
   flutter_secure_storage_linux
   flutter_webrtc
+  irondash_engine_context
   livekit_client
   pro_video_editor
+  super_native_extensions
   url_launcher_linux
 )
 

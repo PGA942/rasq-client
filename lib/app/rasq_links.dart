@@ -1,6 +1,7 @@
 import '../backend/oauth_return.dart';
 import 'rasq_open_link.dart';
 import 'share_in.dart';
+import '../features/rai/rai_redirect.dart' show raiRedirectLimit;
 import 'router.dart';
 
 /// 外から来た `rasq://` のリンク (D-456): Central の Web のページ(AsTell ルームの公開ページ / RASQ アカウントページ /
@@ -35,6 +36,11 @@ String? rasqDeepLinkLocation(Uri uri) {
   if (uri.scheme != rasqLinkScheme) return null;
   final first = uri.pathSegments.where((s) => s.isNotEmpty).firstOrNull ?? '';
   switch (uri.host) {
+    case 'rai':
+      final text = uri.queryParameters['text'] ?? '';
+      final mode = uri.queryParameters['mode'] ?? 'assistant';
+      if (text.length > raiRedirectLimit || !{'assistant', 'instruction'}.contains(mode) || first.isNotEmpty) return Routes.home;
+      return Uri(path: Routes.rai, queryParameters: {'ask': '1', 'mode': mode, if (text.isNotEmpty) 'text': text}).toString();
     case astellLinkHost:
       return isAstellRoomRef(first) ? Routes.astellRoom(first) : Routes.vc;
     case accountLinkHost:

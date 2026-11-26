@@ -107,8 +107,14 @@ class TimelineAdSlot extends ConsumerWidget {
     final host = ref.watch(currentSnsSessionProvider)?.account.instance;
     final muted = ref.watch(mutedServerAdsProvider);
     final ad = ordinal.isOdd ? pickServerAd(ref.watch(serverAdsProvider).value ?? const [], ordinal ~/ 2, muted: (a) => muted.contains(mutedServerAdKey(host, a))) : null;
-    if (ad != null) return ServerAdBanner(ad: ad, host: host);
-    return const Center(child: ExportAdSlot());
+    // Reserve the same extent before the SDK or the network image has loaded.
+    // Otherwise revealing an ad above the thumb changes its scroll coordinates.
+    if (ad == null && ref.watch(exportAdNetworkProvider) == null) return const SizedBox.shrink();
+    const bannerHeight = 100.0;
+    final captionHeight = MediaQuery.textScalerOf(context).scale(16) + 24;
+    return SizedBox(height: bannerHeight + captionHeight, child: Center(
+      child: ad == null ? const ExportAdSlot(maxHeight: bannerHeight) : ServerAdBanner(ad: ad, host: host, maxHeight: bannerHeight),
+    ));
   }
 }
 

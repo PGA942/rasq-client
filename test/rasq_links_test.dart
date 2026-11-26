@@ -18,6 +18,18 @@ import 'support/fakes.dart';
 /// D-456: Central の Web のページ(rasq-central S-092)の「Web クライアントで開く」(`/app/…` = path の URL)と
 /// 「アプリで開く」(`rasq://astell|account|custom-invite/…`)の着地点。
 void main() {
+  test('外部 RAi リンクは入力とモードだけを引き継ぐ', () {
+    const draft = '要約 https://example.org/post/2?q=1';
+    final uri = Uri(scheme: 'rasq', host: 'rai', queryParameters: {
+      'text': draft, 'mode': 'assistant', 'submit': 'true', 'model': 'external',
+    });
+    final result = Uri.parse(rasqDeepLinkLocation(uri)!);
+    expect(result.path, Routes.rai);
+    expect(result.queryParameters, {'text': draft, 'mode': 'assistant', 'ask': '1'});
+    expect(rasqDeepLinkLocation(uri.replace(queryParameters: {'text': 'a' * 4097})), Routes.home);
+    expect(rasqDeepLinkLocation(uri.replace(path: '/unexpected')), Routes.home);
+  });
+
   group('rasq:// のリンク → アプリの中の場所', () {
     test('AsTell ルーム / アカウント / カスタムプラグインの招待', () {
       expect(rasqDeepLinkLocation(Uri.parse('rasq://astell/3yQ7mFJx1bZk9T2aWnVq8E')), '/astell/3yQ7mFJx1bZk9T2aWnVq8E');

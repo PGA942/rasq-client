@@ -121,6 +121,21 @@ void main() {
     return ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
   }
 
+  testWidgets('デッキでは隣の TL も指定幅で表示し、横にスクロールできる', (tester) async {
+    await pumpWide(tester, extra: {'$columnLayoutArea.v1': jsonEncode({'timelineDeck': true, 'timelineWidth': 280})});
+    final deck = find.byKey(const ValueKey('home.timeline.deck'));
+    expect(deck, findsOneWidget);
+    final list = tester.widget<ListView>(deck);
+    expect(list.itemExtent, 280);
+    final pos = list.controller!.position;
+    expect(pos.maxScrollExtent, greaterThan(0));
+    final before = pos.pixels;
+    await tester.drag(deck, Offset(before > 20 ? 330 : -330, 0));
+    await tester.pumpAndSettle();
+    expect(pos.pixels, isNot(closeTo(before, 5)));
+    expect(tester.takeException(), isNull);
+  });
+
   final col3 = find.byType(ThirdColumnView);
   Finder inCol3(Finder f) => find.descendant(of: col3, matching: f);
 

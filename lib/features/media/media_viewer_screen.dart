@@ -632,7 +632,16 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
                       final m = _mediaAt(i);
                       final gate = _gate(i);
                       if (gate != _ViewerGate.open) return _cushionPage(i, m, locked: gate == _ViewerGate.locked);
-                      return InteractiveViewer(
+                      Offset focus = Offset.zero;
+                      return GestureDetector(
+                        onDoubleTapDown: (details) => focus = details.localPosition,
+                        onDoubleTap: () {
+                          final zoom = _zoomOf(i);
+                          zoom.value = zoom.value.getMaxScaleOnAxis() > 1.01
+                              ? Matrix4.identity()
+                              : (Matrix4.translationValues(-focus.dx, -focus.dy, 0)..scaleByDouble(2, 2, 1, 1));
+                        },
+                        child: InteractiveViewer(
                         key: ValueKey('viewer.page.${_slide(i).post.key}.${_slide(i).media}'),
                         transformationController: _zoomOf(i),
                         minScale: 1,
@@ -648,7 +657,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
                                       ? RasqVideoView(key: ValueKey('viewer.video.${m.id}'), session: _session(i), tapToggles: false)
                                       : _overlays.wrap(i, Image.network(webHtmlElementStrategy: rasqWebImageStrategy, m.url.toString(), fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.white, size: 48))),
                         ),
-                      );
+                      ));
                     },
                   );
                 }),

@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:super_drag_and_drop/super_drag_and_drop.dart' as dnd;
+import 'package:super_native_extensions/raw_drag_drop.dart' as raw;
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show HitTestResult;
@@ -9,8 +13,7 @@ import 'media_file_pick.dart';
 
 /// 他のアプリからコンポーザーへメディアを落とす (D-571)。
 ///
-/// - 受け口は desktop_drop の [DropTarget](macOS / Web / Windows / Linux / Android)。iPadOS は ios/Runner/MediaDropBridge.swift が
-///   同じ口で話す(desktop_drop 0.8 には iOS が無い)。
+/// - super_drag_and_drop の受け口を使い、利用できない環境では desktop_drop で受ける。
 /// - 重なっているコンポーザー(ページ常駐の stick の上に開いた FOW のコンポーザーなど)は、**落とした位置でいちばん上に
 ///   描かれているもの**だけが受ける(desktop_drop は重なりを見ないので、位置で当たり判定をする)。
 /// - 添付の上限・種類は、ボタンから選ぶときと同じ([planMediaDrop])。
@@ -84,13 +87,14 @@ MediaDropPlan planMediaDrop(List<DroppedMediaFile> files, {required int current,
 
 /// コンポーザーの上に落とせるようにする枠。ホバー中は枠と案内を重ねる。
 class ComposerMediaDropTarget extends StatefulWidget {
-  const ComposerMediaDropTarget({super.key, required this.child, required this.onDrop, required this.remaining, required this.max, this.blockedReason, this.enabled = true});
+  const ComposerMediaDropTarget({super.key, required this.child, required this.onDrop, this.remaining, this.max, this.hint, this.blockedReason, this.enabled = true}) : assert(hint != null || (remaining != null && max != null));
   final Widget child;
-  final ValueChanged<List<DroppedMediaFile>> onDrop;
+  final FutureOr<void> Function(List<DroppedMediaFile>) onDrop;
 
   /// あと何件付けられるか。
-  final int remaining;
-  final int max;
+  final int? remaining;
+  final int? max;
+  final String? hint;
 
   /// 付けられない理由(RASQ の文字だけの返信など)。あれば、ホバー中にこれを出し、落としても受けない。
   final String? blockedReason;
@@ -122,6 +126,50 @@ class _ComposerMediaDropTargetState extends State<ComposerMediaDropTarget> {
 
   void _setHover(bool v) {
     if (_hover != v && mounted) setState(() => _hover = v);
+  }
+
+  static final Future<bool> _native = _nativeAvailable();
+  static Future<bool> _nativeAvailable() async {
+    try {
+      await raw.DropContext.instance();
+      await raw.DragContext.instance();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static const _formats = {
+    dnd.Formats.png: 'image/png', dnd.Formats.jpeg: 'image/jpeg', dnd.Formats.gif: 'image/gif',
+    dnd.Formats.webp: 'image/webp', dnd.Formats.heic: 'image/heic', dnd.Formats.heif: 'image/heif',
+    dnd.Formats.bmp: 'image/bmp', dnd.Formats.svg: 'image/svg+xml', dnd.Formats.tiff: 'image/tiff',
+    dnd.Formats.mp4: 'video/mp4', dnd.Formats.mov: 'video/quicktime', dnd.Formats.m4v: 'video/x-m4v',
+    dnd.Formats.webm: 'video/webm', dnd.Formats.mkv: 'video/x-matroska',
+    dnd.Formats.mp3: 'audio/mpeg', dnd.Formats.m4a: 'audio/mp4', dnd.Formats.aac: 'audio/aac',
+    dnd.Formats.wav: 'audio/wav', dnd.Formats.flac: 'audio/flac', dnd.Formats.oga: 'audio/ogg', dnd.Formats.opus: 'audio/opus',
+  };
+
+  Future<void> _receive(dnd.PerformDropEvent event) async {
+    _setHover(false);
+    if (!_onTop(event.position.global) || widget.blockedReason != null || !widget.enabled) return;
+    final files = <DroppedMediaFile>[];
+    for (final item in event.session.items) {
+      final reader = item.dataReader;
+      if (reader == null) continue;
+      final available = _formats.keys.where(reader.canProvide);
+      final format = available.where((f) => !reader.isSynthesized(f)).firstOrNull ?? available.firstOrNull;
+      final mime = _formats[format];
+      final name = await reader.getSuggestedName() ?? (mime == null ? 'file' : 'media.${mime.split('/').last}');
+      files.add(DroppedMediaFile(name: name, mimeType: mime, read: () {
+        final result = Completer<Uint8List>();
+        final progress = reader.getFile(format, (file) async {
+          try { result.complete(await file.readAll()); } catch (e, st) { result.completeError(e, st); }
+        }, onError: (e) { if (!result.isCompleted) result.completeError(e); });
+        if (progress == null && !result.isCompleted) result.completeError(StateError('Unavailable drop'));
+        return result.future;
+      }));
+    }
+    if (mounted && files.isNotEmpty) await widget.onDrop(files);
   }
 
   Future<void> _done(DropDoneDetails d) async {
@@ -156,17 +204,11 @@ class _ComposerMediaDropTargetState extends State<ComposerMediaDropTarget> {
     final scheme = Theme.of(context).colorScheme;
     final l = context.l10n;
     final blocked = widget.blockedReason;
-    final full = widget.remaining <= 0;
+    final full = widget.remaining != null && widget.remaining! <= 0;
     final ok = blocked == null && !full;
-    final message = blocked ?? (full ? l.composeDropFull(widget.max) : l.composeDropHint(widget.remaining));
+    final message = blocked ?? widget.hint ?? (full ? l.composeDropFull(widget.max!) : l.composeDropHint(widget.remaining!));
     final color = ok ? scheme.primary : scheme.error;
-    return DropTarget(
-      enable: widget.enabled,
-      onDragEntered: (d) => _setHover(_onTop(d.globalPosition)),
-      onDragUpdated: (d) => _setHover(_onTop(d.globalPosition)),
-      onDragExited: (_) => _setHover(false),
-      onDragDone: _done,
-      child: Stack(children: [
+    final content = Stack(children: [
         // 当たり判定の印(この中に当たれば、このコンポーザーが前にある)。
         Listener(key: _marker, behavior: HitTestBehavior.translucent, child: widget.child),
         if (_hover)
@@ -193,7 +235,23 @@ class _ComposerMediaDropTargetState extends State<ComposerMediaDropTarget> {
               ),
             ),
           ),
-      ]),
-    );
+      ]);
+    if (!widget.enabled) return content;
+    return FutureBuilder<bool>(future: _native, builder: (context, snapshot) {
+      if (snapshot.data != true) {
+        return DropTarget(onDragEntered: (d) => _setHover(_onTop(d.globalPosition)),
+          onDragUpdated: (d) => _setHover(_onTop(d.globalPosition)), onDragExited: (_) => _setHover(false),
+          onDragDone: _done, child: content);
+      }
+      return dnd.DropRegion(formats: [..._formats.keys, dnd.Formats.fileUri, dnd.Formats.webUnknown],
+        onDropOver: (e) {
+          final over = _onTop(e.position.global);
+          _setHover(over);
+          return over && ok && e.session.allowedOperations.contains(dnd.DropOperation.copy) ? dnd.DropOperation.copy : dnd.DropOperation.none;
+        },
+        onDropLeave: (_) => _setHover(false), onDropEnded: (_) => _setHover(false),
+        onPerformDrop: _receive, child: content,
+      );
+    });
   }
 }
