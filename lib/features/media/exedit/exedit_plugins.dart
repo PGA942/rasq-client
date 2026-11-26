@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show Matrix4, Size;
 
 import '../../plugins/slot_plugins.dart' show SlotPlugin;
 import 'exedit_effects.dart';
@@ -26,7 +27,10 @@ import 'exedit_render.dart';
 ///     見本でも効く。
 ///   - `pixel` + `wasm: true`: (B) 書き出しのフレームごとに `exedit.pixels({id, width, height, rgba(base64), params, time})`
 ///     を呼ぶ。返りは `{rgba: base64}`(同じ大きさ)。見本では効かない。
-///   - `transform` / `shape`: 今は組み込み(3D 回転・扇形)だけ。プラグインの宣言は読むが、まだ描かない(次の版)。
+///   - `transform`: `exedit.transform({id, width, height, params, time})` → `{matrix: [16 個、列優先]}`(画面の画素の座標に
+///     かける)。見本では 0.1 秒ごとに聞いて、届いたものを使う。
+///   - `shape`: `exedit.shape({id, width, height, params, time})` → `{ops: [{op: fan|circle|rect|line, …, color, stroke}]}`
+///     (座標は画面の割合、半径は短い辺の割合、角度は度、[ExEditDrawOp])。図形のオブジェクトの中身になる。
 /// - id はホストの中では `plugin:<プラグインの id>/<効果の id>`。
 String exEditPluginSpecId(String pluginId, String id) => 'plugin:$pluginId/$id';
 
@@ -91,7 +95,7 @@ Future<Map<String, List<double>>> loadExEditCurves(List<SlotPlugin> plugins, {in
   return out;
 }
 
-/// (B) 画面効果をプラグインに頼む口。
+/// プラグインに頼む口((B) 画面効果・変形・図形)。
 class SlotExEditHooks implements ExEditPluginHooks {
   SlotExEditHooks(this.plugins);
   final List<SlotPlugin> plugins;
@@ -111,5 +115,25 @@ class SlotExEditHooks implements ExEditPluginHooks {
       debugPrint('exedit: ${spec.id} pixels: $e');
       return null;
     }
+  }
+
+  SlotPlugin? _pluginOf(ExEditEffectSpec spec) => plugins.where((p) => p.manifest.id == spec.pluginId).firstOrNull;
+
+  @override
+  Future<Matrix4?> transform(ExEditEffectSpec spec, Size size, Map<String, double> params, double time) async {
+    final plugin = _pluginOf(spec);
+    if (plugin == null) return null;
+    final v = await plugin.value('exedit.transform', {'id': spec.id.split('/').last, 'width': size.width, 'height': size.height, 'params': params, 'time': time});
+    final m = [for (final x in (v?['matrix'] as List? ?? const [])) if (x is num) x.toDouble()];
+    return m.length == 16 && m.every((x) => x.isFinite) ? Matrix4.fromList(m) : null;
+  }
+
+  @override
+  Future<List<ExEditDrawOp>?> shape(ExEditEffectSpec spec, Size size, Map<String, double> params, double time) async {
+    final plugin = _pluginOf(spec);
+    if (plugin == null) return null;
+    final v = await plugin.value('exedit.shape', {'id': spec.id.split('/').last, 'width': size.width, 'height': size.height, 'params': params, 'time': time});
+    final ops = [for (final o in (v?['ops'] as List? ?? const []).take(256)) ?ExEditDrawOp.fromJson(o)];
+    return ops;
   }
 }

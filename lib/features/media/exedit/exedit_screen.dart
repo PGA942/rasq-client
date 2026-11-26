@@ -57,6 +57,27 @@ class _ExEditScreenState extends State<ExEditScreen> {
   double? _progress;
   int _seq = 0;
 
+  /// 見本でのプラグインの変形 / 図形 (D-719): 0.1 秒ごとに聞き、届いたものを使う(効果の中身が変われば聞き直す)。
+  final Map<String, Object?> _pluginCache = {};
+  final Set<String> _pluginPending = {};
+
+  T? _pluginValue<T>(ExEditEffect e, Future<T?> Function() fetch) {
+    final key = '${identityHashCode(e)}@${_at.inMilliseconds ~/ 100}';
+    if (_pluginCache.containsKey(key)) return _pluginCache[key] as T?;
+    if (_pluginPending.add(key)) {
+      unawaited(fetch().then((v) {
+        _pluginPending.remove(key);
+        if (_pluginCache.length > 400) _pluginCache.remove(_pluginCache.keys.first);
+        _pluginCache[key] = v;
+        if (mounted) setState(() {});
+      }, onError: (Object _) => _pluginPending.remove(key)));
+    }
+    // まだ届いていなければ、いちばん近い前のもの。
+    final prefix = '${identityHashCode(e)}@';
+    final older = _pluginCache.entries.where((x) => x.key.startsWith(prefix)).lastOrNull;
+    return older?.value as T?;
+  }
+
   /// 効果の FOW で、足す候補を開いているか。
   bool _pickerOpen = false;
 
@@ -103,7 +124,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
     if (!mounted) return;
     final List<SlotPlugin> plugins;
     try {
-      plugins = [for (final p in ProviderScope.containerOf(context, listen: false).read(slotPluginsProvider.notifier).active()) if (p.manifest.exedit.isNotEmpty) p];
+      // `exedit` のスロットを宣言したものだけ(見守りの許可も通す、forSlot)。
+      plugins = [for (final p in ProviderScope.containerOf(context, listen: false).read(slotPluginsProvider.notifier).forSlot('exedit')) if (p.manifest.exedit.isNotEmpty) p];
     } catch (_) {
       return; // テストなど、プラグインの入れ物が無い。
     }
@@ -188,14 +210,34 @@ class _ExEditScreenState extends State<ExEditScreen> {
               if (c.value.isInitialized) unawaited(c.seekTo(exEditSourceTime(o, _at)));
               face = c.value.isInitialized ? VideoPlayer(c) : const SizedBox.shrink();
             } else {
-              face = CustomPaint(painter: ExEditShapePainter(o, _at, _specOf, curves: _curves), size: rect.size);
+              final se = exEditShapeEffect(o, _specOf);
+              final ops = se != null && se.$2.pluginId != null && _hooks != null
+                  ? _pluginValue<List<ExEditDrawOp>>(se.$1, () => _hooks!.shape(se.$2, rect.size, se.$1.valuesAt(o.progressAt(_at), se.$2, curves: _curves), _at.inMilliseconds / 1000))
+                  : null;
+              face = CustomPaint(painter: ExEditShapePainter(o, _at, _specOf, curves: _curves, pluginOps: ops), size: rect.size);
             }
             return Positioned.fromRect(
               key: ValueKey('exedit.preview.${o.id}'),
               rect: rect,
               child: Opacity(
                 opacity: o.opacity.clamp(0, 1).toDouble(),
-                child: ExEditEffectsPreview(effects: p.effectsFor(o, _at), size: rect.size, at: _at, specOf: _specOf, shaders: _shaders, curves: _curves, child: face),
+                child: ExEditEffectsPreview(
+                  effects: p.effectsFor(o, _at),
+                  size: rect.size,
+                  at: _at,
+                  specOf: _specOf,
+                  shaders: _shaders,
+                  curves: _curves,
+                  pluginMatrix: _hooks == null
+                      ? null
+                      : (e) {
+                          final spec = _specOf(e.spec);
+                          if (spec == null) return null;
+                          final owner = p.objects.where((x) => x.effects.contains(e)).firstOrNull ?? o;
+                          return _pluginValue<Matrix4>(e, () => _hooks!.transform(spec, rect.size, e.valuesAt(owner.progressAt(_at), spec, curves: _curves), _at.inMilliseconds / 1000));
+                        },
+                  child: face,
+                ),
               ),
             );
           }(),

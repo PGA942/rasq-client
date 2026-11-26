@@ -56,7 +56,7 @@ ExEditEffectSpec? exEditBuiltinSpec(String id) => exEditBuiltinEffects.where((s)
 
 /// 見本: [child](動画の面 / 図形)に、[effects] をかけて包む。[size] = 包むものの大きさ。
 class ExEditEffectsPreview extends StatelessWidget {
-  const ExEditEffectsPreview({super.key, required this.child, required this.effects, required this.size, required this.at, required this.specOf, this.shaders, this.curves = const {}});
+  const ExEditEffectsPreview({super.key, required this.child, required this.effects, required this.size, required this.at, required this.specOf, this.shaders, this.curves = const {}, this.pluginMatrix});
   final Widget child;
   final List<(ExEditEffect, ExEditObject)> effects;
   final Size size;
@@ -64,6 +64,9 @@ class ExEditEffectsPreview extends StatelessWidget {
   final ExEditSpecOf specOf;
   final ExEditShaders? shaders;
   final Map<String, List<double>> curves;
+
+  /// プラグインの変形の、いまの行列(届いていなければ null = かけない、D-719)。
+  final Matrix4? Function(ExEditEffect effect)? pluginMatrix;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +77,10 @@ class ExEditEffectsPreview extends StatelessWidget {
       final p = e.valuesAt(owner.progressAt(at), spec, curves: curves);
       switch (spec.kind) {
         case ExEditEffectKind.transform:
-          if (spec.id == 'rotate3d') {
+          if (spec.pluginId != null) {
+            final m = pluginMatrix?.call(e);
+            if (m != null) w = Transform(transform: m, child: w);
+          } else if (spec.id == 'rotate3d') {
             w = Transform(transform: exEditRotate3d(size, rx: p['rx'] ?? 0, ry: p['ry'] ?? 0, rz: p['rz'] ?? 0, perspective: p['perspective'] ?? 0.4), child: w);
           }
         case ExEditEffectKind.pixel:
@@ -95,35 +101,118 @@ class ExEditEffectsPreview extends StatelessWidget {
 
 /// 図形のオブジェクトの中身(配下の最初の図形の効果で描く)。
 class ExEditShapePainter extends CustomPainter {
-  ExEditShapePainter(this.object, this.at, this.specOf, {this.curves = const {}});
+  ExEditShapePainter(this.object, this.at, this.specOf, {this.curves = const {}, this.pluginOps});
   final ExEditObject object;
   final Duration at;
   final ExEditSpecOf specOf;
   final Map<String, List<double>> curves;
+  final List<ExEditDrawOp>? pluginOps;
 
   @override
-  void paint(Canvas canvas, Size size) => paintExEditShape(canvas, size, object, at, specOf, curves: curves);
+  void paint(Canvas canvas, Size size) => paintExEditShape(canvas, size, object, at, specOf, curves: curves, pluginOps: pluginOps);
 
   @override
-  bool shouldRepaint(ExEditShapePainter old) => old.object != object || old.at != at;
+  bool shouldRepaint(ExEditShapePainter old) => old.object != object || old.at != at || old.pluginOps != pluginOps;
 }
 
-void paintExEditShape(Canvas canvas, Size size, ExEditObject o, Duration at, ExEditSpecOf specOf, {Map<String, List<double>> curves = const {}}) {
+void paintExEditShape(Canvas canvas, Size size, ExEditObject o, Duration at, ExEditSpecOf specOf, {Map<String, List<double>> curves = const {}, List<ExEditDrawOp>? pluginOps}) {
   for (final e in o.effects) {
     if (!e.enabled) continue;
     final spec = specOf(e.spec);
     if (spec?.kind != ExEditEffectKind.shape) continue;
     final p = e.valuesAt(o.progressAt(at), spec, curves: curves);
-    if (spec!.id == 'fan') exEditPaintFan(canvas, size, p);
-    // プラグインの図形は [ExEditPluginHooks.shape] の命令で描く(exedit_plugins.dart)。
+    if (spec!.pluginId != null) {
+      // プラグインの図形 (D-719): 命令で描く。
+      for (final op in pluginOps ?? const <ExEditDrawOp>[]) {
+        op.paint(canvas, size);
+      }
+    } else if (spec.id == 'fan') {
+      exEditPaintFan(canvas, size, p);
+    }
     return;
   }
 }
 
-/// 書き出しのフレームで、プラグインに頼む口((B) 画面効果・図形・変形)。無ければ組み込みだけ。
+/// 図形のオブジェクトの、最初の図形の効果(プラグインかどうかを見る)。
+(ExEditEffect, ExEditEffectSpec)? exEditShapeEffect(ExEditObject o, ExEditSpecOf specOf) {
+  for (final e in o.effects) {
+    if (!e.enabled) continue;
+    final spec = specOf(e.spec);
+    if (spec?.kind == ExEditEffectKind.shape) return (e, spec!);
+  }
+  return null;
+}
+
+/// プラグインに頼む口((B) 画面効果・変形・図形、D-718 / D-719)。無ければ組み込みだけ。
 abstract class ExEditPluginHooks {
-  /// (B) 画面効果: RGBA を加工して返す(同じ大きさ)。
+  /// (B) 画面効果: RGBA を加工して返す(同じ大きさ)。書き出しだけ。
   Future<Uint8List?> pixels(ExEditEffectSpec spec, Uint8List rgba, int width, int height, Map<String, double> params, double time);
+
+  /// 変形: 画面の画素の座標にかける 4×4(列優先の 16 個)。
+  Future<Matrix4?> transform(ExEditEffectSpec spec, Size size, Map<String, double> params, double time);
+
+  /// 図形: 描く命令。
+  Future<List<ExEditDrawOp>?> shape(ExEditEffectSpec spec, Size size, Map<String, double> params, double time);
+}
+
+/// プラグインの図形の描く命令 (D-719)。座標は画面の幅 / 高さに対する割合、半径は短い辺に対する割合、角度は度。
+/// `stroke` = 線の太さ(画素、0 = 塗る)、`color` = `#RRGGBB` / `#AARRGGBB`。
+@immutable
+class ExEditDrawOp {
+  const ExEditDrawOp(this.op, this.v, {this.color = const Color(0xFFFFFFFF), this.stroke = 0});
+  final String op;
+  final Map<String, double> v;
+  final Color color;
+  final double stroke;
+
+  static ExEditDrawOp? fromJson(Object? j) {
+    if (j is! Map || j['op'] is! String) return null;
+    final op = j['op'] as String;
+    if (!const {'fan', 'circle', 'rect', 'line'}.contains(op)) return null;
+    Color color = const Color(0xFFFFFFFF);
+    final c = j['color'];
+    if (c is String && c.startsWith('#')) {
+      final hex = c.substring(1);
+      final n = int.tryParse(hex.length == 6 ? 'FF$hex' : hex, radix: 16);
+      if (n != null && (hex.length == 6 || hex.length == 8)) color = Color(n);
+    }
+    return ExEditDrawOp(
+      op,
+      {for (final e in j.entries) if (e.value is num) '${e.key}': (e.value as num).toDouble()},
+      color: color,
+      stroke: ((j['stroke'] as num?)?.toDouble() ?? 0).clamp(0, 200).toDouble(),
+    );
+  }
+
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..isAntiAlias = true
+      ..style = stroke > 0 ? PaintingStyle.stroke : PaintingStyle.fill
+      ..strokeWidth = stroke;
+    double x(String k) => (v[k] ?? 0) * size.width;
+    double y(String k) => (v[k] ?? 0) * size.height;
+    final r = (v['r'] ?? 0) * (size.shortestSide);
+    switch (op) {
+      case 'circle':
+        canvas.drawCircle(Offset(x('cx'), y('cy')), r, paint);
+      case 'rect':
+        canvas.drawRect(Rect.fromLTWH(x('x'), y('y'), x('w'), y('h')), paint);
+      case 'line':
+        canvas.drawLine(Offset(x('x1'), y('y1')), Offset(x('x2'), y('y2')), paint..style = PaintingStyle.stroke..strokeWidth = stroke <= 0 ? 1 : stroke);
+      case 'fan':
+        const deg = 3.141592653589793 / 180;
+        final sweep = (v['sweep'] ?? 90).clamp(0, 360) * deg;
+        final c = Offset(x('cx'), y('cy'));
+        final path = sweep >= 2 * 3.141592653589793 - 1e-6
+            ? (Path()..addOval(Rect.fromCircle(center: c, radius: r)))
+            : (Path()
+              ..moveTo(c.dx, c.dy)
+              ..arcTo(Rect.fromCircle(center: c, radius: r), (v['start'] ?? 0) * deg, sweep, false)
+              ..close());
+        canvas.drawPath(path, paint);
+    }
+  }
 }
 
 /// 1 フレームを描く (D-717)。[frames] = その時刻の動画のオブジェクトの絵(id → 絵、まだ大きさを合わせていない)。
@@ -146,7 +235,12 @@ Future<ui.Image> renderExEditFrame({
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec, Offset.zero & out)..drawRect(Offset.zero & out, Paint()..color = Colors.black);
   for (final o in visible) {
-    var layer = await _layerImage(o, at, out, frames[o.id], specOf, curves);
+    List<ExEditDrawOp>? ops;
+    if (o.kind == ExEditKind.shape && hooks != null) {
+      final se = exEditShapeEffect(o, specOf);
+      if (se != null && se.$2.pluginId != null) ops = await hooks.shape(se.$2, out, se.$1.valuesAt(o.progressAt(at), se.$2, curves: curves), at.inMilliseconds / 1000);
+    }
+    var layer = await _layerImage(o, at, out, frames[o.id], specOf, curves, ops);
     if (layer == null) continue;
     final transforms = <Matrix4>[];
     for (final (e, owner) in project.effectsFor(o, at)) {
@@ -155,7 +249,12 @@ Future<ui.Image> renderExEditFrame({
       final p = e.valuesAt(owner.progressAt(at), spec, curves: curves);
       switch (spec.kind) {
         case ExEditEffectKind.transform:
-          if (spec.id == 'rotate3d') transforms.add(exEditRotate3d(out, rx: p['rx'] ?? 0, ry: p['ry'] ?? 0, rz: p['rz'] ?? 0, perspective: p['perspective'] ?? 0.4));
+          if (spec.pluginId != null) {
+            final m = await hooks?.transform(spec, out, p, at.inMilliseconds / 1000);
+            if (m != null) transforms.add(m);
+          } else if (spec.id == 'rotate3d') {
+            transforms.add(exEditRotate3d(out, rx: p['rx'] ?? 0, ry: p['ry'] ?? 0, rz: p['rz'] ?? 0, perspective: p['perspective'] ?? 0.4));
+          }
         case ExEditEffectKind.pixel:
           for (final sh in spec.shaders) {
             final program = shaders?.programs[sh];
@@ -195,7 +294,7 @@ Future<ui.Image> renderExEditFrame({
 }
 
 /// オブジェクトの面を、画面の大きさの絵にする(位置・大きさを当てる)。
-Future<ui.Image?> _layerImage(ExEditObject o, Duration at, Size out, ui.Image? frame, ExEditSpecOf specOf, Map<String, List<double>> curves) async {
+Future<ui.Image?> _layerImage(ExEditObject o, Duration at, Size out, ui.Image? frame, ExEditSpecOf specOf, Map<String, List<double>> curves, List<ExEditDrawOp>? ops) async {
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec, Offset.zero & out);
   final rect = o.isTransformed ? Rect.fromLTWH(o.x * out.width, o.y * out.height, out.width * o.scale, out.height * o.scale) : Offset.zero & out;
@@ -208,7 +307,7 @@ Future<ui.Image?> _layerImage(ExEditObject o, Duration at, Size out, ui.Image? f
   } else {
     canvas.save();
     canvas.translate(rect.left, rect.top);
-    paintExEditShape(canvas, rect.size, o, at, specOf, curves: curves);
+    paintExEditShape(canvas, rect.size, o, at, specOf, curves: curves, pluginOps: ops);
     canvas.restore();
   }
   return rec.endRecording().toImage(out.width.round(), out.height.round());
