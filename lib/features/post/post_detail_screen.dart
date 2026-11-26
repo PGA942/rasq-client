@@ -16,6 +16,7 @@ import '../../shell/third_column.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
+import 'open_link.dart' show openLinkFromPost;
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
 import '../settings/settings_dsl.dart';
@@ -97,6 +98,21 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       return;
     }
     _applySwitch(found);
+  }
+
+  /// 投稿のあるサーバー(読んでいるアカウントのサーバーと同じなら null)。
+  String? _originHost(Post post) {
+    final host = (post.url?.host.isNotEmpty ?? false) ? post.url!.host : post.author.account.instance;
+    if (host.isEmpty || host == post.account.instance) return null;
+    return host;
+  }
+
+  Future<void> _readOnOrigin(BuildContext context, Post post, String host) async {
+    final accounts = ref.read(sessionsProvider).value?.sessions ?? const <AccountSession>[];
+    final there = accounts.where((s) => s.account.instance == host).firstOrNull;
+    if (there != null) return _switchAccount(post, there.account);
+    final url = post.url;
+    if (url != null) await openLinkFromPost(context, url);
   }
 
   void _applySwitch(Post? post) {
@@ -249,7 +265,19 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           title: context.l10n.postDetailTitle,
           leadingAvatar: accountButton == null ? me : null,
           leading: accountButton,
-          actions: [if (replyTarget != null) PostBookmarkButton(post: replyTarget, session: session)],
+          actions: [
+            // 元のサーバーで読む (2026-11-26): 投稿が、読んでいるアカウントのサーバーの外にあるとき。そのサーバーのアカウントを
+            // 持っていれば、そのアカウントで引き直す(リアクションもそのサーバーで)。無ければ元の投稿をアプリの中の Web で開く。
+            if (replyTarget != null && _originHost(replyTarget) != null)
+              RasqIconButton(
+                key: const ValueKey('post.readOnOrigin'),
+                icon: Icons.travel_explore,
+                size: 20,
+                tooltip: context.l10n.postDetailReadOnOrigin(_originHost(replyTarget)!),
+                onPressed: () => _readOnOrigin(context, replyTarget, _originHost(replyTarget)!),
+              ),
+            if (replyTarget != null) PostBookmarkButton(post: replyTarget, session: session),
+          ],
           onMore: pageTheme == null ? null : () => _themeMenu(context, manager, pageTheme),
         ),
         body: content,

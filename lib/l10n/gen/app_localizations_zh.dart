@@ -2262,6 +2262,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeDraftsCopied => '已复制草稿内容';
 
   @override
+  String get composePreview => '预览';
+
+  @override
+  String get composePreviewClose => '关闭';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '附件 $count 个(发送时附上)';
+  }
+
+  @override
   String get composeDraftsSaveAndClose => '保存当前内容并关闭';
 
   @override
@@ -10429,6 +10440,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get postDetailShowReactions => '显示回应';
+
+  @override
+  String postDetailReadOnOrigin(String host) {
+    return '在原服务器($host)阅读';
+  }
+
+  @override
+  String get postSelectionSearch => '搜索';
+
+  @override
+  String get postSelectionShare => '分享';
 
   @override
   String get postDetailShowMore => '显示更多';
@@ -24465,6 +24487,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get composeDraftsCopied => '已複製草稿內容';
 
   @override
+  String get composePreview => '預覽';
+
+  @override
+  String get composePreviewClose => '關閉';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '附件 $count 個(送出時附上)';
+  }
+
+  @override
   String get composeDraftsSaveAndClose => '儲存目前內容並關閉';
 
   @override
@@ -32049,6 +32082,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get postDetailShowReactions => '顯示回應';
+
+  @override
+  String postDetailReadOnOrigin(String host) {
+    return '在原伺服器($host)閱讀';
+  }
+
+  @override
+  String get postSelectionSearch => '搜尋';
+
+  @override
+  String get postSelectionShare => '分享';
 
   @override
   String get postDetailShowMore => '顯示更多';

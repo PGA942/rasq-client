@@ -12,6 +12,7 @@ import '../../backend/rasq_account_page_api.dart';
 import '../profile/rasq_post_tile.dart';
 import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
 import '../theme/tag_themes/atmos.dart';
+import '../post/rasq_selection_area.dart';
 import '../theme/tag_themes/tag_themes.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
@@ -354,7 +355,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       // 本文を直接選べる (D-599)。選ぶ範囲(SelectionArea)は押すのも取るので、本文の上のタップはその中で受け直す。
       if (widget.selectableBody && post.body.isNotEmpty) {
         final tap = _tileTap;
-        body = SelectionArea(key: const ValueKey('post.body.selectable'), child: tap == null ? body : GestureDetector(onTap: tap, child: body));
+        body = RasqSelectionArea(key: const ValueKey('post.body.selectable'), child: tap == null ? body : GestureDetector(onTap: tap, child: body));
       }
       // AsTell のリンクを含む投稿 (D-160): 本文の下にルームのタイル(ブックマーク/通知/見てみる)。
       final astellId = astellRoomIdIn(post.body);

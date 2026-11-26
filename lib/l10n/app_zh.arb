@@ -567,6 +567,16 @@
   "composeDraftsSwipeDelete": "删除",
   "composeDraftsSwipeCopy": "复制内容",
   "composeDraftsCopied": "已复制草稿内容",
+  "composePreview": "预览",
+  "composePreviewClose": "关闭",
+  "composePreviewAttachments": "附件 {count} 个(发送时附上)",
+  "@composePreviewAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "composeDraftsSaveAndClose": "保存当前内容并关闭",
   "composeDraftsOverwriteAndClose": "用当前内容覆盖保存并关闭",
   "composeDraftsSaveNewAndClose": "将当前内容存为新草稿并关闭",
@@ -2696,6 +2706,16 @@
   "postDetailNotFound": "帖子不存在",
   "postReload": "重新加载",
   "postDetailShowReactions": "显示回应",
+  "postDetailReadOnOrigin": "在原服务器({host})阅读",
+  "@postDetailReadOnOrigin": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionSearch": "搜索",
+  "postSelectionShare": "分享",
   "postDetailShowMore": "显示更多",
   "postRenotesEmpty": "没有转帖",
   "postShareAccountTooltip": "用于分享的账号",

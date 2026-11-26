@@ -3829,6 +3829,24 @@ abstract class AppLocalizations {
   /// **'下書きの内容をコピーしました'**
   String get composeDraftsCopied;
 
+  /// コンポーザーのツールバーのボタン / FOW の見出し: 投稿の見え方
+  ///
+  /// In ja, this message translates to:
+  /// **'プレビュー'**
+  String get composePreview;
+
+  /// プレビューの FOW を閉じる
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get composePreviewClose;
+
+  /// プレビューの下の、添付の数の知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'添付 {count} 件(送ると付きます)'**
+  String composePreviewAttachments(int count);
+
   /// No description provided for @composeDraftsSaveAndClose.
   ///
   /// In ja, this message translates to:
@@ -17683,6 +17701,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'リアクションを表示'**
   String get postDetailShowReactions;
+
+  /// スレッドの見出しのボタン: 投稿のあるサーバーで読み直す
+  ///
+  /// In ja, this message translates to:
+  /// **'元のサーバー({host})で読む'**
+  String postDetailReadOnOrigin(String host);
+
+  /// 文字を選んだときのメニュー: 選んだ文字で検索のタイムラインを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'検索'**
+  String get postSelectionSearch;
+
+  /// 文字を選んだときのメニュー: 選んだ文字をほかのアプリへ共有
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get postSelectionShare;
 
   /// 投稿の詳細の返信の一覧の下のボタン
   ///

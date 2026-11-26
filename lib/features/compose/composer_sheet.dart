@@ -592,7 +592,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     if (content == null || toolbar == null) return;
     final headerAnim = _stickHeaderAnimKey.currentContext?.size?.height ?? 0;
     final headerInner = _stickHeaderInnerKey.currentContext?.size?.height ?? 0;
-    final px = (content - headerAnim + headerInner) + toolbar + (_mentionHits.isEmpty && _tagHits.isEmpty ? 0 : 44) + RasqSpacing.sm + 2;
+    final px = (content - headerAnim + headerInner) + toolbar + (_mentionHits.isEmpty && _tagHits.isEmpty && _mfmHits.isEmpty ? 0 : 44) + RasqSpacing.sm + 2;
     if (_lastFit != null && (px - _lastFit!).abs() < 0.5) return;
     _lastFit = px;
     widget.onFitHeight?.call(px);
@@ -1616,6 +1616,71 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
 
   // ── # 補完 (D-475) ── @ 補完と同じ作り。候補は投稿するアカウントの SNS プラグインから(`sns.search {kind: hashtags}`)。
   List<TrendTag> _tagHits = const [];
+
+  /// MFM の予測タイル (2026-11-26): 本文で `$[…` を打っている間だけ、関数の候補を @ / # の補完と同じ帯に。
+  List<MfmFn> _mfmHits = const [];
+
+  /// 投稿するアカウントで MFM を使えるか(Misskey 系。RASQ 指定は装飾を送れない)。
+  bool get _mfmOn => !_rasqTarget && (_effectivePostAs?.account ?? ref.read(currentAccountProvider))?.kind == SnsKind.misskey;
+
+  static final _mfmTyping = RegExp(r'\$\[([a-z0-9]*)$');
+
+  void _updateMfmHits() {
+    final v = _text.value;
+    final caret = v.selection.isValid ? v.selection.start : v.text.length;
+    final m = _mfmOn ? _mfmTyping.firstMatch(v.text.substring(0, caret)) : null;
+    final hits = m == null ? const <MfmFn>[] : [for (final f in mfmFunctions) if (f.name.startsWith(m.group(1)!)) f].take(12).toList();
+    if (hits.length != _mfmHits.length || !hits.every((f) => _mfmHits.any((g) => g.name == f.name))) setState(() => _mfmHits = hits);
+  }
+
+  /// 打っている途中の `$[…` を `$[name ` にして、閉じの `]` をカーソルの後ろに置く。
+  void _applyMfm(MfmFn fn) {
+    final v = _text.value;
+    final caret = v.selection.isValid ? v.selection.start : v.text.length;
+    final m = _mfmTyping.firstMatch(v.text.substring(0, caret));
+    if (m == null) return;
+    final head = '\$[${fn.name} ';
+    final text = v.text.replaceRange(m.start, caret, '$head]');
+    _text.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: m.start + head.length));
+    setState(() => _mfmHits = const []);
+    _focus.requestFocus();
+  }
+
+  /// 投稿のプレビュー (2026-11-26): いまの本文 / 注釈を、TL の投稿と同じ形で、プレビューのボタンにつながった FOW に。
+  Future<void> _openPreview(BuildContext buttonContext) async {
+    final box = buttonContext.findRenderObject() as RenderBox?;
+    final anchor = box == null || !box.attached ? null : box.localToGlobal(Offset.zero) & box.size;
+    final me = ref.read(currentUserProvider);
+    final account = _effectivePostAs?.account ?? ref.read(currentAccountProvider) ?? me.account;
+    final post = Post(
+      id: 'preview',
+      account: account,
+      author: UserSummary(id: me.id, account: account, displayName: me.displayName, avatarUrl: me.avatarUrl),
+      createdAt: DateTime.now(),
+      body: _text.text,
+      contentWarning: _cwOn && _cw.text.trim().isNotEmpty ? _cw.text.trim() : null,
+    );
+    final files = _files.length;
+    await ref.read(overlayManagerProvider).showFow<void>(
+      id: 'composer.preview',
+      ownerId: _ownerId,
+      spec: FowSpec(
+        title: context.l10n.composePreview,
+        cancelText: context.l10n.composePreviewClose,
+        columnIndex: _column,
+        anchor: anchor,
+        tether: anchor == null ? null : const FowTether(anchorChild: Icon(Icons.visibility_outlined, size: 20), preferredSide: TetherSide.above, width: 420, fitContent: true),
+        initialHeightFactor: 0.5,
+      ),
+      builder: (ctx, _) => SingleChildScrollView(
+        key: const ValueKey('composer.preview.body'),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          PostRow(post: post, actions: const [], onAction: (_, {args = const {}}) async {}),
+          if (files > 0) Padding(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.page, RasqSpacing.sm), child: Text(ctx.l10n.composePreviewAttachments(files), style: RasqTypography.caption)),
+        ]),
+      ),
+    );
+  }
   Timer? _tagTimer;
   int _tagSeq = 0;
 
@@ -2292,6 +2357,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                     }),
                   );
                 }),
+                // 投稿のプレビュー (2026-11-26)。
+                Builder(builder: (bctx) => RasqActionButton.icon(key: const ValueKey('composer.preview'), icon: Icons.visibility_outlined, tooltip: context.l10n.composePreview, onTap: () => _openPreview(bctx))),
                 // 投稿オプション (D-052: ヘッダーからツールバーへ移動)。RASQ の返信は公開範囲 / 受け入れを送らないので出さない
                 // (D-421。Swing のスレッドへの返信は、Swing を見られる人だけに決まっている)。
                 // 選べる公開範囲は投稿先の SNS に合わせる (#8。Bluesky は公開だけ)。
@@ -2378,6 +2445,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                     onChanged: (_) {
                       _scheduleMentionSearch(); // @ 補完 (D-285)
                       _scheduleTagSearch(); // # 補完 (D-475)
+                      _updateMfmHits(); // MFM の予測タイル (2026-11-26)
                       _syncStickHeight();
                       _scheduleTargetEval(); // ポスト先の条件を打ち直し毎に再評価 (D-116)
                       _scheduleTextPlugins(); // テキスト加工プラグイン (D-167)
@@ -2441,6 +2509,17 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
             ),
         ]),
       // # 補完の候補 (D-475): 本文で `#…` を打っている間だけ、@ 補完と同じ場所に並ぶ。件数は分かる SNS(Mastodon)だけ。
+      // MFM の予測タイル (2026-11-26): `$[…` を打っている間だけ、関数の候補。押すと `$[name ` と閉じの `]`。
+      if (_mfmHits.isNotEmpty)
+        _suggestStrip(const ValueKey('composer.mfmHits'), [
+          for (final f in _mfmHits)
+            ActionChip(
+              key: ValueKey('composer.mfmHit.${f.name}'),
+              avatar: Icon(Icons.auto_awesome, size: 16, color: scheme.primary),
+              label: Text('${f.name}  ${f.description}', style: RasqTypography.caption),
+              onPressed: () => _applyMfm(f),
+            ),
+        ]),
       if (_tagHits.isNotEmpty)
         _suggestStrip(const ValueKey('composer.hashtags'), [
           for (final t in _tagHits)

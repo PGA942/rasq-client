@@ -2554,6 +2554,23 @@
   "@composeDraftsCopied": {
     "description": "下書きの内容をコピーしたときの知らせ"
   },
+  "composePreview": "プレビュー",
+  "@composePreview": {
+    "description": "コンポーザーのツールバーのボタン / FOW の見出し: 投稿の見え方"
+  },
+  "composePreviewClose": "閉じる",
+  "@composePreviewClose": {
+    "description": "プレビューの FOW を閉じる"
+  },
+  "composePreviewAttachments": "添付 {count} 件(送ると付きます)",
+  "@composePreviewAttachments": {
+    "description": "プレビューの下の、添付の数の知らせ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "composeDraftsSaveAndClose": "今の内容を保存して閉じる",
   "composeDraftsOverwriteAndClose": "今の内容を上書き保存して閉じる",
   "composeDraftsSaveNewAndClose": "今の内容を新しい下書きにして閉じる",
@@ -11511,6 +11528,23 @@
   "postDetailShowReactions": "リアクションを表示",
   "@postDetailShowReactions": {
     "description": "投稿の詳細の返信欄の帯の右のボタン。リアクションの画面を開く"
+  },
+  "postDetailReadOnOrigin": "元のサーバー({host})で読む",
+  "@postDetailReadOnOrigin": {
+    "description": "スレッドの見出しのボタン: 投稿のあるサーバーで読み直す",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionSearch": "検索",
+  "@postSelectionSearch": {
+    "description": "文字を選んだときのメニュー: 選んだ文字で検索のタイムラインを開く"
+  },
+  "postSelectionShare": "共有",
+  "@postSelectionShare": {
+    "description": "文字を選んだときのメニュー: 選んだ文字をほかのアプリへ共有"
   },
   "postDetailShowMore": "さらに表示",
   "@postDetailShowMore": {

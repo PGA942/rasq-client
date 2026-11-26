@@ -2301,6 +2301,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeDraftsCopied => '초안 내용을 복사했습니다';
 
   @override
+  String get composePreview => '미리보기';
+
+  @override
+  String get composePreviewClose => '닫기';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '첨부 $count개(보내면 붙습니다)';
+  }
+
+  @override
   String get composeDraftsSaveAndClose => '현재 내용을 저장하고 닫기';
 
   @override
@@ -10581,6 +10592,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get postDetailShowReactions => '리액션 보기';
+
+  @override
+  String postDetailReadOnOrigin(String host) {
+    return '원래 서버($host)에서 읽기';
+  }
+
+  @override
+  String get postSelectionSearch => '검색';
+
+  @override
+  String get postSelectionShare => '공유';
 
   @override
   String get postDetailShowMore => '더 보기';

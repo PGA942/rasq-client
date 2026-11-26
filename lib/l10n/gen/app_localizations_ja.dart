@@ -2283,6 +2283,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeDraftsCopied => '下書きの内容をコピーしました';
 
   @override
+  String get composePreview => 'プレビュー';
+
+  @override
+  String get composePreviewClose => '閉じる';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '添付 $count 件(送ると付きます)';
+  }
+
+  @override
   String get composeDraftsSaveAndClose => '今の内容を保存して閉じる';
 
   @override
@@ -10538,6 +10549,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get postDetailShowReactions => 'リアクションを表示';
+
+  @override
+  String postDetailReadOnOrigin(String host) {
+    return '元のサーバー($host)で読む';
+  }
+
+  @override
+  String get postSelectionSearch => '検索';
+
+  @override
+  String get postSelectionShare => '共有';
 
   @override
   String get postDetailShowMore => 'さらに表示';

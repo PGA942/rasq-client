@@ -567,6 +567,16 @@
   "composeDraftsSwipeDelete": "삭제",
   "composeDraftsSwipeCopy": "내용 복사",
   "composeDraftsCopied": "초안 내용을 복사했습니다",
+  "composePreview": "미리보기",
+  "composePreviewClose": "닫기",
+  "composePreviewAttachments": "첨부 {count}개(보내면 붙습니다)",
+  "@composePreviewAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "composeDraftsSaveAndClose": "현재 내용을 저장하고 닫기",
   "composeDraftsOverwriteAndClose": "현재 내용으로 덮어쓰고 닫기",
   "composeDraftsSaveNewAndClose": "현재 내용을 새 초안으로 만들고 닫기",
@@ -2696,6 +2706,16 @@
   "postDetailNotFound": "게시물이 없습니다",
   "postReload": "다시 불러오기",
   "postDetailShowReactions": "리액션 보기",
+  "postDetailReadOnOrigin": "원래 서버({host})에서 읽기",
+  "@postDetailReadOnOrigin": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionSearch": "검색",
+  "postSelectionShare": "공유",
   "postDetailShowMore": "더 보기",
   "postRenotesEmpty": "리노트가 없습니다",
   "postShareAccountTooltip": "공유에 사용할 계정",

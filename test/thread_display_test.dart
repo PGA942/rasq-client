@@ -266,4 +266,20 @@ void main() {
     expect(position.pixels, greaterThan(before + 600), reason: '指で送った分よりずっと先へ');
     await tester.pumpAndSettle(const Duration(seconds: 2));
   });
+
+  testWidgets('元のサーバーで読むボタン: 投稿が読んでいるアカウントのサーバーの外にあるときだけ (2026-11-26)', (tester) async {
+    final remoteAuthor = UserSummary(id: 'r', account: const AccountId(kind: SnsKind.misskey, instance: 'remote.example', handle: 'r'), displayName: 'よそ');
+    final local = post('l1', 'ここの投稿');
+    final remote = Post(id: 'r1', account: acc, author: remoteAuthor, createdAt: DateTime(2026, 11, 26), body: 'よその投稿', url: Uri.parse('https://remote.example/notes/r1'));
+    await pump(tester, [local, remote], thread: Thread(post: local), others: {'r1': Thread(post: remote)});
+    await tester.tap(find.text('ここの投稿'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('post.readOnOrigin')), findsNothing);
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('よその投稿'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('post.readOnOrigin')), findsOneWidget);
+    expect(find.byTooltip('元のサーバー(remote.example)で読む'), findsOneWidget);
+  });
 }

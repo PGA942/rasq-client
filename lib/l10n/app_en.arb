@@ -621,6 +621,16 @@
   "composeDraftsSwipeDelete": "Delete",
   "composeDraftsSwipeCopy": "Copy text",
   "composeDraftsCopied": "Draft text copied",
+  "composePreview": "Preview",
+  "composePreviewClose": "Close",
+  "composePreviewAttachments": "{count} attachment(s) (added when sent)",
+  "@composePreviewAttachments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "composeDraftsSaveAndClose": "Save current content and close",
   "composeDraftsOverwriteAndClose": "Overwrite with current content and close",
   "composeDraftsSaveNewAndClose": "Save current content as a new draft and close",
@@ -2926,6 +2936,16 @@
   "postDetailNotFound": "Post not found",
   "postReload": "Reload",
   "postDetailShowReactions": "Show reactions",
+  "postDetailReadOnOrigin": "Read on the origin server ({host})",
+  "@postDetailReadOnOrigin": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionSearch": "Search",
+  "postSelectionShare": "Share",
   "postDetailShowMore": "Show more",
   "postRenotesEmpty": "No renotes",
   "postShareAccountTooltip": "Account to share with",

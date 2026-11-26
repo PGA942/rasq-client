@@ -2409,6 +2409,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeDraftsCopied => 'Draft text copied';
 
   @override
+  String get composePreview => 'Preview';
+
+  @override
+  String get composePreviewClose => 'Close';
+
+  @override
+  String composePreviewAttachments(int count) {
+    return '$count attachment(s) (added when sent)';
+  }
+
+  @override
   String get composeDraftsSaveAndClose => 'Save current content and close';
 
   @override
@@ -10983,6 +10994,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postDetailShowReactions => 'Show reactions';
+
+  @override
+  String postDetailReadOnOrigin(String host) {
+    return 'Read on the origin server ($host)';
+  }
+
+  @override
+  String get postSelectionSearch => 'Search';
+
+  @override
+  String get postSelectionShare => 'Share';
 
   @override
   String get postDetailShowMore => 'Show more';

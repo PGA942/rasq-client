@@ -858,6 +858,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composePollUnitMinutes': [],
     'composePollUnitSeconds': [],
     'composePostNoticeForAccount': ['account', 'message'],
+    'composePreview': [],
+    'composePreviewAttachments': ['count'],
+    'composePreviewClose': [],
     'composeRasqMaxChars': ['count'],
     'composeRasqMaxImages': ['count'],
     'composeRasqMaxPollChoices': ['count'],
@@ -2914,6 +2917,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postDetailNotFound': [],
     'postDetailNotFoundOnAccount': ['account'],
     'postDetailOpenedAccount': [],
+    'postDetailReadOnOrigin': ['host'],
     'postDetailShowMore': [],
     'postDetailShowReactions': [],
     'postDetailTitle': [],
@@ -2966,6 +2970,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postSaveToFilesSubtitle': [],
     'postSaveToPhotosSubtitle': [],
     'postSelectTextTitle': [],
+    'postSelectionSearch': [],
+    'postSelectionShare': [],
     'postShareAccountFixedTooltip': [],
     'postShareAccountTooltip': [],
     'postShareAstellShared': ['room'],
@@ -8760,6 +8766,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String composePostNoticeForAccount(String account, String message) => RasqLangOverride.text(localeName, domain, 'composePostNoticeForAccount', {'account': account, 'message': message}) ?? base.composePostNoticeForAccount(account, message);
+
+  @override
+  String get composePreview => RasqLangOverride.text(localeName, domain, 'composePreview') ?? base.composePreview;
+
+  @override
+  String composePreviewAttachments(int count) => RasqLangOverride.text(localeName, domain, 'composePreviewAttachments', {'count': count}) ?? base.composePreviewAttachments(count);
+
+  @override
+  String get composePreviewClose => RasqLangOverride.text(localeName, domain, 'composePreviewClose') ?? base.composePreviewClose;
 
   @override
   String composeRasqMaxChars(int count) => RasqLangOverride.text(localeName, domain, 'composeRasqMaxChars', {'count': count}) ?? base.composeRasqMaxChars(count);
@@ -14930,6 +14945,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postDetailOpenedAccount => RasqLangOverride.text(localeName, domain, 'postDetailOpenedAccount') ?? base.postDetailOpenedAccount;
 
   @override
+  String postDetailReadOnOrigin(String host) => RasqLangOverride.text(localeName, domain, 'postDetailReadOnOrigin', {'host': host}) ?? base.postDetailReadOnOrigin(host);
+
+  @override
   String get postDetailShowMore => RasqLangOverride.text(localeName, domain, 'postDetailShowMore') ?? base.postDetailShowMore;
 
   @override
@@ -15084,6 +15102,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get postSelectTextTitle => RasqLangOverride.text(localeName, domain, 'postSelectTextTitle') ?? base.postSelectTextTitle;
+
+  @override
+  String get postSelectionSearch => RasqLangOverride.text(localeName, domain, 'postSelectionSearch') ?? base.postSelectionSearch;
+
+  @override
+  String get postSelectionShare => RasqLangOverride.text(localeName, domain, 'postSelectionShare') ?? base.postSelectionShare;
 
   @override
   String get postShareAccountFixedTooltip => RasqLangOverride.text(localeName, domain, 'postShareAccountFixedTooltip') ?? base.postShareAccountFixedTooltip;
