@@ -7,7 +7,8 @@
     "openRasqLinks": true,
     "mediaLimitFour": false,
     "defaultIconShape": "circle",
-    "defaultMediaArrangement": "auto"
+    "defaultMediaArrangement": "auto",
+    "tabHideUntil": "session"
   },
   "root": {
     "t": "Column",
@@ -174,6 +175,48 @@
           "title": "@l10n:settingsPagesAppearanceTimelineMediaArrangementVerticalPacked",
           "value": "verticalPacked",
           "group": "$.settings.defaultMediaArrangement"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineTabHideTitle"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "tabHideUntil",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineTabHideHour",
+          "value": "hour",
+          "group": "$.settings.tabHideUntil"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "tabHideUntil",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineTabHideSession",
+          "value": "session",
+          "group": "$.settings.tabHideUntil"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "tabHideUntil",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineTabHideForever",
+          "value": "forever",
+          "group": "$.settings.tabHideUntil"
         },
         "on": {
           "change": "settings.set"

@@ -3811,6 +3811,24 @@ abstract class AppLocalizations {
   /// **'削除'**
   String get composeDraftsDelete;
 
+  /// 下書きの行を左へスワイプしたときの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get composeDraftsSwipeDelete;
+
+  /// 下書きの行を右へスワイプしたときの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'内容をコピー'**
+  String get composeDraftsSwipeCopy;
+
+  /// 下書きの内容をコピーしたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'下書きの内容をコピーしました'**
+  String get composeDraftsCopied;
+
   /// No description provided for @composeDraftsSaveAndClose.
   ///
   /// In ja, this message translates to:
@@ -26902,6 +26920,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます'**
   String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle;
+
+  /// 設定のページ「タイムライン」の節の見出し: ホームのタブの長押しで TL をしまったあと、いつ戻すか
+  ///
+  /// In ja, this message translates to:
+  /// **'タブを一時的にしまったとき'**
+  String get settingsPagesAppearanceTimelineTabHideTitle;
+
+  /// しまった TL を 1 時間で戻す
+  ///
+  /// In ja, this message translates to:
+  /// **'1 時間で戻す'**
+  String get settingsPagesAppearanceTimelineTabHideHour;
+
+  /// しまった TL をアプリを閉じるまでしまう
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリを閉じるまで'**
+  String get settingsPagesAppearanceTimelineTabHideSession;
+
+  /// しまった TL を、再表示するまでずっとしまう
+  ///
+  /// In ja, this message translates to:
+  /// **'ずっと(「タブを再表示」で戻す)'**
+  String get settingsPagesAppearanceTimelineTabHideForever;
 
   /// 設定: 検索 / トレンドの CDN (D-620)
   ///

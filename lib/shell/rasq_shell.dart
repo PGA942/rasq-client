@@ -11,6 +11,8 @@ import '../app/router.dart' show Routes, routerProvider;
 import '../backend/rasq_account.dart';
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../features/child_safe/child_safe_screens.dart' show ChildSafeWindowBanner;
+import '../features/home/timeline_hide.dart' show currentHomeTimelineId, hiddenTimelinesProvider;
+import '../features/settings/settings_dsl.dart' show settingsAreaProvider;
 import '../features/home/home_header.dart' show homeHeaderArea, homeHeaderCollapsedProvider, setHomeHeaderCollapsed;
 import '../features/notifications/notification_prefs.dart' show notificationPrefsProvider;
 import '../features/vc/astell_fows.dart' show openAstellCreateFow;
@@ -192,6 +194,9 @@ Future<void> showNavTabMenu(BuildContext context, WidgetRef ref, RasqNavTab tab,
     _ => null,
   };
   final collapsed = headerArea == null ? false : (tab == RasqNavTab.home ? ref.read(homeHeaderCollapsedProvider) : ref.read(headerCollapsedProvider(headerArea)));
+  // ホームの「タブを一時的にしまう」= いま開いている TL をしまう(2026-11-26)。しまったものがあれば「タブを再表示」。
+  final hiddenTls = ref.read(hiddenTimelinesProvider);
+  final currentTl = currentHomeTimelineId.value;
   final notif = tab == RasqNavTab.notifications || tab == RasqNavTab.dm;
   final trend = lastOpenedTrend.value;
   final astellOn = ref.read(notificationPrefsProvider).isOn(NotificationKind.vc);
@@ -204,7 +209,11 @@ Future<void> showNavTabMenu(BuildContext context, WidgetRef ref, RasqNavTab tab,
       RasqDropdownItem(l10n.appNavMenuAstellSearch, 'astellSearch'),
       RasqDropdownItem(astellOn ? l10n.appNavMenuAstellNotifyOff : l10n.appNavMenuAstellNotifyOn, 'astellNotify'),
     ],
-    if (headerArea != null) RasqDropdownItem(collapsed ? l10n.appNavMenuShowTabs : l10n.appNavMenuHideTabs, 'tabs'),
+    if (tab == RasqNavTab.home) ...[
+      if (hiddenTls.isNotEmpty) RasqDropdownItem(l10n.appNavMenuShowTabs, 'showTls'),
+      if (currentTl != null) RasqDropdownItem(l10n.appNavMenuHideTabs, 'hideTl'),
+    ] else if (headerArea != null)
+      RasqDropdownItem(collapsed ? l10n.appNavMenuShowTabs : l10n.appNavMenuHideTabs, 'tabs'),
     if (headerArea != null) RasqDropdownItem(l10n.notificationsQuickOff, 'off'),
   ];
   if (items.isEmpty) return;
@@ -215,6 +224,10 @@ Future<void> showNavTabMenu(BuildContext context, WidgetRef ref, RasqNavTab tab,
       await markAllNotificationsRead(ref);
     case 'tabs':
       await setHeaderCollapsed(ref, headerArea!, !collapsed);
+    case 'hideTl':
+      await ref.read(hiddenTimelinesProvider.notifier).hide(currentTl!, '${ref.read(settingsAreaProvider('appearance.timeline')).value?['tabHideUntil'] ?? 'session'}');
+    case 'showTls':
+      await ref.read(hiddenTimelinesProvider.notifier).showAll();
     case 'off':
       ref.read(notificationPrefsProvider.notifier).setEnabled(false);
     case 'trend':

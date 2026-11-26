@@ -2400,6 +2400,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeDraftsDelete => 'Delete';
 
   @override
+  String get composeDraftsSwipeDelete => 'Delete';
+
+  @override
+  String get composeDraftsSwipeCopy => 'Copy text';
+
+  @override
+  String get composeDraftsCopied => 'Draft text copied';
+
+  @override
   String get composeDraftsSaveAndClose => 'Save current content and close';
 
   @override
@@ -16927,6 +16936,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle =>
       'Opens shared RASQ web client links inside the app instead of the browser';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideTitle =>
+      'When hiding a tab for now';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour =>
+      'Bring it back after 1 hour';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession =>
+      'Until the app is closed';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever =>
+      'Until you show it again';
 
   @override
   String get settingsSearchCdnTitle => 'Cache network';

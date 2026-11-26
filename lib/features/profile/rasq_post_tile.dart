@@ -163,6 +163,7 @@ class RasqPostTileView extends ConsumerWidget {
     final (items, index) = ref.watch(safetySettingsProvider).applyToPost(asPost);
     if (items.isEmpty) return null;
     return RasqMediaGrid(
+      maxHeight: RasqSizes.inlineMediaMaxHeight,
       items: items,
       maxVisible: 6,
       revealed: watchRevealedMedia(ref, asPost),
@@ -312,7 +313,7 @@ class RasqPostTileView extends ConsumerWidget {
       author: p.author,
       createdAt: p.createdAt,
       content: Text(q.cw.isNotEmpty ? q.cw : q.body, style: RasqTypography.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis),
-      media: q.cw.isEmpty && p.media.isNotEmpty ? RasqMediaGrid(items: p.media) : null,
+      media: q.cw.isEmpty && p.media.isNotEmpty ? RasqMediaGrid(maxHeight: RasqSizes.inlineMediaMaxHeight, items: p.media) : null,
       onTap: () => context.push(Routes.rasqPost(q.id)),
     );
   }

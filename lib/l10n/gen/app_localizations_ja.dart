@@ -2274,6 +2274,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeDraftsDelete => '削除';
 
   @override
+  String get composeDraftsSwipeDelete => '削除';
+
+  @override
+  String get composeDraftsSwipeCopy => '内容をコピー';
+
+  @override
+  String get composeDraftsCopied => '下書きの内容をコピーしました';
+
+  @override
   String get composeDraftsSaveAndClose => '今の内容を保存して閉じる';
 
   @override
@@ -16245,6 +16254,19 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle =>
       '共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => 'タブを一時的にしまったとき';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => '1 時間で戻す';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => 'アプリを閉じるまで';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever =>
+      'ずっと(「タブを再表示」で戻す)';
 
   @override
   String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';

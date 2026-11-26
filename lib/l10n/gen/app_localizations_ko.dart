@@ -2292,6 +2292,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeDraftsDelete => '삭제';
 
   @override
+  String get composeDraftsSwipeDelete => '삭제';
+
+  @override
+  String get composeDraftsSwipeCopy => '내용 복사';
+
+  @override
+  String get composeDraftsCopied => '초안 내용을 복사했습니다';
+
+  @override
   String get composeDraftsSaveAndClose => '현재 내용을 저장하고 닫기';
 
   @override
@@ -16308,6 +16317,19 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle =>
       '공유된 RASQ 웹 클라이언트 링크를 브라우저 대신 앱에서 엽니다';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => '탭을 잠시 숨겼을 때';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => '1시간 뒤 되돌리기';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => '앱을 닫을 때까지';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever =>
+      '계속(\'탭 다시 표시\'로 되돌리기)';
 
   @override
   String get settingsSearchCdnTitle => '캐시 네트워크 설정';

@@ -244,5 +244,9 @@
   "settingsPagesTrendCdnText1": "準備中。目前直接從各 SNS 取得。",
   "settingsPagesTrendCdnText1Detail": "從 CDN（快取網路）讀取趨勢取得結果的機制，將與 RASQ 伺服器的發布平台同時推出。目前直接從各 SNS 取得。快取網路：未提供。",
   "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "在應用程式中開啟 RASQ 連結",
-  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "在應用程式內而不是瀏覽器中開啟分享的 RASQ 網頁用戶端連結"
+  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "在應用程式內而不是瀏覽器中開啟分享的 RASQ 網頁用戶端連結",
+  "settingsPagesAppearanceTimelineTabHideTitle": "暫時收起分頁時",
+  "settingsPagesAppearanceTimelineTabHideHour": "1 小時後恢復",
+  "settingsPagesAppearanceTimelineTabHideSession": "直到關閉 App",
+  "settingsPagesAppearanceTimelineTabHideForever": "一直(用「重新顯示分頁」恢復)"
 }

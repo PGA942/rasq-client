@@ -366,7 +366,7 @@ class _EmbedFrame extends ConsumerStatefulWidget {
 class _EmbedFrameState extends ConsumerState<_EmbedFrame> {
   static final _base = Uri.parse('https://embed.rasq.invalid/');
   WebViewController? _c;
-  late double _height = (widget.initialHeight ?? 240).clamp(120, 900);
+  late double _height = (widget.initialHeight ?? 240).clamp(120, RasqSizes.inlineEmbedMaxHeight);
 
   @override
   void initState() {
@@ -380,7 +380,7 @@ class _EmbedFrameState extends ConsumerState<_EmbedFrame> {
     await c.setJavaScriptMode(JavaScriptMode.unrestricted);
     await c.addJavaScriptChannel('RasqEmbedHeight', onMessageReceived: (m) {
       final h = double.tryParse(m.message);
-      if (h != null && mounted) setState(() => _height = h.clamp(120, 900));
+      if (h != null && mounted) setState(() => _height = h.clamp(120, RasqSizes.inlineEmbedMaxHeight));
     });
     await c.setNavigationDelegate(NavigationDelegate(onNavigationRequest: (r) {
       final u = Uri.tryParse(r.url);

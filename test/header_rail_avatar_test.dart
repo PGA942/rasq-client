@@ -8,6 +8,7 @@ import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/release_name.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_client/features/home/home_header.dart';
+import 'package:rasq_client/features/home/timeline_hide.dart';
 import 'package:rasq_client/features/notifications/notification_prefs.dart' show notificationPrefsProvider;
 import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/l10n/l10n.dart';
@@ -144,12 +145,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TetheredPanel), findsOneWidget, reason: 'ボタンにつながった形');
     expect(find.text('全ての通知を既読'), findsNothing, reason: 'ホームには通知の既読は出さない');
+    // 「タブを一時的にしまう」= いま開いている TL をしまう(既定はアプリを閉じるまで、2026-11-26)。
+    final current = currentHomeTimelineId.value;
+    expect(current, isNotNull);
+    final tabsBefore = tester.widgetList(find.byType(Tab)).length;
     await tester.tap(find.text('タブを一時的にしまう'));
     await tester.pumpAndSettle();
-    expect(c.read(homeHeaderCollapsedProvider), isTrue);
-    expect(find.byKey(const ValueKey('shell.footer')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('home.header.expand')));
+    expect(c.read(hiddenTimelinesProvider).keys, [current]);
+    expect(tester.widgetList(find.byType(Tab)).length, tabsBefore - 1);
+    // もう一度長押し →「タブを再表示」で戻る。
+    await tester.longPress(find.byKey(const ValueKey('shell.nav.longPress.home')).first);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('タブを再表示'));
+    await tester.pumpAndSettle();
+    expect(c.read(hiddenTimelinesProvider), isEmpty);
+    expect(tester.widgetList(find.byType(Tab)).length, tabsBefore);
     await tester.longPress(find.byKey(const ValueKey('shell.nav.longPress.notifications')).first);
     await tester.pumpAndSettle();
     expect(find.text('全ての通知を既読'), findsOneWidget);

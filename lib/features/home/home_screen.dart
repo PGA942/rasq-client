@@ -20,6 +20,7 @@ import '../../shell/rasq_shell.dart';
 import '../../shell/scroll_memory.dart';
 import '../../shell/scroll_to_top.dart' show VisibleTabPage, scrollToTopIn;
 import '../settings/settings_dsl.dart';
+import 'timeline_hide.dart';
 import '../nodeprog/node_tabs.dart';
 import '../nodeprog/timeline_temp_fow.dart';
 import '../nodeprog/tl_config_store.dart';
@@ -64,9 +65,11 @@ class HomeScreen extends ConsumerWidget {
     final window = gate.inTimeWindow;
     // タブの並び (D-339): 「タイムラインをカスタマイズ」のタブ行で並べ替えた順。
     final order = ref.watch(tlTabOrderProvider);
+    // 一時的にしまった TL (2026-11-26) はタブに出さない。
+    final hidden = ref.watch(hiddenTimelinesProvider);
     final kinds = window
         ? [childSafeWindowKind]
-        : applyTlTabOrder(
+        : withoutHidden(applyTlTabOrder(
             bundle
                 ? [
                     TimelineKind.bundle,
@@ -76,7 +79,7 @@ class HomeScreen extends ConsumerWidget {
                   ]
                 : _tabKinds(session, customs, nodeTabs),
             (k) => 'tl.${k.id}',
-            order);
+            order), (k) => k.id, hidden);
     // `↓{タイムライン名}` (D-338): 選んでいるタブをもう一度押すと、タイムライン一時変更 FOW。関連(ルールベースの別の画面)と
     // 見守りの時間の TL は構成を持たないので出さない。一時変更中 / 探している TL はタブの名前の右肩に点。
     final temporary = ref.watch(tlTemporaryConfigsProvider);
@@ -248,6 +251,7 @@ class _TabFollowerState extends State<_TabFollower> {
     _ctrl?.removeListener(_onTab);
     _ctrl = c..addListener(_onTab);
     _selected = c.index < widget.ids.length ? widget.ids[c.index] : null;
+    currentHomeTimelineId.value = _selected;
   }
 
   @override
@@ -284,6 +288,7 @@ class _TabFollowerState extends State<_TabFollower> {
     final ctrl = _ctrl!;
     if (ctrl.indexIsChanging || ctrl.index >= widget.ids.length) return;
     _selected = widget.ids[ctrl.index];
+    currentHomeTimelineId.value = _selected;
     if (homeTimelineFowScope.value != null) homeTimelineFowScope.value = 'tl.$_selected';
   }
 

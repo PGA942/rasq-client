@@ -244,5 +244,9 @@
   "settingsPagesTrendCdnText1": "正在准备中。目前直接从各 SNS 获取。",
   "settingsPagesTrendCdnText1Detail": "从 CDN（缓存网络）读取趋势获取结果的机制，将与 RASQ 服务器的分发平台同时推出。目前直接从各 SNS 获取。缓存网络：未提供。",
   "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "在应用中打开 RASQ 链接",
-  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "在应用内而不是浏览器中打开分享的 RASQ 网页客户端链接"
+  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "在应用内而不是浏览器中打开分享的 RASQ 网页客户端链接",
+  "settingsPagesAppearanceTimelineTabHideTitle": "暂时收起标签时",
+  "settingsPagesAppearanceTimelineTabHideHour": "1 小时后恢复",
+  "settingsPagesAppearanceTimelineTabHideSession": "直到关闭应用",
+  "settingsPagesAppearanceTimelineTabHideForever": "一直(用“重新显示标签”恢复)"
 }

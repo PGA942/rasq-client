@@ -726,7 +726,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     return !mentionOnly || _files.isNotEmpty || _poll != null || cwCustom;
   }
 
-  ComposeDraft _draftNow(String id) => ComposeDraft(id: id, targetKey: _draftKey, createdAt: DateTime.now(), text: _text.text, cw: _cw.text, cwOn: _cwOn, files: _draftFiles);
+  ComposeDraft _draftNow(String id) => ComposeDraft(id: id, targetKey: _draftKey, createdAt: DateTime.now(), text: _text.text, cw: _cw.text, cwOn: _cwOn, files: _draftFiles, target: widget.target);
 
   void _saveDraft({bool asNew = false}) {
     if (_text.text.trim().isEmpty && _cw.text.trim().isEmpty && _files.isEmpty) return; // 中身の無い下書きは残さない
@@ -747,6 +747,20 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       case DraftsLoad(draft: final d):
         // 書きかけがあれば自分の下書きとして残してから差し替える。
         if (_canDraft && d.id != _draftId) _saveDraft();
+        // 相手の違う下書き(別の投稿への返信など)は、その相手のコンポーザーで開き直す(2026-11-26: 返信の下書きは元の返信に付く)。
+        final other = d.target;
+        if (other != null && d.targetKey != _draftKey) {
+          _skipDraftOnDispose = true;
+          final column = _column;
+          // 閉じたあとは ref を使えないので、先に取っておく。
+          final manager = ref.read(overlayManagerProvider);
+          final router = ref.read(routerProvider);
+          widget.onClose?.call();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            unawaited(showComposerWith(other, manager: manager, router: router, column: column, initialText: d.text, initialFiles: d.files));
+          });
+          return;
+        }
         setState(() {
           _draftId = d.id;
           _text.text = d.text;
@@ -2344,8 +2358,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                     // stick の折りたたみ時は 1 行の書き込みバー(展開で伸びる)。
                     minLines: _expandedView ? 3 : 1,
                     maxLines: 10,
-                    // 文字サイズは絵文字ピッカー(検索欄 = bodySmall)に合わせる (D-053)。
-                    style: RasqTypography.bodySmall,
+                    // 文字サイズは投稿の本文(TL の PostRow = body)に揃える(ユーザー指定 2026-11-26。D-053 では bodySmall だった)。
+                    style: RasqTypography.body,
                     decoration: InputDecoration(hintText: _isDm ? context.l10n.composeDmHint : context.l10n.composeTextHint, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none),
                     onChanged: (_) {
                       _scheduleMentionSearch(); // @ 補完 (D-285)

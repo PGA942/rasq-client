@@ -644,6 +644,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeDraftsAttachmentCount': ['count'],
     'composeDraftsButton': [],
     'composeDraftsCancel': [],
+    'composeDraftsCopied': [],
     'composeDraftsDelete': [],
     'composeDraftsEmpty': [],
     'composeDraftsOpenNow': [],
@@ -653,6 +654,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeDraftsSelect': [],
     'composeDraftsSelectOff': [],
     'composeDraftsSelectedCount': ['count'],
+    'composeDraftsSwipeCopy': [],
+    'composeDraftsSwipeDelete': [],
     'composeDraftsTitle': [],
     'composeDropFull': ['max'],
     'composeDropHint': ['count'],
@@ -4321,6 +4324,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceTimelineOpenRasqLinksSubtitle': [],
     'settingsPagesAppearanceTimelineOpenRasqLinksTitle': [],
     'settingsPagesAppearanceTimelineSection1Title': [],
+    'settingsPagesAppearanceTimelineTabHideForever': [],
+    'settingsPagesAppearanceTimelineTabHideHour': [],
+    'settingsPagesAppearanceTimelineTabHideSession': [],
+    'settingsPagesAppearanceTimelineTabHideTitle': [],
     'settingsPagesAppearanceTimelineTitle': [],
     'settingsPagesAppearanceVideoAutoplayDetail': [],
     'settingsPagesAppearanceVideoAutoplaySubtitle': [],
@@ -8103,6 +8110,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get composeDraftsCancel => RasqLangOverride.text(localeName, domain, 'composeDraftsCancel') ?? base.composeDraftsCancel;
 
   @override
+  String get composeDraftsCopied => RasqLangOverride.text(localeName, domain, 'composeDraftsCopied') ?? base.composeDraftsCopied;
+
+  @override
   String get composeDraftsDelete => RasqLangOverride.text(localeName, domain, 'composeDraftsDelete') ?? base.composeDraftsDelete;
 
   @override
@@ -8128,6 +8138,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String composeDraftsSelectedCount(int count) => RasqLangOverride.text(localeName, domain, 'composeDraftsSelectedCount', {'count': count}) ?? base.composeDraftsSelectedCount(count);
+
+  @override
+  String get composeDraftsSwipeCopy => RasqLangOverride.text(localeName, domain, 'composeDraftsSwipeCopy') ?? base.composeDraftsSwipeCopy;
+
+  @override
+  String get composeDraftsSwipeDelete => RasqLangOverride.text(localeName, domain, 'composeDraftsSwipeDelete') ?? base.composeDraftsSwipeDelete;
 
   @override
   String get composeDraftsTitle => RasqLangOverride.text(localeName, domain, 'composeDraftsTitle') ?? base.composeDraftsTitle;
@@ -19132,6 +19148,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceTimelineSection1Title => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineSection1Title') ?? base.settingsPagesAppearanceTimelineSection1Title;
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTabHideForever') ?? base.settingsPagesAppearanceTimelineTabHideForever;
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTabHideHour') ?? base.settingsPagesAppearanceTimelineTabHideHour;
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTabHideSession') ?? base.settingsPagesAppearanceTimelineTabHideSession;
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTabHideTitle') ?? base.settingsPagesAppearanceTimelineTabHideTitle;
 
   @override
   String get settingsPagesAppearanceTimelineTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineTitle') ?? base.settingsPagesAppearanceTimelineTitle;

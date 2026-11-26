@@ -492,5 +492,13 @@
   "@settingsPagesAppearanceTimelineMediaArrangementVerticalPacked": {"description": "設定「タイムラインの表示」: アイコンに 3 ビットの無い人の既定 (D-613)"},
   "@settingsPagesAppearanceTimelineMediaLimitFourDetail": {"description": "設定のページ「タイムラインの表示」のスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない"},
   "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "RASQ のリンクをアプリで開く",
-  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます"
+  "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます",
+  "settingsPagesAppearanceTimelineTabHideTitle": "タブを一時的にしまったとき",
+  "@settingsPagesAppearanceTimelineTabHideTitle": {"description": "設定のページ「タイムライン」の節の見出し: ホームのタブの長押しで TL をしまったあと、いつ戻すか"},
+  "settingsPagesAppearanceTimelineTabHideHour": "1 時間で戻す",
+  "@settingsPagesAppearanceTimelineTabHideHour": {"description": "しまった TL を 1 時間で戻す"},
+  "settingsPagesAppearanceTimelineTabHideSession": "アプリを閉じるまで",
+  "@settingsPagesAppearanceTimelineTabHideSession": {"description": "しまった TL をアプリを閉じるまでしまう"},
+  "settingsPagesAppearanceTimelineTabHideForever": "ずっと(「タブを再表示」で戻す)",
+  "@settingsPagesAppearanceTimelineTabHideForever": {"description": "しまった TL を、再表示するまでずっとしまう"}
 }

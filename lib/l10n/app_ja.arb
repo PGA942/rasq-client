@@ -2542,6 +2542,18 @@
   "@composeDraftsDelete": {
     "description": "選んだ下書きを消すボタン"
   },
+  "composeDraftsSwipeDelete": "削除",
+  "@composeDraftsSwipeDelete": {
+    "description": "下書きの行を左へスワイプしたときの表示"
+  },
+  "composeDraftsSwipeCopy": "内容をコピー",
+  "@composeDraftsSwipeCopy": {
+    "description": "下書きの行を右へスワイプしたときの表示"
+  },
+  "composeDraftsCopied": "下書きの内容をコピーしました",
+  "@composeDraftsCopied": {
+    "description": "下書きの内容をコピーしたときの知らせ"
+  },
   "composeDraftsSaveAndClose": "今の内容を保存して閉じる",
   "composeDraftsOverwriteAndClose": "今の内容を上書き保存して閉じる",
   "composeDraftsSaveNewAndClose": "今の内容を新しい下書きにして閉じる",
@@ -17020,6 +17032,22 @@
   },
   "settingsPagesAppearanceTimelineOpenRasqLinksTitle": "RASQ のリンクをアプリで開く",
   "settingsPagesAppearanceTimelineOpenRasqLinksSubtitle": "共有された RASQ の Web クライアントのリンクを、ブラウザではなくアプリの中で開きます",
+  "settingsPagesAppearanceTimelineTabHideTitle": "タブを一時的にしまったとき",
+  "@settingsPagesAppearanceTimelineTabHideTitle": {
+    "description": "設定のページ「タイムライン」の節の見出し: ホームのタブの長押しで TL をしまったあと、いつ戻すか"
+  },
+  "settingsPagesAppearanceTimelineTabHideHour": "1 時間で戻す",
+  "@settingsPagesAppearanceTimelineTabHideHour": {
+    "description": "しまった TL を 1 時間で戻す"
+  },
+  "settingsPagesAppearanceTimelineTabHideSession": "アプリを閉じるまで",
+  "@settingsPagesAppearanceTimelineTabHideSession": {
+    "description": "しまった TL をアプリを閉じるまでしまう"
+  },
+  "settingsPagesAppearanceTimelineTabHideForever": "ずっと(「タブを再表示」で戻す)",
+  "@settingsPagesAppearanceTimelineTabHideForever": {
+    "description": "しまった TL を、再表示するまでずっとしまう"
+  },
   "settingsSearchCdnTitle": "キャッシュネットワークの設定",
   "@settingsSearchCdnTitle": {
     "description": "設定: 検索 / トレンドの CDN (D-620)"

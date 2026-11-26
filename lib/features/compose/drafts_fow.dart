@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
@@ -116,7 +117,31 @@ class _DraftsBody extends ConsumerWidget {
                 Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: Text(context.l10n.composeDraftsEmpty, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)))
               else
                 for (final d in drafts)
-                  RasqListTile(
+                  // 左へスワイプ = 削除、右へ = 内容をコピー(行は残す)。長押し = 選ぶモードへ(その行を選んだ状態で)。2026-11-26。
+                  Dismissible(
+                    key: ValueKey('drafts.swipe.${d.id}'),
+                    direction: select ? DismissDirection.none : DismissDirection.horizontal,
+                    background: _swipeBg(context, Icons.copy, context.l10n.composeDraftsSwipeCopy, tokens.link, Alignment.centerLeft),
+                    secondaryBackground: _swipeBg(context, Icons.delete_outline, context.l10n.composeDraftsSwipeDelete, scheme.error, Alignment.centerRight),
+                    confirmDismiss: (dir) async {
+                      if (dir == DismissDirection.startToEnd) {
+                        final messenger = ScaffoldMessenger.maybeOf(context);
+                        final copied = context.l10n.composeDraftsCopied;
+                        await Clipboard.setData(ClipboardData(text: [if (d.cwOn && d.cw.trim().isNotEmpty) d.cw.trim(), d.text].join('\n')));
+                        messenger?.showSnackBar(SnackBar(content: Text(copied)));
+                        return false;
+                      }
+                      return true;
+                    },
+                    onDismissed: (_) => ref.read(composeDraftsProvider.notifier).clear(d.id),
+                    child: GestureDetector(
+                      onLongPress: select
+                          ? null
+                          : () {
+                              selected.value = {d.id};
+                              selectMode.value = true;
+                            },
+                      child: RasqListTile(
                     key: ValueKey('drafts.item.${d.id}'),
                     leading: select ? Icon(sel.contains(d.id) ? Icons.check_box : Icons.check_box_outline_blank, size: 22, color: sel.contains(d.id) ? RasqColors.accent : scheme.onSurfaceVariant) : null,
                     title: d.title,
@@ -129,6 +154,8 @@ class _DraftsBody extends ConsumerWidget {
                         onOpen(d); // そのまま編集画面へ
                       }
                     },
+                  ),
+                    ),
                   ),
             ]),
           ),
@@ -155,6 +182,13 @@ class _DraftsBody extends ConsumerWidget {
       ),
     );
   }
+
+  static Widget _swipeBg(BuildContext context, IconData icon, String label, Color color, Alignment align) => Container(
+        color: color.withValues(alpha: 0.12),
+        alignment: align,
+        padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 18, color: color), const SizedBox(width: 6), Text(label, style: RasqTypography.bodySmall.copyWith(color: color))]),
+      );
 
   static String _fmt(DateTime t) => '${t.month}/${t.day} ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 }

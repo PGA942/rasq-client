@@ -22,6 +22,13 @@ abstract final class RasqSizes {
   /// Tablet breakpoint: sidebar fixed + 2 panes (原典: UI_Elements「レイアウト」).
   static const double tabletBreakpoint = 840;
 
+  /// 投稿の中のインラインの要素(添付メディアの格子)の最大の高さ(ユーザー指定 2026-11-26「みんな画像デカすぎ」)。
+  /// 越えるぶんは枠で切る(タップで全画面)。
+  static const double inlineMediaMaxHeight = 400;
+
+  /// 埋め込み(oEmbed の WebView)の最大の高さ。越えるぶんは中でスクロール。
+  static const double inlineEmbedMaxHeight = 560;
+
   /// Max height ratio for horizontal scroll sections (< 50% of screen height).
   static const double hScrollMaxHeightRatio = 0.5;
 

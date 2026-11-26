@@ -2253,6 +2253,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeDraftsDelete => '删除';
 
   @override
+  String get composeDraftsSwipeDelete => '删除';
+
+  @override
+  String get composeDraftsSwipeCopy => '复制内容';
+
+  @override
+  String get composeDraftsCopied => '已复制草稿内容';
+
+  @override
   String get composeDraftsSaveAndClose => '保存当前内容并关闭';
 
   @override
@@ -16059,6 +16068,18 @@ class AppLocalizationsZh extends AppLocalizations {
       '在应用内而不是浏览器中打开分享的 RASQ 网页客户端链接';
 
   @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => '暂时收起标签时';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => '1 小时后恢复';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => '直到关闭应用';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever => '一直(用“重新显示标签”恢复)';
+
+  @override
   String get settingsSearchCdnTitle => '缓存网络设置';
 
   @override
@@ -24401,6 +24422,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get composeDraftsDelete => '刪除';
+
+  @override
+  String get composeDraftsSwipeDelete => '刪除';
+
+  @override
+  String get composeDraftsSwipeCopy => '複製內容';
+
+  @override
+  String get composeDraftsCopied => '已複製草稿內容';
 
   @override
   String get composeDraftsSaveAndClose => '儲存目前內容並關閉';
@@ -37581,6 +37611,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsPagesAppearanceTimelineOpenRasqLinksSubtitle =>
       '在應用程式內而不是瀏覽器中開啟分享的 RASQ 網頁用戶端連結';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideTitle => '暫時收起分頁時';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideHour => '1 小時後恢復';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideSession => '直到關閉 App';
+
+  @override
+  String get settingsPagesAppearanceTimelineTabHideForever => '一直(用「重新顯示分頁」恢復)';
 
   @override
   String get settingsSearchCdnTitle => '快取網路設定';
