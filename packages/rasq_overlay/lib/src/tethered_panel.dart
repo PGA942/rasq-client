@@ -157,7 +157,9 @@ class TetherOutline {
     final maxDrop = math.max(0.0, r.height - rb - 1);
     // A wider button uses a flat crown between two rounded corners. Both
     // shoulders keep the same tangent curves as the normal circular neck.
-    final cap = bounds?.inflate(clearance);
+    // Flipping a round action button mirrors its original crown. Only a wide
+    // text button needs extra span between the two curved shoulders.
+    final cap = bounds != null && bounds.width > bounds.height * 1.2 ? bounds.inflate(clearance) : null;
     final a = cap == null ? headRadius : math.min(cap.width / 2, cap.height * .32);
     final left = cap == null ? c : Offset(cap.left + a, cap.top + a);
     final right = cap == null ? c : Offset(cap.right - a, cap.top + a);
@@ -177,13 +179,16 @@ class TetherOutline {
       p.lineTo(m(lh.p3).dx, m(lh.p3).dy);
     }
     final l2 = m(lh.p2), l1 = m(lh.p1), l0 = m(lh.p0);
-    p
-      ..cubicTo(l2.dx, l2.dy, l1.dx, l1.dy, l0.dx, l0.dy)
-      ..arcTo(Rect.fromCircle(center: left, radius: a), math.pi + th, math.pi / 2 - th, false);
-    if (left != right) p.lineTo(right.dx, right.dy - a);
-    p
-      ..arcTo(Rect.fromCircle(center: right, radius: a), -math.pi / 2, math.pi / 2 - th, false)
-      ..cubicTo(rh.p1.dx, rh.p1.dy, rh.p2.dx, rh.p2.dy, rh.p3.dx, rh.p3.dy);
+    p.cubicTo(l2.dx, l2.dy, l1.dx, l1.dy, l0.dx, l0.dy);
+    if (cap == null) {
+      p.arcTo(Rect.fromCircle(center: c, radius: a), math.pi + th, math.pi - 2 * th, false);
+    } else {
+      p
+        ..arcTo(Rect.fromCircle(center: left, radius: a), math.pi + th, math.pi / 2 - th, false)
+        ..lineTo(right.dx, right.dy - a)
+        ..arcTo(Rect.fromCircle(center: right, radius: a), -math.pi / 2, math.pi / 2 - th, false);
+    }
+    p.cubicTo(rh.p1.dx, rh.p1.dy, rh.p2.dx, rh.p2.dy, rh.p3.dx, rh.p3.dy);
     if (rr > 0) {
       p
         ..lineTo(r.right - rr, top)
@@ -440,7 +445,7 @@ class _TetherDelegate extends MultiChildLayoutDelegate {
     final rect = Rect.fromLTWH(place.left, top, w, h);
     positionChild(_TetherSlot.panel, rect.topLeft + Offset(offset, offset));
     holder.outline = TetherOutline(rect: rect, button: c, buttonRadius: buttonRadius, side: place.side, clearance: clearance, neckAngle: neckAngle, neckFlare: neckFlare, detached: detach,
-        buttonBounds: place.side != preferred || lockSide || anchor.width > anchor.height * 1.2 ? anchor : null);
+        buttonBounds: anchor);
     layoutChild(_TetherSlot.paint, BoxConstraints.tight(size));
     positionChild(_TetherSlot.paint, Offset.zero);
     if (detach) {

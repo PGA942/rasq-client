@@ -50,6 +50,21 @@ void main() {
   group('TetherOutline(形)', () {
     const button = Offset(180, 100);
 
+    test('リアクションの逆付きの頂点は初期表示の円弧を上下反転した形', () {
+      const anchor = Rect.fromLTWH(158, 78, 44, 44);
+      final lower = TetherOutline(rect: Rect.fromLTWH(30, button.dy + reach, 300, 160),
+          button: button, buttonRadius: r, side: TetherSide.below).path();
+      final upper = TetherOutline(rect: Rect.fromLTWH(30, button.dy - reach - 160, 300, 160),
+          button: button, buttonRadius: r, side: TetherSide.above, buttonBounds: anchor).path();
+      for (var x = -32.0; x <= 32; x += 1) {
+        for (var y = 1.5; y < r + 5; y += 1) {
+          expect(upper.contains(button + Offset(x, y)), lower.contains(button + Offset(x, -y)));
+        }
+      }
+      expect(upper.contains(button + Offset(0, r + 2)), isTrue);
+      expect(upper.contains(button + Offset(10, r + 2)), isFalse);
+    });
+
     test('逆付きの横長ボタンは左右の端まで一つの輪郭でつながる', () {
       const anchor = Rect.fromLTWH(60, 180, 180, 38);
       const panel = Rect.fromLTWH(40, 50, 240, 135);
