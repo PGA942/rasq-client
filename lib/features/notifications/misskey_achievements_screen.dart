@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
@@ -43,52 +44,61 @@ Future<void> openMisskeyWeb(
   }
 }
 
+/// 実績の詳しいところ。[manager] と [anchor](通知のトロフィーのアイコンの場所)があれば、そのアイコンから出る FOW
+/// (D-704、ユーザー指定 2026-11-26「通知アイコンから出現する感じ」)。無ければ(実績の一覧から)ダイアログ。
 Future<void> openAchievementDetails(
   BuildContext context,
   AccountId account,
-  SnsAchievement item,
-) => showDialog<void>(
-  context: context,
-  builder: (ctx) {
-    final l = ctx.l10n;
-    final time = item.unlockedAt?.toLocal();
-    final format = MaterialLocalizations.of(ctx);
-    return AlertDialog(
-      icon: const Icon(Icons.emoji_events_outlined),
-      title: Text(achievementLabel(l, item.id)),
-      content: Column(
+  SnsAchievement item, {
+  OverlayManager? manager,
+  Rect? anchor,
+}) async {
+  final l = context.l10n;
+  final format = MaterialLocalizations.of(context);
+  final time = item.unlockedAt?.toLocal();
+  Widget details(BuildContext ctx) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (time != null)
             ListTile(
+              key: const ValueKey('achievement.date'),
               contentPadding: EdgeInsets.zero,
+              dense: true,
               title: Text(l.achievementsDate),
-              subtitle: Text(
-                '${format.formatFullDate(time)} · ${format.formatTimeOfDay(TimeOfDay.fromDateTime(time))}',
-              ),
+              subtitle: Text('${format.formatFullDate(time)} · ${format.formatTimeOfDay(TimeOfDay.fromDateTime(time))}'),
             ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.achievementsServer),
-            subtitle: Text(account.toString()),
-          ),
-          SelectableText('${l.achievementsId} · ${item.id}'),
+          ListTile(contentPadding: EdgeInsets.zero, dense: true, title: Text(l.achievementsServer), subtitle: Text(account.toString())),
+          SelectableText('${l.achievementsId} · ${item.id}', style: Theme.of(ctx).textTheme.bodySmall),
         ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => openMisskeyWeb(ctx, account, 'achievementEarned'),
-          child: Text(l.achievementsWeb),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(format.closeButtonLabel),
-        ),
-      ],
+      );
+  if (manager != null && anchor != null) {
+    final web = await manager.showTetheredPanel<bool>(
+      id: 'notif.achievement',
+      anchor: anchor,
+      title: achievementLabel(l, item.id),
+      anchorChild: Icon(Icons.emoji_events_outlined, size: 24, color: Theme.of(context).colorScheme.primary),
+      cancelText: format.closeButtonLabel,
+      confirmText: l.achievementsWeb,
+      onConfirm: () => true,
+      builder: (ctx) => Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), child: details(ctx)),
     );
-  },
-);
+    if (web == true && context.mounted) await openMisskeyWeb(context, account, 'achievementEarned');
+    return;
+  }
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: const Icon(Icons.emoji_events_outlined),
+      title: Text(achievementLabel(l, item.id)),
+      content: details(ctx),
+      actions: [
+        TextButton(onPressed: () => openMisskeyWeb(ctx, account, 'achievementEarned'), child: Text(l.achievementsWeb)),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(format.closeButtonLabel)),
+      ],
+    ),
+  );
+}
 
 class MisskeyAchievementSettings extends ConsumerWidget {
   const MisskeyAchievementSettings({super.key});

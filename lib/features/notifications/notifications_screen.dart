@@ -334,7 +334,8 @@ class NotificationTile extends ConsumerWidget {
         if (item.isAchievement) {
           final id = item.achievementId ?? item.body;
           if (id != null && id.isNotEmpty) {
-            openAchievementDetails(context, item.account, SnsAchievement(id, item.createdAt));
+            // 通知のトロフィーのアイコンから出る FOW (D-704)。
+            openAchievementDetails(context, item.account, SnsAchievement(id, item.createdAt), manager: ref.read(overlayManagerProvider), anchor: _leadIconRect(context));
           } else {
             Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MisskeyAchievementsScreen(account: item.account)));
           }
@@ -364,6 +365,23 @@ class NotificationTile extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 行の中の頭のアイコン([NotificationLeadIcon])の画面上の場所(FOW をそこから出す、D-704)。見つからなければ null。
+Rect? _leadIconRect(BuildContext row) {
+  Rect? found;
+  void visit(Element e) {
+    if (found != null) return;
+    if (e.widget is NotificationLeadIcon) {
+      final box = e.findRenderObject();
+      if (box is RenderBox && box.hasSize && box.attached) found = box.localToGlobal(Offset.zero) & box.size;
+      return;
+    }
+    e.visitChildElements(visit);
+  }
+
+  (row as Element).visitChildElements(visit);
+  return found;
 }
 
 /// システム通知 (D-045): サーバー/アプリ発の見出し + 本文。actors に依存しない。
