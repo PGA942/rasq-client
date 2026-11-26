@@ -16,6 +16,7 @@ import '../../backend/orgate_client.dart' show centralBaseUrlProvider;
 import '../../l10n/l10n.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../settings/settings_dsl.dart' show settingsAreaProvider, timelineDisplayArea;
+import '../../app/navigation.dart' show openOverFullScreen, openPostInThirdColumn, openUserInThirdColumn;
 
 /// 設定 → タイムラインの表示 →「RASQ のリンクをアプリで開く」(D-646、既定オン)。Web 版では「アプリへ自動で移る」。
 const openRasqLinksKey = 'openRasqLinks';
@@ -148,6 +149,14 @@ class _OpenLinkScreenState extends ConsumerState<OpenLinkScreen> {
   }
 
   void _replace(String location, Object extra) {
+    // 幅の広い画面 (D-705): この着地を閉じてタブへ戻り、第3カラムに開く(カラムの分割を保つ)。
+    final account = Uri.parse(location).queryParameters['account'];
+    if (openOverFullScreen(context, (c, base) {
+      if (extra is Post) openPostInThirdColumn(c, extra, base: base);
+      if (extra is UserSummary) openUserInThirdColumn(c, extra, account: account, base: base);
+    })) {
+      return;
+    }
     final router = GoRouter.of(context);
     if (router.canPop()) {
       router.pushReplacement(location, extra: extra);
