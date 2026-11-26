@@ -315,6 +315,38 @@ void main() {
     expect(tester.getRect(find.byKey(const ValueKey('body'))), isNot(before));
   });
 
+  testWidgets('画面端のリアクションボタンから離れた見出しを上下に動かしても、同じ幅で反対側に融合する', (tester) async {
+    final manager = OverlayManager();
+    await tester.pumpWidget(MaterialApp(home: OverlayHost(manager: manager, child: const SizedBox.expand())));
+    const anchor = Rect.fromLTWH(28, 280, 40, 40);
+    final spec = FowSpec(title: 'リアクション', anchor: anchor,
+        tether: const FowTether(width: 380, anchorChild: Icon(Icons.add_reaction)));
+    manager.showFow<void>(id: 'fow.emoji', spec: spec, builder: (_, _) => const SizedBox.expand());
+    await tester.pumpAndSettle();
+    final body = find.byKey(kTetherPanelKey);
+    final width = tester.getSize(body).width;
+    final grip = find.byKey(const ValueKey('rasqOverlay.fow.tether.grip'));
+    for (final below in [false, true]) {
+      final title = tester.getCenter(grip);
+      expect(title.dx, greaterThan(anchor.right + 24));
+      final gesture = await tester.startGesture(title);
+      await gesture.moveBy(Offset(0, below ? 24 : -24));
+      await tester.pump();
+      await gesture.moveBy(Offset(0, below ? 86 : -86));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(spec.tether, isNotNull);
+      expect(spec.anchorRing, isFalse);
+      expect(spec.anchorBelow, below);
+      final rect = tester.getRect(body);
+      expect(rect.width, width);
+      expect(below ? rect.top - anchor.center.dy : anchor.center.dy - rect.bottom,
+          inInclusiveRange(0, anchor.height / 2));
+      expect(tester.getRect(find.byKey(const ValueKey('rasqOverlay.tether.hit'))).contains(anchor.center), isTrue);
+    }
+  });
+
   testWidgets('ボタンにつながった FOW: 見出しのボタンを押すだけなら、つながったまま', (tester) async {
     final manager = OverlayManager();
     await tester.pumpWidget(MaterialApp(home: OverlayHost(manager: manager, child: const SizedBox.expand())));

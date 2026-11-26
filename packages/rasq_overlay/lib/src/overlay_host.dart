@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:rasq_design/rasq_design.dart' show RasqDesignL10nContext;
 
@@ -730,6 +731,8 @@ class _FowTethered extends StatelessWidget {
           final header = spec.hasHeader && !spec.chromeHidden
               ? _TetherHeaderGrip(
                   spec: spec,
+                  anchor: anchor,
+                  column: bounds,
                   child: SizedBox(
                   key: const ValueKey('rasqOverlay.fow.header'),
                   height: 40,
@@ -813,11 +816,13 @@ class _FowTethered extends StatelessWidget {
 /// (ハンドルで伸び縮み・上下の付け先・ほかのカラムへ)として置き直す。D-513 でつながった形にしてからハンドルが無く、
 /// 上下にもカラムの間にも動かせなくなっていた。見出しの中のボタン(キャンセル / 決定)は、押すだけならそのまま効く。
 class _TetherHeaderGrip extends StatelessWidget {
-  const _TetherHeaderGrip({required this.spec, required this.child});
+  const _TetherHeaderGrip({required this.spec, required this.anchor, required this.column, required this.child});
 
   /// これより短く動かして離したら、またつながる(px)。
   static const double reattach = 48;
   final FowSpec spec;
+  final Rect anchor;
+  final Rect column;
   final Widget child;
 
   void _reset() {
@@ -842,19 +847,23 @@ class _TetherHeaderGrip extends StatelessWidget {
         onPanEnd: (end) {
           final dx = spec.moveDx.value;
           final dy = spec.moveDy.value;
+          final side = TetheredPanel.sideOf(context);
+          final released = end.globalPosition;
+          final towardButton = side == TetherSide.below ? -dy : dy;
+          final crossed = side == TetherSide.below ? released.dy < anchor.top : released.dy > anchor.bottom;
+          final sameColumn = released.dx >= column.left && released.dx <= column.right;
           _reset();
-          // 離したところで決め直す: ほとんど動かしていなければ、またボタンにつながる。
-          if (math.sqrt(dx * dx + dy * dy) < _TetherHeaderGrip.reattach) {
+
+          // The grip spans the panel. A vertical flip can start far to the side of
+          // the original button, particularly in an edge column on a tablet.
+          if (sameColumn && towardButton > dx.abs() &&
+              (towardButton >= reattach || (crossed && towardButton >= kTouchSlop))) {
+            spec.anchorBelow = side == TetherSide.above;
+            spec.anchorRing = false;
             spec.geometryRev.value++;
             return;
           }
-          final anchor = spec.anchor;
-          final side = TetheredPanel.sideOf(context);
-          final released = end.globalPosition;
-          if (anchor != null && released.dx >= anchor.left - 24 && released.dx <= anchor.right + 24 &&
-              (side == TetherSide.below ? released.dy < anchor.top : released.dy > anchor.bottom)) {
-            spec.anchorBelow = side == TetherSide.above;
-            spec.anchorRing = false;
+          if (math.sqrt(dx * dx + dy * dy) < reattach) {
             spec.geometryRev.value++;
             return;
           }
