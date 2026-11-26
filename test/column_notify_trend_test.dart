@@ -76,6 +76,9 @@ void main() {
     // 選べるのは 検索 / 通知 / 表示しない。
     await tester.tap(inCol3(gear));
     await tester.pumpAndSettle();
+    final fused = tester.widget<TetheredPanel>(find.byType(TetheredPanel));
+    expect(fused.anchor, tester.getRect(inCol3(gear)));
+    expect(fused.anchorChild, isA<Icon>());
     for (final l in ['検索', '通知', '表示しない']) {
       expect(find.text(l), findsWidgets);
     }

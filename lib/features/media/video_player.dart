@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../app/providers.dart';
 
 import '../../app/fow_menu.dart';
+import 'native_video_pip.dart';
 
 /// 動画の再生 (D-201): 1 本の動画のセッション(video_player のコントローラー + 状態)。
 /// 初期化できない環境(テスト / 未対応形式)は [error] に落ちる。
@@ -52,6 +53,8 @@ class VideoSession extends ChangeNotifier {
   File? _local;
 
   /// OS のプレイヤーが http を断ったとき (ATS。-1022) の逃げ道: アプリの側で落として、ファイルとして再生する。
+  String? get cachedFile => _local?.path;
+
   Future<VideoPlayerController> _open() async {
     final direct = VideoPlayerController.networkUrl(item.url);
     try {
@@ -423,6 +426,14 @@ Future<void> showVideoFow(WidgetRef ref, MediaItem item, {Post? post, int? colum
 
 /// [showVideoFow] の本体(ビューワーを閉じた後の PiP 遷移など、ref を使えない場面から、D-204)。
 Future<void> showVideoFowWith(OverlayManager manager, MediaItem item, {Post? post, int? column, Duration? startAt}) async {
+  if (NativeVideoPip.isMobile) {
+    final ok = await NativeVideoPip.start(url: item.url, position: startAt ?? Duration.zero, speed: VideoPrefs.defaultSpeed);
+    if (!ok) {
+      await manager.showAlert(id: 'video.pip.unavailable', title: appL10n.mediaViewerPip,
+        message: appL10n.settingsSectionsGuidePipUnavailable, confirmText: 'OK');
+    }
+    return;
+  }
   if (manager.contains(videoFowId)) manager.close(videoFowId);
   final session = VideoSession(item, autoplay: true, startAt: startAt);
   try {

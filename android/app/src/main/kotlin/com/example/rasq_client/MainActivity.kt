@@ -16,6 +16,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rasq/native_pip")
+            .setMethodCallHandler { call, result -> NativePipActivity.handle(this, call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rasq/launcher_icon").setMethodCallHandler { call, result ->
             val icons = listOf("default", "VerifiedPerson", "VerifiedCompany", "VerifiedGovernment")
             fun component(icon: String): ComponentName {

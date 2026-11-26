@@ -44,7 +44,6 @@ import 'media_file_pick.dart';
 import 'media_drop.dart';
 import 'drafts_fow.dart';
 import 'emoji_picker_fow.dart';
-import 'quick_emoji_picker.dart';
 import 'mfm_picker_fow.dart';
 import '../../backend/orgate_client.dart';
 import '../../backend/rasq_account.dart';
@@ -184,7 +183,7 @@ class ComposerHeaderControls extends ConsumerWidget {
             icon: icon,
             tooltip: context.l10n.composeVisibilityTooltip(label),
             onTap: () async {
-              final picked = await manager.showDropdown<String>(id: 'composer.visibility', ownerId: composerFowId, anchor: _anchorOf(ctx), dense: true, items: [
+              final picked = await manager.showDropdown<String>(id: 'composer.visibility', ownerId: composerFowId, anchor: _anchorOf(ctx), dense: true, tetherAnchorChild: Icon(icon, size: 20), items: [
                 if (visibilities.contains('public')) RasqDropdownItem(context.l10n.composeVisibilityPublic, 'public'),
                 if (visibilities.contains('home')) RasqDropdownItem(context.l10n.composeVisibilityHome, 'home'),
                 if (visibilities.contains('followers')) RasqDropdownItem(context.l10n.composeVisibilityFollowers, 'followers'),
@@ -207,7 +206,7 @@ class ComposerHeaderControls extends ConsumerWidget {
           done: opts.reactionAcceptance != null,
           tooltip: context.l10n.composeReactionAcceptanceTooltip('${reactionAcceptanceLabels[opts.reactionAcceptance]}'),
           onTap: () async {
-            final picked = await manager.showDropdown<(String?,)>(id: 'composer.reaction', ownerId: composerFowId, anchor: _anchorOf(ctx), dense: true, items: [
+            final picked = await manager.showDropdown<(String?,)>(id: 'composer.reaction', ownerId: composerFowId, anchor: _anchorOf(ctx), dense: true, tetherAnchorChild: Icon(opts.reactionAcceptance == null ? Icons.add_reaction_outlined : Icons.add_reaction, size: 20), items: [
               for (final e in reactionAcceptanceLabels.entries) RasqDropdownItem(e.value, (e.key,)),
             ]);
             if (picked != null) store.setReactionAcceptance(picked.$1);
@@ -1742,18 +1741,19 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       );
 
   /// 絵文字のピッカー全体を、ツールバーの絵文字のボタン([buttonContext])につながった形で開く (D-517)。
-  void _openEmojiPickerFrom(BuildContext buttonContext) {
+  void _openEmojiPickerFrom(BuildContext buttonContext, {bool compact = false}) {
     final box = buttonContext.mounted ? buttonContext.findRenderObject() as RenderBox? : null;
     openEmojiPicker(
       ref,
       ownerId: _ownerId,
       column: _column,
+      compact: compact,
       predictionContext: _text.text,
       accountKey: _effectivePostAs?.account.key,
       anchor: box == null || !box.attached ? null : box.localToGlobal(Offset.zero) & box.size,
       anchorChild: const Icon(Icons.emoji_emotions_outlined, size: 20),
-      // 下に開き、コンポーザーをピッカーの高さぶん持ち上げる(入力欄 → ツールバー → ピッカーの並び。入力欄を覆わない)。
-      preferredSide: TetherSide.below,
+      // ツールバーから入力欄の側に重ねる。
+      preferredSide: (widget.spec ?? widget.hostSpec)?.attachTop == true ? TetherSide.below : TetherSide.above,
       onPick: (e) {
         _insert(e);
         _focus.requestFocus();
@@ -1786,7 +1786,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   /// 動画 (D-174 → D-250): ライブラリから動画 1 本、またはファイルから動画 / **音声** 1 本。
   /// 音声はそのまま添付になる(加工を開くと Visualizer の動画へ変換される)。
   Future<void> _pickVideo(Rect anchor) async {
-    final from = await ref.read(overlayManagerProvider).showDropdown<String>(id: 'composer.video.source', ownerId: _ownerId, anchor: anchor, dense: true, items: [
+    final from = await ref.read(overlayManagerProvider).showDropdown<String>(id: 'composer.video.source', ownerId: _ownerId, anchor: anchor, dense: true, tetherAnchorChild: const Icon(Icons.videocam_outlined, size: 20), tetherSide: (widget.spec ?? widget.hostSpec)?.attachTop == true ? TetherSide.below : TetherSide.above, items: [
       RasqDropdownItem(context.l10n.composePickVideoLibrary, 'library'),
       RasqDropdownItem(context.l10n.composePickVideoFile, 'file'),
     ]);
@@ -2320,26 +2320,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                     // 絵文字は、**投稿するアカウント**のサーバーのもの (D-278。切り替えに追従する)。
                     // ピッカー全体はボタンにつながった形 (D-517)。
                     onTap: () => _openEmojiPickerFrom(ctx),
-                    // 長押し (D-512): ボタンにつながったすぐ選べる絵文字。指を滑らせて離した絵文字を入れる。バーは画面の下なので上に開く。
-                    onLongPress: () {
-                      final box = ctx.findRenderObject() as RenderBox;
-                      openQuickEmojiPicker(
-                        ref,
-                        id: 'composer.emoji.quick',
-                        ownerId: _ownerId,
-                        anchor: box.localToGlobal(Offset.zero) & box.size,
-                        column: _column,
-                        accountKey: _effectivePostAs?.account.key,
-                        preferredSide: TetherSide.above,
-                        anchorChild: const Icon(Icons.emoji_emotions_outlined, size: 20),
-                        onPick: (e) {
-                          _insert(e);
-                          _focus.requestFocus();
-                        },
-                        // 「その他」(D-517): ピッカー全体も同じ絵文字のボタンにつなげ直す。
-                        onMore: () => _openEmojiPickerFrom(ctx),
-                      );
-                    },
+                    onLongPress: () => _openEmojiPickerFrom(ctx, compact: true),
                   ),
                 ),
                 // テキスト加工プラグイン (契約 v0.14 §2.3 → D-474): 入力欄の上のチップから、この行の絵文字の隣へ(本文を触るボタンの並び)。
@@ -2351,7 +2332,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                   return RasqActionButton.icon(
                     icon: Icons.code,
                     tooltip: mfm ? 'MFM' : 'Markdown',
-                    onTap: () => openMfmPicker(ref, ownerId: _ownerId, mfm: mfm, column: _column, onApply: (p, s) {
+                    onTap: () => openMfmPicker(ref, ownerId: _ownerId, anchor: (context.findRenderObject()! as RenderBox).localToGlobal(Offset.zero) & context.size!, mfm: mfm, column: _column, onApply: (p, s) {
                       _wrapSelection(p, s);
                       _focus.requestFocus();
                     }),

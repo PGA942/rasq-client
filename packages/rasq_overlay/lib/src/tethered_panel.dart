@@ -87,6 +87,7 @@ class TetherOutline {
     this.neckAngle = kTetherNeckAngle,
     this.neckFlare = kTetherNeckFlare,
     this.detached = false,
+    this.buttonBounds,
   });
 
   final Rect rect;
@@ -106,6 +107,7 @@ class TetherOutline {
 
   /// 首なし (D-517): 元のボタンがキーボードに隠れていて、つなげる場所が無い。ふつうの角丸の四角(キーボードの上)。
   final bool detached;
+  final Rect? buttonBounds;
 
   /// 首の丸(ボタン + すき間)の半径。
   double get headRadius => buttonRadius + clearance;
@@ -116,6 +118,17 @@ class TetherOutline {
   /// 輪郭(閉じたパス)。下に開くときの形を作り、上に開くときは上下を裏返す。
   Path path() {
     if (detached) return Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(cornerRadius)));
+    if (buttonBounds case final bounds?) {
+      // The bridge overlaps both rounded outlines, including at the column edge.
+      final cap = bounds.inflate(clearance);
+      final joinY = side == TetherSide.below ? rect.top : rect.bottom;
+      final bridge = Rect.fromLTRB(cap.left, math.min(cap.center.dy, joinY - 1),
+          cap.right, math.max(cap.center.dy, joinY + 1));
+      final head = Path()..addRRect(RRect.fromRectAndRadius(cap, Radius.circular(math.min(8, cap.height / 3))));
+      final panel = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(cornerRadius)));
+      return Path.combine(PathOperation.union, panel,
+          Path.combine(PathOperation.union, head, Path()..addRect(bridge.intersect(Rect.fromLTRB(rect.left, bridge.top, rect.right, bridge.bottom)))));
+    }
     if (side == TetherSide.below) return _topNeck(rect, button);
     final flipped = _topNeck(Rect.fromLTRB(rect.left, -rect.bottom, rect.right, -rect.top), Offset(button.dx, -button.dy));
     return flipped.transform((Matrix4.identity()..scaleByDouble(1.0, -1.0, 1.0, 1.0)).storage);
@@ -200,10 +213,10 @@ class TetherOutline {
       other.cornerRadius == cornerRadius &&
       other.neckAngle == neckAngle &&
       other.neckFlare == neckFlare &&
-      other.detached == detached;
+      other.detached == detached && other.buttonBounds == buttonBounds;
 
   @override
-  int get hashCode => Object.hash(rect, button, buttonRadius, side, clearance, cornerRadius, neckAngle, neckFlare, detached);
+  int get hashCode => Object.hash(rect, button, buttonRadius, side, clearance, cornerRadius, neckAngle, neckFlare, detached, buttonBounds);
 }
 
 /// [TetheredPanel] の置き場所を決める(純粋な計算。テストもここ)。
@@ -289,8 +302,11 @@ class TetheredPanel extends StatelessWidget {
   /// 画面の余白([margin] / ノッチ / キーボード)はこれと重ねて引く。
   final Rect? bounds;
 
+  static TetherSide sideOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TetherDirection>()?.side ?? TetherSide.below;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
     final scheme = Theme.of(context).colorScheme;
     final mq = MediaQuery.of(context);
     final holder = _TetherHolder();
@@ -332,7 +348,13 @@ class TetheredPanel extends StatelessWidget {
         ),
       ],
     );
-    if (progress >= 1) return layout;
+    final insets = EdgeInsets.fromLTRB(mq.padding.left + margin, mq.padding.top + margin,
+        mq.padding.right + margin, math.max(mq.padding.bottom, mq.viewInsets.bottom) + margin);
+    final area = _tetherArea(constraints.biggest, insets, bounds);
+    final side = tetherPlacement(anchor: anchor, area: area, width: width,
+        reach: tetherReach(iconExtent: iconExtent, iconGap: iconGap), preferred: preferredSide, lockSide: lockSide).side;
+    final directed = _TetherDirection(side: side, child: layout);
+    if (progress >= 1) return directed;
     final c = anchor.center;
     final s = 0.6 + 0.4 * progress;
     return Opacity(
@@ -342,10 +364,24 @@ class TetheredPanel extends StatelessWidget {
           ..translateByDouble(c.dx, c.dy, 0, 1)
           ..scaleByDouble(s, s, 1, 1)
           ..translateByDouble(-c.dx, -c.dy, 0, 1),
-        child: layout,
+        child: directed,
       ),
     );
-  }
+  });
+}
+
+class _TetherDirection extends InheritedWidget {
+  const _TetherDirection({required this.side, required super.child});
+  final TetherSide side;
+  @override
+  bool updateShouldNotify(_TetherDirection old) => old.side != side;
+}
+
+Rect _tetherArea(Size size, EdgeInsets insets, Rect? bounds) {
+  final screen = insets.deflateRect(Offset.zero & size);
+  if (bounds == null) return screen;
+  final within = screen.intersect(Rect.fromLTRB(bounds.left + 4, bounds.top, bounds.right - 4, bounds.bottom));
+  return within.width > 0 && within.height > 0 ? within : screen;
 }
 
 enum _TetherSlot { paint, panel, head, hit }
@@ -377,11 +413,7 @@ class _TetherDelegate extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
     final buttonRadius = math.min(anchor.width, anchor.height) / 2;
-    final screen = insets.deflateRect(Offset.zero & size);
-    final b = bounds;
-    // カラムに収める (D-513): 画面の余白と重ねる。重ならない(カラムが画面の外)なら画面全体。
-    final within = b == null ? screen : screen.intersect(Rect.fromLTRB(b.left + 4, b.top, b.right - 4, b.bottom));
-    final area = within.width > 0 && within.height > 0 ? within : screen;
+    final area = _tetherArea(size, insets, bounds);
     final c = anchor.center;
     // 元のボタンがキーボード(または画面の上の余白)に隠れた (D-517): つなげると入力欄がキーボードの下になるので、首を外して
     // キーボードの上(隠れた側の反対の端)に置く。キーボードが閉じれば、またつながった形に戻る(中身の Element はそのまま)。
@@ -411,7 +443,8 @@ class _TetherDelegate extends MultiChildLayoutDelegate {
     final top = place.side == TetherSide.below ? c.dy + reach : c.dy - reach - h;
     final rect = Rect.fromLTWH(place.left, top, w, h);
     positionChild(_TetherSlot.panel, rect.topLeft + Offset(offset, offset));
-    holder.outline = TetherOutline(rect: rect, button: c, buttonRadius: buttonRadius, side: place.side, clearance: clearance, neckAngle: neckAngle, neckFlare: neckFlare, detached: detach);
+    holder.outline = TetherOutline(rect: rect, button: c, buttonRadius: buttonRadius, side: place.side, clearance: clearance, neckAngle: neckAngle, neckFlare: neckFlare, detached: detach,
+        buttonBounds: place.side != preferred || lockSide || anchor.width > anchor.height * 1.2 ? anchor : null);
     layoutChild(_TetherSlot.paint, BoxConstraints.tight(size));
     positionChild(_TetherSlot.paint, Offset.zero);
     if (detach) {
@@ -422,11 +455,11 @@ class _TetherDelegate extends MultiChildLayoutDelegate {
       positionChild(_TetherSlot.hit, c);
       return;
     }
-    layoutChild(_TetherSlot.head, BoxConstraints.tight(Size.square(buttonRadius * 2)));
-    positionChild(_TetherSlot.head, c - Offset(buttonRadius, buttonRadius));
+    layoutChild(_TetherSlot.head, BoxConstraints.tight(anchor.size));
+    positionChild(_TetherSlot.head, anchor.topLeft);
     final hit = tetherHitRect(button: c, buttonRadius: buttonRadius, reach: reach, side: place.side);
-    layoutChild(_TetherSlot.hit, BoxConstraints.tight(hit.size));
-    positionChild(_TetherSlot.hit, hit.topLeft);
+    layoutChild(_TetherSlot.hit, BoxConstraints.tight(Size(math.max(anchor.width, hit.width), hit.height)));
+    positionChild(_TetherSlot.hit, Offset(c.dx - math.max(anchor.width, hit.width) / 2, hit.top));
   }
 
   @override

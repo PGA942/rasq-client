@@ -27,14 +27,7 @@ class FowSelect<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = items.where((e) => e.$1 == value).firstOrNull?.$2 ?? '';
-    return InkWell(
-      borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
-      onTap: () async {
-        // 値を index で受け取る(null や同じ文の値でも取り違えない)。
-        final i = await showFowMenu<int>(context, id: id, items: [for (final (i, e) in items.indexed) RasqDropdownItem<int>(e.$2, i, checked: e.$1 == value)]);
-        if (i != null) onChanged(items[i].$1);
-      },
-      child: ConstrainedBox(
+    Widget face() => ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 36),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.xs),
@@ -44,7 +37,15 @@ class FowSelect<T> extends StatelessWidget {
             const Icon(Icons.keyboard_arrow_down, size: 18),
           ]),
         ),
-      ),
+      );
+    return InkWell(
+      borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
+      onTap: () async {
+        // 値を index で受け取る(null や同じ文の値でも取り違えない)。
+        final i = await showFowMenu<int>(context, id: id, tetherIcon: face(), items: [for (final (i, e) in items.indexed) RasqDropdownItem<int>(e.$2, i, checked: e.$1 == value)]);
+        if (i != null) onChanged(items[i].$1);
+      },
+      child: face(),
     );
   }
 }

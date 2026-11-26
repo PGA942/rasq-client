@@ -16,6 +16,7 @@ import WebKit
   private var webStore: FlutterMethodChannel?
   // 画像の文字を端末の中で読む (D-640)。
   private var ocr: FlutterMethodChannel?
+  private var nativeVideoPip: NativeVideoPip?
 
   override func application(
     _ application: UIApplication,
@@ -26,6 +27,9 @@ import WebKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NativeVideoPip") {
+      nativeVideoPip = NativeVideoPip(registrar: registrar)
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RasqLauncherIcon") {
       let channel = FlutterMethodChannel(name: "rasq/launcher_icon", binaryMessenger: registrar.messenger())
       channel.setMethodCallHandler { call, result in

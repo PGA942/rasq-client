@@ -16611,6 +16611,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsIconGovernment => '政府';
 
   @override
+  String get settingsSectionsGuideSafari => '启用 Safari 扩展';
+
+  @override
+  String get settingsSectionsGuideNotifications => '设备通知样式';
+
+  @override
+  String get settingsSectionsGuideSafariSteps =>
+      '打开设置 → App → Safari → 扩展，启用 RASQ 并选择允许的网站。旧版系统可从设置直接进入 Safari。视频为日文。';
+
+  @override
+  String get settingsSectionsGuideAppleSteps =>
+      '打开设置 → 通知 → RASQ，允许通知并选择锁定屏幕、通知中心或横幅。视频为日文。';
+
+  @override
+  String get settingsSectionsGuideAndroidSteps =>
+      '打开设置 → 通知 → 应用通知 → RASQ，可按类别选择声音或弹窗。名称因设备而异。视频为日文。';
+
+  @override
+  String get settingsSectionsGuidePlay => '播放视频';
+
+  @override
+  String get settingsSectionsGuidePause => '暂停视频';
+
+  @override
+  String get settingsSectionsGuidePlayPip => '在画中画中观看';
+
+  @override
+  String get settingsSectionsGuideOpenSettings => '打开设备设置';
+
+  @override
+  String get settingsSectionsGuidePipUnavailable => '无法启动画中画。请检查画中画权限和视频播放状态。';
+
+  @override
   String get settingsSecurityAgoJustNow => '刚刚';
 
   @override
@@ -38269,6 +38302,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsIconGovernment => '政府';
+
+  @override
+  String get settingsSectionsGuideSafari => '啟用 Safari 延伸功能';
+
+  @override
+  String get settingsSectionsGuideNotifications => '裝置通知樣式';
+
+  @override
+  String get settingsSectionsGuideSafariSteps =>
+      '打開設定 → App → Safari → 延伸功能，啟用 RASQ 並選擇允許的網站。舊版系統可從設定直接開啟 Safari。影片為日文。';
+
+  @override
+  String get settingsSectionsGuideAppleSteps =>
+      '打開設定 → 通知 → RASQ，允許通知並選擇鎖定畫面、通知中心或橫幅。影片為日文。';
+
+  @override
+  String get settingsSectionsGuideAndroidSteps =>
+      '打開設定 → 通知 → 應用程式通知 → RASQ，可依類別選擇音效或彈出視窗。名稱依裝置而異。影片為日文。';
+
+  @override
+  String get settingsSectionsGuidePlay => '播放影片';
+
+  @override
+  String get settingsSectionsGuidePause => '暫停影片';
+
+  @override
+  String get settingsSectionsGuidePlayPip => '以子母畫面觀看';
+
+  @override
+  String get settingsSectionsGuideOpenSettings => '開啟裝置設定';
+
+  @override
+  String get settingsSectionsGuidePipUnavailable => '無法啟動子母畫面。請檢查權限及影片播放狀態。';
 
   @override
   String get settingsSecurityAgoJustNow => '剛剛';

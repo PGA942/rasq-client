@@ -19,7 +19,7 @@ List<String> predictEmojis({
   Map<String, int> history = const {},
   List<String> recent = const [],
   List<EmojiInfo> custom = const [],
-  int max = 8,
+  int? max = 8,
 }) {
   final text = context.toLowerCase();
 
@@ -84,5 +84,5 @@ List<String> predictEmojis({
   }
 
   final ranked = scores.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-  return [for (final e in ranked.take(max)) e.key];
+  return [for (final e in (max == null ? ranked : ranked.take(max))) e.key];
 }

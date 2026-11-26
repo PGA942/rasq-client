@@ -16871,6 +16871,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionsIconGovernment => '정부';
 
   @override
+  String get settingsSectionsGuideSafari => 'Safari 확장 활성화';
+
+  @override
+  String get settingsSectionsGuideNotifications => '기기 알림 스타일';
+
+  @override
+  String get settingsSectionsGuideSafariSteps =>
+      '설정 → 앱 → Safari → 확장 프로그램에서 RASQ를 켜고 허용할 사이트를 선택하세요. 이전 OS에서는 설정에서 바로 Safari를 여세요. 영상은 일본어입니다.';
+
+  @override
+  String get settingsSectionsGuideAppleSteps =>
+      '설정 → 알림 → RASQ에서 알림을 허용하고 잠금 화면, 알림 센터, 배너를 선택하세요. 영상은 일본어입니다.';
+
+  @override
+  String get settingsSectionsGuideAndroidSteps =>
+      '설정 → 알림 → 앱 알림 → RASQ에서 카테고리별 소리와 팝업을 선택하세요. 기기에 따라 이름이 다릅니다. 영상은 일본어입니다.';
+
+  @override
+  String get settingsSectionsGuidePlay => '동영상 재생';
+
+  @override
+  String get settingsSectionsGuidePause => '일시 정지';
+
+  @override
+  String get settingsSectionsGuidePlayPip => '작은 창에서 보기';
+
+  @override
+  String get settingsSectionsGuideOpenSettings => '기기 설정 열기';
+
+  @override
+  String get settingsSectionsGuidePipUnavailable =>
+      '작은 창을 열 수 없습니다. 기기의 PiP 권한과 재생 상태를 확인하세요.';
+
+  @override
   String get settingsSecurityAgoJustNow => '방금';
 
   @override

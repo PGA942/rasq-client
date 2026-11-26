@@ -164,6 +164,7 @@ flutter:
     - assets/rai/functions.jsonl
     - assets/rai/operations.jsonl
     - assets/rai/eval.jsonl
+    - assets/settings_guides/
     - assets/rai/face.png
     # 同梱モデル (D-216): `tool/fetch_rai_models.sh` で取得した gzip の GGUF(git には入れない)。
     - assets/rai_models/

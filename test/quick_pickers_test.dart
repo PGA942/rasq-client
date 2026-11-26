@@ -54,21 +54,17 @@ void main() {
   String headerText(WidgetTester tester, String id) => tester.widget<Text>(find.byKey(ValueKey('$id.header.text'))).data!;
 
   group('リアクションの長押し: すぐ選べる絵文字 (D-512)', () {
-    testWidgets('長押しでボタンにつながったパネル(検索欄なし)。滑らせると見出しに :名前:、離した絵文字でリアクション', (tester) async {
+    testWidgets('長押しでボタンにつながったパネル(検索欄なし)。見出しを隠し、離した絵文字でリアクション', (tester) async {
       await pump(tester);
       final g = await hold(tester, find.byTooltip('リアクション').first);
       expect(find.byType(TetheredPanel), findsOneWidget);
       expect(find.byType(EmojiPanel), findsNothing, reason: 'ピッカー全体(検索欄つき)ではない');
       expect(find.byKey(const ValueKey('quickEmoji.👍')), findsOneWidget, reason: '既定のプリセット');
       expect(find.byKey(const ValueKey('quickEmoji.more')), findsOneWidget);
-      final id = find.byType(HoldSlidePicker<String>);
-      final pickerId = (tester.widget<HoldSlidePicker<String>>(id)).idPrefix;
-      await g.moveTo(tester.getCenter(find.byKey(const ValueKey('quickEmoji.🎉'))));
-      await tester.pump();
-      expect(headerText(tester, pickerId), ':tada:');
+      expect(find.byKey(const ValueKey('holdSlide.header')), findsNothing);
+      expect(find.byKey(const ValueKey('emoji.search')), findsNothing);
       await g.moveTo(tester.getCenter(find.byKey(const ValueKey('quickEmoji.👀'))));
       await tester.pump();
-      expect(headerText(tester, pickerId), ':eyes:');
       await g.up();
       await tester.pumpAndSettle();
       expect(sent(), ['👀']);
@@ -104,7 +100,7 @@ void main() {
       expect(panel.top - button.dy, inInclusiveRange(0, 16), reason: 'ボタンのすぐ下から');
     });
 
-    testWidgets('設定のプリセットが先頭に並び、最近使った絵文字が続く。設定は保存される', (tester) async {
+    testWidgets('予測と設定のプリセットが別の行に並ぶ。設定は保存される', (tester) async {
       await pump(tester, extra: {
         'plugins.reaction.v1': {
           quickEmojisSettingsKey: ['🍣', '🐱'],
@@ -115,8 +111,11 @@ void main() {
       await c.read(reactionHistoryProvider.notifier).record('🚀');
       var g = await hold(tester, find.byTooltip('リアクション').first);
       expect(find.byKey(const ValueKey('quickEmoji.👍')), findsNothing, reason: '既定は使わない');
-      final xs = [for (final k in ['🍣', '🐱', '🚀']) tester.getCenter(find.byKey(ValueKey('quickEmoji.$k'))).dx];
-      expect(xs[0] < xs[1] && xs[1] < xs[2], isTrue, reason: 'プリセット → 最近使ったもの');
+      final prediction = tester.getCenter(find.byKey(const ValueKey('quickEmoji.🚀')));
+      final first = tester.getCenter(find.byKey(const ValueKey('quickEmoji.🍣')));
+      final next = tester.getCenter(find.byKey(const ValueKey('quickEmoji.🐱')));
+      expect(prediction.dy, lessThan(first.dy));
+      expect(first.dx, lessThan(next.dx));
       await g.up();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('quickEmoji.🐱')));
@@ -135,15 +134,37 @@ void main() {
       await g.up();
     });
 
-    test('候補: プリセット → 最近 → 履歴の多い順。重複なし、使えないカスタム絵文字は落とす', () {
-      final out = quickEmojiCandidates(
-        presets: ['👍', ':blob:', ':nope:'],
-        recent: ['🎉', '👍'],
-        history: {'🍣': 1, '🚀': 5},
-        custom: [EmojiInfo(name: 'blob', url: Uri.parse('https://example.test/blob.png'))],
-      );
-      expect(out, ['👍', ':blob:', '🎉', '🚀', '🍣']);
-      expect(quickEmojiCandidates(presets: [':blob:'], recent: const [], history: const {}, custom: null), isEmpty, reason: '一覧が読めていなければカスタム絵文字は出さない');
+    testWidgets('予測とプリセットをそれぞれ9件まで表示し、外縁で離すまで同じ幅のまま待つ', (tester) async {
+      final presets = 'ABCDEFGHIJ'.split('');
+      await pump(tester, extra: {'plugins.reaction.v1': {quickEmojisSettingsKey: presets}});
+      final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+      for (final e in 'abcdefghij'.split('')) {
+        await c.read(reactionHistoryProvider.notifier).record(e);
+      }
+      final g = await hold(tester, find.byTooltip('リアクション').first);
+      expect(find.byType(HoldSlidePicker<String>), findsOneWidget);
+      expect(tester.widget<HoldSlidePicker<String>>(find.byType(HoldSlidePicker<String>)).items, hasLength(18));
+      final manager = c.read(overlayManagerProvider);
+      final entry = manager.entries.firstWhere((e) => e.id == 'fow.emoji');
+      final width = tester.getSize(find.byKey(kTetherPanelKey)).width;
+      await g.moveTo(tester.getCenter(find.byKey(const ValueKey('quickEmoji.more'))));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('emoji.search')), findsNothing);
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(manager.entries.firstWhere((e) => e.id == 'fow.emoji'), same(entry));
+      expect(tester.getSize(find.byKey(kTetherPanelKey)).width, width);
+      final handle = find.byKey(const ValueKey('rasqOverlay.fow.handle.bottom'));
+      final previousHeight = tester.getSize(find.byKey(kTetherPanelKey)).height;
+      await tester.drag(handle, const Offset(0, 55));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byKey(kTetherPanelKey)).height, greaterThan(previousHeight));
+
+      expect(find.byKey(const ValueKey('emoji.search')), findsOneWidget);
+      expect(sent(), isEmpty);
+    });
+
+    test('候補の読み上げ名', () {
       expect(emojiShortName(':blob@other.example:'), ':blob:');
       expect(emojiShortName('❤️'), ':heart:');
       expect(emojiShortName('🫠'), '🫠');
@@ -243,7 +264,7 @@ void main() {
       expect(b.dy - panel.bottom, lessThan(16));
       expect(tester.getRect(input).top, closeTo(inputBefore.top, 0.5), reason: 'コンポーザーは持ち上げない');
       final manager = ProviderScope.containerOf(tester.element(find.byType(RasqApp))).read(overlayManagerProvider);
-      expect(manager.entries.firstWhere((e) => e.id == 'fow.emoji').fow!.tether!.liftOwner, isTrue);
+      expect(manager.entries.firstWhere((e) => e.id == 'fow.emoji').fow!.tether!.liftOwner, isFalse);
       await tester.tap(find.byKey(const ValueKey('rasqOverlay.tether.hit')));
       await tester.pumpAndSettle();
       expect(find.byType(EmojiPanel), findsNothing);

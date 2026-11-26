@@ -185,8 +185,11 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
   List<String>? _predicted;
   List<EmojiInfo>? _predictedFrom;
 
+  final _scroll = ScrollController();
+
   @override
   void dispose() {
+    _scroll.dispose();
     _q.dispose();
     super.dispose();
   }
@@ -350,12 +353,13 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
                 ref.invalidate(customEmojisForProvider(widget.accountKey));
                 await ref.read(customEmojisForProvider(widget.accountKey).future).catchError((_) => const <EmojiInfo>[]);
               },
-              child: ListView.builder(
+              child: RasqSlideBar(controller: _scroll, child: ListView.builder(
+                controller: _scroll,
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(RasqSpacing.md, 0, RasqSpacing.md, 12),
                 itemCount: rows.length,
                 itemBuilder: (_, i) => rows[i](),
-              ),
+              )),
             ),
           ),
           if (hasEdgeHandle && onTop) KeyedSubtree(key: const ValueKey('emoji.handle.bottom'), child: _edgeHandle(context)), // バーが上 → ハンドルは下

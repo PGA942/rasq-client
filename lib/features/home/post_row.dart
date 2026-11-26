@@ -22,7 +22,6 @@ import '../../text/post_excerpt.dart';
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
 import '../compose/emoji_picker_fow.dart';
-import '../compose/quick_emoji_picker.dart';
 import 'reaction_history.dart';
 import 'reaction_mode.dart';
 import 'timeline_providers.dart';
@@ -629,7 +628,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       onAnchorLongPress: isRepost
           ? (anchor) => _repostBundle(a, st, anchor, holding: true)
           : isReaction && reactionMode == PostReactionMode.emoji
-              ? (anchor) => _openQuickReaction(a, anchor, glyph: glyph)
+              ? (anchor) => _openReactionPicker(a, anchor, glyph: glyph, compact: true)
               : raiRedirectLongPress(context, ref, a.id),
     );
   }
@@ -676,37 +675,16 @@ class _PostRowState extends ConsumerState<PostRow> {
   ///
   /// **開いた時点の投稿と実行先を掴んでおく** (D-282): ピッカーを開いている間に TL へ投稿が足されると、この行の State が別の投稿に
   /// 使い回されることがあり、選んだ瞬間の `post` / `_onAction` を読むと、隣の投稿にリアクションしてしまっていた。
-  void _openReactionPicker(ActionDescriptor a, Rect anchor, {Widget? glyph}) {
+  void _openReactionPicker(ActionDescriptor a, Rect anchor, {Widget? glyph, bool compact = false}) {
     final target = post;
     final handler = _onAction;
     // 行が作り直されて(TL の取り直しなど)この State が捨てられたあとに選ばれても動くよう、ref もここで読んでおく。
     final history = ref.read(reactionHistoryProvider.notifier);
-    openEmojiPicker(ref, closeOnPick: true, title: context.l10n.homePostReaction, column: fowColumnOf(context), anchor: anchor, anchorChild: glyph, accountKey: target.account.key,
+    openEmojiPicker(ref, compact: compact, closeOnPick: true, title: context.l10n.homePostReaction, column: fowColumnOf(context), anchor: anchor, anchorChild: glyph, accountKey: target.account.key,
         predictionContext: '${target.contentWarning ?? ''} ${target.body} ${target.quote?.body ?? ''}',
         existingReactions: target.reactions, onPick: (e) {
       handler(a, args: {'reaction': e}).then((_) => history.record(e)).catchError((_) {});
     });
-  }
-
-  /// リアクションのボタンの長押し (D-512): すぐ選べる絵文字(設定のプリセット + 最近使ったもの)をボタンにつながったパネルに並べ、
-  /// 指を滑らせて離した絵文字で付ける。「その他」でピッカー全体([_openReactionPicker])。実行先は開いた時点で掴む (D-282)。
-  void _openQuickReaction(ActionDescriptor a, Rect anchor, {required Widget glyph}) {
-    final target = post;
-    final handler = _onAction;
-    final history = ref.read(reactionHistoryProvider.notifier);
-    openQuickEmojiPicker(
-      ref,
-      id: 'actionbar.reaction.quick.${post.key}',
-      anchor: anchor,
-      accountKey: target.account.key,
-      column: fowColumnOf(context),
-      anchorChild: glyph,
-      onPick: (e) => handler(a, args: {'reaction': e}).then((_) => history.record(e)).catchError((_) {}),
-      onMore: () {
-        // 「その他」(D-517): ピッカー全体も同じリアクションのボタンにつなげ直す(離れた所に出さない)。
-        if (mounted && post.key == target.key) _openReactionPicker(a, anchor, glyph: glyph);
-      },
-    );
   }
 
   ActionDescriptor? get _repostAction => widget.actions.where((a) => a.genreTag == 'Repost').firstOrNull;

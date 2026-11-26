@@ -50,6 +50,20 @@ void main() {
   group('TetherOutline(形)', () {
     const button = Offset(180, 100);
 
+    test('逆付きの横長ボタンは左右の端まで一つの輪郭でつながる', () {
+      const anchor = Rect.fromLTWH(60, 180, 180, 38);
+      const panel = Rect.fromLTWH(40, 50, 240, 135);
+      final outline = TetherOutline(rect: panel, button: anchor.center,
+        buttonRadius: r, side: TetherSide.above, buttonBounds: anchor);
+      final path = outline.path();
+      expect(path.computeMetrics().length, 1);
+      for (final x in [anchor.left + 2, anchor.center.dx, anchor.right - 2]) {
+        expect(path.contains(Offset(x, anchor.bottom - 3)), isTrue);
+        expect(path.contains(Offset(x, panel.bottom + 1)), isTrue);
+      }
+      expect(path.contains(anchor.bottomRight + const Offset(5, 5)), isFalse);
+    });
+
     test('下に開く: 首は上辺から立ち上がってボタンを [clearance] 空けて包み、パネルとひと続きの輪郭になる', () {
       final rect = Rect.fromLTWH(30, button.dy + reach, 300, 200);
       final o = TetherOutline(rect: rect, button: button, buttonRadius: r, side: TetherSide.below);

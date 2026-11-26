@@ -17539,6 +17539,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionsIconGovernment => 'Government';
 
   @override
+  String get settingsSectionsGuideSafari => 'Enable the RASQ Safari extension';
+
+  @override
+  String get settingsSectionsGuideNotifications => 'Device notification style';
+
+  @override
+  String get settingsSectionsGuideSafariSteps =>
+      'In Settings, open Apps → Safari → Extensions. On older versions, go directly to Safari. Enable RASQ and choose the sites it can access. The video is in Japanese.';
+
+  @override
+  String get settingsSectionsGuideAppleSteps =>
+      'Open Settings → Notifications → RASQ, allow notifications and choose Lock Screen, Notification Center or Banners. The video is in Japanese.';
+
+  @override
+  String get settingsSectionsGuideAndroidSteps =>
+      'Open Settings → Notifications → App notifications → RASQ. Where supported, choose sounds and pop-ups for each category. Names vary by device. The video is in Japanese.';
+
+  @override
+  String get settingsSectionsGuidePlay => 'Play video';
+
+  @override
+  String get settingsSectionsGuidePause => 'Pause video';
+
+  @override
+  String get settingsSectionsGuidePlayPip => 'Watch in picture-in-picture';
+
+  @override
+  String get settingsSectionsGuideOpenSettings => 'Open device settings';
+
+  @override
+  String get settingsSectionsGuidePipUnavailable =>
+      'Could not start picture-in-picture. Check the device’s PiP permission and video playback.';
+
+  @override
   String get settingsSecurityAgoJustNow => 'Just now';
 
   @override

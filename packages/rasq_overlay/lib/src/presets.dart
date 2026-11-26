@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:rasq_design/rasq_design.dart' show RasqSlideBar;
 
 import 'fow.dart';
 import 'overlay_entry.dart';
@@ -257,7 +258,7 @@ extension OverlayPresets on OverlayManager {
                 progress: t,
                 anchorChild: tetherAnchorChild,
                 onAnchorTap: handle.cancel,
-                child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: SingleChildScrollView(child: list)),
+                child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: OverlayMenuScroll(child: list)),
               );
           return SizedBox.expand(
             child: still
@@ -274,12 +275,32 @@ extension OverlayPresets on OverlayManager {
           clipBehavior: Clip.antiAlias,
           elevation: kFowElevation,
           // 項目が多くて高さ上限を超えたらスクロール(はみ出しにしない、D-205)。
-          child: IntrinsicWidth(child: SingleChildScrollView(child: list)),
+          child: IntrinsicWidth(child: OverlayMenuScroll(child: list)),
         );
       },
     ));
     return result as T?;
   }
+}
+
+/// A menu owns its scroll position even when its anchor is in another scrollable.
+class OverlayMenuScroll extends StatefulWidget {
+  const OverlayMenuScroll({super.key, required this.child});
+  final Widget child;
+  @override
+  State<OverlayMenuScroll> createState() => _OverlayMenuScrollState();
+}
+
+class _OverlayMenuScrollState extends State<OverlayMenuScroll> {
+  final _controller = ScrollController();
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) => RasqSlideBar(controller: _controller,
+      child: SingleChildScrollView(controller: _controller, child: widget.child));
 }
 
 class RasqDropdownItem<T> {

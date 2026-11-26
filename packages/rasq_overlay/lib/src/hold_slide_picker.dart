@@ -58,6 +58,9 @@ class HoldSlidePicker<T> extends StatefulWidget {
     this.holding = true,
     this.layout = HoldSlideLayout.list,
     this.headerBuilder,
+    this.onExpand,
+    this.expandLabel,
+    this.groupBreak,
     this.cellExtent = 44,
     this.rowExtent = 44,
     this.footer,
@@ -83,6 +86,10 @@ class HoldSlidePicker<T> extends StatefulWidget {
 
   /// 格子のマスの大きさ。
   final double cellExtent;
+  /// Compact grids put an expansion target on the edge opposite the anchor.
+  final VoidCallback? onExpand;
+  final String? expandLabel;
+  final int? groupBreak;
 
   /// 縦の列の 1 行の高さ。
   final double rowExtent;
@@ -101,6 +108,7 @@ class HoldSlidePicker<T> extends StatefulWidget {
 class HoldSlidePickerState<T> extends State<HoldSlidePicker<T>> {
   late List<GlobalKey> _keys = [for (final _ in widget.items) GlobalKey()];
   int? _highlight;
+  final _expansion = GlobalKey();
   late bool _holding = widget.holding;
   bool _moved = false;
   int? _pointer;
@@ -180,6 +188,14 @@ class HoldSlidePickerState<T> extends State<HoldSlidePicker<T>> {
       return;
     }
     // 離した: 滑らせていなければ、指の下に何があっても選ばない(開いたまま。出てくる途中のパネルの候補を誤って拾わない)。
+    final edge = _expansion.currentContext?.findRenderObject();
+    if (_moved && edge is RenderBox && edge.hasSize &&
+        (Offset.zero & edge.size).contains(edge.globalToLocal(e.position))) {
+      _unroute();
+      _done = true;
+      widget.onExpand?.call();
+      return;
+    }
     _finish(_moved ? _hit(e.position) : null);
   }
 
@@ -265,6 +281,27 @@ class HoldSlidePickerState<T> extends State<HoldSlidePicker<T>> {
       );
     }
 
+    if (widget.onExpand != null) {
+      final below = TetheredPanel.sideOf(context) == TetherSide.below;
+      final more = SizedBox(key: _expansion, height: 32, child: InkWell(
+        key: const ValueKey('quickEmoji.more'), onTap: widget.onExpand,
+        child: Semantics(button: true, label: widget.expandLabel, child: Icon(below ? Icons.expand_more : Icons.expand_less)),
+      ));
+      final split = widget.groupBreak ?? 0;
+      Widget row(int start, int end) => LayoutBuilder(builder: (context, constraints) => Wrap(
+        alignment: WrapAlignment.center, children: [
+          for (int i = start; i < end; i++)
+            SizedBox(width: (constraints.maxWidth / 9).clamp(32.0, 48.0), child: cell(i)),
+        ],
+      ));
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (!below) more,
+        Flexible(child: SingleChildScrollView(child: Column(children: [
+          if (split > 0) row(0, split), if (split < widget.items.length) row(split, widget.items.length),
+        ]))),
+        if (below) more,
+      ]);
+    }
     final body = widget.layout == HoldSlideLayout.grid
         ? Padding(
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
@@ -276,7 +313,7 @@ class HoldSlidePickerState<T> extends State<HoldSlidePicker<T>> {
           );
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       header,
-      Flexible(child: SingleChildScrollView(child: body)),
+      Flexible(child: OverlayMenuScroll(child: body)),
       ?widget.footer,
     ]);
   }

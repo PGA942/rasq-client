@@ -133,5 +133,15 @@
   "settingsSectionsIconDefault": "기본",
   "settingsSectionsIconPerson": "개인",
   "settingsSectionsIconCompany": "기업",
-  "settingsSectionsIconGovernment": "정부"
+  "settingsSectionsIconGovernment": "정부",
+  "settingsSectionsGuideSafari": "Safari 확장 활성화",
+  "settingsSectionsGuideNotifications": "기기 알림 스타일",
+  "settingsSectionsGuideSafariSteps": "설정 → 앱 → Safari → 확장 프로그램에서 RASQ를 켜고 허용할 사이트를 선택하세요. 이전 OS에서는 설정에서 바로 Safari를 여세요. 영상은 일본어입니다.",
+  "settingsSectionsGuideAppleSteps": "설정 → 알림 → RASQ에서 알림을 허용하고 잠금 화면, 알림 센터, 배너를 선택하세요. 영상은 일본어입니다.",
+  "settingsSectionsGuideAndroidSteps": "설정 → 알림 → 앱 알림 → RASQ에서 카테고리별 소리와 팝업을 선택하세요. 기기에 따라 이름이 다릅니다. 영상은 일본어입니다.",
+  "settingsSectionsGuidePlay": "동영상 재생",
+  "settingsSectionsGuidePause": "일시 정지",
+  "settingsSectionsGuidePlayPip": "작은 창에서 보기",
+  "settingsSectionsGuideOpenSettings": "기기 설정 열기",
+  "settingsSectionsGuidePipUnavailable": "작은 창을 열 수 없습니다. 기기의 PiP 권한과 재생 상태를 확인하세요."
 }

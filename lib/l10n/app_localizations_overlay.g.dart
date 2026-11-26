@@ -4574,6 +4574,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsAstellTilesTitle': [],
     'settingsSectionsAstellTitle': [],
     'settingsSectionsAstellTrendTitle': [],
+    'settingsSectionsGuideAndroidSteps': [],
+    'settingsSectionsGuideAppleSteps': [],
+    'settingsSectionsGuideNotifications': [],
+    'settingsSectionsGuideOpenSettings': [],
+    'settingsSectionsGuidePause': [],
+    'settingsSectionsGuidePipUnavailable': [],
+    'settingsSectionsGuidePlay': [],
+    'settingsSectionsGuidePlayPip': [],
+    'settingsSectionsGuideSafari': [],
+    'settingsSectionsGuideSafariSteps': [],
     'settingsSectionsIconCompany': [],
     'settingsSectionsIconDefault': [],
     'settingsSectionsIconGovernment': [],
@@ -19934,6 +19944,36 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsAstellTrendTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAstellTrendTitle') ?? base.settingsSectionsAstellTrendTitle;
+
+  @override
+  String get settingsSectionsGuideAndroidSteps => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuideAndroidSteps') ?? base.settingsSectionsGuideAndroidSteps;
+
+  @override
+  String get settingsSectionsGuideAppleSteps => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuideAppleSteps') ?? base.settingsSectionsGuideAppleSteps;
+
+  @override
+  String get settingsSectionsGuideNotifications => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuideNotifications') ?? base.settingsSectionsGuideNotifications;
+
+  @override
+  String get settingsSectionsGuideOpenSettings => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuideOpenSettings') ?? base.settingsSectionsGuideOpenSettings;
+
+  @override
+  String get settingsSectionsGuidePause => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuidePause') ?? base.settingsSectionsGuidePause;
+
+  @override
+  String get settingsSectionsGuidePipUnavailable => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuidePipUnavailable') ?? base.settingsSectionsGuidePipUnavailable;
+
+  @override
+  String get settingsSectionsGuidePlay => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuidePlay') ?? base.settingsSectionsGuidePlay;
+
+  @override
+  String get settingsSectionsGuidePlayPip => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuidePlayPip') ?? base.settingsSectionsGuidePlayPip;
+
+  @override
+  String get settingsSectionsGuideSafari => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuideSafari') ?? base.settingsSectionsGuideSafari;
+
+  @override
+  String get settingsSectionsGuideSafariSteps => RasqLangOverride.text(localeName, domain, 'settingsSectionsGuideSafariSteps') ?? base.settingsSectionsGuideSafariSteps;
 
   @override
   String get settingsSectionsIconCompany => RasqLangOverride.text(localeName, domain, 'settingsSectionsIconCompany') ?? base.settingsSectionsIconCompany;

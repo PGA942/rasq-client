@@ -133,5 +133,15 @@
   "settingsSectionsIconDefault": "Default",
   "settingsSectionsIconPerson": "Person",
   "settingsSectionsIconCompany": "Company",
-  "settingsSectionsIconGovernment": "Government"
+  "settingsSectionsIconGovernment": "Government",
+  "settingsSectionsGuideSafari": "Enable the RASQ Safari extension",
+  "settingsSectionsGuideNotifications": "Device notification style",
+  "settingsSectionsGuideSafariSteps": "In Settings, open Apps → Safari → Extensions. On older versions, go directly to Safari. Enable RASQ and choose the sites it can access. The video is in Japanese.",
+  "settingsSectionsGuideAppleSteps": "Open Settings → Notifications → RASQ, allow notifications and choose Lock Screen, Notification Center or Banners. The video is in Japanese.",
+  "settingsSectionsGuideAndroidSteps": "Open Settings → Notifications → App notifications → RASQ. Where supported, choose sounds and pop-ups for each category. Names vary by device. The video is in Japanese.",
+  "settingsSectionsGuidePlay": "Play video",
+  "settingsSectionsGuidePause": "Pause video",
+  "settingsSectionsGuidePlayPip": "Watch in picture-in-picture",
+  "settingsSectionsGuideOpenSettings": "Open device settings",
+  "settingsSectionsGuidePipUnavailable": "Could not start picture-in-picture. Check the device’s PiP permission and video playback."
 }

@@ -160,6 +160,7 @@ class FowSpec {
   /// ハンドルより内側(下付きなら中身とハンドルの間)、ボタンにつながった形([tether])ではパネルの下の辺。
   final Widget? footer;
   final bool showHandle;
+  bool chromeHidden = false;
 
   /// Lift the panel above the soft keyboard.
   final bool avoidKeyboard;

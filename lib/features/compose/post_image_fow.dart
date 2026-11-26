@@ -346,6 +346,7 @@ class _BodyState extends ConsumerState<_Body> {
     final box = ctx.findRenderObject() as RenderBox;
     final picked = await ref.read(overlayManagerProvider).showDropdown<PostImageTab>(
           id: 'postImage.tab.menu',
+          tetherAnchorChild: Text(_tab?.label ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
           ownerId: widget.fowId,
           anchor: box.localToGlobal(Offset.zero) & box.size,
           dense: true,
@@ -362,6 +363,7 @@ class _BodyState extends ConsumerState<_Body> {
     final box = ctx.findRenderObject() as RenderBox;
     final picked = await ref.read(overlayManagerProvider).showDropdown<String>(
           id: 'postImage.filter.menu',
+          tetherAnchorChild: const Icon(Icons.keyboard_arrow_down, size: 20),
           ownerId: widget.fowId,
           anchor: box.localToGlobal(Offset.zero) & box.size,
           dense: true,

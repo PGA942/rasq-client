@@ -16808,6 +16808,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSectionsIconGovernment => '政府';
 
   @override
+  String get settingsSectionsGuideSafari => 'Safari 拡張を有効にする';
+
+  @override
+  String get settingsSectionsGuideNotifications => '端末の通知スタイル';
+
+  @override
+  String get settingsSectionsGuideSafariSteps =>
+      '設定 → アプリ → Safari → 機能拡張で RASQ を選び、有効にします。以前の OS では設定から直接 Safari を開きます。必要なサイトへのアクセスを選んでください。';
+
+  @override
+  String get settingsSectionsGuideAppleSteps =>
+      '設定 → 通知 → RASQ で「通知を許可」をオンにし、ロック画面・通知センター・バナーから使いたい表示場所を選びます。';
+
+  @override
+  String get settingsSectionsGuideAndroidSteps =>
+      '端末の設定 → 通知 → アプリの通知 → RASQ を開きます。対応機種ではカテゴリごとに音やポップアップを選べます。名称は機種によって異なります。';
+
+  @override
+  String get settingsSectionsGuidePlay => '動画を再生';
+
+  @override
+  String get settingsSectionsGuidePause => '一時停止';
+
+  @override
+  String get settingsSectionsGuidePlayPip => '小窓で手順を見る';
+
+  @override
+  String get settingsSectionsGuideOpenSettings => '端末の設定を開く';
+
+  @override
+  String get settingsSectionsGuidePipUnavailable =>
+      '小窓を開始できませんでした。端末の PiP 許可と動画の再生状態を確認してください。';
+
+  @override
   String get settingsSecurityAgoJustNow => 'たった今';
 
   @override

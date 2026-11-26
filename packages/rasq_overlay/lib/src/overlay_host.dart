@@ -514,14 +514,16 @@ class _FowColumn extends StatelessWidget {
               // (下付きの親ならボタンの上、上付きの親ならボタンの下)。親は持ち上げない。
               final owner = e.ownerId == null ? null : byId[e.ownerId]?.fow;
               final outward = owner != null && owner.stackChildrenOutside;
-              final side = outward ? (owner.attachTop ? TetherSide.below : TetherSide.above) : tether.preferredSide;
+              final side = s.anchorBelow != null
+                  ? (s.anchorBelow! ? TetherSide.below : TetherSide.above)
+                  : outward ? (owner.attachTop ? TetherSide.below : TetherSide.above) : tether.preferredSide;
               children.add(Positioned.fill(
                 key: ValueKey('rasqOverlay.fow.${e.id}'),
                 child: Offstage(
                   offstage: suspended?.call(e) ?? false,
                   child: _FowTethered(
                     entry: e,
-                    tether: outward ? FowTether(anchorChild: tether.anchorChild, preferredSide: side, width: tether.width, fitContent: tether.fitContent, iconExtent: tether.iconExtent) : tether,
+                    tether: outward || s.anchorBelow != null ? FowTether(anchorChild: tether.anchorChild, preferredSide: side, width: tether.width, fitContent: tether.fitContent, iconExtent: tether.iconExtent) : tether,
                     anchor: anchor.translate(0, -shift),
                     bounds: Rect.fromLTWH(slot.x, 0, slot.width, hostH),
                     height: s.heightFactor.value * avail,
@@ -725,7 +727,7 @@ class _FowTethered extends StatelessWidget {
     Widget panel(double progress) => Builder(builder: (context) {
           final scheme = Theme.of(context).colorScheme;
           // 見出し = つかむ所 ([_TetherHeaderGrip])。
-          final header = spec.hasHeader
+          final header = spec.hasHeader && !spec.chromeHidden
               ? _TetherHeaderGrip(
                   spec: spec,
                   child: SizedBox(
@@ -752,7 +754,21 @@ class _FowTethered extends StatelessWidget {
               : LayoutBuilder(
                   builder: (context, c) => SizedBox(
                     height: math.min(height, c.maxHeight),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [?header, Expanded(child: child), ?spec.footer]),
+                    child: Builder(builder: (ctx) {
+                      final below = TetheredPanel.sideOf(ctx) == TetherSide.below;
+                      final handle = GestureDetector(
+                        key: ValueKey('rasqOverlay.fow.handle.${below ? "bottom" : "top"}'),
+                        behavior: HitTestBehavior.opaque,
+                        onVerticalDragUpdate: (d) => spec.resizeBy((below ? -d.delta.dy : d.delta.dy) / MediaQuery.sizeOf(ctx).height),
+                        onVerticalDragEnd: (_) => spec.snapToStops(),
+                        child: Semantics(label: ctx.designL10n.designOverlayResizeHandle, child: SizedBox(height: kFowHandleHeight,
+                            child: Center(child: Container(width: 44, height: 5, decoration: BoxDecoration(color: scheme.onSurface, borderRadius: BorderRadius.circular(3)))))),
+                      );
+                      final show = spec.showHandle && spec.resizable && !spec.chromeHidden;
+                      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        if (show && !below) handle, ?header, Expanded(key: const ValueKey('tether.body'), child: child), ?spec.footer, if (show && below) handle,
+                      ]);
+                    }),
                   ),
                 );
           // 見出しをつかんで動かしている間は、首を外して(融合の枠を消して)パネルだけを指に付けて動かす。元のボタンはその場に残る。
@@ -769,7 +785,7 @@ class _FowTethered extends StatelessWidget {
             anchorChild: tether.anchorChild,
             onAnchorTap: onCancel,
             progress: progress,
-            lockSide: tether.liftOwner,
+            lockSide: tether.liftOwner || spec.anchorBelow != null,
             child: body,
           )));
         });
@@ -823,12 +839,22 @@ class _TetherHeaderGrip extends StatelessWidget {
           spec.moveDx.value += d.delta.dx;
           spec.moveDy.value += d.delta.dy;
         },
-        onPanEnd: (_) {
+        onPanEnd: (end) {
           final dx = spec.moveDx.value;
           final dy = spec.moveDy.value;
           _reset();
           // 離したところで決め直す: ほとんど動かしていなければ、またボタンにつながる。
           if (math.sqrt(dx * dx + dy * dy) < _TetherHeaderGrip.reattach) {
+            spec.geometryRev.value++;
+            return;
+          }
+          final anchor = spec.anchor;
+          final side = TetheredPanel.sideOf(context);
+          final released = end.globalPosition;
+          if (anchor != null && released.dx >= anchor.left - 24 && released.dx <= anchor.right + 24 &&
+              (side == TetherSide.below ? released.dy < anchor.top : released.dy > anchor.bottom)) {
+            spec.anchorBelow = side == TetherSide.above;
+            spec.anchorRing = false;
             spec.geometryRev.value++;
             return;
           }

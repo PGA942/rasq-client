@@ -27965,6 +27965,66 @@ abstract class AppLocalizations {
   /// **'政府'**
   String get settingsSectionsIconGovernment;
 
+  /// No description provided for @settingsSectionsGuideSafari.
+  ///
+  /// In ja, this message translates to:
+  /// **'Safari 拡張を有効にする'**
+  String get settingsSectionsGuideSafari;
+
+  /// No description provided for @settingsSectionsGuideNotifications.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の通知スタイル'**
+  String get settingsSectionsGuideNotifications;
+
+  /// No description provided for @settingsSectionsGuideSafariSteps.
+  ///
+  /// In ja, this message translates to:
+  /// **'設定 → アプリ → Safari → 機能拡張で RASQ を選び、有効にします。以前の OS では設定から直接 Safari を開きます。必要なサイトへのアクセスを選んでください。'**
+  String get settingsSectionsGuideSafariSteps;
+
+  /// No description provided for @settingsSectionsGuideAppleSteps.
+  ///
+  /// In ja, this message translates to:
+  /// **'設定 → 通知 → RASQ で「通知を許可」をオンにし、ロック画面・通知センター・バナーから使いたい表示場所を選びます。'**
+  String get settingsSectionsGuideAppleSteps;
+
+  /// No description provided for @settingsSectionsGuideAndroidSteps.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の設定 → 通知 → アプリの通知 → RASQ を開きます。対応機種ではカテゴリごとに音やポップアップを選べます。名称は機種によって異なります。'**
+  String get settingsSectionsGuideAndroidSteps;
+
+  /// No description provided for @settingsSectionsGuidePlay.
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を再生'**
+  String get settingsSectionsGuidePlay;
+
+  /// No description provided for @settingsSectionsGuidePause.
+  ///
+  /// In ja, this message translates to:
+  /// **'一時停止'**
+  String get settingsSectionsGuidePause;
+
+  /// No description provided for @settingsSectionsGuidePlayPip.
+  ///
+  /// In ja, this message translates to:
+  /// **'小窓で手順を見る'**
+  String get settingsSectionsGuidePlayPip;
+
+  /// No description provided for @settingsSectionsGuideOpenSettings.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の設定を開く'**
+  String get settingsSectionsGuideOpenSettings;
+
+  /// No description provided for @settingsSectionsGuidePipUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'小窓を開始できませんでした。端末の PiP 許可と動画の再生状態を確認してください。'**
+  String get settingsSectionsGuidePipUnavailable;
+
   /// No description provided for @settingsSecurityAgoJustNow.
   ///
   /// In ja, this message translates to:

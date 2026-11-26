@@ -125,11 +125,11 @@ List<MfmFn> get markdownFunctions => <MfmFn>[
   return ('\$[$head ', ']');
 }
 
-Future<void> openMfmPicker(WidgetRef ref, {String? ownerId, required void Function(String prefix, String suffix) onApply, required bool mfm, int column = 0}) async {
+Future<void> openMfmPicker(WidgetRef ref, {String? ownerId, Rect? anchor, required void Function(String prefix, String suffix) onApply, required bool mfm, int column = 0}) async {
   final manager = ref.read(overlayManagerProvider);
   final title = mfm ? 'MFM' : 'Markdown';
   // 横ドッキング (D-062): ヘッダー(FowMoveGrip)を掴んで左右カラムへ移動。
-  final spec = FowSpec(type: FowPanelType.widget, initialHeightFactor: 0.5, minHeightFactor: 0.3, maxHeightFactor: 0.85, title: title, cancelText: appL10n.composeMfmClose, dockAboveFooter: true, columnIndex: column);
+  final spec = FowSpec(type: FowPanelType.widget, initialHeightFactor: 0.5, minHeightFactor: 0.3, maxHeightFactor: 0.85, anchor: anchor, tether: anchor == null ? null : const FowTether(anchorChild: Icon(Icons.code, size: 20), width: 380, preferredSide: TetherSide.above), title: title, cancelText: appL10n.composeMfmClose, dockAboveFooter: true, columnIndex: column);
   await manager.showFow<void>(
     id: mfmPickerFowId,
     ownerId: ownerId,
