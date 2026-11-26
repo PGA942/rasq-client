@@ -3,7 +3,6 @@ import 'package:rasq_client/app/rasq_links.dart';
 import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/app/share_in.dart';
 import 'package:rasq_client/features/child_safe/child_gate.dart';
-import 'package:rasq_client/features/child_safe/child_safe_providers.dart';
 
 // D-698: ほかのアプリからの共有。
 void main() {
