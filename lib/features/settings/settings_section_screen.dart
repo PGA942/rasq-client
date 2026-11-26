@@ -11,7 +11,9 @@ import '../../shell/rasq_account_fow.dart';
 import '../home/action_bar_edit_sheet.dart';
 import '../notifications/notifications_screen.dart';
 import '../notifications/misskey_achievements_screen.dart';
+import '../rai/rai_redirect_list.dart';
 import '../relational/relational_timeline_view.dart' show openRelationalTuning;
+import '../users/user_tab_view.dart' show resetUserTabViews;
 import '../theme/theme_packs.dart';
 import '../trend/tendency_fows.dart';
 import 'launcher_icon.dart';
@@ -84,6 +86,10 @@ void openSettingsRow(BuildContext context, WidgetRef ref, SettingsRow r) {
       openRelationalTuning(ref);
     case settingsActionAstellBar:
       showActionBarEditSheet(ref, surfaces: const [ActionBarSurface.astell]);
+    case settingsActionRaiRedirects:
+      showRaiRedirectList(context, ref);
+    case settingsActionUserTabsReset:
+      resetUserTabViews(context, ref);
     case null:
       ref.read(overlayManagerProvider).showAlert(
           id: 'settings.placeholder', title: r.title, message: rasqDetail(context, context.l10n.settingsHomePlaceholder, context.l10n.settingsHomePlaceholderDetail), confirmText: context.l10n.settingsHomeOk);

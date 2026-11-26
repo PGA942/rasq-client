@@ -9,6 +9,8 @@ import '../l10n/design_l10n.dart';
 ///
 /// Wireframe rules: a (replaceable) image, `Error:CODE Title`, a hint line;
 /// 404/408 use the compact variant; TL errors recover via pull-to-refresh.
+///
+/// 画像の既定は RAi のエラーバナー (D-700、[RasqErrorBanner]): コードの系統ごとに 3 カット。小さい形(404 / 408)は小さく出す。
 class RasqErrorView extends StatelessWidget {
   const RasqErrorView({super.key, required this.code, this.image, this.onRetry, this.retryLabel, this.compact});
 
@@ -30,17 +32,12 @@ class RasqErrorView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(RasqSpacing.xl),
         child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          if (!isCompact)
-            SizedBox(
-              width: 120,
-              height: 120,
-              child: image ??
-                  DecoratedBox(
-                    decoration: BoxDecoration(border: Border.all(color: scheme.onSurface)),
-                    child: Icon(Icons.image_not_supported_outlined, color: scheme.onSurfaceVariant),
-                  ),
-            ),
-          if (!isCompact) const SizedBox(height: RasqSpacing.md),
+          SizedBox(
+            width: isCompact ? 96 : 160,
+            height: isCompact ? 96 : 160,
+            child: image ?? RasqErrorBanner(code: code),
+          ),
+          SizedBox(height: isCompact ? RasqSpacing.xs : RasqSpacing.md),
           Text(code.display, style: RasqTypography.title.copyWith(color: scheme.onSurface), textAlign: TextAlign.center),
           if (code.message != null) ...[
             const SizedBox(height: RasqSpacing.xs),
@@ -79,4 +76,45 @@ class RasqInlineErrorTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// RAi のエラーバナー (D-700): コードの系統ごとの絵(各 3 カット、`assets/error_banners/`、480px の WebP、背景は透明)。
+/// 同じコードはいつも同じカット。飾りなので読み上げない(コードと文は横に文字で出る)。
+class RasqErrorBanner extends StatelessWidget {
+  const RasqErrorBanner({super.key, required this.code});
+  final ErrorCode code;
+
+  /// コード → 絵のジャンル(ファイル名の頭)。
+  static String genreOf(ErrorCode code) => switch (code.family) {
+        ErrorFamily.settings => 'app_a_settings',
+        ErrorFamily.affectedSettings => 'app_b_affected_settings',
+        ErrorFamily.pluginTransfer => 'app_c_plugin_transfer',
+        ErrorFamily.dataCorruption => 'app_d_data_corruption',
+        ErrorFamily.regulation => 'app_e_regulation',
+        ErrorFamily.reserved => 'http_500',
+        ErrorFamily.http => switch (int.tryParse(code.code) ?? 0) {
+            401 || 403 || 407 => 'http_401',
+            404 || 410 => 'http_404',
+            408 || 504 || 524 || < 100 => 'http_408',
+            >= 400 && < 500 => 'http_405',
+            _ => 'http_500',
+          },
+      };
+
+  /// 絵のアセットのパス(パッケージ rasq_design の中)。
+  static String assetOf(ErrorCode code) {
+    final n = code.code.codeUnits.fold<int>(0, (a, c) => a + c) % 3 + 1;
+    return 'assets/error_banners/${genreOf(code)}_0$n.webp';
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Image.asset(
+          assetOf(code),
+          package: 'rasq_design',
+          key: ValueKey('errorBanner.${code.code}'),
+          fit: BoxFit.contain,
+          errorBuilder: (_, _, _) => Icon(Icons.image_not_supported_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      );
 }

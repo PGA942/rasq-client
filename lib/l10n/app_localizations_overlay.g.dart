@@ -4401,6 +4401,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAstellTrendText1Detail': [],
     'settingsPagesAstellTrendTitle': [],
     'settingsPagesAstellTrendTlconfigTrendTitle': [],
+    'settingsPagesHomeHeaderCollapsedSubtitle': [],
+    'settingsPagesHomeHeaderCollapsedTitle': [],
+    'settingsPagesHomeHeaderTitle': [],
     'settingsPagesMediaSaveDestinationAskDetail': [],
     'settingsPagesMediaSaveDestinationAskSubtitle': [],
     'settingsPagesMediaSaveDestinationAskTitle': [],
@@ -4515,6 +4518,29 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesSafetyNsfwStrict': [],
     'settingsPagesSafetyNsfwThresholdSection': [],
     'settingsPagesSafetyNsfwTitle': [],
+    'settingsPagesThirdColumnEmptySection': [],
+    'settingsPagesThirdColumnNone': [],
+    'settingsPagesThirdColumnNote': [],
+    'settingsPagesThirdColumnNotifications': [],
+    'settingsPagesThirdColumnSearch': [],
+    'settingsPagesThirdColumnTitle': [],
+    'settingsPagesThreadRepliesModeQuotes': [],
+    'settingsPagesThreadRepliesModeReactions': [],
+    'settingsPagesThreadRepliesModeRenotes': [],
+    'settingsPagesThreadRepliesModeReplies': [],
+    'settingsPagesThreadRepliesModeSection': [],
+    'settingsPagesThreadRepliesNote': [],
+    'settingsPagesThreadRepliesOrderKeyword': [],
+    'settingsPagesThreadRepliesOrderNone': [],
+    'settingsPagesThreadRepliesOrderReactions': [],
+    'settingsPagesThreadRepliesOrderRelevance': [],
+    'settingsPagesThreadRepliesOrderSection': [],
+    'settingsPagesThreadRepliesRasqQueues': [],
+    'settingsPagesThreadRepliesRasqQuotes': [],
+    'settingsPagesThreadRepliesRasqRebroads': [],
+    'settingsPagesThreadRepliesRasqReplies': [],
+    'settingsPagesThreadRepliesRasqSection': [],
+    'settingsPagesThreadRepliesTitle': [],
     'settingsPagesTrendCdnSection1Title': [],
     'settingsPagesTrendCdnText1': [],
     'settingsPagesTrendCdnText1Detail': [],
@@ -4564,6 +4590,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsAppearanceDisplayTitle': [],
     'settingsSectionsAppearanceFabSubtitle': [],
     'settingsSectionsAppearanceFabTitle': [],
+    'settingsSectionsAppearanceHomeHeaderTitle': [],
     'settingsSectionsAppearanceMediaSaveSubtitle': [],
     'settingsSectionsAppearanceMediaSaveTitle': [],
     'settingsSectionsAppearanceMotionTitle': [],
@@ -4572,10 +4599,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsAppearancePipTitle': [],
     'settingsSectionsAppearanceThemeSubtitle': [],
     'settingsSectionsAppearanceThemeTitle': [],
+    'settingsSectionsAppearanceThirdColumnSubtitle': [],
+    'settingsSectionsAppearanceThirdColumnTitle': [],
+    'settingsSectionsAppearanceThreadRepliesSubtitle': [],
+    'settingsSectionsAppearanceThreadRepliesTitle': [],
     'settingsSectionsAppearanceTimelineDetail': [],
     'settingsSectionsAppearanceTimelineSubtitle': [],
     'settingsSectionsAppearanceTimelineTitle': [],
     'settingsSectionsAppearanceTitle': [],
+    'settingsSectionsAppearanceUserTabsResetConfirm': [],
+    'settingsSectionsAppearanceUserTabsResetDone': [],
+    'settingsSectionsAppearanceUserTabsResetSubtitle': [],
+    'settingsSectionsAppearanceUserTabsResetTitle': [],
     'settingsSectionsAstellBackgroundTitle': [],
     'settingsSectionsAstellRoomButtonsDetail': [],
     'settingsSectionsAstellRoomButtonsSubtitle': [],
@@ -4627,6 +4662,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsPluginsTitle': [],
     'settingsSectionsPluginsTrendTitle': [],
     'settingsSectionsRaiGraphTitle': [],
+    'settingsSectionsRaiRedirectsEmpty': [],
+    'settingsSectionsRaiRedirectsSubmitOff': [],
+    'settingsSectionsRaiRedirectsSubmitOn': [],
+    'settingsSectionsRaiRedirectsSubtitle': [],
+    'settingsSectionsRaiRedirectsTitle': [],
     'settingsSectionsRaiTitle': [],
     'settingsSectionsRelationalClusterDetail': [],
     'settingsSectionsRelationalClusterSubtitle': [],
@@ -19442,6 +19482,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsPagesAstellTrendTlconfigTrendTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAstellTrendTlconfigTrendTitle') ?? base.settingsPagesAstellTrendTlconfigTrendTitle;
 
   @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesHomeHeaderCollapsedSubtitle') ?? base.settingsPagesHomeHeaderCollapsedSubtitle;
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesHomeHeaderCollapsedTitle') ?? base.settingsPagesHomeHeaderCollapsedTitle;
+
+  @override
+  String get settingsPagesHomeHeaderTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesHomeHeaderTitle') ?? base.settingsPagesHomeHeaderTitle;
+
+  @override
   String get settingsPagesMediaSaveDestinationAskDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesMediaSaveDestinationAskDetail') ?? base.settingsPagesMediaSaveDestinationAskDetail;
 
   @override
@@ -19784,6 +19833,75 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsPagesSafetyNsfwTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwTitle') ?? base.settingsPagesSafetyNsfwTitle;
 
   @override
+  String get settingsPagesThirdColumnEmptySection => RasqLangOverride.text(localeName, domain, 'settingsPagesThirdColumnEmptySection') ?? base.settingsPagesThirdColumnEmptySection;
+
+  @override
+  String get settingsPagesThirdColumnNone => RasqLangOverride.text(localeName, domain, 'settingsPagesThirdColumnNone') ?? base.settingsPagesThirdColumnNone;
+
+  @override
+  String get settingsPagesThirdColumnNote => RasqLangOverride.text(localeName, domain, 'settingsPagesThirdColumnNote') ?? base.settingsPagesThirdColumnNote;
+
+  @override
+  String get settingsPagesThirdColumnNotifications => RasqLangOverride.text(localeName, domain, 'settingsPagesThirdColumnNotifications') ?? base.settingsPagesThirdColumnNotifications;
+
+  @override
+  String get settingsPagesThirdColumnSearch => RasqLangOverride.text(localeName, domain, 'settingsPagesThirdColumnSearch') ?? base.settingsPagesThirdColumnSearch;
+
+  @override
+  String get settingsPagesThirdColumnTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesThirdColumnTitle') ?? base.settingsPagesThirdColumnTitle;
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesModeQuotes') ?? base.settingsPagesThreadRepliesModeQuotes;
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesModeReactions') ?? base.settingsPagesThreadRepliesModeReactions;
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesModeRenotes') ?? base.settingsPagesThreadRepliesModeRenotes;
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesModeReplies') ?? base.settingsPagesThreadRepliesModeReplies;
+
+  @override
+  String get settingsPagesThreadRepliesModeSection => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesModeSection') ?? base.settingsPagesThreadRepliesModeSection;
+
+  @override
+  String get settingsPagesThreadRepliesNote => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesNote') ?? base.settingsPagesThreadRepliesNote;
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesOrderKeyword') ?? base.settingsPagesThreadRepliesOrderKeyword;
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesOrderNone') ?? base.settingsPagesThreadRepliesOrderNone;
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesOrderReactions') ?? base.settingsPagesThreadRepliesOrderReactions;
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesOrderRelevance') ?? base.settingsPagesThreadRepliesOrderRelevance;
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesOrderSection') ?? base.settingsPagesThreadRepliesOrderSection;
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesRasqQueues') ?? base.settingsPagesThreadRepliesRasqQueues;
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesRasqQuotes') ?? base.settingsPagesThreadRepliesRasqQuotes;
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesRasqRebroads') ?? base.settingsPagesThreadRepliesRasqRebroads;
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesRasqReplies') ?? base.settingsPagesThreadRepliesRasqReplies;
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesRasqSection') ?? base.settingsPagesThreadRepliesRasqSection;
+
+  @override
+  String get settingsPagesThreadRepliesTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesTitle') ?? base.settingsPagesThreadRepliesTitle;
+
+  @override
   String get settingsPagesTrendCdnSection1Title => RasqLangOverride.text(localeName, domain, 'settingsPagesTrendCdnSection1Title') ?? base.settingsPagesTrendCdnSection1Title;
 
   @override
@@ -19931,6 +20049,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsSectionsAppearanceFabTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceFabTitle') ?? base.settingsSectionsAppearanceFabTitle;
 
   @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceHomeHeaderTitle') ?? base.settingsSectionsAppearanceHomeHeaderTitle;
+
+  @override
   String get settingsSectionsAppearanceMediaSaveSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceMediaSaveSubtitle') ?? base.settingsSectionsAppearanceMediaSaveSubtitle;
 
   @override
@@ -19955,6 +20076,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsSectionsAppearanceThemeTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceThemeTitle') ?? base.settingsSectionsAppearanceThemeTitle;
 
   @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceThirdColumnSubtitle') ?? base.settingsSectionsAppearanceThirdColumnSubtitle;
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceThirdColumnTitle') ?? base.settingsSectionsAppearanceThirdColumnTitle;
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceThreadRepliesSubtitle') ?? base.settingsSectionsAppearanceThreadRepliesSubtitle;
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceThreadRepliesTitle') ?? base.settingsSectionsAppearanceThreadRepliesTitle;
+
+  @override
   String get settingsSectionsAppearanceTimelineDetail => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceTimelineDetail') ?? base.settingsSectionsAppearanceTimelineDetail;
 
   @override
@@ -19965,6 +20098,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsAppearanceTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceTitle') ?? base.settingsSectionsAppearanceTitle;
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceUserTabsResetConfirm') ?? base.settingsSectionsAppearanceUserTabsResetConfirm;
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceUserTabsResetDone') ?? base.settingsSectionsAppearanceUserTabsResetDone;
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceUserTabsResetSubtitle') ?? base.settingsSectionsAppearanceUserTabsResetSubtitle;
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceUserTabsResetTitle') ?? base.settingsSectionsAppearanceUserTabsResetTitle;
 
   @override
   String get settingsSectionsAstellBackgroundTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAstellBackgroundTitle') ?? base.settingsSectionsAstellBackgroundTitle;
@@ -20118,6 +20263,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsRaiGraphTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsRaiGraphTitle') ?? base.settingsSectionsRaiGraphTitle;
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty => RasqLangOverride.text(localeName, domain, 'settingsSectionsRaiRedirectsEmpty') ?? base.settingsSectionsRaiRedirectsEmpty;
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => RasqLangOverride.text(localeName, domain, 'settingsSectionsRaiRedirectsSubmitOff') ?? base.settingsSectionsRaiRedirectsSubmitOff;
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => RasqLangOverride.text(localeName, domain, 'settingsSectionsRaiRedirectsSubmitOn') ?? base.settingsSectionsRaiRedirectsSubmitOn;
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsRaiRedirectsSubtitle') ?? base.settingsSectionsRaiRedirectsSubtitle;
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsRaiRedirectsTitle') ?? base.settingsSectionsRaiRedirectsTitle;
 
   @override
   String get settingsSectionsRaiTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsRaiTitle') ?? base.settingsSectionsRaiTitle;

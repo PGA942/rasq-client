@@ -26171,6 +26171,162 @@ abstract class AppLocalizations {
   /// **'疑わしいものも'**
   String get settingsPagesSafetyNsfwPermissive;
 
+  /// 設定のページ「第3カラム」の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'第3カラム'**
+  String get settingsPagesThirdColumnTitle;
+
+  /// 第3カラムの空のときの節
+  ///
+  /// In ja, this message translates to:
+  /// **'カラムが空のときに出すもの'**
+  String get settingsPagesThirdColumnEmptySection;
+
+  /// 第3カラムの選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'検索'**
+  String get settingsPagesThirdColumnSearch;
+
+  /// 第3カラムの選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'通知'**
+  String get settingsPagesThirdColumnNotifications;
+
+  /// 第3カラムの選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'表示しない'**
+  String get settingsPagesThirdColumnNone;
+
+  /// 第3カラムの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'幅の広い画面の右のカラムです。カラムの歯車からも変えられます。左のカラムと同じものになるときは、もう片方を出します。'**
+  String get settingsPagesThirdColumnNote;
+
+  /// 設定のページ「スレッドの返信欄」の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'スレッドの返信欄'**
+  String get settingsPagesThreadRepliesTitle;
+
+  /// 返信欄の並び順の節
+  ///
+  /// In ja, this message translates to:
+  /// **'並び順'**
+  String get settingsPagesThreadRepliesOrderSection;
+
+  /// 並び順
+  ///
+  /// In ja, this message translates to:
+  /// **'関連順'**
+  String get settingsPagesThreadRepliesOrderRelevance;
+
+  /// 並び順
+  ///
+  /// In ja, this message translates to:
+  /// **'リアクション数'**
+  String get settingsPagesThreadRepliesOrderReactions;
+
+  /// 並び順
+  ///
+  /// In ja, this message translates to:
+  /// **'キーワード順'**
+  String get settingsPagesThreadRepliesOrderKeyword;
+
+  /// 並び順
+  ///
+  /// In ja, this message translates to:
+  /// **'デフォルト'**
+  String get settingsPagesThreadRepliesOrderNone;
+
+  /// SNS の投稿の欄の節
+  ///
+  /// In ja, this message translates to:
+  /// **'最初に出す欄(SNS の投稿)'**
+  String get settingsPagesThreadRepliesModeSection;
+
+  /// 欄
+  ///
+  /// In ja, this message translates to:
+  /// **'返信'**
+  String get settingsPagesThreadRepliesModeReplies;
+
+  /// 欄
+  ///
+  /// In ja, this message translates to:
+  /// **'引用(リノート)'**
+  String get settingsPagesThreadRepliesModeRenotes;
+
+  /// 欄
+  ///
+  /// In ja, this message translates to:
+  /// **'リアクション(Misskey だけ)'**
+  String get settingsPagesThreadRepliesModeReactions;
+
+  /// 欄
+  ///
+  /// In ja, this message translates to:
+  /// **'共有(引用ノート)'**
+  String get settingsPagesThreadRepliesModeQuotes;
+
+  /// RASQ の投稿の欄の節
+  ///
+  /// In ja, this message translates to:
+  /// **'最初に出す欄(RASQ の投稿)'**
+  String get settingsPagesThreadRepliesRasqSection;
+
+  /// RASQ の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'返信'**
+  String get settingsPagesThreadRepliesRasqReplies;
+
+  /// RASQ の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'キュー'**
+  String get settingsPagesThreadRepliesRasqQueues;
+
+  /// RASQ の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'リブロード'**
+  String get settingsPagesThreadRepliesRasqRebroads;
+
+  /// RASQ の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'引用'**
+  String get settingsPagesThreadRepliesRasqQuotes;
+
+  /// 返信欄の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのスレッドで共有します。スレッドの欄の見出しの短押し(並び順)と長押し(欄)でも変えられます。'**
+  String get settingsPagesThreadRepliesNote;
+
+  /// 設定のページ「ホームの見出し」の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ホームの見出し'**
+  String get settingsPagesHomeHeaderTitle;
+
+  /// ホームの見出しのスイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'見出しをしまう'**
+  String get settingsPagesHomeHeaderCollapsedTitle;
+
+  /// ホームの見出しのスイッチの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'しまうと、浮かべたアイコンを押して戻せます'**
+  String get settingsPagesHomeHeaderCollapsedSubtitle;
+
   /// 設定のページ「ピクチャインピクチャ」の節の見出しの名前
   ///
   /// In ja, this message translates to:
@@ -27610,6 +27766,90 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'画像の自動の閲覧注意'**
   String get settingsSectionsAppearanceNsfwTitle;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'第3カラム'**
+  String get settingsSectionsAppearanceThirdColumnTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'幅の広い画面で、空のときに出すもの'**
+  String get settingsSectionsAppearanceThirdColumnSubtitle;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'スレッドの返信欄'**
+  String get settingsSectionsAppearanceThreadRepliesTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'並び順と最初に出す欄'**
+  String get settingsSectionsAppearanceThreadRepliesSubtitle;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'ホームの見出し'**
+  String get settingsSectionsAppearanceHomeHeaderTitle;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'プロフィールのタブの表示を既定に戻す'**
+  String get settingsSectionsAppearanceUserTabsResetTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'タブごとの並べ替え・表示(すべての人のページで共有)'**
+  String get settingsSectionsAppearanceUserTabsResetSubtitle;
+
+  /// 確認の文
+  ///
+  /// In ja, this message translates to:
+  /// **'プロフィールのタブの並べ替えと表示を、すべて既定に戻しますか?'**
+  String get settingsSectionsAppearanceUserTabsResetConfirm;
+
+  /// 完了の文
+  ///
+  /// In ja, this message translates to:
+  /// **'既定に戻しました'**
+  String get settingsSectionsAppearanceUserTabsResetDone;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi に渡すアクション'**
+  String get settingsSectionsRaiRedirectsTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'使うモデルと、開いたときに送るか'**
+  String get settingsSectionsRaiRedirectsSubtitle;
+
+  /// 空のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi に渡すアクションを持つプラグインが、いま動いていません。'**
+  String get settingsSectionsRaiRedirectsEmpty;
+
+  /// 状態
+  ///
+  /// In ja, this message translates to:
+  /// **'開いたら送る'**
+  String get settingsSectionsRaiRedirectsSubmitOn;
+
+  /// 状態
+  ///
+  /// In ja, this message translates to:
+  /// **'入力欄に入れるだけ'**
+  String get settingsSectionsRaiRedirectsSubmitOff;
 
   /// No description provided for @settingsSectionsAppearanceNotificationsTitle.
   ///

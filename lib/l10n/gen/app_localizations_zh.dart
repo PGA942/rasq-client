@@ -15698,6 +15698,85 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPagesSafetyNsfwPermissive => '可疑的也隐藏';
 
   @override
+  String get settingsPagesThirdColumnTitle => '第三栏';
+
+  @override
+  String get settingsPagesThirdColumnEmptySection => '栏为空时显示';
+
+  @override
+  String get settingsPagesThirdColumnSearch => '搜索';
+
+  @override
+  String get settingsPagesThirdColumnNotifications => '通知';
+
+  @override
+  String get settingsPagesThirdColumnNone => '不显示';
+
+  @override
+  String get settingsPagesThirdColumnNote => '宽屏右侧的栏。也可以从栏的齿轮更改。与左侧栏相同时显示另一项。';
+
+  @override
+  String get settingsPagesThreadRepliesTitle => '帖子串回复栏';
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => '排序';
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => '按相关性';
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => '回应数';
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => '按关键词';
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => '默认';
+
+  @override
+  String get settingsPagesThreadRepliesModeSection => '首先显示的栏(SNS 帖子)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => '回复';
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => '引用(转帖)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions => '回应(仅 Misskey)';
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => '分享(引用帖子)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection => '首先显示的栏(RASQ 帖子)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => '回复';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => 'Queue';
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => '转播';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => '引用';
+
+  @override
+  String get settingsPagesThreadRepliesNote =>
+      '所有帖子串共用。也可在帖子串栏标题上点按(排序)或长按(栏)更改。';
+
+  @override
+  String get settingsPagesHomeHeaderTitle => '主页标题';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => '收起标题';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle => '收起后,点按浮动图标即可恢复';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '默认播放速度';
 
   @override
@@ -16473,6 +16552,50 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSectionsAppearanceNsfwTitle => '图片自动敏感提示';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnTitle => '第三栏';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle => '宽屏上为空时显示的内容';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => '帖子串回复栏';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle => '排序和首先显示的栏';
+
+  @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => '主页标题';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle => '将个人资料标签显示恢复默认';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle =>
+      '各标签的排序和显示(所有个人资料共用)';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm =>
+      '要将所有个人资料标签的排序和显示恢复默认吗?';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => '已恢复默认';
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => '交给 RAi 的操作';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle => '使用的模型及打开时是否发送';
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty => '目前没有运行中的插件拥有交给 RAi 的操作。';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => '打开后发送';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => '仅填入输入框';
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知显示样式';
@@ -37494,6 +37617,85 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsPagesSafetyNsfwPermissive => '可疑的也隱藏';
 
   @override
+  String get settingsPagesThirdColumnTitle => '第三欄';
+
+  @override
+  String get settingsPagesThirdColumnEmptySection => '欄位為空時顯示';
+
+  @override
+  String get settingsPagesThirdColumnSearch => '搜尋';
+
+  @override
+  String get settingsPagesThirdColumnNotifications => '通知';
+
+  @override
+  String get settingsPagesThirdColumnNone => '不顯示';
+
+  @override
+  String get settingsPagesThirdColumnNote => '寬螢幕右側的欄。也可以從欄的齒輪變更。與左側欄相同時顯示另一項。';
+
+  @override
+  String get settingsPagesThreadRepliesTitle => '討論串回覆欄';
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => '排序';
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => '依關聯性';
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => '回應數';
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => '依關鍵字';
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => '預設';
+
+  @override
+  String get settingsPagesThreadRepliesModeSection => '首先顯示的欄(SNS 貼文)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => '回覆';
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => '引用(轉貼)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions => '回應(僅 Misskey)';
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => '分享(引用貼文)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection => '首先顯示的欄(RASQ 貼文)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => '回覆';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => 'Queue';
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => '轉播';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => '引用';
+
+  @override
+  String get settingsPagesThreadRepliesNote =>
+      '所有討論串共用。也可在討論串欄標題上點按(排序)或長按(欄)變更。';
+
+  @override
+  String get settingsPagesHomeHeaderTitle => '首頁標題';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => '收起標題';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle => '收起後,點按浮動圖示即可恢復';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '預設播放速度';
 
   @override
@@ -38258,6 +38460,50 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsAppearanceNsfwTitle => '圖片自動敏感提示';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnTitle => '第三欄';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle => '寬螢幕上為空時顯示的內容';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => '討論串回覆欄';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle => '排序和首先顯示的欄';
+
+  @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => '首頁標題';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle => '將個人檔案分頁顯示恢復預設';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle =>
+      '各分頁的排序和顯示(所有個人檔案共用)';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm =>
+      '要將所有個人檔案分頁的排序和顯示恢復預設嗎?';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => '已恢復預設';
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => '交給 RAi 的操作';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle => '使用的模型及開啟時是否傳送';
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty => '目前沒有執行中的外掛擁有交給 RAi 的操作。';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => '開啟後傳送';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => '僅填入輸入框';
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知顯示樣式';

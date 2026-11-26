@@ -15866,6 +15866,87 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPagesSafetyNsfwPermissive => '疑わしいものも';
 
   @override
+  String get settingsPagesThirdColumnTitle => '第3カラム';
+
+  @override
+  String get settingsPagesThirdColumnEmptySection => 'カラムが空のときに出すもの';
+
+  @override
+  String get settingsPagesThirdColumnSearch => '検索';
+
+  @override
+  String get settingsPagesThirdColumnNotifications => '通知';
+
+  @override
+  String get settingsPagesThirdColumnNone => '表示しない';
+
+  @override
+  String get settingsPagesThirdColumnNote =>
+      '幅の広い画面の右のカラムです。カラムの歯車からも変えられます。左のカラムと同じものになるときは、もう片方を出します。';
+
+  @override
+  String get settingsPagesThreadRepliesTitle => 'スレッドの返信欄';
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => '並び順';
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => '関連順';
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => 'リアクション数';
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => 'キーワード順';
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => 'デフォルト';
+
+  @override
+  String get settingsPagesThreadRepliesModeSection => '最初に出す欄(SNS の投稿)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => '返信';
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => '引用(リノート)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions => 'リアクション(Misskey だけ)';
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => '共有(引用ノート)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection => '最初に出す欄(RASQ の投稿)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => '返信';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => 'キュー';
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => 'リブロード';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => '引用';
+
+  @override
+  String get settingsPagesThreadRepliesNote =>
+      'すべてのスレッドで共有します。スレッドの欄の見出しの短押し(並び順)と長押し(欄)でも変えられます。';
+
+  @override
+  String get settingsPagesHomeHeaderTitle => 'ホームの見出し';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => '見出しをしまう';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle =>
+      'しまうと、浮かべたアイコンを押して戻せます';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '既定の再生速度';
 
   @override
@@ -16667,6 +16748,53 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSectionsAppearanceNsfwTitle => '画像の自動の閲覧注意';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnTitle => '第3カラム';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle =>
+      '幅の広い画面で、空のときに出すもの';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => 'スレッドの返信欄';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle => '並び順と最初に出す欄';
+
+  @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => 'ホームの見出し';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle =>
+      'プロフィールのタブの表示を既定に戻す';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle =>
+      'タブごとの並べ替え・表示(すべての人のページで共有)';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm =>
+      'プロフィールのタブの並べ替えと表示を、すべて既定に戻しますか?';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => '既定に戻しました';
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => 'RAi に渡すアクション';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle => '使うモデルと、開いたときに送るか';
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty =>
+      'RAi に渡すアクションを持つプラグインが、いま動いていません。';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => '開いたら送る';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => '入力欄に入れるだけ';
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知の表示形式';

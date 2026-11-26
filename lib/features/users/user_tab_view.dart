@@ -191,6 +191,24 @@ UserTabView watchUserTabView(WidgetRef ref, UserPostsFilter tab) => UserTabView.
 
 Future<void> saveUserTabView(WidgetRef ref, UserPostsFilter tab, UserTabView v) => ref.read(settingsAreaProvider(userPageTabsKvArea).notifier).set(tab.name, v.isDefault ? null : v.toJson());
 
+/// 設定 → 表示 →「プロフィールのタブの表示を既定に戻す」(D-701): 確かめてから、すべてのタブの保存値を消す(検索の語は保存していない)。
+Future<void> resetUserTabViews(BuildContext context, WidgetRef ref) async {
+  final l = context.l10n;
+  final ok = await ref.read(overlayManagerProvider).showAlert(
+        id: 'userTabs.reset',
+        title: l.settingsSectionsAppearanceUserTabsResetTitle,
+        message: l.settingsSectionsAppearanceUserTabsResetConfirm,
+        confirmText: MaterialLocalizations.of(context).okButtonLabel,
+        cancelText: MaterialLocalizations.of(context).cancelButtonLabel,
+      );
+  if (!ok) return;
+  final store = ref.read(settingsAreaProvider(userPageTabsKvArea).notifier);
+  for (final t in UserPostsFilter.values) {
+    await store.set(t.name, null);
+  }
+  if (context.mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(l.settingsSectionsAppearanceUserTabsResetDone)));
+}
+
 // ── パネル ──────────────────────────────────────────────────────────
 
 const userTabViewPanelId = 'user.tabView';

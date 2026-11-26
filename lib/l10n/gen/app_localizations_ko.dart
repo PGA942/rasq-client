@@ -15924,6 +15924,87 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsPagesSafetyNsfwPermissive => '의심스러운 것도';
 
   @override
+  String get settingsPagesThirdColumnTitle => '세 번째 칼럼';
+
+  @override
+  String get settingsPagesThirdColumnEmptySection => '칼럼이 비어 있을 때 표시';
+
+  @override
+  String get settingsPagesThirdColumnSearch => '검색';
+
+  @override
+  String get settingsPagesThirdColumnNotifications => '알림';
+
+  @override
+  String get settingsPagesThirdColumnNone => '표시하지 않음';
+
+  @override
+  String get settingsPagesThirdColumnNote =>
+      '넓은 화면의 오른쪽 칼럼입니다. 칼럼의 톱니바퀴에서도 바꿀 수 있습니다. 왼쪽 칼럼과 같아지면 다른 쪽을 표시합니다.';
+
+  @override
+  String get settingsPagesThreadRepliesTitle => '스레드 답글란';
+
+  @override
+  String get settingsPagesThreadRepliesOrderSection => '정렬';
+
+  @override
+  String get settingsPagesThreadRepliesOrderRelevance => '관련순';
+
+  @override
+  String get settingsPagesThreadRepliesOrderReactions => '리액션 수';
+
+  @override
+  String get settingsPagesThreadRepliesOrderKeyword => '키워드순';
+
+  @override
+  String get settingsPagesThreadRepliesOrderNone => '기본';
+
+  @override
+  String get settingsPagesThreadRepliesModeSection => '처음 표시할 란(SNS 게시물)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReplies => '답글';
+
+  @override
+  String get settingsPagesThreadRepliesModeRenotes => '인용(리노트)';
+
+  @override
+  String get settingsPagesThreadRepliesModeReactions => '리액션(Misskey만)';
+
+  @override
+  String get settingsPagesThreadRepliesModeQuotes => '공유(인용 노트)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqSection => '처음 표시할 란(RASQ 게시물)';
+
+  @override
+  String get settingsPagesThreadRepliesRasqReplies => '답글';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQueues => '큐';
+
+  @override
+  String get settingsPagesThreadRepliesRasqRebroads => '리브로드';
+
+  @override
+  String get settingsPagesThreadRepliesRasqQuotes => '인용';
+
+  @override
+  String get settingsPagesThreadRepliesNote =>
+      '모든 스레드에서 공유합니다. 스레드 란의 제목을 짧게 눌러(정렬) 또는 길게 눌러(란) 바꿀 수도 있습니다.';
+
+  @override
+  String get settingsPagesHomeHeaderTitle => '홈 헤더';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedTitle => '헤더 접기';
+
+  @override
+  String get settingsPagesHomeHeaderCollapsedSubtitle =>
+      '접으면 떠 있는 아이콘을 눌러 되돌릴 수 있습니다';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '기본 재생 속도';
 
   @override
@@ -16730,6 +16811,52 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSectionsAppearanceNsfwTitle => '이미지 자동 열람 주의';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnTitle => '세 번째 칼럼';
+
+  @override
+  String get settingsSectionsAppearanceThirdColumnSubtitle =>
+      '넓은 화면에서 비어 있을 때 표시할 것';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesTitle => '스레드 답글란';
+
+  @override
+  String get settingsSectionsAppearanceThreadRepliesSubtitle => '정렬과 처음 표시할 란';
+
+  @override
+  String get settingsSectionsAppearanceHomeHeaderTitle => '홈 헤더';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetTitle => '프로필 탭 표시를 기본값으로';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetSubtitle =>
+      '탭별 정렬·표시(모든 프로필에서 공유)';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetConfirm =>
+      '모든 프로필 탭의 정렬과 표시를 기본값으로 되돌릴까요?';
+
+  @override
+  String get settingsSectionsAppearanceUserTabsResetDone => '기본값으로 되돌렸습니다';
+
+  @override
+  String get settingsSectionsRaiRedirectsTitle => 'RAi로 넘기는 액션';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubtitle => '사용할 모델과 열 때 보낼지';
+
+  @override
+  String get settingsSectionsRaiRedirectsEmpty =>
+      'RAi로 넘기는 액션을 가진 플러그인이 지금 실행 중이 아닙니다.';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOn => '열면 보냄';
+
+  @override
+  String get settingsSectionsRaiRedirectsSubmitOff => '입력란에만 넣음';
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle => '알림 표시 형식';

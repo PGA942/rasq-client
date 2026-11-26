@@ -33,3 +33,5 @@ flutter:
   # `RasqVerifiedBadge` / `RasqAsTellIcon` in src/components/brand.dart.
   assets:
     - assets/brand/
+    # RAi のエラーバナー (D-700、RasqErrorView の既定の絵)。
+    - assets/error_banners/

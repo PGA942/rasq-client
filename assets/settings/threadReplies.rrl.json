@@ -1,0 +1,184 @@
+{
+  "schema": "rasq.settings-page/1",
+  "area": "threadReplies",
+  "title": "@l10n:settingsPagesThreadRepliesTitle",
+  "defaults": {
+    "order": "none",
+    "mode": "replies",
+    "rasqMode": "replies"
+  },
+  "root": {
+    "t": "Column",
+    "c": [
+      {
+        "t": "Notice",
+        "p": {
+          "kind": "info",
+          "text": "@l10n:settingsPagesThreadRepliesNote"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesOrderSection"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "order",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesOrderRelevance",
+          "value": "relevance",
+          "group": "$.settings.order"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "order",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesOrderReactions",
+          "value": "reactions",
+          "group": "$.settings.order"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "order",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesOrderKeyword",
+          "value": "keyword",
+          "group": "$.settings.order"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "order",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesOrderNone",
+          "value": "none",
+          "group": "$.settings.order"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesModeSection"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "mode",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesModeReplies",
+          "value": "replies",
+          "group": "$.settings.mode"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "mode",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesModeRenotes",
+          "value": "renotes",
+          "group": "$.settings.mode"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "mode",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesModeReactions",
+          "value": "reactions",
+          "group": "$.settings.mode"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "mode",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesModeQuotes",
+          "value": "quotes",
+          "group": "$.settings.mode"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesRasqSection"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "rasqMode",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesRasqReplies",
+          "value": "replies",
+          "group": "$.settings.rasqMode"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "rasqMode",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesRasqQueues",
+          "value": "queues",
+          "group": "$.settings.rasqMode"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "rasqMode",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesRasqRebroads",
+          "value": "rebroads",
+          "group": "$.settings.rasqMode"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "rasqMode",
+        "p": {
+          "title": "@l10n:settingsPagesThreadRepliesRasqQuotes",
+          "value": "quotes",
+          "group": "$.settings.rasqMode"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      }
+    ]
+  }
+}
