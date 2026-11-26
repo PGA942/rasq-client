@@ -19717,6 +19717,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeCatalogPostShareName => '分享模板';
 
   @override
+  String get storeCatalogExEditName => 'ExE 示例';
+
+  @override
+  String get storeCatalogExEditSummary => 'ExEdit 效果示例:过渡、3D 旋转、边缘提取、噪点、扇形';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      '视频编辑 ExEdit 模式中放在对象或组下的效果示例。过渡(直线、加速、缓动、弹跳、弹簧)用于参数变化,3D 旋转用于变形,边缘提取和噪点是画面效果(内置着色器),扇形是图形对象。还包含用 wasm 处理帧的噪点(B 路径)。';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit 效果';
+
+  @override
   String get storeCatalogPostShareSummary =>
       '在分享 FOW 中用模板（链接 / 引用 / 提及作者）整理帖子并送到编辑器。';
 
@@ -41867,6 +41880,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get storeCatalogPostShareName => '分享範本';
+
+  @override
+  String get storeCatalogExEditName => 'ExE 範例';
+
+  @override
+  String get storeCatalogExEditSummary => 'ExEdit 效果範例:轉場、3D 旋轉、邊緣擷取、雜訊、扇形';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      '影片編輯 ExEdit 模式中放在物件或群組下的效果範例。轉場(直線、加速、緩動、彈跳、彈簧)用於參數變化,3D 旋轉用於變形,邊緣擷取和雜訊是畫面效果(內建著色器),扇形是圖形物件。也包含以 wasm 處理影格的雜訊(B 路徑)。';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit 效果';
 
   @override
   String get storeCatalogPostShareSummary =>

@@ -20029,6 +20029,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storeCatalogPostShareName => '공유 템플릿';
 
   @override
+  String get storeCatalogExEditName => 'ExE 샘플';
+
+  @override
+  String get storeCatalogExEditSummary =>
+      'ExEdit 효과 샘플: 트랜지션·3D 회전·에지 추출·노이즈·부채꼴';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      '동영상 편집 ExEdit 모드에서 오브젝트나 그룹 아래에 두는 효과의 샘플입니다. 트랜지션(직선·가속·이징·튀기기·스프링)은 파라미터 변화에, 3D 회전은 변형에, 에지 추출과 노이즈는 화면 효과(내장 셰이더)에, 부채꼴은 도형 오브젝트에 쓸 수 있습니다. wasm으로 프레임을 가공하는 노이즈(B 경로)도 들어 있습니다.';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit 효과';
+
+  @override
   String get storeCatalogPostShareSummary =>
       '공유 FOW에서 게시물을 템플릿(링크 / 인용 / 작성자 언급)으로 정리해 작성 화면으로 보냅니다.';
 

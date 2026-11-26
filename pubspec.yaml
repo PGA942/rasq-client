@@ -183,6 +183,8 @@ flutter:
     - assets/plugins/bluesky_wasm.wasm
     - assets/plugins/mixi2_wasm.wasm
     - assets/plugins/hello_rasq_plugin.wasm
+    # ExEdit の ExE プラグインの見本 (D-720、rasq-sdk-sample rust/exedit-samples)。
+    - assets/plugins/exedit_samples.wasm
     - assets/plugins/relational_wasm.wasm
     # スロットプラグインのサンプル (D-168: plugin-sample の各リポジトリ。ストアの同梱の掲載から
     # 「インストール」→ スロット登録される)。

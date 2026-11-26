@@ -33167,6 +33167,30 @@ abstract class AppLocalizations {
   /// **'共有テンプレート'**
   String get storeCatalogPostShareName;
 
+  /// ストアのサンプルの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'ExE サンプル'**
+  String get storeCatalogExEditName;
+
+  /// ストアのサンプルの要約
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit の効果の見本: トランジション・3D 回転・エッジ抽出・ノイズ・扇形'**
+  String get storeCatalogExEditSummary;
+
+  /// ストアのサンプルの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'動画編集の ExEdit モードで、オブジェクトやグループの配下に置く効果の見本です。トランジション(直線移動・加速度移動・イージング・はずむ・ばね)はパラメーターの変化に、3D 回転は変形に、エッジ抽出とノイズは画面効果(組み込みのシェーダー)に、扇形は図形のオブジェクトに使えます。wasm でフレームを加工するノイズ(B の口)も入っています。'**
+  String get storeCatalogExEditDescription;
+
+  /// ストアの機能の札
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit の効果'**
+  String get storeCatalogFeatureExEdit;
+
   /// No description provided for @storeCatalogPostShareSummary.
   ///
   /// In ja, this message translates to:

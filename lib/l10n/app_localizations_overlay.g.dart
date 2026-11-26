@@ -5147,9 +5147,13 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeCatalogComposerTextPerm1': [],
     'storeCatalogComposerTextPerm2': [],
     'storeCatalogComposerTextSummary': [],
+    'storeCatalogExEditDescription': [],
+    'storeCatalogExEditName': [],
+    'storeCatalogExEditSummary': [],
     'storeCatalogFeatureAstellAction': [],
     'storeCatalogFeatureCustomPage': [],
     'storeCatalogFeatureDisplayPeriod': [],
+    'storeCatalogFeatureExEdit': [],
     'storeCatalogFeatureMediaComposer': [],
     'storeCatalogFeatureNodeGraph': [],
     'storeCatalogFeatureOverlay': [],
@@ -21797,6 +21801,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get storeCatalogComposerTextSummary => RasqLangOverride.text(localeName, domain, 'storeCatalogComposerTextSummary') ?? base.storeCatalogComposerTextSummary;
 
   @override
+  String get storeCatalogExEditDescription => RasqLangOverride.text(localeName, domain, 'storeCatalogExEditDescription') ?? base.storeCatalogExEditDescription;
+
+  @override
+  String get storeCatalogExEditName => RasqLangOverride.text(localeName, domain, 'storeCatalogExEditName') ?? base.storeCatalogExEditName;
+
+  @override
+  String get storeCatalogExEditSummary => RasqLangOverride.text(localeName, domain, 'storeCatalogExEditSummary') ?? base.storeCatalogExEditSummary;
+
+  @override
   String get storeCatalogFeatureAstellAction => RasqLangOverride.text(localeName, domain, 'storeCatalogFeatureAstellAction') ?? base.storeCatalogFeatureAstellAction;
 
   @override
@@ -21804,6 +21817,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get storeCatalogFeatureDisplayPeriod => RasqLangOverride.text(localeName, domain, 'storeCatalogFeatureDisplayPeriod') ?? base.storeCatalogFeatureDisplayPeriod;
+
+  @override
+  String get storeCatalogFeatureExEdit => RasqLangOverride.text(localeName, domain, 'storeCatalogFeatureExEdit') ?? base.storeCatalogFeatureExEdit;
 
   @override
   String get storeCatalogFeatureMediaComposer => RasqLangOverride.text(localeName, domain, 'storeCatalogFeatureMediaComposer') ?? base.storeCatalogFeatureMediaComposer;

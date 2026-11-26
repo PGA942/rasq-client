@@ -20819,6 +20819,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeCatalogPostShareName => 'Share templates';
 
   @override
+  String get storeCatalogExEditName => 'ExE samples';
+
+  @override
+  String get storeCatalogExEditSummary =>
+      'ExEdit effect samples: transitions, 3D rotate, edge detect, noise, fan';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      'Samples of effects to place under objects and groups in the ExEdit video mode. Transitions (linear, accelerate, easing, bounce, elastic) animate parameters, 3D rotate transforms, edge detect and noise are screen effects (built-in shaders), and fan is a shape object. It also includes a noise that processes frames in wasm (path B).';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit effects';
+
+  @override
   String get storeCatalogPostShareSummary =>
       'Formats a post with a template (link / quote / mention the author) from the share FOW and sends it to the composer.';
 

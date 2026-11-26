@@ -38,6 +38,12 @@
       "version": "0.2.0",
       "sha256": "5880376a2bbc1500cce78e67418df09219b4f62e8a7181ae15ec5c96827903c5"
     },
+    "exedit_samples.wasm": {
+      "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/rasq-sdk-sample.git",
+      "commit": "8a7b7b85e6d3b565eac5901accd2e28a36995b42",
+      "version": "0.1.0",
+      "sha256": "3ee56d5499ddab6d1369d0eaa6a97a2da7dfa1adb01b86f342941674ad2bf815"
+    },
     "hello_rasq_plugin.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/rasq-sdk-sample.git",
       "commit": "b8a83cfa7342bf7c817a3d085b20e3d18e4315a7",

@@ -19956,6 +19956,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeCatalogPostShareName => '共有テンプレート';
 
   @override
+  String get storeCatalogExEditName => 'ExE サンプル';
+
+  @override
+  String get storeCatalogExEditSummary =>
+      'ExEdit の効果の見本: トランジション・3D 回転・エッジ抽出・ノイズ・扇形';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      '動画編集の ExEdit モードで、オブジェクトやグループの配下に置く効果の見本です。トランジション(直線移動・加速度移動・イージング・はずむ・ばね)はパラメーターの変化に、3D 回転は変形に、エッジ抽出とノイズは画面効果(組み込みのシェーダー)に、扇形は図形のオブジェクトに使えます。wasm でフレームを加工するノイズ(B の口)も入っています。';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit の効果';
+
+  @override
   String get storeCatalogPostShareSummary =>
       '共有 FOW から投稿をテンプレート(リンク / 引用 / 作者に言及)で整えてコンポーザーへ。';
 
