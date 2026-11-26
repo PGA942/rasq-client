@@ -16,7 +16,7 @@ import '../rai/rai_reference.dart' show RaiHit, RaiOperation;
 import '../rai/rai_reference_providers.dart';
 import 'settings_dsl.dart' show settingsRowVisible;
 import 'settings_search.dart';
-import 'settings_section_screen.dart' show openSettingsRow;
+import 'settings_section_screen.dart' show openSettingsRow, SettingsDetailPane, settingsPanePageFor;
 import 'settings_sections.dart';
 import '../../l10n/l10n.dart';
 import '../../app/feature_flags.dart';
@@ -42,7 +42,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _focus = FocusNode();
   bool _toggled = false;
   final Set<String> _sections = {};
+
+  /// カラム表示 (D-709) の右側に出している画面。最初は「RASQについて」。
+  String _paneRoute = '/settings/section/about';
   List<RaiHit<RaiOperation>> _ops = const [];
+
+  /// 幅の広い画面(≥840dp)では、設定を左の一覧と右の中身の 2 つのカラムで出す (D-709)。
+  bool get _wide => MediaQuery.sizeOf(context).width >= 840;
+
+  /// 節を開く: カラム表示なら右側に、狭ければ今までどおり。
+  void _openRoute(String route) {
+    if (_wide && settingsPanePageFor(route) != null) {
+      setState(() => _paneRoute = route);
+      return;
+    }
+    context.push(route);
+  }
   Timer? _opsTimer;
   int _opsSeq = 0;
 
@@ -88,6 +103,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_wide) return _home(context);
+    return Row(key: const ValueKey('settings.columns'), children: [
+      SizedBox(width: 360, child: _home(context)),
+      const VerticalDivider(width: 1),
+      Expanded(child: SettingsDetailPane(key: ValueKey('settings.pane.$_paneRoute'), route: _paneRoute)),
+    ]);
+  }
+
+  Widget _home(BuildContext context) {
     final l = context.l10n;
     return Scaffold(
       appBar: RasqPageHeader(title: l.settingsHomeTitle),
@@ -141,7 +165,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () {
                   final row = h.entry.row;
                   if (row == null) {
-                    context.push(h.entry.route);
+                    _openRoute(h.entry.route);
+                  } else if (_wide && row.route != null && settingsPanePageFor(row.route!) != null) {
+                    _openRoute(row.route!);
                   } else {
                     openSettingsRow(context, ref, row);
                   }
@@ -174,7 +200,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final registry = ref.watch(pluginRegistryProvider);
     return ListView(
       children: [
-        RasqListTile(title: l.settingsSectionsPluginsTitle, onTap: () => context.push('/settings/section/plugins')),
+        RasqListTile(title: l.settingsSectionsPluginsTitle, onTap: () => _openRoute('/settings/section/plugins')),
         for (final p in registry.plugins)
           RasqListTile(
             title: p.manifest.name,
@@ -182,15 +208,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             trailing: p.manifest.official
                 ? const RasqBrandIcon(size: 18, semanticsLabel: 'RASQ Official')
                 : (p.manifest.verified ? const Icon(Icons.verified, color: Color(0xFF1E88E5), size: 18) : null),
-            onTap: () => context.push('/settings/section/sns'),
+            onTap: () => _openRoute('/settings/section/sns'),
           ),
-        RasqListTile(title: l.settingsSectionsAppearanceTitle, onTap: () => context.push('/settings/section/appearance')),
-        RasqListTile(title: l.settingsSectionsAstellTitle, onTap: () => context.push('/settings/section/astell')),
-        RasqListTile(title: l.settingsSectionsRelationalTitle, onTap: () => context.push('/settings/section/relational')),
-        RasqListTile(title: l.settingsSectionsTrendTitle, onTap: () => context.push('/settings/section/trend')),
-        RasqListTile(title: l.settingsSectionsRaiTitle, onTap: () => context.push('/settings/section/rai')),
-        RasqListTile(title: l.settingsSectionsNotificationsTitle, onTap: () => context.push('/settings/section/notifications')),
-        RasqListTile(title: l.settingsSectionsAboutTitle, onTap: () => context.push('/settings/section/about')),
+        RasqListTile(title: l.settingsSectionsAppearanceTitle, onTap: () => _openRoute('/settings/section/appearance')),
+        RasqListTile(title: l.settingsSectionsAstellTitle, onTap: () => _openRoute('/settings/section/astell')),
+        RasqListTile(title: l.settingsSectionsRelationalTitle, onTap: () => _openRoute('/settings/section/relational')),
+        RasqListTile(title: l.settingsSectionsTrendTitle, onTap: () => _openRoute('/settings/section/trend')),
+        RasqListTile(title: l.settingsSectionsRaiTitle, onTap: () => _openRoute('/settings/section/rai')),
+        RasqListTile(title: l.settingsSectionsNotificationsTitle, onTap: () => _openRoute('/settings/section/notifications')),
+        RasqListTile(title: l.settingsSectionsAboutTitle, onTap: () => _openRoute('/settings/section/about')),
         RasqListTile(title: l.settingsSectionsSnsMuteBlockTitle, onTap: () => context.pushMuteBlock()),
         // その他の設定 (D-131)。
         RasqSectionHeader(title: l.settingsHomeOtherHeader),
