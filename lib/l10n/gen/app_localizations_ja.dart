@@ -15947,6 +15947,47 @@ class AppLocalizationsJa extends AppLocalizations {
       'しまうと、浮かべたアイコンを押して戻せます';
 
   @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      'misskey.io・nijimiss.moe・misskey.niri.la のアカウントで取った投稿にだけ効きます。Misskey の文化の定型(与謝野晶子・レターパックなど)と、初心者を持ち上げる bot の投稿を TL・検索・通知から外します。';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => '強さ';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => 'オフ';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak => '弱: 初心者を持ち上げる bot だけ';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium => '中: 文化の定型と、初心者を持ち上げる bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong => '強: 文化の定型と、bot の投稿・リノートすべて';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => '段階的に弱くする';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle =>
+      '選んだ強さから、下の間隔ごとに 1 段ずつ弱くなり、最後はオフになります';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => '弱くする間隔';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => '3 日ごと';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => '1 週間ごと';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => '2 週間ごと';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '既定の再生速度';
 
   @override
@@ -17065,6 +17106,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSectionsProfileImportDone => '設定を読み込みました';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle =>
+      'Misskey の文化の定型と初心者を持ち上げる bot を外す';
 
   @override
   String get settingsSectionsGuideSafari => 'Safari 拡張を有効にする';

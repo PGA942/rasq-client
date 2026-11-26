@@ -160,6 +160,8 @@
   "@settingsSectionsProfileImportConfirmMessage": {"placeholders": {"areas": {"type": "int"}, "values": {"type": "int"}}},
   "settingsSectionsProfileImportConfirm": "Import",
   "settingsSectionsProfileImportDone": "Settings imported",
+  "settingsSectionsSnsAntiCarryTitle": "AntiCarryMode",
+  "settingsSectionsSnsAntiCarrySubtitle": "Hide Misskey culture templates and newcomer-boosting bots",
   "settingsSectionsGuideSafari": "Enable the RASQ Safari extension",
   "settingsSectionsGuideNotifications": "Device notification style",
   "settingsSectionsGuideSafariSteps": "In Settings, open Apps → Safari → Extensions. On older versions, go directly to Safari. Enable RASQ and choose the sites it can access. The video is in Japanese.",

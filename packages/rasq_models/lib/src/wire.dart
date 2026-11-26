@@ -28,6 +28,7 @@ abstract final class SnsWire {
         'bio': ?u.bio,
         // 名前の絵文字 (D-560)。無ければ載せない。
         if (u.emojis.isNotEmpty) 'emojis': {for (final e in u.emojis.entries) e.key: e.value.toString()},
+        if (u.isBot) 'isBot': true,
       };
 
   /// 名前の絵文字: `{shortcode: url}` か `[{shortcode|name, url}]`(Mastodon の形)。http(s) だけ。
@@ -58,6 +59,7 @@ abstract final class SnsWire {
         avatarUrl: j['avatarUrl'] is String ? Uri.tryParse(j['avatarUrl'] as String) : null,
         bio: j['bio'] as String?,
         emojis: emojisFrom(j['emojis']),
+        isBot: j['isBot'] == true || j['bot'] == true,
       );
 
   static Map<String, Object?> media(MediaItem m) => {

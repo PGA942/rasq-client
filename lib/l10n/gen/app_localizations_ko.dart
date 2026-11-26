@@ -16005,6 +16005,47 @@ class AppLocalizationsKo extends AppLocalizations {
       '접으면 떠 있는 아이콘을 눌러 되돌릴 수 있습니다';
 
   @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      'misskey.io·nijimiss.moe·misskey.niri.la 계정으로 가져온 게시물에만 적용됩니다. Misskey 문화의 정형구(요사노 아키코·레터팩 등)와 초보자를 띄워 주는 봇의 게시물을 TL·검색·알림에서 숨깁니다.';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => '강도';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => '끄기';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak => '약: 초보자를 띄워 주는 봇만';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium => '중: 문화의 정형구와 초보자를 띄워 주는 봇';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong => '강: 문화의 정형구와 봇의 게시물·리노트 전부';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => '단계적으로 약하게';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle =>
+      '선택한 강도에서 아래 간격마다 한 단계씩 약해지고 마지막에는 꺼집니다';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => '약하게 하는 간격';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => '3일마다';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => '1주마다';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => '2주마다';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '기본 재생 속도';
 
   @override
@@ -17125,6 +17166,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSectionsProfileImportDone => '설정을 가져왔습니다';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle =>
+      'Misskey 문화의 정형구와 초보자를 띄워 주는 봇을 숨김';
 
   @override
   String get settingsSectionsGuideSafari => 'Safari 확장 활성화';

@@ -160,6 +160,8 @@
   "@settingsSectionsProfileImportConfirmMessage": {"placeholders": {"areas": {"type": "int"}, "values": {"type": "int"}}},
   "settingsSectionsProfileImportConfirm": "가져오기",
   "settingsSectionsProfileImportDone": "설정을 가져왔습니다",
+  "settingsSectionsSnsAntiCarryTitle": "AntiCarryMode",
+  "settingsSectionsSnsAntiCarrySubtitle": "Misskey 문화의 정형구와 초보자를 띄워 주는 봇을 숨김",
   "settingsSectionsGuideSafari": "Safari 확장 활성화",
   "settingsSectionsGuideNotifications": "기기 알림 스타일",
   "settingsSectionsGuideSafariSteps": "설정 → 앱 → Safari → 확장 프로그램에서 RASQ를 켜고 허용할 사이트를 선택하세요. 이전 OS에서는 설정에서 바로 Safari를 여세요. 영상은 일본어입니다.",

@@ -4294,6 +4294,19 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAboutSubscriptionValueRow1Value': [],
     'settingsPagesAboutSubscriptionValueRow2Title': [],
     'settingsPagesAboutSubscriptionValueRow2Value': [],
+    'settingsPagesAntiCarryLevelMedium': [],
+    'settingsPagesAntiCarryLevelOff': [],
+    'settingsPagesAntiCarryLevelSection': [],
+    'settingsPagesAntiCarryLevelStrong': [],
+    'settingsPagesAntiCarryLevelWeak': [],
+    'settingsPagesAntiCarryNotice': [],
+    'settingsPagesAntiCarryStep14': [],
+    'settingsPagesAntiCarryStep3': [],
+    'settingsPagesAntiCarryStep7': [],
+    'settingsPagesAntiCarryStepSection': [],
+    'settingsPagesAntiCarryTitle': [],
+    'settingsPagesAntiCarryWeakenSubtitle': [],
+    'settingsPagesAntiCarryWeakenTitle': [],
     'settingsPagesAppearanceDisplaySection1Title': [],
     'settingsPagesAppearanceDisplayTextScaleSubtitle': [],
     'settingsPagesAppearanceDisplayTextScaleTitle': [],
@@ -4695,6 +4708,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsSnsAccountPickSubtitle': [],
     'settingsSectionsSnsAccountPickTitle': [],
     'settingsSectionsSnsAccountTitle': [],
+    'settingsSectionsSnsAntiCarrySubtitle': [],
+    'settingsSectionsSnsAntiCarryTitle': [],
     'settingsSectionsSnsChildSafeDetail': [],
     'settingsSectionsSnsChildSafeSubtitle': [],
     'settingsSectionsSnsChildSafeTitle': [],
@@ -19172,6 +19187,45 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsPagesAboutSubscriptionValueRow2Value => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutSubscriptionValueRow2Value') ?? base.settingsPagesAboutSubscriptionValueRow2Value;
 
   @override
+  String get settingsPagesAntiCarryLevelMedium => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryLevelMedium') ?? base.settingsPagesAntiCarryLevelMedium;
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryLevelOff') ?? base.settingsPagesAntiCarryLevelOff;
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryLevelSection') ?? base.settingsPagesAntiCarryLevelSection;
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryLevelStrong') ?? base.settingsPagesAntiCarryLevelStrong;
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryLevelWeak') ?? base.settingsPagesAntiCarryLevelWeak;
+
+  @override
+  String get settingsPagesAntiCarryNotice => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryNotice') ?? base.settingsPagesAntiCarryNotice;
+
+  @override
+  String get settingsPagesAntiCarryStep14 => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryStep14') ?? base.settingsPagesAntiCarryStep14;
+
+  @override
+  String get settingsPagesAntiCarryStep3 => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryStep3') ?? base.settingsPagesAntiCarryStep3;
+
+  @override
+  String get settingsPagesAntiCarryStep7 => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryStep7') ?? base.settingsPagesAntiCarryStep7;
+
+  @override
+  String get settingsPagesAntiCarryStepSection => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryStepSection') ?? base.settingsPagesAntiCarryStepSection;
+
+  @override
+  String get settingsPagesAntiCarryTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryTitle') ?? base.settingsPagesAntiCarryTitle;
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryWeakenSubtitle') ?? base.settingsPagesAntiCarryWeakenSubtitle;
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryWeakenTitle') ?? base.settingsPagesAntiCarryWeakenTitle;
+
+  @override
   String get settingsPagesAppearanceDisplaySection1Title => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceDisplaySection1Title') ?? base.settingsPagesAppearanceDisplaySection1Title;
 
   @override
@@ -20373,6 +20427,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsSnsAccountTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsAccountTitle') ?? base.settingsSectionsSnsAccountTitle;
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsAntiCarrySubtitle') ?? base.settingsSectionsSnsAntiCarrySubtitle;
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsAntiCarryTitle') ?? base.settingsSectionsSnsAntiCarryTitle;
 
   @override
   String get settingsSectionsSnsChildSafeDetail => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsChildSafeDetail') ?? base.settingsSectionsSnsChildSafeDetail;

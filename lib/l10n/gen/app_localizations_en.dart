@@ -16611,6 +16611,50 @@ class AppLocalizationsEn extends AppLocalizations {
       'When collapsed, tap the floating icon to bring it back';
 
   @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      'Works only on posts fetched by accounts on misskey.io, nijimiss.moe and misskey.niri.la. Hides Misskey culture templates (Yosano Akiko, Letter Pack, etc.) and posts from bots that boost newcomers from timelines, search and notifications.';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => 'Strength';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => 'Off';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak =>
+      'Weak: newcomer-boosting bots only';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium =>
+      'Medium: culture templates and newcomer-boosting bots';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong =>
+      'Strong: culture templates and all bot posts and renotes';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => 'Weaken step by step';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle =>
+      'Steps down one level per interval below from the chosen strength, ending at off';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => 'Step interval';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => 'Every 3 days';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => 'Every week';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => 'Every 2 weeks';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title =>
       'Default playback speed';
 
@@ -17809,6 +17853,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionsProfileImportDone => 'Settings imported';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle =>
+      'Hide Misskey culture templates and newcomer-boosting bots';
 
   @override
   String get settingsSectionsGuideSafari => 'Enable the RASQ Safari extension';

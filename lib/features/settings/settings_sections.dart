@@ -62,6 +62,8 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     SettingsRow(l.settingsSectionsSnsQuickEmojiTitle, subtitle: l.settingsSectionsSnsQuickEmojiSubtitle, route: Routes.settingsQuickEmoji),
     SettingsRow(l.settingsSectionsSnsAccountPickTitle, subtitle: l.settingsSectionsSnsAccountPickSubtitle, detail: l.settingsSectionsSnsAccountPickDetail, route: '/settings/dsl/plugins.accountPick'),
     SettingsRow(l.settingsSectionsSnsMfmTitle, route: '/settings/dsl/appearance.mfm'),
+    // AntiCarryMode (D-711)。
+    SettingsRow(l.settingsSectionsSnsAntiCarryTitle, subtitle: l.settingsSectionsSnsAntiCarrySubtitle, route: '/settings/dsl/anticarry'),
     SettingsRow(l.settingsSectionsSnsResourcesTitle, route: '/settings/dsl/resources'),
     SettingsRow(l.settingsSectionsSnsLegalTitle, route: Routes.settingsLegal),
   ],

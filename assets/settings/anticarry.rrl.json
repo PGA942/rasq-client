@@ -1,0 +1,130 @@
+{
+  "schema": "rasq.settings-page/1",
+  "area": "anticarry",
+  "title": "@l10n:settingsPagesAntiCarryTitle",
+  "defaults": {
+    "level": "0",
+    "weaken": true,
+    "stepDays": "7"
+  },
+  "root": {
+    "t": "Column",
+    "c": [
+      {
+        "t": "Notice",
+        "p": {
+          "kind": "info",
+          "text": "@l10n:settingsPagesAntiCarryNotice"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryLevelSection"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "level",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryLevelOff",
+          "value": "0",
+          "group": "$.settings.level"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "level",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryLevelWeak",
+          "value": "1",
+          "group": "$.settings.level"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "level",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryLevelMedium",
+          "value": "2",
+          "group": "$.settings.level"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "level",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryLevelStrong",
+          "value": "3",
+          "group": "$.settings.level"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SwitchListTile",
+        "k": "weaken",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryWeakenTitle",
+          "value": "$.settings.weaken",
+          "subtitle": "@l10n:settingsPagesAntiCarryWeakenSubtitle"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryStepSection"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "stepDays",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryStep3",
+          "value": "3",
+          "group": "$.settings.stepDays"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "stepDays",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryStep7",
+          "value": "7",
+          "group": "$.settings.stepDays"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "stepDays",
+        "p": {
+          "title": "@l10n:settingsPagesAntiCarryStep14",
+          "value": "14",
+          "group": "$.settings.stepDays"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      }
+    ]
+  }
+}

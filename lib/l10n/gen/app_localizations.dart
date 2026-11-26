@@ -26327,6 +26327,84 @@ abstract class AppLocalizations {
   /// **'しまうと、浮かべたアイコンを押して戻せます'**
   String get settingsPagesHomeHeaderCollapsedSubtitle;
 
+  /// 設定のページの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'AntiCarryMode'**
+  String get settingsPagesAntiCarryTitle;
+
+  /// AntiCarryMode の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'misskey.io・nijimiss.moe・misskey.niri.la のアカウントで取った投稿にだけ効きます。Misskey の文化の定型(与謝野晶子・レターパックなど)と、初心者を持ち上げる bot の投稿を TL・検索・通知から外します。'**
+  String get settingsPagesAntiCarryNotice;
+
+  /// 段階の節
+  ///
+  /// In ja, this message translates to:
+  /// **'強さ'**
+  String get settingsPagesAntiCarryLevelSection;
+
+  /// 段階
+  ///
+  /// In ja, this message translates to:
+  /// **'オフ'**
+  String get settingsPagesAntiCarryLevelOff;
+
+  /// 段階
+  ///
+  /// In ja, this message translates to:
+  /// **'弱: 初心者を持ち上げる bot だけ'**
+  String get settingsPagesAntiCarryLevelWeak;
+
+  /// 段階
+  ///
+  /// In ja, this message translates to:
+  /// **'中: 文化の定型と、初心者を持ち上げる bot'**
+  String get settingsPagesAntiCarryLevelMedium;
+
+  /// 段階
+  ///
+  /// In ja, this message translates to:
+  /// **'強: 文化の定型と、bot の投稿・リノートすべて'**
+  String get settingsPagesAntiCarryLevelStrong;
+
+  /// スイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'段階的に弱くする'**
+  String get settingsPagesAntiCarryWeakenTitle;
+
+  /// スイッチの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ強さから、下の間隔ごとに 1 段ずつ弱くなり、最後はオフになります'**
+  String get settingsPagesAntiCarryWeakenSubtitle;
+
+  /// 間隔の節
+  ///
+  /// In ja, this message translates to:
+  /// **'弱くする間隔'**
+  String get settingsPagesAntiCarryStepSection;
+
+  /// 間隔
+  ///
+  /// In ja, this message translates to:
+  /// **'3 日ごと'**
+  String get settingsPagesAntiCarryStep3;
+
+  /// 間隔
+  ///
+  /// In ja, this message translates to:
+  /// **'1 週間ごと'**
+  String get settingsPagesAntiCarryStep7;
+
+  /// 間隔
+  ///
+  /// In ja, this message translates to:
+  /// **'2 週間ごと'**
+  String get settingsPagesAntiCarryStep14;
+
   /// 設定のページ「ピクチャインピクチャ」の節の見出しの名前
   ///
   /// In ja, this message translates to:
@@ -28360,6 +28438,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'設定を読み込みました'**
   String get settingsSectionsProfileImportDone;
+
+  /// 設定の行
+  ///
+  /// In ja, this message translates to:
+  /// **'AntiCarryMode'**
+  String get settingsSectionsSnsAntiCarryTitle;
+
+  /// 設定の行の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey の文化の定型と初心者を持ち上げる bot を外す'**
+  String get settingsSectionsSnsAntiCarrySubtitle;
 
   /// No description provided for @settingsSectionsGuideSafari.
   ///

@@ -18,6 +18,7 @@ abstract final class MisskeyMappers {
       bio: j['description'] as String?,
       // 名前の絵文字 (D-560): リモートの人は `emojis`(名前 → URL)に入ってくる。ローカルの人はサーバーの絵文字の一覧で引ける。
       emojis: SnsWire.emojisFrom(j['emojis']),
+      isBot: j['isBot'] == true,
     );
   }
 

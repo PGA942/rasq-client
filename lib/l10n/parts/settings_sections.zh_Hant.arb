@@ -160,6 +160,8 @@
   "@settingsSectionsProfileImportConfirmMessage": {"placeholders": {"areas": {"type": "int"}, "values": {"type": "int"}}},
   "settingsSectionsProfileImportConfirm": "匯入",
   "settingsSectionsProfileImportDone": "已匯入設定",
+  "settingsSectionsSnsAntiCarryTitle": "AntiCarryMode",
+  "settingsSectionsSnsAntiCarrySubtitle": "隱藏 Misskey 文化梗和抬舉新人的 bot",
   "settingsSectionsGuideSafari": "啟用 Safari 延伸功能",
   "settingsSectionsGuideNotifications": "裝置通知樣式",
   "settingsSectionsGuideSafariSteps": "打開設定 → App → Safari → 延伸功能，啟用 RASQ 並選擇允許的網站。舊版系統可從設定直接開啟 Safari。影片為日文。",

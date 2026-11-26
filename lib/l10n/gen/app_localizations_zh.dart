@@ -15777,6 +15777,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPagesHomeHeaderCollapsedSubtitle => '收起后,点按浮动图标即可恢复';
 
   @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      '仅对通过 misskey.io、nijimiss.moe、misskey.niri.la 账号获取的帖子生效。从时间线、搜索和通知中隐藏 Misskey 文化的固定梗(与谢野晶子、Letter Pack 等)以及抬举新人的 bot 的帖子。';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => '强度';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => '关闭';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak => '弱:仅抬举新人的 bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium => '中:文化梗和抬举新人的 bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong => '强:文化梗以及所有 bot 的帖子和转帖';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => '逐步减弱';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle => '从所选强度起,按下方间隔每次减弱一级,最后关闭';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => '减弱间隔';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => '每 3 天';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => '每周';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => '每 2 周';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '默认播放速度';
 
   @override
@@ -16860,6 +16900,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSectionsProfileImportDone => '已导入设置';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle => '隐藏 Misskey 文化梗和抬举新人的 bot';
 
   @override
   String get settingsSectionsGuideSafari => '启用 Safari 扩展';
@@ -37732,6 +37778,46 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsPagesHomeHeaderCollapsedSubtitle => '收起後,點按浮動圖示即可恢復';
 
   @override
+  String get settingsPagesAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsPagesAntiCarryNotice =>
+      '僅對透過 misskey.io、nijimiss.moe、misskey.niri.la 帳號取得的貼文生效。從時間軸、搜尋和通知中隱藏 Misskey 文化的固定梗(與謝野晶子、Letter Pack 等)以及抬舉新人的 bot 的貼文。';
+
+  @override
+  String get settingsPagesAntiCarryLevelSection => '強度';
+
+  @override
+  String get settingsPagesAntiCarryLevelOff => '關閉';
+
+  @override
+  String get settingsPagesAntiCarryLevelWeak => '弱:僅抬舉新人的 bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelMedium => '中:文化梗和抬舉新人的 bot';
+
+  @override
+  String get settingsPagesAntiCarryLevelStrong => '強:文化梗以及所有 bot 的貼文和轉貼';
+
+  @override
+  String get settingsPagesAntiCarryWeakenTitle => '逐步減弱';
+
+  @override
+  String get settingsPagesAntiCarryWeakenSubtitle => '從所選強度起,依下方間隔每次減弱一級,最後關閉';
+
+  @override
+  String get settingsPagesAntiCarryStepSection => '減弱間隔';
+
+  @override
+  String get settingsPagesAntiCarryStep3 => '每 3 天';
+
+  @override
+  String get settingsPagesAntiCarryStep7 => '每週';
+
+  @override
+  String get settingsPagesAntiCarryStep14 => '每 2 週';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '預設播放速度';
 
   @override
@@ -38804,6 +38890,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsProfileImportDone => '已匯入設定';
+
+  @override
+  String get settingsSectionsSnsAntiCarryTitle => 'AntiCarryMode';
+
+  @override
+  String get settingsSectionsSnsAntiCarrySubtitle => '隱藏 Misskey 文化梗和抬舉新人的 bot';
 
   @override
   String get settingsSectionsGuideSafari => '啟用 Safari 延伸功能';
