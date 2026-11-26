@@ -1,6 +1,6 @@
 // 開いた URL → どうするか(飛ばす / 帯を出す / 何もしない)。chrome.* には触れない(テストできるように)。
 
-import { parseSnsUrl, resolveMisskeyNoteAuthor } from './sns-url.js';
+import { parseSnsUrl } from './sns-url.js';
 import { kindEnabled, urlKindMaybeEnabled } from './settings.js';
 
 const RASQ_HANDLE = /^[A-Za-z0-9_.-]{1,64}$/;
@@ -39,10 +39,9 @@ export function bypassKey(url) {
  * @param {ReturnType<import('./settings.js').normalizeSettings>} o.settings
  * @param {(cid:string) => Promise<{kind:string, handle:string}|null>} o.lookup
  * @param {Set<string>|string[]} [o.bypass] このタブで飛ばさない URL(bypassKey の形)
- * @param {typeof fetch} [o.fetch] Misskey のノートの作者を引く fetch
  * @returns {Promise<{action:'none', reason:string} | {action:'redirect'|'banner', target:string, kind:string, handle:string, page:string}>}
  */
-export async function decide(url, { settings, lookup, bypass = [], fetch: fetchFn }) {
+export async function decide(url, { settings, lookup, bypass = [] }) {
   const none = (reason) => ({ action: 'none', reason });
   if (!settings.enabled) return none('disabled');
   const parsed = parseSnsUrl(url);
@@ -56,13 +55,14 @@ export async function decide(url, { settings, lookup, bypass = [], fetch: fetchF
   if (mode === 'off') return none('mode-off'); // 引きもしない
   const bypassed = bypass instanceof Set ? bypass.has(bypassKey(url)) : bypass.includes(bypassKey(url));
 
-  let cid = parsed.cid;
-  if (!cid && parsed.misskeyNoteId) {
-    if (!settings.resolveMisskeyNotes || !settings.kinds.misskey) return none('note-author-off');
-    cid = await resolveMisskeyNoteAuthor(parsed.host, parsed.misskeyNoteId, fetchFn);
-    if (!cid) return none('note-author-unknown');
+  const action = mode === 'redirect' && !bypassed ? 'redirect' : 'banner';
+  if (parsed.page === 'post') {
+    if (!parsed.fragment || new URL(url).protocol !== 'https:' || !/\.(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(parsed.host)) return none('unsupported-post');
+    const base = settings.postOpenIn === 'webClient'
+      ? `${settings.centralUrl}/app/open` : 'rasq://open';
+    return { action, target: `${base}#${parsed.fragment}`, kind: parsed.kind, page: 'post' };
   }
-  const hit = await lookup(cid);
+  const hit = await lookup(parsed.cid);
   if (!hit) return none('not-registered');
   // URL から Misskey / Mastodon は分からないので、対応表の中身の kind で切り替えを見る。
   if (!kindEnabled(settings, hit.kind)) return none('kind-off');
@@ -70,7 +70,5 @@ export async function decide(url, { settings, lookup, bypass = [], fetch: fetchF
   if (parsed.kind !== 'fedi' && hit.kind !== parsed.kind) return none('kind-mismatch');
   const target = rasqTarget(settings.centralUrl, hit.handle, settings.openIn);
   if (!target) return none('bad-handle');
-  // 戻ってきたページは、すぐには飛ばさず帯だけにする。
-  const action = mode === 'redirect' && !bypassed ? 'redirect' : 'banner';
   return { action, target, kind: hit.kind, handle: hit.handle, page: parsed.page };
 }

@@ -29,12 +29,10 @@ async function patch(p) {
 
 function render() {
   $('#enabled').checked = settings.enabled;
-  for (const name of ['accountMode', 'postMode', 'openIn']) {
+  for (const name of ['accountMode', 'postMode', 'postOpenIn', 'openIn']) {
     for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === settings[name];
   }
   for (const k of SNS_KINDS) $(`input[data-kind="${k}"]`).checked = settings.kinds[k];
-  $('#resolveMisskeyNotes').checked = settings.resolveMisskeyNotes;
-  $('#resolveMisskeyNotes').disabled = !settings.kinds.misskey;
   if (document.activeElement !== $('#centralUrl')) $('#centralUrl').value = settings.centralUrl;
   for (const el of document.querySelectorAll('section.card.depends')) el.classList.toggle('dimmed', !settings.enabled);
   const ul = $('#excluded');
@@ -89,11 +87,10 @@ async function main() {
   void renderIndex().catch(() => {});
 
   $('#enabled').addEventListener('change', (e) => patch({ enabled: e.target.checked }));
-  for (const name of ['accountMode', 'postMode', 'openIn']) {
+  for (const name of ['accountMode', 'postMode', 'postOpenIn', 'openIn']) {
     for (const el of document.querySelectorAll(`input[name="${name}"]`)) el.addEventListener('change', (e) => patch({ [name]: e.target.value }));
   }
   for (const k of SNS_KINDS) $(`input[data-kind="${k}"]`).addEventListener('change', (e) => patch({ kinds: { [k]: e.target.checked } }));
-  $('#resolveMisskeyNotes').addEventListener('change', (e) => patch({ resolveMisskeyNotes: e.target.checked }));
 
   $('#grant').addEventListener('click', async () => {
     try { await chrome.permissions.request(SITE_ORIGINS); } catch { /* 断られた */ }

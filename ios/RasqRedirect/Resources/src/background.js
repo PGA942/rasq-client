@@ -85,24 +85,15 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 });
 
 // ── 帯 ──
-function bannerText(handle) {
+function bannerText(state) {
   const m = (k, s) => chrome.i18n.getMessage(k, s) || k;
-  return { region: m('bannerRegion'), message: m('bannerMessage', [handle]), open: m('bannerOpen'), neverHere: m('bannerNeverHere'), close: m('bannerClose') };
-}
-
-async function canInject(url) {
-  try {
-    const origin = new URL(url).origin;
-    return await chrome.permissions.contains({ origins: [`${origin}/*`] });
-  } catch {
-    return false;
-  }
+  return { region: m('bannerRegion'), message: state.page === 'post' ? m('postMatch') : m('bannerMessage', [state.handle]), open: m('bannerOpen'), neverHere: m('bannerNeverHere'), close: m('bannerClose') };
 }
 
 async function injectBanner(tabId, state) {
-  if (!(await canInject(state.url))) return false; // サイトの許可が無ければ、ツールバーのバッジとポップアップだけ
+  // Safari enforces the current site's permission when executing the script.
   try {
-    await chrome.scripting.executeScript({ target: { tabId }, func: showRasqBanner, args: [{ target: state.target, text: bannerText(state.handle) }] });
+    await chrome.scripting.executeScript({ target: { tabId }, func: showRasqBanner, args: [{ target: state.target, text: bannerText(state) }] });
     return true;
   } catch {
     return false;
@@ -126,17 +117,27 @@ async function onNavigate(tabId, url, kind) {
   }
   if (navSeq.get(tabId) !== seq) return; // 決めている間に別のページへ移った
   if (result.action === 'none') {
+    const previous = await getTabState(tabId);
     await setTabState(tabId, null);
+    if (previous) await chrome.scripting.executeScript({target: {tabId}, func: showRasqBanner, args: [{remove: true}]}).catch(() => {});
     return;
   }
-  const state = { url, target: result.target, handle: result.handle, kind: result.kind, page: result.page };
+  const state = { url, target: result.target, handle: result.handle ?? null, kind: result.kind, page: result.page };
   if (result.action === 'redirect') {
     await addBypass(tabId, url); // 戻るボタンで戻ってきたら、飛ばさずに帯だけ
-    await setTabState(tabId, null);
-    await chrome.tabs.update(tabId, { url: result.target });
-    return;
+    if (!result.target.startsWith('rasq:')) {
+      await setTabState(tabId, null);
+      await chrome.tabs.update(tabId, { url: result.target });
+      return;
+    }
+    // iOS can require a user gesture for custom schemes. Keep the direct
+    // link on the source page even when automatic opening is declined.
+    await setTabState(tabId, state);
+    await chrome.tabs.update(tabId, { url: result.target }).catch(() => {});
+
+  } else {
+    await setTabState(tabId, state);
   }
-  await setTabState(tabId, state);
   if (kind === 'spa') {
     await injectBanner(tabId, state);
   } else {

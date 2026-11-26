@@ -39,6 +39,11 @@
         <p class="hint" data-i18n="optPostModeNote"></p>
       </fieldset>
       <fieldset>
+        <legend data-i18n="optPostOpenIn"></legend>
+        <label><input type="radio" name="postOpenIn" value="app"> <span data-i18n="openInApp"></span></label>
+        <label><input type="radio" name="postOpenIn" value="webClient"> <span data-i18n="openInWebClient"></span></label>
+      </fieldset>
+      <fieldset>
         <legend data-i18n="optOpenIn"></legend>
         <label><input type="radio" name="openIn" value="web"> <span data-i18n="openInWeb"></span></label>
         <label><input type="radio" name="openIn" value="webClient"> <span data-i18n="openInWebClient"></span></label>
@@ -52,8 +57,6 @@
       <label class="switch-row"><input type="checkbox" data-kind="mastodon"> <span data-i18n="kindMastodon"></span></label>
       <label class="switch-row"><input type="checkbox" data-kind="bluesky"> <span data-i18n="kindBluesky"></span></label>
       <label class="switch-row"><input type="checkbox" data-kind="x"> <span data-i18n="kindX"></span></label>
-      <label class="switch-row sub"><input type="checkbox" id="resolveMisskeyNotes"> <span data-i18n="optResolveNotes"></span></label>
-      <p class="hint" data-i18n="optResolveNotesNote"></p>
     </section>
 
     <section class="card depends">

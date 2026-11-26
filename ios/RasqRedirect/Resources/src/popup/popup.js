@@ -13,7 +13,7 @@ async function main() {
   $('#enabled').addEventListener('change', (e) => send({ type: 'setSettings', patch: { enabled: e.target.checked } }));
 
   if (state) {
-    $('#match').textContent = t('popupMatch', [state.handle]);
+    $('#match').textContent = state.page === 'post' ? t('postMatch') : t('popupMatch', [state.handle]);
     $('#open').hidden = false;
     $('#open').addEventListener('click', async () => {
       await send({ type: 'openInRasq', tabId: tab.id });
@@ -21,7 +21,7 @@ async function main() {
     });
   } else {
     $('#match').textContent = t('popupNoMatch');
-    if (settings.enabled && tab?.url && parseSnsUrl(tab.url)) {
+    if (settings.enabled && tab?.url && parseSnsUrl(tab.url)?.page === 'account') {
       const { meta } = await send({ type: 'indexStatus' });
       if (!meta?.mode || meta.central !== settings.centralUrl) $('#match').textContent = t('popupIndexMissing');
     }

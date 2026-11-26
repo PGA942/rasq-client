@@ -14,13 +14,12 @@ const DEFAULTS = Object.freeze({
   enabled: true,
   /** アカウントのページを開いたとき: すぐ飛ばす。 */
   accountMode: 'redirect',
-  /** 投稿を開いたとき: 帯だけ(RASQ に投稿ごとのページが無く、飛ばすとアカウントページになって投稿を見失うため)。 */
+  /** 投稿を開いたときは元のページにボタンを出す。 */
   postMode: 'banner',
   /** 飛ばす先: Web のアカウントページ(`/@handle`)。アプリが無くても開け、ページの上から「アプリで開く」も選べる。 */
   openIn: 'web',
   kinds: Object.freeze({ misskey: true, mastodon: true, bluesky: true, x: true }),
-  /** Misskey のノート(URL に作者が無い)の作者を、そのノートのサーバーの公開 API で引く。 */
-  resolveMisskeyNotes: true,
+  postOpenIn: 'app',
   centralUrl: DEFAULT_CENTRAL_URL,
   /** 飛ばさないサイト(ホスト名、小文字)。 */
   excludedHosts: Object.freeze([]),
@@ -58,7 +57,7 @@ function normalizeSettings(raw) {
     postMode: pick(r.postMode, MODES, DEFAULTS.postMode),
     openIn: pick(r.openIn, OPEN_IN, DEFAULTS.openIn),
     kinds,
-    resolveMisskeyNotes: typeof r.resolveMisskeyNotes === 'boolean' ? r.resolveMisskeyNotes : DEFAULTS.resolveMisskeyNotes,
+    postOpenIn: pick(r.postOpenIn, ['webClient', 'app'], r.openIn === 'webClient' ? 'webClient' : DEFAULTS.postOpenIn),
     centralUrl: normalizeCentralUrl(r.centralUrl) ?? DEFAULTS.centralUrl,
     excludedHosts: hosts,
   };
@@ -375,8 +374,7 @@ const __m5 = (() => {
 // - Bluesky: `bluesky:<handle か did>`(PDS のホストは URL に出ないので入れない)。
 // - X: `x:<screen name>`。
 //
-// 返り値: `{ kind, cid, page, host }` / Misskey のノート(作者が URL に無い)は `{ kind: 'fedi', page: 'post',
-// host, misskeyNoteId }`(cid は無い。作者は呼び出し側がその SNS の公開 API で引く)/ 当たらなければ null。
+// Account pages carry a lookup ID. Supported posts carry the validated RASQ open-link fragment.
 
 const BLUESKY_HOSTS = new Set(['bsky.app', 'staging.bsky.app', 'main.bsky.dev']);
 const X_HOSTS = new Set(['x.com', 'www.x.com', 'mobile.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com']);
@@ -403,11 +401,11 @@ const X_RESERVED = new Set([
 const FEDI_USER = /^[A-Za-z0-9_](?:[A-Za-z0-9_.-]{0,62}[A-Za-z0-9_])?$/;
 const DOMAIN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
 const DIGITS = /^[0-9]{1,30}$/;
-const ALNUM = /^[A-Za-z0-9]{1,40}$/;
+const ALNUM = /^[A-Za-z0-9]{1,64}$/;
 const X_USER = /^[A-Za-z0-9_]{1,15}$/;
 const BSKY_HANDLE = /^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
-const BSKY_DID = /^did:(?:plc:[a-z2-7]{24}|web:[a-z0-9.:-]{3,253})$/;
-const BSKY_RKEY = /^[A-Za-z0-9._:~-]{1,512}$/;
+const BSKY_DID = /^did:(?:plc:[a-z2-7]{24}|web:[a-z0-9.-]{3,253})$/;
+const BSKY_RKEY = /^[A-Za-z0-9_~-]{1,64}$/;
 
 function segments(u) {
   return u.pathname.split('/').filter((s) => s.length > 0).map((s) => {
@@ -437,7 +435,7 @@ function parseSnsUrl(url) {
   try { u = new URL(url); } catch { return null; }
   if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
   const host = u.hostname.toLowerCase();
-  if (!host || u.username || u.password) return null;
+  if (!host || u.username || u.password || u.port) return null;
   const segs = segments(u);
 
   if (BLUESKY_HOSTS.has(host)) return parseBluesky(segs, host);
@@ -452,7 +450,7 @@ function parseBluesky(segs, host) {
   if (!BSKY_HANDLE.test(actor) && !BSKY_DID.test(actor)) return null;
   const cid = `bluesky:${actor}`;
   if (segs.length === 2) return { kind: 'bluesky', cid, page: 'account', host };
-  if (segs.length === 4 && segs[2] === 'post' && BSKY_RKEY.test(segs[3])) return { kind: 'bluesky', cid, page: 'post', host };
+  if (segs.length === 4 && segs[2] === 'post' && BSKY_RKEY.test(segs[3])) return { kind: 'bluesky', cid, page: 'post', host, fragment: `p/bluesky/bsky.app/${actor}/${segs[3]}` };
   return null;
 }
 
@@ -474,53 +472,28 @@ function parseFedi(segs, host) {
     if (!acct) return null;
     const cid = fediCid(acct.user, acct.domain);
     if (segs.length === 1) return { kind: 'fedi', cid, page: 'account', host };
-    if (segs.length === 2 && DIGITS.test(segs[1])) return { kind: 'fedi', cid, page: 'post', host };
+    if (segs.length === 2 && DIGITS.test(segs[1])) return { kind: 'mastodon', cid, page: 'post', host, fragment: `p/mastodon/${host}/${segs[1]}/${segs[0].slice(1)}` };
     return null;
   }
   if (segs[0] === 'users' && segs.length >= 2 && FEDI_USER.test(segs[1])) {
     const cid = fediCid(segs[1], host);
     if (segs.length === 2) return { kind: 'fedi', cid, page: 'account', host };
-    if (segs.length === 4 && segs[2] === 'statuses' && DIGITS.test(segs[3])) return { kind: 'fedi', cid, page: 'post', host };
+    if (segs.length === 4 && segs[2] === 'statuses' && DIGITS.test(segs[3])) return { kind: 'mastodon', cid, page: 'post', host, fragment: `p/mastodon/${host}/${segs[3]}/${segs[1]}` };
     return null;
   }
   if (segs.length === 2 && segs[0] === 'notes' && ALNUM.test(segs[1])) {
-    return { kind: 'fedi', page: 'post', host, misskeyNoteId: segs[1] };
+    return { kind: 'misskey', page: 'post', host, fragment: `p/misskey/${host}/${segs[1]}` };
   }
   return null;
 }
 
-/**
- * Misskey のノートの作者を、そのノートのサーバーの公開 API(`POST /api/notes/show`)で引く。
- * そのサーバーはもう閲覧を知っているので、新しく漏れるものは無い。RASQ のサーバーには何も送らない。
- * 引けなければ null。
- */
-async function resolveMisskeyNoteAuthor(host, noteId, fetchFn = fetch) {
-  try {
-    const res = await fetchFn(`https://${host}/api/notes/show`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ noteId }),
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-    });
-    if (!res.ok) return null;
-    const j = await res.json();
-    const user = j?.user?.username;
-    const domain = (j?.user?.host ?? host);
-    if (typeof user !== 'string' || !FEDI_USER.test(user) || typeof domain !== 'string' || !DOMAIN.test(domain.toLowerCase())) return null;
-    return fediCid(user, domain);
-  } catch {
-    return null;
-  }
-}
-
-return { BLUESKY_HOSTS, X_HOSTS, NON_FEDI_HOSTS, parseFediAcct, fediCid, parseSnsUrl, resolveMisskeyNoteAuthor };
+return { BLUESKY_HOSTS, X_HOSTS, NON_FEDI_HOSTS, parseFediAcct, fediCid, parseSnsUrl };
 })();
 // ── src/lib/decide.js
 const __m4 = (() => {
 // 開いた URL → どうするか(飛ばす / 帯を出す / 何もしない)。chrome.* には触れない(テストできるように)。
 
-const { parseSnsUrl, resolveMisskeyNoteAuthor } = __m5;
+const { parseSnsUrl } = __m5;
 const { kindEnabled, urlKindMaybeEnabled } = __m1;
 
 const RASQ_HANDLE = /^[A-Za-z0-9_.-]{1,64}$/;
@@ -559,10 +532,9 @@ function bypassKey(url) {
  * @param {ReturnType<import('./settings.js').normalizeSettings>} o.settings
  * @param {(cid:string) => Promise<{kind:string, handle:string}|null>} o.lookup
  * @param {Set<string>|string[]} [o.bypass] このタブで飛ばさない URL(bypassKey の形)
- * @param {typeof fetch} [o.fetch] Misskey のノートの作者を引く fetch
  * @returns {Promise<{action:'none', reason:string} | {action:'redirect'|'banner', target:string, kind:string, handle:string, page:string}>}
  */
-async function decide(url, { settings, lookup, bypass = [], fetch: fetchFn }) {
+async function decide(url, { settings, lookup, bypass = [] }) {
   const none = (reason) => ({ action: 'none', reason });
   if (!settings.enabled) return none('disabled');
   const parsed = parseSnsUrl(url);
@@ -576,13 +548,14 @@ async function decide(url, { settings, lookup, bypass = [], fetch: fetchFn }) {
   if (mode === 'off') return none('mode-off'); // 引きもしない
   const bypassed = bypass instanceof Set ? bypass.has(bypassKey(url)) : bypass.includes(bypassKey(url));
 
-  let cid = parsed.cid;
-  if (!cid && parsed.misskeyNoteId) {
-    if (!settings.resolveMisskeyNotes || !settings.kinds.misskey) return none('note-author-off');
-    cid = await resolveMisskeyNoteAuthor(parsed.host, parsed.misskeyNoteId, fetchFn);
-    if (!cid) return none('note-author-unknown');
+  const action = mode === 'redirect' && !bypassed ? 'redirect' : 'banner';
+  if (parsed.page === 'post') {
+    if (!parsed.fragment || new URL(url).protocol !== 'https:' || !/\.(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(parsed.host)) return none('unsupported-post');
+    const base = settings.postOpenIn === 'webClient'
+      ? `${settings.centralUrl}/app/open` : 'rasq://open';
+    return { action, target: `${base}#${parsed.fragment}`, kind: parsed.kind, page: 'post' };
   }
-  const hit = await lookup(cid);
+  const hit = await lookup(parsed.cid);
   if (!hit) return none('not-registered');
   // URL から Misskey / Mastodon は分からないので、対応表の中身の kind で切り替えを見る。
   if (!kindEnabled(settings, hit.kind)) return none('kind-off');
@@ -590,8 +563,6 @@ async function decide(url, { settings, lookup, bypass = [], fetch: fetchFn }) {
   if (parsed.kind !== 'fedi' && hit.kind !== parsed.kind) return none('kind-mismatch');
   const target = rasqTarget(settings.centralUrl, hit.handle, settings.openIn);
   if (!target) return none('bad-handle');
-  // 戻ってきたページは、すぐには飛ばさず帯だけにする。
-  const action = mode === 'redirect' && !bypassed ? 'redirect' : 'banner';
   return { action, target, kind: hit.kind, handle: hit.handle, page: parsed.page };
 }
 
@@ -742,24 +713,15 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 });
 
 // ── 帯 ──
-function bannerText(handle) {
+function bannerText(state) {
   const m = (k, s) => chrome.i18n.getMessage(k, s) || k;
-  return { region: m('bannerRegion'), message: m('bannerMessage', [handle]), open: m('bannerOpen'), neverHere: m('bannerNeverHere'), close: m('bannerClose') };
-}
-
-async function canInject(url) {
-  try {
-    const origin = new URL(url).origin;
-    return await chrome.permissions.contains({ origins: [`${origin}/*`] });
-  } catch {
-    return false;
-  }
+  return { region: m('bannerRegion'), message: state.page === 'post' ? m('postMatch') : m('bannerMessage', [state.handle]), open: m('bannerOpen'), neverHere: m('bannerNeverHere'), close: m('bannerClose') };
 }
 
 async function injectBanner(tabId, state) {
-  if (!(await canInject(state.url))) return false; // サイトの許可が無ければ、ツールバーのバッジとポップアップだけ
+  // Safari enforces the current site's permission when executing the script.
   try {
-    await chrome.scripting.executeScript({ target: { tabId }, func: showRasqBanner, args: [{ target: state.target, text: bannerText(state.handle) }] });
+    await chrome.scripting.executeScript({ target: { tabId }, func: showRasqBanner, args: [{ target: state.target, text: bannerText(state) }] });
     return true;
   } catch {
     return false;
@@ -783,17 +745,27 @@ async function onNavigate(tabId, url, kind) {
   }
   if (navSeq.get(tabId) !== seq) return; // 決めている間に別のページへ移った
   if (result.action === 'none') {
+    const previous = await getTabState(tabId);
     await setTabState(tabId, null);
+    if (previous) await chrome.scripting.executeScript({target: {tabId}, func: showRasqBanner, args: [{remove: true}]}).catch(() => {});
     return;
   }
-  const state = { url, target: result.target, handle: result.handle, kind: result.kind, page: result.page };
+  const state = { url, target: result.target, handle: result.handle ?? null, kind: result.kind, page: result.page };
   if (result.action === 'redirect') {
     await addBypass(tabId, url); // 戻るボタンで戻ってきたら、飛ばさずに帯だけ
-    await setTabState(tabId, null);
-    await chrome.tabs.update(tabId, { url: result.target });
-    return;
+    if (!result.target.startsWith('rasq:')) {
+      await setTabState(tabId, null);
+      await chrome.tabs.update(tabId, { url: result.target });
+      return;
+    }
+    // iOS can require a user gesture for custom schemes. Keep the direct
+    // link on the source page even when automatic opening is declined.
+    await setTabState(tabId, state);
+    await chrome.tabs.update(tabId, { url: result.target }).catch(() => {});
+
+  } else {
+    await setTabState(tabId, state);
   }
-  await setTabState(tabId, state);
   if (kind === 'spa') {
     await injectBanner(tabId, state);
   } else {
