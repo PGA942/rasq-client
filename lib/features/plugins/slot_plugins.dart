@@ -578,13 +578,16 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
 
   /// FOW の着き方 (D-169、契約 v0.2): プラグインの `fow.open` は呼び出し元の面の子として
   /// 開く。呼び出し元(コンポーザー / ルーム FOW / メディアエディター)が入口で指定する。
-  final Map<String, ({String? ownerId, int column, bool barrierless})> _fowContext = {};
+  final Map<String, ({String? ownerId, int column, bool barrierless, Rect? anchor, Widget? anchorIcon})> _fowContext = {};
 
   /// 開いているプラグイン FOW の entry id(エディターがプレビューを縮める判定に使う)。
   final ValueNotifier<Set<String>> openFows = ValueNotifier(const {});
 
   /// [barrierless] = 余白タップで閉じないし、外のボタン(エディターの丸ボタン列)にタップが通る。
-  void _setFowContext(SlotPlugin plugin, String? ownerId, int column, {bool barrierless = false}) => _fowContext[plugin.id] = (ownerId: ownerId, column: column, barrierless: barrierless);
+  /// [anchor] / [anchorIcon] = 呼び出し元のボタン(コンポーザーの加工プラグインのボタン)。あれば、プラグインの FOW はそのボタンに
+  /// つながった形で、呼び出し元の上に出る(ユーザー指定 2026-11-26「コンポーザーより上のレイヤー、コンポーザーのボタンから生える」)。
+  void _setFowContext(SlotPlugin plugin, String? ownerId, int column, {bool barrierless = false, Rect? anchor, Widget? anchorIcon}) =>
+      _fowContext[plugin.id] = (ownerId: ownerId, column: column, barrierless: barrierless, anchor: anchor, anchorIcon: anchorIcon);
 
   /// AsTell: プラグインごとの現在のトークン(FOW を開いている間の通知先)。
   final Map<String, String> _astellTokens = {};
@@ -926,6 +929,10 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
     if (req.anchorNode != null || req.anchorRole != null) {
       final scope = req.document.scope;
       fowSpec.anchor = controller.geometry.lookup(nodeId: req.anchorNode == null ? null : '$scope:${req.anchorNode}', role: req.anchorRole);
+    } else if (ctx?.anchor != null && req.parentId == null) {
+      // 呼び出し元のボタンにつながった形(上に開く。入らなければ下)。
+      fowSpec.anchor = ctx!.anchor;
+      fowSpec.tether = FowTether(anchorChild: ctx.anchorIcon, preferredSide: TetherSide.above, width: 360);
     }
     final onCancelFn = req.onCancel;
     if (onCancelFn != null) {
@@ -1437,8 +1444,8 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
   }
 
   /// コンポーザー本文 (CONTRACT §2.3)。`token` は入力欄ごとに 1 つ。
-  void textChanged(SlotPlugin plugin, {required String token, required String text, required int selectionStart, required int selectionEnd, required void Function(int start, int end, String text) onReplace, String? fowOwner, int column = 0}) {
-    _setFowContext(plugin, fowOwner, column);
+  void textChanged(SlotPlugin plugin, {required String token, required String text, required int selectionStart, required int selectionEnd, required void Function(int start, int end, String text) onReplace, String? fowOwner, int column = 0, Rect? anchor, Widget? anchorIcon}) {
+    _setFowContext(plugin, fowOwner, column, anchor: anchor, anchorIcon: anchorIcon);
     _textReplace[token] = onReplace;
     plugin.value('text.changed', {'token': token, 'text': text, 'selectionStart': selectionStart, 'selectionEnd': selectionEnd, 'trigger': ?triggerBeforeCursor(text, selectionStart)});
   }

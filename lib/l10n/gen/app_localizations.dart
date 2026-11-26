@@ -22760,6 +22760,24 @@ abstract class AppLocalizations {
   /// **'サーバーを開く'**
   String get serversOpen;
 
+  /// サーバーのタイルのメニュー: 登録へ
+  ///
+  /// In ja, this message translates to:
+  /// **'このサーバーに登録'**
+  String get serversMenuSignup;
+
+  /// サーバーのタイルのメニュー: ログインへ
+  ///
+  /// In ja, this message translates to:
+  /// **'このサーバーでログイン'**
+  String get serversMenuLogin;
+
+  /// サーバーのタイルのメニュー: ブラウザで開く
+  ///
+  /// In ja, this message translates to:
+  /// **'ブラウザで開く'**
+  String get serversMenuBrowser;
+
   /// サーバー情報のタイルの数の並び。登録している人の数。count は書式済みの数(1.2万 など)
   ///
   /// In ja, this message translates to:

@@ -3792,6 +3792,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'serversCountTenThousands': ['value'],
     'serversInfoTitle': [],
     'serversInfoUnavailable': ['host'],
+    'serversMenuBrowser': [],
+    'serversMenuLogin': [],
+    'serversMenuSignup': [],
     'serversOpen': [],
     'serversPosts': ['count'],
     'serversRaiSource': ['count'],
@@ -17552,6 +17555,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String serversInfoUnavailable(String host) => RasqLangOverride.text(localeName, domain, 'serversInfoUnavailable', {'host': host}) ?? base.serversInfoUnavailable(host);
+
+  @override
+  String get serversMenuBrowser => RasqLangOverride.text(localeName, domain, 'serversMenuBrowser') ?? base.serversMenuBrowser;
+
+  @override
+  String get serversMenuLogin => RasqLangOverride.text(localeName, domain, 'serversMenuLogin') ?? base.serversMenuLogin;
+
+  @override
+  String get serversMenuSignup => RasqLangOverride.text(localeName, domain, 'serversMenuSignup') ?? base.serversMenuSignup;
 
   @override
   String get serversOpen => RasqLangOverride.text(localeName, domain, 'serversOpen') ?? base.serversOpen;

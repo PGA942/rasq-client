@@ -1,6 +1,9 @@
 {
   "@@locale": "ko",
   "serversOpen": "서버 열기",
+  "serversMenuSignup": "이 서버에 가입",
+  "serversMenuLogin": "이 서버로 로그인",
+  "serversMenuBrowser": "브라우저에서 열기",
   "serversUsers": "{count}명",
   "serversPosts": "게시물 {count}개",
   "serversRegistrationOpen": "가입 가능",

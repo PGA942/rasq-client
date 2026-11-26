@@ -1,6 +1,9 @@
 {
   "@@locale": "zh",
   "serversOpen": "打开服务器",
+  "serversMenuSignup": "在此服务器注册",
+  "serversMenuLogin": "使用此服务器登录",
+  "serversMenuBrowser": "在浏览器中打开",
   "serversUsers": "{count} 位用户",
   "serversPosts": "{count} 条帖子",
   "serversRegistrationOpen": "开放注册",

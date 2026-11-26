@@ -13622,6 +13622,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get serversOpen => '打开服务器';
 
   @override
+  String get serversMenuSignup => '在此服务器注册';
+
+  @override
+  String get serversMenuLogin => '使用此服务器登录';
+
+  @override
+  String get serversMenuBrowser => '在浏览器中打开';
+
+  @override
   String serversUsers(String count) {
     return '$count 位用户';
   }
@@ -35198,6 +35207,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get serversOpen => '開啟伺服器';
+
+  @override
+  String get serversMenuSignup => '在此伺服器註冊';
+
+  @override
+  String get serversMenuLogin => '使用此伺服器登入';
+
+  @override
+  String get serversMenuBrowser => '在瀏覽器中開啟';
 
   @override
   String serversUsers(String count) {

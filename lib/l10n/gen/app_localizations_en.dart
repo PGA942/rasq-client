@@ -14321,6 +14321,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serversOpen => 'Open server';
 
   @override
+  String get serversMenuSignup => 'Sign up on this server';
+
+  @override
+  String get serversMenuLogin => 'Log in on this server';
+
+  @override
+  String get serversMenuBrowser => 'Open in browser';
+
+  @override
   String serversUsers(String count) {
     return '$count users';
   }

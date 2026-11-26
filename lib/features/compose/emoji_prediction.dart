@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:rasq_models/rasq_models.dart';
 
 /// 絵文字予測 (D-040)。絵文字予測.md の初期統合スコアの**縮退版** —
@@ -20,29 +22,34 @@ List<String> predictEmojis({
   int max = 8,
 }) {
   final text = context.toLowerCase();
-  final maxHistory = history.values.fold<int>(1, (a, b) => a > b ? a : b);
-  final maxExisting = existingReactions.values.fold<int>(1, (a, b) => a > b ? a : b);
 
   String normalize(String r) {
     // リアクション形式 `:name@.:` → 挿入形式 `:name:`。
-    if (!r.startsWith(':')) return r;
+    if (!r.startsWith(':') || r.length < 2) return r;
     final name = r.substring(1, r.length - 1).split('@').first;
     return ':$name:';
   }
 
-  double historyOf(String e) {
-    for (final entry in history.entries) {
-      if (normalize(entry.key) == e || entry.key == e) return entry.value / maxHistory;
+  // 同じ絵文字の書き方の違い(`:name@.:` / `:name:`)は 1 つにまとめて数える(2026-11-26: 前は書き方ごとに点数を足していて、
+  // 同じ絵文字が二重に強くなっていた)。
+  Map<String, int> merged(Map<String, int> m) {
+    final out = <String, int>{};
+    for (final e in m.entries) {
+      out.update(normalize(e.key), (v) => v + e.value, ifAbsent: () => e.value);
     }
-    return 0;
+    return out;
   }
 
-  double existingOf(String e) {
-    for (final entry in existingReactions.entries) {
-      if (normalize(entry.key) == e || entry.key == e) return entry.value / maxExisting;
-    }
-    return 0;
+  // 回数は対数でならす(よく使う 1 つが、ほかや文脈の一致を大きく引き離さないように。2026-11-26)。
+  Map<String, double> damped(Map<String, int> m) {
+    if (m.isEmpty) return const {};
+    final top = m.values.fold<int>(1, (a, b) => a > b ? a : b);
+    final denom = math.log(1 + top);
+    return {for (final e in m.entries) if (e.value > 0) e.key: math.log(1 + e.value) / denom};
   }
+
+  final historyScore = damped(merged(history));
+  final existingScore = damped(merged(existingReactions));
 
   final scores = <String, double>{};
   void add(String emoji, double score) {
@@ -63,14 +70,17 @@ List<String> predictEmojis({
     if (match > 0) add(':${e.name}:', 0.4 * match);
   }
   // 履歴・既存リアクション・最近。
-  for (final r in history.keys) {
-    add(normalize(r), 0.3 * historyOf(normalize(r)));
+  for (final e in historyScore.entries) {
+    add(e.key, 0.3 * e.value);
   }
-  for (final r in existingReactions.keys) {
-    add(normalize(r), 0.2 * existingOf(normalize(r)));
+  for (final e in existingScore.entries) {
+    add(e.key, 0.2 * e.value);
   }
+  final seenRecent = <String>{};
   for (var i = 0; i < recent.length; i++) {
-    add(normalize(recent[i]), 0.1 * (1.0 - i / (recent.length + 1)));
+    final r = normalize(recent[i]);
+    if (!seenRecent.add(r)) continue; // 最近の並びに同じものが何度あっても 1 回だけ
+    add(r, 0.1 * (1.0 - i / (recent.length + 1)));
   }
 
   final ranked = scores.entries.toList()..sort((a, b) => b.value.compareTo(a.value));

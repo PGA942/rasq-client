@@ -114,4 +114,26 @@ void main() {
     expect(cell(':here:'), findsWidgets);
     expect(cell('🎉'), findsWidgets);
   });
+
+  testWidgets('中で下へ引っ張ると、サーバーの絵文字を全部読み直す (2026-11-26)', (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    var loads = 0;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        sessionStorageProvider.overrideWithValue(MemorySessionStorage()),
+        customEmojisProvider.overrideWith((ref) async {
+          loads++;
+          return [EmojiInfo(name: 'v$loads', url: Uri.parse('https://e/v$loads.webp'), category: 'ジャンル')];
+        }),
+      ],
+      child: MaterialApp(theme: RasqTheme.light(), home: Scaffold(body: EmojiPanel(onPick: (_) {}, height: 1100))),
+    ));
+    await tester.pumpAndSettle();
+    expect(loads, 1);
+    await tester.fling(find.byKey(const ValueKey('emoji.list')), const Offset(0, 600), 1500);
+    await tester.pumpAndSettle();
+    expect(loads, 2, reason: '読み直した');
+  });
 }

@@ -399,9 +399,18 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   /// アクションバーのテキスト加工プラグインのボタン (D-474: 入力欄の上のチップ行から、絵文字 / 画像 / 投票と同じ行へ)。
   /// switch がオンの `composer.text` プラグインごとに 1 つ。押すとこのコンポーザーでの ON / OFF(全画面の viewer.overlay の
   /// ボタンと同じ)、長押しでボタンにつながったパネル(このコンポーザーでの ON / OFF と「次からも自動でオン」)。
+  /// テキスト加工プラグインのボタンの場所(プラグインの FOW をボタンにつながった形で出す、2026-11-26)。
+  final Map<String, GlobalKey> _textPluginKeys = {};
+
+  /// [pluginId] のボタンの画面上の矩形(描かれていなければ null)。
+  Rect? _textPluginRect(String pluginId) {
+    final box = _textPluginKeys[pluginId]?.currentContext?.findRenderObject();
+    return box is RenderBox && box.hasSize && box.attached ? box.localToGlobal(Offset.zero) & box.size : null;
+  }
+
   List<Widget> _textPluginButtons(List<PluginAction> actions) => [
         for (final a in actions)
-          Builder(builder: (ctx) {
+          Builder(key: _textPluginKeys.putIfAbsent(a.plugin.id, GlobalKey.new), builder: (ctx) {
             final icon = PostRow.iconFor(a.decl.icon, Icons.extension_outlined);
             final on = _textPluginIsOn(a);
             return RasqActionButton.icon(
@@ -838,9 +847,14 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     _textPluginTimer = Timer(const Duration(milliseconds: 200), () {
       if (!mounted) return;
       final sel = _text.selection;
+      final actions = ref.read(composerTextPluginsProvider);
       for (final p in plugins) {
+        final decl = actions.where((a) => a.plugin.id == p.id).firstOrNull?.decl;
         ref.read(slotPluginsProvider.notifier).textChanged(
           p,
+          // プラグインの FOW は、このプラグインのボタンにつながった形で(2026-11-26)。
+          anchor: _textPluginRect(p.id),
+          anchorIcon: decl == null ? null : Icon(PostRow.iconFor(decl.icon, Icons.extension_outlined), size: 20),
           token: _textToken,
           text: _text.text,
           selectionStart: sel.isValid ? sel.start : _text.text.length,

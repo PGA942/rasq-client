@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -5,6 +7,8 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
+import '../../app/router.dart' show routerProvider;
+import '../onboarding/server_signup.dart' show ServerSignupTarget, signupKindOf, startServerSignup;
 import '../../backend/server_info_api.dart';
 import '../../l10n/l10n.dart';
 
@@ -95,10 +99,12 @@ class _ServerInfoCard extends ConsumerWidget {
             if (rai != null && rai.showable) _RaiSection(profile: rai),
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(
-                key: ValueKey('server.tile.open.${info.host}'),
-                onPressed: onOpen ?? () => launchUrl(Uri.https(info.host, '/'), mode: LaunchMode.externalApplication),
-                child: Text(openLabel),
+              child: Builder(
+                builder: (bctx) => TextButton(
+                  key: ValueKey('server.tile.open.${info.host}'),
+                  onPressed: onOpen ?? () => _openMenu(bctx, ref, info),
+                  child: Text(openLabel),
+                ),
               ),
             ),
           ]),
@@ -153,6 +159,30 @@ class _Chip extends StatelessWidget {
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
         child: Text(label, style: RasqTypography.caption.copyWith(color: color)),
       );
+}
+
+/// 「サーバーを開く」のメニュー(ユーザー指定 2026-11-26「サーバータイルから FOW か何かで登録 / ログインに移れるように」)。
+/// ボタンにつながった、見出しの無い FOW。登録 / ログインは Misskey 系・Mastodon 系のサーバーだけ(オンボーディングと同じ流れ、D-412)。
+Future<void> _openMenu(BuildContext context, WidgetRef ref, RasqServerInfo info) async {
+  final kind = signupKindOf(info.software);
+  final box = context.findRenderObject() as RenderBox?;
+  final anchor = box == null ? Rect.zero : box.localToGlobal(Offset.zero) & box.size;
+  final l = context.l10n;
+  final pick = await ref.read(overlayManagerProvider).showDropdown<String>(id: 'server.tile.menu', anchor: anchor, items: [
+    if (kind != null && info.registrationOpen != false) RasqDropdownItem(l.serversMenuSignup, 'signup'),
+    if (kind != null) RasqDropdownItem(l.serversMenuLogin, 'login'),
+    RasqDropdownItem(l.serversMenuBrowser, 'browser'),
+  ]);
+  if (!context.mounted) return;
+  final target = kind == null ? null : ServerSignupTarget(host: info.host, kind: kind, software: info.software, name: info.name, registrationOpen: info.registrationOpen);
+  switch (pick) {
+    case 'signup':
+      startServerSignup(context, ref, target!);
+    case 'login':
+      unawaited(ref.read(routerProvider).push(target!.loginLocation));
+    case 'browser':
+      unawaited(launchUrl(Uri.https(info.host, '/'), mode: LaunchMode.externalApplication));
+  }
 }
 
 /// 本文に埋めるサーバー情報タイル(PostRow 用、AsTell のタイルと同じ置き方)。

@@ -1,6 +1,9 @@
 {
   "@@locale": "en",
   "serversOpen": "Open server",
+  "serversMenuSignup": "Sign up on this server",
+  "serversMenuLogin": "Log in on this server",
+  "serversMenuBrowser": "Open in browser",
   "serversUsers": "{count} users",
   "serversPosts": "{count} posts",
   "serversRegistrationOpen": "Open for registration",

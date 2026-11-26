@@ -782,7 +782,8 @@ class MisskeySession extends SnsSessionBase {
           if (info != null) list.add(info);
         }
       }
-      _emojis ??= {for (final e in list) e.name: e.url};
+      // 読み直したら、本文の :name: の引き当ても新しいものに(2026-11-26: ピッカーを引っ張って全部読み直す)。
+      if (list.isNotEmpty || _emojis == null) _emojis = {for (final e in list) e.name: e.url};
       return list;
     } on SnsApiException {
       return const [];

@@ -34,4 +34,17 @@ void main() {
   test('シグナルが無ければ空(無理に出さない)', () {
     expect(predictEmojis(context: '今日は良い天気', custom: custom), isEmpty);
   });
+
+  test('同じ絵文字の書き方の違いで二重に強くならない。よく使う 1 つが文脈の一致を引き離さない(2026-11-26)', () {
+    final custom = [EmojiInfo(name: 'neko', url: Uri.parse('https://example.test/neko.png'))];
+    final out = predictEmojis(
+      context: 'ねこ neko かわいい',
+      history: {':blob@.:': 500, ':blob:': 500, ':ok:': 20},
+      recent: const [':blob:', ':blob:', ':blob:'],
+      custom: custom,
+    );
+    // 文脈に名前が出ている :neko: は、履歴ばかりの :blob: に負けない。
+    expect(out.indexOf(':neko:'), lessThan(out.indexOf(':blob:')));
+    expect(out.where((e) => e == ':blob:').length, 1);
+  });
 }

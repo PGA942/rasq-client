@@ -13809,6 +13809,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get serversOpen => '서버 열기';
 
   @override
+  String get serversMenuSignup => '이 서버에 가입';
+
+  @override
+  String get serversMenuLogin => '이 서버로 로그인';
+
+  @override
+  String get serversMenuBrowser => '브라우저에서 열기';
+
+  @override
   String serversUsers(String count) {
     return '$count명';
   }

@@ -342,10 +342,20 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
           if (stickers == null) _EmojiIndexProgressLine(key: const ValueKey('emoji.index'), accountKey: widget.accountKey),
           Expanded(
             key: const ValueKey('emoji.list'),
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(RasqSpacing.md, 0, RasqSpacing.md, 12),
-              itemCount: rows.length,
-              itemBuilder: (_, i) => rows[i](),
+            // 中で下へ引っ張ると、サーバーの絵文字を全部読み直す(ユーザー指定 2026-11-26「Misskey の絵文字ピッカーを全リロード可能に」)。
+            child: RefreshIndicator(
+              key: const ValueKey('emoji.refresh'),
+              onRefresh: () async {
+                ref.invalidate(customEmojisProvider);
+                ref.invalidate(customEmojisForProvider(widget.accountKey));
+                await ref.read(customEmojisForProvider(widget.accountKey).future).catchError((_) => const <EmojiInfo>[]);
+              },
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(RasqSpacing.md, 0, RasqSpacing.md, 12),
+                itemCount: rows.length,
+                itemBuilder: (_, i) => rows[i](),
+              ),
             ),
           ),
           if (hasEdgeHandle && onTop) KeyedSubtree(key: const ValueKey('emoji.handle.bottom'), child: _edgeHandle(context)), // バーが上 → ハンドルは下

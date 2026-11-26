@@ -13759,6 +13759,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get serversOpen => 'サーバーを開く';
 
   @override
+  String get serversMenuSignup => 'このサーバーに登録';
+
+  @override
+  String get serversMenuLogin => 'このサーバーでログイン';
+
+  @override
+  String get serversMenuBrowser => 'ブラウザで開く';
+
+  @override
   String serversUsers(String count) {
     return '$count 人';
   }
