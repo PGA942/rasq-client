@@ -4045,6 +4045,97 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dmLastMessageHidden => '无法显示此消息';
 
   @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => '导出';
+
+  @override
+  String get exEditOpenFailed => '无法打开视频';
+
+  @override
+  String get exEditNeedVideo => '至少需要一个视频对象';
+
+  @override
+  String exEditExportFailed(String error) {
+    return '导出失败:$error';
+  }
+
+  @override
+  String get exEditPlay => '播放 / 暂停';
+
+  @override
+  String get exEditAddVideo => '添加视频';
+
+  @override
+  String get exEditAddAudio => '添加音频';
+
+  @override
+  String get exEditAddFilter => '添加滤镜';
+
+  @override
+  String get exEditFilter => '色彩校正';
+
+  @override
+  String get exEditSceneBlur => '整体模糊';
+
+  @override
+  String get exEditBlurOff => '无';
+
+  @override
+  String get exEditZoomIn => '放大时间轴';
+
+  @override
+  String get exEditZoomOut => '缩小时间轴';
+
+  @override
+  String exEditLayer(int n) {
+    return '图层$n';
+  }
+
+  @override
+  String get exEditSplitAudio => '分离音频';
+
+  @override
+  String get exEditDelete => '删除对象';
+
+  @override
+  String get exEditLength => '长度(秒)';
+
+  @override
+  String get exEditSourceIn => '素材起点(秒)';
+
+  @override
+  String get exEditOpacity => '不透明度';
+
+  @override
+  String get exEditScale => '缩放';
+
+  @override
+  String get exEditX => 'X 坐标';
+
+  @override
+  String get exEditY => 'Y 坐标';
+
+  @override
+  String get exEditChromaKey => '色键(去除绿色)';
+
+  @override
+  String get exEditVolume => '音量';
+
+  @override
+  String get exEditBrightness => '亮度';
+
+  @override
+  String get exEditContrast => '对比度';
+
+  @override
+  String get exEditSaturation => '饱和度';
+
+  @override
+  String get exEditOpenFromEditor => '在 ExEdit 中编辑';
+
+  @override
   String get headerHintFromHeader => '来自页眉';
 
   @override
@@ -26670,6 +26761,97 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dmLastMessageHidden => '無法顯示此訊息';
+
+  @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => '匯出';
+
+  @override
+  String get exEditOpenFailed => '無法開啟影片';
+
+  @override
+  String get exEditNeedVideo => '至少需要一個影片物件';
+
+  @override
+  String exEditExportFailed(String error) {
+    return '匯出失敗:$error';
+  }
+
+  @override
+  String get exEditPlay => '播放 / 暫停';
+
+  @override
+  String get exEditAddVideo => '新增影片';
+
+  @override
+  String get exEditAddAudio => '新增音訊';
+
+  @override
+  String get exEditAddFilter => '新增濾鏡';
+
+  @override
+  String get exEditFilter => '色彩校正';
+
+  @override
+  String get exEditSceneBlur => '整體模糊';
+
+  @override
+  String get exEditBlurOff => '無';
+
+  @override
+  String get exEditZoomIn => '放大時間軸';
+
+  @override
+  String get exEditZoomOut => '縮小時間軸';
+
+  @override
+  String exEditLayer(int n) {
+    return '圖層$n';
+  }
+
+  @override
+  String get exEditSplitAudio => '分離音訊';
+
+  @override
+  String get exEditDelete => '刪除物件';
+
+  @override
+  String get exEditLength => '長度(秒)';
+
+  @override
+  String get exEditSourceIn => '素材起點(秒)';
+
+  @override
+  String get exEditOpacity => '不透明度';
+
+  @override
+  String get exEditScale => '縮放';
+
+  @override
+  String get exEditX => 'X 座標';
+
+  @override
+  String get exEditY => 'Y 座標';
+
+  @override
+  String get exEditChromaKey => '色鍵(去除綠色)';
+
+  @override
+  String get exEditVolume => '音量';
+
+  @override
+  String get exEditBrightness => '亮度';
+
+  @override
+  String get exEditContrast => '對比度';
+
+  @override
+  String get exEditSaturation => '飽和度';
+
+  @override
+  String get exEditOpenFromEditor => '在 ExEdit 中編輯';
 
   @override
   String get headerHintFromHeader => '來自橫幅';

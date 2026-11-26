@@ -1056,6 +1056,49 @@
   "dmYouPrefix": "나: ",
   "dmMediaPlaceholder": "[미디어]",
   "dmLastMessageHidden": "이 메시지는 표시할 수 없습니다",
+  "exEditTitle": "ExEdit",
+  "exEditExport": "내보내기",
+  "exEditOpenFailed": "동영상을 열 수 없습니다",
+  "exEditNeedVideo": "동영상 오브젝트가 하나 이상 필요합니다",
+  "exEditExportFailed": "내보내지 못했습니다: {error}",
+  "@exEditExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exEditPlay": "재생 / 일시정지",
+  "exEditAddVideo": "동영상 추가",
+  "exEditAddAudio": "오디오 추가",
+  "exEditAddFilter": "필터 추가",
+  "exEditFilter": "색 보정",
+  "exEditSceneBlur": "장면 전체 흐림",
+  "exEditBlurOff": "없음",
+  "exEditZoomIn": "타임라인 확대",
+  "exEditZoomOut": "타임라인 축소",
+  "exEditLayer": "레이어{n}",
+  "@exEditLayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exEditSplitAudio": "오디오 분리",
+  "exEditDelete": "오브젝트 삭제",
+  "exEditLength": "길이(초)",
+  "exEditSourceIn": "소재 시작(초)",
+  "exEditOpacity": "불투명도",
+  "exEditScale": "확대율",
+  "exEditX": "X 좌표",
+  "exEditY": "Y 좌표",
+  "exEditChromaKey": "크로마키(녹색 제거)",
+  "exEditVolume": "음량",
+  "exEditBrightness": "밝기",
+  "exEditContrast": "대비",
+  "exEditSaturation": "채도",
+  "exEditOpenFromEditor": "ExEdit에서 편집",
   "headerHintFromHeader": "헤더에서",
   "headerHintUnlinkedTitle": "보고 있던 SNS 계정과 연결되어 있지 않습니다",
   "headerHintUnlinkedText": "{account}의 헤더에 이 RASQ 계정이 적혀 있었지만, 이 계정은 {account}을(를) 연결하지 않았습니다. 헤더에는 누구나 핸들을 쓸 수 있으므로 본인의 것이 아닐 수 있습니다.",

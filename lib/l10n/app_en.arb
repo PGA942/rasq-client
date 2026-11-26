@@ -1110,6 +1110,49 @@
   "dmYouPrefix": "You: ",
   "dmMediaPlaceholder": "[Media]",
   "dmLastMessageHidden": "This message can't be shown",
+  "exEditTitle": "ExEdit",
+  "exEditExport": "Export",
+  "exEditOpenFailed": "Couldn't open the video",
+  "exEditNeedVideo": "At least one video object is needed",
+  "exEditExportFailed": "Export failed: {error}",
+  "@exEditExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exEditPlay": "Play / pause",
+  "exEditAddVideo": "Add video",
+  "exEditAddAudio": "Add audio",
+  "exEditAddFilter": "Add filter",
+  "exEditFilter": "Color correction",
+  "exEditSceneBlur": "Scene blur",
+  "exEditBlurOff": "None",
+  "exEditZoomIn": "Zoom in",
+  "exEditZoomOut": "Zoom out",
+  "exEditLayer": "Layer {n}",
+  "@exEditLayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exEditSplitAudio": "Split audio",
+  "exEditDelete": "Delete object",
+  "exEditLength": "Length (s)",
+  "exEditSourceIn": "Source in (s)",
+  "exEditOpacity": "Opacity",
+  "exEditScale": "Scale",
+  "exEditX": "X",
+  "exEditY": "Y",
+  "exEditChromaKey": "Chroma key (remove green)",
+  "exEditVolume": "Volume",
+  "exEditBrightness": "Brightness",
+  "exEditContrast": "Contrast",
+  "exEditSaturation": "Saturation",
+  "exEditOpenFromEditor": "Edit in ExEdit",
   "headerHintFromHeader": "from header",
   "headerHintUnlinkedTitle": "Not linked to the SNS account you were viewing",
   "headerHintUnlinkedText": "The header of {account} named this RASQ account, but this account hasn't linked {account}. Anyone can write a handle into a header, so it may not belong to that person.",

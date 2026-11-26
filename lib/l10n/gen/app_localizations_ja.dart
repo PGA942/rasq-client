@@ -4074,6 +4074,97 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dmLastMessageHidden => 'このメッセージは表示できません';
 
   @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => '書き出す';
+
+  @override
+  String get exEditOpenFailed => '動画を開けませんでした';
+
+  @override
+  String get exEditNeedVideo => '動画のオブジェクトが 1 つ以上要ります';
+
+  @override
+  String exEditExportFailed(String error) {
+    return '書き出せませんでした: $error';
+  }
+
+  @override
+  String get exEditPlay => '再生 / 一時停止';
+
+  @override
+  String get exEditAddVideo => '動画を足す';
+
+  @override
+  String get exEditAddAudio => '音声を足す';
+
+  @override
+  String get exEditAddFilter => 'フィルタを足す';
+
+  @override
+  String get exEditFilter => '色の補正';
+
+  @override
+  String get exEditSceneBlur => 'シーン全体のぼかし';
+
+  @override
+  String get exEditBlurOff => 'なし';
+
+  @override
+  String get exEditZoomIn => 'タイムラインを広げる';
+
+  @override
+  String get exEditZoomOut => 'タイムラインを縮める';
+
+  @override
+  String exEditLayer(int n) {
+    return 'レイヤー$n';
+  }
+
+  @override
+  String get exEditSplitAudio => '音声を分離';
+
+  @override
+  String get exEditDelete => 'オブジェクトを消す';
+
+  @override
+  String get exEditLength => '長さ(秒)';
+
+  @override
+  String get exEditSourceIn => '素材の開始(秒)';
+
+  @override
+  String get exEditOpacity => '透明度';
+
+  @override
+  String get exEditScale => '拡大率';
+
+  @override
+  String get exEditX => 'X 座標';
+
+  @override
+  String get exEditY => 'Y 座標';
+
+  @override
+  String get exEditChromaKey => 'クロマキー(緑を抜く)';
+
+  @override
+  String get exEditVolume => '音量';
+
+  @override
+  String get exEditBrightness => '明るさ';
+
+  @override
+  String get exEditContrast => 'コントラスト';
+
+  @override
+  String get exEditSaturation => '彩度';
+
+  @override
+  String get exEditOpenFromEditor => 'ExEdit で編集';
+
+  @override
   String get headerHintFromHeader => 'ヘッダーから';
 
   @override

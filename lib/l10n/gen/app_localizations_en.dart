@@ -4285,6 +4285,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dmLastMessageHidden => 'This message can\'t be shown';
 
   @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => 'Export';
+
+  @override
+  String get exEditOpenFailed => 'Couldn\'t open the video';
+
+  @override
+  String get exEditNeedVideo => 'At least one video object is needed';
+
+  @override
+  String exEditExportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get exEditPlay => 'Play / pause';
+
+  @override
+  String get exEditAddVideo => 'Add video';
+
+  @override
+  String get exEditAddAudio => 'Add audio';
+
+  @override
+  String get exEditAddFilter => 'Add filter';
+
+  @override
+  String get exEditFilter => 'Color correction';
+
+  @override
+  String get exEditSceneBlur => 'Scene blur';
+
+  @override
+  String get exEditBlurOff => 'None';
+
+  @override
+  String get exEditZoomIn => 'Zoom in';
+
+  @override
+  String get exEditZoomOut => 'Zoom out';
+
+  @override
+  String exEditLayer(int n) {
+    return 'Layer $n';
+  }
+
+  @override
+  String get exEditSplitAudio => 'Split audio';
+
+  @override
+  String get exEditDelete => 'Delete object';
+
+  @override
+  String get exEditLength => 'Length (s)';
+
+  @override
+  String get exEditSourceIn => 'Source in (s)';
+
+  @override
+  String get exEditOpacity => 'Opacity';
+
+  @override
+  String get exEditScale => 'Scale';
+
+  @override
+  String get exEditX => 'X';
+
+  @override
+  String get exEditY => 'Y';
+
+  @override
+  String get exEditChromaKey => 'Chroma key (remove green)';
+
+  @override
+  String get exEditVolume => 'Volume';
+
+  @override
+  String get exEditBrightness => 'Brightness';
+
+  @override
+  String get exEditContrast => 'Contrast';
+
+  @override
+  String get exEditSaturation => 'Saturation';
+
+  @override
+  String get exEditOpenFromEditor => 'Edit in ExEdit';
+
+  @override
   String get headerHintFromHeader => 'from header';
 
   @override

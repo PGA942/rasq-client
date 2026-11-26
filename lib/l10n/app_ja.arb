@@ -4415,6 +4415,132 @@
   "@dmLastMessageHidden": {
     "description": "DM 一覧の最新の 1 行: 見守りで見せない本文の代わり"
   },
+  "exEditTitle": "ExEdit",
+  "@exEditTitle": {
+    "description": "ExEdit モードの見出し"
+  },
+  "exEditExport": "書き出す",
+  "@exEditExport": {
+    "description": "書き出しのボタン"
+  },
+  "exEditOpenFailed": "動画を開けませんでした",
+  "@exEditOpenFailed": {
+    "description": "開けないとき"
+  },
+  "exEditNeedVideo": "動画のオブジェクトが 1 つ以上要ります",
+  "@exEditNeedVideo": {
+    "description": "動画が無いとき"
+  },
+  "exEditExportFailed": "書き出せませんでした: {error}",
+  "@exEditExportFailed": {
+    "description": "書き出しの失敗",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exEditPlay": "再生 / 一時停止",
+  "@exEditPlay": {
+    "description": "ボタン"
+  },
+  "exEditAddVideo": "動画を足す",
+  "@exEditAddVideo": {
+    "description": "ボタン"
+  },
+  "exEditAddAudio": "音声を足す",
+  "@exEditAddAudio": {
+    "description": "ボタン"
+  },
+  "exEditAddFilter": "フィルタを足す",
+  "@exEditAddFilter": {
+    "description": "ボタン"
+  },
+  "exEditFilter": "色の補正",
+  "@exEditFilter": {
+    "description": "フィルタのオブジェクトの名前"
+  },
+  "exEditSceneBlur": "シーン全体のぼかし",
+  "@exEditSceneBlur": {
+    "description": "ボタン"
+  },
+  "exEditBlurOff": "なし",
+  "@exEditBlurOff": {
+    "description": "ぼかしなし"
+  },
+  "exEditZoomIn": "タイムラインを広げる",
+  "@exEditZoomIn": {
+    "description": "ボタン"
+  },
+  "exEditZoomOut": "タイムラインを縮める",
+  "@exEditZoomOut": {
+    "description": "ボタン"
+  },
+  "exEditLayer": "レイヤー{n}",
+  "@exEditLayer": {
+    "description": "レイヤーの番号",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exEditSplitAudio": "音声を分離",
+  "@exEditSplitAudio": {
+    "description": "ボタン"
+  },
+  "exEditDelete": "オブジェクトを消す",
+  "@exEditDelete": {
+    "description": "ボタン"
+  },
+  "exEditLength": "長さ(秒)",
+  "@exEditLength": {
+    "description": "効果"
+  },
+  "exEditSourceIn": "素材の開始(秒)",
+  "@exEditSourceIn": {
+    "description": "効果"
+  },
+  "exEditOpacity": "透明度",
+  "@exEditOpacity": {
+    "description": "効果"
+  },
+  "exEditScale": "拡大率",
+  "@exEditScale": {
+    "description": "効果"
+  },
+  "exEditX": "X 座標",
+  "@exEditX": {
+    "description": "効果"
+  },
+  "exEditY": "Y 座標",
+  "@exEditY": {
+    "description": "効果"
+  },
+  "exEditChromaKey": "クロマキー(緑を抜く)",
+  "@exEditChromaKey": {
+    "description": "効果"
+  },
+  "exEditVolume": "音量",
+  "@exEditVolume": {
+    "description": "効果"
+  },
+  "exEditBrightness": "明るさ",
+  "@exEditBrightness": {
+    "description": "効果"
+  },
+  "exEditContrast": "コントラスト",
+  "@exEditContrast": {
+    "description": "効果"
+  },
+  "exEditSaturation": "彩度",
+  "@exEditSaturation": {
+    "description": "効果"
+  },
+  "exEditOpenFromEditor": "ExEdit で編集",
+  "@exEditOpenFromEditor": {
+    "description": "動画の加工の画面のボタン"
+  },
   "headerHintFromHeader": "ヘッダーから",
   "@headerHintFromHeader": {
     "description": "SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足"

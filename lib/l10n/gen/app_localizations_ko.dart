@@ -4099,6 +4099,97 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dmLastMessageHidden => '이 메시지는 표시할 수 없습니다';
 
   @override
+  String get exEditTitle => 'ExEdit';
+
+  @override
+  String get exEditExport => '내보내기';
+
+  @override
+  String get exEditOpenFailed => '동영상을 열 수 없습니다';
+
+  @override
+  String get exEditNeedVideo => '동영상 오브젝트가 하나 이상 필요합니다';
+
+  @override
+  String exEditExportFailed(String error) {
+    return '내보내지 못했습니다: $error';
+  }
+
+  @override
+  String get exEditPlay => '재생 / 일시정지';
+
+  @override
+  String get exEditAddVideo => '동영상 추가';
+
+  @override
+  String get exEditAddAudio => '오디오 추가';
+
+  @override
+  String get exEditAddFilter => '필터 추가';
+
+  @override
+  String get exEditFilter => '색 보정';
+
+  @override
+  String get exEditSceneBlur => '장면 전체 흐림';
+
+  @override
+  String get exEditBlurOff => '없음';
+
+  @override
+  String get exEditZoomIn => '타임라인 확대';
+
+  @override
+  String get exEditZoomOut => '타임라인 축소';
+
+  @override
+  String exEditLayer(int n) {
+    return '레이어$n';
+  }
+
+  @override
+  String get exEditSplitAudio => '오디오 분리';
+
+  @override
+  String get exEditDelete => '오브젝트 삭제';
+
+  @override
+  String get exEditLength => '길이(초)';
+
+  @override
+  String get exEditSourceIn => '소재 시작(초)';
+
+  @override
+  String get exEditOpacity => '불투명도';
+
+  @override
+  String get exEditScale => '확대율';
+
+  @override
+  String get exEditX => 'X 좌표';
+
+  @override
+  String get exEditY => 'Y 좌표';
+
+  @override
+  String get exEditChromaKey => '크로마키(녹색 제거)';
+
+  @override
+  String get exEditVolume => '음량';
+
+  @override
+  String get exEditBrightness => '밝기';
+
+  @override
+  String get exEditContrast => '대비';
+
+  @override
+  String get exEditSaturation => '채도';
+
+  @override
+  String get exEditOpenFromEditor => 'ExEdit에서 편집';
+
+  @override
   String get headerHintFromHeader => '헤더에서';
 
   @override

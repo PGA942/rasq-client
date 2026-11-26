@@ -6726,6 +6726,180 @@ abstract class AppLocalizations {
   /// **'このメッセージは表示できません'**
   String get dmLastMessageHidden;
 
+  /// ExEdit モードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit'**
+  String get exEditTitle;
+
+  /// 書き出しのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出す'**
+  String get exEditExport;
+
+  /// 開けないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を開けませんでした'**
+  String get exEditOpenFailed;
+
+  /// 動画が無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'動画のオブジェクトが 1 つ以上要ります'**
+  String get exEditNeedVideo;
+
+  /// 書き出しの失敗
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出せませんでした: {error}'**
+  String exEditExportFailed(String error);
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'再生 / 一時停止'**
+  String get exEditPlay;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を足す'**
+  String get exEditAddVideo;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'音声を足す'**
+  String get exEditAddAudio;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'フィルタを足す'**
+  String get exEditAddFilter;
+
+  /// フィルタのオブジェクトの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'色の補正'**
+  String get exEditFilter;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'シーン全体のぼかし'**
+  String get exEditSceneBlur;
+
+  /// ぼかしなし
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get exEditBlurOff;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインを広げる'**
+  String get exEditZoomIn;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインを縮める'**
+  String get exEditZoomOut;
+
+  /// レイヤーの番号
+  ///
+  /// In ja, this message translates to:
+  /// **'レイヤー{n}'**
+  String exEditLayer(int n);
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'音声を分離'**
+  String get exEditSplitAudio;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'オブジェクトを消す'**
+  String get exEditDelete;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'長さ(秒)'**
+  String get exEditLength;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'素材の開始(秒)'**
+  String get exEditSourceIn;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'透明度'**
+  String get exEditOpacity;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'拡大率'**
+  String get exEditScale;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'X 座標'**
+  String get exEditX;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'Y 座標'**
+  String get exEditY;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'クロマキー(緑を抜く)'**
+  String get exEditChromaKey;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'音量'**
+  String get exEditVolume;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'明るさ'**
+  String get exEditBrightness;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'コントラスト'**
+  String get exEditContrast;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'彩度'**
+  String get exEditSaturation;
+
+  /// 動画の加工の画面のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit で編集'**
+  String get exEditOpenFromEditor;
+
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
   /// In ja, this message translates to:
