@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,11 +109,13 @@ void main() {
     expect(tester.getRect(find.byKey(const ValueKey('viewer.author.inline'))).left, greaterThan(back.right - 1));
     final center = tester.getCenter(find.byType(MediaViewerScreen)) - const Offset(0, 200);
     await tester.tapAt(center);
+    await tester.pump(kDoubleTapTimeout);
     await tester.pumpAndSettle();
     expect(find.byTooltip('戻る'), findsNothing);
     expect(manager.contains(viewerFowId), isFalse, reason: '上の操作と一緒に FOW も消える');
     expect(find.byKey(const ValueKey('viewer.author.inline')), findsNothing);
     await tester.tapAt(center);
+    await tester.pump(kDoubleTapTimeout);
     await tester.pumpAndSettle();
     expect(find.byTooltip('戻る'), findsOneWidget);
     expect(manager.contains(viewerFowId), isTrue);
