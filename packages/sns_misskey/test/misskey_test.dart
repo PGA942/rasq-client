@@ -580,6 +580,14 @@ void main() {
       expect((await s.customEmojis()).single.category, 'cats');
     });
 
+    test('ノートの絵文字 (D-706): ほかのサーバーの絵文字を name と name@host の両方で引ける', () {
+      final p = MisskeyMappers.note({...note('n9'), 'text': ':ki_kyuji: :kamo@remote.test:', 'emojis': {'ki_kyuji@remote.test': 'https://remote.test/e/ki.png', 'kamo': 'https://remote.test/e/kamo.png', 'bad': 'javascript:x'}}, viewer: viewer, host: 'misskey.test');
+      expect(p.emojis['ki_kyuji'].toString(), 'https://remote.test/e/ki.png');
+      expect(p.emojis['ki_kyuji@remote.test'].toString(), 'https://remote.test/e/ki.png');
+      expect(p.emojis['kamo'].toString(), 'https://remote.test/e/kamo.png');
+      expect(p.emojis.containsKey('bad'), isFalse);
+    });
+
     test('絵文字の一覧を読めなかったら覚えずに読み直す (D-703)', () async {
       var calls = 0;
       final c = MockClient((req) async {

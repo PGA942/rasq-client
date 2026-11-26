@@ -151,6 +151,7 @@ abstract final class MisskeyMappers {
         localOnly: inner.localOnly,
         reactions: inner.reactions,
         reactionEmojis: inner.reactionEmojis,
+        emojis: inner.emojis,
         myReaction: inner.myReaction,
         reactionAcceptance: inner.reactionAcceptance,
         url: inner.url,
@@ -192,6 +193,8 @@ abstract final class MisskeyMappers {
         for (final e in reactionEmojis.entries)
           if (e.value is String) ':${e.key}:': Uri.parse(e.value as String),
       },
+      // 本文の絵文字 (D-706): ほかのサーバーのノートは、そのサーバーの絵文字を `emojis` に持ってくる(キーは `name` か `name@host`)。
+      emojis: noteEmojis(j['emojis']),
       myReaction: j['myReaction'] as String?,
       // 「いいねのみ」のノート (D-321): ホストがチップとピッカーを出さない。
       reactionAcceptance: j['reactionAcceptance'] as String?,
@@ -307,6 +310,21 @@ abstract final class MisskeyMappers {
       achievementId: type == 'achievementEarned' && j['achievement'] is String ? j['achievement'] as String : null,
       reactionsByActor: byActor,
     );
+  }
+
+  /// ノートの `emojis`(`{name: url}` / `{name@host: url}`)→ `name` と `name@host` の両方で引ける表 (D-706)。
+  static Map<String, Uri> noteEmojis(Object? v) {
+    final out = <String, Uri>{};
+    if (v is! Map) return out;
+    for (final e in v.entries) {
+      final u = e.value is String ? Uri.tryParse(e.value as String) : null;
+      if (u == null || !(u.isScheme('https') || u.isScheme('http'))) continue;
+      final key = '${e.key}';
+      out[key] = u;
+      final bare = key.split('@').first;
+      out.putIfAbsent(bare, () => u);
+    }
+    return out;
   }
 
   static Uri? _uri(Object? v) => v is String && v.isNotEmpty ? Uri.tryParse(v) : null;

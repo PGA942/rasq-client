@@ -22,7 +22,21 @@ import 'mfm/mfm_parser.dart';
 abstract final class InlineSpans {
   /// 描くときに、表([emojis])にまだ無いサーバーの絵文字のショートコードを知らせる先 (D-703)。[EmojiCache] が置き、問い合わせる。
   /// 前は TL の読み込みのときに本文の分だけを問い合わせていたので、通知・プロフィールの項目などの絵文字は、TL で一度見たものしか出なかった。
-  static void Function(String shortcode)? onMissingEmoji;
+  /// [table] は描いていた表(持ち主の印から、どのアカウントのサーバーへ問い合わせるかが決まる、D-706)。
+  static void Function(String shortcode, Map<String, Uri?> table)? onMissingEmoji;
+
+  /// 重ねて作った表 → もとの表(人の絵文字を重ねた名前の表など)。足りない絵文字は、もとの表の持ち主へ知らせる (D-706)。
+  static final _baseTable = Expando<Map<String, Uri?>>('emojiBaseTable');
+
+  static Map<String, Uri?> _rootOf(Map<String, Uri?> t) {
+    var x = t;
+    for (var i = 0; i < 4; i++) {
+      final b = _baseTable[x];
+      if (b == null) break;
+      x = b;
+    }
+    return x;
+  }
 
   static final _emojiToken = RegExp(r':([A-Za-z0-9_+-]+)(@[A-Za-z0-9.-]+)?:');
 
@@ -55,7 +69,11 @@ abstract final class InlineSpans {
   /// ([UserSummary.emojis]、リモートの人の認証マークなど)を重ねる。持ってきた絵文字が無ければ [emojis] をそのまま使う
   /// (新しい表を作らない = 行の覚えを壊さない)。[bold] なら文字を太字に。
   static List<RasqSpan> name(UserSummary user, {Map<String, Uri?> emojis = const {}, bool bold = false}) {
-    final all = user.emojis.isEmpty ? emojis : {...emojis, ...user.emojis};
+    var all = emojis;
+    if (user.emojis.isNotEmpty) {
+      all = {...emojis, ...user.emojis};
+      _baseTable[all] = emojis;
+    }
     final spans = parse(user.displayName, emojis: all);
     return bold ? [for (final s in spans) s is RasqTextSpan ? s.copyWith(bold: true) : s] : spans;
   }
@@ -138,7 +156,7 @@ class _Converter {
         final code = p['name'] as String;
         // `:name@host:` / `:name@.:` はローカルキャッシュの `name` にフォールバック。
         final bare = code.split('@').first;
-        if (!emojis.containsKey(code) && !emojis.containsKey(bare)) InlineSpans.onMissingEmoji?.call(bare);
+        if (!emojis.containsKey(code) && !emojis.containsKey(bare)) InlineSpans.onMissingEmoji?.call(bare, InlineSpans._rootOf(emojis));
         return [RasqEmojiSpan(shortcode: code, url: emojis[code] ?? emojis[bare])];
       case 'unicodeEmoji':
         return [text(p['emoji'] as String)];

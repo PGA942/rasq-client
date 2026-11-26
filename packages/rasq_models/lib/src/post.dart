@@ -63,6 +63,7 @@ class Post {
     this.directToIds = const [],
     this.reactions = const {},
     this.reactionEmojis = const {},
+    this.emojis = const {},
     this.myReaction,
     this.reactionAcceptance,
     this.source = PostSource.note,
@@ -112,6 +113,10 @@ class Post {
   /// Image URLs for custom-emoji reactions keyed by reaction string.
   final Map<String, Uri> reactionEmojis;
 
+  /// 本文と注釈のカスタム絵文字(ショートコード → 画像の URL、D-706)。ほかのサーバーの投稿の絵文字は、そのサーバーの
+  /// 一覧に無いので投稿が持ってくる(Misskey のノートの `emojis`)。ショートコードは `name` と `name@host` の両方で引ける。
+  final Map<String, Uri> emojis;
+
   /// Viewer's own reaction, if any.
   final String? myReaction;
 
@@ -150,6 +155,7 @@ class Post {
         directToIds: directToIds,
         reactions: reactions,
         reactionEmojis: reactionEmojis,
+        emojis: emojis,
         myReaction: myReaction,
         reactionAcceptance: reactionAcceptance,
         source: source,

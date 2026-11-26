@@ -132,6 +132,7 @@ abstract final class SnsWire {
         if (p.directToIds.isNotEmpty) 'directToIds': p.directToIds,
         if (p.reactions.isNotEmpty) 'reactions': p.reactions,
         if (p.reactionEmojis.isNotEmpty) 'reactionEmojis': {for (final e in p.reactionEmojis.entries) e.key: e.value.toString()},
+        if (p.emojis.isNotEmpty) 'emojis': {for (final e in p.emojis.entries) e.key: e.value.toString()},
         'myReaction': ?p.myReaction,
         'reactionAcceptance': ?p.reactionAcceptance,
         if (p.source != PostSource.note) 'source': p.source.name,
@@ -162,6 +163,7 @@ abstract final class SnsWire {
           for (final e in ((j['reactionEmojis'] as Map?) ?? const {}).entries)
             if (e.value is String && Uri.tryParse(e.value as String) != null) '${e.key}': Uri.parse(e.value as String),
         },
+        emojis: emojisFrom(j['emojis']),
         myReaction: j['myReaction'] as String?,
         reactionAcceptance: j['reactionAcceptance'] as String?,
         source: PostSource.values.asNameMap()['${j['source']}'] ?? PostSource.note,

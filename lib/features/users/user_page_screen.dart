@@ -66,7 +66,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
   /// 自己紹介と項目の絵文字 (D-703): 閲覧中のサーバーの絵文字に、その人が持ってきた絵文字(リモートの人の分)を重ねる。
   Map<String, Uri?> _emojisOf(UserSummary u) {
     final server = ref.watch(emojiCacheProvider);
-    return u.emojis.isEmpty ? server : {...server, ...u.emojis};
+    return u.emojis.isEmpty ? server : withEmojiOwner({...server, ...u.emojis}, server);
   }
 
   bool _showRestricted = false;

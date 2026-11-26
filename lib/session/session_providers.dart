@@ -521,54 +521,47 @@ final _meProvider = FutureProvider<UserSummary?>((ref) async {
 
 /// Custom-emoji URL cache shared by all rows; missing shortcodes are fetched
 /// lazily through the session and the map is updated in place.
-class EmojiCache extends Notifier<Map<String, Uri?>> {
+/// サーバーの絵文字の表の問い合わせ (D-703 / D-706)。いまのアカウント([EmojiCache])とアカウントごと([AccountEmojiCache])で共有。
+mixin _EmojiResolver on AnyNotifier<Map<String, Uri?>, Map<String, Uri?>> {
   final Set<String> _inflight = {};
 
-  /// 見つからなかった時刻 (D-703)。見つからない(null)も覚えるが、[retryAfter] を過ぎたらもう一度問い合わせる
+  /// 見つからなかった時刻 (D-703)。見つからない(null)も覚えるが、[EmojiCache.retryAfter] を過ぎたらもう一度問い合わせる
   /// (サーバーの絵文字の一覧を読めなかった / あとで足された絵文字が、アプリを閉じるまで出ないままにならないように)。
   final Map<String, DateTime> _missedAt = {};
-  static const retryAfter = Duration(minutes: 3);
 
-  @override
-  Map<String, Uri?> build() {
-    ref.watch(currentAccountProvider); // reset per account
+  /// 解けた分をまとめて 1 回で入れる(D-550: 前は 1 つ解けるごとに state を替え、表示中の行が全部その数だけ作り直されていた)。
+  final Map<String, Uri?> _pending = {};
+  bool _flushQueued = false;
+
+  SnsSession? get _session;
+
+  void _reset() {
     _inflight.clear();
     _pending.clear();
     _missedAt.clear();
-    // 描くときに足りない絵文字を問い合わせる (D-703)。
-    void missing(String code) {
-      try {
-        request([code]);
-      } catch (_) {
-        // 捨てた入れ物(テストの後片付けなど)からは問い合わせない。
-      }
-    }
-
-    InlineSpans.onMissingEmoji = missing;
-    ref.onDispose(() {
-      if (InlineSpans.onMissingEmoji == missing) InlineSpans.onMissingEmoji = null;
-    });
-    return const {};
   }
 
   void request(Iterable<String> shortcodes) {
-    final session = ref.read(currentSnsSessionProvider);
+    final session = _session;
     if (session == null) return;
     final now = DateTime.now();
     for (final code in shortcodes) {
       if (code.isEmpty || _inflight.contains(code)) continue;
       if (state.containsKey(code)) {
         final missed = state[code] == null ? _missedAt[code] : null;
-        if (missed == null || now.difference(missed) < retryAfter) continue;
+        if (missed == null || now.difference(missed) < EmojiCache.retryAfter) continue;
       }
       _inflight.add(code);
       session.emojiUrl(code).then((u) => _resolved(code, u)).catchError((_) => _resolved(code, null));
     }
   }
 
-  /// 解けた分をまとめて 1 回で入れる(D-550: 前は 1 つ解けるごとに state を替え、表示中の行が全部その数だけ作り直されていた)。
-  final Map<String, Uri?> _pending = {};
-  bool _flushQueued = false;
+  /// 描くときに足りない絵文字の知らせ (D-703)。捨てた入れ物(テストの後片付けなど)からは問い合わせない。
+  void _missing(String code) {
+    try {
+      request([code]);
+    } catch (_) {}
+  }
 
   void _resolved(String code, Uri? url) {
     _inflight.remove(code);
@@ -583,10 +576,87 @@ class EmojiCache extends Notifier<Map<String, Uri?>> {
     scheduleMicrotask(() {
       _flushQueued = false;
       if (_pending.isEmpty) return;
-      state = {...state, ..._pending};
+      final next = {...state, ..._pending};
       _pending.clear();
+      emojiTableOwners[next] = _missing;
+      state = next;
     });
   }
+}
+
+/// 絵文字の表 → 足りない絵文字を問い合わせる先 (D-706)。表を描くときに [InlineSpans.onMissingEmoji] が引く
+/// (アカウントごとの表なら、そのアカウントのサーバーへ問い合わせる)。無ければいまのアカウントへ。
+final emojiTableOwners = Expando<void Function(String)>('emojiTableOwner');
+
+/// [table] から引けなかったら [owner] の表の問い合わせ先へ知らせる、という印を付けて返す(投稿の絵文字を重ねた表など)。
+Map<String, Uri?> withEmojiOwner(Map<String, Uri?> table, Map<String, Uri?> owner) {
+  final o = emojiTableOwners[owner];
+  if (o != null && !identical(table, owner)) emojiTableOwners[table] = o;
+  return table;
+}
+
+/// いまのアカウントのサーバーの絵文字の表。
+class EmojiCache extends Notifier<Map<String, Uri?>> with _EmojiResolver {
+  static const retryAfter = Duration(minutes: 3);
+
+  @override
+  SnsSession? get _session => ref.read(currentSnsSessionProvider);
+
+  @override
+  Map<String, Uri?> build() {
+    ref.watch(currentAccountProvider); // reset per account
+    _reset();
+    // 描くときに足りない絵文字を問い合わせる (D-703)。表に持ち主の印が無ければ、いまのアカウントへ。
+    void missing(String code, Map<String, Uri?> table) => (emojiTableOwners[table] ?? _missing)(code);
+    InlineSpans.onMissingEmoji = missing;
+    ref.onDispose(() {
+      if (InlineSpans.onMissingEmoji == missing) InlineSpans.onMissingEmoji = null;
+    });
+    final empty = <String, Uri?>{};
+    emojiTableOwners[empty] = _missing;
+    return empty;
+  }
+}
+
+/// あるアカウントのサーバーの絵文字の表 (D-706)。いまのアカウントでない投稿(スレッドの見出しでアカウントを切り替えた /
+/// 総合 TL / ほかのアカウントの通知)は、その投稿のアカウントのサーバーで引く(前はいまのアカウントのサーバーで引いて出なかった)。
+class AccountEmojiCache extends Notifier<Map<String, Uri?>> with _EmojiResolver {
+  AccountEmojiCache(this.account);
+  final String account;
+
+  @override
+  SnsSession? get _session => ref.read(sessionForAccountProvider(account));
+
+  @override
+  Map<String, Uri?> build() {
+    ref.watch(sessionForAccountProvider(account));
+    _reset();
+    final empty = <String, Uri?>{};
+    emojiTableOwners[empty] = _missing;
+    return empty;
+  }
+}
+
+final accountEmojiCacheProvider = NotifierProvider.family<AccountEmojiCache, Map<String, Uri?>, String>(AccountEmojiCache.new);
+
+/// 投稿を描く絵文字の表 (D-706): その投稿のアカウントのサーバーの表に、投稿が持ってきた絵文字(ほかのサーバーの分)を重ねる。
+/// 重ねた表は投稿の絵文字ごとに覚え、もとの表が替わらない限り同じものを返す(行の覚えを壊さない)。
+Map<String, Uri?> watchPostEmojis(WidgetRef ref, Post post) {
+  final base = watchEmojisFor(ref, post.account);
+  if (post.emojis.isEmpty) return base;
+  final hit = _postEmojiMemo[post.emojis];
+  if (hit != null && identical(hit.$1, base)) return hit.$2;
+  final merged = withEmojiOwner({...base, ...post.emojis}, base);
+  _postEmojiMemo[post.emojis] = (base, merged);
+  return merged;
+}
+
+final _postEmojiMemo = Expando<(Map<String, Uri?>, Map<String, Uri?>)>('postEmojis');
+
+/// [account] の投稿を描くための絵文字の表 (D-706): いまのアカウントならその表、ほかのアカウントならそのアカウントの表。
+Map<String, Uri?> watchEmojisFor(WidgetRef ref, AccountId account) {
+  final current = ref.watch(currentAccountProvider);
+  return current == null || current == account ? ref.watch(emojiCacheProvider) : ref.watch(accountEmojiCacheProvider(account.key));
 }
 
 final emojiCacheProvider = NotifierProvider<EmojiCache, Map<String, Uri?>>(EmojiCache.new);

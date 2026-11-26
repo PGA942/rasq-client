@@ -392,7 +392,7 @@ class _SystemTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     // 見出しと本文の絵文字 (D-695): サーバーの絵文字に、通知が持ってきた絵文字を重ねる。
-    final emojis = notificationEmojis(ref.watch(emojiCacheProvider), item);
+    final emojis = notificationEmojis(watchEmojisFor(ref, item.account), item);
     final l = context.l10n;
     final type = item.misskeyType;
     final title = switch (type) {
@@ -478,7 +478,7 @@ class _ActionTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final tokens = RasqTokens.of(context);
-    final emojis = notificationEmojis(ref.watch(emojiCacheProvider), item);
+    final emojis = notificationEmojis(watchEmojisFor(ref, item.account), item);
     final l10n = context.l10n;
     final reactions = (item.reactionsByActor.isNotEmpty ? item.reactionsByActor.values : [?item.reaction]).toSet();
     final (icon, color, sentence) = switch (item.kind) {
@@ -538,7 +538,7 @@ class _Reaction extends StatelessWidget {
       final url = remote[code] ?? remote[code.replaceAll('@.', '')] ?? emojis[code] ?? emojis[code.replaceAll('@.', '')];
       // まだ問い合わせていないサーバーの絵文字 (D-703): 問い合わせる(届けば表が替わって描き直す)。ほかのサーバーの絵文字は投稿の reactionEmojis から。
       final bare = code.replaceAll('@.', '');
-      if (url == null && !bare.contains('@') && !emojis.containsKey(bare)) InlineSpans.onMissingEmoji?.call(bare);
+      if (url == null && !bare.contains('@') && !emojis.containsKey(bare)) InlineSpans.onMissingEmoji?.call(bare, emojis);
       return url == null ? Text(r, style: RasqTypography.caption) : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, url.toString(), height: size, errorBuilder: (_, _, _) => Text(r, style: RasqTypography.caption));
     }
     // 画像の URL (D-695: プラグインの通知のアイコン)。
@@ -551,7 +551,7 @@ class _Reaction extends StatelessWidget {
 }
 
 /// 通知の絵文字 (D-695): 閲覧中のサーバーの絵文字に、通知が持ってきた絵文字(プラグインの `emojis`)を重ねる。
-Map<String, Uri?> notificationEmojis(Map<String, Uri?> server, NotificationItem item) => item.emojis.isEmpty ? server : {...server, ...item.emojis};
+Map<String, Uri?> notificationEmojis(Map<String, Uri?> server, NotificationItem item) => item.emojis.isEmpty ? server : withEmojiOwner({...server, ...item.emojis}, server);
 
 /// 通知の頭のアイコン (D-695)。SNS プラグインが決めたアイコン([NotificationItem.icon]: 絵文字・`:name:`・画像の URL)、
 /// 無ければリアクション 1 つの通知はその絵文字、どちらも無ければ種類ごとのアイコン([fallback])。
@@ -593,11 +593,11 @@ class _FollowTile extends ConsumerWidget {
     };
     final st = (u == null || viewer == null) ? const FollowState() : ref.watch(followStateOfProvider((viewer: viewer.key, user: '${viewer.kind.name}:${viewer.instance}:${u.id}')));
     return Row(children: [
-      NotificationLeadIcon(item: item, fallback: icon, color: scheme.primary, emojis: notificationEmojis(ref.watch(emojiCacheProvider), item)),
+      NotificationLeadIcon(item: item, fallback: icon, color: scheme.primary, emojis: notificationEmojis(watchEmojisFor(ref, item.account), item)),
       const SizedBox(width: RasqSpacing.md),
       if (u != null) RasqAvatar(key: ValueKey('notif.avatar.${item.id}'), imageUrl: u.avatarUrl, size: RasqSizes.avatarMd, fallbackLabel: u.displayName, onTap: () => context.pushUser(u, account: item.account.key)),
       const SizedBox(width: RasqSpacing.sm),
-      Expanded(child: RasqRichText(_boldNameSpans(l10n, sentence, [?u], ref.watch(emojiCacheProvider)), style: RasqTypography.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
+      Expanded(child: RasqRichText(_boldNameSpans(l10n, sentence, [?u], watchEmojisFor(ref, item.account)), style: RasqTypography.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
       if (u != null && item.kind != NotificationKind.followRequest) RasqTogglePillButton(label: l10n.notificationsFollowButton, activeLabel: l10n.notificationsFollowingButton, active: st.following, onPressed: () => ref.read(userListHelperProvider).toggleFollow(u)),
       if (item.kind == NotificationKind.followRequest) const Icon(Icons.chevron_right),
     ]);

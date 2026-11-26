@@ -308,7 +308,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       return original == null ? const SizedBox.shrink() : RasqPostTileView(post: original, onChanged: () {}, onOpen: widget.onTap ?? () => context.pushPost(widget.post));
     }
     final tokens = RasqTokens.of(context);
-    final emojis = ref.watch(emojiCacheProvider);
+    final emojis = watchPostEmojis(ref, post); // その投稿のアカウントのサーバー + 投稿の絵文字 (D-706)
     final isRead = ref.watch(isReadProvider(post.key));
     final safety = ref.watch(safetySettingsProvider);
     // 隠した重複コピー (D-110): あれば ↓(アカウント選択)を出す。
@@ -790,7 +790,7 @@ class InlinePostFrame extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final emojis = ref.watch(emojiCacheProvider);
+    final emojis = watchPostEmojis(ref, post); // その投稿のアカウントのサーバー + 投稿の絵文字 (D-706)
     final safety = ref.watch(safetySettingsProvider);
     // タイルと同じ答え (D-648): 閲覧注意と CW の添付は、小表示でもぼかす。
     final (mediaItems, _) = safety.applyToPost(post);
@@ -825,7 +825,7 @@ class ReplyParentRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final emojis = ref.watch(emojiCacheProvider);
+    final emojis = watchPostEmojis(ref, post); // その投稿のアカウントのサーバー + 投稿の絵文字 (D-706)
     final cw = post.contentWarning;
     final spans = InlineSpans.parse(cw != null && cw.isNotEmpty ? context.l10n.homePostCw(cw) : post.body, emojis: emojis);
     return RasqReplyParentTile(
@@ -881,7 +881,7 @@ class _ThreadParentRowState extends ConsumerState<ThreadParentRow> with Automati
         threadBelow: true,
       );
     }
-    final emojis = ref.watch(emojiCacheProvider);
+    final emojis = watchPostEmojis(ref, post); // その投稿のアカウントのサーバー + 投稿の絵文字 (D-706)
     final (media, _) = ref.watch(safetySettingsProvider).applyToPost(post);
     final picture = media.where(_hasPicture).firstOrNull;
     final cw = post.contentWarning;
@@ -913,7 +913,7 @@ class _CwBody extends ConsumerWidget {
   final bool interactive;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final emojis = ref.watch(emojiCacheProvider);
+    final emojis = watchPostEmojis(ref, post); // その投稿のアカウントのサーバー + 投稿の絵文字 (D-706)
     final safety = ref.watch(safetySettingsProvider);
     final (mediaItems, mediaIndex) = safety.applyToPost(post);
     final revealed = watchRevealedMedia(ref, post);
