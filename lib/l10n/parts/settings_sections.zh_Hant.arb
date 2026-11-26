@@ -59,6 +59,7 @@
   "settingsSectionsAppearanceFabSubtitle": "點按時開始的動作",
   "settingsSectionsAppearanceMediaSaveTitle": "圖片與影片的儲存位置",
   "settingsSectionsAppearanceMediaSaveSubtitle": "照片（相簿）/ 檔案 / 每次儲存時選擇",
+  "settingsSectionsAppearanceNsfwTitle": "圖片自動敏感提示",
   "settingsSectionsAppearanceNotificationsTitle": "通知顯示樣式",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "訂閱 ASTell 4U",

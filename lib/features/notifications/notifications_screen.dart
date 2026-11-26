@@ -353,20 +353,22 @@ class NotificationTile extends ConsumerWidget {
 }
 
 /// システム通知 (D-045): サーバー/アプリ発の見出し + 本文。actors に依存しない。
-class _SystemTile extends StatelessWidget {
+class _SystemTile extends ConsumerWidget {
   const _SystemTile({required this.item});
   final NotificationItem item;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    // 見出しと本文の絵文字 (D-695): サーバーの絵文字に、通知が持ってきた絵文字を重ねる。
+    final emojis = notificationEmojis(ref.watch(emojiCacheProvider), item);
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(Icons.campaign_outlined, color: scheme.primary, size: 24),
+      NotificationLeadIcon(item: item, fallback: Icons.campaign_outlined, color: scheme.primary, emojis: emojis),
       const SizedBox(width: RasqSpacing.md),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item.title ?? context.l10n.notificationsSystemFallbackTitle, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+          RasqRichText(InlineSpans.parseSimple(item.title ?? context.l10n.notificationsSystemFallbackTitle, emojis: emojis), style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
           if (item.body != null && item.body!.isNotEmpty)
-            Padding(padding: const EdgeInsets.only(top: 2), child: Text(item.body!, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant), maxLines: 3, overflow: TextOverflow.ellipsis)),
+            Padding(padding: const EdgeInsets.only(top: 2), child: RasqRichText(InlineSpans.parseSimple(item.body!, emojis: emojis), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant), maxLines: 3, overflow: TextOverflow.ellipsis)),
         ]),
       ),
       const SizedBox(width: RasqSpacing.sm),
@@ -433,8 +435,9 @@ class _ActionTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final tokens = RasqTokens.of(context);
-    final emojis = ref.watch(emojiCacheProvider);
+    final emojis = notificationEmojis(ref.watch(emojiCacheProvider), item);
     final l10n = context.l10n;
+    final reactions = (item.reactionsByActor.isNotEmpty ? item.reactionsByActor.values : [?item.reaction]).toSet();
     final (icon, color, sentence) = switch (item.kind) {
       NotificationKind.reaction => (Icons.add_reaction, tokens.live, l10n.notificationsActionReacted),
       NotificationKind.repost => (Icons.repeat, tokens.inVc, l10n.notificationsActionReposted),
@@ -443,7 +446,7 @@ class _ActionTile extends ConsumerWidget {
     };
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, color: color, size: 24),
+        NotificationLeadIcon(item: item, fallback: icon, color: color, emojis: emojis, reaction: reactions.length == 1 ? reactions.first : null),
         const SizedBox(width: RasqSpacing.md),
         // アイコンからその人のページへ (D-449)。何人もいれば選ぶ。
         if (item.actors.isNotEmpty)
@@ -463,11 +466,12 @@ class _ActionTile extends ConsumerWidget {
         padding: const EdgeInsets.only(left: 24 + RasqSpacing.md, top: 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           RasqRichText(_boldNameSpans(l10n, sentence, item.actors, emojis), style: RasqTypography.bodySmall),
-          if (item.reactionsByActor.isNotEmpty || item.reaction != null)
+          // いくつかのリアクションがあれば並べる。1 つだけなら頭のアイコンがその絵文字 (D-695)。
+          if (reactions.length > 1)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               // リアクションの絵文字 (D-560): リモートの絵文字(`:name@host:`)は、その投稿の reactionEmojis から。
-              child: Wrap(spacing: 4, children: [for (final r in (item.reactionsByActor.isNotEmpty ? item.reactionsByActor.values : [item.reaction!]).toSet()) _Reaction(r, emojis, remote: item.post?.reactionEmojis ?? const {})]),
+              child: Wrap(spacing: 4, children: [for (final r in reactions) _Reaction(r, emojis, remote: item.post?.reactionEmojis ?? const {})]),
             ),
           if (item.post != null) Padding(padding: const EdgeInsets.only(top: 2), child: RasqRichText(InlineSpans.parse(item.post!.excerpt(l10n), emojis: emojis), style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis)),
         ]),
@@ -477,9 +481,10 @@ class _ActionTile extends ConsumerWidget {
 }
 
 class _Reaction extends StatelessWidget {
-  const _Reaction(this.r, this.emojis, {this.remote = const {}});
+  const _Reaction(this.r, this.emojis, {this.remote = const {}, this.size = 18});
   final String r;
   final Map<String, Uri?> emojis;
+  final double size;
 
   /// その投稿のリアクションの絵文字(`name@host` → URL、D-560)。
   final Map<String, Uri> remote;
@@ -487,10 +492,40 @@ class _Reaction extends StatelessWidget {
   Widget build(BuildContext context) {
     if (r.startsWith(':') && r.endsWith(':') && r.length > 2) {
       final code = r.substring(1, r.length - 1);
-      final url = remote[code] ?? remote[code.replaceAll('@.', '')] ?? emojis[code.replaceAll('@.', '')];
-      return url == null ? Text(r, style: RasqTypography.caption) : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, url.toString(), height: 18, errorBuilder: (_, _, _) => Text(r, style: RasqTypography.caption));
+      final url = remote[code] ?? remote[code.replaceAll('@.', '')] ?? emojis[code] ?? emojis[code.replaceAll('@.', '')];
+      return url == null ? Text(r, style: RasqTypography.caption) : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, url.toString(), height: size, errorBuilder: (_, _, _) => Text(r, style: RasqTypography.caption));
     }
-    return Text(r, style: const TextStyle(fontSize: 16));
+    // 画像の URL (D-695: プラグインの通知のアイコン)。
+    final u = Uri.tryParse(r);
+    if (u != null && (u.scheme == 'https' || u.scheme == 'http') && u.host.isNotEmpty) {
+      return Image.network(webHtmlElementStrategy: rasqWebImageStrategy, r, width: size, height: size, fit: BoxFit.contain, errorBuilder: (_, _, _) => SizedBox(width: size, height: size));
+    }
+    return Text(r, style: TextStyle(fontSize: size * 0.85, height: 1.15));
+  }
+}
+
+/// 通知の絵文字 (D-695): 閲覧中のサーバーの絵文字に、通知が持ってきた絵文字(プラグインの `emojis`)を重ねる。
+Map<String, Uri?> notificationEmojis(Map<String, Uri?> server, NotificationItem item) => item.emojis.isEmpty ? server : {...server, ...item.emojis};
+
+/// 通知の頭のアイコン (D-695)。SNS プラグインが決めたアイコン([NotificationItem.icon]: 絵文字・`:name:`・画像の URL)、
+/// 無ければリアクション 1 つの通知はその絵文字、どちらも無ければ種類ごとのアイコン([fallback])。
+class NotificationLeadIcon extends StatelessWidget {
+  const NotificationLeadIcon({super.key, required this.item, required this.fallback, required this.color, this.emojis = const {}, this.reaction});
+  final NotificationItem item;
+  final IconData fallback;
+  final Color color;
+  final Map<String, Uri?> emojis;
+  final String? reaction;
+  @override
+  Widget build(BuildContext context) {
+    final custom = item.icon ?? reaction;
+    if (custom == null || custom.trim().isEmpty) return Icon(fallback, color: color, size: 24);
+    return SizedBox(
+      key: ValueKey('notif.icon.${item.id}'),
+      width: 24,
+      height: 24,
+      child: FittedBox(fit: BoxFit.scaleDown, child: _Reaction(custom, emojis, remote: item.post?.reactionEmojis ?? const {}, size: 24)),
+    );
   }
 }
 
@@ -512,7 +547,7 @@ class _FollowTile extends ConsumerWidget {
     };
     final st = (u == null || viewer == null) ? const FollowState() : ref.watch(followStateOfProvider((viewer: viewer.key, user: '${viewer.kind.name}:${viewer.instance}:${u.id}')));
     return Row(children: [
-      Icon(icon, color: scheme.primary, size: 24),
+      NotificationLeadIcon(item: item, fallback: icon, color: scheme.primary, emojis: notificationEmojis(ref.watch(emojiCacheProvider), item)),
       const SizedBox(width: RasqSpacing.md),
       if (u != null) RasqAvatar(key: ValueKey('notif.avatar.${item.id}'), imageUrl: u.avatarUrl, size: RasqSizes.avatarMd, fallbackLabel: u.displayName, onTap: () => context.pushUser(u, account: item.account.key)),
       const SizedBox(width: RasqSpacing.sm),

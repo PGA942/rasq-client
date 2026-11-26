@@ -59,6 +59,7 @@
   "settingsSectionsAppearanceFabSubtitle": "What it starts when tapped",
   "settingsSectionsAppearanceMediaSaveTitle": "Image and video save location",
   "settingsSectionsAppearanceMediaSaveSubtitle": "Photos (camera roll) / Files / Ask every time",
+  "settingsSectionsAppearanceNsfwTitle": "Automatic sensitive-image check",
   "settingsSectionsAppearanceNotificationsTitle": "Notification style",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "Subscribe to ASTell 4U",

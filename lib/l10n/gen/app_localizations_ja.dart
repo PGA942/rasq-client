@@ -15729,6 +15729,32 @@ class AppLocalizationsJa extends AppLocalizations {
       '全画面の「小窓で再生」を押したときの続きから再生します';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => '画像の自動の閲覧注意';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => 'スクロールが止まったら画像を判定する';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle =>
+      '閲覧注意らしい画像を、CW と同じように隠します';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      '判定は端末の中だけで行い、画像を外へ送りません。判定のモデルが入っていないあいだは何もしません。';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => 'どのくらいで隠すか';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => 'はっきりしたものだけ';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => 'ふつう';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => '疑わしいものも';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '既定の再生速度';
 
   @override
@@ -16527,6 +16553,9 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsSectionsAppearanceMediaSaveSubtitle =>
       '写真(カメラロール)/ ファイル / 保存するたびに選ぶ';
+
+  @override
+  String get settingsSectionsAppearanceNsfwTitle => '画像の自動の閲覧注意';
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知の表示形式';

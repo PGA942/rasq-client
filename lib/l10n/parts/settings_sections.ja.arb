@@ -58,6 +58,8 @@
   "settingsSectionsAppearanceFabSubtitle": "押したときに始めるもの",
   "settingsSectionsAppearanceMediaSaveTitle": "画像・動画の保存先",
   "settingsSectionsAppearanceMediaSaveSubtitle": "写真(カメラロール)/ ファイル / 保存するたびに選ぶ",
+  "settingsSectionsAppearanceNsfwTitle": "画像の自動の閲覧注意",
+  "@settingsSectionsAppearanceNsfwTitle": {"description": "設定の「表示」の行の名前(NSFW の判定)"},
   "settingsSectionsAppearanceNotificationsTitle": "通知の表示形式",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "ASTell 4Uを購読",

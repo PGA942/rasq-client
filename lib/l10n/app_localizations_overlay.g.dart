@@ -4486,6 +4486,14 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesResourcesValueRow1Value': [],
     'settingsPagesResourcesValueRow2Title': [],
     'settingsPagesResourcesValueRow2Value': [],
+    'settingsPagesSafetyNsfwEnabledDetail': [],
+    'settingsPagesSafetyNsfwEnabledSubtitle': [],
+    'settingsPagesSafetyNsfwEnabledTitle': [],
+    'settingsPagesSafetyNsfwModerate': [],
+    'settingsPagesSafetyNsfwPermissive': [],
+    'settingsPagesSafetyNsfwStrict': [],
+    'settingsPagesSafetyNsfwThresholdSection': [],
+    'settingsPagesSafetyNsfwTitle': [],
     'settingsPagesTrendCdnSection1Title': [],
     'settingsPagesTrendCdnText1': [],
     'settingsPagesTrendCdnText1Detail': [],
@@ -4539,6 +4547,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsAppearanceMediaSaveTitle': [],
     'settingsSectionsAppearanceMotionTitle': [],
     'settingsSectionsAppearanceNotificationsTitle': [],
+    'settingsSectionsAppearanceNsfwTitle': [],
     'settingsSectionsAppearancePipTitle': [],
     'settingsSectionsAppearanceThemeSubtitle': [],
     'settingsSectionsAppearanceThemeTitle': [],
@@ -19652,6 +19661,30 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsPagesResourcesValueRow2Value => RasqLangOverride.text(localeName, domain, 'settingsPagesResourcesValueRow2Value') ?? base.settingsPagesResourcesValueRow2Value;
 
   @override
+  String get settingsPagesSafetyNsfwEnabledDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwEnabledDetail') ?? base.settingsPagesSafetyNsfwEnabledDetail;
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwEnabledSubtitle') ?? base.settingsPagesSafetyNsfwEnabledSubtitle;
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwEnabledTitle') ?? base.settingsPagesSafetyNsfwEnabledTitle;
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwModerate') ?? base.settingsPagesSafetyNsfwModerate;
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwPermissive') ?? base.settingsPagesSafetyNsfwPermissive;
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwStrict') ?? base.settingsPagesSafetyNsfwStrict;
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwThresholdSection') ?? base.settingsPagesSafetyNsfwThresholdSection;
+
+  @override
+  String get settingsPagesSafetyNsfwTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesSafetyNsfwTitle') ?? base.settingsPagesSafetyNsfwTitle;
+
+  @override
   String get settingsPagesTrendCdnSection1Title => RasqLangOverride.text(localeName, domain, 'settingsPagesTrendCdnSection1Title') ?? base.settingsPagesTrendCdnSection1Title;
 
   @override
@@ -19809,6 +19842,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceNotificationsTitle') ?? base.settingsSectionsAppearanceNotificationsTitle;
+
+  @override
+  String get settingsSectionsAppearanceNsfwTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceNsfwTitle') ?? base.settingsSectionsAppearanceNsfwTitle;
 
   @override
   String get settingsSectionsAppearancePipTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearancePipTitle') ?? base.settingsSectionsAppearancePipTitle;

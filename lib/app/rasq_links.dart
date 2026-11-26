@@ -1,5 +1,6 @@
 import '../backend/oauth_return.dart';
 import 'rasq_open_link.dart';
+import 'share_in.dart';
 import 'router.dart';
 
 /// 外から来た `rasq://` のリンク (D-456): Central の Web のページ(AsTell ルームの公開ページ / RASQ アカウントページ /
@@ -46,6 +47,11 @@ String? rasqDeepLinkLocation(Uri uri) {
       return target == null ? Routes.home : '${Routes.openLink}#${target.fragment}';
     case oauthLinkHost:
       pendingOAuthReceipts.deliverLink(uri);
+      return Routes.home;
+    // ほかのアプリからの共有 (D-698、iOS の共有の拡張): アプリが閉じていて、このリンクで起動したときだけここへ来る
+    // (動いているアプリでは installShareInListener がルーターより先に受ける)。コンポーザーはホームの上に開く。
+    case shareLinkHost:
+      shareInInbox.deliverLink(uri);
       return Routes.home;
   }
   return null;

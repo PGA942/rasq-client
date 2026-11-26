@@ -16382,6 +16382,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Continues from where you were when you tap \"Play in mini window\" in full screen';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => 'Automatic sensitive-image check';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle =>
+      'Check images when scrolling stops';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle =>
+      'Hides images that look sensitive, the same way as a CW';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      'Checks run only on this device; images are not sent anywhere. Nothing happens until a detection model is installed.';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => 'How readily to hide';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => 'Only clear cases';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => 'Normal';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => 'Doubtful ones too';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title =>
       'Default playback speed';
 
@@ -17233,6 +17260,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSectionsAppearanceMediaSaveSubtitle =>
       'Photos (camera roll) / Files / Ask every time';
+
+  @override
+  String get settingsSectionsAppearanceNsfwTitle =>
+      'Automatic sensitive-image check';
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle =>

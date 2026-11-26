@@ -1,0 +1,69 @@
+{
+  "schema": "rasq.settings-page/1",
+  "area": "safety.nsfw",
+  "title": "@l10n:settingsPagesSafetyNsfwTitle",
+  "defaults": {
+    "enabled": false,
+    "threshold": "moderate"
+  },
+  "root": {
+    "t": "Column",
+    "c": [
+      {
+        "t": "SwitchListTile",
+        "k": "enabled",
+        "p": {
+          "title": "@l10n:settingsPagesSafetyNsfwEnabledTitle",
+          "value": "$.settings.enabled",
+          "subtitle": "@l10n:settingsPagesSafetyNsfwEnabledSubtitle",
+          "detail": "@l10n:settingsPagesSafetyNsfwEnabledDetail"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesSafetyNsfwThresholdSection"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "threshold",
+        "p": {
+          "title": "@l10n:settingsPagesSafetyNsfwStrict",
+          "value": "strict",
+          "group": "$.settings.threshold"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "threshold",
+        "p": {
+          "title": "@l10n:settingsPagesSafetyNsfwModerate",
+          "value": "moderate",
+          "group": "$.settings.threshold"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "threshold",
+        "p": {
+          "title": "@l10n:settingsPagesSafetyNsfwPermissive",
+          "value": "permissive",
+          "group": "$.settings.threshold"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      }
+    ]
+  }
+}

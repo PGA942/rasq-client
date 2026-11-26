@@ -16427,6 +16427,38 @@
   "@settingsPagesAppearanceVideoPipKeepPositionSubtitle": {
     "description": "設定のページ「ピクチャインピクチャ」のスイッチの補足"
   },
+  "settingsPagesSafetyNsfwTitle": "画像の自動の閲覧注意",
+  "@settingsPagesSafetyNsfwTitle": {
+    "description": "設定のページ「画像の自動の閲覧注意」の見出し"
+  },
+  "settingsPagesSafetyNsfwEnabledTitle": "スクロールが止まったら画像を判定する",
+  "@settingsPagesSafetyNsfwEnabledTitle": {
+    "description": "NSFW の判定のスイッチの名前"
+  },
+  "settingsPagesSafetyNsfwEnabledSubtitle": "閲覧注意らしい画像を、CW と同じように隠します",
+  "@settingsPagesSafetyNsfwEnabledSubtitle": {
+    "description": "NSFW の判定のスイッチの補足"
+  },
+  "settingsPagesSafetyNsfwEnabledDetail": "判定は端末の中だけで行い、画像を外へ送りません。判定のモデルが入っていないあいだは何もしません。",
+  "@settingsPagesSafetyNsfwEnabledDetail": {
+    "description": "NSFW の判定のスイッチの詳しい説明"
+  },
+  "settingsPagesSafetyNsfwThresholdSection": "どのくらいで隠すか",
+  "@settingsPagesSafetyNsfwThresholdSection": {
+    "description": "NSFW のしきい値の見出し"
+  },
+  "settingsPagesSafetyNsfwStrict": "はっきりしたものだけ",
+  "@settingsPagesSafetyNsfwStrict": {
+    "description": "しきい値 0.85"
+  },
+  "settingsPagesSafetyNsfwModerate": "ふつう",
+  "@settingsPagesSafetyNsfwModerate": {
+    "description": "しきい値 0.7"
+  },
+  "settingsPagesSafetyNsfwPermissive": "疑わしいものも",
+  "@settingsPagesSafetyNsfwPermissive": {
+    "description": "しきい値 0.5"
+  },
   "settingsPagesAppearanceVideoSection2Title": "既定の再生速度",
   "@settingsPagesAppearanceVideoSection2Title": {
     "description": "設定のページ「ピクチャインピクチャ」の節の見出しの名前"
@@ -17210,6 +17242,10 @@
   "settingsSectionsAppearanceFabSubtitle": "押したときに始めるもの",
   "settingsSectionsAppearanceMediaSaveTitle": "画像・動画の保存先",
   "settingsSectionsAppearanceMediaSaveSubtitle": "写真(カメラロール)/ ファイル / 保存するたびに選ぶ",
+  "settingsSectionsAppearanceNsfwTitle": "画像の自動の閲覧注意",
+  "@settingsSectionsAppearanceNsfwTitle": {
+    "description": "設定の「表示」の行の名前(NSFW の判定)"
+  },
   "settingsSectionsAppearanceNotificationsTitle": "通知の表示形式",
   "settingsSectionsAstellTitle": "ASTell",
   "settingsSectionsAstellSubscriptionTitle": "ASTell 4Uを購読",

@@ -15563,6 +15563,31 @@ class AppLocalizationsZh extends AppLocalizations {
       '在全屏中按下“在小窗口中播放”时，从当前位置继续播放';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => '图片自动敏感提示';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => '停止滚动时检查图片';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle => '像 CW 一样隐藏疑似敏感的图片';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      '仅在本设备上判断,不会把图片发送到外部。未安装判断模型时不做任何处理。';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => '隐藏的严格程度';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => '仅明确的';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => '普通';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => '可疑的也隐藏';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '默认播放速度';
 
   @override
@@ -16335,6 +16360,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsSectionsAppearanceMediaSaveSubtitle =>
       '照片（相册）/ 文件 / 每次保存时选择';
+
+  @override
+  String get settingsSectionsAppearanceNsfwTitle => '图片自动敏感提示';
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知显示样式';
@@ -37173,6 +37201,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '在全螢幕中按下「在小視窗中播放」時，從目前位置繼續播放';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => '圖片自動敏感提示';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => '停止捲動時檢查圖片';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle => '像 CW 一樣隱藏疑似敏感的圖片';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      '僅在本裝置上判斷,不會把圖片傳送到外部。未安裝判斷模型時不做任何處理。';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => '隱藏的嚴格程度';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => '僅明確的';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => '普通';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => '可疑的也隱藏';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '預設播放速度';
 
   @override
@@ -37934,6 +37987,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsSectionsAppearanceMediaSaveSubtitle =>
       '照片（相簿）/ 檔案 / 每次儲存時選擇';
+
+  @override
+  String get settingsSectionsAppearanceNsfwTitle => '圖片自動敏感提示';
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle => '通知顯示樣式';

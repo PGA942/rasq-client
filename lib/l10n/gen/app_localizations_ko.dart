@@ -15788,6 +15788,32 @@ class AppLocalizationsKo extends AppLocalizations {
       '전체 화면에서 \'작은 창에서 재생\'을 누르면 이어서 재생합니다';
 
   @override
+  String get settingsPagesSafetyNsfwTitle => '이미지 자동 열람 주의';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledTitle => '스크롤이 멈추면 이미지 판정';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledSubtitle =>
+      '열람 주의로 보이는 이미지를 CW처럼 가립니다';
+
+  @override
+  String get settingsPagesSafetyNsfwEnabledDetail =>
+      '판정은 기기 안에서만 하며 이미지를 밖으로 보내지 않습니다. 판정 모델이 없는 동안에는 아무것도 하지 않습니다.';
+
+  @override
+  String get settingsPagesSafetyNsfwThresholdSection => '얼마나 쉽게 가릴지';
+
+  @override
+  String get settingsPagesSafetyNsfwStrict => '확실한 것만';
+
+  @override
+  String get settingsPagesSafetyNsfwModerate => '보통';
+
+  @override
+  String get settingsPagesSafetyNsfwPermissive => '의심스러운 것도';
+
+  @override
   String get settingsPagesAppearanceVideoSection2Title => '기본 재생 속도';
 
   @override
@@ -16591,6 +16617,9 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsSectionsAppearanceMediaSaveSubtitle =>
       '사진(카메라 롤) / 파일 / 저장할 때마다 선택';
+
+  @override
+  String get settingsSectionsAppearanceNsfwTitle => '이미지 자동 열람 주의';
 
   @override
   String get settingsSectionsAppearanceNotificationsTitle => '알림 표시 형식';

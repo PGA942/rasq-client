@@ -43,6 +43,7 @@ import '../../backend/rasq_collections_api.dart' show rasqCollectionLinkIn;
 import '../../backend/server_info_api.dart' show serverHostLinkIn;
 import '../collections/rasq_collection_tile.dart';
 import '../servers/server_info_tile.dart';
+import '../settings/nsfw_check.dart';
 import '../settings/safety.dart';
 import 'action_bar_config.dart';
 import 'account_affinity.dart';
@@ -464,7 +465,8 @@ class _PostRowState extends ConsumerState<PostRow> {
       threadBelow: widget.threadBelow,
       threadBelowDashed: widget.threadBelowDashed,
       content: content,
-      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => showVideoFow(ref, mediaItems[i], post: post, column: fowColumnOf(context))) : null,
+      // 端末の中の閲覧注意の判定 (D-697): スクロールが止まったら。
+      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => showVideoFow(ref, mediaItems[i], post: post, column: fowColumnOf(context)))) : null,
       poll: !collapsible && !hasCw && post.poll != null ? PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: widget.shareEnd == null) : null,
       quote: !collapsible && !hasCw && post.quote != null ? (widget.compactQuote ? InlinePostFrame(post: post.quote!) : quoteTile(context, post.quote!, emojis: emojis, safety: safety)) : null,
       actionBar: widget.actionBarAbove != null ? null : bar,
@@ -939,7 +941,7 @@ class _CwBody extends ConsumerWidget {
     final revealed = watchRevealedMedia(ref, post);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       body,
-      if (mediaItems.isNotEmpty) ...[const SizedBox(height: RasqSpacing.sm), RasqMediaGrid(maxHeight: showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]))],
+      if (mediaItems.isNotEmpty) ...[const SizedBox(height: RasqSpacing.sm), NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i])))],
       if (post.poll != null) ...[const SizedBox(height: RasqSpacing.sm), PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: interactive)],
       if (post.quote != null) ...[const SizedBox(height: RasqSpacing.sm), _PostRowState.quoteTile(context, post.quote!, emojis: emojis, safety: safety)],
     ]);

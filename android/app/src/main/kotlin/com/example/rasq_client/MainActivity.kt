@@ -9,6 +9,7 @@ class MainActivity : FlutterActivity() {
     private var glimpse: ScreenGlimpseBridge? = null
     private var astellAudio: AstellAudioBridge? = null
     private var webSnapshot: WebSnapshotBridge? = null
+    private var shareIn: ShareInBridge? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -17,6 +18,8 @@ class MainActivity : FlutterActivity() {
         astellAudio = AstellAudioBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         // アプリの中のブラウザの「この画面を探す」(D-552): 見えている範囲の写し。
         webSnapshot = WebSnapshotBridge(flutterEngine)
+        // ほかのアプリからの共有 (D-698)。
+        shareIn = ShareInBridge(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -26,6 +29,8 @@ class MainActivity : FlutterActivity() {
         astellAudio = null
         webSnapshot?.detach()
         webSnapshot = null
+        shareIn?.detach()
+        shareIn = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -33,11 +38,13 @@ class MainActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
         // 「読み取りました」の通知から起動した (D-416)。作り直し(回転など)のときは同じ intent が来るので見ない。
         if (savedInstanceState == null) ScreenGlimpseBridge.takeOpenIntent(intent, deliver = false)
+        if (savedInstanceState == null) ShareInBridge.take(this, intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         ScreenGlimpseBridge.takeOpenIntent(intent, deliver = true)
+        ShareInBridge.take(this, intent)
     }
 
     // 画面の読み取りの同意 (D-416) はここで受ける。ほかはこれまでどおりプラグインへ。

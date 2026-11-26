@@ -64,6 +64,37 @@ void main() {
     expect(n, 1);
   });
 
+  test('明暗 (D-696): 背景の明るさから決め、文書と X / Bluesky の印、oEmbed の themeParam に渡す', () async {
+    expect(embedBrightnessFor(const Color(0xFF101418)), Brightness.dark);
+    expect(embedBrightnessFor(const Color(0xFFFAFAFA)), Brightness.light);
+    final o = OEmbed.fromJson({'html': '<blockquote class="twitter-tweet" data-theme="light"><p>x</p></blockquote>'})!;
+    final dark = embedDocument(o, x, brightness: Brightness.dark);
+    expect(dark, contains('data-rasq-color-scheme="dark"'));
+    expect(dark, contains('color-scheme:dark'));
+    expect(dark, contains('data-theme="dark"'));
+    expect(dark, isNot(contains('data-theme="light"')));
+    expect(embedDocument(o, x), contains('data-theme="light"'));
+    final bsky = officialEmbedDecls.firstWhere((d) => d.label == 'Bluesky');
+    final b = OEmbed.fromJson({'html': '<blockquote class="bluesky-embed" data-bluesky-uri="at://x"><p>y</p></blockquote>'})!;
+    expect(embedDocument(b, bsky, brightness: Brightness.dark), contains('data-bluesky-embed-color-mode="dark"'));
+    // X は theme を引数で渡す。明暗ごとに別の答えとして覚える。YouTube は印だけ(引数なし)。
+    final seen = <String?>[];
+    final client = OEmbedClient(MockClient((r) async {
+      seen.add(r.url.queryParameters['theme']);
+      return http.Response(jsonEncode({'html': '<p>hi</p>'}), 200);
+    }));
+    await client.fetch(x, Uri.parse('https://x.com/a/status/1'), brightness: Brightness.dark);
+    await client.fetch(x, Uri.parse('https://x.com/a/status/1'));
+    await client.fetch(x, Uri.parse('https://x.com/a/status/1'), brightness: Brightness.dark);
+    final yt = officialEmbedDecls.firstWhere((d) => d.label == 'YouTube');
+    await client.fetch(yt, Uri.parse('https://youtu.be/a'), brightness: Brightness.dark);
+    expect(seen, ['dark', 'light', null]);
+    // プラグインの宣言の themeParam。url / format は使えない。
+    final decl = {'match': ['https://a.test/*'], 'oembed': 'https://a.test/oembed', 'frameHosts': ['a.test']};
+    expect(EmbedDecl.fromJson({...decl, 'themeParam': 'mode'}, source: 'p')!.themeParam, 'mode');
+    expect(EmbedDecl.fromJson({...decl, 'themeParam': 'url'}, source: 'p')!.themeParam, isNull);
+  });
+
   test('同時に動かすのは 2 つまで(古いものから戻す)', () {
     final s = EmbedLiveSlots();
     final a = Object(), b = Object(), c = Object();

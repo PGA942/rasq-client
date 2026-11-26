@@ -299,6 +299,8 @@ abstract final class MisskeyMappers {
       reaction: j['reaction'] as String? ?? (byActor.isNotEmpty ? byActor.values.first : null),
       title: title,
       body: body,
+      // アプリの通知の画像 (D-695): Misskey の `app` 通知は `icon`(URL)を持つ。
+      icon: type == 'app' && j['icon'] is String && (j['icon'] as String).isNotEmpty ? j['icon'] as String : null,
       read: j['isRead'] as bool? ?? false,
       raw: {'type': rawType},
       reactionsByActor: byActor,

@@ -103,6 +103,21 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="rasq" android:host="oauth"/>
             </intent-filter>
+            <!-- ほかのアプリからの共有 (D-698): 文字・画像・動画を受けて、それを入れたコンポーザーを開く
+                 (ShareInBridge.kt → lib/app/share_in.dart)。投稿は画面で押すまでしない。 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+                <data android:mimeType="image/*"/>
+                <data android:mimeType="video/*"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
+                <data android:mimeType="video/*"/>
+            </intent-filter>
         </activity>
         <!-- 画面共有の前面サービス (D-317, flutter_background)。種類は mediaProjection。 -->
         <service

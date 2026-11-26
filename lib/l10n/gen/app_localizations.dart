@@ -25997,6 +25997,54 @@ abstract class AppLocalizations {
   /// **'全画面の「小窓で再生」を押したときの続きから再生します'**
   String get settingsPagesAppearanceVideoPipKeepPositionSubtitle;
 
+  /// 設定のページ「画像の自動の閲覧注意」の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'画像の自動の閲覧注意'**
+  String get settingsPagesSafetyNsfwTitle;
+
+  /// NSFW の判定のスイッチの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'スクロールが止まったら画像を判定する'**
+  String get settingsPagesSafetyNsfwEnabledTitle;
+
+  /// NSFW の判定のスイッチの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'閲覧注意らしい画像を、CW と同じように隠します'**
+  String get settingsPagesSafetyNsfwEnabledSubtitle;
+
+  /// NSFW の判定のスイッチの詳しい説明
+  ///
+  /// In ja, this message translates to:
+  /// **'判定は端末の中だけで行い、画像を外へ送りません。判定のモデルが入っていないあいだは何もしません。'**
+  String get settingsPagesSafetyNsfwEnabledDetail;
+
+  /// NSFW のしきい値の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'どのくらいで隠すか'**
+  String get settingsPagesSafetyNsfwThresholdSection;
+
+  /// しきい値 0.85
+  ///
+  /// In ja, this message translates to:
+  /// **'はっきりしたものだけ'**
+  String get settingsPagesSafetyNsfwStrict;
+
+  /// しきい値 0.7
+  ///
+  /// In ja, this message translates to:
+  /// **'ふつう'**
+  String get settingsPagesSafetyNsfwModerate;
+
+  /// しきい値 0.5
+  ///
+  /// In ja, this message translates to:
+  /// **'疑わしいものも'**
+  String get settingsPagesSafetyNsfwPermissive;
+
   /// 設定のページ「ピクチャインピクチャ」の節の見出しの名前
   ///
   /// In ja, this message translates to:
@@ -27430,6 +27478,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'写真(カメラロール)/ ファイル / 保存するたびに選ぶ'**
   String get settingsSectionsAppearanceMediaSaveSubtitle;
+
+  /// 設定の「表示」の行の名前(NSFW の判定)
+  ///
+  /// In ja, this message translates to:
+  /// **'画像の自動の閲覧注意'**
+  String get settingsSectionsAppearanceNsfwTitle;
 
   /// No description provided for @settingsSectionsAppearanceNotificationsTitle.
   ///

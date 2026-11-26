@@ -28,16 +28,23 @@ import 'web_login_store.dart';
 ///   `https://embed.rasq.invalid/`、読んでよいのは `frameHosts` だけ(Content-Security-Policy で縛る。`html` の `<script>` も
 ///   そのホストのものだけ残す)。枠の中のリンクは外のブラウザで開く。高さはホストが入れた 1 本のチャンネルで数字だけ受ける(120〜900)。
 /// - 見守り中の端末はカードだけ(動かさない)。CW の投稿は本文と一緒に CW の中に入る。
+/// - **明暗** (D-696): テーマが当たった背景の明るさで `light` / `dark` を決め、埋め込みに渡す(文書の `color-scheme`・
+///   `<html data-rasq-color-scheme>`・X の `data-theme`・Bluesky の `data-bluesky-embed-color-mode`、宣言の `themeParam` があれば
+///   oEmbed のその引数)。テーマが変わると、動いている埋め込みはその明暗で描き直す。測った高さは URL と明暗ごとに覚えておき、
+///   もう一度動かすときはその高さから始める(枠が跳ねない)。
 
 /// 1 種類の埋め込み(oEmbed の口 1 つ)。
 @immutable
 class EmbedDecl {
-  const EmbedDecl({required this.match, required this.oembed, this.params = const {}, required this.frameHosts, this.label, this.source = 'official'});
+  const EmbedDecl({required this.match, required this.oembed, this.params = const {}, required this.frameHosts, this.label, this.source = 'official', this.themeParam});
   final List<String> match;
   final Uri oembed;
   final Map<String, String> params;
   final Set<String> frameHosts;
   final String? label;
+
+  /// 明暗を渡す oEmbed の引数の名前 (D-696)。値は `light` / `dark`(X なら `theme`)。無ければ文書の印だけ。
+  final String? themeParam;
 
   /// どこからの宣言か(`official` = 同梱、ほかはプラグインの id)。
   final String source;
@@ -55,6 +62,7 @@ class EmbedDecl {
       frameHosts: hosts,
       label: j['label'] as String?,
       source: source,
+      themeParam: j['themeParam'] is String && !const {'', 'url', 'format'}.contains(j['themeParam']) ? j['themeParam'] as String : null,
     );
   }
 
@@ -87,6 +95,7 @@ final officialEmbedDecls = <EmbedDecl>[
     match: const ['https://x.com/*/status/*', 'https://twitter.com/*/status/*', 'https://mobile.twitter.com/*/status/*'],
     oembed: Uri.parse('https://publish.twitter.com/oembed'),
     params: const {'omit_script': '1', 'dnt': 'true', 'hide_thread': 'true'},
+    themeParam: 'theme',
     frameHosts: const {'platform.twitter.com', 'syndication.twitter.com', 'cdn.syndication.twimg.com', 'pbs.twimg.com', 'abs.twimg.com', 'video.twimg.com'},
     label: 'X',
   ),
@@ -171,19 +180,32 @@ String embedHtmlText(String html) {
   return s.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).join('\n');
 }
 
+/// 埋め込みの明暗 (D-696): テーマが当たった背景([background])の明るさから。
+Brightness embedBrightnessFor(Color background) => ThemeData.estimateBrightnessForColor(background);
+
 /// 動く埋め込みの文書: CSP で `frameHosts` だけに縛り、`<script>` は `frameHosts` の `src` のものだけ残し、高さを知らせる 1 本を足す。
-String embedDocument(OEmbed o, EmbedDecl d) {
+/// [brightness] は背景の明暗 (D-696): 文書の `color-scheme` と、X / Bluesky の明暗の印に。
+String embedDocument(OEmbed o, EmbedDecl d, {Brightness brightness = Brightness.light}) {
+  final scheme = brightness == Brightness.dark ? 'dark' : 'light';
   final hosts = [for (final h in d.frameHosts) 'https://$h'].join(' ');
   final kept = o.html.replaceAllMapped(RegExp(r'<script\b[^>]*>[\s\S]*?</script>', caseSensitive: false), (m) {
     final src = RegExp(r'''src\s*=\s*["']([^"']+)["']''', caseSensitive: false).firstMatch(m.group(0)!)?.group(1);
     final u = src == null ? null : Uri.tryParse(src);
     return u != null && u.isScheme('https') && d.frameHosts.contains(u.host.toLowerCase()) ? '<script async src="${const HtmlEscape(HtmlEscapeMode.attribute).convert('$u')}"></script>' : '';
+  }).replaceAllMapped(RegExp(r'<blockquote\b([^>]*)>', caseSensitive: false), (m) {
+    // 明暗の印 (D-696): X は data-theme、Bluesky は data-bluesky-embed-color-mode。答えに印があれば、こちらの明暗で上書きする。
+    var attrs = m.group(1)!;
+    final cls = RegExp(r'''class\s*=\s*["']([^"']*)["']''', caseSensitive: false).firstMatch(attrs)?.group(1) ?? '';
+    String put(String a, String name) => '${a.replaceAll(RegExp('\\s$name\\s*=\\s*("[^"]*"|\'[^\']*\'|\\S+)', caseSensitive: false), '')} $name="$scheme"';
+    if (cls.contains('twitter-tweet')) attrs = put(attrs, 'data-theme');
+    if (cls.contains('bluesky-embed') || attrs.contains('data-bluesky-uri')) attrs = put(attrs, 'data-bluesky-embed-color-mode');
+    return '<blockquote$attrs>';
   });
   // X は omit_script で答えを小さくしているので、描くためのスクリプトはこちらで足す(frameHosts にあるときだけ)。
   final xWidgets = d.frameHosts.contains('platform.twitter.com') && !kept.contains('widgets.js') ? '<script async src="https://platform.twitter.com/widgets.js"></script>' : '';
-  return '''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return '''<!doctype html><html data-rasq-color-scheme="$scheme"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="$scheme">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src $hosts 'nonce-rasq'; style-src 'unsafe-inline' $hosts; img-src https: data:; media-src $hosts; frame-src $hosts; connect-src $hosts; font-src $hosts">
-<style>html,body{margin:0;padding:0;background:transparent}</style></head><body>$kept$xWidgets
+<style>:root{color-scheme:$scheme}html,body{margin:0;padding:0;background:transparent}</style></head><body>$kept$xWidgets
 <script nonce="rasq">(function(){var last=0;function send(){var h=Math.ceil(document.documentElement.scrollHeight||document.body.scrollHeight||0);if(h&&h!==last&&window.RasqEmbedHeight){last=h;RasqEmbedHeight.postMessage(String(h));}}new ResizeObserver(send).observe(document.body);setInterval(send,800);send();})();</script>
 </body></html>''';
 }
@@ -195,13 +217,15 @@ class OEmbedClient {
   final _cache = <String, ({OEmbed? value, DateTime at})>{};
   static const ttl = Duration(days: 1);
 
-  Future<OEmbed?> fetch(EmbedDecl d, Uri url) async {
-    final key = '${d.oembed}|$url';
+  Future<OEmbed?> fetch(EmbedDecl d, Uri url, {Brightness brightness = Brightness.light}) async {
+    // 明暗を引数で渡す宣言 (D-696) は、明暗ごとに別の答え。
+    final theme = d.themeParam == null ? null : (brightness == Brightness.dark ? 'dark' : 'light');
+    final key = '${d.oembed}|$url|${theme ?? ''}';
     final hit = _cache[key];
     if (hit != null && DateTime.now().difference(hit.at) < ttl) return hit.value;
     OEmbed? v;
     try {
-      final res = await _http.get(d.oembed.replace(queryParameters: {...d.params, 'url': '$url', 'format': 'json'})).timeout(const Duration(seconds: 8));
+      final res = await _http.get(d.oembed.replace(queryParameters: {...d.params, 'url': '$url', 'format': 'json', d.themeParam ?? '': ?theme})).timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) v = OEmbed.fromJson(jsonDecode(utf8.decode(res.bodyBytes)));
     } catch (_) {
       v = null;
@@ -213,6 +237,11 @@ class OEmbedClient {
 }
 
 final oembedClientProvider = Provider<OEmbedClient>((ref) => OEmbedClient(http.Client()));
+
+/// 測った埋め込みの高さ (D-696): URL と明暗ごと。もう一度動かすときはこの高さから始める。
+final embedHeightCache = <String, double>{};
+
+String _heightKey(Uri url, Brightness b) => '$url|${b.name}';
 
 /// 同時に動かす埋め込みの数を数える(古いものからカードに戻す)。
 class EmbedLiveSlots extends ChangeNotifier {
@@ -254,6 +283,7 @@ class EmbedCard extends ConsumerStatefulWidget {
 class _EmbedCardState extends ConsumerState<EmbedCard> {
   OEmbed? _o;
   bool _loaded = false;
+  Brightness? _brightness;
   Timer? _dwell;
   ValueListenable<bool>? _scrolling;
   final _token = Object();
@@ -264,19 +294,29 @@ class _EmbedCardState extends ConsumerState<EmbedCard> {
   void initState() {
     super.initState();
     _slots = ref.read(embedLiveSlotsProvider);
-    ref.read(oembedClientProvider).fetch(widget.decl, widget.url).then((o) {
-      if (!mounted) return;
+  }
+
+  /// 明暗が決まった / 変わったら取り直す (D-696)。明暗を引数で渡さない宣言は、答えのキャッシュがそのまま使われる。
+  void _load(Brightness b) {
+    ref.read(oembedClientProvider).fetch(widget.decl, widget.url, brightness: b).then((o) {
+      if (!mounted || _brightness != b) return;
+      final first = !_loaded;
       setState(() {
         _o = o;
         _loaded = true;
       });
-      if (widget.liveFromStart) _goLive();
+      if (first && widget.liveFromStart) _goLive();
     });
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final b = embedBrightnessFor(Theme.of(context).colorScheme.surface);
+    if (b != _brightness) {
+      _brightness = b;
+      _load(b);
+    }
     final s = Scrollable.maybeOf(context)?.position.isScrollingNotifier;
     if (s != _scrolling) {
       _scrolling?.removeListener(_onScroll);
@@ -324,7 +364,8 @@ class _EmbedCardState extends ConsumerState<EmbedCard> {
         child: DecoratedBox(
           decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(12)),
           child: live
-              ? _EmbedFrame(key: ValueKey('embed.live.${widget.url}'), decl: widget.decl, oembed: o!, initialHeight: o.height)
+              // 明暗が変わったら描き直す (D-696: キーに明暗を入れる)。
+              ? _EmbedFrame(key: ValueKey('embed.live.${widget.url}.${_brightness!.name}'), decl: widget.decl, oembed: o!, url: widget.url, brightness: _brightness!, initialHeight: embedHeightCache[_heightKey(widget.url, _brightness!)] ?? o.height)
               : InkWell(
                   key: ValueKey('embed.card.${widget.url}'),
                   onTap: _loaded && o != null && _mayLive ? () => ref.read(embedLiveSlotsProvider).acquire(_token) : () => launchUrl(widget.url, mode: LaunchMode.externalApplication),
@@ -354,9 +395,11 @@ class _EmbedCardState extends ConsumerState<EmbedCard> {
 
 /// 動く埋め込みの枠。Cookie を持たない置き場、CSP で `frameHosts` だけ、リンクは外のブラウザ、高さは数字だけ受ける。
 class _EmbedFrame extends ConsumerStatefulWidget {
-  const _EmbedFrame({super.key, required this.decl, required this.oembed, this.initialHeight});
+  const _EmbedFrame({super.key, required this.decl, required this.oembed, required this.url, required this.brightness, this.initialHeight});
   final EmbedDecl decl;
   final OEmbed oembed;
+  final Uri url;
+  final Brightness brightness;
   final double? initialHeight;
 
   @override
@@ -380,7 +423,10 @@ class _EmbedFrameState extends ConsumerState<_EmbedFrame> {
     await c.setJavaScriptMode(JavaScriptMode.unrestricted);
     await c.addJavaScriptChannel('RasqEmbedHeight', onMessageReceived: (m) {
       final h = double.tryParse(m.message);
-      if (h != null && mounted) setState(() => _height = h.clamp(120, RasqSizes.inlineEmbedMaxHeight));
+      if (h == null || !mounted) return;
+      embedHeightCache[_heightKey(widget.url, widget.brightness)] = h;
+      if (embedHeightCache.length > 300) embedHeightCache.remove(embedHeightCache.keys.first);
+      setState(() => _height = h.clamp(120, RasqSizes.inlineEmbedMaxHeight));
     });
     await c.setNavigationDelegate(NavigationDelegate(onNavigationRequest: (r) {
       final u = Uri.tryParse(r.url);
@@ -390,7 +436,7 @@ class _EmbedFrameState extends ConsumerState<_EmbedFrame> {
       if (u.isScheme('https') || u.isScheme('http')) unawaited(launchUrl(u, mode: LaunchMode.externalApplication));
       return NavigationDecision.prevent;
     }));
-    await c.loadHtmlString(embedDocument(widget.oembed, widget.decl), baseUrl: '$_base');
+    await c.loadHtmlString(embedDocument(widget.oembed, widget.decl, brightness: widget.brightness), baseUrl: '$_base');
     if (mounted) setState(() => _c = c);
   }
 
