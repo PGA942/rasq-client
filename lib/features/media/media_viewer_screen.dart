@@ -74,7 +74,20 @@ const viewerMediaInsetKey = ValueKey('viewer.media.inset');
 const viewerSwipeCloseDistance = 120.0;
 const viewerSwipeCloseVelocity = 700.0;
 
-class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
+class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with TickerProviderStateMixin {
+  /// ダブルタップの拡大 / 縮小のアニメーション (D-707、0.3 秒)。
+  static const zoomDuration = Duration(milliseconds: 300);
+  AnimationController? _zoomAnim;
+
+  void _animateZoom(TransformationController c, Matrix4 target) {
+    _zoomAnim?.dispose();
+    final tween = Matrix4Tween(begin: c.value.clone(), end: target);
+    final a = _zoomAnim = AnimationController(vsync: this, duration: zoomDuration);
+    final curve = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+    a.addListener(() => c.value = tween.evaluate(curve));
+    a.forward();
+  }
+
   /// 全画面の並び (D-565): (投稿, 添付の番号)。開いた投稿のぶん + 並びのほかのメディア付き投稿。足すのは末尾だけ
   /// (番号 = ページ = 下の表の鍵がずれない)。
   late List<ViewerSlide> _slides = _initialSlides();
@@ -383,6 +396,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
       }
       spec.heightFactor.removeListener(_syncBarrier);
     }
+    _zoomAnim?.dispose();
     for (final c in _zoom.values) {
       c.dispose();
     }
@@ -660,9 +674,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
                         onDoubleTapDown: (details) => focus = details.localPosition,
                         onDoubleTap: () {
                           final zoom = _zoomOf(i);
-                          zoom.value = zoom.value.getMaxScaleOnAxis() > 1.01
-                              ? Matrix4.identity()
-                              : (Matrix4.translationValues(-focus.dx, -focus.dy, 0)..scaleByDouble(2, 2, 1, 1));
+                          _animateZoom(
+                              zoom,
+                              zoom.value.getMaxScaleOnAxis() > 1.01
+                                  ? Matrix4.identity()
+                                  : (Matrix4.translationValues(-focus.dx, -focus.dy, 0)..scaleByDouble(2, 2, 1, 1)));
                         },
                         child: InteractiveViewer(
                         key: ValueKey('viewer.page.${_slide(i).post.key}.${_slide(i).media}'),
