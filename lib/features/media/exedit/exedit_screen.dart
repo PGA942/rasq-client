@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart' as fs;
@@ -17,8 +18,13 @@ import '../../../app/providers.dart' show overlayManagerProvider;
 import '../../../l10n/l10n.dart';
 import '../../../shell/headers.dart' show RasqPageHeader;
 import '../../plugins/media_plugin_panel.dart' show MediaEditResult;
+import '../../plugins/slot_plugins.dart' show SlotPlugin, slotPluginsProvider;
 import '../../plugins/pro_media_editor_screen.dart' show videoEditTempFile;
+import 'exedit_effects.dart';
+import 'exedit_export.dart';
 import 'exedit_model.dart';
+import 'exedit_plugins.dart';
+import 'exedit_render.dart';
 
 /// ExEdit モードの画面 (D-713)。上 = 見本(いまの位置でいちばん上のレイヤーの動画)、中 = 道具(足す・再生・ぼかし・拡大)、
 /// 下 = タイムライン(左にレイヤーの番号、上に秒の目盛り、オブジェクトは帯。押すと選ぶ、長押しして動かすと時間とレイヤーを
@@ -51,6 +57,24 @@ class _ExEditScreenState extends State<ExEditScreen> {
   double? _progress;
   int _seq = 0;
 
+  /// 効果の FOW で、足す候補を開いているか。
+  bool _pickerOpen = false;
+
+  /// フレームの道の fps(30 / 60、D-717)。
+  int _fps = 30;
+
+  /// プラグインに頼む口((B) 画面効果、D-718)。
+  ExEditPluginHooks? _hooks;
+
+  /// 組み込みのシェーダー(D-716、読めたら見本に効く)。
+  ExEditShaders? _shaders;
+
+  /// 効果の宣言(組み込み + プラグイン、D-718)とプラグインのカーブ。
+  List<ExEditEffectSpec> get _specs => [...exEditBuiltinEffects, ..._pluginSpecs];
+  List<ExEditEffectSpec> _pluginSpecs = const [];
+  Map<String, List<double>> _curves = const {};
+  ExEditEffectSpec? _specOf(String id) => _specs.where((x) => x.id == id).firstOrNull;
+
   /// 中身が変わった印(オブジェクトの FOW が描き直すため、D-714)。
   final _rev = ValueNotifier<int>(0);
 
@@ -65,11 +89,32 @@ class _ExEditScreenState extends State<ExEditScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(ExEditShaders.load().then((s) => mounted ? setState(() => _shaders = s) : null));
+    // 動いているプラグインの ExE の効果とカーブ (D-718)。
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_loadPlugins()));
     if (widget.project != null) {
       _p = widget.project;
     } else {
       unawaited(_open());
     }
+  }
+
+  Future<void> _loadPlugins() async {
+    if (!mounted) return;
+    final List<SlotPlugin> plugins;
+    try {
+      plugins = [for (final p in ProviderScope.containerOf(context, listen: false).read(slotPluginsProvider.notifier).active()) if (p.manifest.exedit.isNotEmpty) p];
+    } catch (_) {
+      return; // テストなど、プラグインの入れ物が無い。
+    }
+    if (plugins.isEmpty) return;
+    final curves = await loadExEditCurves(plugins);
+    if (!mounted) return;
+    setState(() {
+      _pluginSpecs = [for (final p in plugins) ...exEditSpecsOf(p.manifest.id, p.manifest.exedit)];
+      _curves = curves;
+      _hooks = SlotExEditHooks(plugins);
+    });
   }
 
   String _newId() => 'o${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
@@ -125,27 +170,44 @@ class _ExEditScreenState extends State<ExEditScreen> {
   Widget _preview(BuildContext context) {
     final top = _topAt(_at);
     if (widget.preview != null) return widget.preview!(context, top, _at);
-    if (top == null || top.path == null) return const ColoredBox(color: Colors.black);
-    final c = _players.putIfAbsent(top.path!, () => VideoPlayerController.file(File(top.path!))..initialize().then((_) => mounted ? setState(() {}) : null));
-    if (c.value.isInitialized) unawaited(c.seekTo(_at - top.start + top.sourceIn));
-    final w = _p!.canvas.width, h = _p!.canvas.height;
-    return ColoredBox(
-      color: Colors.black,
-      child: Center(
-        child: AspectRatio(
-          aspectRatio: w / h,
-          child: LayoutBuilder(builder: (context, box) {
-            final rect = top.isTransformed ? Rect.fromLTWH(top.x * box.maxWidth, top.y * box.maxHeight, box.maxWidth * top.scale, box.maxHeight * top.scale) : Offset.zero & box.biggest;
-            return Stack(children: [
-              Positioned.fromRect(
-                rect: rect,
-                child: Opacity(opacity: top.opacity.clamp(0, 1).toDouble(), child: c.value.isInitialized ? VideoPlayer(c) : const SizedBox.shrink()),
+    final p = _p!;
+    final w = p.canvas.width, h = p.canvas.height;
+    // 見えているオブジェクトを、レイヤーの順に重ねる(動画 / 図形)。効果はウィジェットで包む (D-716)。
+    final shown = [
+      for (final o in p.objects)
+        if ((o.kind == ExEditKind.video || o.kind == ExEditKind.shape) && o.start <= _at && _at < o.end) o,
+    ]..sort((a, b) => a.layer.compareTo(b.layer));
+    Widget stage = LayoutBuilder(builder: (context, box) {
+      return Stack(children: [
+        for (final o in shown)
+          () {
+            final rect = o.isTransformed ? Rect.fromLTWH(o.x * box.maxWidth, o.y * box.maxHeight, box.maxWidth * o.scale, box.maxHeight * o.scale) : Offset.zero & box.biggest;
+            Widget face;
+            if (o.kind == ExEditKind.video) {
+              final c = _players.putIfAbsent(o.path!, () => VideoPlayerController.file(File(o.path!))..initialize().then((_) => mounted ? setState(() {}) : null));
+              if (c.value.isInitialized) unawaited(c.seekTo(exEditSourceTime(o, _at)));
+              face = c.value.isInitialized ? VideoPlayer(c) : const SizedBox.shrink();
+            } else {
+              face = CustomPaint(painter: ExEditShapePainter(o, _at, _specOf, curves: _curves), size: rect.size);
+            }
+            return Positioned.fromRect(
+              key: ValueKey('exedit.preview.${o.id}'),
+              rect: rect,
+              child: Opacity(
+                opacity: o.opacity.clamp(0, 1).toDouble(),
+                child: ExEditEffectsPreview(effects: p.effectsFor(o, _at), size: rect.size, at: _at, specOf: _specOf, shaders: _shaders, curves: _curves, child: face),
               ),
-            ]);
-          }),
-        ),
-      ),
-    );
+            );
+          }(),
+      ]);
+    });
+    for (final f in p.objects) {
+      if (f.kind == ExEditKind.filter && f.start <= _at && _at < f.end) {
+        stage = ColorFiltered(colorFilter: ColorFilter.matrix(exEditColorMatrix(brightness: f.brightness, contrast: f.contrast, saturation: f.saturation)), child: stage);
+      }
+    }
+    if (p.blur > 0) stage = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: p.blur, sigmaY: p.blur), child: stage);
+    return ColoredBox(color: Colors.black, child: Center(child: AspectRatio(aspectRatio: w / h, child: ClipRect(child: stage))));
   }
 
   void _togglePlay() {
@@ -190,10 +252,26 @@ class _ExEditScreenState extends State<ExEditScreen> {
 
   void _addFilter() => _addAt(ExEditObject(id: _newId(), kind: ExEditKind.filter, layer: 0, start: _at, length: const Duration(seconds: 3), name: context.l10n.exEditFilter));
 
+  /// 図形 (D-716): 中身は扇形から(配下の図形の効果で描く)。
+  void _addShape() => _addAt(ExEditObject(
+        id: _newId(),
+        kind: ExEditKind.shape,
+        layer: 0,
+        start: _at,
+        length: const Duration(seconds: 3),
+        name: context.l10n.exEditShape,
+        effects: [ExEditEffect(id: _newId(), spec: 'fan')],
+      ));
+
+  /// グループ (D-715): 下の 3 レイヤーに配下の効果をまとめてかける(効果は FOW で足す)。
+  void _addGroup() => _addAt(ExEditObject(id: _newId(), kind: ExEditKind.group, layer: 0, start: _at, length: const Duration(seconds: 3), name: context.l10n.exEditGroup, groupLayers: 3));
+
   /// 再生位置に、空いているいちばん下のレイヤーへ置く(フィルタは動画の上に効くよう、いちばん上の次から探す)。
   void _addAt(ExEditObject o) {
     final p = _p!;
     var layer = o.kind == ExEditKind.filter ? p.objects.fold(-1, (a, x) => math.max(a, x.layer)) + 1 : 0;
+    // グループは下のレイヤーにかけるので、いちばん上(番号の小さい側)の空いた所へ。
+    if (o.kind == ExEditKind.group) layer = 0;
     while (!p.isFree(layer, o.start, o.length)) {
       layer++;
     }
@@ -225,6 +303,38 @@ class _ExEditScreenState extends State<ExEditScreen> {
         return;
       }
       if (!mounted) return;
+    }
+    // 効果・図形・グループがあればフレームの道 (D-717)。
+    if (p.needsFrameRender) {
+      if (exEditLimitError(p) != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.exEditTooLong)));
+        return;
+      }
+      setState(() => _progress = 0);
+      try {
+        final file = await exportExEditFrames(
+          project: p,
+          workDir: await getTemporaryDirectory(),
+          specOf: _specOf,
+          fps: _fps,
+          shaders: _shaders,
+          hooks: _hooks,
+          curves: _curves,
+          speedRendered: rendered,
+          onProgress: (v) => mounted ? setState(() => _progress = v) : null,
+        );
+        final bytes = await file.readAsBytes();
+        unawaited(file.delete().then((_) {}, onError: (_) {}));
+        if (!mounted) return;
+        final n = widget.name;
+        final dot = n.lastIndexOf('.');
+        Navigator.of(context).pop(MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: '${dot > 0 ? n.substring(0, dot) : n}.mp4'));
+      } catch (e) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.exEditExportFailed('$e'))));
+      } finally {
+        if (mounted) setState(() => _progress = null);
+      }
+      return;
     }
     final data = p.toRenderData(id: 'exedit-$stamp', speedRendered: rendered);
     if (data == null) {
@@ -286,10 +396,14 @@ class _ExEditScreenState extends State<ExEditScreen> {
       child: Row(children: [
         IconButton(key: const ValueKey('exedit.play'), icon: Icon(_playing ? Icons.pause : Icons.play_arrow), tooltip: l.exEditPlay, onPressed: _togglePlay),
         Text('${t(_at)} / ${t(p.duration)}', style: RasqTypography.caption),
-        const Spacer(),
+        const SizedBox(width: 8),
+        // 道具は横に送れる(狭い画面でも全部出す)。
+        Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, reverse: true, child: Row(children: [
         IconButton(key: const ValueKey('exedit.addVideo'), icon: const Icon(Icons.movie_outlined), tooltip: l.exEditAddVideo, onPressed: () => _addMedia(ExEditKind.video)),
         IconButton(key: const ValueKey('exedit.addAudio'), icon: const Icon(Icons.music_note_outlined), tooltip: l.exEditAddAudio, onPressed: () => _addMedia(ExEditKind.audio)),
         IconButton(key: const ValueKey('exedit.addFilter'), icon: const Icon(Icons.tune), tooltip: l.exEditAddFilter, onPressed: _addFilter),
+        IconButton(key: const ValueKey('exedit.addShape'), icon: const Icon(Icons.pie_chart_outline), tooltip: l.exEditAddShape, onPressed: _addShape),
+        IconButton(key: const ValueKey('exedit.addGroup'), icon: const Icon(Icons.layers_outlined), tooltip: l.exEditAddGroup, onPressed: _addGroup),
         PopupMenuButton<double>(
           key: const ValueKey('exedit.blur'),
           icon: Icon(Icons.blur_on, color: p.blur > 0 ? Theme.of(context).colorScheme.primary : null),
@@ -297,8 +411,16 @@ class _ExEditScreenState extends State<ExEditScreen> {
           onSelected: (v) => _set(p.copyWith(blur: v)),
           itemBuilder: (_) => [for (final v in const [0.0, 2.0, 5.0, 10.0]) CheckedPopupMenuItem(value: v, checked: p.blur == v, child: Text(v == 0 ? l.exEditBlurOff : '${v.toInt()}'))],
         ),
+        PopupMenuButton<int>(
+          key: const ValueKey('exedit.fps'),
+          tooltip: l.exEditFps,
+          onSelected: (v) => setState(() => _fps = v),
+          itemBuilder: (_) => [for (final v in const [24, 30, 60]) CheckedPopupMenuItem(value: v, checked: _fps == v, child: Text('$v fps'))],
+          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text('${_fps}fps', style: RasqTypography.caption)),
+        ),
         IconButton(icon: const Icon(Icons.zoom_out), tooltip: l.exEditZoomOut, onPressed: () => setState(() => _pxPerSec = math.max(15, _pxPerSec / 1.5))),
         IconButton(icon: const Icon(Icons.zoom_in), tooltip: l.exEditZoomIn, onPressed: () => setState(() => _pxPerSec = math.min(400, _pxPerSec * 1.5))),
+        ]))),
       ]),
     );
   }
@@ -530,8 +652,108 @@ class _ExEditScreenState extends State<ExEditScreen> {
             _slider('contrast', l.exEditContrast, o.contrast, -1, 1, (v) => put(o.copyWith(contrast: v))),
             _slider('saturation', l.exEditSaturation, o.saturation, -1, 1, (v) => put(o.copyWith(saturation: v))),
           ],
+          if (o.kind == ExEditKind.shape) ...[
+            _slider('opacity', l.exEditOpacity, o.opacity, 0, 1, (v) => put(o.copyWith(opacity: v))),
+          ],
+          if (o.kind == ExEditKind.group)
+            _slider('groupLayers', l.exEditGroupLayers, o.groupLayers.toDouble(), 1, 10, (v) => put(o.copyWith(groupLayers: v.round()))),
+          if (o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.group) ..._effectsSection(context, p, o, put),
         ]),
       ),
     );
   }
+
+  /// 配下の効果 (D-715): 足す(組み込み + プラグイン)・オン / オフ・消す・パラメーター(始め、変化させるなら終わりとカーブ)。
+  List<Widget> _effectsSection(BuildContext context, ExEditProject p, ExEditObject o, void Function(ExEditObject) put) {
+    final l = context.l10n;
+    final lang = Localizations.localeOf(context).languageCode;
+    final allowed = {
+      ExEditEffectKind.transform,
+      ExEditEffectKind.pixel,
+      if (o.kind == ExEditKind.shape) ExEditEffectKind.shape,
+    };
+    final curves = [...exEditBuiltinCurves, ..._curves.keys];
+    String curveLabel(String c) => switch (c) {
+          'linear' => l.exEditCurveLinear,
+          'accel' => l.exEditCurveAccel,
+          'decel' => l.exEditCurveDecel,
+          'easeIn' => l.exEditCurveEaseIn,
+          'easeOut' => l.exEditCurveEaseOut,
+          'easeInOut' => l.exEditCurveEaseInOut,
+          _ => c.split('/').last,
+        };
+    return [
+      const Divider(),
+      Row(children: [
+        Expanded(child: Text(l.exEditEffects, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700))),
+        // FOW の上なのでメニューは重ねられない(ドロップダウンは 1 つだけ)。押すと下に候補を並べる。
+        IconButton(
+          key: const ValueKey('exedit.addEffect'),
+          tooltip: l.exEditAddEffect,
+          icon: Icon(_pickerOpen ? Icons.expand_less : Icons.add),
+          onPressed: () {
+            _pickerOpen = !_pickerOpen;
+            _rev.value++;
+          },
+        ),
+      ]),
+      if (_pickerOpen)
+        Wrap(spacing: 6, runSpacing: 4, children: [
+          for (final sp in _specs)
+            if (allowed.contains(sp.kind))
+              ActionChip(
+                key: ValueKey('exedit.pick.${sp.id}'),
+                label: Text(sp.labelFor(lang) + (sp.pluginId != null ? ' ・${sp.pluginId}' : ''), style: RasqTypography.caption),
+                onPressed: () {
+                  _pickerOpen = false;
+                  put(o.copyWith(effects: [...o.effects, ExEditEffect(id: _newId(), spec: sp.id)]));
+                },
+              ),
+        ]),
+      for (final e in o.effects)
+        () {
+          final sp = _specOf(e.spec);
+          return Column(key: ValueKey('exedit.effect.${e.id}'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(child: Text(sp?.labelFor(lang) ?? e.spec, style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700))),
+              Switch(value: e.enabled, onChanged: (v) => put(o.withEffect(e.copyWith(enabled: v)))),
+              IconButton(icon: const Icon(Icons.close, size: 18), tooltip: l.exEditDelete, onPressed: () => put(o.copyWith(effects: [for (final x in o.effects) if (x.id != e.id) x]))),
+            ]),
+            for (final ps in sp?.params ?? const <ExEditParamSpec>[])
+              () {
+                final cur = e.params[ps.name] ?? ExEditParam(ps.value);
+                void set(ExEditParam v) => put(o.withEffect(e.withParam(ps.name, v)));
+                double snap(double v) => ps.integer ? v.roundToDouble() : v;
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Expanded(child: _slider('param.${e.id}.${ps.name}', ps.labelFor(lang), cur.start, ps.min, ps.max, (v) => set(cur.copyWith(start: snap(v), end: cur.animated ? null : snap(v))))),
+                    // 変化させる(トランジション、D-715)。
+                    IconButton(
+                      key: ValueKey('exedit.animate.${e.id}.${ps.name}'),
+                      icon: Icon(Icons.timeline, size: 18, color: cur.animated ? Theme.of(context).colorScheme.primary : null),
+                      tooltip: l.exEditAnimate,
+                      onPressed: () => set(cur.copyWith(animated: !cur.animated)),
+                    ),
+                  ]),
+                  if (cur.animated) ...[
+                    _slider('paramEnd.${e.id}.${ps.name}', l.exEditEnd, cur.end, ps.min, ps.max, (v) => set(cur.copyWith(end: snap(v)))),
+                    Text(l.exEditCurve, style: RasqTypography.caption),
+                    Wrap(spacing: 4, runSpacing: 2, children: [
+                      for (final c in curves)
+                        ChoiceChip(
+                          key: ValueKey('exedit.curve.${e.id}.${ps.name}.$c'),
+                          label: Text(curveLabel(c), style: RasqTypography.caption),
+                          selected: c == cur.curve,
+                          visualDensity: VisualDensity.compact,
+                          onSelected: (_) => set(cur.copyWith(curve: c)),
+                        ),
+                    ]),
+                  ],
+                ]);
+              }(),
+          ]);
+        }(),
+    ];
+  }
+
 }

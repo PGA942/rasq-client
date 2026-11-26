@@ -4190,6 +4190,60 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditSpeed => '재생 속도';
 
   @override
+  String get exEditAddShape => '도형 추가';
+
+  @override
+  String get exEditAddGroup => '그룹 추가';
+
+  @override
+  String get exEditShape => '도형';
+
+  @override
+  String get exEditGroup => '그룹';
+
+  @override
+  String get exEditGroupLayers => '적용할 레이어 수';
+
+  @override
+  String get exEditEffects => '효과';
+
+  @override
+  String get exEditAddEffect => '효과 추가';
+
+  @override
+  String get exEditAnimate => '변화시키기(시작 → 끝)';
+
+  @override
+  String get exEditEnd => '끝';
+
+  @override
+  String get exEditCurve => '변화 방식';
+
+  @override
+  String get exEditCurveLinear => '직선 이동';
+
+  @override
+  String get exEditCurveAccel => '가속 이동';
+
+  @override
+  String get exEditCurveDecel => '감속 이동';
+
+  @override
+  String get exEditCurveEaseIn => '이즈 인';
+
+  @override
+  String get exEditCurveEaseOut => '이즈 아웃';
+
+  @override
+  String get exEditCurveEaseInOut => '이즈 인아웃';
+
+  @override
+  String get exEditFps => '내보내기 fps';
+
+  @override
+  String get exEditTooLong => '효과를 넣어 내보낼 수 있는 길이는 5분까지입니다';
+
+  @override
   String get exEditOpenFromEditor => 'ExEdit에서 편집';
 
   @override

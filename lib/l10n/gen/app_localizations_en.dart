@@ -4376,6 +4376,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditSpeed => 'Speed';
 
   @override
+  String get exEditAddShape => 'Add shape';
+
+  @override
+  String get exEditAddGroup => 'Add group';
+
+  @override
+  String get exEditShape => 'Shape';
+
+  @override
+  String get exEditGroup => 'Group';
+
+  @override
+  String get exEditGroupLayers => 'Layers affected';
+
+  @override
+  String get exEditEffects => 'Effects';
+
+  @override
+  String get exEditAddEffect => 'Add effect';
+
+  @override
+  String get exEditAnimate => 'Animate (start → end)';
+
+  @override
+  String get exEditEnd => 'End';
+
+  @override
+  String get exEditCurve => 'Curve';
+
+  @override
+  String get exEditCurveLinear => 'Linear';
+
+  @override
+  String get exEditCurveAccel => 'Accelerate';
+
+  @override
+  String get exEditCurveDecel => 'Decelerate';
+
+  @override
+  String get exEditCurveEaseIn => 'Ease in';
+
+  @override
+  String get exEditCurveEaseOut => 'Ease out';
+
+  @override
+  String get exEditCurveEaseInOut => 'Ease in-out';
+
+  @override
+  String get exEditFps => 'Export fps';
+
+  @override
+  String get exEditTooLong => 'Exports with effects are limited to 5 minutes';
+
+  @override
   String get exEditOpenFromEditor => 'Edit in ExEdit';
 
   @override

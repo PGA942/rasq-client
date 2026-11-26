@@ -4136,6 +4136,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditSpeed => '播放速度';
 
   @override
+  String get exEditAddShape => '添加图形';
+
+  @override
+  String get exEditAddGroup => '添加组';
+
+  @override
+  String get exEditShape => '图形';
+
+  @override
+  String get exEditGroup => '组';
+
+  @override
+  String get exEditGroupLayers => '作用的图层数';
+
+  @override
+  String get exEditEffects => '效果';
+
+  @override
+  String get exEditAddEffect => '添加效果';
+
+  @override
+  String get exEditAnimate => '变化(开始 → 结束)';
+
+  @override
+  String get exEditEnd => '结束';
+
+  @override
+  String get exEditCurve => '变化方式';
+
+  @override
+  String get exEditCurveLinear => '直线';
+
+  @override
+  String get exEditCurveAccel => '加速';
+
+  @override
+  String get exEditCurveDecel => '减速';
+
+  @override
+  String get exEditCurveEaseIn => '缓入';
+
+  @override
+  String get exEditCurveEaseOut => '缓出';
+
+  @override
+  String get exEditCurveEaseInOut => '缓入缓出';
+
+  @override
+  String get exEditFps => '导出帧率';
+
+  @override
+  String get exEditTooLong => '带效果导出最长 5 分钟';
+
+  @override
   String get exEditOpenFromEditor => '在 ExEdit 中编辑';
 
   @override
@@ -26855,6 +26909,60 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditSpeed => '播放速度';
+
+  @override
+  String get exEditAddShape => '新增圖形';
+
+  @override
+  String get exEditAddGroup => '新增群組';
+
+  @override
+  String get exEditShape => '圖形';
+
+  @override
+  String get exEditGroup => '群組';
+
+  @override
+  String get exEditGroupLayers => '作用的圖層數';
+
+  @override
+  String get exEditEffects => '效果';
+
+  @override
+  String get exEditAddEffect => '新增效果';
+
+  @override
+  String get exEditAnimate => '變化(開始 → 結束)';
+
+  @override
+  String get exEditEnd => '結束';
+
+  @override
+  String get exEditCurve => '變化方式';
+
+  @override
+  String get exEditCurveLinear => '直線';
+
+  @override
+  String get exEditCurveAccel => '加速';
+
+  @override
+  String get exEditCurveDecel => '減速';
+
+  @override
+  String get exEditCurveEaseIn => '緩入';
+
+  @override
+  String get exEditCurveEaseOut => '緩出';
+
+  @override
+  String get exEditCurveEaseInOut => '緩入緩出';
+
+  @override
+  String get exEditFps => '匯出幀率';
+
+  @override
+  String get exEditTooLong => '帶效果匯出最長 5 分鐘';
 
   @override
   String get exEditOpenFromEditor => '在 ExEdit 中編輯';

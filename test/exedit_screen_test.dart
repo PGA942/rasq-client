@@ -122,4 +122,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(width(), closeTo(w0 - 60, 4));
   });
+
+  testWidgets('図形を足すと扇形の効果つき、FOW で効果を足し、パラメーターを変化させる(終わりとカーブ)。グループはレイヤーの数', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]), []);
+    await tester.tap(find.byKey(const ValueKey('exedit.addShape')));
+    await tester.pumpAndSettle();
+    final shape = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.object.o'));
+    await tester.tap(shape);
+    await tester.pumpAndSettle();
+    expect(find.text('扇形'), findsWidgets);
+    expect(find.text('開く角度(度)'), findsOneWidget);
+    // 効果を足す: ノイズ。
+    await tester.tap(find.byKey(const ValueKey('exedit.addEffect')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('exedit.pick.noise')));
+    await tester.tap(find.byKey(const ValueKey('exedit.pick.noise')));
+    await tester.pumpAndSettle();
+    expect(find.text('粒の大きさ'), findsOneWidget);
+    // 開く角度を変化させる。
+    final animate = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.animate.') && (w.key! as ValueKey<String>).value.endsWith('.angle'));
+    await tester.ensureVisible(animate);
+    await tester.tap(animate);
+    await tester.pumpAndSettle();
+    expect(find.text('終わり'), findsOneWidget);
+    expect(find.text('直線移動'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exedit.addGroup')));
+    await tester.pumpAndSettle();
+    final groups = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.object.o'));
+    await tester.tap(groups.last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.groupLayers')), findsOneWidget);
+  });
 }

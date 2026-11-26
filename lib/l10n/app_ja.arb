@@ -4541,6 +4541,78 @@
   "@exEditSpeed": {
     "description": "効果"
   },
+  "exEditAddShape": "図形を足す",
+  "@exEditAddShape": {
+    "description": "ボタン"
+  },
+  "exEditAddGroup": "グループを足す",
+  "@exEditAddGroup": {
+    "description": "ボタン"
+  },
+  "exEditShape": "図形",
+  "@exEditShape": {
+    "description": "図形のオブジェクトの名前"
+  },
+  "exEditGroup": "グループ",
+  "@exEditGroup": {
+    "description": "グループのオブジェクトの名前"
+  },
+  "exEditGroupLayers": "かけるレイヤーの数",
+  "@exEditGroupLayers": {
+    "description": "グループの設定"
+  },
+  "exEditEffects": "効果",
+  "@exEditEffects": {
+    "description": "効果の節"
+  },
+  "exEditAddEffect": "効果を足す",
+  "@exEditAddEffect": {
+    "description": "ボタン"
+  },
+  "exEditAnimate": "変化させる(始め → 終わり)",
+  "@exEditAnimate": {
+    "description": "ボタン"
+  },
+  "exEditEnd": "終わり",
+  "@exEditEnd": {
+    "description": "変化の終わりの値"
+  },
+  "exEditCurve": "変化のしかた",
+  "@exEditCurve": {
+    "description": "カーブの選択"
+  },
+  "exEditCurveLinear": "直線移動",
+  "@exEditCurveLinear": {
+    "description": "カーブ"
+  },
+  "exEditCurveAccel": "加速度移動",
+  "@exEditCurveAccel": {
+    "description": "カーブ"
+  },
+  "exEditCurveDecel": "減速移動",
+  "@exEditCurveDecel": {
+    "description": "カーブ"
+  },
+  "exEditCurveEaseIn": "イーズイン",
+  "@exEditCurveEaseIn": {
+    "description": "カーブ"
+  },
+  "exEditCurveEaseOut": "イーズアウト",
+  "@exEditCurveEaseOut": {
+    "description": "カーブ"
+  },
+  "exEditCurveEaseInOut": "イーズインアウト",
+  "@exEditCurveEaseInOut": {
+    "description": "カーブ"
+  },
+  "exEditFps": "書き出しの fps",
+  "@exEditFps": {
+    "description": "fps の選択"
+  },
+  "exEditTooLong": "効果つきで書き出せるのは 5 分までです",
+  "@exEditTooLong": {
+    "description": "長すぎるとき"
+  },
   "exEditOpenFromEditor": "ExEdit で編集",
   "@exEditOpenFromEditor": {
     "description": "動画の加工の画面のボタン"
