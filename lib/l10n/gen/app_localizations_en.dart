@@ -21969,6 +21969,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usersMenuReport => 'Report';
 
   @override
+  String get usersMenuRenoteMute => 'Mute renotes';
+
+  @override
+  String get usersMenuAddToList => 'Add to list';
+
+  @override
+  String get usersMenuAddToAntenna => 'Add to antenna';
+
+  @override
+  String get usersMenuDm => 'Send a DM';
+
+  @override
+  String get usersMenuNoLists => 'No lists';
+
+  @override
+  String usersMenuAdded(String name) {
+    return 'Added to $name';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => 'Renotes muted';
+
+  @override
   String usersBlockConfirmTitle(String name) {
     return 'Block $name?';
   }

@@ -5528,6 +5528,20 @@
   "usersMenuUnblock": "取消屏蔽",
   "usersMenuBlock": "屏蔽",
   "usersMenuReport": "举报",
+  "usersMenuRenoteMute": "屏蔽转帖",
+  "usersMenuAddToList": "添加到列表",
+  "usersMenuAddToAntenna": "添加到天线",
+  "usersMenuDm": "发送私信",
+  "usersMenuNoLists": "没有列表",
+  "usersMenuAdded": "已添加到 {name}",
+  "@usersMenuAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usersMenuRenoteMuted": "已屏蔽转帖",
   "usersBlockConfirmTitle": "要屏蔽 {name} 吗？",
   "usersBlockConfirmMessage": "将不再收到对方的关注、回应和回复。",
   "usersCancel": "取消",

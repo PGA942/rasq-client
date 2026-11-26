@@ -16,6 +16,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/navigation.dart';
 import '../../app/router.dart';
 import '../../app/providers.dart';
+import '../dm/dm_providers.dart' show dmRoomsProvider;
 import '../../l10n/l10n.dart';
 import '../theme/icon_theme/icon_hint_defaults.dart' show readAvatarRounded, watchAvatarRounded;
 import '../post/open_link.dart' show openLinkFromPost;
@@ -156,6 +157,16 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
       appBar: RasqPageHeader(
         title: title,
         onMore: () => _userMenu(context, manager, profile.value?.summary ?? widget.initial, profile.value, theme: pageTheme),
+        // DM のボタン (2026-11-26): 自分のページ以外で、DM を送れる SNS のとき。
+        actions: [
+          if (_canDm(profile.value?.summary ?? widget.initial))
+            RasqIconButton(
+              key: const ValueKey('user.dm'),
+              icon: Icons.mail_outline,
+              tooltip: context.l10n.usersMenuDm,
+              onPressed: () => _openDm(profile.value?.summary ?? widget.initial!),
+            ),
+        ],
       ),
       body: profile.when(
         loading: () => const RasqLoading(),
@@ -258,8 +269,14 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
     final viewer = ref.read(viewerForAccountProvider(acct));
     final st = viewer == null ? const FollowState() : ref.read(followStateProvider.notifier).of(viewer.key, followUserKey(viewer, u.id));
     final via = viewer;
+    final snsSession = ref.read(sessionForAccountProvider(acct));
     final pick = await manager.showDropdown<String>(id: 'user.menu', anchor: anchor, items: [
       RasqDropdownItem(l10n.usersMenuCopyLink, 'copy'),
+      // DM・リスト・アンテナ・リノートのミュート (2026-11-26)。SNS ができるものだけ。
+      if (_canDm(u)) RasqDropdownItem(l10n.usersMenuDm, 'dm'),
+      if (snsSession != null && _supportsLists(snsSession)) RasqDropdownItem(l10n.usersMenuAddToList, 'list'),
+      if (snsSession?.supportsAntennas ?? false) RasqDropdownItem(l10n.usersMenuAddToAntenna, 'antenna'),
+      if (snsSession?.supportsRenoteMute ?? false) RasqDropdownItem(l10n.usersMenuRenoteMute, 'renoteMute'),
       if (p != null) RasqDropdownItem(l10n.usersMenuShareExternal, 'shareExternal'),
       if (via != null && ref.read(hasRasqAccountProvider)) RasqDropdownItem(l10n.usersMenuAddToRasqList, 'rasqList'),
       if (u.account.kind != SnsKind.bluesky) RasqDropdownItem(l10n.usersMenuServerInfo, 'server'),
@@ -273,6 +290,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
     // SNS の操作ではないもの (D-343 / D-345)。
     if (pick == 'rasqList' && via != null) return showAddToRasqListSheet(ref, u, via: via);
     if (pick == 'server') return showServerInfoFow(ref, u.account.instance);
+    if (pick == 'dm') return _openDm(u);
     // 他のアプリで共有 (D-603 / D-604): プロフィールのタイル + 帯。文面の 3 行目なし。
     if (pick == 'shareExternal' && p != null) {
       final rounded = readAvatarRounded(ref, p.summary.avatarUrl);
@@ -293,7 +311,52 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
       case 'report':
         final ok = await manager.showAlert(id: 'user.report', title: l10n.usersReportConfirmTitle(u.displayName), message: l10n.usersReportConfirmMessage, confirmText: l10n.usersMenuReport, cancelText: l10n.usersCancel, destructive: true);
         if (ok) await s.reportUser(u.id, 'Reported from RASQ');
+      case 'renoteMute':
+        await s.setRenoteMuted(u.id, true);
+        _toast(l10n.usersMenuRenoteMuted);
+      case 'list':
+        final lists = await s.lists();
+        final id = lists.isEmpty
+            ? null
+            : await manager.showDropdown<String>(id: 'user.menu.list', anchor: anchor, items: [for (final x in lists) RasqDropdownItem(x.name, x.id)]);
+        if (lists.isEmpty) _toast(l10n.usersMenuNoLists);
+        if (id == null) return;
+        await s.addToList(id, u.id);
+        _toast(l10n.usersMenuAdded(lists.firstWhere((x) => x.id == id).name));
+      case 'antenna':
+        final antennas = await s.antennas();
+        final id = antennas.isEmpty
+            ? null
+            : await manager.showDropdown<String>(id: 'user.menu.antenna', anchor: anchor, items: [for (final x in antennas) RasqDropdownItem(x.name, x.id)]);
+        if (antennas.isEmpty) _toast(l10n.usersMenuNoLists);
+        if (id == null) return;
+        await s.addToAntenna(id, u);
+        _toast(l10n.usersMenuAdded(antennas.firstWhere((x) => x.id == id).name));
     }
+  }
+
+  void _toast(String m) {
+    if (mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(m)));
+  }
+
+  /// リストを持てる SNS か(Bluesky のリストは別の画面、Mastodon / Misskey は SNS のリスト)。
+  bool _supportsLists(SnsSession s) => s.account.kind == SnsKind.misskey || s.account.kind == SnsKind.mastodon;
+
+  /// DM を送れるか: 自分ではなく、DM のある SNS(Bluesky 以外)。
+  bool _canDm(UserSummary? u) {
+    if (u == null || u.account.kind == SnsKind.bluesky) return false;
+    final viewer = ref.read(viewerForAccountProvider(widget.accountKey));
+    return viewer == null || isViewerSelf(u, viewer, me: ref.read(currentUserProvider), viewerId: ref.read(viewerUserIdProvider(widget.accountKey))) == false;
+  }
+
+  /// この人との DM のルームへ(あれば今のルーム)。
+  void _openDm(UserSummary u) {
+    final rooms = ref.read(dmRoomsProvider).value ?? const <DmRoom>[];
+    final room = rooms.where((r) => r.peer.id == u.id).firstOrNull ?? DmRoom(id: 'dm:${u.id}', peer: u);
+    // DM のタブへ移ってから、そのタブの中でルームを開く(ほかのタブからルームの道を直接積むと、ナビゲーターがぶつかる)。
+    final router = ref.read(routerProvider);
+    router.go(Routes.dm);
+    WidgetsBinding.instance.addPostFrameCallback((_) => router.push(Routes.dmRoom(room.peer.id), extra: room));
   }
 }
 

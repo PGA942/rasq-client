@@ -34888,6 +34888,48 @@ abstract class AppLocalizations {
   /// **'報告'**
   String get usersMenuReport;
 
+  /// ユーザーのメニュー: この人のリノートを TL に出さない
+  ///
+  /// In ja, this message translates to:
+  /// **'リノートをミュート'**
+  String get usersMenuRenoteMute;
+
+  /// ユーザーのメニュー: SNS のリストに追加
+  ///
+  /// In ja, this message translates to:
+  /// **'リストに追加'**
+  String get usersMenuAddToList;
+
+  /// ユーザーのメニュー: Misskey のアンテナ(ユーザーを指定)に追加
+  ///
+  /// In ja, this message translates to:
+  /// **'アンテナに追加'**
+  String get usersMenuAddToAntenna;
+
+  /// ユーザーのメニュー / ページのボタン: この人との DM
+  ///
+  /// In ja, this message translates to:
+  /// **'DM を送る'**
+  String get usersMenuDm;
+
+  /// 追加できるリスト / アンテナが無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'リストがありません'**
+  String get usersMenuNoLists;
+
+  /// リスト / アンテナに追加したときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} に追加しました'**
+  String usersMenuAdded(String name);
+
+  /// リノートをミュートしたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'リノートをミュートしました'**
+  String get usersMenuRenoteMuted;
+
   /// ユーザーのブロックの確認の見出し。name はその人の表示名
   ///
   /// In ja, this message translates to:

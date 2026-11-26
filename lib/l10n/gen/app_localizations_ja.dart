@@ -21059,6 +21059,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get usersMenuReport => '報告';
 
   @override
+  String get usersMenuRenoteMute => 'リノートをミュート';
+
+  @override
+  String get usersMenuAddToList => 'リストに追加';
+
+  @override
+  String get usersMenuAddToAntenna => 'アンテナに追加';
+
+  @override
+  String get usersMenuDm => 'DM を送る';
+
+  @override
+  String get usersMenuNoLists => 'リストがありません';
+
+  @override
+  String usersMenuAdded(String name) {
+    return '$name に追加しました';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => 'リノートをミュートしました';
+
+  @override
   String usersBlockConfirmTitle(String name) {
     return '$name をブロックしますか？';
   }

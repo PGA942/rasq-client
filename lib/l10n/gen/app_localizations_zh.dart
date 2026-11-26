@@ -20821,6 +20821,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usersMenuReport => '举报';
 
   @override
+  String get usersMenuRenoteMute => '屏蔽转帖';
+
+  @override
+  String get usersMenuAddToList => '添加到列表';
+
+  @override
+  String get usersMenuAddToAntenna => '添加到天线';
+
+  @override
+  String get usersMenuDm => '发送私信';
+
+  @override
+  String get usersMenuNoLists => '没有列表';
+
+  @override
+  String usersMenuAdded(String name) {
+    return '已添加到 $name';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => '已屏蔽转帖';
+
+  @override
   String usersBlockConfirmTitle(String name) {
     return '要屏蔽 $name 吗？';
   }
@@ -42321,6 +42344,29 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get usersMenuReport => '檢舉';
+
+  @override
+  String get usersMenuRenoteMute => '靜音轉貼';
+
+  @override
+  String get usersMenuAddToList => '加入清單';
+
+  @override
+  String get usersMenuAddToAntenna => '加入天線';
+
+  @override
+  String get usersMenuDm => '傳送私訊';
+
+  @override
+  String get usersMenuNoLists => '沒有清單';
+
+  @override
+  String usersMenuAdded(String name) {
+    return '已加入 $name';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => '已靜音轉貼';
 
   @override
   String usersBlockConfirmTitle(String name) {

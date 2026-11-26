@@ -5797,10 +5797,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'usersFollowsTabFollowing': [],
     'usersFollowsTitle': [],
     'usersImageViewerBack': [],
+    'usersMenuAddToAntenna': [],
+    'usersMenuAddToList': [],
     'usersMenuAddToRasqList': [],
+    'usersMenuAdded': ['name'],
     'usersMenuBlock': [],
     'usersMenuCopyLink': [],
+    'usersMenuDm': [],
     'usersMenuMute': [],
+    'usersMenuNoLists': [],
+    'usersMenuRenoteMute': [],
+    'usersMenuRenoteMuted': [],
     'usersMenuReport': [],
     'usersMenuServerInfo': [],
     'usersMenuShareExternal': [],
@@ -23572,7 +23579,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get usersImageViewerBack => RasqLangOverride.text(localeName, domain, 'usersImageViewerBack') ?? base.usersImageViewerBack;
 
   @override
+  String get usersMenuAddToAntenna => RasqLangOverride.text(localeName, domain, 'usersMenuAddToAntenna') ?? base.usersMenuAddToAntenna;
+
+  @override
+  String get usersMenuAddToList => RasqLangOverride.text(localeName, domain, 'usersMenuAddToList') ?? base.usersMenuAddToList;
+
+  @override
   String get usersMenuAddToRasqList => RasqLangOverride.text(localeName, domain, 'usersMenuAddToRasqList') ?? base.usersMenuAddToRasqList;
+
+  @override
+  String usersMenuAdded(String name) => RasqLangOverride.text(localeName, domain, 'usersMenuAdded', {'name': name}) ?? base.usersMenuAdded(name);
 
   @override
   String get usersMenuBlock => RasqLangOverride.text(localeName, domain, 'usersMenuBlock') ?? base.usersMenuBlock;
@@ -23581,7 +23597,19 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get usersMenuCopyLink => RasqLangOverride.text(localeName, domain, 'usersMenuCopyLink') ?? base.usersMenuCopyLink;
 
   @override
+  String get usersMenuDm => RasqLangOverride.text(localeName, domain, 'usersMenuDm') ?? base.usersMenuDm;
+
+  @override
   String get usersMenuMute => RasqLangOverride.text(localeName, domain, 'usersMenuMute') ?? base.usersMenuMute;
+
+  @override
+  String get usersMenuNoLists => RasqLangOverride.text(localeName, domain, 'usersMenuNoLists') ?? base.usersMenuNoLists;
+
+  @override
+  String get usersMenuRenoteMute => RasqLangOverride.text(localeName, domain, 'usersMenuRenoteMute') ?? base.usersMenuRenoteMute;
+
+  @override
+  String get usersMenuRenoteMuted => RasqLangOverride.text(localeName, domain, 'usersMenuRenoteMuted') ?? base.usersMenuRenoteMuted;
 
   @override
   String get usersMenuReport => RasqLangOverride.text(localeName, domain, 'usersMenuReport') ?? base.usersMenuReport;

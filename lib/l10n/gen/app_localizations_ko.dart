@@ -21138,6 +21138,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get usersMenuReport => '신고';
 
   @override
+  String get usersMenuRenoteMute => '리노트 뮤트';
+
+  @override
+  String get usersMenuAddToList => '리스트에 추가';
+
+  @override
+  String get usersMenuAddToAntenna => '안테나에 추가';
+
+  @override
+  String get usersMenuDm => 'DM 보내기';
+
+  @override
+  String get usersMenuNoLists => '리스트가 없습니다';
+
+  @override
+  String usersMenuAdded(String name) {
+    return '$name에 추가했습니다';
+  }
+
+  @override
+  String get usersMenuRenoteMuted => '리노트를 뮤트했습니다';
+
+  @override
   String usersBlockConfirmTitle(String name) {
     return '$name님을 차단할까요?';
   }
