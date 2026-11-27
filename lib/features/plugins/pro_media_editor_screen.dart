@@ -1102,7 +1102,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
 
   @override
   void dispose() {
-    _overlay.setFowSuspend(null);
+    // 自分の退避だけ外す (D-743): 「ExEdit で編集」で閉じたとき、この dispose は ExEdit が開いて退避を掛けたあとに来る。
+    _overlay.releaseFowSuspend(_suspendAll);
     _barScroll.dispose();
     _player?.removeListener(_onPlayerTick);
     _player?.dispose();

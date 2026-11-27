@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/features/media/exedit/exedit_model.dart';
 
@@ -68,6 +70,29 @@ void main() {
     final d = a.duplicate('o2', layer: 3, start: const Duration(seconds: 5));
     expect((d.id, d.layer, d.start), ('o2', 3, const Duration(seconds: 5)));
     expect(d.points, [0.5]);
+  });
+
+  test('既定のパラメーターの変化 (D-744): 値の欄は始め、変化させたものは props に。時間で値が変わり、フレームの道で書き出す。制御点も同じ', () {
+    const o = ExEditObject(id: 'v', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: Duration(seconds: 4), path: '/tmp/v.mp4');
+    expect(o.param('opacity').start, 1);
+    expect(o.hasFrameEffects, isFalse);
+    final a = o.withProp('opacity', const ExEditParam(1, end: 0, animated: true));
+    expect(a.opacity, 1, reason: '値の欄は始め');
+    expect(a.propAt('opacity', 0.5), closeTo(0.5, 1e-9));
+    expect(a.hasAnimatedProps, isTrue);
+    expect(a.hasFrameEffects, isTrue, reason: '合成では変えられない');
+    // 変化をやめると props から消え、値の欄だけ。
+    final b = a.withProp('opacity', const ExEditParam(0.3));
+    expect((b.opacity, b.props.isEmpty, b.propAt('opacity', 0.9)), (0.3, true, 0.3));
+    // 位置の変化: 変形あつかい、時間で動く。
+    final m = o.withProp('x', const ExEditParam(0, end: 0.5, animated: true));
+    expect(m.isTransformed, isTrue);
+    expect(m.rectAt(const Size(100, 100), 1).left, closeTo(50, 1e-9));
+    // 制御点は既定のパラメーターにも入る。
+    final p = a.withPoint(0.5);
+    expect(p.props['opacity']!.mids.single.t, 0.5);
+    expect(p.withoutPoint(0.5).props['opacity']!.mids, isEmpty);
+    expect(o.withProp('groupLayers', const ExEditParam(3.4)).groupLayers, 3);
   });
 }
 
