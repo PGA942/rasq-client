@@ -925,6 +925,7 @@
 | D-720 | **ExE プラグインの見本を同梱(検証用、ユーザー指定 2026-11-27 のサンプル 5 つ)**。rasq-sdk-sample `rust/exedit-samples`(ブランチ `claude/exedit-samples` 8a7b7b8、`docs/slots.md` §2.18 `exedit`)から作った `assets/plugins/exedit_samples.wasm`(SOURCES.json にコミットと sha256)をストアのサンプル「ExE サンプル」(`sample.exedit`)に。中身: トランジションのカーブ 6 本(直線移動・加速度移動・イージング・戻り・はずむ・ばね)・3D 回転(`exedit.transform`)・エッジ抽出 / ノイズ((A) 組み込みのシェーダー)・ノイズ(wasm、(B) `exedit.pixels`)・扇形(`exedit.shape`)。`exedit` のスロットは画像を扱うほうの fuel の予算(plugin_runtime `kExEditSlot`)。**SDK を先にマージ**(SOURCES.json の出どころ)。テスト: `exedit_samples_wasm_test`(本物の wasm) | 済 |
 | D-721 | **RAi のエラーバナーを顔のアセットを反映した版に(ユーザー提供 2026-11-27、30 案)**。同じ 30 のファイル名のまま、480px の WebP に作り直して差し替え。 | 済 |
 | D-722 | **アカウントを切り替えても投稿が見つからない(ユーザー指摘 2026-11-27: 両方でフォローしていても、「元のサーバーで読む」は効く)**。原因: ほかのサーバーのアカウントでは、投稿の URL をそのサーバーの検索で引いていたが、Misskey の検索は URL でほかのサーバーの投稿を引けない。直し: SNS のセッションに `resolvePostByUrl`(Misskey = `ap/show`、ほかの SNS は今は null)を足し、検索の前にそれで引く。テスト: `thread_display_test`、sns_misskey `misskey_test` | 済 |
+| D-723 | **アカウントを切り替えた投稿の詳細が、カラムを移ると元のアカウントに戻る(ユーザー指摘 2026-11-27)**。原因: 切り替えたアカウントを画面の中(`_as`)に持っていたので、ページがカラムを移って作り直されると消えた(左は元のアカウント、右はアカウントの表記だけ元のまま)。直し: 画面の外の `postAccountSwitchProvider`(開いた投稿の key → そのアカウントでの投稿、100 件まで)に置き、どのカラムの同じ画面も同じものを見る。**未確認**: 右カラムでアカウントの選択のポップアップが出なかった件(同じ原因で表記と中身がずれていたためと見ているが、実機で確かめたい)。テスト: `post_account_switch_test` | 済 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 

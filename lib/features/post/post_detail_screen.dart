@@ -73,7 +73,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   /// `threadReplies.v1`(設定 DSL と同じ規約)に保存し、全スレッドで共有。
   static const _kvArea = threadRepliesKvArea;
   /// ヘッダーのアカウントのボタン (D-411 → D-415) で別のアカウントに切り替えたときの、そのアカウントでの投稿(null = 開いたまま)。
-  Post? _as;
+  /// 画面の外([postAccountSwitchProvider])に置く (D-723): カラムを移ると画面が作り直されるので、前は元のアカウントに戻っていた。
+  Post? get _as => ref.read(postAccountSwitchProvider)[_switchKey];
+  String get _switchKey => widget.initial?.key ?? 'id:${widget.postId}';
   bool _resolving = false;
   String get postId => _as?.id ?? widget.postId;
   Post? get initial => _as ?? widget.initial;
@@ -160,10 +162,8 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   void _applySwitch(Post? post) {
     // 常駐の返信コンポーザーは前のアカウントの投稿に向いているので閉じて、新しいアカウントの投稿で置き直す。
     ref.read(overlayManagerProvider).close(composerFowId);
-    setState(() {
-      _as = post;
-      _composerDismissed = false;
-    });
+    ref.read(postAccountSwitchProvider.notifier).set(_switchKey, post);
+    setState(() => _composerDismissed = false);
   }
   ThreadKey get threadKey => (id: postId, account: acct);
 
@@ -219,6 +219,8 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 切り替えたアカウント (D-723): ほかのカラムの同じ画面と同じものを見る。
+    ref.watch(postAccountSwitchProvider.select((m) => m[_switchKey]));
     final me = ref.watch(currentUserProvider);
     final session = ref.watch(sessionForAccountProvider(acct));
     final thread = ref.watch(threadProvider(threadKey));
@@ -600,3 +602,21 @@ class _ModeSectionState extends ConsumerState<_ModeSection> {
     }
   }
 }
+
+/// 投稿の詳細で切り替えたアカウント (D-723): 開いた投稿の key → そのアカウントでの投稿。画面の外に置くので、ページがカラムを
+/// 移っても(作り直されても)切り替えたまま。アプリを閉じるまで、新しいものから 100 件。
+class PostAccountSwitch extends Notifier<Map<String, Post>> {
+  @override
+  Map<String, Post> build() => const {};
+
+  void set(String key, Post? post) {
+    final next = {...state}..remove(key);
+    if (post != null) next[key] = post;
+    while (next.length > 100) {
+      next.remove(next.keys.first);
+    }
+    state = next;
+  }
+}
+
+final postAccountSwitchProvider = NotifierProvider<PostAccountSwitch, Map<String, Post>>(PostAccountSwitch.new);
