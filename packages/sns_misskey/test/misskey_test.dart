@@ -580,6 +580,16 @@ void main() {
       expect((await s.customEmojis()).single.category, 'cats');
     });
 
+    test('URL から引く (D-722): ap/show のノートを返す、ノートでなければ null', () async {
+      final c = client({
+        'ap/show': (b) => b['uri'] == 'https://other.test/notes/1' ? {'type': 'Note', 'object': note('n1')} : {'type': 'User', 'object': user('x')},
+      });
+      final s = MisskeySession(AccountSession(account: viewer, pluginId: 'p', token: 'T', createdAt: DateTime(2026)), client: c);
+      expect((await s.resolvePostByUrl(Uri.parse('https://other.test/notes/1')))?.id, 'n1');
+      expect(await s.resolvePostByUrl(Uri.parse('https://other.test/@x')), isNull);
+      expect(await s.resolvePostByUrl(Uri.parse('ftp://x/1')), isNull);
+    });
+
     test('ノートの絵文字 (D-706): ほかのサーバーの絵文字を name と name@host の両方で引ける', () {
       final p = MisskeyMappers.note({...note('n9'), 'text': ':ki_kyuji: :kamo@remote.test:', 'emojis': {'ki_kyuji@remote.test': 'https://remote.test/e/ki.png', 'kamo': 'https://remote.test/e/kamo.png', 'bad': 'javascript:x'}}, viewer: viewer, host: 'misskey.test');
       expect(p.emojis['ki_kyuji'].toString(), 'https://remote.test/e/ki.png');

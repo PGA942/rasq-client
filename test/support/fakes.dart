@@ -149,6 +149,9 @@ class FakeSnsSession extends SnsSessionBase {
 
   /// 本文に query を含む投稿を返す (D-223: RAi の posts.fetch(kind=search) / user.search と同じ作法)。
   @override
+  Future<Post?> resolvePostByUrl(Uri url) async => _posts.where((p) => p.url == url).firstOrNull;
+
+  @override
   Future<Page<Post>> searchPosts(String query, {String? cursor, int limit = 20}) async => cursor != null ? Page.empty() : Page(items: [for (final p in _posts) if (p.body.contains(query)) p].take(limit).toList());
 
   @override

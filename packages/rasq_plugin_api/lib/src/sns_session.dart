@@ -140,6 +140,10 @@ abstract class SnsSession {
   Future<FollowState> setBlocked(String userId, bool blocked);
 
   Future<Page<Post>> searchPosts(String query, {String? cursor, int limit = 20});
+
+  /// 投稿の URL(ほかのサーバーの投稿も)から、このアカウントのサーバーでの投稿を引く (D-722)。Misskey は `ap/show`
+  /// (連合先の投稿をそのサーバーに取り込んで返す)。できない SNS / 見つからなければ null。
+  Future<Post?> resolvePostByUrl(Uri url);
   Future<Page<UserSummary>> searchUsers(String query, {String? cursor, int limit = 20});
 
   /// ハッシュタグの候補 (D-475: コンポーザーの `#` の補完。`@` の補完の [searchUsers] と同じ口)。
@@ -369,6 +373,9 @@ abstract class SnsSessionBase implements SnsSession {
   Future<FollowState> setBlocked(String userId, bool blocked) => _unsupported('setBlocked');
   @override
   Future<Page<Post>> searchPosts(String query, {String? cursor, int limit = 20}) => _unsupported('searchPosts');
+
+  @override
+  Future<Post?> resolvePostByUrl(Uri url) async => null;
   @override
   Future<Page<UserSummary>> searchUsers(String query, {String? cursor, int limit = 20}) => _unsupported('searchUsers');
   @override
