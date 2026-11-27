@@ -6894,6 +6894,120 @@ abstract class AppLocalizations {
   /// **'彩度'**
   String get exEditSaturation;
 
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'再生速度'**
+  String get exEditSpeed;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'図形を足す'**
+  String get exEditAddShape;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'グループを足す'**
+  String get exEditAddGroup;
+
+  /// 図形のオブジェクトの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'図形'**
+  String get exEditShape;
+
+  /// グループのオブジェクトの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'グループ'**
+  String get exEditGroup;
+
+  /// グループの設定
+  ///
+  /// In ja, this message translates to:
+  /// **'かけるレイヤーの数'**
+  String get exEditGroupLayers;
+
+  /// 効果の節
+  ///
+  /// In ja, this message translates to:
+  /// **'効果'**
+  String get exEditEffects;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'効果を足す'**
+  String get exEditAddEffect;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'変化させる(始め → 終わり)'**
+  String get exEditAnimate;
+
+  /// 変化の終わりの値
+  ///
+  /// In ja, this message translates to:
+  /// **'終わり'**
+  String get exEditEnd;
+
+  /// カーブの選択
+  ///
+  /// In ja, this message translates to:
+  /// **'変化のしかた'**
+  String get exEditCurve;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'直線移動'**
+  String get exEditCurveLinear;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'加速度移動'**
+  String get exEditCurveAccel;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'減速移動'**
+  String get exEditCurveDecel;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'イーズイン'**
+  String get exEditCurveEaseIn;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'イーズアウト'**
+  String get exEditCurveEaseOut;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'イーズインアウト'**
+  String get exEditCurveEaseInOut;
+
+  /// fps の選択
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しの fps'**
+  String get exEditFps;
+
+  /// 長すぎるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'効果つきで書き出せるのは 5 分までです'**
+  String get exEditTooLong;
+
   /// 動画の加工の画面のボタン
   ///
   /// In ja, this message translates to:
@@ -33052,6 +33166,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'共有テンプレート'**
   String get storeCatalogPostShareName;
+
+  /// ストアのサンプルの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'ExE サンプル'**
+  String get storeCatalogExEditName;
+
+  /// ストアのサンプルの要約
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit の効果の見本: トランジション・3D 回転・エッジ抽出・ノイズ・扇形'**
+  String get storeCatalogExEditSummary;
+
+  /// ストアのサンプルの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'動画編集の ExEdit モードで、オブジェクトやグループの配下に置く効果の見本です。トランジション(直線移動・加速度移動・イージング・はずむ・ばね)はパラメーターの変化に、3D 回転は変形に、エッジ抽出とノイズは画面効果(組み込みのシェーダー)に、扇形は図形のオブジェクトに使えます。wasm でフレームを加工するノイズ(B の口)も入っています。'**
+  String get storeCatalogExEditDescription;
+
+  /// ストアの機能の札
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit の効果'**
+  String get storeCatalogFeatureExEdit;
 
   /// No description provided for @storeCatalogPostShareSummary.
   ///

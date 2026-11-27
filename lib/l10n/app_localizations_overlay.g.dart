@@ -1122,16 +1122,32 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'dmUserSearchIntro': [],
     'dmYouPrefix': [],
     'exEditAddAudio': [],
+    'exEditAddEffect': [],
     'exEditAddFilter': [],
+    'exEditAddGroup': [],
+    'exEditAddShape': [],
     'exEditAddVideo': [],
+    'exEditAnimate': [],
     'exEditBlurOff': [],
     'exEditBrightness': [],
     'exEditChromaKey': [],
     'exEditContrast': [],
+    'exEditCurve': [],
+    'exEditCurveAccel': [],
+    'exEditCurveDecel': [],
+    'exEditCurveEaseIn': [],
+    'exEditCurveEaseInOut': [],
+    'exEditCurveEaseOut': [],
+    'exEditCurveLinear': [],
     'exEditDelete': [],
+    'exEditEffects': [],
+    'exEditEnd': [],
     'exEditExport': [],
     'exEditExportFailed': ['error'],
     'exEditFilter': [],
+    'exEditFps': [],
+    'exEditGroup': [],
+    'exEditGroupLayers': [],
     'exEditLayer': ['n'],
     'exEditLength': [],
     'exEditNeedVideo': [],
@@ -1142,9 +1158,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditSaturation': [],
     'exEditScale': [],
     'exEditSceneBlur': [],
+    'exEditShape': [],
     'exEditSourceIn': [],
+    'exEditSpeed': [],
     'exEditSplitAudio': [],
     'exEditTitle': [],
+    'exEditTooLong': [],
     'exEditVolume': [],
     'exEditX': [],
     'exEditY': [],
@@ -5128,9 +5147,13 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeCatalogComposerTextPerm1': [],
     'storeCatalogComposerTextPerm2': [],
     'storeCatalogComposerTextSummary': [],
+    'storeCatalogExEditDescription': [],
+    'storeCatalogExEditName': [],
+    'storeCatalogExEditSummary': [],
     'storeCatalogFeatureAstellAction': [],
     'storeCatalogFeatureCustomPage': [],
     'storeCatalogFeatureDisplayPeriod': [],
+    'storeCatalogFeatureExEdit': [],
     'storeCatalogFeatureMediaComposer': [],
     'storeCatalogFeatureNodeGraph': [],
     'storeCatalogFeatureOverlay': [],
@@ -9703,10 +9726,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditAddAudio => RasqLangOverride.text(localeName, domain, 'exEditAddAudio') ?? base.exEditAddAudio;
 
   @override
+  String get exEditAddEffect => RasqLangOverride.text(localeName, domain, 'exEditAddEffect') ?? base.exEditAddEffect;
+
+  @override
   String get exEditAddFilter => RasqLangOverride.text(localeName, domain, 'exEditAddFilter') ?? base.exEditAddFilter;
 
   @override
+  String get exEditAddGroup => RasqLangOverride.text(localeName, domain, 'exEditAddGroup') ?? base.exEditAddGroup;
+
+  @override
+  String get exEditAddShape => RasqLangOverride.text(localeName, domain, 'exEditAddShape') ?? base.exEditAddShape;
+
+  @override
   String get exEditAddVideo => RasqLangOverride.text(localeName, domain, 'exEditAddVideo') ?? base.exEditAddVideo;
+
+  @override
+  String get exEditAnimate => RasqLangOverride.text(localeName, domain, 'exEditAnimate') ?? base.exEditAnimate;
 
   @override
   String get exEditBlurOff => RasqLangOverride.text(localeName, domain, 'exEditBlurOff') ?? base.exEditBlurOff;
@@ -9721,7 +9756,34 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditContrast => RasqLangOverride.text(localeName, domain, 'exEditContrast') ?? base.exEditContrast;
 
   @override
+  String get exEditCurve => RasqLangOverride.text(localeName, domain, 'exEditCurve') ?? base.exEditCurve;
+
+  @override
+  String get exEditCurveAccel => RasqLangOverride.text(localeName, domain, 'exEditCurveAccel') ?? base.exEditCurveAccel;
+
+  @override
+  String get exEditCurveDecel => RasqLangOverride.text(localeName, domain, 'exEditCurveDecel') ?? base.exEditCurveDecel;
+
+  @override
+  String get exEditCurveEaseIn => RasqLangOverride.text(localeName, domain, 'exEditCurveEaseIn') ?? base.exEditCurveEaseIn;
+
+  @override
+  String get exEditCurveEaseInOut => RasqLangOverride.text(localeName, domain, 'exEditCurveEaseInOut') ?? base.exEditCurveEaseInOut;
+
+  @override
+  String get exEditCurveEaseOut => RasqLangOverride.text(localeName, domain, 'exEditCurveEaseOut') ?? base.exEditCurveEaseOut;
+
+  @override
+  String get exEditCurveLinear => RasqLangOverride.text(localeName, domain, 'exEditCurveLinear') ?? base.exEditCurveLinear;
+
+  @override
   String get exEditDelete => RasqLangOverride.text(localeName, domain, 'exEditDelete') ?? base.exEditDelete;
+
+  @override
+  String get exEditEffects => RasqLangOverride.text(localeName, domain, 'exEditEffects') ?? base.exEditEffects;
+
+  @override
+  String get exEditEnd => RasqLangOverride.text(localeName, domain, 'exEditEnd') ?? base.exEditEnd;
 
   @override
   String get exEditExport => RasqLangOverride.text(localeName, domain, 'exEditExport') ?? base.exEditExport;
@@ -9731,6 +9793,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get exEditFilter => RasqLangOverride.text(localeName, domain, 'exEditFilter') ?? base.exEditFilter;
+
+  @override
+  String get exEditFps => RasqLangOverride.text(localeName, domain, 'exEditFps') ?? base.exEditFps;
+
+  @override
+  String get exEditGroup => RasqLangOverride.text(localeName, domain, 'exEditGroup') ?? base.exEditGroup;
+
+  @override
+  String get exEditGroupLayers => RasqLangOverride.text(localeName, domain, 'exEditGroupLayers') ?? base.exEditGroupLayers;
 
   @override
   String exEditLayer(int n) => RasqLangOverride.text(localeName, domain, 'exEditLayer', {'n': n}) ?? base.exEditLayer(n);
@@ -9763,13 +9834,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditSceneBlur => RasqLangOverride.text(localeName, domain, 'exEditSceneBlur') ?? base.exEditSceneBlur;
 
   @override
+  String get exEditShape => RasqLangOverride.text(localeName, domain, 'exEditShape') ?? base.exEditShape;
+
+  @override
   String get exEditSourceIn => RasqLangOverride.text(localeName, domain, 'exEditSourceIn') ?? base.exEditSourceIn;
+
+  @override
+  String get exEditSpeed => RasqLangOverride.text(localeName, domain, 'exEditSpeed') ?? base.exEditSpeed;
 
   @override
   String get exEditSplitAudio => RasqLangOverride.text(localeName, domain, 'exEditSplitAudio') ?? base.exEditSplitAudio;
 
   @override
   String get exEditTitle => RasqLangOverride.text(localeName, domain, 'exEditTitle') ?? base.exEditTitle;
+
+  @override
+  String get exEditTooLong => RasqLangOverride.text(localeName, domain, 'exEditTooLong') ?? base.exEditTooLong;
 
   @override
   String get exEditVolume => RasqLangOverride.text(localeName, domain, 'exEditVolume') ?? base.exEditVolume;
@@ -21721,6 +21801,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get storeCatalogComposerTextSummary => RasqLangOverride.text(localeName, domain, 'storeCatalogComposerTextSummary') ?? base.storeCatalogComposerTextSummary;
 
   @override
+  String get storeCatalogExEditDescription => RasqLangOverride.text(localeName, domain, 'storeCatalogExEditDescription') ?? base.storeCatalogExEditDescription;
+
+  @override
+  String get storeCatalogExEditName => RasqLangOverride.text(localeName, domain, 'storeCatalogExEditName') ?? base.storeCatalogExEditName;
+
+  @override
+  String get storeCatalogExEditSummary => RasqLangOverride.text(localeName, domain, 'storeCatalogExEditSummary') ?? base.storeCatalogExEditSummary;
+
+  @override
   String get storeCatalogFeatureAstellAction => RasqLangOverride.text(localeName, domain, 'storeCatalogFeatureAstellAction') ?? base.storeCatalogFeatureAstellAction;
 
   @override
@@ -21728,6 +21817,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get storeCatalogFeatureDisplayPeriod => RasqLangOverride.text(localeName, domain, 'storeCatalogFeatureDisplayPeriod') ?? base.storeCatalogFeatureDisplayPeriod;
+
+  @override
+  String get storeCatalogFeatureExEdit => RasqLangOverride.text(localeName, domain, 'storeCatalogFeatureExEdit') ?? base.storeCatalogFeatureExEdit;
 
   @override
   String get storeCatalogFeatureMediaComposer => RasqLangOverride.text(localeName, domain, 'storeCatalogFeatureMediaComposer') ?? base.storeCatalogFeatureMediaComposer;

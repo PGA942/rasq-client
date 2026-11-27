@@ -4133,6 +4133,63 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditSaturation => '饱和度';
 
   @override
+  String get exEditSpeed => '播放速度';
+
+  @override
+  String get exEditAddShape => '添加图形';
+
+  @override
+  String get exEditAddGroup => '添加组';
+
+  @override
+  String get exEditShape => '图形';
+
+  @override
+  String get exEditGroup => '组';
+
+  @override
+  String get exEditGroupLayers => '作用的图层数';
+
+  @override
+  String get exEditEffects => '效果';
+
+  @override
+  String get exEditAddEffect => '添加效果';
+
+  @override
+  String get exEditAnimate => '变化(开始 → 结束)';
+
+  @override
+  String get exEditEnd => '结束';
+
+  @override
+  String get exEditCurve => '变化方式';
+
+  @override
+  String get exEditCurveLinear => '直线';
+
+  @override
+  String get exEditCurveAccel => '加速';
+
+  @override
+  String get exEditCurveDecel => '减速';
+
+  @override
+  String get exEditCurveEaseIn => '缓入';
+
+  @override
+  String get exEditCurveEaseOut => '缓出';
+
+  @override
+  String get exEditCurveEaseInOut => '缓入缓出';
+
+  @override
+  String get exEditFps => '导出帧率';
+
+  @override
+  String get exEditTooLong => '带效果导出最长 5 分钟';
+
+  @override
   String get exEditOpenFromEditor => '在 ExEdit 中编辑';
 
   @override
@@ -19660,6 +19717,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeCatalogPostShareName => '分享模板';
 
   @override
+  String get storeCatalogExEditName => 'ExE 示例';
+
+  @override
+  String get storeCatalogExEditSummary => 'ExEdit 效果示例:过渡、3D 旋转、边缘提取、噪点、扇形';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      '视频编辑 ExEdit 模式中放在对象或组下的效果示例。过渡(直线、加速、缓动、弹跳、弹簧)用于参数变化,3D 旋转用于变形,边缘提取和噪点是画面效果(内置着色器),扇形是图形对象。还包含用 wasm 处理帧的噪点(B 路径)。';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit 效果';
+
+  @override
   String get storeCatalogPostShareSummary =>
       '在分享 FOW 中用模板（链接 / 引用 / 提及作者）整理帖子并送到编辑器。';
 
@@ -26849,6 +26919,63 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditSaturation => '飽和度';
+
+  @override
+  String get exEditSpeed => '播放速度';
+
+  @override
+  String get exEditAddShape => '新增圖形';
+
+  @override
+  String get exEditAddGroup => '新增群組';
+
+  @override
+  String get exEditShape => '圖形';
+
+  @override
+  String get exEditGroup => '群組';
+
+  @override
+  String get exEditGroupLayers => '作用的圖層數';
+
+  @override
+  String get exEditEffects => '效果';
+
+  @override
+  String get exEditAddEffect => '新增效果';
+
+  @override
+  String get exEditAnimate => '變化(開始 → 結束)';
+
+  @override
+  String get exEditEnd => '結束';
+
+  @override
+  String get exEditCurve => '變化方式';
+
+  @override
+  String get exEditCurveLinear => '直線';
+
+  @override
+  String get exEditCurveAccel => '加速';
+
+  @override
+  String get exEditCurveDecel => '減速';
+
+  @override
+  String get exEditCurveEaseIn => '緩入';
+
+  @override
+  String get exEditCurveEaseOut => '緩出';
+
+  @override
+  String get exEditCurveEaseInOut => '緩入緩出';
+
+  @override
+  String get exEditFps => '匯出幀率';
+
+  @override
+  String get exEditTooLong => '帶效果匯出最長 5 分鐘';
 
   @override
   String get exEditOpenFromEditor => '在 ExEdit 中編輯';
@@ -41753,6 +41880,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get storeCatalogPostShareName => '分享範本';
+
+  @override
+  String get storeCatalogExEditName => 'ExE 範例';
+
+  @override
+  String get storeCatalogExEditSummary => 'ExEdit 效果範例:轉場、3D 旋轉、邊緣擷取、雜訊、扇形';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      '影片編輯 ExEdit 模式中放在物件或群組下的效果範例。轉場(直線、加速、緩動、彈跳、彈簧)用於參數變化,3D 旋轉用於變形,邊緣擷取和雜訊是畫面效果(內建著色器),扇形是圖形物件。也包含以 wasm 處理影格的雜訊(B 路徑)。';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit 效果';
 
   @override
   String get storeCatalogPostShareSummary =>

@@ -4187,6 +4187,63 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditSaturation => '채도';
 
   @override
+  String get exEditSpeed => '재생 속도';
+
+  @override
+  String get exEditAddShape => '도형 추가';
+
+  @override
+  String get exEditAddGroup => '그룹 추가';
+
+  @override
+  String get exEditShape => '도형';
+
+  @override
+  String get exEditGroup => '그룹';
+
+  @override
+  String get exEditGroupLayers => '적용할 레이어 수';
+
+  @override
+  String get exEditEffects => '효과';
+
+  @override
+  String get exEditAddEffect => '효과 추가';
+
+  @override
+  String get exEditAnimate => '변화시키기(시작 → 끝)';
+
+  @override
+  String get exEditEnd => '끝';
+
+  @override
+  String get exEditCurve => '변화 방식';
+
+  @override
+  String get exEditCurveLinear => '직선 이동';
+
+  @override
+  String get exEditCurveAccel => '가속 이동';
+
+  @override
+  String get exEditCurveDecel => '감속 이동';
+
+  @override
+  String get exEditCurveEaseIn => '이즈 인';
+
+  @override
+  String get exEditCurveEaseOut => '이즈 아웃';
+
+  @override
+  String get exEditCurveEaseInOut => '이즈 인아웃';
+
+  @override
+  String get exEditFps => '내보내기 fps';
+
+  @override
+  String get exEditTooLong => '효과를 넣어 내보낼 수 있는 길이는 5분까지입니다';
+
+  @override
   String get exEditOpenFromEditor => 'ExEdit에서 편집';
 
   @override
@@ -19970,6 +20027,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storeCatalogPostShareName => '공유 템플릿';
+
+  @override
+  String get storeCatalogExEditName => 'ExE 샘플';
+
+  @override
+  String get storeCatalogExEditSummary =>
+      'ExEdit 효과 샘플: 트랜지션·3D 회전·에지 추출·노이즈·부채꼴';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      '동영상 편집 ExEdit 모드에서 오브젝트나 그룹 아래에 두는 효과의 샘플입니다. 트랜지션(직선·가속·이징·튀기기·스프링)은 파라미터 변화에, 3D 회전은 변형에, 에지 추출과 노이즈는 화면 효과(내장 셰이더)에, 부채꼴은 도형 오브젝트에 쓸 수 있습니다. wasm으로 프레임을 가공하는 노이즈(B 경로)도 들어 있습니다.';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit 효과';
 
   @override
   String get storeCatalogPostShareSummary =>

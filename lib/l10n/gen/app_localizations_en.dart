@@ -4373,6 +4373,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditSaturation => 'Saturation';
 
   @override
+  String get exEditSpeed => 'Speed';
+
+  @override
+  String get exEditAddShape => 'Add shape';
+
+  @override
+  String get exEditAddGroup => 'Add group';
+
+  @override
+  String get exEditShape => 'Shape';
+
+  @override
+  String get exEditGroup => 'Group';
+
+  @override
+  String get exEditGroupLayers => 'Layers affected';
+
+  @override
+  String get exEditEffects => 'Effects';
+
+  @override
+  String get exEditAddEffect => 'Add effect';
+
+  @override
+  String get exEditAnimate => 'Animate (start → end)';
+
+  @override
+  String get exEditEnd => 'End';
+
+  @override
+  String get exEditCurve => 'Curve';
+
+  @override
+  String get exEditCurveLinear => 'Linear';
+
+  @override
+  String get exEditCurveAccel => 'Accelerate';
+
+  @override
+  String get exEditCurveDecel => 'Decelerate';
+
+  @override
+  String get exEditCurveEaseIn => 'Ease in';
+
+  @override
+  String get exEditCurveEaseOut => 'Ease out';
+
+  @override
+  String get exEditCurveEaseInOut => 'Ease in-out';
+
+  @override
+  String get exEditFps => 'Export fps';
+
+  @override
+  String get exEditTooLong => 'Exports with effects are limited to 5 minutes';
+
+  @override
   String get exEditOpenFromEditor => 'Edit in ExEdit';
 
   @override
@@ -20760,6 +20817,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeCatalogPostShareName => 'Share templates';
+
+  @override
+  String get storeCatalogExEditName => 'ExE samples';
+
+  @override
+  String get storeCatalogExEditSummary =>
+      'ExEdit effect samples: transitions, 3D rotate, edge detect, noise, fan';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      'Samples of effects to place under objects and groups in the ExEdit video mode. Transitions (linear, accelerate, easing, bounce, elastic) animate parameters, 3D rotate transforms, edge detect and noise are screen effects (built-in shaders), and fan is a shape object. It also includes a noise that processes frames in wasm (path B).';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit effects';
 
   @override
   String get storeCatalogPostShareSummary =>

@@ -23,8 +23,13 @@ const kViewerOverlaySlot = 'viewer.overlay';
 /// `viewer.overlay` も画像を受け取って復号する (D-519)。「ビューワーは 12 万」は画像を渡さない呼び出し
 /// (`plugin.manifest` など)の値で、QR コード検出(sample.media-fullscreen)の `viewer.open` は長辺 1024 の画像 1 枚で
 /// 4.5〜10 億かかる(版と画像による)。5000 万では毎回 `E02` で落ち、全画面のトグルが「!」(失敗)になっていた。
+/// ExEdit の ExE プラグインのスロット (D-718)。
+const kExEditSlot = 'exedit';
+
 int fuelBudgetFor({required Set<String> permissions, Set<String> slots = const {}}) {
+  // ExEdit の ExE プラグイン (D-719): (B) でフレームの RGBA を加工するので、画像を扱うほうの予算。
   final touchesBitmaps = slots.contains(kComposerMediaSlot) ||
+      slots.contains(kExEditSlot) ||
       slots.contains(kViewerOverlaySlot) ||
       permissions.contains(RasqPermissions.replaceMedia) ||
       permissions.contains(RasqPermissions.tagMedia);

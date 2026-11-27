@@ -54,7 +54,7 @@ import '../../app/router.dart' show Routes, routerProvider;
 /// `plugin.manifest` の答え。
 @immutable
 class SlotManifest {
-  const SlotManifest({required this.id, required String name, this.version = '0.0.0', this.kind = 'action', String description = '', this.slots = const [], this.permissions = const [], List<SlotActionDecl> actions = const [], this.network, this.webHosts = const {}, this.webFillHosts = const {}, this.embeds = const [], PluginPageDecl? page, this.locales = ManifestLocales.none})
+  const SlotManifest({required this.id, required String name, this.version = '0.0.0', this.kind = 'action', String description = '', this.slots = const [], this.permissions = const [], List<SlotActionDecl> actions = const [], this.network, this.webHosts = const {}, this.webFillHosts = const {}, this.embeds = const [], this.exedit = const [], PluginPageDecl? page, this.locales = ManifestLocales.none})
       : baseName = name,
         baseDescription = description,
         baseActions = actions,
@@ -108,6 +108,9 @@ class SlotManifest {
   /// 埋め込みの宣言(`embeds`、契約 v0.27 §2.15、D-637)。権限 `web.embed` が無ければ空。
   final List<EmbedDecl> embeds;
 
+  /// ExEdit の効果の宣言(`exedit`、D-718)。読み方は features/media/exedit/exedit_plugins.dart。権限は要らない(計算だけ)。
+  final List<Map<String, Object?>> exedit;
+
   factory SlotManifest.fromJson(Map<String, Object?> j) => SlotManifest(
         id: j['id'] as String? ?? '',
         name: j['name'] as String? ?? j['id'] as String? ?? '',
@@ -119,6 +122,7 @@ class SlotManifest {
         network: j['network'] is Map ? PluginNetwork.fromJson((j['network'] as Map).cast<String, Object?>()) : null,
         webHosts: {for (final h in ((j['web'] as Map?)?['hosts'] as List? ?? const [])) if (h is String && h.trim().isNotEmpty && h.trim() != '*') h.trim().toLowerCase()},
         webFillHosts: {for (final h in ((j['web'] as Map?)?['fill'] as List? ?? const [])) if (h is String && h.trim().isNotEmpty && h.trim() != '*') h.trim().toLowerCase()},
+        exedit: [for (final e in (j['exedit'] as List? ?? const [])) if (e is Map) e.cast<String, Object?>()],
         embeds: (j['permissions'] as List? ?? const []).contains('web.embed') ? [for (final e in (j['embeds'] as List? ?? const [])) ?EmbedDecl.fromJson(e, source: j['id'] as String? ?? '')] : const [],
         page: (j['slots'] as List? ?? const []).contains(SlotIds.page)
             ? PluginPageDecl.fromJson((j['page'] as Map?)?.cast<String, Object?>() ?? const {}, fallbackTitle: j['name'] as String? ?? j['id'] as String? ?? '')

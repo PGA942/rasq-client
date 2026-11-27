@@ -4162,6 +4162,63 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditSaturation => '彩度';
 
   @override
+  String get exEditSpeed => '再生速度';
+
+  @override
+  String get exEditAddShape => '図形を足す';
+
+  @override
+  String get exEditAddGroup => 'グループを足す';
+
+  @override
+  String get exEditShape => '図形';
+
+  @override
+  String get exEditGroup => 'グループ';
+
+  @override
+  String get exEditGroupLayers => 'かけるレイヤーの数';
+
+  @override
+  String get exEditEffects => '効果';
+
+  @override
+  String get exEditAddEffect => '効果を足す';
+
+  @override
+  String get exEditAnimate => '変化させる(始め → 終わり)';
+
+  @override
+  String get exEditEnd => '終わり';
+
+  @override
+  String get exEditCurve => '変化のしかた';
+
+  @override
+  String get exEditCurveLinear => '直線移動';
+
+  @override
+  String get exEditCurveAccel => '加速度移動';
+
+  @override
+  String get exEditCurveDecel => '減速移動';
+
+  @override
+  String get exEditCurveEaseIn => 'イーズイン';
+
+  @override
+  String get exEditCurveEaseOut => 'イーズアウト';
+
+  @override
+  String get exEditCurveEaseInOut => 'イーズインアウト';
+
+  @override
+  String get exEditFps => '書き出しの fps';
+
+  @override
+  String get exEditTooLong => '効果つきで書き出せるのは 5 分までです';
+
+  @override
   String get exEditOpenFromEditor => 'ExEdit で編集';
 
   @override
@@ -19897,6 +19954,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storeCatalogPostShareName => '共有テンプレート';
+
+  @override
+  String get storeCatalogExEditName => 'ExE サンプル';
+
+  @override
+  String get storeCatalogExEditSummary =>
+      'ExEdit の効果の見本: トランジション・3D 回転・エッジ抽出・ノイズ・扇形';
+
+  @override
+  String get storeCatalogExEditDescription =>
+      '動画編集の ExEdit モードで、オブジェクトやグループの配下に置く効果の見本です。トランジション(直線移動・加速度移動・イージング・はずむ・ばね)はパラメーターの変化に、3D 回転は変形に、エッジ抽出とノイズは画面効果(組み込みのシェーダー)に、扇形は図形のオブジェクトに使えます。wasm でフレームを加工するノイズ(B の口)も入っています。';
+
+  @override
+  String get storeCatalogFeatureExEdit => 'ExEdit の効果';
 
   @override
   String get storeCatalogPostShareSummary =>
