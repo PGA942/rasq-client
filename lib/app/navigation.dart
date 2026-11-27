@@ -135,7 +135,8 @@ extension RasqNavigation on BuildContext {
     push(loc, extra: user);
   }
   void pushFollowRequests() => push('${Routes.notifications}/requests');
-  void pushMuteBlock() => push('${Routes.settings}/mute-block');
+  /// [notifications] = ミュートのタブの「通知のミュート」を開く (D-725)。
+  void pushMuteBlock({bool notifications = false}) => push('${Routes.settings}/mute-block${notifications ? '?mute=notifications' : ''}');
   /// 全画面表示。タイムラインの一覧([ViewerSequenceScope])の中から開いたら、その並びでスワイプを続ける (D-565)。
   void openViewer(Post post, int index) => push(Routes.viewer, extra: MediaViewerArgs(post: post, index: index, sequence: ViewerSequenceScope.maybeOf(this)));
 

@@ -2121,6 +2121,32 @@
   "notificationsActionPollEnded": "{names}的投票已结束",
   "notificationsActionOther": "{names}的通知",
   "notificationsMenuTooltip": "菜单",
+  "notificationsMuteUser": "屏蔽来自 {name} 的通知",
+  "@notificationsMuteUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUserOff": "取消屏蔽来自 {name} 的通知",
+  "@notificationsMuteUserOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUserDone": "已屏蔽来自 {name} 的通知",
+  "@notificationsMuteUserDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUndo": "撤销",
+  "notificationsMuteManage": "管理通知屏蔽",
   "notificationsFollowFollowed": "{name}关注了你",
   "notificationsFollowRequested": "{name}向你发送了关注请求",
   "notificationsFollowAccepted": "{name}接受了你的关注请求",
@@ -2793,6 +2819,28 @@
   },
   "postSelectionSearch": "搜索",
   "postSelectionShare": "分享",
+  "postSelectionSearchTimeline": "搜索时间线",
+  "postSelectionDiscoverContent": "查找 SNS 服务: 从帖子和图片",
+  "postSelectionDiscoverPeople": "查找 SNS 服务: 从用户",
+  "postSelectionDiscoverAsk": "查找 SNS 服务: 问 RAi",
+  "postSelectionMuteWord": "屏蔽词语",
+  "postSelectionMuteWordNotif": "在通知中屏蔽词语",
+  "postSelectionMutedWord": "已屏蔽“{word}”",
+  "@postSelectionMutedWord": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionMutedWordNotif": "已在通知中屏蔽“{word}”",
+  "@postSelectionMutedWordNotif": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "postDetailShowMore": "显示更多",
   "postRenotesEmpty": "没有转帖",
   "postShareAccountTooltip": "用于分享的账号",
@@ -4038,6 +4086,14 @@
   "settingsMuteBlockWordsImport": "导入 SNS 的屏蔽词",
   "settingsMuteBlockWordsEmpty": "没有屏蔽的词语",
   "settingsMuteBlockWordsRemove": "移除",
+  "settingsMuteBlockMutedUsers": "已屏蔽的用户",
+  "settingsMuteBlockNotifMute": "通知屏蔽",
+  "settingsMuteBlockNotifMuteNote": "仅从通知列表中隐藏(时间线帖子不变,不会发送到 SNS)。点按“屏蔽”标签可切换到 SNS 屏蔽。",
+  "settingsMuteBlockNotifMuteWords": "在通知中屏蔽的词语",
+  "settingsMuteBlockNotifMuteUsers": "已屏蔽通知的用户",
+  "settingsMuteBlockNotifMuteNoWords": "暂无",
+  "settingsMuteBlockNotifMuteNoUsers": "暂无(可从通知的 … 菜单屏蔽)",
+  "settingsMuteBlockNotifMuteUnmute": "取消屏蔽",
   "settingsMuteBlockCollectionBlockedTitle": "已屏蔽",
   "settingsMuteBlockCollectionBlockedHint": "你已屏蔽此列表/便签。解除后可查看内容。",
   "settingsMuteBlockCollectionUnblock": "解除屏蔽",
@@ -5720,6 +5776,22 @@
   "usersFollowRequestsTabOther": "其他",
   "usersFollowRequestsTitle": "关注请求",
   "usersReload": "重新加载",
+  "usersNotFoundOnAccount": "在 {account} 上找不到此用户",
+  "@usersNotFoundOnAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "usersShowOnOrigin": "在原服务器({host})上显示",
+  "@usersShowOnOrigin": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "usersFollowRequestsEmpty": "没有关注请求",
   "usersFollowRequestsEmptyOther": "无",
   "usersFollowRequestAccept": "允许",

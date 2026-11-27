@@ -8227,6 +8227,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationsMenuTooltip => '菜单';
 
   @override
+  String notificationsMuteUser(String name) {
+    return '屏蔽来自 $name 的通知';
+  }
+
+  @override
+  String notificationsMuteUserOff(String name) {
+    return '取消屏蔽来自 $name 的通知';
+  }
+
+  @override
+  String notificationsMuteUserDone(String name) {
+    return '已屏蔽来自 $name 的通知';
+  }
+
+  @override
+  String get notificationsMuteUndo => '撤销';
+
+  @override
+  String get notificationsMuteManage => '管理通知屏蔽';
+
+  @override
   String notificationsFollowFollowed(String name) {
     return '$name关注了你';
   }
@@ -10691,6 +10712,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get postSelectionShare => '分享';
+
+  @override
+  String get postSelectionSearchTimeline => '搜索时间线';
+
+  @override
+  String get postSelectionDiscoverContent => '查找 SNS 服务: 从帖子和图片';
+
+  @override
+  String get postSelectionDiscoverPeople => '查找 SNS 服务: 从用户';
+
+  @override
+  String get postSelectionDiscoverAsk => '查找 SNS 服务: 问 RAi';
+
+  @override
+  String get postSelectionMuteWord => '屏蔽词语';
+
+  @override
+  String get postSelectionMuteWordNotif => '在通知中屏蔽词语';
+
+  @override
+  String postSelectionMutedWord(String word) {
+    return '已屏蔽“$word”';
+  }
+
+  @override
+  String postSelectionMutedWordNotif(String word) {
+    return '已在通知中屏蔽“$word”';
+  }
 
   @override
   String get postDetailShowMore => '显示更多';
@@ -15338,6 +15387,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMuteBlockWordsRemove => '移除';
+
+  @override
+  String get settingsMuteBlockMutedUsers => '已屏蔽的用户';
+
+  @override
+  String get settingsMuteBlockNotifMute => '通知屏蔽';
+
+  @override
+  String get settingsMuteBlockNotifMuteNote =>
+      '仅从通知列表中隐藏(时间线帖子不变,不会发送到 SNS)。点按“屏蔽”标签可切换到 SNS 屏蔽。';
+
+  @override
+  String get settingsMuteBlockNotifMuteWords => '在通知中屏蔽的词语';
+
+  @override
+  String get settingsMuteBlockNotifMuteUsers => '已屏蔽通知的用户';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoWords => '暂无';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoUsers => '暂无(可从通知的 … 菜单屏蔽)';
+
+  @override
+  String get settingsMuteBlockNotifMuteUnmute => '取消屏蔽';
 
   @override
   String get settingsMuteBlockCollectionBlockedTitle => '已屏蔽';
@@ -21329,6 +21403,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get usersReload => '重新加载';
+
+  @override
+  String usersNotFoundOnAccount(String account) {
+    return '在 $account 上找不到此用户';
+  }
+
+  @override
+  String usersShowOnOrigin(String host) {
+    return '在原服务器($host)上显示';
+  }
 
   @override
   String get usersFollowRequestsEmpty => '没有关注请求';
@@ -30553,6 +30637,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notificationsMenuTooltip => '選單';
 
   @override
+  String notificationsMuteUser(String name) {
+    return '靜音來自 $name 的通知';
+  }
+
+  @override
+  String notificationsMuteUserOff(String name) {
+    return '取消靜音來自 $name 的通知';
+  }
+
+  @override
+  String notificationsMuteUserDone(String name) {
+    return '已靜音來自 $name 的通知';
+  }
+
+  @override
+  String get notificationsMuteUndo => '復原';
+
+  @override
+  String get notificationsMuteManage => '管理通知靜音';
+
+  @override
   String notificationsFollowFollowed(String name) {
     return '$name追蹤了你';
   }
@@ -32896,6 +33001,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get postSelectionShare => '分享';
+
+  @override
+  String get postSelectionSearchTimeline => '搜尋時間軸';
+
+  @override
+  String get postSelectionDiscoverContent => '尋找 SNS 服務: 從貼文和圖片';
+
+  @override
+  String get postSelectionDiscoverPeople => '尋找 SNS 服務: 從使用者';
+
+  @override
+  String get postSelectionDiscoverAsk => '尋找 SNS 服務: 問 RAi';
+
+  @override
+  String get postSelectionMuteWord => '靜音詞語';
+
+  @override
+  String get postSelectionMuteWordNotif => '在通知中靜音詞語';
+
+  @override
+  String postSelectionMutedWord(String word) {
+    return '已靜音「$word」';
+  }
+
+  @override
+  String postSelectionMutedWordNotif(String word) {
+    return '已在通知中靜音「$word」';
+  }
 
   @override
   String get postDetailShowMore => '顯示更多';
@@ -37511,6 +37644,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsMuteBlockWordsRemove => '移除';
+
+  @override
+  String get settingsMuteBlockMutedUsers => '已靜音的使用者';
+
+  @override
+  String get settingsMuteBlockNotifMute => '通知靜音';
+
+  @override
+  String get settingsMuteBlockNotifMuteNote =>
+      '僅從通知列表中隱藏(時間軸貼文不變,不會傳送到 SNS)。點按「靜音」分頁可切換到 SNS 靜音。';
+
+  @override
+  String get settingsMuteBlockNotifMuteWords => '在通知中靜音的詞語';
+
+  @override
+  String get settingsMuteBlockNotifMuteUsers => '已靜音通知的使用者';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoWords => '尚無';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoUsers => '尚無(可從通知的 … 選單靜音)';
+
+  @override
+  String get settingsMuteBlockNotifMuteUnmute => '取消靜音';
 
   @override
   String get settingsMuteBlockCollectionBlockedTitle => '已封鎖';
@@ -43439,6 +43597,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get usersReload => '重新載入';
+
+  @override
+  String usersNotFoundOnAccount(String account) {
+    return '在 $account 上找不到此使用者';
+  }
+
+  @override
+  String usersShowOnOrigin(String host) {
+    return '在原伺服器($host)上顯示';
+  }
 
   @override
   String get usersFollowRequestsEmpty => '沒有追蹤請求';

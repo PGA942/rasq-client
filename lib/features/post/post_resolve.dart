@@ -39,6 +39,14 @@ Future<Post?> resolvePostOn(Ref ref, Post post, AccountId target) async {
       debugPrint('resolvePostOn(origin ${origin.id} on $target): $e');
     }
   }
+  // URL から引く(Misskey は `ap/show`、D-722)。前は検索だけで、Misskey の検索は URL でほかのサーバーの投稿を引けず、
+  // 両方のアカウントでフォローしていても見つからなかった。
+  try {
+    final hit = await session.resolvePostByUrl(url);
+    if (hit != null) return hit;
+  } catch (e) {
+    debugPrint('resolvePostOn(resolve $url on $target): $e');
+  }
   try {
     final page = await session.searchPosts('$url', limit: 10);
     final key = postDupKey(post);

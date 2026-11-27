@@ -516,7 +516,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           // Full-screen pages above the tab shell (ページヘッダー: 戻る＋タイトル＋…),
           // still below the OverlayHost.
           GoRoute(path: Routes.settings, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const SettingsScreen(), routes: [
-            GoRoute(path: 'mute-block', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const MuteBlockScreen()),
+            GoRoute(path: 'mute-block', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => MuteBlockScreen(notifications: s.uri.queryParameters['mute'] == 'notifications')),
             GoRoute(path: 'dsl/:area', parentNavigatorKey: _appNavigatorKey, builder: (_, state) => SettingsDslScreen(area: state.pathParameters['area']!)),
             GoRoute(path: 'section/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => SettingsSectionScreen(sectionId: s.pathParameters['id']!)),
             // その他の設定 → 投稿コンポーザー (D-131)。
@@ -686,12 +686,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                     startGlimpse: s.uri.queryParameters['glimpse'] == '1',
                     glimpseResultId: s.uri.queryParameters['glimpse'] == 'done' && isValidGlimpseId(s.uri.queryParameters['id']) ? s.uri.queryParameters['id'] : null)),
             GoRoute(path: 'browse', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DiscoverBrowseScreen()),
-            GoRoute(path: 'people', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DiscoverPeopleScreen()),
+            GoRoute(path: 'people', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverPeopleScreen(initialQuery: s.uri.queryParameters['q'])),
             GoRoute(path: 'export', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DiscoverExportScreen()),
             GoRoute(path: 'qr', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DiscoverQrScreen()),
             GoRoute(path: 'history', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DiscoverHistoryScreen()),
             GoRoute(path: 'account/:handle', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!)),
-            GoRoute(path: 'ask', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DiscoverAskScreen()),
+            GoRoute(path: 'ask', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverAskScreen(initialText: s.uri.queryParameters['q'])),
           ]),
           // RASQ の機能の紹介 (D-471)。
           GoRoute(

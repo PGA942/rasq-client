@@ -90,11 +90,14 @@ void main() {
   });
 
   testWidgets('選んだときのメニューに「検索」と「共有」が足される (2026-11-26)', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('ja'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: const Scaffold(body: Center(child: RasqSelectionArea(child: Text('ねこ が すき')))),
+    await tester.pumpWidget(ProviderScope(
+      overrides: [sessionStorageProvider.overrideWithValue(MemorySessionStorage())],
+      child: MaterialApp(
+        locale: const Locale('ja'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: Center(child: RasqSelectionArea(child: Text('ねこ が すき')))),
+      ),
     ));
     await tester.longPress(find.text('ねこ が すき'));
     await tester.pumpAndSettle();

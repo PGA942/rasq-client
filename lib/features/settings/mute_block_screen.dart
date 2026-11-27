@@ -10,18 +10,23 @@ import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
 import '../users/user_providers.dart';
+import '../notifications/notification_mute.dart';
 import 'blocked_collections.dart';
 import 'blocked_words.dart';
 
 /// ミュート/ブロック一覧: tabs ∨ブロック / ミュート. ∨ → ブロックしたユーザー/ワード/リスト.
 class MuteBlockScreen extends ConsumerStatefulWidget {
-  const MuteBlockScreen({super.key});
+  const MuteBlockScreen({super.key, this.notifications = false});
+
+  /// ミュートのタブの「通知のミュート」で開く (D-725、通知の「…」から)。
+  final bool notifications;
   @override
   ConsumerState<MuteBlockScreen> createState() => _MuteBlockScreenState();
 }
 
 class _MuteBlockScreenState extends ConsumerState<MuteBlockScreen> {
   String _blockKind = 'users';
+  late String _muteKind = widget.notifications ? 'notifications' : 'users';
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +35,7 @@ class _MuteBlockScreenState extends ConsumerState<MuteBlockScreen> {
     final tabs = [RasqTabItem(l.settingsMuteBlockBlockTab), RasqTabItem(l.settingsMuteBlockMuteTab)];
     return DefaultTabController(
       length: 2,
+      initialIndex: widget.notifications ? 1 : 0,
       child: Scaffold(
         appBar: RasqPageHeader(
           title: l.settingsMuteBlockTitle,
@@ -37,7 +43,15 @@ class _MuteBlockScreenState extends ConsumerState<MuteBlockScreen> {
             items: tabs,
             mode: RasqTabsMode.fixed,
             onSelectedTabTap: (i, rect) async {
-              if (i != 0) return;
+              if (i == 1) {
+                // ミュート: SNS のミュート / 通知のミュート (D-725)。
+                final pick = await manager.showDropdown<String>(id: 'mute.kind', anchor: rect, dense: true, items: [
+                  RasqDropdownItem(l.settingsMuteBlockMutedUsers, 'users', checked: _muteKind == 'users'),
+                  RasqDropdownItem(l.settingsMuteBlockNotifMute, 'notifications', checked: _muteKind == 'notifications'),
+                ]);
+                if (pick != null) setState(() => _muteKind = pick);
+                return;
+              }
               final pick = await manager.showDropdown<String>(id: 'block.kind', anchor: rect, dense: true, items: [
                 RasqDropdownItem(l.settingsMuteBlockBlockedUsers, 'users', checked: _blockKind == 'users'),
                 RasqDropdownItem(l.settingsMuteBlockBlockedWords, 'words', checked: _blockKind == 'words'),
@@ -50,7 +64,7 @@ class _MuteBlockScreenState extends ConsumerState<MuteBlockScreen> {
         body: TabBarView(children: [
           // ブロックしたワード (D-615) / リスト・クリップ (D-616)。
           switch (_blockKind) { 'words' => const BlockedWordsView(), 'lists' => const BlockedCollectionsView(), _ => const _Users(blocked: true) },
-          const _Users(blocked: false),
+          _muteKind == 'notifications' ? const NotificationMuteView() : const _Users(blocked: false),
         ]),
       ),
     );
@@ -183,6 +197,81 @@ class _BlockedWordsViewState extends ConsumerState<BlockedWordsView> {
             title: w,
             chevron: false,
             trailing: RasqIconButton(key: ValueKey('blockedWords.remove.$w'), icon: Icons.close, size: 18, tooltip: l.settingsMuteBlockWordsRemove, onPressed: _busy ? null : () => _run(() => ref.read(blockedWordsActionsProvider).remove(w))),
+          ),
+    ]);
+  }
+}
+
+/// 通知のミュート (D-725): 言葉を足す欄・言葉の一覧・ミュートした人の一覧(端末だけ、SNS には送らない)。
+class NotificationMuteView extends ConsumerStatefulWidget {
+  const NotificationMuteView({super.key});
+  @override
+  ConsumerState<NotificationMuteView> createState() => _NotificationMuteViewState();
+}
+
+class _NotificationMuteViewState extends ConsumerState<NotificationMuteView> {
+  final _input = TextEditingController();
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final w = _input.text.trim();
+    if (w.isEmpty) return;
+    _input.clear();
+    ref.read(notificationMuteActionsProvider).addWord(w);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final mute = ref.watch(notificationMuteProvider);
+    final actions = ref.read(notificationMuteActionsProvider);
+    final users = mute.users.toList()..sort();
+    return ListView(key: const ValueKey('notifMute'), children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.md, RasqSpacing.page, RasqSpacing.sm),
+        child: Text(l.settingsMuteBlockNotifMuteNote, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+      ),
+      RasqSectionHeader(title: l.settingsMuteBlockNotifMuteWords),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.sm, RasqSpacing.sm),
+        child: Row(children: [
+          Expanded(
+            child: TextField(
+              key: const ValueKey('notifMute.input'),
+              controller: _input,
+              onSubmitted: (_) => _add(),
+              decoration: InputDecoration(hintText: l.settingsMuteBlockWordsHint, isDense: true),
+            ),
+          ),
+          TextButton(key: const ValueKey('notifMute.add'), onPressed: _add, child: Text(l.settingsMuteBlockWordsAdd)),
+        ]),
+      ),
+      if (mute.words.isEmpty)
+        Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: RasqEmptyView(title: l.settingsMuteBlockNotifMuteNoWords))
+      else
+        for (final w in mute.words)
+          RasqListTile(
+            key: ValueKey('notifMute.word.$w'),
+            title: w,
+            chevron: false,
+            trailing: RasqIconButton(key: ValueKey('notifMute.removeWord.$w'), icon: Icons.close, size: 18, tooltip: l.settingsMuteBlockWordsRemove, onPressed: () => actions.removeWord(w)),
+          ),
+      RasqSectionHeader(title: l.settingsMuteBlockNotifMuteUsers),
+      if (users.isEmpty)
+        Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: RasqEmptyView(title: l.settingsMuteBlockNotifMuteNoUsers))
+      else
+        for (final u in users)
+          RasqListTile(
+            key: ValueKey('notifMute.user.$u'),
+            title: '@$u',
+            chevron: false,
+            trailing: TextButton(key: ValueKey('notifMute.removeUser.$u'), onPressed: () => actions.removeUserKey(u), child: Text(l.settingsMuteBlockNotifMuteUnmute)),
           ),
     ]);
   }

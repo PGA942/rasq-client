@@ -1338,7 +1338,10 @@ class _ManualCapturePanelState extends State<_ManualCapturePanel> {
 // b. 有力なユーザー / インフルエンサーから探す
 
 class DiscoverPeopleScreen extends ConsumerStatefulWidget {
-  const DiscoverPeopleScreen({super.key});
+  const DiscoverPeopleScreen({super.key, this.initialQuery});
+
+  /// 選んだ文字から開いたとき (D-725): 入れて探す。
+  final String? initialQuery;
   @override
   ConsumerState<DiscoverPeopleScreen> createState() => _DiscoverPeopleScreenState();
 }
@@ -1348,6 +1351,16 @@ class _DiscoverPeopleScreenState extends ConsumerState<DiscoverPeopleScreen> {
   bool _busy = false;
   String? _error;
   PeopleDiscoverResult? _result;
+
+  @override
+  void initState() {
+    super.initState();
+    final q = widget.initialQuery?.trim() ?? '';
+    if (q.isNotEmpty) {
+      _query.text = q;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _search());
+    }
+  }
 
   @override
   void dispose() {
@@ -1500,7 +1513,10 @@ class _AskTurn {
 }
 
 class DiscoverAskScreen extends ConsumerStatefulWidget {
-  const DiscoverAskScreen({super.key});
+  const DiscoverAskScreen({super.key, this.initialText});
+
+  /// 選んだ文字から開いたとき (D-725): 入れるだけ(送るのは自分で)。
+  final String? initialText;
   @override
   ConsumerState<DiscoverAskScreen> createState() => _DiscoverAskScreenState();
 }
@@ -1509,6 +1525,12 @@ class _DiscoverAskScreenState extends ConsumerState<DiscoverAskScreen> {
   final _input = TextEditingController();
   final _turns = <_AskTurn>[];
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _input.text = widget.initialText?.trim() ?? '';
+  }
 
   @override
   void dispose() {

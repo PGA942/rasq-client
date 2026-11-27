@@ -89,6 +89,19 @@ void main() {
     expect(await container.read(postResolverProvider)(copy, origin), same(original));
   });
 
+  test('D-722: ほかのサーバーのアカウントへ切り替え: 検索で引けなくても、投稿の URL から引く(Misskey の ap/show)', () async {
+    const other = AccountId(kind: SnsKind.misskey, instance: 'misskey.io', handle: 'viewer');
+    final url = Uri.parse('https://mi.example/notes/abc');
+    final mine = Post(id: 'abc', account: acc, author: author, createdAt: DateTime(2026), body: '本文', url: url);
+    final there = Post(id: 'zzz999', account: other, author: author, createdAt: DateTime(2026), body: '本文', url: url);
+    final session = AccountSession(account: other, pluginId: 'test.fake', token: 'test', createdAt: DateTime(2026));
+    final container = ProviderContainer.test(overrides: [
+      usableSessionsProvider.overrideWithValue([session]),
+      pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => [there]))),
+    ]);
+    expect(await container.read(postResolverProvider)(mine, other), same(there));
+  });
+
   Future<void> pump(WidgetTester tester, List<Post> timeline, {Thread? thread, Map<String, Thread> others = const {}, List<Uri>? fetched, List<Uri>? opened}) async {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1;

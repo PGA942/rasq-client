@@ -36,6 +36,7 @@ import 'misskey_achievements.dart';
 import 'misskey_achievements_screen.dart';
 import 'notification_seen.dart';
 import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
+import 'notification_mute.dart';
 
 final notificationsProvider = FutureProvider<Page<NotificationItem>>((ref) async {
   ref.watch(currentAccountProvider);
@@ -51,7 +52,8 @@ final notificationsProvider = FutureProvider<Page<NotificationItem>>((ref) async
   ref.read(emojiCacheProvider.notifier).request({for (final n in page.items) for (final a in n.actors) ...InlineSpans.emojiShortcodes(a.displayName)});
   // ブロックしたワード (D-615): 届いた投稿(メンション / 返信 / 引用 / リノート)が当たる通知は外す。
   final words = ref.watch(blockedWordMatcherProvider);
-  final items = words.filterNotifications(gate.supervised ? gate.filterNotifications(page.items) : page.items);
+  // 通知のミュート (D-725): 人と言葉。
+  final items = ref.watch(notificationMuteProvider).filter(words.filterNotifications(gate.supervised ? gate.filterNotifications(page.items) : page.items));
   if (!showAchievements) return Page(items: items.where((n) => !n.isAchievement).toList(), nextCursor: page.nextCursor);
   return identical(items, page.items) ? page : Page(items: items, nextCursor: page.nextCursor);
 });
@@ -329,6 +331,8 @@ class NotificationTile extends ConsumerWidget {
       NotificationTileType.system => _SystemTile(item: item),
     };
     return InkWell(
+      // 長押しで通知の「…」と同じメニュー (D-725、「…」の無い行でも)。
+      onLongPress: () => showNotificationTileMenu(context, ref, item),
       onTap: () {
         final systemType = item.misskeyType;
         if (item.isAchievement) {
@@ -420,6 +424,38 @@ class _SystemTile extends ConsumerWidget {
   }
 }
 
+/// 通知の「…」/ 長押し (D-725): この人の通知をミュート(何人もいれば人ごと、ミュート中ならやめる)・通知のミュートの一覧へ。
+/// ミュートは端末だけ(SNS のミュートとは別)。ミュートすると通知の一覧から消えるので、知らせに「元に戻す」。
+Future<void> showNotificationTileMenu(BuildContext context, WidgetRef ref, NotificationItem item) async {
+  final l = context.l10n;
+  final box = context.findRenderObject();
+  final rect = box is RenderBox && box.hasSize ? box.localToGlobal(Offset.zero) & box.size : Rect.zero;
+  final mute = ref.read(notificationMuteProvider);
+  final actions = ref.read(notificationMuteActionsProvider);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  String name(UserSummary u) => u.displayName.isEmpty ? '@${u.account.handle}' : u.displayName;
+  final actors = item.actors.take(5).toList();
+  final pick = await ref.read(overlayManagerProvider).showDropdown<String>(id: 'notif.menu', anchor: rect, dense: true, items: [
+    for (var i = 0; i < actors.length; i++)
+      mute.mutesUser(actors[i]) ? RasqDropdownItem(l.notificationsMuteUserOff(name(actors[i])), 'unmute:$i') : RasqDropdownItem(l.notificationsMuteUser(name(actors[i])), 'mute:$i'),
+    RasqDropdownItem(l.notificationsMuteManage, 'manage'),
+  ]);
+  if (pick == null) return;
+  if (pick == 'manage') {
+    if (context.mounted) context.pushMuteBlock(notifications: true);
+    return;
+  }
+  final [op, idx] = pick.split(':');
+  final u = actors[int.parse(idx)];
+  await actions.setUser(u, op == 'mute');
+  if (op == 'mute') {
+    messenger?.showSnackBar(SnackBar(
+      content: Text(l.notificationsMuteUserDone(name(u))),
+      action: SnackBarAction(label: l.notificationsMuteUndo, onPressed: () => actions.setUser(u, false)),
+    ));
+  }
+}
+
 /// 通知のアイコンを押した (D-449): その人のページへ。何人もいれば、名前から選ぶ。
 /// [account] = 通知を受けたアカウント(人の id はそのサーバーのもの、D-469)。
 Future<void> openNotificationActor(BuildContext context, WidgetRef ref, List<UserSummary> actors, {String? account}) async {
@@ -503,7 +539,8 @@ class _ActionTile extends ConsumerWidget {
           ),
         const Spacer(),
         RasqTimestamp(item.createdAt),
-        RasqIconButton(icon: Icons.more_horiz, size: 18, onPressed: () {}, tooltip: l10n.notificationsMenuTooltip),
+        // 通知の「…」(D-725): この人の通知をミュート など。
+        Builder(builder: (bctx) => RasqIconButton(key: ValueKey('notif.more.${item.id}'), icon: Icons.more_horiz, size: 18, onPressed: () => showNotificationTileMenu(bctx, ref, item), tooltip: l10n.notificationsMenuTooltip)),
       ]),
       Padding(
         padding: const EdgeInsets.only(left: 24 + RasqSpacing.md, top: 4),

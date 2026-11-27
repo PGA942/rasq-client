@@ -649,6 +649,20 @@ class MisskeySession extends SnsSessionBase implements AchievementSession {
   Future<Page<Post>> searchPosts(String query, {String? cursor, int limit = 20}) async =>
       _page(await api.callList('notes/search', {'query': query, 'limit': limit, 'untilId': ?cursor}));
 
+  /// D-722: `ap/show` は URL(ほかのサーバーの投稿の URL / URI)をこのサーバーに取り込んで返す。ノートでなければ null。
+  @override
+  Future<Post?> resolvePostByUrl(Uri url) async {
+    if (!url.isScheme('https') && !url.isScheme('http')) return null;
+    try {
+      final r = await api.callMap('ap/show', {'uri': '$url'});
+      final o = r['object'];
+      if (r['type'] != 'Note' || o is! Map) return null;
+      return MisskeyMappers.note(o.cast<String, Object?>(), viewer: account, host: host);
+    } on SnsApiException {
+      return null;
+    }
+  }
+
   @override
   Future<Page<UserSummary>> searchUsers(String query, {String? cursor, int limit = 20}) async {
     final list = await api.callList('users/search', {'query': query, 'limit': limit});
