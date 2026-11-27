@@ -3204,6 +3204,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get composeMediaExportHeader => 'Exporting…';
+
+  @override
+  String get composeMediaExportCancelled =>
+      'Export canceled (the attachment is unchanged)';
+
+  @override
   String get composeMediaHistoryEmpty =>
       'No recent searches (searches from the search home will appear here)';
 

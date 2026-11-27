@@ -3052,6 +3052,12 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get composeMediaExportHeader => '내보내는 중…';
+
+  @override
+  String get composeMediaExportCancelled => '내보내기를 취소했습니다(첨부는 그대로입니다)';
+
+  @override
   String get composeMediaHistoryEmpty => '최근 검색이 없습니다(검색 홈에서 검색하면 여기에 표시됩니다)';
 
   @override

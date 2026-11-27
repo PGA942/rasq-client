@@ -3007,6 +3007,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get composeMediaExportHeader => '导出中…';
+
+  @override
+  String get composeMediaExportCancelled => '已取消导出(附件保持原样)';
+
+  @override
   String get composeMediaHistoryEmpty => '没有最近的搜索（在搜索首页搜索后会显示在这里）';
 
   @override
@@ -26067,6 +26073,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String composeMediaExportFailed(String error) {
     return '無法匯出影片: $error';
   }
+
+  @override
+  String get composeMediaExportHeader => '匯出中…';
+
+  @override
+  String get composeMediaExportCancelled => '已取消匯出(附件保持原樣)';
 
   @override
   String get composeMediaHistoryEmpty => '沒有最近的搜尋（在搜尋首頁搜尋後會顯示在這裡）';

@@ -819,7 +819,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         title: widget.args.name,
         leftImage: leftImage,
         // 渡したあと (D-746) は、画面を閉じても止めない。
-        cancelled: () => !mounted && !_handedOff,
+        cancelled: () => (!mounted && !_handedOff) || _handOffCancelled,
         onTimings: (t) => _vizTimings = t,
         onProgress: (p) {
           _handOffProgress?.call(p);
@@ -842,6 +842,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
   /// 音声 → 動画の変換を、コンポーザーに渡したか (D-746)。
   bool _handedOff = false;
 
+  /// 渡した変換をコンポーザーが止めた (D-747)。
+  bool _handOffCancelled = false;
+
   /// 変換の途中(渡すときに待つもの)と、渡した先への進み具合。
   Future<File?>? _vizBuild;
   void Function(double? progress)? _handOffProgress;
@@ -861,12 +864,16 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     _finish(MediaEditResult.deferred(
       mimeType: 'video/mp4',
       name: outName,
-      job: (onProgress) async {
+      job: (onProgress, cancel) async {
         _handOffProgress = onProgress;
+        cancel.onCancel(() => _handOffCancelled = true);
         onProgress(started);
         try {
           final f = await build;
-          if (f == null) throw StateError('audio conversion cancelled');
+          if (f == null || cancel.cancelled) {
+            if (f != null) _deleteQuietly(f);
+            throw const MediaExportCancelled();
+          }
           final bytes = await f.readAsBytes();
           _deleteQuietly(f);
           return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
@@ -1018,14 +1025,16 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       _finish(MediaEditResult.deferred(
         mimeType: 'video/mp4',
         name: outName,
-        job: (onProgress) async {
+        job: (onProgress, cancel) async {
           StreamSubscription<pve.ProgressModel>? sub;
+          cancel.onCancel(() => unawaited(pve.ProVideoEditor.instance.cancel(data.id).then((_) {}, onError: (_) {})));
           try {
             onProgress(0);
             try {
               sub = data.progressStream.listen((e) => onProgress(e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
             } catch (_) {}
             final bytes = await pve.ProVideoEditor.instance.renderVideo(data);
+            if (cancel.cancelled) throw const MediaExportCancelled();
             return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
           } finally {
             await sub?.cancel();

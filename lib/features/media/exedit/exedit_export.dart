@@ -83,6 +83,7 @@ Future<File> exportExEditFrames({
   Map<String, List<double>> curves = const {},
   Map<String, String> speedRendered = const {},
   void Function(double progress)? onProgress,
+  bool Function()? cancelled,
 }) async {
   if (exEditLimitError(project) != null) throw StateError('ExEdit: longer than ${exEditMaxDuration.inMinutes} minutes');
   final rate = fps.clamp(1, exEditMaxFps);
@@ -93,6 +94,8 @@ Future<File> exportExEditFrames({
   final chunks = <String>[];
   try {
     for (var from = Duration.zero; from < total; from += const Duration(seconds: exEditChunkSeconds)) {
+      // 止めたら (D-747) 次の塊から先は作らない。
+      if (cancelled?.call() ?? false) throw StateError('ExEdit: export cancelled');
       final to = from + const Duration(seconds: exEditChunkSeconds) < total ? from + const Duration(seconds: exEditChunkSeconds) : total;
       final times = exEditFrameTimes(from, to, rate);
       if (times.isEmpty) continue;

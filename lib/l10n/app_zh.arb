@@ -769,6 +769,8 @@
       }
     }
   },
+  "composeMediaExportHeader": "导出中…",
+  "composeMediaExportCancelled": "已取消导出(附件保持原样)",
   "composeMediaHistoryEmpty": "没有最近的搜索（在搜索首页搜索后会显示在这里）",
   "composeMediaHistoryNoMatch": "没有符合的搜索",
   "composeMediaPostsEmpty": "没有帖子",

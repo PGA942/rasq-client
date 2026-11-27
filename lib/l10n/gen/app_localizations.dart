@@ -4957,6 +4957,18 @@ abstract class AppLocalizations {
   /// **'動画を書き出せませんでした: {error}'**
   String composeMediaExportFailed(String error);
 
+  /// 畳んだコンポーザーの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出し中…'**
+  String get composeMediaExportHeader;
+
+  /// 書き出しのキャンセルの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しを取り消しました(添付は元のままです)'**
+  String get composeMediaExportCancelled;
+
   /// No description provided for @composeMediaHistoryEmpty.
   ///
   /// In ja, this message translates to:

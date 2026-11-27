@@ -769,6 +769,8 @@
       }
     }
   },
+  "composeMediaExportHeader": "匯出中…",
+  "composeMediaExportCancelled": "已取消匯出(附件保持原樣)",
   "composeMediaHistoryEmpty": "沒有最近的搜尋（在搜尋首頁搜尋後會顯示在這裡）",
   "composeMediaHistoryNoMatch": "沒有符合的搜尋",
   "composeMediaPostsEmpty": "沒有貼文",

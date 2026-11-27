@@ -3029,6 +3029,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get composeMediaExportHeader => '書き出し中…';
+
+  @override
+  String get composeMediaExportCancelled => '書き出しを取り消しました(添付は元のままです)';
+
+  @override
   String get composeMediaHistoryEmpty => '最近の検索はありません(検索ホームで検索すると、ここに並びます)';
 
   @override

@@ -45,7 +45,7 @@ import 'media_file_pick.dart';
 import 'media_drop.dart';
 import 'drafts_fow.dart';
 import '../ads/export_ad.dart' show ExportAdSlot, exportAdAllowedProvider, exportAdConfigProvider, exportAdNetworkProvider, exportAdSdkProvider;
-import '../plugins/media_plugin_panel.dart' show MediaExportJob;
+import '../plugins/media_plugin_panel.dart' show MediaExportCancel, MediaExportJob;
 import 'emoji_picker_fow.dart';
 import 'mfm_picker_fow.dart';
 import '../../backend/orgate_client.dart';
@@ -861,6 +861,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     // その下段バーからメディアエディター (D-169) へバイパス。結果(本サイズ)で添付を差し替える。
     // 動画は ExEdit モード (D-713) へも: 加工の画面の「ExEdit で編集」で閉じて、レイヤーのタイムラインで編集する。
     final isVideo = (a.mimeType ?? '').startsWith('video/');
+    // 動画 / 音声の加工では、書き出しの始めの全画面の広告を読んでおく (D-747)。
+    if (isVideo || (a.mimeType ?? '').startsWith('audio/')) _preloadExportAd();
     var toExEdit = false;
     var result = await context.pushProMediaEditor(bytes: a.bytes, name: a.name, mimeType: a.mimeType ?? 'image/png', deferVideo: true, extraActions: [
       if (isVideo)
@@ -880,57 +882,108 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   }
 
   /// 動画を裏で書き出す (D-742、ユーザー指定 2026-11-27「動画系の変換 / 書き出し中に、コンポーザーを stick にしてほかの画面を
-  /// 見られるように。そのタイルに小さい広告、変換の始めに全画面の広告」): 始めに全画面の広告(出せるときだけ、書き出しは待たない)、
-  /// コンポーザーは小さく畳んで後ろを触れるように(進み具合と小さな広告のタイル、押すと開く)。終わったら添付を差し替えて開き直す。
-  /// 失敗したら元の添付のまま知らせる。書き出しの間は送れない。
+  /// 見られるように。そのタイルに小さい広告、変換の始めに全画面の広告」): 始めに全画面の広告(読めていれば、書き出しは待たない)、
+  /// コンポーザーは畳んで後ろを触れるように(見出しの「書き出し中…」と 開く / キャンセル、進み具合、バナーの広告)。
+  /// 終わったら添付を差し替えて開き直す。失敗したら元の添付のまま知らせる。「キャンセル」で止めて元の添付のまま (D-747)。
+  /// 書き出しの間は送れない。
   Future<void> _runExport(_Attachment a, MediaExportJob job) async {
     final progress = ValueNotifier<double?>(null);
-    setState(() => _exporting[a] = progress);
+    final cancel = MediaExportCancel();
+    setState(() {
+      _exporting[a] = progress;
+      _exportCancels[a] = cancel;
+    });
     _collapseForExport();
     unawaited(_showExportStartAd());
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l = context.l10n;
     try {
-      final r = await job((v) => progress.value = v);
-      if (!mounted) return;
+      final r = await job((v) {
+        if (!cancel.cancelled) progress.value = v;
+      }, cancel);
+      if (!mounted || cancel.cancelled) return;
       final i = _files.indexOf(a);
       if (i >= 0) setState(() => _files[i] = _Attachment(bytes: r.bytes, name: r.name ?? a.name, mimeType: r.mimeType)..sensitive = a.sensitive);
       messenger?.showSnackBar(SnackBar(content: Text(l.composeMediaExportDone)));
     } catch (e) {
+      if (cancel.cancelled) return; // 止めた(知らせはキャンセルのときに出した)
       debugPrint('composer export: $e');
       messenger?.showSnackBar(SnackBar(content: Text(l.composeMediaExportFailed('$e'))));
     } finally {
       progress.dispose();
-      if (mounted) {
-        setState(() => _exporting.remove(a));
+      if (mounted && _exporting[a] == progress) {
+        setState(() {
+          _exporting.remove(a);
+          _exportCancels.remove(a);
+        });
         if (_exporting.isEmpty) _expandFromExport();
       }
     }
   }
 
-  /// 書き出しの始めの全画面の広告 (D-742)。見守り中・出せない端末では出さない。
+  /// 書き出しを止める口(添付 → 止める口、D-747)。
+  final Map<_Attachment, MediaExportCancel> _exportCancels = {};
+
+  /// 「キャンセル」(D-747): 書き出しを止め、元の添付のまま開き直す。
+  void _cancelExports() {
+    if (_exporting.isEmpty) return;
+    for (final c in _exportCancels.values) {
+      c.cancel();
+    }
+    setState(() {
+      _exporting.clear();
+      _exportCancels.clear();
+    });
+    _expandFromExport();
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.composeMediaExportCancelled)));
+  }
+
+  /// 全画面の広告を読んでおく(加工を開いたとき、D-747): 書き出しの始めにすぐ出せるように。
+  void _preloadExportAd() {
+    if (!ref.read(exportAdAllowedProvider)) return;
+    final network = ref.read(exportAdNetworkProvider);
+    if (network == null) return;
+    unawaited(ref.read(exportAdSdkProvider).loadFullscreen(network: network, config: ref.read(exportAdConfigProvider)).then((_) {}, onError: (_) {}));
+  }
+
+  /// 書き出しの始めの全画面の広告 (D-742 → D-747、ユーザー指定 2026-11-28「書き出しを始めた直後に 1 回」): 加工を開いたときから
+  /// 読んでおき、始めてから少しのうちに読めていれば出す。読めなければ出さない(あとから急に出ないように)。見守り中・出せない端末では出さない。
   Future<void> _showExportStartAd() async {
     if (!ref.read(exportAdAllowedProvider)) return;
     final network = ref.read(exportAdNetworkProvider);
     if (network == null) return;
     final sdk = ref.read(exportAdSdkProvider);
     try {
-      if (await sdk.loadFullscreen(network: network, config: ref.read(exportAdConfigProvider))) await sdk.showFullscreen();
+      final ready = await sdk.loadFullscreen(network: network, config: ref.read(exportAdConfigProvider)).timeout(const Duration(seconds: 3), onTimeout: () => false);
+      if (ready && mounted && _exporting.isNotEmpty) await sdk.showFullscreen();
     } catch (_) {}
   }
 
-  /// 小さく畳む: 後ろを触れるように(バリアを外す)して、いちばん低い高さへ。
+  /// 畳んだタイルのバナーの広告の高さ(これが全部見える高さに畳む、D-747)。
+  static const exportBannerHeight = 100.0;
+
+  /// 畳んだ高さ: 見出し・進み具合・バナーが全部入る高さ(画面に対する割合)。
+  double _exportStickFactor(FowSpec spec) {
+    final mq = MediaQuery.of(context);
+    final avail = mq.size.height - mq.padding.vertical;
+    // ハンドル 18 + 見出し 44 + 進み具合 20 + 余白 + バナー + 下の余白。
+    const need = 18 + 44 + 20 + RasqSpacing.sm * 3 + exportBannerHeight + RasqSpacing.md;
+    if (avail <= 0) return spec.minHeightFactor;
+    return (need / avail).clamp(spec.minHeightFactor, 0.6).toDouble();
+  }
+
+  /// 畳む: 後ろを触れるように(バリアを外す)して、見出し・進み具合・バナーの入る高さへ。
   void _collapseForExport() {
     if (_exportCollapsed) return;
     final spec = widget.spec;
     _heightBeforeExport = spec?.heightFactor.value;
     setState(() => _exportCollapsed = true);
-    if (spec != null) spec.heightFactor.value = spec.minHeightFactor;
+    if (spec != null) spec.heightFactor.value = _exportStickFactor(spec);
     widget.exportBarrier?.value = false;
     ref.read(overlayManagerProvider).requestRebuild();
   }
 
-  /// 開き直す(タイルを押した / 書き出しが終わった)。書き出し中に開いたら、後ろはまた覆う(送れないのは同じ)。
+  /// 開き直す(「開く」/ 書き出しが終わった / キャンセル)。書き出し中に開いたら、後ろはまた覆う(送れないのは同じ)。
   void _expandFromExport() {
     if (!_exportCollapsed) return;
     final spec = widget.spec;
@@ -940,34 +993,78 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     ref.read(overlayManagerProvider).requestRebuild();
   }
 
-  /// 畳んだときのタイル: 書き出しの進み具合・「開く」・小さな広告(フッターのバナー)。
+  final _exportStickScroll = ScrollController();
+
+  /// 畳んだ高さの見積もりが足りなければ(ホストのフッター・インセットのぶん)、はみ出したぶんだけ FOW を伸ばす。
+  void _fitExportStick() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final spec = widget.spec;
+      if (!mounted || !_exportCollapsed || spec == null || !_exportStickScroll.hasClients) return;
+      final pos = _exportStickScroll.position;
+      final over = pos.maxScrollExtent;
+      if (over <= 0.5) return;
+      // いまの高さ(割合)と、見えている高さから、1 割合あたりの px を出して足す。
+      final pxPerFactor = (pos.viewportDimension + 60) / spec.heightFactor.value;
+      if (pxPerFactor <= 0) return;
+      spec.heightFactor.value = (spec.heightFactor.value + (over + 2) / pxPerFactor).clamp(spec.minHeightFactor, 0.7).toDouble();
+    });
+  }
+
+  /// 畳んだときのタイル (D-747、ユーザー指定 2026-11-28): 見出しに「書き出し中…」と 開く / キャンセル、その下に進み具合と
+  /// バナーの広告(全部見える高さを取っておく)。
   Widget _exportStick(BuildContext context) {
+    _fitExportStick();
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
+    final tokens = RasqTokens.of(context);
     final progress = _exporting.values.firstOrNull;
     return Material(
       type: MaterialType.transparency,
       child: SingleChildScrollView(
         key: const ValueKey('composer.export.stick'),
-        padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.sm),
+        controller: _exportStickScroll,
+        padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.xs, RasqSpacing.page, RasqSpacing.sm),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Icon(Icons.movie_creation_outlined, size: 20, color: scheme.primary),
-            const SizedBox(width: RasqSpacing.sm),
-            Expanded(child: Text(l.composeMediaExportRunning, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis)),
-            TextButton(key: const ValueKey('composer.export.open'), onPressed: _expandFromExport, child: Text(l.composeMediaExportOpen)),
-          ]),
+          // 見出し: キャンセル / 書き出し中… / 開く(ほかの FOW の見出しと同じ並び)。
+          SizedBox(
+            height: 44,
+            child: Row(children: [
+              TextButton(
+                key: const ValueKey('composer.export.cancel'),
+                onPressed: _cancelExports,
+                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 32), alignment: Alignment.centerLeft),
+                child: Text(l.composeCancel, style: RasqTypography.bodySmall.copyWith(color: tokens.danger)),
+              ),
+              Expanded(
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.movie_creation_outlined, size: 18, color: scheme.primary),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text(l.composeMediaExportHeader, key: const ValueKey('composer.export.title'), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                ]),
+              ),
+              TextButton(
+                key: const ValueKey('composer.export.open'),
+                onPressed: _expandFromExport,
+                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 32), alignment: Alignment.centerRight),
+                child: Text(l.composeMediaExportOpen, style: RasqTypography.bodySmall.copyWith(color: tokens.link, fontWeight: FontWeight.w700)),
+              ),
+            ]),
+          ),
           if (progress != null)
             ValueListenableBuilder<double?>(
               valueListenable: progress,
-              builder: (_, v, _) => Row(children: [
-                Expanded(child: LinearProgressIndicator(key: const ValueKey('composer.export.progress'), value: v)),
-                const SizedBox(width: RasqSpacing.sm),
-                Text(v == null ? '…' : '${(v * 100).round()}%', style: RasqTypography.caption),
-              ]),
+              builder: (_, v, _) => SizedBox(
+                height: 20,
+                child: Row(children: [
+                  Expanded(child: LinearProgressIndicator(key: const ValueKey('composer.export.progress'), value: v)),
+                  const SizedBox(width: RasqSpacing.sm),
+                  Text(v == null ? '…' : '${(v * 100).round()}%', style: RasqTypography.caption),
+                ]),
+              ),
             ),
-          const SizedBox(height: RasqSpacing.xs),
-          const Center(child: ExportAdSlot(key: ValueKey('composer.export.ad'), maxHeight: 60)),
+          const SizedBox(height: RasqSpacing.sm),
+          // バナーの広告: 高さを取っておく(読めるまで / 読めなくても、ほかの行が動かないように)。
+          const SizedBox(key: ValueKey('composer.export.adArea'), height: exportBannerHeight, child: Center(child: ExportAdSlot(key: ValueKey('composer.export.ad'), maxHeight: exportBannerHeight))),
         ]),
       ),
     );
@@ -1018,6 +1115,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
 
   @override
   void dispose() {
+    _exportStickScroll.dispose();
     (widget.spec ?? widget.hostSpec)?.geometryRev.removeListener(_onGeometry);
     _textPluginTimer?.cancel();
     _mentionTimer?.cancel();

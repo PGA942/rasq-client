@@ -40,6 +40,8 @@
   "composeMediaExportDone": "The video export finished",
   "composeMediaExportFailed": "Couldn't export the video: {error}",
   "@composeMediaExportFailed": {"placeholders": {"error": {"type": "String"}}},
+  "composeMediaExportHeader": "Exporting…",
+  "composeMediaExportCancelled": "Export canceled (the attachment is unchanged)",
   "composeMediaHistoryEmpty": "No recent searches (searches from the search home will appear here)",
   "composeMediaHistoryNoMatch": "No matching searches",
   "composeMediaPostsEmpty": "No posts",

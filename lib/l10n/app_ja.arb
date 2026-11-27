@@ -3261,6 +3261,14 @@
       }
     }
   },
+  "composeMediaExportHeader": "書き出し中…",
+  "@composeMediaExportHeader": {
+    "description": "畳んだコンポーザーの見出し"
+  },
+  "composeMediaExportCancelled": "書き出しを取り消しました(添付は元のままです)",
+  "@composeMediaExportCancelled": {
+    "description": "書き出しのキャンセルの知らせ"
+  },
   "composeMediaHistoryEmpty": "最近の検索はありません(検索ホームで検索すると、ここに並びます)",
   "composeMediaHistoryNoMatch": "当てはまる検索はありません",
   "composeMediaPostsEmpty": "投稿はありません",

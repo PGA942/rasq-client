@@ -40,6 +40,8 @@
   "composeMediaExportDone": "동영상 내보내기가 끝났습니다",
   "composeMediaExportFailed": "동영상을 내보내지 못했습니다: {error}",
   "@composeMediaExportFailed": {"placeholders": {"error": {"type": "String"}}},
+  "composeMediaExportHeader": "내보내는 중…",
+  "composeMediaExportCancelled": "내보내기를 취소했습니다(첨부는 그대로입니다)",
   "composeMediaHistoryEmpty": "최근 검색이 없습니다(검색 홈에서 검색하면 여기에 표시됩니다)",
   "composeMediaHistoryNoMatch": "일치하는 검색이 없습니다",
   "composeMediaPostsEmpty": "게시물이 없습니다",

@@ -17,7 +17,7 @@ import 'package:video_player/video_player.dart';
 import '../../../app/providers.dart' show overlayManagerProvider;
 import '../../../l10n/l10n.dart';
 import '../../../shell/headers.dart' show RasqPageHeader;
-import '../../plugins/media_plugin_panel.dart' show MediaEditResult, MediaExportJob;
+import '../../plugins/media_plugin_panel.dart' show MediaEditResult, MediaExportCancel, MediaExportCancelled, MediaExportJob;
 import '../../plugins/slot_plugins.dart' show SlotPlugin, slotPluginsProvider;
 import '../../plugins/pro_media_editor_screen.dart' show videoEditTempFile;
 import 'exedit_effects.dart';
@@ -399,14 +399,26 @@ class _ExEditScreenState extends State<ExEditScreen> {
     final n = widget.name;
     final dot = n.lastIndexOf('.');
     final outName = '${dot > 0 ? n.substring(0, dot) : n}.mp4';
-    return (onProgress) async {
+    return (onProgress, cancel) async {
       final stamp = DateTime.now().microsecondsSinceEpoch;
+      // 止めたら (D-747): 走っている書き出し直し / 合成を止め、フレームの道は次の区切りで止まる。
+      final renderIds = <String>[];
+      cancel.onCancel(() {
+        for (final id in renderIds) {
+          unawaited(pve.ProVideoEditor.instance.cancel(id).then((_) {}, onError: (_) {}));
+        }
+      });
+      void check() {
+        if (cancel.cancelled) throw const MediaExportCancelled();
+      }
       final dir = await getTemporaryDirectory();
       // 再生速度を変えたオブジェクト (D-714): 合成の前に、その速さで書き出し直した素材を作る(合成は速さを変えられない)。
       final rendered = <String, String>{};
       final jobs = p.speedJobs(idPrefix: 'exedit-speed-$stamp');
       if (jobs.isNotEmpty) onProgress(null);
       for (final e in jobs.entries) {
+        check();
+        renderIds.add(e.value.id);
         final bytes = await pve.ProVideoEditor.instance.renderVideo(e.value);
         final f = await videoEditTempFile(dir, 'speed-$stamp-${rendered.length}.mp4');
         await f.writeAsBytes(bytes, flush: true);
@@ -414,13 +426,17 @@ class _ExEditScreenState extends State<ExEditScreen> {
       }
       if (p.needsFrameRender) {
         onProgress(0);
-        final file = await exportExEditFrames(project: p, workDir: dir, specOf: specOf, fps: fps, shaders: shaders, hooks: hooks, curves: curves, speedRendered: rendered, onProgress: onProgress);
+        check();
+        final file = await exportExEditFrames(project: p, workDir: dir, specOf: specOf, fps: fps, shaders: shaders, hooks: hooks, curves: curves, speedRendered: rendered, onProgress: onProgress, cancelled: () => cancel.cancelled);
+        check();
         final bytes = await file.readAsBytes();
         unawaited(file.delete().then((_) {}, onError: (_) {}));
         return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
       }
+      check();
       final data = p.toRenderData(id: 'exedit-$stamp', speedRendered: rendered);
       if (data == null) throw StateError('ExEdit: no video');
+      renderIds.add(data.id);
       onProgress(0);
       StreamSubscription<pve.ProgressModel>? sub;
       try {
@@ -428,6 +444,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
           sub = data.progressStream.listen((e) => onProgress(e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
         } catch (_) {}
         final bytes = await pve.ProVideoEditor.instance.renderVideo(data);
+        check();
         return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
       } finally {
         await sub?.cancel();
@@ -455,7 +472,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
     }
     setState(() => _progress = 0);
     try {
-      final r = await job((v) => mounted ? setState(() => _progress = v) : null);
+      final r = await job((v) => mounted ? setState(() => _progress = v) : null, MediaExportCancel());
       if (!mounted) return;
       Navigator.of(context).pop(r);
     } catch (e) {
