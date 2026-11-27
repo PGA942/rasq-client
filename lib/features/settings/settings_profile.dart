@@ -28,7 +28,7 @@ const settingsProfileAreas = <String>[
   'appearance.fab', 'appearance.mfm', 'appearance.notifications', 'thirdColumn', 'threadReplies', 'home.header', 'userPageTabs',
   'lists.view', 'media.save', 'safety.nsfw',
   // ミュート・ブロック・AntiCarryMode
-  'mute', 'block', 'anticarry',
+  'mute', 'block', 'anticarry', 'notifications.mute',
   // プラグインの構成(SNS ごとでないもの)
   'plugins.composer', 'plugins.timeline', 'plugins.emoji', 'plugins.reaction', 'plugins.accountPick', 'plugins.trend', 'slots.global',
   // コンポーザー・通知・RAi・AsTell・関連TL・トレンド

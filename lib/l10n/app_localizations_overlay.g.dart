@@ -2323,6 +2323,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'notificationsGroupReposts': [],
     'notificationsGroupSystem': [],
     'notificationsMenuTooltip': [],
+    'notificationsMuteManage': [],
+    'notificationsMuteUndo': [],
+    'notificationsMuteUser': ['name'],
+    'notificationsMuteUserDone': ['name'],
+    'notificationsMuteUserOff': ['name'],
     'notificationsNewPill': [],
     'notificationsNewPillSemantics': [],
     'notificationsNodeAllKinds': [],
@@ -3033,7 +3038,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postSaveToFilesSubtitle': [],
     'postSaveToPhotosSubtitle': [],
     'postSelectTextTitle': [],
+    'postSelectionDiscoverAsk': [],
+    'postSelectionDiscoverContent': [],
+    'postSelectionDiscoverPeople': [],
+    'postSelectionMuteWord': [],
+    'postSelectionMuteWordNotif': [],
+    'postSelectionMutedWord': ['word'],
+    'postSelectionMutedWordNotif': ['word'],
     'postSelectionSearch': [],
+    'postSelectionSearchTimeline': [],
     'postSelectionShare': [],
     'postShareAccountFixedTooltip': [],
     'postShareAccountTooltip': [],
@@ -4258,9 +4271,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsMuteBlockComingSoonHint': [],
     'settingsMuteBlockMuteButton': [],
     'settingsMuteBlockMuteTab': [],
+    'settingsMuteBlockMutedUsers': [],
     'settingsMuteBlockMutingButton': [],
     'settingsMuteBlockNoBlockedUsers': [],
     'settingsMuteBlockNoMutedUsers': [],
+    'settingsMuteBlockNotifMute': [],
+    'settingsMuteBlockNotifMuteNoUsers': [],
+    'settingsMuteBlockNotifMuteNoWords': [],
+    'settingsMuteBlockNotifMuteNote': [],
+    'settingsMuteBlockNotifMuteUnmute': [],
+    'settingsMuteBlockNotifMuteUsers': [],
+    'settingsMuteBlockNotifMuteWords': [],
     'settingsMuteBlockRetryButton': [],
     'settingsMuteBlockTitle': [],
     'settingsMuteBlockWordsAdd': [],
@@ -13331,6 +13352,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get notificationsMenuTooltip => RasqLangOverride.text(localeName, domain, 'notificationsMenuTooltip') ?? base.notificationsMenuTooltip;
 
   @override
+  String get notificationsMuteManage => RasqLangOverride.text(localeName, domain, 'notificationsMuteManage') ?? base.notificationsMuteManage;
+
+  @override
+  String get notificationsMuteUndo => RasqLangOverride.text(localeName, domain, 'notificationsMuteUndo') ?? base.notificationsMuteUndo;
+
+  @override
+  String notificationsMuteUser(String name) => RasqLangOverride.text(localeName, domain, 'notificationsMuteUser', {'name': name}) ?? base.notificationsMuteUser(name);
+
+  @override
+  String notificationsMuteUserDone(String name) => RasqLangOverride.text(localeName, domain, 'notificationsMuteUserDone', {'name': name}) ?? base.notificationsMuteUserDone(name);
+
+  @override
+  String notificationsMuteUserOff(String name) => RasqLangOverride.text(localeName, domain, 'notificationsMuteUserOff', {'name': name}) ?? base.notificationsMuteUserOff(name);
+
+  @override
   String get notificationsNewPill => RasqLangOverride.text(localeName, domain, 'notificationsNewPill') ?? base.notificationsNewPill;
 
   @override
@@ -15461,7 +15497,31 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postSelectTextTitle => RasqLangOverride.text(localeName, domain, 'postSelectTextTitle') ?? base.postSelectTextTitle;
 
   @override
+  String get postSelectionDiscoverAsk => RasqLangOverride.text(localeName, domain, 'postSelectionDiscoverAsk') ?? base.postSelectionDiscoverAsk;
+
+  @override
+  String get postSelectionDiscoverContent => RasqLangOverride.text(localeName, domain, 'postSelectionDiscoverContent') ?? base.postSelectionDiscoverContent;
+
+  @override
+  String get postSelectionDiscoverPeople => RasqLangOverride.text(localeName, domain, 'postSelectionDiscoverPeople') ?? base.postSelectionDiscoverPeople;
+
+  @override
+  String get postSelectionMuteWord => RasqLangOverride.text(localeName, domain, 'postSelectionMuteWord') ?? base.postSelectionMuteWord;
+
+  @override
+  String get postSelectionMuteWordNotif => RasqLangOverride.text(localeName, domain, 'postSelectionMuteWordNotif') ?? base.postSelectionMuteWordNotif;
+
+  @override
+  String postSelectionMutedWord(String word) => RasqLangOverride.text(localeName, domain, 'postSelectionMutedWord', {'word': word}) ?? base.postSelectionMutedWord(word);
+
+  @override
+  String postSelectionMutedWordNotif(String word) => RasqLangOverride.text(localeName, domain, 'postSelectionMutedWordNotif', {'word': word}) ?? base.postSelectionMutedWordNotif(word);
+
+  @override
   String get postSelectionSearch => RasqLangOverride.text(localeName, domain, 'postSelectionSearch') ?? base.postSelectionSearch;
+
+  @override
+  String get postSelectionSearchTimeline => RasqLangOverride.text(localeName, domain, 'postSelectionSearchTimeline') ?? base.postSelectionSearchTimeline;
 
   @override
   String get postSelectionShare => RasqLangOverride.text(localeName, domain, 'postSelectionShare') ?? base.postSelectionShare;
@@ -19136,6 +19196,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsMuteBlockMuteTab => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockMuteTab') ?? base.settingsMuteBlockMuteTab;
 
   @override
+  String get settingsMuteBlockMutedUsers => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockMutedUsers') ?? base.settingsMuteBlockMutedUsers;
+
+  @override
   String get settingsMuteBlockMutingButton => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockMutingButton') ?? base.settingsMuteBlockMutingButton;
 
   @override
@@ -19143,6 +19206,27 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsMuteBlockNoMutedUsers => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockNoMutedUsers') ?? base.settingsMuteBlockNoMutedUsers;
+
+  @override
+  String get settingsMuteBlockNotifMute => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockNotifMute') ?? base.settingsMuteBlockNotifMute;
+
+  @override
+  String get settingsMuteBlockNotifMuteNoUsers => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockNotifMuteNoUsers') ?? base.settingsMuteBlockNotifMuteNoUsers;
+
+  @override
+  String get settingsMuteBlockNotifMuteNoWords => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockNotifMuteNoWords') ?? base.settingsMuteBlockNotifMuteNoWords;
+
+  @override
+  String get settingsMuteBlockNotifMuteNote => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockNotifMuteNote') ?? base.settingsMuteBlockNotifMuteNote;
+
+  @override
+  String get settingsMuteBlockNotifMuteUnmute => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockNotifMuteUnmute') ?? base.settingsMuteBlockNotifMuteUnmute;
+
+  @override
+  String get settingsMuteBlockNotifMuteUsers => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockNotifMuteUsers') ?? base.settingsMuteBlockNotifMuteUsers;
+
+  @override
+  String get settingsMuteBlockNotifMuteWords => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockNotifMuteWords') ?? base.settingsMuteBlockNotifMuteWords;
 
   @override
   String get settingsMuteBlockRetryButton => RasqLangOverride.text(localeName, domain, 'settingsMuteBlockRetryButton') ?? base.settingsMuteBlockRetryButton;

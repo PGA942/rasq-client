@@ -2313,6 +2313,32 @@
   "notificationsActionPollEnded": "{names}'s poll has ended",
   "notificationsActionOther": "{names} sent a notification",
   "notificationsMenuTooltip": "Menu",
+  "notificationsMuteUser": "Mute notifications from {name}",
+  "@notificationsMuteUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUserOff": "Unmute notifications from {name}",
+  "@notificationsMuteUserOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUserDone": "Muted notifications from {name}",
+  "@notificationsMuteUserDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUndo": "Undo",
+  "notificationsMuteManage": "Manage notification mutes",
   "notificationsFollowFollowed": "{name} followed you",
   "notificationsFollowRequested": "{name} sent you a follow request",
   "notificationsFollowAccepted": "{name} accepted your follow request",
@@ -3023,6 +3049,28 @@
   },
   "postSelectionSearch": "Search",
   "postSelectionShare": "Share",
+  "postSelectionSearchTimeline": "Search timeline",
+  "postSelectionDiscoverContent": "Find SNS services: from posts and images",
+  "postSelectionDiscoverPeople": "Find SNS services: from people",
+  "postSelectionDiscoverAsk": "Find SNS services: ask RAi",
+  "postSelectionMuteWord": "Mute word",
+  "postSelectionMuteWordNotif": "Mute word in notifications",
+  "postSelectionMutedWord": "Muted \"{word}\"",
+  "@postSelectionMutedWord": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionMutedWordNotif": "Muted \"{word}\" in notifications",
+  "@postSelectionMutedWordNotif": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "postDetailShowMore": "Show more",
   "postRenotesEmpty": "No renotes",
   "postShareAccountTooltip": "Account to share with",
@@ -4277,6 +4325,14 @@
   "settingsMuteBlockWordsImport": "Import muted words from SNS",
   "settingsMuteBlockWordsEmpty": "No blocked words",
   "settingsMuteBlockWordsRemove": "Remove",
+  "settingsMuteBlockMutedUsers": "Muted users",
+  "settingsMuteBlockNotifMute": "Notification mutes",
+  "settingsMuteBlockNotifMuteNote": "These only hide notifications (timeline posts stay, and nothing is sent to the SNS). Tap the Mute tab to switch to SNS mutes.",
+  "settingsMuteBlockNotifMuteWords": "Words muted in notifications",
+  "settingsMuteBlockNotifMuteUsers": "People muted in notifications",
+  "settingsMuteBlockNotifMuteNoWords": "None yet",
+  "settingsMuteBlockNotifMuteNoUsers": "No one yet (mute from a notification's … menu)",
+  "settingsMuteBlockNotifMuteUnmute": "Unmute",
   "settingsMuteBlockCollectionBlockedTitle": "Blocked",
   "settingsMuteBlockCollectionBlockedHint": "You have blocked this list / clip. Unblock it to see its contents.",
   "settingsMuteBlockCollectionUnblock": "Unblock",

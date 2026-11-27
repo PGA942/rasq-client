@@ -13875,6 +13875,36 @@ abstract class AppLocalizations {
   /// **'メニュー'**
   String get notificationsMenuTooltip;
 
+  /// 通知の「…」
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} の通知をミュート'**
+  String notificationsMuteUser(String name);
+
+  /// 通知の「…」
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} の通知のミュートをやめる'**
+  String notificationsMuteUserOff(String name);
+
+  /// 通知の「…」でミュートした知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} の通知をミュートしました'**
+  String notificationsMuteUserDone(String name);
+
+  /// ミュートの知らせのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'元に戻す'**
+  String get notificationsMuteUndo;
+
+  /// 通知の「…」
+  ///
+  /// In ja, this message translates to:
+  /// **'通知のミュートを管理'**
+  String get notificationsMuteManage;
+
   /// フォローされた通知の文。name はその人の表示名(太字で出る)
   ///
   /// In ja, this message translates to:
@@ -18097,6 +18127,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'共有'**
   String get postSelectionShare;
+
+  /// 選択メニューの「検索」の中
+  ///
+  /// In ja, this message translates to:
+  /// **'検索のタイムライン'**
+  String get postSelectionSearchTimeline;
+
+  /// 選択メニューの「検索」の中
+  ///
+  /// In ja, this message translates to:
+  /// **'SNSサービスを探す: 投稿・画像から'**
+  String get postSelectionDiscoverContent;
+
+  /// 選択メニューの「検索」の中
+  ///
+  /// In ja, this message translates to:
+  /// **'SNSサービスを探す: 人から'**
+  String get postSelectionDiscoverPeople;
+
+  /// 選択メニューの「検索」の中
+  ///
+  /// In ja, this message translates to:
+  /// **'SNSサービスを探す: RAiに聞く'**
+  String get postSelectionDiscoverAsk;
+
+  /// 選択メニュー: ブロックしたワードに足す
+  ///
+  /// In ja, this message translates to:
+  /// **'単語ミュート'**
+  String get postSelectionMuteWord;
+
+  /// 選択メニュー: 通知のミュートに足す
+  ///
+  /// In ja, this message translates to:
+  /// **'単語通知ミュート'**
+  String get postSelectionMuteWordNotif;
+
+  /// 単語ミュートの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'「{word}」をミュートしました'**
+  String postSelectionMutedWord(String word);
+
+  /// 単語通知ミュートの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'「{word}」を通知でミュートしました'**
+  String postSelectionMutedWordNotif(String word);
 
   /// 投稿の詳細の返信の一覧の下のボタン
   ///
@@ -25606,6 +25684,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'外す'**
   String get settingsMuteBlockWordsRemove;
+
+  /// ミュートのタブの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'ミュートしたユーザー'**
+  String get settingsMuteBlockMutedUsers;
+
+  /// ミュートのタブの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'通知のミュート'**
+  String get settingsMuteBlockNotifMute;
+
+  /// 通知のミュートの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'通知の一覧から外すだけです(タイムラインの投稿はそのまま、SNS には送りません)。タブの「ミュート」を押すと、SNS のミュートと切り替えられます。'**
+  String get settingsMuteBlockNotifMuteNote;
+
+  /// 見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'通知でミュートする言葉'**
+  String get settingsMuteBlockNotifMuteWords;
+
+  /// 見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'通知をミュートした人'**
+  String get settingsMuteBlockNotifMuteUsers;
+
+  /// 空
+  ///
+  /// In ja, this message translates to:
+  /// **'まだありません'**
+  String get settingsMuteBlockNotifMuteNoWords;
+
+  /// 空
+  ///
+  /// In ja, this message translates to:
+  /// **'まだいません(通知の「…」からミュートできます)'**
+  String get settingsMuteBlockNotifMuteNoUsers;
+
+  /// 一覧のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ミュートをやめる'**
+  String get settingsMuteBlockNotifMuteUnmute;
 
   /// ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)
   ///

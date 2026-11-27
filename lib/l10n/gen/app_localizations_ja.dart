@@ -8307,6 +8307,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsMenuTooltip => 'メニュー';
 
   @override
+  String notificationsMuteUser(String name) {
+    return '$name の通知をミュート';
+  }
+
+  @override
+  String notificationsMuteUserOff(String name) {
+    return '$name の通知のミュートをやめる';
+  }
+
+  @override
+  String notificationsMuteUserDone(String name) {
+    return '$name の通知をミュートしました';
+  }
+
+  @override
+  String get notificationsMuteUndo => '元に戻す';
+
+  @override
+  String get notificationsMuteManage => '通知のミュートを管理';
+
+  @override
   String notificationsFollowFollowed(String name) {
     return '$nameにフォローされました';
   }
@@ -10801,6 +10822,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get postSelectionShare => '共有';
+
+  @override
+  String get postSelectionSearchTimeline => '検索のタイムライン';
+
+  @override
+  String get postSelectionDiscoverContent => 'SNSサービスを探す: 投稿・画像から';
+
+  @override
+  String get postSelectionDiscoverPeople => 'SNSサービスを探す: 人から';
+
+  @override
+  String get postSelectionDiscoverAsk => 'SNSサービスを探す: RAiに聞く';
+
+  @override
+  String get postSelectionMuteWord => '単語ミュート';
+
+  @override
+  String get postSelectionMuteWordNotif => '単語通知ミュート';
+
+  @override
+  String postSelectionMutedWord(String word) {
+    return '「$word」をミュートしました';
+  }
+
+  @override
+  String postSelectionMutedWordNotif(String word) {
+    return '「$word」を通知でミュートしました';
+  }
 
   @override
   String get postDetailShowMore => 'さらに表示';
@@ -15495,6 +15544,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMuteBlockWordsRemove => '外す';
+
+  @override
+  String get settingsMuteBlockMutedUsers => 'ミュートしたユーザー';
+
+  @override
+  String get settingsMuteBlockNotifMute => '通知のミュート';
+
+  @override
+  String get settingsMuteBlockNotifMuteNote =>
+      '通知の一覧から外すだけです(タイムラインの投稿はそのまま、SNS には送りません)。タブの「ミュート」を押すと、SNS のミュートと切り替えられます。';
+
+  @override
+  String get settingsMuteBlockNotifMuteWords => '通知でミュートする言葉';
+
+  @override
+  String get settingsMuteBlockNotifMuteUsers => '通知をミュートした人';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoWords => 'まだありません';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoUsers => 'まだいません(通知の「…」からミュートできます)';
+
+  @override
+  String get settingsMuteBlockNotifMuteUnmute => 'ミュートをやめる';
 
   @override
   String get settingsMuteBlockCollectionBlockedTitle => 'ブロック中です';

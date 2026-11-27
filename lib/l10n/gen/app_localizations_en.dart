@@ -8656,6 +8656,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsMenuTooltip => 'Menu';
 
   @override
+  String notificationsMuteUser(String name) {
+    return 'Mute notifications from $name';
+  }
+
+  @override
+  String notificationsMuteUserOff(String name) {
+    return 'Unmute notifications from $name';
+  }
+
+  @override
+  String notificationsMuteUserDone(String name) {
+    return 'Muted notifications from $name';
+  }
+
+  @override
+  String get notificationsMuteUndo => 'Undo';
+
+  @override
+  String get notificationsMuteManage => 'Manage notification mutes';
+
+  @override
   String notificationsFollowFollowed(String name) {
     return '$name followed you';
   }
@@ -11251,6 +11272,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postSelectionShare => 'Share';
+
+  @override
+  String get postSelectionSearchTimeline => 'Search timeline';
+
+  @override
+  String get postSelectionDiscoverContent =>
+      'Find SNS services: from posts and images';
+
+  @override
+  String get postSelectionDiscoverPeople => 'Find SNS services: from people';
+
+  @override
+  String get postSelectionDiscoverAsk => 'Find SNS services: ask RAi';
+
+  @override
+  String get postSelectionMuteWord => 'Mute word';
+
+  @override
+  String get postSelectionMuteWordNotif => 'Mute word in notifications';
+
+  @override
+  String postSelectionMutedWord(String word) {
+    return 'Muted \"$word\"';
+  }
+
+  @override
+  String postSelectionMutedWordNotif(String word) {
+    return 'Muted \"$word\" in notifications';
+  }
 
   @override
   String get postDetailShowMore => 'Show more';
@@ -16131,6 +16181,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMuteBlockWordsRemove => 'Remove';
+
+  @override
+  String get settingsMuteBlockMutedUsers => 'Muted users';
+
+  @override
+  String get settingsMuteBlockNotifMute => 'Notification mutes';
+
+  @override
+  String get settingsMuteBlockNotifMuteNote =>
+      'These only hide notifications (timeline posts stay, and nothing is sent to the SNS). Tap the Mute tab to switch to SNS mutes.';
+
+  @override
+  String get settingsMuteBlockNotifMuteWords => 'Words muted in notifications';
+
+  @override
+  String get settingsMuteBlockNotifMuteUsers => 'People muted in notifications';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoWords => 'None yet';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoUsers =>
+      'No one yet (mute from a notification\'s … menu)';
+
+  @override
+  String get settingsMuteBlockNotifMuteUnmute => 'Unmute';
 
   @override
   String get settingsMuteBlockCollectionBlockedTitle => 'Blocked';

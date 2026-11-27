@@ -8344,6 +8344,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationsMenuTooltip => '메뉴';
 
   @override
+  String notificationsMuteUser(String name) {
+    return '$name의 알림 뮤트';
+  }
+
+  @override
+  String notificationsMuteUserOff(String name) {
+    return '$name의 알림 뮤트 해제';
+  }
+
+  @override
+  String notificationsMuteUserDone(String name) {
+    return '$name의 알림을 뮤트했습니다';
+  }
+
+  @override
+  String get notificationsMuteUndo => '되돌리기';
+
+  @override
+  String get notificationsMuteManage => '알림 뮤트 관리';
+
+  @override
   String notificationsFollowFollowed(String name) {
     return '$name이(가) 나를 팔로우했습니다';
   }
@@ -10843,6 +10864,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get postSelectionShare => '공유';
+
+  @override
+  String get postSelectionSearchTimeline => '검색 타임라인';
+
+  @override
+  String get postSelectionDiscoverContent => 'SNS 서비스 찾기: 게시물·이미지로';
+
+  @override
+  String get postSelectionDiscoverPeople => 'SNS 서비스 찾기: 사람으로';
+
+  @override
+  String get postSelectionDiscoverAsk => 'SNS 서비스 찾기: RAi에게 묻기';
+
+  @override
+  String get postSelectionMuteWord => '단어 뮤트';
+
+  @override
+  String get postSelectionMuteWordNotif => '알림에서 단어 뮤트';
+
+  @override
+  String postSelectionMutedWord(String word) {
+    return '\"$word\"을(를) 뮤트했습니다';
+  }
+
+  @override
+  String postSelectionMutedWordNotif(String word) {
+    return '알림에서 \"$word\"을(를) 뮤트했습니다';
+  }
 
   @override
   String get postDetailShowMore => '더 보기';
@@ -15551,6 +15600,32 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMuteBlockWordsRemove => '제거';
+
+  @override
+  String get settingsMuteBlockMutedUsers => '뮤트한 사용자';
+
+  @override
+  String get settingsMuteBlockNotifMute => '알림 뮤트';
+
+  @override
+  String get settingsMuteBlockNotifMuteNote =>
+      '알림 목록에서만 숨깁니다(타임라인 게시물은 그대로이며 SNS에는 보내지 않습니다). 뮤트 탭을 누르면 SNS 뮤트로 전환할 수 있습니다.';
+
+  @override
+  String get settingsMuteBlockNotifMuteWords => '알림에서 뮤트할 단어';
+
+  @override
+  String get settingsMuteBlockNotifMuteUsers => '알림을 뮤트한 사람';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoWords => '아직 없습니다';
+
+  @override
+  String get settingsMuteBlockNotifMuteNoUsers =>
+      '아직 없습니다(알림의 … 메뉴에서 뮤트할 수 있습니다)';
+
+  @override
+  String get settingsMuteBlockNotifMuteUnmute => '뮤트 해제';
 
   @override
   String get settingsMuteBlockCollectionBlockedTitle => '차단 중입니다';

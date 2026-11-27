@@ -2121,6 +2121,32 @@
   "notificationsActionPollEnded": "{names}的投票已結束",
   "notificationsActionOther": "{names}的通知",
   "notificationsMenuTooltip": "選單",
+  "notificationsMuteUser": "靜音來自 {name} 的通知",
+  "@notificationsMuteUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUserOff": "取消靜音來自 {name} 的通知",
+  "@notificationsMuteUserOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUserDone": "已靜音來自 {name} 的通知",
+  "@notificationsMuteUserDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUndo": "復原",
+  "notificationsMuteManage": "管理通知靜音",
   "notificationsFollowFollowed": "{name}追蹤了你",
   "notificationsFollowRequested": "{name}向你傳送了追蹤請求",
   "notificationsFollowAccepted": "{name}接受了你的追蹤請求",
@@ -2793,6 +2819,28 @@
   },
   "postSelectionSearch": "搜尋",
   "postSelectionShare": "分享",
+  "postSelectionSearchTimeline": "搜尋時間軸",
+  "postSelectionDiscoverContent": "尋找 SNS 服務: 從貼文和圖片",
+  "postSelectionDiscoverPeople": "尋找 SNS 服務: 從使用者",
+  "postSelectionDiscoverAsk": "尋找 SNS 服務: 問 RAi",
+  "postSelectionMuteWord": "靜音詞語",
+  "postSelectionMuteWordNotif": "在通知中靜音詞語",
+  "postSelectionMutedWord": "已靜音「{word}」",
+  "@postSelectionMutedWord": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionMutedWordNotif": "已在通知中靜音「{word}」",
+  "@postSelectionMutedWordNotif": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
   "postDetailShowMore": "顯示更多",
   "postRenotesEmpty": "沒有轉貼",
   "postShareAccountTooltip": "用於分享的帳號",
@@ -4038,6 +4086,14 @@
   "settingsMuteBlockWordsImport": "匯入 SNS 的靜音詞",
   "settingsMuteBlockWordsEmpty": "沒有封鎖的詞語",
   "settingsMuteBlockWordsRemove": "移除",
+  "settingsMuteBlockMutedUsers": "已靜音的使用者",
+  "settingsMuteBlockNotifMute": "通知靜音",
+  "settingsMuteBlockNotifMuteNote": "僅從通知列表中隱藏(時間軸貼文不變,不會傳送到 SNS)。點按「靜音」分頁可切換到 SNS 靜音。",
+  "settingsMuteBlockNotifMuteWords": "在通知中靜音的詞語",
+  "settingsMuteBlockNotifMuteUsers": "已靜音通知的使用者",
+  "settingsMuteBlockNotifMuteNoWords": "尚無",
+  "settingsMuteBlockNotifMuteNoUsers": "尚無(可從通知的 … 選單靜音)",
+  "settingsMuteBlockNotifMuteUnmute": "取消靜音",
   "settingsMuteBlockCollectionBlockedTitle": "已封鎖",
   "settingsMuteBlockCollectionBlockedHint": "你已封鎖此清單/便籤。解除後可查看內容。",
   "settingsMuteBlockCollectionUnblock": "解除封鎖",

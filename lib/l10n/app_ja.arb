@@ -9738,6 +9738,41 @@
   "@notificationsMenuTooltip": {
     "description": "通知の行の右端の … のボタンのツールチップ"
   },
+  "notificationsMuteUser": "{name} の通知をミュート",
+  "@notificationsMuteUser": {
+    "description": "通知の「…」",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUserOff": "{name} の通知のミュートをやめる",
+  "@notificationsMuteUserOff": {
+    "description": "通知の「…」",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUserDone": "{name} の通知をミュートしました",
+  "@notificationsMuteUserDone": {
+    "description": "通知の「…」でミュートした知らせ",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMuteUndo": "元に戻す",
+  "@notificationsMuteUndo": {
+    "description": "ミュートの知らせのボタン"
+  },
+  "notificationsMuteManage": "通知のミュートを管理",
+  "@notificationsMuteManage": {
+    "description": "通知の「…」"
+  },
   "notificationsFollowFollowed": "{name}にフォローされました",
   "@notificationsFollowFollowed": {
     "description": "フォローされた通知の文。name はその人の表示名(太字で出る)",
@@ -11785,6 +11820,48 @@
   "postSelectionShare": "共有",
   "@postSelectionShare": {
     "description": "文字を選んだときのメニュー: 選んだ文字をほかのアプリへ共有"
+  },
+  "postSelectionSearchTimeline": "検索のタイムライン",
+  "@postSelectionSearchTimeline": {
+    "description": "選択メニューの「検索」の中"
+  },
+  "postSelectionDiscoverContent": "SNSサービスを探す: 投稿・画像から",
+  "@postSelectionDiscoverContent": {
+    "description": "選択メニューの「検索」の中"
+  },
+  "postSelectionDiscoverPeople": "SNSサービスを探す: 人から",
+  "@postSelectionDiscoverPeople": {
+    "description": "選択メニューの「検索」の中"
+  },
+  "postSelectionDiscoverAsk": "SNSサービスを探す: RAiに聞く",
+  "@postSelectionDiscoverAsk": {
+    "description": "選択メニューの「検索」の中"
+  },
+  "postSelectionMuteWord": "単語ミュート",
+  "@postSelectionMuteWord": {
+    "description": "選択メニュー: ブロックしたワードに足す"
+  },
+  "postSelectionMuteWordNotif": "単語通知ミュート",
+  "@postSelectionMuteWordNotif": {
+    "description": "選択メニュー: 通知のミュートに足す"
+  },
+  "postSelectionMutedWord": "「{word}」をミュートしました",
+  "@postSelectionMutedWord": {
+    "description": "単語ミュートの知らせ",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "postSelectionMutedWordNotif": "「{word}」を通知でミュートしました",
+  "@postSelectionMutedWordNotif": {
+    "description": "単語通知ミュートの知らせ",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
   },
   "postDetailShowMore": "さらに表示",
   "@postDetailShowMore": {
@@ -16178,6 +16255,38 @@
   "settingsMuteBlockWordsRemove": "外す",
   "@settingsMuteBlockWordsRemove": {
     "description": "ミュート/ブロック: ブロックしたワード (D-615) / リスト・クリップ (D-616)"
+  },
+  "settingsMuteBlockMutedUsers": "ミュートしたユーザー",
+  "@settingsMuteBlockMutedUsers": {
+    "description": "ミュートのタブの種類"
+  },
+  "settingsMuteBlockNotifMute": "通知のミュート",
+  "@settingsMuteBlockNotifMute": {
+    "description": "ミュートのタブの種類"
+  },
+  "settingsMuteBlockNotifMuteNote": "通知の一覧から外すだけです(タイムラインの投稿はそのまま、SNS には送りません)。タブの「ミュート」を押すと、SNS のミュートと切り替えられます。",
+  "@settingsMuteBlockNotifMuteNote": {
+    "description": "通知のミュートの説明"
+  },
+  "settingsMuteBlockNotifMuteWords": "通知でミュートする言葉",
+  "@settingsMuteBlockNotifMuteWords": {
+    "description": "見出し"
+  },
+  "settingsMuteBlockNotifMuteUsers": "通知をミュートした人",
+  "@settingsMuteBlockNotifMuteUsers": {
+    "description": "見出し"
+  },
+  "settingsMuteBlockNotifMuteNoWords": "まだありません",
+  "@settingsMuteBlockNotifMuteNoWords": {
+    "description": "空"
+  },
+  "settingsMuteBlockNotifMuteNoUsers": "まだいません(通知の「…」からミュートできます)",
+  "@settingsMuteBlockNotifMuteNoUsers": {
+    "description": "空"
+  },
+  "settingsMuteBlockNotifMuteUnmute": "ミュートをやめる",
+  "@settingsMuteBlockNotifMuteUnmute": {
+    "description": "一覧のボタン"
   },
   "settingsMuteBlockCollectionBlockedTitle": "ブロック中です",
   "@settingsMuteBlockCollectionBlockedTitle": {
