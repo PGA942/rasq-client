@@ -4247,6 +4247,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditOpenFromEditor => 'ExEdit에서 편집';
 
   @override
+  String get exEditObjectPanel => '오브젝트';
+
+  @override
+  String get exEditCancel => '취소';
+
+  @override
+  String get exEditOk => '확인';
+
+  @override
+  String get exEditEffectsOrder => '위에서부터 순서대로 적용됩니다';
+
+  @override
+  String get exEditMoveUp => '위로';
+
+  @override
+  String get exEditMoveDown => '아래로';
+
+  @override
   String get headerHintFromHeader => '헤더에서';
 
   @override

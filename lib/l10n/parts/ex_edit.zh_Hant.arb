@@ -61,5 +61,11 @@
   "exEditCurveEaseInOut": "緩入緩出",
   "exEditFps": "匯出幀率",
   "exEditTooLong": "帶效果匯出最長 5 分鐘",
-  "exEditOpenFromEditor": "在 ExEdit 中編輯"
+  "exEditOpenFromEditor": "在 ExEdit 中編輯",
+  "exEditObjectPanel": "物件",
+  "exEditCancel": "取消",
+  "exEditOk": "確定",
+  "exEditEffectsOrder": "由上而下依序套用",
+  "exEditMoveUp": "上移",
+  "exEditMoveDown": "下移"
 }

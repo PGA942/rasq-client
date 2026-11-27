@@ -4193,6 +4193,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditOpenFromEditor => '在 ExEdit 中编辑';
 
   @override
+  String get exEditObjectPanel => '对象';
+
+  @override
+  String get exEditCancel => '取消';
+
+  @override
+  String get exEditOk => '确定';
+
+  @override
+  String get exEditEffectsOrder => '从上到下依次应用';
+
+  @override
+  String get exEditMoveUp => '上移';
+
+  @override
+  String get exEditMoveDown => '下移';
+
+  @override
   String get headerHintFromHeader => '来自页眉';
 
   @override
@@ -27063,6 +27081,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditOpenFromEditor => '在 ExEdit 中編輯';
+
+  @override
+  String get exEditObjectPanel => '物件';
+
+  @override
+  String get exEditCancel => '取消';
+
+  @override
+  String get exEditOk => '確定';
+
+  @override
+  String get exEditEffectsOrder => '由上而下依序套用';
+
+  @override
+  String get exEditMoveUp => '上移';
+
+  @override
+  String get exEditMoveDown => '下移';
 
   @override
   String get headerHintFromHeader => '來自橫幅';

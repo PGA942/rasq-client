@@ -4222,6 +4222,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditOpenFromEditor => 'ExEdit で編集';
 
   @override
+  String get exEditObjectPanel => 'オブジェクト';
+
+  @override
+  String get exEditCancel => 'キャンセル';
+
+  @override
+  String get exEditOk => 'OK';
+
+  @override
+  String get exEditEffectsOrder => '上から順にかかります';
+
+  @override
+  String get exEditMoveUp => '上へ';
+
+  @override
+  String get exEditMoveDown => '下へ';
+
+  @override
   String get headerHintFromHeader => 'ヘッダーから';
 
   @override

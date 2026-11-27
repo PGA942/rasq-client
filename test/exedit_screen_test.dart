@@ -34,6 +34,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Finder panelScroll() => find.descendant(of: find.byKey(const ValueKey('exedit.panel')), matching: find.byType(Scrollable)).first;
+
+  /// FOW の中を送って、見えるところへ(作られていても画面の外のことがある)。
+  Future<void> reveal(WidgetTester tester, Finder f, {double delta = 200}) async {
+    await tester.scrollUntilVisible(f, delta, scrollable: panelScroll());
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+  }
+
   const v1 = ExEditObject(id: 'v1', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: Duration(seconds: 4), path: '/tmp/v1.mp4', name: 'v1.mp4', sourceLength: Duration(seconds: 4));
   const v2 = ExEditObject(id: 'v2', kind: ExEditKind.video, layer: 1, start: Duration(seconds: 1), length: Duration(seconds: 2), path: '/tmp/v2.mp4', name: 'v2.mp4');
 
@@ -132,14 +141,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('扇形'), findsWidgets);
     expect(find.text('開く角度(度)'), findsOneWidget);
-    // 効果を足す: ノイズ。
+    // 効果を足す: ノイズ(FOW のいちばん下の「効果を追加」)。
+    await reveal(tester, find.byKey(const ValueKey('exedit.addEffect')), delta: 200);
     await tester.tap(find.byKey(const ValueKey('exedit.addEffect')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const ValueKey('exedit.pick.noise')));
+    await reveal(tester, find.byKey(const ValueKey('exedit.pick.noise')), delta: 200);
     await tester.tap(find.byKey(const ValueKey('exedit.pick.noise')));
     await tester.pumpAndSettle();
-    expect(find.text('粒の大きさ'), findsOneWidget);
-    // 開く角度を変化させる。
+    await reveal(tester, find.text('粒の大きさ'), delta: -200);
+    expect(find.text('粒の大きさ'), findsOneWidget, reason: '足した効果のノードは開いておく');
+    expect(find.text('開く角度(度)'), findsNothing, reason: 'ほかのノードは閉じる');
+    // 扇形のノードを開き直して、開く角度を変化させる。
+    final fan = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.effect.o'));
+    await reveal(tester, fan.first, delta: -200);
+    await tester.tap(find.descendant(of: fan.first, matching: find.text('扇形')));
+    await tester.pumpAndSettle();
     final animate = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.animate.') && (w.key! as ValueKey<String>).value.endsWith('.angle'));
     await tester.ensureVisible(animate);
     await tester.tap(animate);

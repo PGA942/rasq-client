@@ -26,6 +26,13 @@ import 'exedit_model.dart';
 import 'exedit_plugins.dart';
 import 'exedit_render.dart';
 
+/// ExEdit を開くときに渡すもの(ルートの extra、D-728)。
+class ExEditArgs {
+  const ExEditArgs({required this.bytes, required this.name});
+  final Uint8List bytes;
+  final String name;
+}
+
 /// ExEdit モードの画面 (D-713)。上 = 見本(いまの位置でいちばん上のレイヤーの動画)、中 = 道具(足す・再生・ぼかし・拡大)、
 /// 下 = タイムライン(左にレイヤーの番号、上に秒の目盛り、オブジェクトは帯。押すと選ぶ、長押しして動かすと時間とレイヤーを
 /// 移す、目盛りや空いた所を押すと再生位置)。選んだオブジェクトの効果は下のパネルで変える。「書き出す」で mp4 にして返す。
@@ -470,6 +477,13 @@ class _ExEditScreenState extends State<ExEditScreen> {
   double _px(Duration d) => d.inMilliseconds / 1000 * _pxPerSec;
   Duration _time(double px) => Duration(milliseconds: (px / _pxPerSec * 1000).round());
 
+  /// 再生位置にする時刻(0 〜 全体の長さ)。
+  Duration _seekTo(double px) {
+    final t = _time(math.max(0, px));
+    final end = _p?.duration ?? Duration.zero;
+    return t > end ? end : t;
+  }
+
   Offset? _dragFrom;
   ExEditObject? _dragObject;
 
@@ -501,8 +515,9 @@ class _ExEditScreenState extends State<ExEditScreen> {
             child: GestureDetector(
               key: const ValueKey('exedit.timeline'),
               behavior: HitTestBehavior.opaque,
-              onTapDown: (d) => setState(() {
-                _at = _time(d.localPosition.dx);
+              // 空いた所を押すと再生位置 (D-728): 指を離したときだけ(帯の長押し・ハンドルのドラッグでは動かさない)。
+              onTapUp: (d) => setState(() {
+                _at = _seekTo(d.localPosition.dx);
                 _selected = null;
               }),
               child: SizedBox(
@@ -514,9 +529,37 @@ class _ExEditScreenState extends State<ExEditScreen> {
                     Positioned(left: s * _pxPerSec, top: 0, child: Text('${s}s', style: RasqTypography.caption.copyWith(fontSize: 10, color: scheme.onSurfaceVariant))),
                   for (var i = 0; i < rows; i++)
                     Positioned(left: 0, right: 0, top: 24 + i * _rowH + _rowH - 1, child: Divider(height: 1, color: scheme.outlineVariant)),
+                  // 目盛りの帯 (D-728): 押す / なぞると再生位置(ここだけは帯より先に取る)。
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: 24,
+                    child: GestureDetector(
+                      key: const ValueKey('exedit.ruler'),
+                      behavior: HitTestBehavior.opaque,
+                      dragStartBehavior: DragStartBehavior.down,
+                      onTapDown: (d) => setState(() => _at = _seekTo(d.localPosition.dx)),
+                      onHorizontalDragUpdate: (d) => setState(() => _at = _seekTo(d.localPosition.dx)),
+                    ),
+                  ),
                   for (final o in p.objects) _bar(context, p, o),
-                  // 再生位置。
-                  Positioned(left: _px(_at), top: 0, bottom: 0, child: Container(width: 2, color: scheme.error)),
+                  // 再生位置 (D-728): 線は押せない(下の帯やハンドルを押せるように)。頭のつまみは目盛りの帯の中。
+                  Positioned(
+                    left: _px(_at) - 6,
+                    top: 0,
+                    bottom: 0,
+                    child: IgnorePointer(
+                      key: const ValueKey('exedit.playhead'),
+                      child: SizedBox(
+                        width: 14,
+                        child: Column(children: [
+                          CustomPaint(size: const Size(14, 10), painter: _PlayheadKnob(scheme.error)),
+                          Expanded(child: Container(width: 2, color: scheme.error)),
+                        ]),
+                      ),
+                    ),
+                  ),
                 ]),
               ),
             ),
@@ -546,7 +589,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
         // 押すと選び、効果の FOW をこの帯から出す (D-714)。
         onTap: () {
           setState(() => _selected = o.id);
-          unawaited(_openPanel(barContext, o.id));
+          unawaited(_openPanel(o.id));
         },
         // 長押しして動かす: 横 = 時間、縦 = レイヤー。
         onLongPressStart: (d) => setState(() {
@@ -598,37 +641,51 @@ class _ExEditScreenState extends State<ExEditScreen> {
         ),
       );
 
-  /// 効果の FOW (D-714、ユーザー指定 2026-11-27「オブジェクトの調節は FOW で」): 選んだ帯から出る。動かすとすぐ効き、
-  /// 「キャンセル」= 開いたときに戻す / 「OK」= そのまま(FOW の作法)。分離・削除は押した時点で確定して閉じる。
-  Future<void> _openPanel(BuildContext barContext, String id) async {
-    final box = barContext.findRenderObject() as RenderBox?;
-    if (box == null || !box.attached) return;
-    final anchor = box.localToGlobal(Offset.zero) & box.size;
+  /// 開いているオブジェクトの FOW のオブジェクト(帯を押し直すと中身だけ替える、D-728)。
+  String? _panelId;
+
+  /// 効果のノードで、パラメーターを開いているもの。
+  String? _openEffect;
+
+  /// オブジェクトの FOW (D-714 → D-728、ユーザー指定 2026-11-27「フッターから編集画面に被さって出てくる」):
+  /// 下から出る FOW。動かすとすぐ効き、「キャンセル」= 開いたときに戻す / 「OK」= そのまま(FOW の作法)。
+  /// 分離・削除は押した時点で確定して閉じる。開いたまま別の帯を押すと、その帯の中身に替わる(戻す先は最初に開いたとき)。
+  Future<void> _openPanel(String id) async {
     final manager = ProviderScope.containerOf(context, listen: false).read(overlayManagerProvider);
+    if (_panelId != null && manager.contains('exedit.object')) {
+      setState(() {
+        _panelId = id;
+        _openEffect = _p?.byId(id)?.effects.firstOrNull?.id;
+      });
+      _rev.value++;
+      return;
+    }
+    final l = context.l10n;
     final before = _p;
     var committed = false;
-    final ok = await manager.showTetheredPanel<bool>(
+    setState(() {
+      _panelId = id;
+      // 最初の効果は開いておく(図形の扇形など)。
+      _openEffect = _p?.byId(id)?.effects.firstOrNull?.id;
+      _pickerOpen = false;
+    });
+    final ok = await manager.showFow<bool>(
       id: 'exedit.object',
-      anchor: anchor,
-      title: _p?.byId(id)?.name ?? '',
-      width: 340,
-      onConfirm: () => true,
-      builder: (ctx) => ValueListenableBuilder<int>(
+      spec: FowSpec(title: l.exEditObjectPanel, cancelText: l.exEditCancel, confirmText: l.exEditOk, confirmMode: FowConfirmMode.confirm, initialHeightFactor: 0.5, maxWidth: 640),
+      builder: (ctx, _) => ValueListenableBuilder<int>(
         valueListenable: _rev,
         builder: (ctx, _, _) {
-          final p = _p, o = _p?.byId(id);
+          final p = _p, o = _panelId == null ? null : _p?.byId(_panelId!);
           if (p == null || o == null) return const SizedBox.shrink();
-          return ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.45),
-            child: _panel(ctx, p, o, close: () {
-              committed = true;
-              manager.close('exedit.object');
-            }),
-          );
+          return _panel(ctx, p, o, close: () {
+            committed = true;
+            manager.close('exedit.object');
+          });
         },
       ),
     );
     if (!mounted) return;
+    setState(() => _panelId = null);
     if (ok != true && !committed && before != null) _set(before);
   }
 
@@ -645,9 +702,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
     final maxLen = (o.sourceLength != null ? Duration(microseconds: ((o.sourceLength! - o.sourceIn).inMicroseconds / o.speed).floor()) : const Duration(seconds: 60)).inMilliseconds / 1000;
     return Material(
       type: MaterialType.transparency,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(),
-        child: ListView(key: const ValueKey('exedit.panel'), shrinkWrap: true, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), children: [
+      child: ListView(key: const ValueKey('exedit.panel'), padding: const EdgeInsets.fromLTRB(12, 4, 12, 24), children: [
           Row(children: [
             Expanded(child: Text(o.name.isEmpty ? o.kind.name : o.name, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis)),
             if (o.kind == ExEditKind.video && !o.audioSplit)
@@ -701,13 +756,15 @@ class _ExEditScreenState extends State<ExEditScreen> {
             _slider('groupLayers', l.exEditGroupLayers, o.groupLayers.toDouble(), 1, 10, (v) => put(o.copyWith(groupLayers: v.round()))),
           if (o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.group) ..._effectsSection(context, p, o, put),
         ]),
-      ),
     );
   }
 
-  /// 配下の効果 (D-715): 足す(組み込み + プラグイン)・オン / オフ・消す・パラメーター(始め、変化させるなら終わりとカーブ)。
+  /// 配下の効果 (D-715 → D-728、ユーザー指定 2026-11-27「FOW の最下の『効果を追加』から、簡略版の TL ノードのように繋げる」):
+  /// オブジェクトのノード → 効果のノード(上から順にかかる)→ いちばん下の「効果を追加」。ノードを押すとパラメーターを開く。
+  /// ノードの右に オン / オフ・上下の入れ替え・消す。「効果を追加」を押すと、その下に候補(FOW の上なのでメニューは重ねない)。
   List<Widget> _effectsSection(BuildContext context, ExEditProject p, ExEditObject o, void Function(ExEditObject) put) {
     final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
     final lang = Localizations.localeOf(context).languageCode;
     final allowed = {
       ExEditEffectKind.transform,
@@ -724,78 +781,242 @@ class _ExEditScreenState extends State<ExEditScreen> {
           'easeInOut' => l.exEditCurveEaseInOut,
           _ => c.split('/').last,
         };
+    IconData iconOf(ExEditEffectSpec? sp) => switch (sp?.kind) {
+          ExEditEffectKind.transform => Icons.open_with,
+          ExEditEffectKind.shape => Icons.category_outlined,
+          _ => Icons.auto_awesome_outlined,
+        };
+    void move(ExEditEffect e, int by) {
+      final list = [...o.effects];
+      final i = list.indexWhere((x) => x.id == e.id);
+      final j = i + by;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      list[i] = list[j];
+      list[j] = e;
+      put(o.copyWith(effects: list));
+    }
+
+    Widget params(ExEditEffect e, ExEditEffectSpec? sp) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final ps in sp?.params ?? const <ExEditParamSpec>[])
+            () {
+              final cur = e.params[ps.name] ?? ExEditParam(ps.value);
+              void set(ExEditParam v) => put(o.withEffect(e.withParam(ps.name, v)));
+              double snap(double v) => ps.integer ? v.roundToDouble() : v;
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  Expanded(child: _slider('param.${e.id}.${ps.name}', ps.labelFor(lang), cur.start, ps.min, ps.max, (v) => set(cur.copyWith(start: snap(v), end: cur.animated ? null : snap(v))))),
+                  // 変化させる(トランジション、D-715)。
+                  IconButton(
+                    key: ValueKey('exedit.animate.${e.id}.${ps.name}'),
+                    icon: Icon(Icons.timeline, size: 18, color: cur.animated ? scheme.primary : null),
+                    tooltip: l.exEditAnimate,
+                    onPressed: () => set(cur.copyWith(animated: !cur.animated)),
+                  ),
+                ]),
+                if (cur.animated) ...[
+                  _slider('paramEnd.${e.id}.${ps.name}', l.exEditEnd, cur.end, ps.min, ps.max, (v) => set(cur.copyWith(end: snap(v)))),
+                  Text(l.exEditCurve, style: RasqTypography.caption),
+                  Wrap(spacing: 4, runSpacing: 2, children: [
+                    for (final c in curves)
+                      ChoiceChip(
+                        key: ValueKey('exedit.curve.${e.id}.${ps.name}.$c'),
+                        label: Text(curveLabel(c), style: RasqTypography.caption),
+                        selected: c == cur.curve,
+                        visualDensity: VisualDensity.compact,
+                        onSelected: (_) => set(cur.copyWith(curve: c)),
+                      ),
+                  ]),
+                ],
+              ]);
+            }(),
+        ]);
+
     return [
       const Divider(),
-      Row(children: [
-        Expanded(child: Text(l.exEditEffects, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700))),
-        // FOW の上なのでメニューは重ねられない(ドロップダウンは 1 つだけ)。押すと下に候補を並べる。
-        IconButton(
+      Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(children: [
+          Text(l.exEditEffects, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(width: 8),
+          Expanded(child: Text(l.exEditEffectsOrder, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis)),
+        ]),
+      ),
+      // いちばん上: このオブジェクト(出力だけのノード)。
+      _ExEditNode(
+        key: const ValueKey('exedit.node.source'),
+        icon: switch (o.kind) { ExEditKind.shape => Icons.pie_chart_outline, ExEditKind.group => Icons.layers_outlined, _ => Icons.movie_outlined },
+        title: o.name.isEmpty ? o.kind.name : o.name,
+        subtitle: o.kind == ExEditKind.group ? l.exEditGroupLayers : null,
+      ),
+      for (final e in o.effects) ...[
+        const _ExEditWire(),
+        () {
+          final sp = _specOf(e.spec);
+          final i = o.effects.indexOf(e);
+          final open = _openEffect == e.id;
+          return _ExEditNode(
+            key: ValueKey('exedit.effect.${e.id}'),
+            icon: iconOf(sp),
+            title: sp?.labelFor(lang) ?? e.spec,
+            subtitle: sp?.pluginId,
+            selected: open,
+            dim: !e.enabled,
+            onTap: () {
+              _openEffect = open ? null : e.id;
+              _rev.value++;
+            },
+            actions: [
+              SizedBox(height: 28, child: FittedBox(child: Switch(key: ValueKey('exedit.effect.enabled.${e.id}'), value: e.enabled, onChanged: (v) => put(o.withEffect(e.copyWith(enabled: v)))))),
+              _NodeAction(key: ValueKey('exedit.effect.up.${e.id}'), icon: Icons.arrow_upward, tooltip: l.exEditMoveUp, onPressed: i > 0 ? () => move(e, -1) : null),
+              _NodeAction(key: ValueKey('exedit.effect.down.${e.id}'), icon: Icons.arrow_downward, tooltip: l.exEditMoveDown, onPressed: i < o.effects.length - 1 ? () => move(e, 1) : null),
+              _NodeAction(key: ValueKey('exedit.effect.remove.${e.id}'), icon: Icons.close, tooltip: l.exEditDelete, onPressed: () => put(o.copyWith(effects: [for (final x in o.effects) if (x.id != e.id) x]))),
+            ],
+            body: open && (sp?.params.isNotEmpty ?? false) ? params(e, sp) : null,
+          );
+        }(),
+      ],
+      const _ExEditWire(dashed: true),
+      // いちばん下: 「効果を追加」。
+      Center(
+        child: OutlinedButton.icon(
           key: const ValueKey('exedit.addEffect'),
-          tooltip: l.exEditAddEffect,
-          icon: Icon(_pickerOpen ? Icons.expand_less : Icons.add),
+          icon: Icon(_pickerOpen ? Icons.expand_less : Icons.add, size: 18),
+          label: Text(l.exEditAddEffect),
           onPressed: () {
             _pickerOpen = !_pickerOpen;
             _rev.value++;
           },
         ),
-      ]),
+      ),
       if (_pickerOpen)
-        Wrap(spacing: 6, runSpacing: 4, children: [
-          for (final sp in _specs)
-            if (allowed.contains(sp.kind))
-              ActionChip(
-                key: ValueKey('exedit.pick.${sp.id}'),
-                label: Text(sp.labelFor(lang) + (sp.pluginId != null ? ' ・${sp.pluginId}' : ''), style: RasqTypography.caption),
-                onPressed: () {
-                  _pickerOpen = false;
-                  put(o.copyWith(effects: [...o.effects, ExEditEffect(id: _newId(), spec: sp.id)]));
-                },
-              ),
-        ]),
-      for (final e in o.effects)
-        () {
-          final sp = _specOf(e.spec);
-          return Column(key: ValueKey('exedit.effect.${e.id}'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              Expanded(child: Text(sp?.labelFor(lang) ?? e.spec, style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700))),
-              Switch(value: e.enabled, onChanged: (v) => put(o.withEffect(e.copyWith(enabled: v)))),
-              IconButton(icon: const Icon(Icons.close, size: 18), tooltip: l.exEditDelete, onPressed: () => put(o.copyWith(effects: [for (final x in o.effects) if (x.id != e.id) x]))),
-            ]),
-            for (final ps in sp?.params ?? const <ExEditParamSpec>[])
-              () {
-                final cur = e.params[ps.name] ?? ExEditParam(ps.value);
-                void set(ExEditParam v) => put(o.withEffect(e.withParam(ps.name, v)));
-                double snap(double v) => ps.integer ? v.roundToDouble() : v;
-                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    Expanded(child: _slider('param.${e.id}.${ps.name}', ps.labelFor(lang), cur.start, ps.min, ps.max, (v) => set(cur.copyWith(start: snap(v), end: cur.animated ? null : snap(v))))),
-                    // 変化させる(トランジション、D-715)。
-                    IconButton(
-                      key: ValueKey('exedit.animate.${e.id}.${ps.name}'),
-                      icon: Icon(Icons.timeline, size: 18, color: cur.animated ? Theme.of(context).colorScheme.primary : null),
-                      tooltip: l.exEditAnimate,
-                      onPressed: () => set(cur.copyWith(animated: !cur.animated)),
-                    ),
-                  ]),
-                  if (cur.animated) ...[
-                    _slider('paramEnd.${e.id}.${ps.name}', l.exEditEnd, cur.end, ps.min, ps.max, (v) => set(cur.copyWith(end: snap(v)))),
-                    Text(l.exEditCurve, style: RasqTypography.caption),
-                    Wrap(spacing: 4, runSpacing: 2, children: [
-                      for (final c in curves)
-                        ChoiceChip(
-                          key: ValueKey('exedit.curve.${e.id}.${ps.name}.$c'),
-                          label: Text(curveLabel(c), style: RasqTypography.caption),
-                          selected: c == cur.curve,
-                          visualDensity: VisualDensity.compact,
-                          onSelected: (_) => set(cur.copyWith(curve: c)),
-                        ),
-                    ]),
-                  ],
-                ]);
-              }(),
-          ]);
-        }(),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 4, children: [
+            for (final sp in _specs)
+              if (allowed.contains(sp.kind))
+                ActionChip(
+                  key: ValueKey('exedit.pick.${sp.id}'),
+                  avatar: Icon(iconOf(sp), size: 16),
+                  label: Text(sp.labelFor(lang) + (sp.pluginId != null ? ' ・${sp.pluginId}' : ''), style: RasqTypography.caption),
+                  onPressed: () {
+                    _pickerOpen = false;
+                    final e = ExEditEffect(id: _newId(), spec: sp.id);
+                    _openEffect = e.id; // 足したものはパラメーターを開いておく
+                    put(o.copyWith(effects: [...o.effects, e]));
+                  },
+                ),
+          ]),
+        ),
     ];
   }
+}
 
+/// 再生位置の頭のつまみ(下向きの三角)。
+class _PlayheadKnob extends CustomPainter {
+  _PlayheadKnob(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(Path()..moveTo(0, 0)..lineTo(size.width, 0)..lineTo(size.width / 2, size.height)..close(), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PlayheadKnob old) => old.color != color;
+}
+
+/// 効果のノード(簡略版の TL ノード、D-728): 見出し(アイコン・名前・小さな注記・右の操作)と、開いたときの中身。上下にポートの点。
+class _ExEditNode extends StatelessWidget {
+  const _ExEditNode({super.key, required this.icon, required this.title, this.subtitle, this.actions = const [], this.body, this.onTap, this.selected = false, this.dim = false});
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final Widget? body;
+  final VoidCallback? onTap;
+  final bool selected;
+  final bool dim;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = RasqTokens.of(context);
+    final card = Container(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: selected ? tokens.link : scheme.outlineVariant, width: selected ? 1.6 : 1),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6, offset: const Offset(0, 2))],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+            child: Row(children: [
+              Icon(icon, size: 18, color: scheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(title, style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  if (subtitle != null) Text(subtitle!, style: RasqTypography.caption.copyWith(fontSize: 10, color: scheme.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
+                ]),
+              ),
+              ...actions,
+              if (onTap != null) Icon(selected ? Icons.expand_less : Icons.expand_more, size: 18, color: scheme.onSurfaceVariant),
+            ]),
+          ),
+        ),
+        if (body != null) ...[
+          Divider(height: 1, color: scheme.outlineVariant),
+          Padding(padding: const EdgeInsets.fromLTRB(10, 4, 4, 6), child: body!),
+        ],
+      ]),
+    );
+    return Opacity(opacity: dim ? 0.55 : 1, child: card);
+  }
+}
+
+/// ノードのあいだの線(上と下にポートの点)。[dashed] = 「効果を追加」へ(まだ繋がっていない)。
+class _ExEditWire extends StatelessWidget {
+  const _ExEditWire({this.dashed = false});
+  final bool dashed;
+  @override
+  Widget build(BuildContext context) => Center(child: CustomPaint(size: const Size(12, 22), painter: _WirePainter(Theme.of(context).colorScheme.outline, dashed)));
+}
+
+class _WirePainter extends CustomPainter {
+  _WirePainter(this.color, this.dashed);
+  final Color color;
+  final bool dashed;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = size.width / 2;
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = 2;
+    if (dashed) {
+      for (var y = 4.0; y < size.height - 4; y += 6) {
+        canvas.drawLine(Offset(x, y), Offset(x, math.min(y + 3, size.height - 4)), line);
+      }
+    } else {
+      canvas.drawLine(Offset(x, 3), Offset(x, size.height - 3), line);
+    }
+    final dot = Paint()..color = color;
+    canvas.drawCircle(Offset(x, 3), 3, dot);
+    if (!dashed) canvas.drawCircle(Offset(x, size.height - 3), 3, dot);
+  }
+
+  @override
+  bool shouldRepaint(_WirePainter old) => old.color != color || old.dashed != dashed;
+}
+
+/// ノードの右の小さな操作。
+class _NodeAction extends StatelessWidget {
+  const _NodeAction({super.key, required this.icon, required this.tooltip, required this.onPressed});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  @override
+  Widget build(BuildContext context) => IconButton(icon: Icon(icon, size: 16), tooltip: tooltip, onPressed: onPressed, visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 28, minHeight: 28));
 }

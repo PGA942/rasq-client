@@ -61,5 +61,11 @@
   "exEditCurveEaseInOut": "이즈 인아웃",
   "exEditFps": "내보내기 fps",
   "exEditTooLong": "효과를 넣어 내보낼 수 있는 길이는 5분까지입니다",
-  "exEditOpenFromEditor": "ExEdit에서 편집"
+  "exEditOpenFromEditor": "ExEdit에서 편집",
+  "exEditObjectPanel": "오브젝트",
+  "exEditCancel": "취소",
+  "exEditOk": "확인",
+  "exEditEffectsOrder": "위에서부터 순서대로 적용됩니다",
+  "exEditMoveUp": "위로",
+  "exEditMoveDown": "아래로"
 }

@@ -30,6 +30,7 @@ import '../features/media/viewer_sequence.dart';
 import '../features/login/bluesky_login_screen.dart';
 import '../features/login/mixi2_login_screen.dart';
 import '../features/plugins/pro_media_editor_screen.dart';
+import '../features/media/exedit/exedit_screen.dart' show ExEditScreen, ExEditArgs;
 import '../features/settings/system_video_guide.dart';
 import '../features/settings/column_layout_screen.dart';
 import '../features/settings/language_screen.dart';
@@ -173,6 +174,9 @@ abstract final class Routes {
   static const imageViewer = '/viewer/image';
 
   static const mediaEditorPro = '/media-editor/pro';
+
+  /// ExEdit モード (D-713)。アプリのナビゲーター(OverlayHost の下)に積む: FOW が画面の上に出るように (D-728)。
+  static const exEdit = '/media-editor/exedit';
   static const lists = '/lists';
   static const bookmarks = '/bookmarks';
   static const profileEdit = '/profile/edit';
@@ -629,6 +633,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             parentNavigatorKey: _appNavigatorKey,
             pageBuilder: (_, s) => CustomTransitionPage(child: ProMediaEditorScreen(args: s.extra! as ProMediaEditorArgs), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child)),
           ),
+          GoRoute(path: Routes.exEdit, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => ExEditScreen(bytes: (s.extra as ExEditArgs?)?.bytes, name: (s.extra as ExEditArgs?)?.name ?? 'video.mp4')),
           GoRoute(path: Routes.catalog, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const CatalogScreen()),
           // プラグインストア (M4 / D-120)。
           GoRoute(path: Routes.store, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const StoreHomeScreen()),
