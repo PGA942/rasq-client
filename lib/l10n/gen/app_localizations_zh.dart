@@ -2993,6 +2993,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeMediaExporting => '正在制作视频…';
 
   @override
+  String get composeMediaExportRunning => '正在导出视频(可以浏览其他页面)';
+
+  @override
+  String get composeMediaExportOpen => '打开';
+
+  @override
+  String get composeMediaExportDone => '视频导出完成';
+
+  @override
+  String composeMediaExportFailed(String error) {
+    return '无法导出视频: $error';
+  }
+
+  @override
   String get composeMediaHistoryEmpty => '没有最近的搜索（在搜索首页搜索后会显示在这里）';
 
   @override
@@ -26033,6 +26047,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get composeMediaExporting => '正在製作影片…';
+
+  @override
+  String get composeMediaExportRunning => '正在匯出影片(可以瀏覽其他頁面)';
+
+  @override
+  String get composeMediaExportOpen => '開啟';
+
+  @override
+  String get composeMediaExportDone => '影片匯出完成';
+
+  @override
+  String composeMediaExportFailed(String error) {
+    return '無法匯出影片: $error';
+  }
 
   @override
   String get composeMediaHistoryEmpty => '沒有最近的搜尋（在搜尋首頁搜尋後會顯示在這裡）';

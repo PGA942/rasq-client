@@ -758,6 +758,17 @@
   "composeMediaExcludedNote": "{count, plural, other{未显示 {count} 条限制了公开范围的帖子。}}",
   "composeMediaAsVideoOffNote": "关闭 = 该瞬间的静态图像",
   "composeMediaExporting": "正在制作视频…",
+  "composeMediaExportRunning": "正在导出视频(可以浏览其他页面)",
+  "composeMediaExportOpen": "打开",
+  "composeMediaExportDone": "视频导出完成",
+  "composeMediaExportFailed": "无法导出视频: {error}",
+  "@composeMediaExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "composeMediaHistoryEmpty": "没有最近的搜索（在搜索首页搜索后会显示在这里）",
   "composeMediaHistoryNoMatch": "没有符合的搜索",
   "composeMediaPostsEmpty": "没有帖子",

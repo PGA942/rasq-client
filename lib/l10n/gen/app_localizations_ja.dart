@@ -3015,6 +3015,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeMediaExporting => '動画にしています…';
 
   @override
+  String get composeMediaExportRunning => '動画を書き出しています(ほかの画面を見られます)';
+
+  @override
+  String get composeMediaExportOpen => '開く';
+
+  @override
+  String get composeMediaExportDone => '動画の書き出しが終わりました';
+
+  @override
+  String composeMediaExportFailed(String error) {
+    return '動画を書き出せませんでした: $error';
+  }
+
+  @override
   String get composeMediaHistoryEmpty => '最近の検索はありません(検索ホームで検索すると、ここに並びます)';
 
   @override

@@ -3038,6 +3038,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeMediaExporting => '동영상으로 만드는 중…';
 
   @override
+  String get composeMediaExportRunning => '동영상을 내보내는 중입니다(다른 화면을 볼 수 있습니다)';
+
+  @override
+  String get composeMediaExportOpen => '열기';
+
+  @override
+  String get composeMediaExportDone => '동영상 내보내기가 끝났습니다';
+
+  @override
+  String composeMediaExportFailed(String error) {
+    return '동영상을 내보내지 못했습니다: $error';
+  }
+
+  @override
   String get composeMediaHistoryEmpty => '최근 검색이 없습니다(검색 홈에서 검색하면 여기에 표시됩니다)';
 
   @override

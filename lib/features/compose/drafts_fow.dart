@@ -71,9 +71,11 @@ Future<DraftsResult?> showDraftsFow(WidgetRef ref, {required String? currentDraf
     ),
   );
   try {
+    // 出る位置はフッター (D-740、ユーザー指定 2026-11-27「下書き FOW の生成位置をフッターに」): コンポーザーの子にすると
+    // コンポーザーの外側(上)に積まれるので、子にしない(いちばん新しい FOW として下に出て、コンポーザーが上へ寄る)。
+    // コンポーザーを閉じるときは、コンポーザーの側でこの FOW も閉じる。
     return await manager.showFow<DraftsResult>(
       id: composerDraftsFowId,
-      ownerId: ownerId,
       spec: spec,
       builder: (ctx, handle) => _DraftsBody(currentDraftId: currentDraftId, hasContent: hasContent, selectMode: selectMode, selected: selected, onSave: (asNew) => handle.close(result: DraftsSaveAndClose(asNew: asNew)), onOpen: (d) => handle.close(result: DraftsLoad(d))),
     );

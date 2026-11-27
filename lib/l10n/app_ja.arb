@@ -3240,6 +3240,27 @@
     "description": "動画にするスイッチの説明"
   },
   "composeMediaExporting": "動画にしています…",
+  "composeMediaExportRunning": "動画を書き出しています(ほかの画面を見られます)",
+  "@composeMediaExportRunning": {
+    "description": "書き出し中に畳んだコンポーザーのタイル"
+  },
+  "composeMediaExportOpen": "開く",
+  "@composeMediaExportOpen": {
+    "description": "畳んだコンポーザーを開く"
+  },
+  "composeMediaExportDone": "動画の書き出しが終わりました",
+  "@composeMediaExportDone": {
+    "description": "書き出しが終わった知らせ"
+  },
+  "composeMediaExportFailed": "動画を書き出せませんでした: {error}",
+  "@composeMediaExportFailed": {
+    "description": "書き出しの失敗",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "composeMediaHistoryEmpty": "最近の検索はありません(検索ホームで検索すると、ここに並びます)",
   "composeMediaHistoryNoMatch": "当てはまる検索はありません",
   "composeMediaPostsEmpty": "投稿はありません",

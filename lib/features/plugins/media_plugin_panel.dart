@@ -25,11 +25,22 @@ import 'slot_plugins.dart';
 /// - 押されたボタンの宣言 id が `genres` のアクション id と同じなら、開いた直後にその `media.action` を呼ぶ。
 /// - ヘッダーに キャンセル / 適用。結果は [onDone] へ(null = キャンセル)。
 class MediaEditResult {
-  const MediaEditResult({required this.bytes, required this.mimeType, this.name});
+  const MediaEditResult({required this.bytes, required this.mimeType, this.name}) : job = null;
+
+  /// あとで書き出す (D-742、ユーザー指定 2026-11-27「動画の変換 / 書き出し中にコンポーザーを stick にして、ほかの画面を見られるように」):
+  /// 編集の画面はすぐ閉じ、呼んだ側(コンポーザー)が [job] を裏で走らせて中身を受け取る。[bytes] は空。
+  MediaEditResult.deferred({required MediaExportJob this.job, required this.mimeType, this.name}) : bytes = Uint8List(0);
+
   final Uint8List bytes;
   final String mimeType;
   final String? name;
+  final MediaExportJob? job;
+
+  bool get isDeferred => job != null;
 }
+
+/// 裏で走らせる書き出し: 進み具合(0〜1、分からなければ null)を知らせながら、できた中身を返す。
+typedef MediaExportJob = Future<MediaEditResult> Function(void Function(double? progress) onProgress);
 
 const mediaEditorPreviewKey = Key('media.editor.preview');
 const mediaEditorStripKey = Key('media.editor.strip');

@@ -3189,6 +3189,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeMediaExporting => 'Making video…';
 
   @override
+  String get composeMediaExportRunning =>
+      'Exporting the video (you can browse other screens)';
+
+  @override
+  String get composeMediaExportOpen => 'Open';
+
+  @override
+  String get composeMediaExportDone => 'The video export finished';
+
+  @override
+  String composeMediaExportFailed(String error) {
+    return 'Couldn\'t export the video: $error';
+  }
+
+  @override
   String get composeMediaHistoryEmpty =>
       'No recent searches (searches from the search home will appear here)';
 

@@ -4933,6 +4933,30 @@ abstract class AppLocalizations {
   /// **'動画にしています…'**
   String get composeMediaExporting;
 
+  /// 書き出し中に畳んだコンポーザーのタイル
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を書き出しています(ほかの画面を見られます)'**
+  String get composeMediaExportRunning;
+
+  /// 畳んだコンポーザーを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'開く'**
+  String get composeMediaExportOpen;
+
+  /// 書き出しが終わった知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'動画の書き出しが終わりました'**
+  String get composeMediaExportDone;
+
+  /// 書き出しの失敗
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を書き出せませんでした: {error}'**
+  String composeMediaExportFailed(String error);
+
   /// No description provided for @composeMediaHistoryEmpty.
   ///
   /// In ja, this message translates to:

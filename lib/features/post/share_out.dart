@@ -89,6 +89,9 @@ String externalProfileShareText(UserProfile p, {Uri? url}) => externalShareText(
 /// QR に入れる Central の URL(オリジンだけ。API の路は外す)。未設定なら null。
 Uri? shareQrUrl(Uri? central) => central == null ? null : Uri(scheme: central.scheme, host: central.host, port: central.hasPort ? central.port : null, path: '/');
 
+/// 投稿の QR に入れる URL (D-741): その投稿の SNS のページ(RASQ の Central ではない)。
+Uri postShareQrUrl(Post post) => postWebUrl(post);
+
 /// 投稿を他のアプリで共有する FOW。見本は [PostShareCard](左に QR、アクションバーの右端に「Share by RASQ」、D-612)。
 Future<void> showExternalPostShare(WidgetRef ref, Post post, {int column = 0}) {
   if (!canShareExternally(post)) return Future.value();
@@ -101,7 +104,8 @@ Future<void> showExternalPostShare(WidgetRef ref, Post post, {int column = 0}) {
     textOnly: externalPostShareText(post, url: _webLink(ref, RasqOpenTarget.ofPost(post))),
     // 見本は引用元も写す(返信元は写さない)。
     check: () => policy.ofPost(post),
-    preview: (qr) => PostShareCard(post: post, actions: actions, qr: qr),
+    // 投稿の QR は RASQ でなく、その投稿の SNS のページ (D-741、ユーザー指定 2026-11-27)。
+    preview: (_) => PostShareCard(post: post, actions: actions, qr: postShareQrUrl(post)),
   );
 }
 

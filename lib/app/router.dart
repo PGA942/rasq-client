@@ -633,7 +633,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             parentNavigatorKey: _appNavigatorKey,
             pageBuilder: (_, s) => CustomTransitionPage(child: ProMediaEditorScreen(args: s.extra! as ProMediaEditorArgs), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child)),
           ),
-          GoRoute(path: Routes.exEdit, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => ExEditScreen(bytes: (s.extra as ExEditArgs?)?.bytes, name: (s.extra as ExEditArgs?)?.name ?? 'video.mp4')),
+          GoRoute(path: Routes.exEdit, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => ExEditScreen(bytes: (s.extra as ExEditArgs?)?.bytes, name: (s.extra as ExEditArgs?)?.name ?? 'video.mp4', deferExport: (s.extra as ExEditArgs?)?.defer ?? false)),
           GoRoute(path: Routes.catalog, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const CatalogScreen()),
           // プラグインストア (M4 / D-120)。
           GoRoute(path: Routes.store, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const StoreHomeScreen()),
