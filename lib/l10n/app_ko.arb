@@ -1169,6 +1169,52 @@
   "exEditSplitSegment": "이 구간을 반으로 나누기",
   "exEditRemoveMid": "구간 끝의 중간점 삭제",
   "exEditCurveSearchHint": "변화 방식 검색",
+  "exEditPointAdd": "제어점 추가(재생 위치)",
+  "exEditPointRemove": "제어점 삭제(재생 위치)",
+  "exEditCopy": "복사",
+  "exEditDuplicate": "복제",
+  "exEditPaste": "붙여넣기",
+  "exEditKindVideo": "동영상",
+  "exEditKindAudio": "음성",
+  "exEditKindFilter": "필터",
+  "exEditKindShape": "도형",
+  "exEditKindGroup": "그룹 제어",
+  "exEditObjectTitle": "{name}({kind})",
+  "@exEditObjectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "exEditRegion": "구간 {n}/{count}",
+  "@exEditRegion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exEditRegionPrev": "이전 구간",
+  "exEditRegionNext": "다음 구간",
+  "exEditTransition": "트랜지션",
+  "exEditTransitionPick": "트랜지션 선택",
+  "exEditNoTransition": "변화 없음",
+  "exEditNoTransitionDesc": "계속 같은 값입니다",
+  "exEditCurveDescLinear": "일정한 속도로 변합니다",
+  "exEditCurveDescAccel": "점점 빠르게 변합니다",
+  "exEditCurveDescDecel": "점점 느리게 변합니다",
+  "exEditCurveDescEaseIn": "천천히 시작해 마지막에 빠르게",
+  "exEditCurveDescEaseOut": "빠르게 시작해 천천히 멈춥니다",
+  "exEditCurveDescEaseInOut": "천천히 시작해 천천히 멈춥니다",
+  "exEditMore": "더 보기",
+  "exEditRemove": "삭제",
   "headerHintFromHeader": "헤더에서",
   "headerHintUnlinkedTitle": "보고 있던 SNS 계정과 연결되어 있지 않습니다",
   "headerHintUnlinkedText": "{account}의 헤더에 이 RASQ 계정이 적혀 있었지만, 이 계정은 {account}을(를) 연결하지 않았습니다. 헤더에는 누구나 핸들을 쓸 수 있으므로 본인의 것이 아닐 수 있습니다.",

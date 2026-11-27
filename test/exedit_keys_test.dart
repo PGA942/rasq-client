@@ -42,4 +42,32 @@ void main() {
     expect(p.mids, hasLength(1));
     expect(p.removeMid(5).mids, hasLength(1), reason: '最後の区間には中間点が無い');
   });
+
+  test('オブジェクトの制御点 (D-737): 足すと変化させているパラメーターに同じ位置の中間点、消すと一緒に消える。変化させ始めたら点に揃える', () {
+    const o = ExEditObject(id: 'o', kind: ExEditKind.shape, layer: 0, start: Duration.zero, length: Duration(seconds: 4), effects: [
+      ExEditEffect(id: 'e', spec: 'fan', params: {'angle': ExEditParam(0, end: 100, animated: true), 'radius': ExEditParam(0.3)}),
+    ]);
+    final a = o.withPoint(0.5);
+    expect(a.points, [0.5]);
+    expect(a.segmentCount, 2);
+    expect(a.segmentBounds(1), (0.5, 1.0));
+    expect(a.segmentAt(0.2), 0);
+    expect(a.segmentAt(0.5), 1);
+    expect(a.effects.single.params['angle']!.mids.single.t, 0.5);
+    expect(a.effects.single.params['angle']!.mids.single.value, closeTo(50, 1e-9), reason: 'そこでのいまの値');
+    expect(a.effects.single.params['radius']!.mids, isEmpty, reason: '変化させていないものはそのまま');
+    expect(identical(a.withPoint(0.505), a), isTrue, reason: 'すぐ近くには足さない');
+    // 変化させ始めた半径を点に揃える。
+    final r = a.effects.single.params['radius']!.copyWith(animated: true).syncedTo(a.points);
+    expect([for (final k in r.mids) (k.t, k.value)], [(0.5, 0.3)]);
+    // 消す。
+    final b = a.withoutPoint(0.5);
+    expect(b.points, isEmpty);
+    expect(b.effects.single.params['angle']!.mids, isEmpty);
+    // 複製は別の id で、制御点も写す。
+    final d = a.duplicate('o2', layer: 3, start: const Duration(seconds: 5));
+    expect((d.id, d.layer, d.start), ('o2', 3, const Duration(seconds: 5)));
+    expect(d.points, [0.5]);
+  });
 }
+

@@ -1131,7 +1131,7 @@ class _VideoBodyState extends ConsumerState<_VideoBody> {
     final s = _session;
     if (s == null) return _seek != null ? const ColoredBox(key: ValueKey('swing.video'), color: Colors.black) : const _Missing();
     // 再生 / 一時停止は中央のタップ(ビューワー)、位置は下の FOW のシークバー (D-420)。
-    return RasqVideoView(key: const ValueKey('swing.video'), session: s, tapToggles: false);
+    return RasqVideoView(key: const ValueKey('swing.video'), session: s, tapToggles: false, showTime: false);
   }
 }
 

@@ -1223,6 +1223,52 @@
   "exEditSplitSegment": "Split this part in half",
   "exEditRemoveMid": "Remove the midpoint at the end of this part",
   "exEditCurveSearchHint": "Search curves",
+  "exEditPointAdd": "Add a control point (at playhead)",
+  "exEditPointRemove": "Remove the control point (at playhead)",
+  "exEditCopy": "Copy",
+  "exEditDuplicate": "Duplicate",
+  "exEditPaste": "Paste",
+  "exEditKindVideo": "Video",
+  "exEditKindAudio": "Audio",
+  "exEditKindFilter": "Filter",
+  "exEditKindShape": "Shape",
+  "exEditKindGroup": "Group control",
+  "exEditObjectTitle": "{name} ({kind})",
+  "@exEditObjectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "exEditRegion": "Part {n}/{count}",
+  "@exEditRegion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exEditRegionPrev": "Previous part",
+  "exEditRegionNext": "Next part",
+  "exEditTransition": "Transition",
+  "exEditTransitionPick": "Choose a transition",
+  "exEditNoTransition": "No change",
+  "exEditNoTransitionDesc": "Keeps the same value",
+  "exEditCurveDescLinear": "Changes at a constant speed",
+  "exEditCurveDescAccel": "Speeds up as it goes",
+  "exEditCurveDescDecel": "Slows down as it goes",
+  "exEditCurveDescEaseIn": "Starts slow, ends fast",
+  "exEditCurveDescEaseOut": "Starts fast, settles slowly",
+  "exEditCurveDescEaseInOut": "Starts and ends slowly",
+  "exEditMore": "More",
+  "exEditRemove": "Delete",
   "headerHintFromHeader": "from header",
   "headerHintUnlinkedTitle": "Not linked to the SNS account you were viewing",
   "headerHintUnlinkedText": "The header of {account} named this RASQ account, but this account hasn't linked {account}. Anyone can write a handle into a header, so it may not belong to that person.",

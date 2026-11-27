@@ -66,6 +66,22 @@ class IconThemeColorPicker extends StatefulWidget {
 class _IconThemeColorPickerState extends State<IconThemeColorPicker> {
   late HSVColor _hsv = HSVColor.fromColor(Color.fromARGB(255, widget.initial[0], widget.initial[1], widget.initial[2]));
 
+  /// 数で変える欄の形 (D-739、ユーザー指定 2026-11-27「カラーピッカーは RGB と HSV を切り替えられるように、各パラメーターの値を変えられる」)。
+  bool _rgbMode = false;
+
+  /// 丸める前の RGB(0〜255)。
+  List<int> get _rawRgb {
+    final c = _hsv.toColor();
+    return [(c.r * 255).round(), (c.g * 255).round(), (c.b * 255).round()];
+  }
+
+  void _setRgb(int i, double v) {
+    final rgb = _rawRgb..[i] = v.round().clamp(0, 255);
+    // 灰色(彩度 0)のときも色相を保つ。
+    final next = HSVColor.fromColor(Color.fromARGB(255, rgb[0], rgb[1], rgb[2]));
+    _set(next.saturation == 0 ? next.withHue(_hsv.hue) : next);
+  }
+
   List<int> get _rgb {
     final c = _hsv.toColor();
     return iconThemeQuantize([(c.r * 255).round(), (c.g * 255).round(), (c.b * 255).round()]);
@@ -123,8 +139,76 @@ class _IconThemeColorPickerState extends State<IconThemeColorPicker> {
         const SizedBox(width: RasqSpacing.sm),
         Expanded(child: Text(context.l10n.iconThemeColorPickerNote, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant))),
       ]),
+      const SizedBox(height: RasqSpacing.md),
+      // HSV / RGB を切り替えて、数で変える。
+      Row(children: [
+        for (final (rgbMode, label) in const [(false, 'HSV'), (true, 'RGB')])
+          Padding(
+            padding: const EdgeInsets.only(right: RasqSpacing.xs),
+            child: ChoiceChip(key: ValueKey('iconTheme.colorPicker.mode.$label'), label: Text(label), selected: _rgbMode == rgbMode, onSelected: (_) => setState(() => _rgbMode = rgbMode)),
+          ),
+      ]),
+      if (_rgbMode)
+        for (final (i, label) in const [(0, 'R'), (1, 'G'), (2, 'B')])
+          _ChannelRow(key: ValueKey('iconTheme.colorPicker.$label'), label: label, value: _rawRgb[i].toDouble(), max: 255, onChanged: (v) => _setRgb(i, v))
+      else ...[
+        _ChannelRow(key: const ValueKey('iconTheme.colorPicker.H'), label: 'H', value: _hsv.hue, max: 360, onChanged: (v) => _set(_hsv.withHue(v.clamp(0, 360).toDouble() % 360))),
+        _ChannelRow(key: const ValueKey('iconTheme.colorPicker.S'), label: 'S', value: _hsv.saturation * 100, max: 100, onChanged: (v) => _set(_hsv.withSaturation((v / 100).clamp(0.0, 1.0)))),
+        _ChannelRow(key: const ValueKey('iconTheme.colorPicker.V'), label: 'V', value: _hsv.value * 100, max: 100, onChanged: (v) => _set(_hsv.withValue((v / 100).clamp(0.0, 1.0)))),
+      ],
     ]);
   }
+}
+
+/// 色の 1 つの値: 名前・スライダー・数の欄(0〜[max]、整数)。欄に字を入れている間は、外からの変化で書き換えない。
+class _ChannelRow extends StatefulWidget {
+  const _ChannelRow({super.key, required this.label, required this.value, required this.max, required this.onChanged});
+  final String label;
+  final double value;
+  final double max;
+  final ValueChanged<double> onChanged;
+  @override
+  State<_ChannelRow> createState() => _ChannelRowState();
+}
+
+class _ChannelRowState extends State<_ChannelRow> {
+  late final _text = TextEditingController(text: '${widget.value.round()}');
+  final _focus = FocusNode();
+
+  @override
+  void didUpdateWidget(_ChannelRow old) {
+    super.didUpdateWidget(old);
+    final t = '${widget.value.round()}';
+    if (!_focus.hasFocus && _text.text != t) _text.text = t;
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        SizedBox(width: 20, child: Text(widget.label, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700))),
+        Expanded(child: Slider(value: widget.value.clamp(0, widget.max).toDouble(), max: widget.max, onChanged: widget.onChanged)),
+        SizedBox(
+          width: 56,
+          child: TextField(
+            key: ValueKey('${(widget.key as ValueKey<String>?)?.value ?? widget.label}.input'),
+            controller: _text,
+            focusNode: _focus,
+            textAlign: TextAlign.end,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(isDense: true),
+            onChanged: (t) {
+              final v = double.tryParse(t.trim());
+              if (v != null) widget.onChanged(v.clamp(0, widget.max).toDouble());
+            },
+          ),
+        ),
+      ]);
 }
 
 class _SvPainter extends CustomPainter {

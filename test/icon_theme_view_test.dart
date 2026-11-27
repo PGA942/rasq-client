@@ -334,6 +334,28 @@ void main() {
       expect(iconThemeQuantize(const [250, 8, 128]), [255, 0, 136]);
     });
 
+    testWidgets('D-739: HSV / RGB を切り替えて、値を数で入れる', (tester) async {
+      final got = <List<int>>[];
+      await tester.pumpWidget(app(Scaffold(body: SingleChildScrollView(padding: const EdgeInsets.all(16), child: IconThemeColorPicker(initial: const [255, 0, 0], onChanged: got.add)))));
+      String hex() => tester.widget<Text>(find.byKey(const ValueKey('iconTheme.colorPicker.hex'))).data!;
+      // HSV: 色相を 120 → 緑。
+      await tester.enterText(find.byKey(const ValueKey('iconTheme.colorPicker.H.input')), '120');
+      await tester.pump();
+      expect(hex(), '#0f0');
+      // RGB に切り替え: 欄はいまの色。青を 255 に → シアン。
+      await tester.tap(find.byKey(const ValueKey('iconTheme.colorPicker.mode.RGB')));
+      await tester.pump();
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('iconTheme.colorPicker.G.input'))).controller!.text, '255');
+      await tester.enterText(find.byKey(const ValueKey('iconTheme.colorPicker.B.input')), '255');
+      await tester.pump();
+      expect(hex(), '#0ff');
+      expect(got.last, [0, 255, 255]);
+      // 範囲の外は収める。
+      await tester.enterText(find.byKey(const ValueKey('iconTheme.colorPicker.R.input')), '999');
+      await tester.pump();
+      expect(hex(), '#fff');
+    });
+
   });
 }
 

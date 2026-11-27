@@ -4094,13 +4094,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditPlay => '再生 / 一時停止';
 
   @override
-  String get exEditAddVideo => '動画を足す';
+  String get exEditAddVideo => '動画を追加';
 
   @override
-  String get exEditAddAudio => '音声を足す';
+  String get exEditAddAudio => '音声を追加';
 
   @override
-  String get exEditAddFilter => 'フィルタを足す';
+  String get exEditAddFilter => 'フィルタを追加';
 
   @override
   String get exEditFilter => '色の補正';
@@ -4165,16 +4165,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditSpeed => '再生速度';
 
   @override
-  String get exEditAddShape => '図形を足す';
+  String get exEditAddShape => '図形を追加';
 
   @override
-  String get exEditAddGroup => 'グループを足す';
+  String get exEditAddGroup => 'グループ制御を追加';
 
   @override
   String get exEditShape => '図形';
 
   @override
-  String get exEditGroup => 'グループ';
+  String get exEditGroup => 'グループ制御';
 
   @override
   String get exEditGroupLayers => 'かけるレイヤーの数';
@@ -4308,6 +4308,88 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exEditCurveSearchHint => '変化のしかたを探す';
+
+  @override
+  String get exEditPointAdd => '制御点を追加(再生位置)';
+
+  @override
+  String get exEditPointRemove => '制御点を削除(再生位置)';
+
+  @override
+  String get exEditCopy => 'コピー';
+
+  @override
+  String get exEditDuplicate => '複製';
+
+  @override
+  String get exEditPaste => '貼り付け';
+
+  @override
+  String get exEditKindVideo => '動画';
+
+  @override
+  String get exEditKindAudio => '音声';
+
+  @override
+  String get exEditKindFilter => 'フィルタ';
+
+  @override
+  String get exEditKindShape => '図形';
+
+  @override
+  String get exEditKindGroup => 'グループ制御';
+
+  @override
+  String exEditObjectTitle(String name, String kind) {
+    return '$name($kind)';
+  }
+
+  @override
+  String exEditRegion(int n, int count) {
+    return '区間 $n/$count';
+  }
+
+  @override
+  String get exEditRegionPrev => '前の区間';
+
+  @override
+  String get exEditRegionNext => '次の区間';
+
+  @override
+  String get exEditTransition => 'トランジション';
+
+  @override
+  String get exEditTransitionPick => 'トランジションを選択';
+
+  @override
+  String get exEditNoTransition => '変化なし';
+
+  @override
+  String get exEditNoTransitionDesc => 'ずっと同じ値です';
+
+  @override
+  String get exEditCurveDescLinear => '一定の速さで変わります';
+
+  @override
+  String get exEditCurveDescAccel => 'だんだん速く変わります';
+
+  @override
+  String get exEditCurveDescDecel => 'だんだんゆっくり変わります';
+
+  @override
+  String get exEditCurveDescEaseIn => 'ゆっくり始まり、最後に速く';
+
+  @override
+  String get exEditCurveDescEaseOut => '速く始まり、ゆっくり止まります';
+
+  @override
+  String get exEditCurveDescEaseInOut => 'ゆっくり始まり、ゆっくり止まります';
+
+  @override
+  String get exEditMore => 'その他';
+
+  @override
+  String get exEditRemove => '削除';
 
   @override
   String get headerHintFromHeader => 'ヘッダーから';

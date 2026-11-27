@@ -4521,6 +4521,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditCurveSearchHint => 'Search curves';
 
   @override
+  String get exEditPointAdd => 'Add a control point (at playhead)';
+
+  @override
+  String get exEditPointRemove => 'Remove the control point (at playhead)';
+
+  @override
+  String get exEditCopy => 'Copy';
+
+  @override
+  String get exEditDuplicate => 'Duplicate';
+
+  @override
+  String get exEditPaste => 'Paste';
+
+  @override
+  String get exEditKindVideo => 'Video';
+
+  @override
+  String get exEditKindAudio => 'Audio';
+
+  @override
+  String get exEditKindFilter => 'Filter';
+
+  @override
+  String get exEditKindShape => 'Shape';
+
+  @override
+  String get exEditKindGroup => 'Group control';
+
+  @override
+  String exEditObjectTitle(String name, String kind) {
+    return '$name ($kind)';
+  }
+
+  @override
+  String exEditRegion(int n, int count) {
+    return 'Part $n/$count';
+  }
+
+  @override
+  String get exEditRegionPrev => 'Previous part';
+
+  @override
+  String get exEditRegionNext => 'Next part';
+
+  @override
+  String get exEditTransition => 'Transition';
+
+  @override
+  String get exEditTransitionPick => 'Choose a transition';
+
+  @override
+  String get exEditNoTransition => 'No change';
+
+  @override
+  String get exEditNoTransitionDesc => 'Keeps the same value';
+
+  @override
+  String get exEditCurveDescLinear => 'Changes at a constant speed';
+
+  @override
+  String get exEditCurveDescAccel => 'Speeds up as it goes';
+
+  @override
+  String get exEditCurveDescDecel => 'Slows down as it goes';
+
+  @override
+  String get exEditCurveDescEaseIn => 'Starts slow, ends fast';
+
+  @override
+  String get exEditCurveDescEaseOut => 'Starts fast, settles slowly';
+
+  @override
+  String get exEditCurveDescEaseInOut => 'Starts and ends slowly';
+
+  @override
+  String get exEditMore => 'More';
+
+  @override
+  String get exEditRemove => 'Delete';
+
+  @override
   String get headerHintFromHeader => 'from header';
 
   @override
