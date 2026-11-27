@@ -194,7 +194,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
 
   @override
   void dispose() {
-    _overlay?.setFowSuspend(null);
+    _overlay?.releaseFowSuspend(_suspendOthers);
     _tick?.cancel();
     _rev.dispose();
     for (final c in _players.values) {
@@ -229,7 +229,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
       return Stack(children: [
         for (final o in shown)
           () {
-            final rect = o.isTransformed ? Rect.fromLTWH(o.x * box.maxWidth, o.y * box.maxHeight, box.maxWidth * o.scale, box.maxHeight * o.scale) : Offset.zero & box.biggest;
+            final rect = o.rectAt(box.biggest, o.progressAt(_at), curves: _curves);
             Widget face;
             if (o.kind == ExEditKind.video) {
               final c = _players.putIfAbsent(o.path!, () => VideoPlayerController.file(File(o.path!))..initialize().then((_) => mounted ? setState(() {}) : null));
@@ -246,7 +246,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
               key: ValueKey('exedit.preview.${o.id}'),
               rect: rect,
               child: Opacity(
-                opacity: o.opacity.clamp(0, 1).toDouble(),
+                opacity: o.propAt('opacity', o.progressAt(_at), curves: _curves).clamp(0, 1).toDouble(),
                 child: ExEditEffectsPreview(
                   effects: p.effectsFor(o, _at),
                   size: rect.size,
@@ -271,7 +271,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
     });
     for (final f in p.objects) {
       if (f.kind == ExEditKind.filter && f.start <= _at && _at < f.end) {
-        stage = ColorFiltered(colorFilter: ColorFilter.matrix(exEditColorMatrix(brightness: f.brightness, contrast: f.contrast, saturation: f.saturation)), child: stage);
+        final fp = f.progressAt(_at);
+        stage = ColorFiltered(colorFilter: ColorFilter.matrix(exEditColorMatrix(brightness: f.propAt('brightness', fp, curves: _curves), contrast: f.propAt('contrast', fp, curves: _curves), saturation: f.propAt('saturation', fp, curves: _curves))), child: stage);
       }
     }
     if (p.blur > 0) stage = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: p.blur, sigmaY: p.blur), child: stage);
@@ -1031,18 +1032,9 @@ class _ExEditScreenState extends State<ExEditScreen> {
           }),
           if (o.kind != ExEditKind.filter && o.sourceLength != null)
             _slider('in', l.exEditSourceIn, o.sourceIn.inMilliseconds / 1000, 0, math.max(0.0, (o.sourceLength! - o.sourceSpan).inMilliseconds / 1000), (v) => put(o.copyWith(sourceIn: Duration(milliseconds: (v * 1000).round())))),
-          // 再生速度 (D-714)。分離した相手(動画 ⇄ 音声)も同じ速さに。
-          if (o.canChangeSpeed)
-            _slider('speed', l.exEditSpeed, o.speed, 0.25, 4, (v) {
-              var next = p.setSpeed(o.id, v);
-              if (o.linkId != null) next = next.setSpeed(o.linkId!, v);
-              _set(next);
-            }),
+          // 既定のパラメーター (D-744): 効果と同じ行(トランジション・制御点の区間)。再生速度・音量・グループのレイヤー数は値だけ。
+          ..._paramRowsFor(context, o, null, _baseSpecs(context, o), (ps) => o.param(ps.name)),
           if (o.kind == ExEditKind.video) ...[
-            _slider('opacity', l.exEditOpacity, o.opacity, 0, 1, (v) => put(o.copyWith(opacity: v))),
-            _slider('scale', l.exEditScale, o.scale, 0.1, 2, (v) => put(o.copyWith(scale: v))),
-            _slider('x', l.exEditX, o.x, -1, 1, (v) => put(o.copyWith(x: v))),
-            _slider('y', l.exEditY, o.y, -1, 1, (v) => put(o.copyWith(y: v))),
             SwitchListTile(
               key: const ValueKey('exedit.chroma'),
               dense: true,
@@ -1052,17 +1044,6 @@ class _ExEditScreenState extends State<ExEditScreen> {
               onChanged: (v) => put(v ? o.copyWith(chromaKey: const Color(0xFF00B140)) : o.copyWith(clearChromaKey: true)),
             ),
           ],
-          if (o.kind == ExEditKind.audio || (o.kind == ExEditKind.video && !o.audioSplit)) _slider('volume', l.exEditVolume, o.volume, 0, 2, (v) => put(o.copyWith(volume: v))),
-          if (o.kind == ExEditKind.filter) ...[
-            _slider('brightness', l.exEditBrightness, o.brightness, -1, 1, (v) => put(o.copyWith(brightness: v))),
-            _slider('contrast', l.exEditContrast, o.contrast, -1, 1, (v) => put(o.copyWith(contrast: v))),
-            _slider('saturation', l.exEditSaturation, o.saturation, -1, 1, (v) => put(o.copyWith(saturation: v))),
-          ],
-          if (o.kind == ExEditKind.shape) ...[
-            _slider('opacity', l.exEditOpacity, o.opacity, 0, 1, (v) => put(o.copyWith(opacity: v))),
-          ],
-          if (o.kind == ExEditKind.group)
-            _slider('groupLayers', l.exEditGroupLayers, o.groupLayers.toDouble(), 1, 10, (v) => put(o.copyWith(groupLayers: v.round()))),
           if (o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.group) ..._effectsSection(context, p, o, put, skip: se),
         ]),
     );
@@ -1112,32 +1093,82 @@ class _ExEditScreenState extends State<ExEditScreen> {
   }
 
   /// いまの中身で、オブジェクト [objectId] の効果 [effectId] のパラメーター [name] を変える(FOW を重ねても古い中身を使わない)。
-  void _editParam(String objectId, String effectId, ExEditParamSpec ps, ExEditParam Function(ExEditParam cur, ExEditObject o) f) {
+  /// [effectId] が null ならオブジェクトの既定のパラメーター(透明度・位置など、D-744)。
+  void _editParam(String objectId, String? effectId, ExEditParamSpec ps, ExEditParam Function(ExEditParam cur, ExEditObject o) f) {
     final p = _p, o = _p?.byId(objectId);
-    final e = o?.effects.where((x) => x.id == effectId).firstOrNull;
-    if (p == null || o == null || e == null) return;
+    if (p == null || o == null) return;
+    if (effectId == null) {
+      final next = f(o.param(ps.name), o);
+      if (ps.name == 'speed') {
+        // 再生速度は分離した相手(動画 ⇄ 音声)も同じ速さに (D-714)。
+        var q = p.setSpeed(o.id, next.start);
+        if (o.linkId != null) q = q.setSpeed(o.linkId!, next.start);
+        _set(q);
+        return;
+      }
+      _set(p.replace(o.withProp(ps.name, next)));
+      return;
+    }
+    final e = o.effects.where((x) => x.id == effectId).firstOrNull;
+    if (e == null) return;
     _set(p.replace(o.withEffect(e.withParam(ps.name, f(e.params[ps.name] ?? ExEditParam(ps.value), o)))));
   }
 
-  ExEditParam? _paramOf(String objectId, String effectId, ExEditParamSpec ps) {
-    final e = _p?.byId(objectId)?.effects.where((x) => x.id == effectId).firstOrNull;
+  ExEditParam? _paramOf(String objectId, String? effectId, ExEditParamSpec ps) {
+    final o = _p?.byId(objectId);
+    if (o == null) return null;
+    if (effectId == null) return o.param(ps.name);
+    final e = o.effects.where((x) => x.id == effectId).firstOrNull;
     return e == null ? null : e.params[ps.name] ?? ExEditParam(ps.value);
+  }
+
+  /// 変化させられない既定のパラメーター(音量は合成で、速さは書き出し直しで決まるので、時間で変えられない)。
+  static const _fixedProps = {'speed', 'volume', 'groupLayers'};
+
+  /// オブジェクトの既定のパラメーター (D-744): 種類ごと。長さと素材の開始位置は今まで通りのスライダー。
+  List<ExEditParamSpec> _baseSpecs(BuildContext context, ExEditObject o) {
+    final l = context.l10n;
+    final lang = Localizations.localeOf(context).languageCode;
+    ExEditParamSpec sp(String name, String label, double min, double max, {bool integer = false}) =>
+        ExEditParamSpec(name, label: {lang: label}, min: min, max: max, value: o.baseValue(name), integer: integer);
+    return [
+      if (o.canChangeSpeed) sp('speed', l.exEditSpeed, 0.25, 4),
+      if (o.kind == ExEditKind.video || o.kind == ExEditKind.shape) sp('opacity', l.exEditOpacity, 0, 1),
+      if (o.kind == ExEditKind.video) ...[
+        sp('scale', l.exEditScale, 0.1, 2),
+        sp('x', l.exEditX, -1, 1),
+        sp('y', l.exEditY, -1, 1),
+      ],
+      if (o.kind == ExEditKind.audio || (o.kind == ExEditKind.video && !o.audioSplit)) sp('volume', l.exEditVolume, 0, 2),
+      if (o.kind == ExEditKind.filter) ...[
+        sp('brightness', l.exEditBrightness, -1, 1),
+        sp('contrast', l.exEditContrast, -1, 1),
+        sp('saturation', l.exEditSaturation, -1, 1),
+      ],
+      if (o.kind == ExEditKind.group) sp('groupLayers', l.exEditGroupLayers, 1, 10, integer: true),
+    ];
   }
 
   /// パラメーターの行 (D-738、ユーザー指定 2026-11-27 のスケッチ): 名前・スライダー(変化させるなら、いまの区間の始まりと終わりの
   /// 2 つのつまみ)・値のボタン(点 = 変化させる〔橙〕/ させない〔灰〕、「始まり→終わり」)。ボタンを押すとトランジションの FOW。
   List<Widget> _paramRows(BuildContext context, ExEditObject o, ExEditEffect e) {
-    final lang = Localizations.localeOf(context).languageCode;
     final sp = _specOf(e.spec);
+    return _paramRowsFor(context, o, e.id, sp?.params ?? const <ExEditParamSpec>[], (ps) => e.params[ps.name] ?? ExEditParam(ps.value));
+  }
+
+  /// パラメーターの行の本体。[effectId] が null ならオブジェクトの既定のパラメーター(キーは `exedit.<名前>`、D-744)。
+  List<Widget> _paramRowsFor(BuildContext context, ExEditObject o, String? effectId, List<ExEditParamSpec> specs, ExEditParam Function(ExEditParamSpec) current) {
+    final lang = Localizations.localeOf(context).languageCode;
     return [
-      for (final ps in sp?.params ?? const <ExEditParamSpec>[])
+      for (final ps in specs)
         () {
-          final cur = e.params[ps.name] ?? ExEditParam(ps.value);
+          final cur = current(ps);
           double snap(double v) => ps.integer ? v.roundToDouble() : v;
           final segs = cur.segments;
           final i = cur.animated ? _region.clamp(0, segs.length - 1) : 0;
           final s = segs[i];
-          final key = 'exedit.param.${e.id}.${ps.name}';
+          final fixed = effectId == null && _fixedProps.contains(ps.name);
+          final key = effectId == null ? 'exedit.${ps.name}' : 'exedit.param.$effectId.${ps.name}';
           final Widget slider;
           if (cur.animated) {
             final up = s.from <= s.to;
@@ -1147,10 +1178,10 @@ class _ExEditScreenState extends State<ExEditScreen> {
               values: RangeValues(lo, hi),
               min: ps.min,
               max: ps.max,
-              onChanged: (r) => _editParam(o.id, e.id, ps, (c, _) => c.withSegment(i, from: snap(up ? r.start : r.end), to: snap(up ? r.end : r.start))),
+              onChanged: (r) => _editParam(o.id, effectId, ps, (c, _) => c.withSegment(i, from: snap(up ? r.start : r.end), to: snap(up ? r.end : r.start))),
             );
           } else {
-            slider = Slider(key: ValueKey(key), value: cur.start.clamp(ps.min, ps.max).toDouble(), min: ps.min, max: ps.max, onChanged: (v) => _editParam(o.id, e.id, ps, (c, _) => c.copyWith(start: snap(v), end: snap(v))));
+            slider = Slider(key: ValueKey(key), value: cur.start.clamp(ps.min, ps.max).toDouble(), min: ps.min, max: ps.max, onChanged: (v) => _editParam(o.id, effectId, ps, (c, _) => c.copyWith(start: snap(v), end: snap(v))));
           }
           return Row(key: ValueKey('$key.row'), children: [
             SizedBox(width: 88, child: Text(ps.labelFor(lang), style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis)),
@@ -1159,7 +1190,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
               key: ValueKey('$key.value'),
               animated: cur.animated,
               text: cur.animated ? '${_fmt(ps, s.from)}→${_fmt(ps, s.to)}' : _fmt(ps, cur.start),
-              onPressed: () => _openValueFow(o.id, e.id, ps),
+              onPressed: () => _openValueFow(o.id, effectId, ps, fixed: fixed),
             ),
           ]);
         }(),
@@ -1255,7 +1286,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
   /// トランジションの FOW (D-732 → D-738、ユーザー指定 2026-11-27 のスケッチ): 上に「始まりの値 /〇 トランジション / 終わりの値」、
   /// 下にトランジション(変化のしかた)の一覧(組み込み = RASQ、プラグインのカーブ)。いまの区間を変える。「変化なし」で固定の値に。
   /// 入れるとすぐ効き、キャンセル = 開いたときに戻す / OK = そのまま。
-  Future<void> _openValueFow(String objectId, String effectId, ExEditParamSpec ps) async {
+  Future<void> _openValueFow(String objectId, String? effectId, ExEditParamSpec ps, {bool fixed = false}) async {
     final manager = ProviderScope.containerOf(context, listen: false).read(overlayManagerProvider);
     final l = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
@@ -1287,7 +1318,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
     try {
       final ok = await manager.showFow<bool>(
         id: 'exedit.value',
-        spec: FowSpec(title: l.exEditTransition, cancelText: l.exEditCancel, confirmText: l.exEditOk, confirmMode: FowConfirmMode.confirm, initialHeightFactor: 0.6, maxWidth: 640),
+        spec: FowSpec(title: fixed ? ps.labelFor(lang) : l.exEditTransition, cancelText: l.exEditCancel, confirmText: l.exEditOk, confirmMode: FowConfirmMode.confirm, initialHeightFactor: fixed ? 0.3 : 0.6, maxWidth: 640),
         builder: (ctx, _) => ValueListenableBuilder<int>(
           valueListenable: _rev,
           builder: (ctx, _, _) => StatefulBuilder(builder: (ctx, setLocal) => ListenableBuilder(listenable: query, builder: (ctx, _) {
@@ -1357,6 +1388,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                   child: Row(children: [
                     field('from', from, enabled: true, onValue: (v) => _editParam(objectId, effectId, ps, (p, _) => p.animated ? p.withSegment(i, from: v) : p.copyWith(start: v, end: v))),
+                    // 値だけのパラメーター(音量など、D-744)はトランジションを出さない。
+                    if (!fixed) ...[
                     const SizedBox(width: 8),
                     // 〇 トランジション(押すと探す欄)。
                     OutlinedButton.icon(
@@ -1368,6 +1401,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
                     ),
                     const SizedBox(width: 8),
                     field('to', to, enabled: cur.animated, onValue: (v) => _editParam(objectId, effectId, ps, (p, _) => p.withSegment(i, to: v))),
+                    ],
                   ]),
                 ),
                 Padding(
@@ -1377,12 +1411,13 @@ class _ExEditScreenState extends State<ExEditScreen> {
                     style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ),
-                if (searching)
+                if (searching && !fixed)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(RasqSpacing.sm, 6, RasqSpacing.sm, 0),
                     child: RasqExpandableSearchBox(key: const ValueKey('exedit.value.curveSearch'), expanded: false, controller: query, hintText: l.exEditCurveSearchHint, onClear: query.text.isEmpty ? null : () => setLocal(query.clear)),
                   ),
                 const Divider(height: 12),
+                if (!fixed)
                 Expanded(
                   child: ListView(children: [
                     if (q.isEmpty) tile(key: const ValueKey('exedit.curve.none'), curve: null, title: l.exEditNoTransition, subtitle: 'RASQ', description: l.exEditNoTransitionDesc),

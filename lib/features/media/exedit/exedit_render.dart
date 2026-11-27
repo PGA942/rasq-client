@@ -270,7 +270,7 @@ Future<ui.Image> renderExEditFrame({
     for (final m in transforms) {
       canvas.transform(m.storage);
     }
-    canvas.drawImage(layer!, Offset.zero, Paint()..color = Color.fromRGBO(0, 0, 0, o.opacity.clamp(0, 1).toDouble()));
+    canvas.drawImage(layer!, Offset.zero, Paint()..color = Color.fromRGBO(0, 0, 0, o.propAt('opacity', o.progressAt(at), curves: curves).clamp(0, 1).toDouble()));
     canvas.restore();
     layer.dispose();
   }
@@ -283,7 +283,8 @@ Future<ui.Image> renderExEditFrame({
     var paint = Paint();
     if (project.blur > 0) paint.imageFilter = ui.ImageFilter.blur(sigmaX: project.blur, sigmaY: project.blur, tileMode: TileMode.clamp);
     for (final f in filters) {
-      paint = paint..colorFilter = ColorFilter.matrix(exEditColorMatrix(brightness: f.brightness, contrast: f.contrast, saturation: f.saturation));
+      final fp = f.progressAt(at);
+      paint = paint..colorFilter = ColorFilter.matrix(exEditColorMatrix(brightness: f.propAt('brightness', fp, curves: curves), contrast: f.propAt('contrast', fp, curves: curves), saturation: f.propAt('saturation', fp, curves: curves)));
     }
     c2.drawImage(image, Offset.zero, paint);
     final next = await r2.endRecording().toImage(w, h);
@@ -297,7 +298,7 @@ Future<ui.Image> renderExEditFrame({
 Future<ui.Image?> _layerImage(ExEditObject o, Duration at, Size out, ui.Image? frame, ExEditSpecOf specOf, Map<String, List<double>> curves, List<ExEditDrawOp>? ops) async {
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec, Offset.zero & out);
-  final rect = o.isTransformed ? Rect.fromLTWH(o.x * out.width, o.y * out.height, out.width * o.scale, out.height * o.scale) : Offset.zero & out;
+  final rect = o.rectAt(out, o.progressAt(at), curves: curves);
   if (o.kind == ExEditKind.video) {
     if (frame == null) return null;
     final src = Offset.zero & Size(frame.width.toDouble(), frame.height.toDouble());

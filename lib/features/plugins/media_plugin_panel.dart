@@ -121,7 +121,9 @@ class _MediaPluginPanelState extends ConsumerState<MediaPluginPanel> {
   }
 
   /// 自分(いま編集に使っているプラグイン)の下付き FOW だけ出し、他は退避。
-  void _suspendOthers() => _overlay.setFowSuspend((e) => !e.id.startsWith('fow.slot.${_plugin.id}.') && !e.id.startsWith('fow.media.'));
+  // 同じ受け手のメソッドの切り取りは等しい(releaseFowSuspend で自分のものか見分ける、D-743)。
+  bool _suspendFilter(RasqOverlayEntry e) => !e.id.startsWith('fow.slot.${_plugin.id}.') && !e.id.startsWith('fow.media.');
+  void _suspendOthers() => _overlay.setFowSuspend(_suspendFilter);
 
   /// 開いている下付き FOW が画面下端から占める高さ(px)。無ければ 0。
   /// パネルの実測(前フレームの位置)を優先し、まだ描かれていなければ heightFactor から見積もる。
@@ -375,7 +377,7 @@ class _MediaPluginPanelState extends ConsumerState<MediaPluginPanel> {
 
   @override
   void dispose() {
-    _overlay.setFowSuspend(null);
+    _overlay.releaseFowSuspend(_suspendFilter);
     _slots.openFows.removeListener(_onFows);
     for (final (n, l) in _fowHeightListeners) {
       n.removeListener(l);

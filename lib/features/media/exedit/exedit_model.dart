@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show Color, Offset, Size;
+import 'dart:ui' show Color, Offset, Rect, Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
@@ -176,6 +176,7 @@ class ExEditObject {
     this.effects = const [],
     this.groupLayers = 1,
     this.points = const [],
+    this.props = const {},
   });
 
   final String id;
@@ -233,6 +234,55 @@ class ExEditObject {
   /// 両端は除く、昇順)。オブジェクトを区間に分け、変化させるパラメーターはどれも同じ点で区切る(点ごとの値は [ExEditParam.mids])。
   final List<double> points;
 
+  /// 既定のパラメーターの変化 (D-744、ユーザー指定 2026-11-28「動画の長さ / 素材の開始位置以外の、デフォルトのオブジェクトでも
+  /// いじれる部分も直す」): 透明度・大きさ・位置・色の補正などを効果のパラメーターと同じく変化させる(制御点の区間も同じ)。
+  /// 変化させているものだけを持つ([ExEditParam.animated])。値そのもの(始め)は [opacity] などの欄。
+  final Map<String, ExEditParam> props;
+
+  /// 既定のパラメーター [name] のいまの値(始め)。
+  double baseValue(String name) => switch (name) {
+        'opacity' => opacity,
+        'scale' => scale,
+        'x' => x,
+        'y' => y,
+        'volume' => volume,
+        'brightness' => brightness,
+        'contrast' => contrast,
+        'saturation' => saturation,
+        'speed' => speed,
+        'groupLayers' => groupLayers.toDouble(),
+        _ => 0,
+      };
+
+  /// 既定のパラメーター [name](変化させていなければ値だけ)。
+  ExEditParam param(String name) => props[name] ?? ExEditParam(baseValue(name));
+
+  /// 進み [progress] での既定のパラメーター [name] の値。
+  double propAt(String name, double progress, {Map<String, List<double>> curves = const {}}) {
+    final p = props[name];
+    return p != null && p.animated ? p.valueAt(progress, curves: curves) : baseValue(name);
+  }
+
+  /// 既定のパラメーター [name] を [v] に(値の欄は始め、変化させるなら [props] にも)。
+  ExEditObject withProp(String name, ExEditParam v) {
+    final next = {...props}..remove(name);
+    if (v.animated) next[name] = v;
+    final base = switch (name) {
+      'opacity' => copyWith(opacity: v.start),
+      'scale' => copyWith(scale: v.start),
+      'x' => copyWith(x: v.start),
+      'y' => copyWith(y: v.start),
+      'volume' => copyWith(volume: v.start),
+      'brightness' => copyWith(brightness: v.start),
+      'contrast' => copyWith(contrast: v.start),
+      'saturation' => copyWith(saturation: v.start),
+      'speed' => copyWith(speed: v.start),
+      'groupLayers' => copyWith(groupLayers: v.start.round()),
+      _ => this,
+    };
+    return base.copyWith(props: next);
+  }
+
   /// 区間の数(制御点 + 1)。
   int get segmentCount => points.length + 1;
 
@@ -260,6 +310,7 @@ class ExEditObject {
         for (final e in effects)
           e.copyWith(params: {for (final p in e.params.entries) p.key: p.value.animated ? p.value.addMidAt(t, curves: curves) : p.value}),
       ],
+      props: {for (final p in props.entries) p.key: p.value.animated ? p.value.addMidAt(t, curves: curves) : p.value},
     );
   }
 
@@ -275,6 +326,7 @@ class ExEditObject {
             for (final p in e.params.entries) p.key: p.value.copyWith(mids: [for (final k in p.value.mids) if ((k.t - hit).abs() > 0.005) k]),
           }),
       ],
+      props: {for (final p in props.entries) p.key: p.value.copyWith(mids: [for (final k in p.value.mids) if ((k.t - hit).abs() > 0.005) k])},
     );
   }
 
@@ -303,6 +355,7 @@ class ExEditObject {
         effects: effects,
         groupLayers: groupLayers,
         points: points,
+        props: props,
       );
 
   Duration get end => start + length;
@@ -311,7 +364,10 @@ class ExEditObject {
   double progressAt(Duration at) => length <= Duration.zero ? 0 : ((at - start).inMicroseconds / length.inMicroseconds).clamp(0.0, 1.0);
 
   /// フレームごとの効果(変形・画面効果・図形)を持つか。
-  bool get hasFrameEffects => effects.any((e) => e.enabled) || kind == ExEditKind.shape;
+  bool get hasFrameEffects => effects.any((e) => e.enabled) || kind == ExEditKind.shape || hasAnimatedProps;
+
+  /// 既定のパラメーターを変化させているか(合成では変えられないので、フレームの道で書き出す、D-744)。
+  bool get hasAnimatedProps => props.values.any((p) => p.animated);
 
   /// 素材を使う長さ(= タイムラインの長さ × 再生速度)。
   Duration get sourceSpan => Duration(microseconds: (length.inMicroseconds * speed).round());
@@ -319,7 +375,14 @@ class ExEditObject {
   /// 再生速度を変えられるか: 動画と、動画から分離した音声(素材が動画なので書き出し直せる)。
   bool get canChangeSpeed => kind == ExEditKind.video || (kind == ExEditKind.audio && linkId != null);
 
-  bool get isTransformed => x != 0 || y != 0 || scale != 1;
+  bool get isTransformed => x != 0 || y != 0 || scale != 1 || props.keys.any(const {'x', 'y', 'scale'}.contains);
+
+  /// 進み [progress] での位置と大きさ(画面の大きさ [size] の中)。変形していなければ画面いっぱい。
+  Rect rectAt(Size size, double progress, {Map<String, List<double>> curves = const {}}) {
+    if (!isTransformed) return Offset.zero & size;
+    final s = propAt('scale', progress, curves: curves);
+    return Rect.fromLTWH(propAt('x', progress, curves: curves) * size.width, propAt('y', progress, curves: curves) * size.height, size.width * s, size.height * s);
+  }
 
   ExEditObject copyWith({
     int? layer,
@@ -342,6 +405,7 @@ class ExEditObject {
     List<ExEditEffect>? effects,
     int? groupLayers,
     List<double>? points,
+    Map<String, ExEditParam>? props,
   }) =>
       ExEditObject(
         id: id,
@@ -368,6 +432,7 @@ class ExEditObject {
         effects: effects ?? this.effects,
         groupLayers: groupLayers ?? this.groupLayers,
         points: points ?? this.points,
+        props: props ?? this.props,
       );
 
   ExEditObject withEffect(ExEditEffect e) => copyWith(effects: [for (final x in effects) x.id == e.id ? e : x]);

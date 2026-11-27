@@ -296,4 +296,49 @@ void main() {
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: g);
     }
   });
+
+  testWidgets('既定のパラメーター (D-744): 透明度は効果と同じ行(トランジションで変化)、音量は値だけ(トランジションを出さない)', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]));
+    await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));
+    await tester.pumpAndSettle();
+    final opacity = find.byKey(const ValueKey('exedit.opacity.value'));
+    await reveal(tester, opacity);
+    expect(find.descendant(of: opacity, matching: find.text('1.00')), findsOneWidget);
+    await tester.tap(opacity);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exedit.curve.linear')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('exedit.value.to')), '0');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK').last);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: opacity, matching: find.text('1.00→0.00')), findsOneWidget);
+    expect(tester.widget<RangeSlider>(find.byKey(const ValueKey('exedit.opacity'))).values, const RangeValues(0, 1));
+    // 音量: 値の FOW にトランジションは出ない。
+    final volume = find.byKey(const ValueKey('exedit.volume.value'));
+    await reveal(tester, volume);
+    await tester.tap(volume);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.value.curveButton')), findsNothing);
+    expect(find.byKey(const ValueKey('exedit.curve.linear')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('exedit.value.from')), '0.5');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK').last);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: volume, matching: find.text('0.50')), findsOneWidget);
+  });
+
+  test('FOW の退避は、掛けた画面だけが外す (D-743: 加工の画面 → ExEdit で、閉じた画面の dispose があとに来ても外さない)', () {
+    final m = OverlayManager();
+    bool editor(RasqOverlayEntry e) => true;
+    bool exedit(RasqOverlayEntry e) => !e.id.startsWith('exedit.');
+    final composer = RasqOverlayEntry(id: 'fow.composer', layer: OverlayLayer.fow, builder: (_, _) => const SizedBox());
+    m.setFowSuspend(editor);
+    m.setFowSuspend(exedit); // ExEdit が開いた
+    m.releaseFowSuspend(editor); // 加工の画面の dispose(あとから)
+    expect(m.isFowSuspended(composer), isTrue, reason: 'ExEdit の退避は残る');
+    m.releaseFowSuspend(exedit);
+    expect(m.isFowSuspended(composer), isFalse);
+  });
 }
+
