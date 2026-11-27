@@ -1130,6 +1130,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditAnimate': [],
     'exEditBlurOff': [],
     'exEditBrightness': [],
+    'exEditCancel': [],
     'exEditChromaKey': [],
     'exEditContrast': [],
     'exEditCurve': [],
@@ -1141,6 +1142,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditCurveLinear': [],
     'exEditDelete': [],
     'exEditEffects': [],
+    'exEditEffectsOrder': [],
     'exEditEnd': [],
     'exEditExport': [],
     'exEditExportFailed': ['error'],
@@ -1150,7 +1152,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditGroupLayers': [],
     'exEditLayer': ['n'],
     'exEditLength': [],
+    'exEditMoveDown': [],
+    'exEditMoveUp': [],
     'exEditNeedVideo': [],
+    'exEditObjectPanel': [],
+    'exEditOk': [],
     'exEditOpacity': [],
     'exEditOpenFailed': [],
     'exEditOpenFromEditor': [],
@@ -9773,6 +9779,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditBrightness => RasqLangOverride.text(localeName, domain, 'exEditBrightness') ?? base.exEditBrightness;
 
   @override
+  String get exEditCancel => RasqLangOverride.text(localeName, domain, 'exEditCancel') ?? base.exEditCancel;
+
+  @override
   String get exEditChromaKey => RasqLangOverride.text(localeName, domain, 'exEditChromaKey') ?? base.exEditChromaKey;
 
   @override
@@ -9806,6 +9815,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditEffects => RasqLangOverride.text(localeName, domain, 'exEditEffects') ?? base.exEditEffects;
 
   @override
+  String get exEditEffectsOrder => RasqLangOverride.text(localeName, domain, 'exEditEffectsOrder') ?? base.exEditEffectsOrder;
+
+  @override
   String get exEditEnd => RasqLangOverride.text(localeName, domain, 'exEditEnd') ?? base.exEditEnd;
 
   @override
@@ -9833,7 +9845,19 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditLength => RasqLangOverride.text(localeName, domain, 'exEditLength') ?? base.exEditLength;
 
   @override
+  String get exEditMoveDown => RasqLangOverride.text(localeName, domain, 'exEditMoveDown') ?? base.exEditMoveDown;
+
+  @override
+  String get exEditMoveUp => RasqLangOverride.text(localeName, domain, 'exEditMoveUp') ?? base.exEditMoveUp;
+
+  @override
   String get exEditNeedVideo => RasqLangOverride.text(localeName, domain, 'exEditNeedVideo') ?? base.exEditNeedVideo;
+
+  @override
+  String get exEditObjectPanel => RasqLangOverride.text(localeName, domain, 'exEditObjectPanel') ?? base.exEditObjectPanel;
+
+  @override
+  String get exEditOk => RasqLangOverride.text(localeName, domain, 'exEditOk') ?? base.exEditOk;
 
   @override
   String get exEditOpacity => RasqLangOverride.text(localeName, domain, 'exEditOpacity') ?? base.exEditOpacity;

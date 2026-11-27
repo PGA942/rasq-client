@@ -7014,6 +7014,42 @@ abstract class AppLocalizations {
   /// **'ExEdit で編集'**
   String get exEditOpenFromEditor;
 
+  /// ExEdit のオブジェクトの FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'オブジェクト'**
+  String get exEditObjectPanel;
+
+  /// FOW の左上(開いたときに戻す)
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get exEditCancel;
+
+  /// FOW の右上(そのまま)
+  ///
+  /// In ja, this message translates to:
+  /// **'OK'**
+  String get exEditOk;
+
+  /// 効果のノードの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'上から順にかかります'**
+  String get exEditEffectsOrder;
+
+  /// 効果のノードの入れ替え
+  ///
+  /// In ja, this message translates to:
+  /// **'上へ'**
+  String get exEditMoveUp;
+
+  /// 効果のノードの入れ替え
+  ///
+  /// In ja, this message translates to:
+  /// **'下へ'**
+  String get exEditMoveDown;
+
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
   /// In ja, this message translates to:

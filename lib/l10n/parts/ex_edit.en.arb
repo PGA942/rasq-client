@@ -61,5 +61,11 @@
   "exEditCurveEaseInOut": "Ease in-out",
   "exEditFps": "Export fps",
   "exEditTooLong": "Exports with effects are limited to 5 minutes",
-  "exEditOpenFromEditor": "Edit in ExEdit"
+  "exEditOpenFromEditor": "Edit in ExEdit",
+  "exEditObjectPanel": "Object",
+  "exEditCancel": "Cancel",
+  "exEditOk": "OK",
+  "exEditEffectsOrder": "Applied from top to bottom",
+  "exEditMoveUp": "Move up",
+  "exEditMoveDown": "Move down"
 }

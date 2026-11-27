@@ -51,8 +51,6 @@ import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../plugins/slot_plugins.dart';
 import 'poll_editor.dart';
-import '../media/exedit/exedit_screen.dart';
-import '../plugins/media_plugin_panel.dart' show MediaEditResult;
 import '../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction;
 
 /// 送った後に出す、プラグインの知らせ(契約 v0.25 の `notice`、D-500)の文。[notices] = (アカウント表記, 知らせ)。
@@ -851,7 +849,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
           editor.close();
         }),
     ]);
-    if (toExEdit && mounted) result = await Navigator.of(context, rootNavigator: true).push<MediaEditResult>(MaterialPageRoute(builder: (_) => ExEditScreen(bytes: a.bytes, name: a.name)));
+    if (toExEdit && mounted) result = await context.pushExEdit(bytes: a.bytes, name: a.name);
     final edited = result;
     if (!mounted || edited == null) return;
     final i = _files.indexOf(a);
