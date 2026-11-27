@@ -20,21 +20,101 @@ import 'exedit_effects.dart';
 /// オブジェクトの種類。図形 = 中身を図形の効果(扇形など)で描く。グループ = 下のレイヤーへ配下の効果をまとめてかける (D-715)。
 enum ExEditKind { video, audio, filter, shape, group }
 
+/// 変化の中間点 (D-732): オブジェクトの中での位置 [t](0〜1、両端は除く)と、そこでの値。[curve] = この点から次の点までの変化のしかた。
+@immutable
+class ExEditKey {
+  const ExEditKey(this.t, this.value, {this.curve = 'linear'});
+  final double t;
+  final double value;
+  final String curve;
+
+  ExEditKey copyWith({double? t, double? value, String? curve}) => ExEditKey(t ?? this.t, value ?? this.value, curve: curve ?? this.curve);
+
+  @override
+  bool operator ==(Object other) => other is ExEditKey && other.t == t && other.value == value && other.curve == curve;
+  @override
+  int get hashCode => Object.hash(t, value, curve);
+}
+
+/// 区間 (D-732): [t0]〜[t1] で [from] → [to]、[curve] で変わる。[index] = 何番目の区間か(0 から)。
+typedef ExEditSegment = ({int index, double t0, double t1, double from, double to, String curve});
+
 /// 効果のパラメーター (D-715): 始めと終わりの値と、変化のしかた(カーブ)。[animated] でなければ [start] だけ。
+/// 中間点 (D-732、ユーザー指定 2026-11-27「変化 & トランジションプラグインに中間点を追加 / 削除」): [mids] で区間に分け、
+/// 区間ごとに変化のしかたを持つ(最初の区間は [curve]、次からはその区間の始まりの点の [ExEditKey.curve])。
 @immutable
 class ExEditParam {
-  const ExEditParam(this.start, {double? end, this.curve = 'linear', this.animated = false}) : end = end ?? start;
+  const ExEditParam(this.start, {double? end, this.curve = 'linear', this.animated = false, this.mids = const []}) : end = end ?? start;
   final double start;
   final double end;
   final String curve;
   final bool animated;
 
-  /// オブジェクトの中での進み [progress](0〜1)での値。
-  double valueAt(double progress, {Map<String, List<double>> curves = const {}}) =>
-      !animated ? start : start + (end - start) * exEditCurve(curve, progress, tables: curves);
+  /// 中間点(位置の順)。
+  final List<ExEditKey> mids;
 
-  ExEditParam copyWith({double? start, double? end, String? curve, bool? animated}) =>
-      ExEditParam(start ?? this.start, end: end ?? this.end, curve: curve ?? this.curve, animated: animated ?? this.animated);
+  /// 区間(中間点が無ければ 1 つ)。
+  List<ExEditSegment> get segments {
+    final pts = <(double, double, String)>[(0, start, curve), for (final k in mids) (k.t, k.value, k.curve), (1, end, 'linear')];
+    return [
+      for (var i = 0; i < pts.length - 1; i++) (index: i, t0: pts[i].$1, t1: pts[i + 1].$1, from: pts[i].$2, to: pts[i + 1].$2, curve: pts[i].$3),
+    ];
+  }
+
+  /// オブジェクトの中での進み [progress](0〜1)での値。
+  double valueAt(double progress, {Map<String, List<double>> curves = const {}}) {
+    if (!animated) return start;
+    final x = progress.clamp(0.0, 1.0);
+    final segs = segments;
+    final s = segs.firstWhere((s) => x <= s.t1, orElse: () => segs.last);
+    final span = s.t1 - s.t0;
+    final local = span <= 0 ? 1.0 : (x - s.t0) / span;
+    return s.from + (s.to - s.from) * exEditCurve(s.curve, local, tables: curves);
+  }
+
+  ExEditParam copyWith({double? start, double? end, String? curve, bool? animated, List<ExEditKey>? mids}) =>
+      ExEditParam(start ?? this.start, end: end ?? this.end, curve: curve ?? this.curve, animated: animated ?? this.animated, mids: mids ?? this.mids);
+
+  /// 区間 [index] の始まり / 終わりの値と変化のしかたを変える(始まり = 前の区間の終わりでもある)。
+  ExEditParam withSegment(int index, {double? from, double? to, String? curve}) {
+    var p = this;
+    if (from != null) p = index == 0 ? p.copyWith(start: from) : p._setMid(index - 1, (k) => k.copyWith(value: from));
+    if (to != null) p = index == mids.length ? p.copyWith(end: to) : p._setMid(index, (k) => k.copyWith(value: to));
+    if (curve != null) p = index == 0 ? p.copyWith(curve: curve) : p._setMid(index - 1, (k) => k.copyWith(curve: curve));
+    return p;
+  }
+
+  /// 区間 [index] の終わりの位置を動かす(最後の区間は動かせない)。前後の点の間に収める。
+  ExEditParam withBoundary(int index, double t) {
+    if (index >= mids.length) return this;
+    final lo = index == 0 ? 0.0 : mids[index - 1].t;
+    final hi = index + 1 < mids.length ? mids[index + 1].t : 1.0;
+    return _setMid(index, (k) => k.copyWith(t: t.clamp(lo + 0.01, hi - 0.01).toDouble()));
+  }
+
+  /// 区間 [index] を真ん中で分ける(中間点を足す)。値はそこでのいまの値、変化のしかたは区間のものを引き継ぐ。
+  ExEditParam splitSegment(int index, {Map<String, List<double>> curves = const {}}) {
+    final s = segments[index];
+    final t = (s.t0 + s.t1) / 2;
+    final v = copyWith(animated: true).valueAt(t, curves: curves);
+    final next = [...mids]..insert(index, ExEditKey(t, v, curve: s.curve));
+    return copyWith(mids: next, animated: true);
+  }
+
+  /// 区間 [index] の終わりの中間点を消す(最後の区間には無い)。
+  ExEditParam removeMid(int index) => index >= mids.length ? this : copyWith(mids: [...mids]..removeAt(index));
+
+  /// 位置 [t] に中間点を足す(その位置のいまの値で)。両端と、すでにある点のすぐ近くには足さない。
+  ExEditParam addMidAt(double t, {Map<String, List<double>> curves = const {}}) {
+    if (t <= 0.01 || t >= 0.99 || mids.any((k) => (k.t - t).abs() < 0.01)) return this;
+    final v = copyWith(animated: true).valueAt(t, curves: curves);
+    final i = mids.indexWhere((k) => k.t > t);
+    final at = i < 0 ? mids.length : i;
+    final segCurve = segments[at].curve;
+    return copyWith(mids: [...mids]..insert(at, ExEditKey(t, v, curve: segCurve)), animated: true);
+  }
+
+  ExEditParam _setMid(int i, ExEditKey Function(ExEditKey) f) => copyWith(mids: [for (var j = 0; j < mids.length; j++) j == i ? f(mids[j]) : mids[j]]);
 }
 
 /// オブジェクトの配下の効果 1 つ (D-715、AviUtl の「フィルタ効果」)。[spec] = 組み込み(`rotate3d` など)かプラグイン(`plugin:…`)。

@@ -4265,6 +4265,76 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditMoveDown => '아래로';
 
   @override
+  String get exEditGenreMedia => '소재';
+
+  @override
+  String get exEditGenreObject => '오브젝트';
+
+  @override
+  String get exEditGenreScene => '화면';
+
+  @override
+  String get exEditGenreView => '보기';
+
+  @override
+  String get exEditEffectSearchHint => '효과 검색';
+
+  @override
+  String get exEditEffectAll => '전체';
+
+  @override
+  String get exEditEffectKindTransform => '변형';
+
+  @override
+  String get exEditEffectKindPixel => '화면 효과';
+
+  @override
+  String get exEditEffectKindShape => '도형';
+
+  @override
+  String get exEditEffectKindPlugin => '플러그인';
+
+  @override
+  String get exEditEffectNone => '찾을 수 없습니다';
+
+  @override
+  String get exEditValue => '값';
+
+  @override
+  String get exEditStart => '시작';
+
+  @override
+  String exEditSegmentShort(int n) {
+    return '구간 $n';
+  }
+
+  @override
+  String exEditSegment(int n, int count, int from, int to) {
+    return '구간 $n / $count($from% ~ $to%)';
+  }
+
+  @override
+  String get exEditFrom => '시작 값';
+
+  @override
+  String get exEditTo => '끝 값';
+
+  @override
+  String get exEditBoundary => '구분 위치(%)';
+
+  @override
+  String get exEditAddMid => '중간점 추가';
+
+  @override
+  String get exEditSplitSegment => '이 구간을 반으로 나누기';
+
+  @override
+  String get exEditRemoveMid => '구간 끝의 중간점 삭제';
+
+  @override
+  String get exEditCurveSearchHint => '변화 방식 검색';
+
+  @override
   String get headerHintFromHeader => '헤더에서';
 
   @override

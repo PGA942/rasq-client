@@ -4183,7 +4183,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditEffects => '効果';
 
   @override
-  String get exEditAddEffect => '効果を足す';
+  String get exEditAddEffect => '効果を追加';
 
   @override
   String get exEditAnimate => '変化させる(始め → 終わり)';
@@ -4238,6 +4238,76 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exEditMoveDown => '下へ';
+
+  @override
+  String get exEditGenreMedia => '素材';
+
+  @override
+  String get exEditGenreObject => 'オブジェクト';
+
+  @override
+  String get exEditGenreScene => '画面';
+
+  @override
+  String get exEditGenreView => '表示';
+
+  @override
+  String get exEditEffectSearchHint => '効果を探す';
+
+  @override
+  String get exEditEffectAll => 'すべて';
+
+  @override
+  String get exEditEffectKindTransform => '変形';
+
+  @override
+  String get exEditEffectKindPixel => '画面効果';
+
+  @override
+  String get exEditEffectKindShape => '図形';
+
+  @override
+  String get exEditEffectKindPlugin => 'プラグイン';
+
+  @override
+  String get exEditEffectNone => '見つかりません';
+
+  @override
+  String get exEditValue => '値';
+
+  @override
+  String get exEditStart => '始め';
+
+  @override
+  String exEditSegmentShort(int n) {
+    return '区間 $n';
+  }
+
+  @override
+  String exEditSegment(int n, int count, int from, int to) {
+    return '区間 $n / $count($from% 〜 $to%)';
+  }
+
+  @override
+  String get exEditFrom => '始まりの値';
+
+  @override
+  String get exEditTo => '終わりの値';
+
+  @override
+  String get exEditBoundary => '区切りの位置(%)';
+
+  @override
+  String get exEditAddMid => '中間点を追加';
+
+  @override
+  String get exEditSplitSegment => 'この区間を半分に分ける';
+
+  @override
+  String get exEditRemoveMid => '区間の終わりの中間点を削除';
+
+  @override
+  String get exEditCurveSearchHint => '変化のしかたを探す';
 
   @override
   String get headerHintFromHeader => 'ヘッダーから';

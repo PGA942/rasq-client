@@ -113,7 +113,6 @@ void main() {
       await reveal(tester, find.byKey(const ValueKey('exedit.addEffect')));
       await tester.tap(find.byKey(const ValueKey('exedit.addEffect')));
       await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(ValueKey('exedit.pick.$id')));
       await tester.tap(find.byKey(ValueKey('exedit.pick.$id')));
       await tester.pumpAndSettle();
     }
@@ -150,5 +149,70 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));
     await tester.pumpAndSettle();
     expect(order(), isEmpty);
+  });
+
+  testWidgets('値の FOW: 区間のボタン「始まり → 終わり」から数を入れ、中間点を足す / 消す。キャンセルで戻る。効果の検索は種類で絞れる', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]));
+    await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const ValueKey('exedit.addEffect')));
+    await tester.tap(find.byKey(const ValueKey('exedit.addEffect')));
+    await tester.pumpAndSettle();
+    expect(find.text('効果を追加'), findsWidgets, reason: '「効果を足す」から改称');
+    await tester.tap(find.byKey(const ValueKey('exedit.effectSearch.genre.transform')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.pick.noise')), findsNothing, reason: '変形だけ');
+    await tester.tap(find.byKey(const ValueKey('exedit.pick.rotate3d')));
+    await tester.pumpAndSettle();
+
+    Finder byEnd(String end) => find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.endsWith(end));
+    // X 軸を変化させる → 区間は 1 つ(0 → 0)。
+    final animateRx = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.animate.') && (w.key! as ValueKey<String>).value.endsWith('.rx'));
+    await reveal(tester, animateRx, delta: -200);
+    await tester.tap(animateRx);
+    await tester.pumpAndSettle();
+    final seg0 = byEnd('.rx.seg0.value');
+    await reveal(tester, seg0);
+    expect(find.descendant(of: seg0, matching: find.text('0 → 0')), findsOneWidget);
+
+    // 値の FOW: 終わりを 90 に、真ん中で分ける。
+    await tester.tap(seg0);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('exedit.value.to')), '90');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exedit.value.split')));
+    await tester.pumpAndSettle();
+    expect(find.text('区間 1 / 2(0% 〜 50%)'), findsOneWidget);
+    expect((tester.widget<TextField>(find.byKey(const ValueKey('exedit.value.to'))).controller!.text), '45', reason: '分けた所の値');
+    await tester.tap(find.text('OK').last);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: byEnd('.rx.seg0.value'), matching: find.text('0 → 45')), findsOneWidget);
+    await reveal(tester, byEnd('.rx.seg1.value'));
+    expect(find.descendant(of: byEnd('.rx.seg1.value'), matching: find.text('45 → 90')), findsOneWidget);
+
+    // 区間 1 の終わりの中間点を消して、キャンセル → 2 区間に戻る。
+    await reveal(tester, byEnd('.rx.seg0.value'), delta: -200);
+    await tester.tap(byEnd('.rx.seg0.value'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exedit.value.removeMid')));
+    await tester.pumpAndSettle();
+    expect(byEnd('.rx.seg1.value'), findsNothing);
+    await tester.tap(find.text('キャンセル').last);
+    await tester.pumpAndSettle();
+    await reveal(tester, byEnd('.rx.seg1.value'));
+    expect(byEnd('.rx.seg1.value'), findsOneWidget, reason: 'キャンセルで中間点が戻る');
+  });
+
+  testWidgets('道具は種類ごと: 素材 → オブジェクト → 画面 → 表示', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]));
+    expect(find.byKey(const ValueKey('exedit.addVideo')), findsOneWidget);
+    expect(find.byKey(const ValueKey('exedit.addShape')), findsNothing);
+    for (final (label, key) in [('オブジェクト', 'exedit.addShape'), ('画面', 'exedit.blur'), ('表示', 'exedit.zoomIn'), ('素材', 'exedit.addAudio')]) {
+      await tester.tap(find.byKey(const ValueKey('exedit.genre')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey(key)), findsOneWidget, reason: label);
+    }
   });
 }

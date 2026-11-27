@@ -4451,6 +4451,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditMoveDown => 'Move down';
 
   @override
+  String get exEditGenreMedia => 'Media';
+
+  @override
+  String get exEditGenreObject => 'Objects';
+
+  @override
+  String get exEditGenreScene => 'Scene';
+
+  @override
+  String get exEditGenreView => 'View';
+
+  @override
+  String get exEditEffectSearchHint => 'Search effects';
+
+  @override
+  String get exEditEffectAll => 'All';
+
+  @override
+  String get exEditEffectKindTransform => 'Transform';
+
+  @override
+  String get exEditEffectKindPixel => 'Visual effect';
+
+  @override
+  String get exEditEffectKindShape => 'Shape';
+
+  @override
+  String get exEditEffectKindPlugin => 'Plugins';
+
+  @override
+  String get exEditEffectNone => 'No matches';
+
+  @override
+  String get exEditValue => 'Value';
+
+  @override
+  String get exEditStart => 'Start';
+
+  @override
+  String exEditSegmentShort(int n) {
+    return 'Part $n';
+  }
+
+  @override
+  String exEditSegment(int n, int count, int from, int to) {
+    return 'Part $n of $count ($from% – $to%)';
+  }
+
+  @override
+  String get exEditFrom => 'From';
+
+  @override
+  String get exEditTo => 'To';
+
+  @override
+  String get exEditBoundary => 'Split point (%)';
+
+  @override
+  String get exEditAddMid => 'Add a midpoint';
+
+  @override
+  String get exEditSplitSegment => 'Split this part in half';
+
+  @override
+  String get exEditRemoveMid => 'Remove the midpoint at the end of this part';
+
+  @override
+  String get exEditCurveSearchHint => 'Search curves';
+
+  @override
   String get headerHintFromHeader => 'from header';
 
   @override
