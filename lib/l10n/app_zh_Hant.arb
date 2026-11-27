@@ -5720,6 +5720,22 @@
   "usersFollowRequestsTabOther": "其他",
   "usersFollowRequestsTitle": "追蹤請求",
   "usersReload": "重新載入",
+  "usersNotFoundOnAccount": "在 {account} 上找不到此使用者",
+  "@usersNotFoundOnAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "usersShowOnOrigin": "在原伺服器({host})上顯示",
+  "@usersShowOnOrigin": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "usersFollowRequestsEmpty": "沒有追蹤請求",
   "usersFollowRequestsEmptyOther": "無",
   "usersFollowRequestAccept": "允許",

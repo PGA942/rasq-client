@@ -5985,6 +5985,22 @@
   "usersFollowRequestsTabOther": "Other",
   "usersFollowRequestsTitle": "Follow requests",
   "usersReload": "Reload",
+  "usersNotFoundOnAccount": "Couldn't find this user on {account}",
+  "@usersNotFoundOnAccount": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "usersShowOnOrigin": "Show on the original server ({host})",
+  "@usersShowOnOrigin": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "usersFollowRequestsEmpty": "No follow requests",
   "usersFollowRequestsEmptyOther": "None",
   "usersFollowRequestAccept": "Accept",

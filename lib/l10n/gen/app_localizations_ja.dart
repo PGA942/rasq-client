@@ -21582,6 +21582,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get usersReload => '再読み込み';
 
   @override
+  String usersNotFoundOnAccount(String account) {
+    return '$account ではこの人を見つけられませんでした';
+  }
+
+  @override
+  String usersShowOnOrigin(String host) {
+    return '元のサーバー($host)で表示';
+  }
+
+  @override
   String get usersFollowRequestsEmpty => 'フォロー申請はありません';
 
   @override

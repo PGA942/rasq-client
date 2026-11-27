@@ -16,11 +16,12 @@ import 'package:go_router/go_router.dart';
 import '../../app/navigation.dart';
 import '../../app/router.dart';
 import '../../app/providers.dart';
+import '../../shell/header_account_button.dart' show HeaderAccountButton;
 import '../dm/dm_providers.dart' show dmRoomsProvider;
 import '../post/rasq_selection_area.dart';
 import '../../l10n/l10n.dart';
 import '../theme/icon_theme/icon_hint_defaults.dart' show readAvatarRounded, watchAvatarRounded;
-import '../post/open_link.dart' show openLinkFromPost;
+import '../post/open_link.dart' show externalUrlLauncherProvider, openLinkFromPost;
 import '../post/share_out.dart' show showExternalProfileShare;
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../../shell/headers.dart';
@@ -63,6 +64,65 @@ class UserPageScreen extends ConsumerStatefulWidget {
 }
 
 class _UserPageScreenState extends ConsumerState<UserPageScreen> {
+  /// ヘッダーのアカウントのボタン / 「元のサーバーで表示」で切り替えたアカウント (D-724)。画面の外に置く
+  /// (カラムを移って作り直されても切り替えたまま、投稿の詳細の D-723 と同じ)。
+  String get _switchKey => '${widget.userId}@${widget.accountKey}';
+  ({String userId, String account})? get _switched => ref.read(userAccountSwitchProvider)[_switchKey];
+  String get _userId => _switched?.userId ?? widget.userId;
+  String? get _acct => _switched?.account ?? widget.accountKey;
+  bool _resolving = false;
+
+  /// [u] を [target] のアカウントのサーバーで引き直して切り替える。見つからなければ知らせて、そのまま。
+  Future<void> _switchTo(UserSummary u, AccountId target) async {
+    final opened = widget.accountKey;
+    if (target.key == opened) {
+      ref.read(userAccountSwitchProvider.notifier).set(_switchKey, null);
+      return;
+    }
+    final s = ref.read(usableSessionsProvider).where((x) => x.account == target).firstOrNull;
+    if (s == null) return;
+    setState(() => _resolving = true);
+    UserProfile? found;
+    try {
+      final session = ref.read(pluginRegistryProvider).session(s);
+      final host = u.account.instance.toLowerCase() == target.instance.toLowerCase() ? null : u.account.instance;
+      found = await session.userByHandle(u.handle, host: host);
+    } catch (e) {
+      debugPrint('user switch ${u.key} → $target: $e');
+    }
+    if (!mounted) return;
+    setState(() => _resolving = false);
+    if (found == null) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.usersNotFoundOnAccount('$target'))));
+      return;
+    }
+    ref.read(userAccountSwitchProvider.notifier).set(_switchKey, (userId: found.summary.id, account: target.key));
+  }
+
+  /// 元のサーバーで表示 (D-724): その人のサーバーのアカウントがあればそれに切り替え、無ければ外のブラウザでプロフィール。
+  Future<void> _showOnOrigin(UserSummary u) async {
+    final there = ref.read(usableSessionsProvider).where((s) => s.account.instance.toLowerCase() == u.account.instance.toLowerCase()).firstOrNull;
+    if (there != null) return _switchTo(u, there.account);
+    await ref.read(externalUrlLauncherProvider)(Uri.https(u.account.instance, '/@${u.handle}'));
+  }
+
+  /// アカウントの key(`kind:instance:handle`)→ AccountId。ログイン中のものはそのまま、ほかは key を読む。
+  AccountId? _accountOf(String k) {
+    final known = ref.read(usableSessionsProvider).where((s) => s.account.key == k).firstOrNull?.account;
+    if (known != null) return known;
+    final parts = k.split(':');
+    if (parts.length < 3) return null;
+    final kind = SnsKind.values.asNameMap()[parts.first];
+    return kind == null ? null : AccountId(kind: kind, instance: parts.sublist(1, parts.length - 1).join(':'), handle: parts.last);
+  }
+
+  /// その人のサーバーが、いま見ているアカウントのサーバーと違うか。
+  bool _isRemote(UserSummary? u) {
+    if (u == null) return false;
+    final viewing = _acct == null ? null : _accountOf(_acct!);
+    return viewing != null && u.account.instance.isNotEmpty && u.account.instance.toLowerCase() != viewing.instance.toLowerCase();
+  }
+
   /// 自己紹介と項目の絵文字 (D-703): 閲覧中のサーバーの絵文字に、その人が持ってきた絵文字(リモートの人の分)を重ねる。
   Map<String, Uri?> _emojisOf(UserSummary u) {
     final server = ref.watch(emojiCacheProvider);
@@ -137,7 +197,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
       tabLabel: label,
       query: _queries[f]!,
       chartHeld: _chartHeld,
-      postsKey: (id: p.summary.id, filter: f, account: widget.accountKey),
+      postsKey: (id: p.summary.id, filter: f, account: _acct),
       column: fowColumnOf(context),
       hasPinned: f == UserPostsFilter.posts && p.pinnedPosts.isNotEmpty,
     );
@@ -148,8 +208,10 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final acct = widget.accountKey; // 引いたアカウントで展開 (D-155 / D-469)
-    final profile = ref.watch(userProfileProvider((id: widget.userId, account: acct)));
+    // 切り替えたアカウント (D-724): ほかのカラムの同じ画面と同じものを見る。
+    ref.watch(userAccountSwitchProvider.select((m) => m[_switchKey]));
+    final acct = _acct; // 引いたアカウントで展開 (D-155 / D-469)
+    final profile = ref.watch(userProfileProvider((id: _userId, account: acct)));
     final me = ref.watch(currentUserProvider);
     // 見ているアカウント = このページを引いたセッションのアカウント (D-421。総合表示でも、そのアカウントの自分のページは「自分」)。
     final viewer = ref.watch(viewerForAccountProvider(acct));
@@ -164,8 +226,29 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
       appBar: RasqPageHeader(
         title: title,
         onMore: () => _userMenu(context, manager, profile.value?.summary ?? widget.initial, profile.value, theme: pageTheme),
+        // どのアカウントで見ているか / 切り替え (D-724、投稿の詳細と同じ)。
+        leading: (profile.value?.summary ?? widget.initial) == null
+            ? null
+            : HeaderAccountButton(
+                key: const ValueKey('user.accountButton'),
+                id: 'user.account',
+                account: acct == null ? null : _accountOf(acct),
+                size: RasqSizes.avatarSm,
+                busy: _resolving,
+                marked: [if (widget.accountKey case final k?) ?_accountOf(k)],
+                markLabel: context.l10n.postDetailOpenedAccount,
+                onPick: (a) => _switchTo(profile.value?.summary ?? widget.initial!, a),
+              ),
         // DM のボタン (2026-11-26): 自分のページ以外で、DM を送れる SNS のとき。
         actions: [
+          // 元のサーバーで表示 (D-724): ほかのサーバーの人のときだけ。
+          if (_isRemote(profile.value?.summary ?? widget.initial))
+            RasqIconButton(
+              key: const ValueKey('user.showOnOrigin'),
+              icon: Icons.travel_explore,
+              tooltip: context.l10n.usersShowOnOrigin((profile.value?.summary ?? widget.initial)!.account.instance),
+              onPressed: () => _showOnOrigin(profile.value?.summary ?? widget.initial!),
+            ),
           if (_canDm(profile.value?.summary ?? widget.initial))
             RasqIconButton(
               key: const ValueKey('user.dm'),
@@ -180,7 +263,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
         error: (e, _) {
           final code = e is SnsApiException ? e.code : ErrorCode.internalServerError.copyWith(message: '$e');
           if (code.code == '404' || code.code == '400') return const _NoHit();
-          return RasqErrorView(code: code, onRetry: () => ref.invalidate(userProfileProvider((id: widget.userId, account: acct))), retryLabel: context.l10n.usersReload);
+          return RasqErrorView(code: code, onRetry: () => ref.invalidate(userProfileProvider((id: _userId, account: acct))), retryLabel: context.l10n.usersReload);
         },
         data: (p) {
           final isSelf = isViewerSelf(p.summary, viewer, me: me, viewerId: ref.watch(viewerUserIdProvider(acct)));
@@ -273,7 +356,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
     final l10n = context.l10n;
     final box = context.findRenderObject() as RenderBox?;
     final anchor = box == null ? const Rect.fromLTWH(0, 80, 1, 1) : Rect.fromLTWH(box.size.width - 48, 56, 40, 40);
-    final acct = widget.accountKey;
+    final acct = _acct;
     // このページを開いているアカウント (D-155 / D-421)。RASQ リストの項目の id も、ミュート / ブロック / 報告も、このサーバーのもの。
     final viewer = ref.read(viewerForAccountProvider(acct));
     final st = viewer == null ? const FollowState() : ref.read(followStateProvider.notifier).of(viewer.key, followUserKey(viewer, u.id));
@@ -354,8 +437,8 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
   /// DM を送れるか: 自分ではなく、DM のある SNS(Bluesky 以外)。
   bool _canDm(UserSummary? u) {
     if (u == null || u.account.kind == SnsKind.bluesky) return false;
-    final viewer = ref.read(viewerForAccountProvider(widget.accountKey));
-    return viewer == null || isViewerSelf(u, viewer, me: ref.read(currentUserProvider), viewerId: ref.read(viewerUserIdProvider(widget.accountKey))) == false;
+    final viewer = ref.read(viewerForAccountProvider(_acct));
+    return viewer == null || isViewerSelf(u, viewer, me: ref.read(currentUserProvider), viewerId: ref.read(viewerUserIdProvider(_acct))) == false;
   }
 
   /// この人との DM のルームへ(あれば今のルーム)。
@@ -513,3 +596,20 @@ class _NoHit extends StatelessWidget {
     ]);
   }
 }
+
+/// ユーザーのページで切り替えたアカウント (D-724): 開いたときの `userId@account` → そのアカウントでの (userId, account)。
+class UserAccountSwitch extends Notifier<Map<String, ({String userId, String account})>> {
+  @override
+  Map<String, ({String userId, String account})> build() => const {};
+
+  void set(String key, ({String userId, String account})? v) {
+    final next = {...state}..remove(key);
+    if (v != null) next[key] = v;
+    while (next.length > 100) {
+      next.remove(next.keys.first);
+    }
+    state = next;
+  }
+}
+
+final userAccountSwitchProvider = NotifierProvider<UserAccountSwitch, Map<String, ({String userId, String account})>>(UserAccountSwitch.new);

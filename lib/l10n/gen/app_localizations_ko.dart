@@ -21658,6 +21658,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get usersReload => '새로고침';
 
   @override
+  String usersNotFoundOnAccount(String account) {
+    return '$account에서 이 사용자를 찾을 수 없습니다';
+  }
+
+  @override
+  String usersShowOnOrigin(String host) {
+    return '원래 서버($host)에서 보기';
+  }
+
+  @override
   String get usersFollowRequestsEmpty => '팔로우 요청이 없습니다';
 
   @override

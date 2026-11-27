@@ -22511,6 +22511,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usersReload => 'Reload';
 
   @override
+  String usersNotFoundOnAccount(String account) {
+    return 'Couldn\'t find this user on $account';
+  }
+
+  @override
+  String usersShowOnOrigin(String host) {
+    return 'Show on the original server ($host)';
+  }
+
+  @override
   String get usersFollowRequestsEmpty => 'No follow requests';
 
   @override

@@ -5985,6 +5985,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'usersMenuUnblock': [],
     'usersMenuUnmute': [],
     'usersNotFound': [],
+    'usersNotFoundOnAccount': ['account'],
     'usersPageTabClips': [],
     'usersPageTabMedia': [],
     'usersPageTabNotes': [],
@@ -5997,6 +5998,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'usersReportConfirmTitle': ['name'],
     'usersRestrictedHint': [],
     'usersRestrictedTitle': [],
+    'usersShowOnOrigin': ['host'],
     'vcBarCaptions': [],
     'vcBarFullscreen': [],
     'vcBarMic': [],
@@ -24315,6 +24317,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get usersNotFound => RasqLangOverride.text(localeName, domain, 'usersNotFound') ?? base.usersNotFound;
 
   @override
+  String usersNotFoundOnAccount(String account) => RasqLangOverride.text(localeName, domain, 'usersNotFoundOnAccount', {'account': account}) ?? base.usersNotFoundOnAccount(account);
+
+  @override
   String get usersPageTabClips => RasqLangOverride.text(localeName, domain, 'usersPageTabClips') ?? base.usersPageTabClips;
 
   @override
@@ -24349,6 +24354,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get usersRestrictedTitle => RasqLangOverride.text(localeName, domain, 'usersRestrictedTitle') ?? base.usersRestrictedTitle;
+
+  @override
+  String usersShowOnOrigin(String host) => RasqLangOverride.text(localeName, domain, 'usersShowOnOrigin', {'host': host}) ?? base.usersShowOnOrigin(host);
 
   @override
   String get vcBarCaptions => RasqLangOverride.text(localeName, domain, 'vcBarCaptions') ?? base.vcBarCaptions;

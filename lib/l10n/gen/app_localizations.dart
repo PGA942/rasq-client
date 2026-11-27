@@ -35770,6 +35770,18 @@ abstract class AppLocalizations {
   /// **'再読み込み'**
   String get usersReload;
 
+  /// ユーザーのページでアカウントを切り替えたが見つからない
+  ///
+  /// In ja, this message translates to:
+  /// **'{account} ではこの人を見つけられませんでした'**
+  String usersNotFoundOnAccount(String account);
+
+  /// ユーザーのページのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'元のサーバー({host})で表示'**
+  String usersShowOnOrigin(String host);
+
   /// フォロー申請が無いとき
   ///
   /// In ja, this message translates to:

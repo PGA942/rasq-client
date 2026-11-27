@@ -21331,6 +21331,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usersReload => '重新加载';
 
   @override
+  String usersNotFoundOnAccount(String account) {
+    return '在 $account 上找不到此用户';
+  }
+
+  @override
+  String usersShowOnOrigin(String host) {
+    return '在原服务器($host)上显示';
+  }
+
+  @override
   String get usersFollowRequestsEmpty => '没有关注请求';
 
   @override
@@ -43439,6 +43449,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get usersReload => '重新載入';
+
+  @override
+  String usersNotFoundOnAccount(String account) {
+    return '在 $account 上找不到此使用者';
+  }
+
+  @override
+  String usersShowOnOrigin(String host) {
+    return '在原伺服器($host)上顯示';
+  }
 
   @override
   String get usersFollowRequestsEmpty => '沒有追蹤請求';

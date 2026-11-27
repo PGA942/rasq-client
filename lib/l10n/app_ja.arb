@@ -21285,6 +21285,24 @@
   "@usersReload": {
     "description": "読み込みに失敗したときのやり直しのボタン"
   },
+  "usersNotFoundOnAccount": "{account} ではこの人を見つけられませんでした",
+  "@usersNotFoundOnAccount": {
+    "description": "ユーザーのページでアカウントを切り替えたが見つからない",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "usersShowOnOrigin": "元のサーバー({host})で表示",
+  "@usersShowOnOrigin": {
+    "description": "ユーザーのページのボタン",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "usersFollowRequestsEmpty": "フォロー申請はありません",
   "@usersFollowRequestsEmpty": {
     "description": "フォロー申請が無いとき"
