@@ -44,6 +44,8 @@ import 'compose_target.dart';
 import 'media_file_pick.dart';
 import 'media_drop.dart';
 import 'drafts_fow.dart';
+import '../ads/export_ad.dart' show ExportAdSlot, exportAdAllowedProvider, exportAdConfigProvider, exportAdNetworkProvider, exportAdSdkProvider;
+import '../plugins/media_plugin_panel.dart' show MediaExportJob;
 import 'emoji_picker_fow.dart';
 import 'mfm_picker_fow.dart';
 import '../../backend/orgate_client.dart';
@@ -128,13 +130,17 @@ Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager ma
   // タブ切替・別投稿へ移動)を検知したら自動で消滅する。
   void onNavigate() => manager.close(composerFowId, reason: OverlayCloseReason.discard);
   if (stick) router.routerDelegate.addListener(onNavigate);
+  // 動画を裏で書き出している間は、後ろを触れる(ほかの画面を見られる、D-742)。
+  final barrier = ValueNotifier<bool>(true);
   try {
     final res = await manager.showFow<Post>(
       id: composerFowId,
       spec: spec,
+      barrierEnabled: barrier,
       builder: (ctx, handle) => _ComposerBody(
         target: target,
         spec: spec,
+        exportBarrier: barrier,
         resident: resident,
         initialText: initialText,
         initialPostAs: postAs,
@@ -149,6 +155,8 @@ Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager ma
   } finally {
     if (stick) router.routerDelegate.removeListener(onNavigate);
     manager.closeOwnedBy(composerFowId);
+    manager.close(composerDraftsFowId); // 子にしていない下書きの FOW (D-740)
+    barrier.dispose();
     // 閉じたときのカラム(壁付けにしていたら知らせない)。
     if (spec.pinnedWall == 0) onClosedInColumn?.call(spec.columnIndex);
   }
@@ -354,8 +362,12 @@ class _ComposerBody extends ConsumerStatefulWidget {
     this.column = 0,
     this.hostSpec,
     this.onFitHeight,
+    this.exportBarrier,
   });
   final ComposeTarget target;
+
+  /// FOW の後ろを覆うか (D-742): 裏で書き出している間は false(ほかの画面を見られる)。
+  final ValueNotifier<bool>? exportBarrier;
 
   /// [EmbeddedComposer] の項目 (D-421)。FOW として開くときは既定のまま。
   final Widget? targetPreview;
@@ -392,6 +404,13 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   PollDraft? _poll;
   final List<_Attachment> _files = [];
   bool _busy = false;
+
+  /// 裏で書き出している添付 → 進み具合(0〜1、分からなければ null)(D-742)。
+  final Map<_Attachment, ValueNotifier<double?>> _exporting = {};
+
+  /// 書き出しの間、小さく畳んでいる(stick)か。
+  bool _exportCollapsed = false;
+  double? _heightBeforeExport;
 
   /// テキスト加工プラグイン (D-167): 本文変化のデバウンスと入力欄トークン。
   Timer? _textPluginTimer;
@@ -580,6 +599,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   /// build 毎に呼ぶ(冪等)。レイアウト後に「全部をピッタリ表示できる」
   /// 高さを実測し、高さ段階(heightStops)と現在高さへ反映する。
   void _scheduleStickFit() {
+    if (_exportCollapsed) return; // 書き出しの間は畳んだ高さのまま (D-742)
     final spec = widget.spec;
     if (spec == null) {
       if (widget.onFitHeight != null) WidgetsBinding.instance.addPostFrameCallback((_) => _reportFit());
@@ -842,19 +862,115 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     // 動画は ExEdit モード (D-713) へも: 加工の画面の「ExEdit で編集」で閉じて、レイヤーのタイムラインで編集する。
     final isVideo = (a.mimeType ?? '').startsWith('video/');
     var toExEdit = false;
-    var result = await context.pushProMediaEditor(bytes: a.bytes, name: a.name, mimeType: a.mimeType ?? 'image/png', extraActions: [
+    var result = await context.pushProMediaEditor(bytes: a.bytes, name: a.name, mimeType: a.mimeType ?? 'image/png', deferVideo: true, extraActions: [
       if (isVideo)
         ProEditorExtraAction(id: 'exedit', label: context.l10n.exEditOpenFromEditor, icon: Icons.view_timeline_outlined, onTap: (editor) {
           toExEdit = true;
           editor.close();
         }),
     ]);
-    if (toExEdit && mounted) result = await context.pushExEdit(bytes: a.bytes, name: a.name);
+    if (toExEdit && mounted) result = await context.pushExEdit(bytes: a.bytes, name: a.name, defer: true);
     final edited = result;
     if (!mounted || edited == null) return;
+    // 動画の書き出しは裏で (D-742): 待つ間はコンポーザーを畳んで、ほかの画面を見られる。
+    if (edited.job case final job?) return _runExport(a, job);
     final i = _files.indexOf(a);
     if (i < 0) return;
     setState(() => _files[i] = _Attachment(bytes: edited.bytes, name: edited.name ?? a.name, mimeType: edited.mimeType)..sensitive = a.sensitive);
+  }
+
+  /// 動画を裏で書き出す (D-742、ユーザー指定 2026-11-27「動画系の変換 / 書き出し中に、コンポーザーを stick にしてほかの画面を
+  /// 見られるように。そのタイルに小さい広告、変換の始めに全画面の広告」): 始めに全画面の広告(出せるときだけ、書き出しは待たない)、
+  /// コンポーザーは小さく畳んで後ろを触れるように(進み具合と小さな広告のタイル、押すと開く)。終わったら添付を差し替えて開き直す。
+  /// 失敗したら元の添付のまま知らせる。書き出しの間は送れない。
+  Future<void> _runExport(_Attachment a, MediaExportJob job) async {
+    final progress = ValueNotifier<double?>(null);
+    setState(() => _exporting[a] = progress);
+    _collapseForExport();
+    unawaited(_showExportStartAd());
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l = context.l10n;
+    try {
+      final r = await job((v) => progress.value = v);
+      if (!mounted) return;
+      final i = _files.indexOf(a);
+      if (i >= 0) setState(() => _files[i] = _Attachment(bytes: r.bytes, name: r.name ?? a.name, mimeType: r.mimeType)..sensitive = a.sensitive);
+      messenger?.showSnackBar(SnackBar(content: Text(l.composeMediaExportDone)));
+    } catch (e) {
+      debugPrint('composer export: $e');
+      messenger?.showSnackBar(SnackBar(content: Text(l.composeMediaExportFailed('$e'))));
+    } finally {
+      progress.dispose();
+      if (mounted) {
+        setState(() => _exporting.remove(a));
+        if (_exporting.isEmpty) _expandFromExport();
+      }
+    }
+  }
+
+  /// 書き出しの始めの全画面の広告 (D-742)。見守り中・出せない端末では出さない。
+  Future<void> _showExportStartAd() async {
+    if (!ref.read(exportAdAllowedProvider)) return;
+    final network = ref.read(exportAdNetworkProvider);
+    if (network == null) return;
+    final sdk = ref.read(exportAdSdkProvider);
+    try {
+      if (await sdk.loadFullscreen(network: network, config: ref.read(exportAdConfigProvider))) await sdk.showFullscreen();
+    } catch (_) {}
+  }
+
+  /// 小さく畳む: 後ろを触れるように(バリアを外す)して、いちばん低い高さへ。
+  void _collapseForExport() {
+    if (_exportCollapsed) return;
+    final spec = widget.spec;
+    _heightBeforeExport = spec?.heightFactor.value;
+    setState(() => _exportCollapsed = true);
+    if (spec != null) spec.heightFactor.value = spec.minHeightFactor;
+    widget.exportBarrier?.value = false;
+    ref.read(overlayManagerProvider).requestRebuild();
+  }
+
+  /// 開き直す(タイルを押した / 書き出しが終わった)。書き出し中に開いたら、後ろはまた覆う(送れないのは同じ)。
+  void _expandFromExport() {
+    if (!_exportCollapsed) return;
+    final spec = widget.spec;
+    setState(() => _exportCollapsed = false);
+    if (spec != null && _heightBeforeExport != null) spec.heightFactor.value = _heightBeforeExport!;
+    widget.exportBarrier?.value = true;
+    ref.read(overlayManagerProvider).requestRebuild();
+  }
+
+  /// 畳んだときのタイル: 書き出しの進み具合・「開く」・小さな広告(フッターのバナー)。
+  Widget _exportStick(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final progress = _exporting.values.firstOrNull;
+    return Material(
+      type: MaterialType.transparency,
+      child: SingleChildScrollView(
+        key: const ValueKey('composer.export.stick'),
+        padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.sm),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Icon(Icons.movie_creation_outlined, size: 20, color: scheme.primary),
+            const SizedBox(width: RasqSpacing.sm),
+            Expanded(child: Text(l.composeMediaExportRunning, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis)),
+            TextButton(key: const ValueKey('composer.export.open'), onPressed: _expandFromExport, child: Text(l.composeMediaExportOpen)),
+          ]),
+          if (progress != null)
+            ValueListenableBuilder<double?>(
+              valueListenable: progress,
+              builder: (_, v, _) => Row(children: [
+                Expanded(child: LinearProgressIndicator(key: const ValueKey('composer.export.progress'), value: v)),
+                const SizedBox(width: RasqSpacing.sm),
+                Text(v == null ? '…' : '${(v * 100).round()}%', style: RasqTypography.caption),
+              ]),
+            ),
+          const SizedBox(height: RasqSpacing.xs),
+          const Center(child: ExportAdSlot(key: ValueKey('composer.export.ad'), maxHeight: 60)),
+        ]),
+      ),
+    );
   }
 
   /// 本文の変化をテキスト加工プラグインへ (D-167、CONTRACT §2.3)。200ms デバウンス。
@@ -1862,6 +1978,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   bool get _canSend {
     // RASQ に投稿する / 返すときは SNS のセッションが無くてもよい (D-421)。
     if (_busy || (_session == null && !_rasqTarget)) return false;
+    // 書き出しが終わるまで送らない (D-742)。
+    if (_exporting.isNotEmpty) return false;
     final hasText = _text.text.trim().isNotEmpty;
     final hasMedia = _files.isNotEmpty;
     final pollOk = _poll == null || _poll!.isValid;
@@ -2259,6 +2377,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
 
   @override
   Widget build(BuildContext context) {
+    // 裏で書き出している間は小さく畳んだタイル (D-742)。
+    if (_exportCollapsed) return _exportStick(context);
     final scheme = Theme.of(context).colorScheme;
     final tokens = RasqTokens.of(context);
     // 投稿先 (D-089): バンドルタイルで選んだ(またはポスト先ノードが
@@ -2476,13 +2596,28 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                     final a = _files[i];
                     final tile = Padding(
                       padding: EdgeInsets.only(right: i == _files.length - 1 ? 0 : 8),
-                      child: _AttachmentTile(
-                        a: a,
-                        onRemove: () => setState(() => _files.remove(a)),
-                        onToggleSensitive: () => setState(() => a.sensitive = !a.sensitive),
-                        // プラグインで加工 (D-167): スロット `composer.media` の登録があるときだけ。
-                        onEdit: () => _editAttachment(a),
-                      ),
+                      // 書き出し中 (D-742): 進み具合を重ね、触れないように。
+                      child: _exporting[a] != null
+                          ? Stack(key: ValueKey('composer.attachment.exporting.$i'), children: [
+                              IgnorePointer(child: _AttachmentTile(a: a, onRemove: () {}, onToggleSensitive: () {})),
+                              Positioned.fill(
+                                child: ValueListenableBuilder<double?>(
+                                  valueListenable: _exporting[a]!,
+                                  builder: (_, v, _) => Container(
+                                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
+                                    alignment: Alignment.center,
+                                    child: SizedBox(width: 32, height: 32, child: CircularProgressIndicator(value: v, color: Colors.white, strokeWidth: 3)),
+                                  ),
+                                ),
+                              ),
+                            ])
+                          : _AttachmentTile(
+                              a: a,
+                              onRemove: () => setState(() => _files.remove(a)),
+                              onToggleSensitive: () => setState(() => a.sensitive = !a.sensitive),
+                              // プラグインで加工 (D-167): スロット `composer.media` の登録があるときだけ。
+                              onEdit: () => _editAttachment(a),
+                            ),
                     );
                     return reorderDragListener(key: ObjectKey(a), index: i, child: tile);
                   },

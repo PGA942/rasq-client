@@ -114,6 +114,18 @@ class ExEditParam {
     return copyWith(mids: [...mids]..insert(at, ExEditKey(t, v, curve: segCurve)), animated: true);
   }
 
+  /// オブジェクトの制御点 [points] に揃える(変化させ始めたとき): 足りない点は、そこでのいまの値で足し、無い点は消す。
+  ExEditParam syncedTo(List<double> points, {Map<String, List<double>> curves = const {}}) {
+    var p = this;
+    for (final k in mids) {
+      if (!points.any((t) => (t - k.t).abs() < 0.005)) p = p.copyWith(mids: [for (final x in p.mids) if (x != k) x]);
+    }
+    for (final t in points) {
+      if (!p.mids.any((k) => (k.t - t).abs() < 0.005)) p = p.addMidAt(t, curves: curves);
+    }
+    return p;
+  }
+
   ExEditParam _setMid(int i, ExEditKey Function(ExEditKey) f) => copyWith(mids: [for (var j = 0; j < mids.length; j++) j == i ? f(mids[j]) : mids[j]]);
 }
 
@@ -163,6 +175,7 @@ class ExEditObject {
     this.speed = 1,
     this.effects = const [],
     this.groupLayers = 1,
+    this.points = const [],
   });
 
   final String id;
@@ -216,6 +229,82 @@ class ExEditObject {
   /// グループ: 下の何レイヤーにかけるか(1〜)。
   final int groupLayers;
 
+  /// 制御点 (D-737、ユーザー指定 2026-11-27「帯の長押しで制御点の追加 / 削除」、AviUtl の中間点): オブジェクトの中の位置(0〜1、
+  /// 両端は除く、昇順)。オブジェクトを区間に分け、変化させるパラメーターはどれも同じ点で区切る(点ごとの値は [ExEditParam.mids])。
+  final List<double> points;
+
+  /// 区間の数(制御点 + 1)。
+  int get segmentCount => points.length + 1;
+
+  /// 区間 [i] の始まりと終わり(0〜1)。
+  (double, double) segmentBounds(int i) {
+    final k = i.clamp(0, points.length);
+    return (k == 0 ? 0.0 : points[k - 1], k == points.length ? 1.0 : points[k]);
+  }
+
+  /// 進み [progress] の区間。
+  int segmentAt(double progress) {
+    var i = 0;
+    while (i < points.length && progress >= points[i]) {
+      i++;
+    }
+    return i;
+  }
+
+  /// 位置 [t] に制御点を足す: 変化させているパラメーターには、そこでのいまの値の中間点を入れる。両端・すでにある点の近くには足さない。
+  ExEditObject withPoint(double t, {Map<String, List<double>> curves = const {}}) {
+    if (t <= 0.01 || t >= 0.99 || points.any((x) => (x - t).abs() < 0.01)) return this;
+    return copyWith(
+      points: [...points, t]..sort(),
+      effects: [
+        for (final e in effects)
+          e.copyWith(params: {for (final p in e.params.entries) p.key: p.value.animated ? p.value.addMidAt(t, curves: curves) : p.value}),
+      ],
+    );
+  }
+
+  /// 位置 [t] の制御点(± [tolerance])を消す。パラメーターの同じ位置の中間点も消す。
+  ExEditObject withoutPoint(double t, {double tolerance = 0.01}) {
+    final hit = points.where((x) => (x - t).abs() <= tolerance).firstOrNull;
+    if (hit == null) return this;
+    return copyWith(
+      points: [for (final x in points) if (x != hit) x],
+      effects: [
+        for (final e in effects)
+          e.copyWith(params: {
+            for (final p in e.params.entries) p.key: p.value.copyWith(mids: [for (final k in p.value.mids) if ((k.t - hit).abs() > 0.005) k]),
+          }),
+      ],
+    );
+  }
+
+  /// 別の id で写す(貼り付け・複製)。
+  ExEditObject duplicate(String newId, {int? layer, Duration? start}) => ExEditObject(
+        id: newId,
+        kind: kind,
+        layer: layer ?? this.layer,
+        start: start ?? this.start,
+        length: length,
+        path: path,
+        name: name,
+        sourceIn: sourceIn,
+        sourceLength: sourceLength,
+        opacity: opacity,
+        x: x,
+        y: y,
+        scale: scale,
+        volume: volume,
+        audioSplit: audioSplit,
+        chromaKey: chromaKey,
+        brightness: brightness,
+        contrast: contrast,
+        saturation: saturation,
+        speed: speed,
+        effects: effects,
+        groupLayers: groupLayers,
+        points: points,
+      );
+
   Duration get end => start + length;
 
   /// [at] でのオブジェクトの中の進み(0〜1)。
@@ -252,6 +341,7 @@ class ExEditObject {
     double? speed,
     List<ExEditEffect>? effects,
     int? groupLayers,
+    List<double>? points,
   }) =>
       ExEditObject(
         id: id,
@@ -277,6 +367,7 @@ class ExEditObject {
         speed: speed ?? this.speed,
         effects: effects ?? this.effects,
         groupLayers: groupLayers ?? this.groupLayers,
+        points: points ?? this.points,
       );
 
   ExEditObject withEffect(ExEditEffect e) => copyWith(effects: [for (final x in effects) x.id == e.id ? e : x]);

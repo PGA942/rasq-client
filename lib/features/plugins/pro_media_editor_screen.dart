@@ -71,7 +71,7 @@ import 'svg_paint_editor.dart';
 ///   SVG で `media.edit` に渡し、返った SVG(消毒する)で紙を描き直す。閉じると `media.editor.open` なら [SvgPaintResult](保存)か
 ///   null(やめた)、添付の SVG なら [MediaEditResult]。ページ型プラグインの「みんなで落書き」(plugin-sample custom-plugin-paint)が使う。
 class ProMediaEditorArgs {
-  const ProMediaEditorArgs({required this.bytes, required this.name, required this.mimeType, this.extraActions = const [], this.avoidFows = false, this.cropAspectRatio})
+  const ProMediaEditorArgs({required this.bytes, required this.name, required this.mimeType, this.extraActions = const [], this.avoidFows = false, this.cropAspectRatio, this.deferVideo = false})
       : svgAspect = null,
         svg = null,
         svgTitle = null;
@@ -84,6 +84,7 @@ class ProMediaEditorArgs {
         extraActions = const [],
         avoidFows = false,
         cropAspectRatio = null,
+        deferVideo = false,
         svgAspect = aspect,
         svgTitle = title;
 
@@ -103,6 +104,9 @@ class ProMediaEditorArgs {
 
   /// 全画面のメディア表示と同じく、出ている FOW(編集の FOW など)の逆サイドへ面を寄せる (D-413: Swing の編集の段)。
   final bool avoidFows;
+
+  /// 動画の書き出しを呼んだ側で裏で走らせる (D-742、コンポーザー): 書き出しを待たずに閉じ、[MediaEditResult.deferred] を返す。
+  final bool deferVideo;
   final String name;
   final String mimeType;
 
@@ -942,20 +946,52 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       _finish(MediaEditResult(bytes: widget.args.bytes, mimeType: widget.args.mimeType, name: widget.args.name));
       return;
     }
+    pve.VideoRenderData buildData() => pve.VideoRenderData(
+          id: 'rasq-${DateTime.now().microsecondsSinceEpoch}',
+          videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(f.path))],
+          imageLayers: [if (p.layers.isNotEmpty) pve.ImageLayer(image: pve.EditorLayerImage.memory(p.image))],
+          blur: p.blur,
+          colorFilters: proVideoColorFilters(p),
+          startTime: p.startTime,
+          endTime: p.endTime,
+          transform: proVideoExportTransform(p),
+          enableAudio: _video?.isAudioEnabled ?? true,
+          outputFormat: pve.VideoOutputFormat.mp4,
+          bitrate: m.bitrate,
+        );
+    final outName = () {
+      final n = widget.args.name;
+      final dot = n.lastIndexOf('.');
+      return '${dot > 0 ? n.substring(0, dot) : n}.mp4';
+    }();
+    // コンポーザーから開いたとき (D-742): 書き出しを待たずに閉じ、コンポーザーが裏で書き出す(stick にして、ほかの画面を見られる)。
+    // 動くオブジェクト(加工の画面が要る)と音声は、今まで通りここで。
+    final hasMoving = p.layers.any((l) => l is WidgetLayer && _motionPosts.containsKey(l.meta?['rasqPostVideo']));
+    if (widget.args.deferVideo && !_isAudio && !hasMoving) {
+      final data = buildData();
+      _videoFile = null; // 元のファイルは書き出しが使い終えてから消す(画面を閉じても消さない)
+      _finish(MediaEditResult.deferred(
+        mimeType: 'video/mp4',
+        name: outName,
+        job: (onProgress) async {
+          StreamSubscription<pve.ProgressModel>? sub;
+          try {
+            onProgress(0);
+            try {
+              sub = data.progressStream.listen((e) => onProgress(e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
+            } catch (_) {}
+            final bytes = await pve.ProVideoEditor.instance.renderVideo(data);
+            return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
+          } finally {
+            await sub?.cancel();
+            _deleteQuietly(f);
+          }
+        },
+      ));
+      return;
+    }
     try {
-      final data = pve.VideoRenderData(
-        id: 'rasq-${DateTime.now().microsecondsSinceEpoch}',
-        videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(f.path))],
-        imageLayers: [if (p.layers.isNotEmpty) pve.ImageLayer(image: pve.EditorLayerImage.memory(p.image))],
-        blur: p.blur,
-        colorFilters: proVideoColorFilters(p),
-        startTime: p.startTime,
-        endTime: p.endTime,
-        transform: proVideoExportTransform(p),
-        enableAudio: _video?.isAudioEnabled ?? true,
-        outputFormat: pve.VideoOutputFormat.mp4,
-        bitrate: m.bitrate,
-      );
+      final data = buildData();
       _renderProgress.value = 0;
       StreamSubscription<pve.ProgressModel>? progress;
       Uint8List bytes;
@@ -980,9 +1016,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           if (!mounted) return;
         }
       }
-      final n = widget.args.name;
-      final dot = n.lastIndexOf('.');
-      _finish(MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: '${dot > 0 ? n.substring(0, dot) : n}.mp4'));
+      _finish(MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName));
     } catch (e) {
       // 失敗を黙って閉じない(変更が入らないまま戻ってしまう): 伝えて、加工画面に留まる。
       _renderFailed = true;

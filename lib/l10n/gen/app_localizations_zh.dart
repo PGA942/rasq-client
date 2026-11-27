@@ -2993,6 +2993,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeMediaExporting => '正在制作视频…';
 
   @override
+  String get composeMediaExportRunning => '正在导出视频(可以浏览其他页面)';
+
+  @override
+  String get composeMediaExportOpen => '打开';
+
+  @override
+  String get composeMediaExportDone => '视频导出完成';
+
+  @override
+  String composeMediaExportFailed(String error) {
+    return '无法导出视频: $error';
+  }
+
+  @override
   String get composeMediaHistoryEmpty => '没有最近的搜索（在搜索首页搜索后会显示在这里）';
 
   @override
@@ -4279,6 +4293,88 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exEditCurveSearchHint => '搜索变化方式';
+
+  @override
+  String get exEditPointAdd => '添加控制点(播放位置)';
+
+  @override
+  String get exEditPointRemove => '删除控制点(播放位置)';
+
+  @override
+  String get exEditCopy => '复制';
+
+  @override
+  String get exEditDuplicate => '创建副本';
+
+  @override
+  String get exEditPaste => '粘贴';
+
+  @override
+  String get exEditKindVideo => '视频';
+
+  @override
+  String get exEditKindAudio => '音频';
+
+  @override
+  String get exEditKindFilter => '滤镜';
+
+  @override
+  String get exEditKindShape => '图形';
+
+  @override
+  String get exEditKindGroup => '组控制';
+
+  @override
+  String exEditObjectTitle(String name, String kind) {
+    return '$name($kind)';
+  }
+
+  @override
+  String exEditRegion(int n, int count) {
+    return '区间 $n/$count';
+  }
+
+  @override
+  String get exEditRegionPrev => '上一区间';
+
+  @override
+  String get exEditRegionNext => '下一区间';
+
+  @override
+  String get exEditTransition => '过渡';
+
+  @override
+  String get exEditTransitionPick => '选择过渡';
+
+  @override
+  String get exEditNoTransition => '不变化';
+
+  @override
+  String get exEditNoTransitionDesc => '始终保持同一个值';
+
+  @override
+  String get exEditCurveDescLinear => '以恒定速度变化';
+
+  @override
+  String get exEditCurveDescAccel => '逐渐加快变化';
+
+  @override
+  String get exEditCurveDescDecel => '逐渐放慢变化';
+
+  @override
+  String get exEditCurveDescEaseIn => '慢慢开始,最后变快';
+
+  @override
+  String get exEditCurveDescEaseOut => '快速开始,慢慢停下';
+
+  @override
+  String get exEditCurveDescEaseInOut => '慢慢开始,慢慢停下';
+
+  @override
+  String get exEditMore => '更多';
+
+  @override
+  String get exEditRemove => '删除';
 
   @override
   String get headerHintFromHeader => '来自页眉';
@@ -25953,6 +26049,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get composeMediaExporting => '正在製作影片…';
 
   @override
+  String get composeMediaExportRunning => '正在匯出影片(可以瀏覽其他頁面)';
+
+  @override
+  String get composeMediaExportOpen => '開啟';
+
+  @override
+  String get composeMediaExportDone => '影片匯出完成';
+
+  @override
+  String composeMediaExportFailed(String error) {
+    return '無法匯出影片: $error';
+  }
+
+  @override
   String get composeMediaHistoryEmpty => '沒有最近的搜尋（在搜尋首頁搜尋後會顯示在這裡）';
 
   @override
@@ -27239,6 +27349,88 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditCurveSearchHint => '搜尋變化方式';
+
+  @override
+  String get exEditPointAdd => '新增控制點(播放位置)';
+
+  @override
+  String get exEditPointRemove => '刪除控制點(播放位置)';
+
+  @override
+  String get exEditCopy => '複製';
+
+  @override
+  String get exEditDuplicate => '建立副本';
+
+  @override
+  String get exEditPaste => '貼上';
+
+  @override
+  String get exEditKindVideo => '影片';
+
+  @override
+  String get exEditKindAudio => '音訊';
+
+  @override
+  String get exEditKindFilter => '濾鏡';
+
+  @override
+  String get exEditKindShape => '圖形';
+
+  @override
+  String get exEditKindGroup => '群組控制';
+
+  @override
+  String exEditObjectTitle(String name, String kind) {
+    return '$name($kind)';
+  }
+
+  @override
+  String exEditRegion(int n, int count) {
+    return '區間 $n/$count';
+  }
+
+  @override
+  String get exEditRegionPrev => '上一區間';
+
+  @override
+  String get exEditRegionNext => '下一區間';
+
+  @override
+  String get exEditTransition => '轉場';
+
+  @override
+  String get exEditTransitionPick => '選擇轉場';
+
+  @override
+  String get exEditNoTransition => '不變化';
+
+  @override
+  String get exEditNoTransitionDesc => '始終保持同一個值';
+
+  @override
+  String get exEditCurveDescLinear => '以固定速度變化';
+
+  @override
+  String get exEditCurveDescAccel => '逐漸加快變化';
+
+  @override
+  String get exEditCurveDescDecel => '逐漸放慢變化';
+
+  @override
+  String get exEditCurveDescEaseIn => '慢慢開始,最後變快';
+
+  @override
+  String get exEditCurveDescEaseOut => '快速開始,慢慢停下';
+
+  @override
+  String get exEditCurveDescEaseInOut => '慢慢開始,慢慢停下';
+
+  @override
+  String get exEditMore => '更多';
+
+  @override
+  String get exEditRemove => '刪除';
 
   @override
   String get headerHintFromHeader => '來自橫幅';

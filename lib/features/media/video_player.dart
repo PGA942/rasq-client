@@ -186,9 +186,12 @@ String fmtDuration(Duration d) {
 
 /// 動画の面(タップで再生 / 一時停止)。初期化前はサムネイル + くるくる、失敗は案内。
 class RasqVideoView extends StatelessWidget {
-  const RasqVideoView({super.key, required this.session, this.fit = BoxFit.contain, this.tapToggles = true});
+  const RasqVideoView({super.key, required this.session, this.fit = BoxFit.contain, this.tapToggles = true, this.showTime = true});
   final VideoSession session;
   final BoxFit fit;
+
+  /// 右下に再生位置を出すか (D-735)。
+  final bool showTime;
 
   /// 面のタップで再生 / 一時停止するか(全画面ビューワーはタップを FOW の開き直しに使うので false、D-203)。
   final bool tapToggles;
@@ -212,6 +215,19 @@ class RasqVideoView extends StatelessWidget {
         final face = Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
           Center(child: AspectRatio(aspectRatio: c.value.aspectRatio == 0 ? 16 / 9 : c.value.aspectRatio, child: VideoPlayer(c))),
           if (!c.value.isPlaying) const Icon(Icons.play_circle_fill, color: Colors.white70, size: 72),
+          // 右下に「いま / 全体」(D-735、ExEdit の見本と同じ)。
+          if (showTime)
+            Positioned(
+              right: 8,
+              bottom: 6,
+              child: IgnorePointer(
+                child: Text(
+                  '${fmtDuration(session.position)}/${fmtDuration(session.duration)}',
+                  key: const ValueKey('video.time'),
+                  style: RasqTypography.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w600, shadows: const [Shadow(color: Colors.black87, blurRadius: 4)]),
+                ),
+              ),
+            ),
         ]);
         if (!tapToggles) return face;
         return GestureDetector(key: const ValueKey('viewer.video.toggle'), onTap: session.toggle, child: face);

@@ -3189,6 +3189,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeMediaExporting => 'Making video…';
 
   @override
+  String get composeMediaExportRunning =>
+      'Exporting the video (you can browse other screens)';
+
+  @override
+  String get composeMediaExportOpen => 'Open';
+
+  @override
+  String get composeMediaExportDone => 'The video export finished';
+
+  @override
+  String composeMediaExportFailed(String error) {
+    return 'Couldn\'t export the video: $error';
+  }
+
+  @override
   String get composeMediaHistoryEmpty =>
       'No recent searches (searches from the search home will appear here)';
 
@@ -4519,6 +4534,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exEditCurveSearchHint => 'Search curves';
+
+  @override
+  String get exEditPointAdd => 'Add a control point (at playhead)';
+
+  @override
+  String get exEditPointRemove => 'Remove the control point (at playhead)';
+
+  @override
+  String get exEditCopy => 'Copy';
+
+  @override
+  String get exEditDuplicate => 'Duplicate';
+
+  @override
+  String get exEditPaste => 'Paste';
+
+  @override
+  String get exEditKindVideo => 'Video';
+
+  @override
+  String get exEditKindAudio => 'Audio';
+
+  @override
+  String get exEditKindFilter => 'Filter';
+
+  @override
+  String get exEditKindShape => 'Shape';
+
+  @override
+  String get exEditKindGroup => 'Group control';
+
+  @override
+  String exEditObjectTitle(String name, String kind) {
+    return '$name ($kind)';
+  }
+
+  @override
+  String exEditRegion(int n, int count) {
+    return 'Part $n/$count';
+  }
+
+  @override
+  String get exEditRegionPrev => 'Previous part';
+
+  @override
+  String get exEditRegionNext => 'Next part';
+
+  @override
+  String get exEditTransition => 'Transition';
+
+  @override
+  String get exEditTransitionPick => 'Choose a transition';
+
+  @override
+  String get exEditNoTransition => 'No change';
+
+  @override
+  String get exEditNoTransitionDesc => 'Keeps the same value';
+
+  @override
+  String get exEditCurveDescLinear => 'Changes at a constant speed';
+
+  @override
+  String get exEditCurveDescAccel => 'Speeds up as it goes';
+
+  @override
+  String get exEditCurveDescDecel => 'Slows down as it goes';
+
+  @override
+  String get exEditCurveDescEaseIn => 'Starts slow, ends fast';
+
+  @override
+  String get exEditCurveDescEaseOut => 'Starts fast, settles slowly';
+
+  @override
+  String get exEditCurveDescEaseInOut => 'Starts and ends slowly';
+
+  @override
+  String get exEditMore => 'More';
+
+  @override
+  String get exEditRemove => 'Delete';
 
   @override
   String get headerHintFromHeader => 'from header';

@@ -590,10 +590,9 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
     if (_gate(i) != _ViewerGate.open) return;
     final m = _mediaAt(i);
     if (m.type == MediaType.video) {
-      // 全画面表示プラグインが**オン**なら再生を止め(D-202 → D-326: 登録があるだけでは止めない = 自動再生)、
-      // サムネイルを渡す(再生中のフレームの取り出しは後段)。
+      // 全画面表示プラグインが**オン**でも止めない(D-202 → D-326 → D-735、ユーザー指定 2026-11-27「全画面表示になったときは自動再生」)。
+      // プラグインにはサムネイルを渡す(再生中のフレームの取り出しは後段)。
       if (!ref.read(viewerOverlayPluginsProvider).any((p) => _overlays.isOn(p.id))) return;
-      _session(i).hold = true;
       final thumb = m.thumbnailUrl;
       if (thumb != null) _overlays.ask(i, thumb);
       return;

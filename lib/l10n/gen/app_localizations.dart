@@ -4933,6 +4933,30 @@ abstract class AppLocalizations {
   /// **'動画にしています…'**
   String get composeMediaExporting;
 
+  /// 書き出し中に畳んだコンポーザーのタイル
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を書き出しています(ほかの画面を見られます)'**
+  String get composeMediaExportRunning;
+
+  /// 畳んだコンポーザーを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'開く'**
+  String get composeMediaExportOpen;
+
+  /// 書き出しが終わった知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'動画の書き出しが終わりました'**
+  String get composeMediaExportDone;
+
+  /// 書き出しの失敗
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を書き出せませんでした: {error}'**
+  String composeMediaExportFailed(String error);
+
   /// No description provided for @composeMediaHistoryEmpty.
   ///
   /// In ja, this message translates to:
@@ -6765,19 +6789,19 @@ abstract class AppLocalizations {
   /// ボタン
   ///
   /// In ja, this message translates to:
-  /// **'動画を足す'**
+  /// **'動画を追加'**
   String get exEditAddVideo;
 
   /// ボタン
   ///
   /// In ja, this message translates to:
-  /// **'音声を足す'**
+  /// **'音声を追加'**
   String get exEditAddAudio;
 
   /// ボタン
   ///
   /// In ja, this message translates to:
-  /// **'フィルタを足す'**
+  /// **'フィルタを追加'**
   String get exEditAddFilter;
 
   /// フィルタのオブジェクトの名前
@@ -6903,13 +6927,13 @@ abstract class AppLocalizations {
   /// ボタン
   ///
   /// In ja, this message translates to:
-  /// **'図形を足す'**
+  /// **'図形を追加'**
   String get exEditAddShape;
 
   /// ボタン
   ///
   /// In ja, this message translates to:
-  /// **'グループを足す'**
+  /// **'グループ制御を追加'**
   String get exEditAddGroup;
 
   /// 図形のオブジェクトの名前
@@ -6921,7 +6945,7 @@ abstract class AppLocalizations {
   /// グループのオブジェクトの名前
   ///
   /// In ja, this message translates to:
-  /// **'グループ'**
+  /// **'グループ制御'**
   String get exEditGroup;
 
   /// グループの設定
@@ -7181,6 +7205,162 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'変化のしかたを探す'**
   String get exEditCurveSearchHint;
+
+  /// 帯の長押しのメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'制御点を追加(再生位置)'**
+  String get exEditPointAdd;
+
+  /// 帯の長押しのメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'制御点を削除(再生位置)'**
+  String get exEditPointRemove;
+
+  /// 帯の長押しのメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'コピー'**
+  String get exEditCopy;
+
+  /// 帯 / 効果のメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'複製'**
+  String get exEditDuplicate;
+
+  /// 空いた所の長押しのメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'貼り付け'**
+  String get exEditPaste;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'動画'**
+  String get exEditKindVideo;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'音声'**
+  String get exEditKindAudio;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'フィルタ'**
+  String get exEditKindFilter;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'図形'**
+  String get exEditKindShape;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'グループ制御'**
+  String get exEditKindGroup;
+
+  /// オブジェクトの FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}({kind})'**
+  String exEditObjectTitle(String name, String kind);
+
+  /// 制御点で分けた区間
+  ///
+  /// In ja, this message translates to:
+  /// **'区間 {n}/{count}'**
+  String exEditRegion(int n, int count);
+
+  /// 区間の移動
+  ///
+  /// In ja, this message translates to:
+  /// **'前の区間'**
+  String get exEditRegionPrev;
+
+  /// 区間の移動
+  ///
+  /// In ja, this message translates to:
+  /// **'次の区間'**
+  String get exEditRegionNext;
+
+  /// 値の FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'トランジション'**
+  String get exEditTransition;
+
+  /// 値の FOW のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'トランジションを選択'**
+  String get exEditTransitionPick;
+
+  /// トランジションの一覧の先頭
+  ///
+  /// In ja, this message translates to:
+  /// **'変化なし'**
+  String get exEditNoTransition;
+
+  /// 変化なしの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ずっと同じ値です'**
+  String get exEditNoTransitionDesc;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'一定の速さで変わります'**
+  String get exEditCurveDescLinear;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'だんだん速く変わります'**
+  String get exEditCurveDescAccel;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'だんだんゆっくり変わります'**
+  String get exEditCurveDescDecel;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ゆっくり始まり、最後に速く'**
+  String get exEditCurveDescEaseIn;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'速く始まり、ゆっくり止まります'**
+  String get exEditCurveDescEaseOut;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ゆっくり始まり、ゆっくり止まります'**
+  String get exEditCurveDescEaseInOut;
+
+  /// 効果のノードの「…」
+  ///
+  /// In ja, this message translates to:
+  /// **'その他'**
+  String get exEditMore;
+
+  /// 帯 / 効果のメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get exEditRemove;
 
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///

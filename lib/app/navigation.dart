@@ -146,11 +146,13 @@ extension RasqNavigation on BuildContext {
 
   /// 添付の加工 (D-173): 基本 = pro_image_editor、プラグインはそこからバイパス。[cropAspectRatio](幅 / 高さ、D-598)を渡すと
   /// 切り抜きをその比率に固定する(プロフィールのアイコン / ヘッダー)。null = 今まで通り(自由)。
-  Future<MediaEditResult?> pushProMediaEditor({required Uint8List bytes, required String name, required String mimeType, List<ProEditorExtraAction> extraActions = const [], double? cropAspectRatio}) =>
-      push<MediaEditResult>(Routes.mediaEditorPro, extra: ProMediaEditorArgs(bytes: bytes, name: name, mimeType: mimeType, extraActions: extraActions, cropAspectRatio: cropAspectRatio));
+  /// [deferVideo] (D-742) = 動画の書き出しは呼んだ側で裏で(結果は [MediaEditResult.deferred] のことがある)。
+  Future<MediaEditResult?> pushProMediaEditor({required Uint8List bytes, required String name, required String mimeType, List<ProEditorExtraAction> extraActions = const [], double? cropAspectRatio, bool deferVideo = false}) =>
+      push<MediaEditResult>(Routes.mediaEditorPro, extra: ProMediaEditorArgs(bytes: bytes, name: name, mimeType: mimeType, extraActions: extraActions, cropAspectRatio: cropAspectRatio, deferVideo: deferVideo));
 
   /// ExEdit モード (D-713)。アプリのナビゲーターに積む(ルートに積むと FOW が画面の裏に出る、D-728)。
-  Future<MediaEditResult?> pushExEdit({required Uint8List bytes, required String name}) => push<MediaEditResult>(Routes.exEdit, extra: ExEditArgs(bytes: bytes, name: name));
+  /// [defer] (D-742) = 書き出しは呼んだ側で裏で(結果は [MediaEditResult.deferred])。
+  Future<MediaEditResult?> pushExEdit({required Uint8List bytes, required String name, bool defer = false}) => push<MediaEditResult>(Routes.exEdit, extra: ExEditArgs(bytes: bytes, name: name, defer: defer));
 
   /// トレンドTL。[account] (D-397) = そのアカウント(`AccountId.key`)で開く(トレンドを出したアカウント /
   /// 「別のアカウントで開く」)。null = 現在のアカウント。

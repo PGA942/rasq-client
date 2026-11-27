@@ -3038,6 +3038,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeMediaExporting => '동영상으로 만드는 중…';
 
   @override
+  String get composeMediaExportRunning => '동영상을 내보내는 중입니다(다른 화면을 볼 수 있습니다)';
+
+  @override
+  String get composeMediaExportOpen => '열기';
+
+  @override
+  String get composeMediaExportDone => '동영상 내보내기가 끝났습니다';
+
+  @override
+  String composeMediaExportFailed(String error) {
+    return '동영상을 내보내지 못했습니다: $error';
+  }
+
+  @override
   String get composeMediaHistoryEmpty => '최근 검색이 없습니다(검색 홈에서 검색하면 여기에 표시됩니다)';
 
   @override
@@ -4333,6 +4347,88 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get exEditCurveSearchHint => '변화 방식 검색';
+
+  @override
+  String get exEditPointAdd => '제어점 추가(재생 위치)';
+
+  @override
+  String get exEditPointRemove => '제어점 삭제(재생 위치)';
+
+  @override
+  String get exEditCopy => '복사';
+
+  @override
+  String get exEditDuplicate => '복제';
+
+  @override
+  String get exEditPaste => '붙여넣기';
+
+  @override
+  String get exEditKindVideo => '동영상';
+
+  @override
+  String get exEditKindAudio => '음성';
+
+  @override
+  String get exEditKindFilter => '필터';
+
+  @override
+  String get exEditKindShape => '도형';
+
+  @override
+  String get exEditKindGroup => '그룹 제어';
+
+  @override
+  String exEditObjectTitle(String name, String kind) {
+    return '$name($kind)';
+  }
+
+  @override
+  String exEditRegion(int n, int count) {
+    return '구간 $n/$count';
+  }
+
+  @override
+  String get exEditRegionPrev => '이전 구간';
+
+  @override
+  String get exEditRegionNext => '다음 구간';
+
+  @override
+  String get exEditTransition => '트랜지션';
+
+  @override
+  String get exEditTransitionPick => '트랜지션 선택';
+
+  @override
+  String get exEditNoTransition => '변화 없음';
+
+  @override
+  String get exEditNoTransitionDesc => '계속 같은 값입니다';
+
+  @override
+  String get exEditCurveDescLinear => '일정한 속도로 변합니다';
+
+  @override
+  String get exEditCurveDescAccel => '점점 빠르게 변합니다';
+
+  @override
+  String get exEditCurveDescDecel => '점점 느리게 변합니다';
+
+  @override
+  String get exEditCurveDescEaseIn => '천천히 시작해 마지막에 빠르게';
+
+  @override
+  String get exEditCurveDescEaseOut => '빠르게 시작해 천천히 멈춥니다';
+
+  @override
+  String get exEditCurveDescEaseInOut => '천천히 시작해 천천히 멈춥니다';
+
+  @override
+  String get exEditMore => '더 보기';
+
+  @override
+  String get exEditRemove => '삭제';
 
   @override
   String get headerHintFromHeader => '헤더에서';
