@@ -36,6 +36,14 @@ void main() {
 
   Finder panelScroll() => find.descendant(of: find.byKey(const ValueKey('exedit.panel')), matching: find.byType(Scrollable)).first;
 
+  /// 道具の種類を選ぶ (D-733)。
+  Future<void> genre(WidgetTester tester, String label) async {
+    await tester.tap(find.byKey(const ValueKey('exedit.genre')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label).last);
+    await tester.pumpAndSettle();
+  }
+
   /// FOW の中を送って、見えるところへ(作られていても画面の外のことがある)。
   Future<void> reveal(WidgetTester tester, Finder f, {double delta = 200}) async {
     await tester.scrollUntilVisible(f, delta, scrollable: panelScroll());
@@ -90,6 +98,8 @@ void main() {
 
   testWidgets('フィルタを足すと、動画の上のレイヤーに色の補正のパネル', (tester) async {
     await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]), []);
+    expect(find.byKey(const ValueKey('exedit.addFilter')), findsNothing, reason: '道具は種類ごと(最初は素材)');
+    await genre(tester, 'オブジェクト');
     await tester.tap(find.byKey(const ValueKey('exedit.addFilter')));
     await tester.pumpAndSettle();
     final added = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.object.o'));
@@ -134,6 +144,7 @@ void main() {
 
   testWidgets('図形を足すと扇形の効果つき、FOW で効果を足し、パラメーターを変化させる(終わりとカーブ)。グループはレイヤーの数', (tester) async {
     await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]), []);
+    await genre(tester, 'オブジェクト');
     await tester.tap(find.byKey(const ValueKey('exedit.addShape')));
     await tester.pumpAndSettle();
     final shape = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.object.o'));
@@ -141,11 +152,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('扇形'), findsWidgets);
     expect(find.text('開く角度(度)'), findsOneWidget);
-    // 効果を足す: ノイズ(FOW のいちばん下の「効果を追加」)。
+    // 効果を足す: ノイズ(FOW のいちばん下の「効果を追加」→ 効果の検索 FOW、D-731)。
     await reveal(tester, find.byKey(const ValueKey('exedit.addEffect')), delta: 200);
     await tester.tap(find.byKey(const ValueKey('exedit.addEffect')));
     await tester.pumpAndSettle();
-    await reveal(tester, find.byKey(const ValueKey('exedit.pick.noise')), delta: 200);
+    await tester.enterText(find.byKey(const ValueKey('exedit.effectSearch.input')), 'ノイ');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.pick.edge')), findsNothing, reason: '名前で絞る');
     await tester.tap(find.byKey(const ValueKey('exedit.pick.noise')));
     await tester.pumpAndSettle();
     await reveal(tester, find.text('粒の大きさ'), delta: -200);
@@ -153,15 +166,26 @@ void main() {
     expect(find.text('開く角度(度)'), findsNothing, reason: 'ほかのノードは閉じる');
     // 扇形のノードを開き直して、開く角度を変化させる。
     final fan = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.effect.o'));
-    await reveal(tester, fan.first, delta: -200);
-    await tester.tap(find.descendant(of: fan.first, matching: find.text('扇形')));
+    final fanTitle = find.descendant(of: fan, matching: find.text('扇形'));
+    await reveal(tester, fanTitle, delta: -200);
+    await tester.tap(fanTitle);
     await tester.pumpAndSettle();
     final animate = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('exedit.animate.') && (w.key! as ValueKey<String>).value.endsWith('.angle'));
     await tester.ensureVisible(animate);
     await tester.tap(animate);
     await tester.pumpAndSettle();
     expect(find.text('終わり'), findsOneWidget);
+    // 区間の値のボタン(始まり → 終わり)から値の FOW: 変化のしかたを選ぶ (D-732)。
+    final segButton = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.endsWith('.angle.seg0.value'));
+    expect(find.descendant(of: segButton, matching: find.text('90 → 90')), findsOneWidget);
+    await tester.ensureVisible(segButton);
+    await tester.tap(segButton);
+    await tester.pumpAndSettle();
     expect(find.text('直線移動'), findsOneWidget);
+    await tester.tap(find.text('加速度移動'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('exedit.addGroup')));

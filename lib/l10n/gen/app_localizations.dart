@@ -6939,7 +6939,7 @@ abstract class AppLocalizations {
   /// ボタン
   ///
   /// In ja, this message translates to:
-  /// **'効果を足す'**
+  /// **'効果を追加'**
   String get exEditAddEffect;
 
   /// ボタン
@@ -7049,6 +7049,138 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'下へ'**
   String get exEditMoveDown;
+
+  /// 道具の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'素材'**
+  String get exEditGenreMedia;
+
+  /// 道具の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'オブジェクト'**
+  String get exEditGenreObject;
+
+  /// 道具の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'画面'**
+  String get exEditGenreScene;
+
+  /// 道具の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'表示'**
+  String get exEditGenreView;
+
+  /// 効果の検索 FOW の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'効果を探す'**
+  String get exEditEffectSearchHint;
+
+  /// 効果の種類の絞り込み
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get exEditEffectAll;
+
+  /// 効果の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'変形'**
+  String get exEditEffectKindTransform;
+
+  /// 効果の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'画面効果'**
+  String get exEditEffectKindPixel;
+
+  /// 効果の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'図形'**
+  String get exEditEffectKindShape;
+
+  /// 効果の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグイン'**
+  String get exEditEffectKindPlugin;
+
+  /// 効果の検索の結果なし
+  ///
+  /// In ja, this message translates to:
+  /// **'見つかりません'**
+  String get exEditEffectNone;
+
+  /// 変化させないパラメーター
+  ///
+  /// In ja, this message translates to:
+  /// **'値'**
+  String get exEditValue;
+
+  /// 変化させるパラメーターの最初の値
+  ///
+  /// In ja, this message translates to:
+  /// **'始め'**
+  String get exEditStart;
+
+  /// 区間のスライダーの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'区間 {n}'**
+  String exEditSegmentShort(int n);
+
+  /// 値の FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'区間 {n} / {count}({from}% 〜 {to}%)'**
+  String exEditSegment(int n, int count, int from, int to);
+
+  /// 値の FOW
+  ///
+  /// In ja, this message translates to:
+  /// **'始まりの値'**
+  String get exEditFrom;
+
+  /// 値の FOW
+  ///
+  /// In ja, this message translates to:
+  /// **'終わりの値'**
+  String get exEditTo;
+
+  /// 値の FOW: 区間の終わりの中間点の位置
+  ///
+  /// In ja, this message translates to:
+  /// **'区切りの位置(%)'**
+  String get exEditBoundary;
+
+  /// パラメーターの見出しのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'中間点を追加'**
+  String get exEditAddMid;
+
+  /// 値の FOW
+  ///
+  /// In ja, this message translates to:
+  /// **'この区間を半分に分ける'**
+  String get exEditSplitSegment;
+
+  /// 値の FOW
+  ///
+  /// In ja, this message translates to:
+  /// **'区間の終わりの中間点を削除'**
+  String get exEditRemoveMid;
+
+  /// 値の FOW の検索欄
+  ///
+  /// In ja, this message translates to:
+  /// **'変化のしかたを探す'**
+  String get exEditCurveSearchHint;
 
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///

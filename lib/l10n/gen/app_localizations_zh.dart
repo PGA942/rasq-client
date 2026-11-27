@@ -4211,6 +4211,76 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditMoveDown => '下移';
 
   @override
+  String get exEditGenreMedia => '素材';
+
+  @override
+  String get exEditGenreObject => '对象';
+
+  @override
+  String get exEditGenreScene => '画面';
+
+  @override
+  String get exEditGenreView => '显示';
+
+  @override
+  String get exEditEffectSearchHint => '搜索效果';
+
+  @override
+  String get exEditEffectAll => '全部';
+
+  @override
+  String get exEditEffectKindTransform => '变形';
+
+  @override
+  String get exEditEffectKindPixel => '画面效果';
+
+  @override
+  String get exEditEffectKindShape => '图形';
+
+  @override
+  String get exEditEffectKindPlugin => '插件';
+
+  @override
+  String get exEditEffectNone => '未找到';
+
+  @override
+  String get exEditValue => '值';
+
+  @override
+  String get exEditStart => '开始';
+
+  @override
+  String exEditSegmentShort(int n) {
+    return '区间 $n';
+  }
+
+  @override
+  String exEditSegment(int n, int count, int from, int to) {
+    return '区间 $n / $count($from% 〜 $to%)';
+  }
+
+  @override
+  String get exEditFrom => '起始值';
+
+  @override
+  String get exEditTo => '结束值';
+
+  @override
+  String get exEditBoundary => '分界位置(%)';
+
+  @override
+  String get exEditAddMid => '添加中间点';
+
+  @override
+  String get exEditSplitSegment => '将此区间一分为二';
+
+  @override
+  String get exEditRemoveMid => '删除此区间末尾的中间点';
+
+  @override
+  String get exEditCurveSearchHint => '搜索变化方式';
+
+  @override
   String get headerHintFromHeader => '来自页眉';
 
   @override
@@ -27099,6 +27169,76 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditMoveDown => '下移';
+
+  @override
+  String get exEditGenreMedia => '素材';
+
+  @override
+  String get exEditGenreObject => '物件';
+
+  @override
+  String get exEditGenreScene => '畫面';
+
+  @override
+  String get exEditGenreView => '顯示';
+
+  @override
+  String get exEditEffectSearchHint => '搜尋效果';
+
+  @override
+  String get exEditEffectAll => '全部';
+
+  @override
+  String get exEditEffectKindTransform => '變形';
+
+  @override
+  String get exEditEffectKindPixel => '畫面效果';
+
+  @override
+  String get exEditEffectKindShape => '圖形';
+
+  @override
+  String get exEditEffectKindPlugin => '外掛';
+
+  @override
+  String get exEditEffectNone => '找不到';
+
+  @override
+  String get exEditValue => '值';
+
+  @override
+  String get exEditStart => '開始';
+
+  @override
+  String exEditSegmentShort(int n) {
+    return '區間 $n';
+  }
+
+  @override
+  String exEditSegment(int n, int count, int from, int to) {
+    return '區間 $n / $count($from% 〜 $to%)';
+  }
+
+  @override
+  String get exEditFrom => '起始值';
+
+  @override
+  String get exEditTo => '結束值';
+
+  @override
+  String get exEditBoundary => '分界位置(%)';
+
+  @override
+  String get exEditAddMid => '新增中間點';
+
+  @override
+  String get exEditSplitSegment => '將此區間一分為二';
+
+  @override
+  String get exEditRemoveMid => '刪除此區間結尾的中間點';
+
+  @override
+  String get exEditCurveSearchHint => '搜尋變化方式';
 
   @override
   String get headerHintFromHeader => '來自橫幅';
