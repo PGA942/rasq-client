@@ -292,6 +292,9 @@ String nearestPaintAspect(double w, double h) {
 
 /// SVG モードのキー (D-472)。
 const proMediaEditorSvgKey = ValueKey('media.svg.editor');
+
+/// 音声の変換を待たずに戻るボタン (D-746)。
+const proMediaEditorHandOffKey = ValueKey('media.pro.audio.handOff');
 const proMediaEditorSvgBarKey = Key('media.pro.svg.bar');
 
 /// SVG モード (D-465 → D-472): 紙の面([SvgPaintEditor]、そのまま置く)+ 加工画面と同じ仕組みの下段バー(構成 `editor:svg`)。
@@ -735,7 +738,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       if (_isAudio) {
         _audioFile = f;
         _vizConfig = AudioVisualizerConfig.decode(await ref.read(sessionStorageProvider).read(audioVisualizerStorageKey));
-        final video = await _buildVisualizer();
+        final video = await (_vizBuild = _buildVisualizer());
         if (video == null) return;
         f = video;
       }
@@ -815,9 +818,11 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         config: _vizConfig,
         title: widget.args.name,
         leftImage: leftImage,
-        cancelled: () => !mounted,
+        // 渡したあと (D-746) は、画面を閉じても止めない。
+        cancelled: () => !mounted && !_handedOff,
         onTimings: (t) => _vizTimings = t,
         onProgress: (p) {
+          _handOffProgress?.call(p);
           if (mounted) setState(() => _audioProgress = p);
         },
       );
@@ -826,11 +831,51 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       if (leftImage != null && !identical(leftImage, _avatar)) leftImage.dispose();
     }
     if (!mounted) {
+      if (_handedOff) return video; // コンポーザーが受け取る (D-746)
       _deleteQuietly(video);
       return null;
     }
     setState(() => _audioProgress = null);
     return video;
+  }
+
+  /// 音声 → 動画の変換を、コンポーザーに渡したか (D-746)。
+  bool _handedOff = false;
+
+  /// 変換の途中(渡すときに待つもの)と、渡した先への進み具合。
+  Future<File?>? _vizBuild;
+  void Function(double? progress)? _handOffProgress;
+
+  /// 変換を待たずに戻る (D-746、ユーザー指定 2026-11-28「音声の動画化のときもコンポーザーを畳みたい」): 変換はそのまま続け、
+  /// コンポーザーが裏で受け取る(畳んで、ほかの画面を見られる)。できた動画がそのまま添付になる(加工は、もう一度開いてから)。
+  void _handOffConversion() {
+    final build = _vizBuild;
+    if (build == null || _handedOff) return;
+    _handedOff = true;
+    final audio = _audioFile;
+    _audioFile = null; // 変換が使い終えてから消す(画面を閉じても消さない)
+    final n = widget.args.name;
+    final dot = n.lastIndexOf('.');
+    final outName = '${dot > 0 ? n.substring(0, dot) : n}.mp4';
+    final started = _audioProgress;
+    _finish(MediaEditResult.deferred(
+      mimeType: 'video/mp4',
+      name: outName,
+      job: (onProgress) async {
+        _handOffProgress = onProgress;
+        onProgress(started);
+        try {
+          final f = await build;
+          if (f == null) throw StateError('audio conversion cancelled');
+          final bytes = await f.readAsBytes();
+          _deleteQuietly(f);
+          return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
+        } finally {
+          _handOffProgress = null;
+          if (audio != null) _deleteQuietly(audio);
+        }
+      },
+    ));
   }
 
   Future<void> _openVideo(File f) async {
@@ -965,9 +1010,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       return '${dot > 0 ? n.substring(0, dot) : n}.mp4';
     }();
     // コンポーザーから開いたとき (D-742): 書き出しを待たずに閉じ、コンポーザーが裏で書き出す(stick にして、ほかの画面を見られる)。
-    // 動くオブジェクト(加工の画面が要る)と音声は、今まで通りここで。
+    // 音声を動画にしたものも同じ (D-746)。動くオブジェクト(加工の画面が要る)は、今まで通りここで。
     final hasMoving = p.layers.any((l) => l is WidgetLayer && _motionPosts.containsKey(l.meta?['rasqPostVideo']));
-    if (widget.args.deferVideo && !_isAudio && !hasMoving) {
+    if (widget.args.deferVideo && !hasMoving) {
       final data = buildData();
       _videoFile = null; // 元のファイルは書き出しが使い終えてから消す(画面を閉じても消さない)
       _finish(MediaEditResult.deferred(
@@ -1740,7 +1785,22 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
                   // 変換の進み具合と、その間だけの広告の枠 (D-327)。
                   ? (_audioProgress == null
                       ? const CircularProgressIndicator()
-                      : SingleChildScrollView(child: MediaExportProgress(progress: _audioProgress, label: context.l10n.pluginsMediaAudioConverting, onDark: true, labelKey: proMediaEditorAudioNoteKey)))
+                      : SingleChildScrollView(
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            MediaExportProgress(progress: _audioProgress, label: context.l10n.pluginsMediaAudioConverting, onDark: true, labelKey: proMediaEditorAudioNoteKey),
+                            // コンポーザーから開いたとき (D-746): 待たずに戻って、ほかの画面を見られる。
+                            if (widget.args.deferVideo && _vizBuild != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 16),
+                                child: FilledButton.tonalIcon(
+                                  key: proMediaEditorHandOffKey,
+                                  icon: const Icon(Icons.open_in_new),
+                                  label: Text(context.l10n.pluginsMediaAudioHandOff),
+                                  onPressed: _handOffConversion,
+                                ),
+                              ),
+                          ]),
+                        ))
                   : Padding(padding: const EdgeInsets.all(24), child: Text(err, style: const TextStyle(color: Colors.white70), textAlign: TextAlign.center))),
             Positioned(left: 8, top: 8, child: RasqIconButton(icon: Icons.close, color: Colors.white, tooltip: context.l10n.pluginsMediaCancel, onPressed: () => _finish(null))),
           ]),

@@ -36,6 +36,7 @@
   "pluginsMediaVideoAsObject": "将视频作为对象放置。",
   "pluginsMediaAddFailed": "无法添加媒体：{error}",
   "pluginsMediaAudioConverting": "正在将音频转换为视频…",
+  "pluginsMediaAudioHandOff": "不等待直接返回(可以浏览其他页面)",
   "pluginsMediaPanelNotEditable": "{name} 无法在此编辑（请在插件面板中操作）",
   "pluginsMediaSnapDragUnset": "拖到此处（取消）",
   "pluginsMediaSnapDragSet": "拖到此处（设为对齐目标）",

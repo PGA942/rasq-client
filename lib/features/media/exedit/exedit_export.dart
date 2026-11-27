@@ -43,16 +43,16 @@ List<Duration> exEditFrameTimes(Duration from, Duration to, int fps) {
 }
 
 /// 動画のオブジェクト [o] の、時刻 [at] での素材の位置(再生速度つき)。
-Duration exEditSourceTime(ExEditObject o, Duration at) => o.sourceIn + Duration(microseconds: ((at - o.start).inMicroseconds * o.speed).round());
+Duration exEditSourceTime(ExEditObject o, Duration at, {Map<String, List<double>> curves = const {}}) => o.sourceTimeAt(at, curves: curves);
 
 /// 塊ごとに要る素材のフレーム: オブジェクトの id → (塊の中のフレームの番号, 素材の時刻)。
-Map<String, List<(int, Duration)>> exEditFramePlan(ExEditProject p, List<Duration> times) {
+Map<String, List<(int, Duration)>> exEditFramePlan(ExEditProject p, List<Duration> times, {Map<String, List<double>> curves = const {}}) {
   final out = <String, List<(int, Duration)>>{};
   for (final o in p.objects) {
     if (o.kind != ExEditKind.video || o.path == null) continue;
     for (var i = 0; i < times.length; i++) {
       final t = times[i];
-      if (o.start <= t && t < o.end) out.putIfAbsent(o.id, () => []).add((i, exEditSourceTime(o, t)));
+      if (o.start <= t && t < o.end) out.putIfAbsent(o.id, () => []).add((i, exEditSourceTime(o, t, curves: curves)));
     }
   }
   return out;
@@ -62,7 +62,8 @@ Map<String, List<(int, Duration)>> exEditFramePlan(ExEditProject p, List<Duratio
 /// 音に効かない(速さを変えた素材の音は [ExEditProject.speedJobs] と同じく書き出し直したものを使う)。
 List<pve.VideoAudioTrack> exEditAudioTracks(ExEditProject p, {Map<String, String> speedRendered = const {}}) => [
       for (final o in p.objects)
-        if (o.path != null && ((o.kind == ExEditKind.audio) || (o.kind == ExEditKind.video && !o.audioSplit)) && o.volume > 0)
+        // 速さを変化させているもの (D-745) の音は出さない(音の合成は速さを途中で変えられない)。
+        if (o.path != null && ((o.kind == ExEditKind.audio) || (o.kind == ExEditKind.video && !o.audioSplit)) && o.volume > 0 && !o.speedAnimated)
           () {
             final key = ExEditProject.speedKey(o);
             final rendered = speedRendered[key];
@@ -96,7 +97,7 @@ Future<File> exportExEditFrames({
       final times = exEditFrameTimes(from, to, rate);
       if (times.isEmpty) continue;
       // 素材のフレームを取る(オブジェクトごとにまとめて)。
-      final plan = exEditFramePlan(project, times);
+      final plan = exEditFramePlan(project, times, curves: curves);
       final frames = List.generate(times.length, (_) => <String, ui.Image>{});
       for (final e in plan.entries) {
         final o = project.byId(e.key)!;

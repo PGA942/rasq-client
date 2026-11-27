@@ -370,7 +370,30 @@ class ExEditObject {
   bool get hasAnimatedProps => props.values.any((p) => p.animated);
 
   /// 素材を使う長さ(= タイムラインの長さ × 再生速度)。
-  Duration get sourceSpan => Duration(microseconds: (length.inMicroseconds * speed).round());
+  Duration get sourceSpan => Duration(microseconds: (length.inMicroseconds * speedIntegral(1)).round());
+
+  /// 再生速度を変化させているか (D-745、ユーザー指定 2026-11-28「動画の再生速度にもトランジション」)。
+  bool get speedAnimated => props['speed']?.animated ?? false;
+
+  /// 頭から進み [p](0〜1)までに使う素材の量(オブジェクトの長さに対する倍率)= ∫₀ᵖ 速さ。速さが一定なら 速さ × p。
+  double speedIntegral(double p, {Map<String, List<double>> curves = const {}}) {
+    final x = p.clamp(0.0, 1.0);
+    if (!speedAnimated) return speed * x;
+    final n = math.max(8, (x * 256).ceil());
+    final h = x / n;
+    var sum = 0.0;
+    var prev = propAt('speed', 0, curves: curves);
+    for (var i = 1; i <= n; i++) {
+      final next = propAt('speed', i * h, curves: curves);
+      sum += (prev + next) / 2 * h;
+      prev = next;
+    }
+    return sum;
+  }
+
+  /// 時刻 [at] での素材の位置(再生速度つき。変化させていれば積み上げた量)。
+  Duration sourceTimeAt(Duration at, {Map<String, List<double>> curves = const {}}) =>
+      sourceIn + Duration(microseconds: (length.inMicroseconds * speedIntegral(progressAt(at), curves: curves)).round());
 
   /// 再生速度を変えられるか: 動画と、動画から分離した音声(素材が動画なので書き出し直せる)。
   bool get canChangeSpeed => kind == ExEditKind.video || (kind == ExEditKind.audio && linkId != null);
@@ -557,7 +580,8 @@ class ExEditProject {
   Map<String, pve.VideoRenderData> speedJobs({required String idPrefix}) {
     final jobs = <String, pve.VideoRenderData>{};
     for (final o in objects) {
-      if (o.speed == 1 || o.path == null || !o.canChangeSpeed) continue;
+      // 速さを変化させているもの (D-745) は書き出し直さない(フレームの道で、素材の位置を積み上げて取る)。
+      if (o.speed == 1 || o.path == null || !o.canChangeSpeed || o.speedAnimated) continue;
       final key = speedKey(o);
       jobs.putIfAbsent(
           key,

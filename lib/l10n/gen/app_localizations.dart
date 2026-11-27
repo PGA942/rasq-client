@@ -7362,6 +7362,12 @@ abstract class AppLocalizations {
   /// **'削除'**
   String get exEditRemove;
 
+  /// 再生速度にトランジションを付けたときの注意
+  ///
+  /// In ja, this message translates to:
+  /// **'速さを変化させている間、このオブジェクトの音は書き出しません'**
+  String get exEditSpeedAnimatedNoAudio;
+
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
   /// In ja, this message translates to:
@@ -17869,6 +17875,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'音声を動画に変換しています…'**
   String get pluginsMediaAudioConverting;
+
+  /// 音声を動画にしている間のボタン。変換はコンポーザーが裏で続ける
+  ///
+  /// In ja, this message translates to:
+  /// **'待たずに戻る(ほかの画面を見られます)'**
+  String get pluginsMediaAudioHandOff;
 
   /// name はプラグインの名前
   ///

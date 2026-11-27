@@ -1213,6 +1213,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditShape': [],
     'exEditSourceIn': [],
     'exEditSpeed': [],
+    'exEditSpeedAnimatedNoAudio': [],
     'exEditSplitAudio': [],
     'exEditSplitSegment': [],
     'exEditStart': [],
@@ -2923,6 +2924,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsMediaAddVideo': [],
     'pluginsMediaApply': [],
     'pluginsMediaAudioConverting': [],
+    'pluginsMediaAudioHandOff': [],
     'pluginsMediaAudioUnsupported': [],
     'pluginsMediaBarEdit': [],
     'pluginsMediaCancel': [],
@@ -10080,6 +10082,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditSpeed => RasqLangOverride.text(localeName, domain, 'exEditSpeed') ?? base.exEditSpeed;
 
   @override
+  String get exEditSpeedAnimatedNoAudio => RasqLangOverride.text(localeName, domain, 'exEditSpeedAnimatedNoAudio') ?? base.exEditSpeedAnimatedNoAudio;
+
+  @override
   String get exEditSplitAudio => RasqLangOverride.text(localeName, domain, 'exEditSplitAudio') ?? base.exEditSplitAudio;
 
   @override
@@ -15208,6 +15213,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get pluginsMediaAudioConverting => RasqLangOverride.text(localeName, domain, 'pluginsMediaAudioConverting') ?? base.pluginsMediaAudioConverting;
+
+  @override
+  String get pluginsMediaAudioHandOff => RasqLangOverride.text(localeName, domain, 'pluginsMediaAudioHandOff') ?? base.pluginsMediaAudioHandOff;
 
   @override
   String get pluginsMediaAudioUnsupported => RasqLangOverride.text(localeName, domain, 'pluginsMediaAudioUnsupported') ?? base.pluginsMediaAudioUnsupported;

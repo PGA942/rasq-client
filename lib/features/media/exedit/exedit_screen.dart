@@ -233,7 +233,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
             Widget face;
             if (o.kind == ExEditKind.video) {
               final c = _players.putIfAbsent(o.path!, () => VideoPlayerController.file(File(o.path!))..initialize().then((_) => mounted ? setState(() {}) : null));
-              if (c.value.isInitialized) unawaited(c.seekTo(exEditSourceTime(o, _at)));
+              if (c.value.isInitialized) unawaited(c.seekTo(exEditSourceTime(o, _at, curves: _curves)));
               face = c.value.isInitialized ? VideoPlayer(c) : const SizedBox.shrink();
             } else {
               final se = exEditShapeEffect(o, _specOf);
@@ -1034,6 +1034,13 @@ class _ExEditScreenState extends State<ExEditScreen> {
             _slider('in', l.exEditSourceIn, o.sourceIn.inMilliseconds / 1000, 0, math.max(0.0, (o.sourceLength! - o.sourceSpan).inMilliseconds / 1000), (v) => put(o.copyWith(sourceIn: Duration(milliseconds: (v * 1000).round())))),
           // 既定のパラメーター (D-744): 効果と同じ行(トランジション・制御点の区間)。再生速度・音量・グループのレイヤー数は値だけ。
           ..._paramRowsFor(context, o, null, _baseSpecs(context, o), (ps) => o.param(ps.name)),
+          // 速さを変化させている間は、この音を書き出さない (D-745)。
+          if (o.speedAnimated && (o.kind == ExEditKind.audio || (o.kind == ExEditKind.video && !o.audioSplit)))
+            Padding(
+              key: const ValueKey('exedit.speed.noAudio'),
+              padding: const EdgeInsets.only(left: 4, bottom: 4),
+              child: Text(l.exEditSpeedAnimatedNoAudio, style: RasqTypography.caption.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ),
           if (o.kind == ExEditKind.video) ...[
             SwitchListTile(
               key: const ValueKey('exedit.chroma'),
@@ -1100,9 +1107,13 @@ class _ExEditScreenState extends State<ExEditScreen> {
     if (effectId == null) {
       final next = f(o.param(ps.name), o);
       if (ps.name == 'speed') {
-        // 再生速度は分離した相手(動画 ⇄ 音声)も同じ速さに (D-714)。
+        // 再生速度は分離した相手(動画 ⇄ 音声)も同じ速さに (D-714)。変化させるなら両方に同じ変化 (D-745)。
         var q = p.setSpeed(o.id, next.start);
         if (o.linkId != null) q = q.setSpeed(o.linkId!, next.start);
+        for (final id in [o.id, ?o.linkId]) {
+          final x = q.byId(id);
+          if (x != null) q = q.replace(x.withProp('speed', next));
+        }
         _set(q);
         return;
       }
@@ -1122,8 +1133,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
     return e == null ? null : e.params[ps.name] ?? ExEditParam(ps.value);
   }
 
-  /// 変化させられない既定のパラメーター(音量は合成で、速さは書き出し直しで決まるので、時間で変えられない)。
-  static const _fixedProps = {'speed', 'volume', 'groupLayers'};
+  /// 変化させられない既定のパラメーター(音量は合成で決まるので時間で変えられない。速さは D-745 から変化させられる)。
+  static const _fixedProps = {'volume', 'groupLayers'};
 
   /// オブジェクトの既定のパラメーター (D-744): 種類ごと。長さと素材の開始位置は今まで通りのスライダー。
   List<ExEditParamSpec> _baseSpecs(BuildContext context, ExEditObject o) {

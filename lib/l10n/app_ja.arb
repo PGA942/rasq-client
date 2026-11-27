@@ -4889,6 +4889,10 @@
   "@exEditRemove": {
     "description": "帯 / 効果のメニュー"
   },
+  "exEditSpeedAnimatedNoAudio": "速さを変化させている間、このオブジェクトの音は書き出しません",
+  "@exEditSpeedAnimatedNoAudio": {
+    "description": "再生速度にトランジションを付けたときの注意"
+  },
   "headerHintFromHeader": "ヘッダーから",
   "@headerHintFromHeader": {
     "description": "SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足"
@@ -11767,6 +11771,10 @@
     }
   },
   "pluginsMediaAudioConverting": "音声を動画に変換しています…",
+  "pluginsMediaAudioHandOff": "待たずに戻る(ほかの画面を見られます)",
+  "@pluginsMediaAudioHandOff": {
+    "description": "音声を動画にしている間のボタン。変換はコンポーザーが裏で続ける"
+  },
   "pluginsMediaPanelNotEditable": "{name} はここでは編集できません(プラグインのパネルで操作してください)",
   "@pluginsMediaPanelNotEditable": {
     "description": "name はプラグインの名前",

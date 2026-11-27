@@ -270,5 +270,7 @@
   "exEditMore": "その他",
   "@exEditMore": {"description": "効果のノードの「…」"},
   "exEditRemove": "削除",
-  "@exEditRemove": {"description": "帯 / 効果のメニュー"}
+  "@exEditRemove": {"description": "帯 / 効果のメニュー"},
+  "exEditSpeedAnimatedNoAudio": "速さを変化させている間、このオブジェクトの音は書き出しません",
+  "@exEditSpeedAnimatedNoAudio": {"description": "再生速度にトランジションを付けたときの注意"}
 }

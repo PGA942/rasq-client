@@ -4618,6 +4618,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditRemove => 'Delete';
 
   @override
+  String get exEditSpeedAnimatedNoAudio =>
+      'While the speed changes, this object\'s audio isn\'t exported';
+
+  @override
   String get headerHintFromHeader => 'from header';
 
   @override
@@ -11120,6 +11124,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pluginsMediaAudioConverting => 'Converting audio to video…';
+
+  @override
+  String get pluginsMediaAudioHandOff =>
+      'Go back without waiting (browse other screens)';
 
   @override
   String pluginsMediaPanelNotEditable(String name) {
