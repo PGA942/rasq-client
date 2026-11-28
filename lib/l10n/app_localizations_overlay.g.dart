@@ -2500,6 +2500,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingDiscoverContentIntro': [],
     'onboardingDiscoverContentSubtitle': [],
     'onboardingDiscoverContentTitle': [],
+    'onboardingDiscoverDropHint': [],
     'onboardingDiscoverDummyResult': [],
     'onboardingDiscoverEditorClear': [],
     'onboardingDiscoverEditorDone': [],
@@ -2616,6 +2617,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingEntrySnsOnlyNote': [],
     'onboardingEntryWebNote': [],
     'onboardingExportBusy': [],
+    'onboardingExportDropHint': [],
     'onboardingExportFileTypeLabel': [],
     'onboardingExportFormats': [],
     'onboardingExportFoundHeading': [],
@@ -2742,6 +2744,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingPasswordTooShort': ['min'],
     'onboardingPrivacyRead': [],
     'onboardingQrCamera': [],
+    'onboardingQrDropHint': [],
     'onboardingQrImage': [],
     'onboardingQrIntro': [],
     'onboardingQrMineHeading': [],
@@ -13946,6 +13949,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get onboardingDiscoverContentTitle => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverContentTitle') ?? base.onboardingDiscoverContentTitle;
 
   @override
+  String get onboardingDiscoverDropHint => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverDropHint') ?? base.onboardingDiscoverDropHint;
+
+  @override
   String get onboardingDiscoverDummyResult => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverDummyResult') ?? base.onboardingDiscoverDummyResult;
 
   @override
@@ -14292,6 +14298,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get onboardingExportBusy => RasqLangOverride.text(localeName, domain, 'onboardingExportBusy') ?? base.onboardingExportBusy;
+
+  @override
+  String get onboardingExportDropHint => RasqLangOverride.text(localeName, domain, 'onboardingExportDropHint') ?? base.onboardingExportDropHint;
 
   @override
   String get onboardingExportFileTypeLabel => RasqLangOverride.text(localeName, domain, 'onboardingExportFileTypeLabel') ?? base.onboardingExportFileTypeLabel;
@@ -14670,6 +14679,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get onboardingQrCamera => RasqLangOverride.text(localeName, domain, 'onboardingQrCamera') ?? base.onboardingQrCamera;
+
+  @override
+  String get onboardingQrDropHint => RasqLangOverride.text(localeName, domain, 'onboardingQrDropHint') ?? base.onboardingQrDropHint;
 
   @override
   String get onboardingQrImage => RasqLangOverride.text(localeName, domain, 'onboardingQrImage') ?? base.onboardingQrImage;

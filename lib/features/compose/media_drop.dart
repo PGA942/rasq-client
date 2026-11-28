@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:super_clipboard/super_clipboard.dart' as clip show DataReader, SimpleFileFormat;
 import 'package:super_drag_and_drop/super_drag_and_drop.dart' as dnd;
 import 'package:super_native_extensions/raw_drag_drop.dart' as raw;
 import 'package:desktop_drop/desktop_drop.dart';
@@ -88,9 +89,17 @@ MediaDropPlan planMediaDrop(List<DroppedMediaFile> files, {required int current,
 
 /// コンポーザーの上に落とせるようにする枠。ホバー中は枠と案内を重ねる。
 class ComposerMediaDropTarget extends StatefulWidget {
-  const ComposerMediaDropTarget({super.key, required this.child, required this.onDrop, this.remaining, this.max, this.hint, this.blockedReason, this.enabled = true}) : assert(hint != null || (remaining != null && max != null));
+  const ComposerMediaDropTarget({super.key, required this.child, required this.onDrop, this.remaining, this.max, this.hint, this.blockedReason, this.enabled = true, this.files = false, this.onDropText})
+      : assert(hint != null || (remaining != null && max != null));
   final Widget child;
   final FutureOr<void> Function(List<DroppedMediaFile>) onDrop;
+
+  /// メディアでないファイルも受ける(書き出しのデータの zip / json / html / csv / txt など、D-752)。知らない形式は、
+  /// 渡してきた側の形式のまま読む。
+  final bool files;
+
+  /// 文字 / URL を落としたとき(ファイルが無い項目、D-752)。null なら文字は受けない。
+  final FutureOr<void> Function(String text)? onDropText;
 
   /// あと何件付けられるか。
   final int? remaining;
@@ -155,29 +164,73 @@ class _ComposerMediaDropTargetState extends State<ComposerMediaDropTarget> {
     dnd.Formats.wav: 'audio/wav', dnd.Formats.flac: 'audio/flac', dnd.Formats.oga: 'audio/ogg', dnd.Formats.opus: 'audio/opus',
   };
 
+  /// 書き出しのデータなど、メディアでないファイルの形式 (D-752)。
+  static const _fileFormats = {
+    dnd.Formats.zip: 'application/zip', dnd.Formats.json: 'application/json', dnd.Formats.csv: 'text/csv',
+    dnd.Formats.htmlFile: 'text/html', dnd.Formats.plainTextFile: 'text/plain',
+  };
+
+  Map<dnd.FileFormat, String> get _accepted => {..._formats, if (widget.files) ..._fileFormats};
+
   Future<void> _receive(dnd.PerformDropEvent event) async {
     _setHover(false);
     debugPrint('media drop: ${event.session.items.length} item(s) at ${event.position.global}, onTop=${_onTop(event.position.global)}');
     if (!_onTop(event.position.global) || widget.blockedReason != null || !widget.enabled) return;
     final files = <DroppedMediaFile>[];
+    final texts = <String>[];
     for (final item in event.session.items) {
       final reader = item.dataReader;
       if (reader == null) continue;
-      final available = _formats.keys.where(reader.canProvide);
-      if (available.isEmpty) debugPrint('media drop: no supported format in ${reader.platformFormats}');
-      final format = available.where((f) => !reader.isSynthesized(f)).firstOrNull ?? available.firstOrNull;
-      final mime = _formats[format];
+      final accepted = _accepted;
+      final available = accepted.keys.where(reader.canProvide);
+      dnd.FileFormat? format = available.where((f) => !reader.isSynthesized(f)).firstOrNull ?? available.firstOrNull;
+      // 知らない形式のファイル(.car など)は、渡してきた側の形式のまま (D-752)。
+      if (format == null && widget.files) {
+        final pf = reader.platformFormats.where((f) => !f.startsWith('public.utf8') && f != 'public.url' && f != 'public.plain-text').firstOrNull;
+        if (pf != null) format = clip.SimpleFileFormat(uniformTypeIdentifiers: [pf], mimeTypes: [pf], fallbackFormats: [pf]);
+      }
+      if (format == null) {
+        // 文字 / URL (D-752)。
+        if (widget.onDropText != null) {
+          final t = await _readText(reader);
+          if (t != null && t.trim().isNotEmpty) {
+            texts.add(t.trim());
+            continue;
+          }
+        }
+        debugPrint('media drop: no supported format in ${reader.platformFormats}');
+        continue;
+      }
+      final f = format;
+      final mime = accepted[f];
       final name = await reader.getSuggestedName() ?? (mime == null ? 'file' : 'media.${mime.split('/').last}');
       files.add(DroppedMediaFile(name: name, mimeType: mime, read: () {
         final result = Completer<Uint8List>();
-        final progress = reader.getFile(format, (file) async {
+        final progress = reader.getFile(f, (file) async {
           try { result.complete(await file.readAll()); } catch (e, st) { result.completeError(e, st); }
         }, onError: (e) { if (!result.isCompleted) result.completeError(e); });
         if (progress == null && !result.isCompleted) result.completeError(StateError('Unavailable drop'));
         return result.future;
       }));
     }
-    if (mounted && files.isNotEmpty) await widget.onDrop(files);
+    if (!mounted) return;
+    if (files.isNotEmpty) await widget.onDrop(files);
+    if (texts.isNotEmpty && files.isEmpty) await widget.onDropText?.call(texts.join('\n'));
+  }
+
+  /// 項目の URL / 文字を読む(無ければ null)。
+  static Future<String?> _readText(clip.DataReader reader) async {
+    Future<T?> read<T extends Object>(dnd.ValueFormat<T> f) {
+      if (!reader.canProvide(f)) return Future.value();
+      final c = Completer<T?>();
+      final progress = reader.getValue<T>(f, (T? v) => c.complete(v), onError: (_) => c.complete());
+      if (progress == null) c.complete();
+      return c.future;
+    }
+
+    final uri = await read(dnd.Formats.uri);
+    if (uri != null) return uri.uri.toString();
+    return read(dnd.Formats.plainText);
   }
 
   Future<void> _done(DropDoneDetails d) async {
@@ -251,7 +304,7 @@ class _ComposerMediaDropTargetState extends State<ComposerMediaDropTarget> {
           onDragUpdated: (d) => _setHover(_onTop(d.globalPosition)), onDragExited: (_) => _setHover(false),
           onDragDone: _done, child: content);
       }
-      return dnd.DropRegion(formats: [..._formats.keys, dnd.Formats.fileUri, dnd.Formats.webUnknown],
+      return dnd.DropRegion(formats: [..._accepted.keys, dnd.Formats.fileUri, dnd.Formats.webUnknown, if (widget.onDropText != null) ...[dnd.Formats.uri, dnd.Formats.plainText]],
         onDropOver: (e) {
           final over = _onTop(e.position.global);
           _setHover(over);

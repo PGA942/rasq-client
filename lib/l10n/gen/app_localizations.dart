@@ -15489,6 +15489,24 @@ abstract class AppLocalizations {
   /// **'招待コード'**
   String get onboardingInviteLabel;
 
+  /// 好きな画像やコンテンツから探す: ドロップの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'画像・文字・URL をここに落として探す'**
+  String get onboardingDiscoverDropHint;
+
+  /// 友達の QR から探す: ドロップの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'QR の画像(または URL)をここに落とす'**
+  String get onboardingQrDropHint;
+
+  /// 外部 SNS のエクスポートデータから探す: ドロップの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しのファイルをここに落とす'**
+  String get onboardingExportDropHint;
+
   /// No description provided for @onboardingDiscoverTitle.
   ///
   /// In ja, this message translates to:

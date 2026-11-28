@@ -9149,6 +9149,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingInviteLabel => '邀请码';
 
   @override
+  String get onboardingDiscoverDropHint => '将图片、文字或 URL 拖到这里搜索';
+
+  @override
+  String get onboardingQrDropHint => '将 QR 图片(或 URL)拖到这里';
+
+  @override
+  String get onboardingExportDropHint => '将导出的文件拖到这里';
+
+  @override
   String get onboardingDiscoverTitle => '寻找 SNS 服务';
 
   @override
@@ -31637,6 +31646,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingInviteLabel => '邀請碼';
+
+  @override
+  String get onboardingDiscoverDropHint => '將圖片、文字或 URL 拖到這裡搜尋';
+
+  @override
+  String get onboardingQrDropHint => '將 QR 圖片(或 URL)拖到這裡';
+
+  @override
+  String get onboardingExportDropHint => '將匯出的檔案拖到這裡';
 
   @override
   String get onboardingDiscoverTitle => '尋找 SNS 服務';

@@ -9273,6 +9273,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingInviteLabel => '초대 코드';
 
   @override
+  String get onboardingDiscoverDropHint => '이미지·텍스트·URL을 여기에 놓아 찾기';
+
+  @override
+  String get onboardingQrDropHint => 'QR 이미지(또는 URL)를 여기에 놓기';
+
+  @override
+  String get onboardingExportDropHint => '내보내기 파일을 여기에 놓기';
+
+  @override
   String get onboardingDiscoverTitle => 'SNS 서비스 찾기';
 
   @override

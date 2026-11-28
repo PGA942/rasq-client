@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Directory, File;
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
@@ -15,7 +16,9 @@ import '../../backend/orgate_client.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
 import '../collections/rasq_collections.dart' show hasRasqAccountProvider;
+import '../compose/media_drop.dart' show ComposerMediaDropTarget;
 import 'export_archive.dart';
+import 'sns_discover_screen.dart' show DiscoverDrop, readDiscoverDrop;
 
 /// 外部 SNS のエクスポートデータから探す (D-551、Central S-129)。
 ///
@@ -131,7 +134,10 @@ String exportKindLabel(ExportKind k) => switch (k) {
     };
 
 class DiscoverExportScreen extends ConsumerStatefulWidget {
-  const DiscoverExportScreen({super.key});
+  const DiscoverExportScreen({super.key, this.drop});
+
+  /// 「SNS サービスを探す」のボタンに落としたもの (D-752)。
+  final DiscoverDrop? drop;
   @override
   ConsumerState<DiscoverExportScreen> createState() => _DiscoverExportScreenState();
 }
@@ -151,6 +157,31 @@ class _DiscoverExportScreenState extends ConsumerState<DiscoverExportScreen> {
   bool _xRegistered = false;
   bool _xRegistering = false;
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.drop case final d? when d.files.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _receiveDrop(d));
+  }
+
+  /// 落としたファイル (D-752): 選んだときと同じく読む。名前で形式を見分けるので、端末では元の名前で一時のファイルに書く
+  /// (`XFile.fromData` は名前を持たない)。
+  Future<void> _receiveDrop(DiscoverDrop d) async {
+    if (kIsWeb) return _load([for (final (name, bytes) in d.files) XFile.fromData(bytes, name: name)]);
+    final dir = await Directory.systemTemp.createTemp('rasq_export_drop');
+    final files = <XFile>[];
+    for (final (name, bytes) in d.files) {
+      final safe = name.split(RegExp(r'[\\/]')).last;
+      final f = File('${dir.path}/${safe.isEmpty ? 'export' : safe}');
+      await f.writeAsBytes(bytes, flush: true);
+      files.add(XFile(f.path, name: safe));
+    }
+    try {
+      await _load(files);
+    } finally {
+      unawaited(dir.delete(recursive: true).then((_) {}, onError: (_) {}));
+    }
+  }
+
   Future<void> _pick() async {
     List<XFile> files;
     try {
@@ -160,7 +191,12 @@ class _DiscoverExportScreenState extends ConsumerState<DiscoverExportScreen> {
       if (mounted) setState(() => _error = context.l10n.onboardingExportPickFailed);
       return;
     }
-    if (files.isEmpty || !mounted) return;
+    await _load(files);
+  }
+
+  /// 書き出しのファイルを読んで、探す人を並べる(選んだ / 落とした)。
+  Future<void> _load(List<XFile> files) async {
+    if (files.isEmpty || !mounted || _reading || _matching) return;
     setState(() {
       _reading = true;
       _error = null;
@@ -239,7 +275,13 @@ class _DiscoverExportScreenState extends ConsumerState<DiscoverExportScreen> {
     final needXAuth = hasX && !_xAuthed;
     final matches = _matches;
     final xSelf = archive?.xSelf;
-    return Scaffold(
+    return ComposerMediaDropTarget(
+      key: const ValueKey('discover.export.drop'),
+      hint: l10n.onboardingExportDropHint,
+      files: true,
+      enabled: !busy,
+      onDrop: (files) async => _receiveDrop(await readDiscoverDrop(files)),
+      child: Scaffold(
       appBar: RasqPageHeader(title: l10n.onboardingDiscoverExportTitle, showMore: false),
       body: SafeArea(
         top: false,
@@ -339,7 +381,7 @@ class _DiscoverExportScreenState extends ConsumerState<DiscoverExportScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   /// 「X のフォロー: @taro」のような、どこで当たったか。

@@ -124,6 +124,8 @@ dependencies:
   tflite_flutter: ^0.12.1
   super_drag_and_drop: 0.10.0-dev.2
   super_native_extensions: 0.10.0-dev.2
+  # 形式を名前で作る / 読み手の型 (D-752、super_drag_and_drop が引いている版と同じ)。
+  super_clipboard: 0.10.0-dev.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

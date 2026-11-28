@@ -123,5 +123,8 @@
   "onboardingFeedListName": "列表“{name}”",
   "onboardingInviteHeading": "邀请码（可选）",
   "onboardingInviteCaption": "如果你有邀请码，请在此输入。没有也可以创建账号。如有审核，通过前无法使用公开功能（自己的 SNS 账号可照常使用）",
-  "onboardingInviteLabel": "邀请码"
+  "onboardingInviteLabel": "邀请码",
+  "onboardingDiscoverDropHint": "将图片、文字或 URL 拖到这里搜索",
+  "onboardingQrDropHint": "将 QR 图片(或 URL)拖到这里",
+  "onboardingExportDropHint": "将导出的文件拖到这里"
 }

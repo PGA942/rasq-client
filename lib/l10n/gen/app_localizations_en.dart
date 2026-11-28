@@ -9616,6 +9616,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingInviteLabel => 'Invite code';
 
   @override
+  String get onboardingDiscoverDropHint =>
+      'Drop images, text or a URL here to search';
+
+  @override
+  String get onboardingQrDropHint => 'Drop a QR image (or URL) here';
+
+  @override
+  String get onboardingExportDropHint => 'Drop your export files here';
+
+  @override
   String get onboardingDiscoverTitle => 'Find SNS services';
 
   @override
