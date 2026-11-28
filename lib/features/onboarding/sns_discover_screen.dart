@@ -20,6 +20,7 @@ import '../../l10n/l10n.dart';
 import '../../notify/local_notifier.dart';
 import '../../shell/headers.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
+import '../compose/media_drop.dart' show ComposerMediaDropTarget, DroppedMediaFile, droppedMediaMime;
 import '../collections/rasq_collections.dart' show hasRasqAccountProvider;
 import '../collections/rasq_list_picker.dart' show importRasqListToHomeWith;
 import '../login/login_screen.dart' show SnsServiceButton, popOr;
@@ -191,11 +192,12 @@ class SnsDiscoverScreen extends ConsumerWidget {
                 child: Text(l10n.onboardingDiscoverIntro, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant), textAlign: TextAlign.center),
               ),
               const SizedBox(height: RasqSpacing.sm),
-              SnsServiceButton(key: const ValueKey('discover.content'), icon: Icons.image_search, label: l10n.onboardingDiscoverContentTitle, onTap: () => context.push(Routes.snsDiscoverContent)),
+              // ボタンに落とすと、読んでからそのページへ (D-752)。
+              _DropButton(id: 'content', hint: l10n.onboardingDiscoverDropHint, route: Routes.snsDiscoverContent, text: true, child: SnsServiceButton(key: const ValueKey('discover.content'), icon: Icons.image_search, label: l10n.onboardingDiscoverContentTitle, onTap: () => context.push(Routes.snsDiscoverContent))),
               SnsServiceButton(key: const ValueKey('discover.people'), icon: Icons.person_search, label: l10n.onboardingDiscoverPeopleTitle, onTap: () => context.push(Routes.snsDiscoverPeople)),
-              SnsServiceButton(key: const ValueKey('discover.export'), icon: Icons.file_open_outlined, label: l10n.onboardingDiscoverExportTitle, onTap: () => context.push(Routes.snsDiscoverExport)),
+              _DropButton(id: 'export', hint: l10n.onboardingExportDropHint, route: Routes.snsDiscoverExport, files: true, child: SnsServiceButton(key: const ValueKey('discover.export'), icon: Icons.file_open_outlined, label: l10n.onboardingDiscoverExportTitle, onTap: () => context.push(Routes.snsDiscoverExport))),
               // 友だちの QR から探す / 検索履歴を統合して探す (D-553)。
-              SnsServiceButton(key: const ValueKey('discover.qr'), icon: Icons.qr_code_scanner, label: l10n.onboardingQrTitle, onTap: () => context.push(Routes.snsDiscoverQr)),
+              _DropButton(id: 'qr', hint: l10n.onboardingQrDropHint, route: Routes.snsDiscoverQr, text: true, child: SnsServiceButton(key: const ValueKey('discover.qr'), icon: Icons.qr_code_scanner, label: l10n.onboardingQrTitle, onTap: () => context.push(Routes.snsDiscoverQr))),
               SnsServiceButton(key: const ValueKey('discover.history'), icon: Icons.manage_search, label: l10n.onboardingHistoryTitle, onTap: () => context.push(Routes.snsDiscoverHistory)),
               SnsServiceButton(key: const ValueKey('discover.ask'), leading: const RaiIcon(size: 28), label: l10n.onboardingDiscoverAskTitle, onTap: raiOk ? () => context.push(Routes.snsDiscoverAsk) : null),
               // 保護者が RAi を止めているときは、押せない理由をボタンの下に。
@@ -207,6 +209,30 @@ class SnsDiscoverScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 「SNS サービスを探す」のボタンへのドロップ (D-752): 落としたものを読んで、そのページへ持っていく。
+class _DropButton extends StatelessWidget {
+  const _DropButton({required this.id, required this.hint, required this.route, required this.child, this.files = false, this.text = false});
+  final String id;
+  final String hint;
+  final String route;
+  final Widget child;
+  final bool files;
+  final bool text;
+
+  @override
+  Widget build(BuildContext context) => ComposerMediaDropTarget(
+        key: ValueKey('discover.$id.drop'),
+        hint: hint,
+        files: files,
+        onDrop: (dropped) async {
+          final d = await readDiscoverDrop(dropped);
+          if (context.mounted) unawaited(context.push(route, extra: d));
+        },
+        onDropText: text ? (t) => context.push(route, extra: DiscoverDrop(text: t)) : null,
+        child: child,
+      );
 }
 
 // ---------------------------------------------------------------------------
@@ -366,9 +392,42 @@ String _errorText(Object e) => e is ArgumentError ? '${e.message}' : appL10n.onb
 // ---------------------------------------------------------------------------
 // a. 好きな画像やコンテンツから探す
 
+/// 落としたもの (D-752、ユーザー指定 2026-11-28「各ページと『SNS サービスを探す』のボタンにドラッグ & ドロップ」): ボタンに落としたら、
+/// 読んでからそのページへ持っていく。
+@immutable
+class DiscoverDrop {
+  const DiscoverDrop({this.files = const [], this.text});
+  final List<(String name, Uint8List bytes)> files;
+  final String? text;
+}
+
+/// 落としたファイルを読む(読めないものは飛ばす)。
+Future<DiscoverDrop> readDiscoverDrop(List<DroppedMediaFile> files, {String? text}) async {
+  final out = <(String, Uint8List)>[];
+  for (final f in files) {
+    try {
+      out.add((f.name, await f.read()));
+    } catch (e) {
+      debugPrint('discover drop read: $e');
+    }
+  }
+  return DiscoverDrop(files: out, text: text);
+}
+
+/// 落とした文字を、URL なら URL として。
+DiscoverCapture discoverCaptureOfText(String text) {
+  final t = text.trim();
+  final u = Uri.tryParse(t);
+  final isUrl = u != null && (u.scheme == 'http' || u.scheme == 'https') && !t.contains(RegExp(r'\s'));
+  return isUrl ? DiscoverCapture(url: u) : DiscoverCapture(text: t);
+}
+
 class DiscoverContentScreen extends ConsumerStatefulWidget {
-  const DiscoverContentScreen({super.key, this.initial, this.startGlimpse = false, this.glimpseResultId});
+  const DiscoverContentScreen({super.key, this.initial, this.startGlimpse = false, this.glimpseResultId, this.drop});
   final DiscoverCapture? initial;
+
+  /// 「SNS サービスを探す」のボタンに落としたもの (D-752)。
+  final DiscoverDrop? drop;
 
   /// 画面の読み取りの通知をタップして開いた (D-415、`?glimpse=1`): 開いたらすぐ読み取る。
   final bool startGlimpse;
@@ -423,6 +482,8 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _glimpse());
     } else if (i != null && !i.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _search(i));
+    } else if (widget.drop case final d?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _receiveDrop(d));
     }
   }
 
@@ -585,6 +646,25 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
       return;
     }
     if (got.isEmpty || !mounted) return;
+    await _addPicked(got);
+  }
+
+  /// 落としたもの (D-752): 画像は選んだときと同じく並べて囲む、文字 / URL はそのまま探す。
+  Future<void> _receiveDrop(DiscoverDrop d) async {
+    final images = [for (final (name, bytes) in d.files) if ((droppedMediaMime(name) ?? '').startsWith('image/') || discoverImageMime(bytes) != null) bytes];
+    if (images.isNotEmpty) return _addPicked(images);
+    final t = d.text?.trim() ?? '';
+    if (t.isNotEmpty) return _search(discoverCaptureOfText(t));
+    if (d.files.isNotEmpty && mounted) setState(() => _pickNotice = context.l10n.onboardingDiscoverPicksUnreadable(d.files.length));
+  }
+
+  /// 画像を並べ、1 枚ずつ囲む(選んだ / 落とした)。
+  Future<void> _addPicked(List<Uint8List> got) async {
+    final room = discoverFramesMax - _picks.length;
+    if (room <= 0) {
+      setState(() => _pickNotice = context.l10n.onboardingDiscoverPicksFull(discoverFramesMax));
+      return;
+    }
     final tools = ref.read(discoverImageToolsProvider);
     final added = <DiscoverPick>[];
     var unreadable = 0;
@@ -775,7 +855,13 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
     final glimpseEntry = ref.watch(discoverScreenGlimpseEntryProvider);
     final picks = _picks;
     final full = picks.length >= discoverFramesMax;
-    return Scaffold(
+    return ComposerMediaDropTarget(
+      key: const ValueKey('discover.content.drop'),
+      hint: context.l10n.onboardingDiscoverDropHint,
+      enabled: !_busy,
+      onDrop: (files) async => _receiveDrop(await readDiscoverDrop(files)),
+      onDropText: (t) => _receiveDrop(DiscoverDrop(text: t)),
+      child: Scaffold(
       appBar: RasqPageHeader(title: context.l10n.onboardingDiscoverContentTitle, showMore: false),
       body: SafeArea(
         top: false,
@@ -885,7 +971,7 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

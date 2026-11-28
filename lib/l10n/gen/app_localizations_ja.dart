@@ -4415,6 +4415,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditSpeedAnimatedNoAudio => '速さを変化させている間、このオブジェクトの音は書き出しません';
 
   @override
+  String exEditTypedRange(String limit) {
+    return '手で打つと ±$limit まで';
+  }
+
+  @override
   String get headerHintFromHeader => 'ヘッダーから';
 
   @override
@@ -9229,6 +9234,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingInviteLabel => '招待コード';
+
+  @override
+  String get onboardingDiscoverDropHint => '画像・文字・URL をここに落として探す';
+
+  @override
+  String get onboardingQrDropHint => 'QR の画像(または URL)をここに落とす';
+
+  @override
+  String get onboardingExportDropHint => '書き出しのファイルをここに落とす';
 
   @override
   String get onboardingDiscoverTitle => 'SNS サービスを探す';

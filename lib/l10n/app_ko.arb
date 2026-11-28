@@ -1229,6 +1229,14 @@
   "exEditMore": "더 보기",
   "exEditRemove": "삭제",
   "exEditSpeedAnimatedNoAudio": "속도를 변화시키는 동안 이 오브젝트의 소리는 내보내지 않습니다",
+  "exEditTypedRange": "직접 입력하면 ±{limit}까지",
+  "@exEditTypedRange": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "headerHintFromHeader": "헤더에서",
   "headerHintUnlinkedTitle": "보고 있던 SNS 계정과 연결되어 있지 않습니다",
   "headerHintUnlinkedText": "{account}의 헤더에 이 RASQ 계정이 적혀 있었지만, 이 계정은 {account}을(를) 연결하지 않았습니다. 헤더에는 누구나 핸들을 쓸 수 있으므로 본인의 것이 아닐 수 있습니다.",
@@ -2422,6 +2430,9 @@
   "onboardingInviteHeading": "초대 코드(선택)",
   "onboardingInviteCaption": "초대 코드가 있으면 입력해 주세요. 없어도 계정을 만들 수 있습니다. 심사가 있는 경우 통과할 때까지 공개 기능을 사용할 수 없습니다(내 SNS 계정은 그대로 사용할 수 있습니다)",
   "onboardingInviteLabel": "초대 코드",
+  "onboardingDiscoverDropHint": "이미지·텍스트·URL을 여기에 놓아 찾기",
+  "onboardingQrDropHint": "QR 이미지(또는 URL)를 여기에 놓기",
+  "onboardingExportDropHint": "내보내기 파일을 여기에 놓기",
   "onboardingDiscoverTitle": "SNS 서비스 찾기",
   "onboardingDiscoverIntro": "좋아하는 것에서 시작해 나에게 맞는 SNS 서버와 RASQ 리스트(SNS를 넘나드는 사람들의 리스트)를 찾습니다.",
   "onboardingDiscoverContentTitle": "좋아하는 이미지나 콘텐츠로 찾기",

@@ -149,5 +149,11 @@
   "onboardingInviteCaption": "招待コードがあれば入力してください(なくても作成可)。審査中は公開機能のみ制限されます。",
   "@onboardingInviteCaption": {"description": "① の招待コードの説明"},
   "onboardingInviteLabel": "招待コード",
-  "@onboardingInviteLabel": {"description": "① の招待コードの欄"}
+  "@onboardingInviteLabel": {"description": "① の招待コードの欄"},
+  "onboardingDiscoverDropHint": "画像・文字・URL をここに落として探す",
+  "@onboardingDiscoverDropHint": {"description": "好きな画像やコンテンツから探す: ドロップの案内"},
+  "onboardingQrDropHint": "QR の画像(または URL)をここに落とす",
+  "@onboardingQrDropHint": {"description": "友達の QR から探す: ドロップの案内"},
+  "onboardingExportDropHint": "書き出しのファイルをここに落とす",
+  "@onboardingExportDropHint": {"description": "外部 SNS のエクスポートデータから探す: ドロップの案内"}
 }

@@ -123,5 +123,8 @@
   "onboardingFeedListName": "List \"{name}\"",
   "onboardingInviteHeading": "Invite code (optional)",
   "onboardingInviteCaption": "If you have an invite code, enter it here. You can create an account without one. If accounts are being reviewed, public features stay unavailable until yours passes (your own SNS accounts keep working)",
-  "onboardingInviteLabel": "Invite code"
+  "onboardingInviteLabel": "Invite code",
+  "onboardingDiscoverDropHint": "Drop images, text or a URL here to search",
+  "onboardingQrDropHint": "Drop a QR image (or URL) here",
+  "onboardingExportDropHint": "Drop your export files here"
 }

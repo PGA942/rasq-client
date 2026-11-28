@@ -123,5 +123,8 @@
   "onboardingFeedListName": "清單「{name}」",
   "onboardingInviteHeading": "邀請碼（選填）",
   "onboardingInviteCaption": "如果你有邀請碼，請在此輸入。沒有也可以建立帳號。如有審核，通過前無法使用公開功能（自己的 SNS 帳號可照常使用）",
-  "onboardingInviteLabel": "邀請碼"
+  "onboardingInviteLabel": "邀請碼",
+  "onboardingDiscoverDropHint": "將圖片、文字或 URL 拖到這裡搜尋",
+  "onboardingQrDropHint": "將 QR 圖片(或 URL)拖到這裡",
+  "onboardingExportDropHint": "將匯出的檔案拖到這裡"
 }

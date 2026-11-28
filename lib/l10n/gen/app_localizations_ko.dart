@@ -4440,6 +4440,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditSpeedAnimatedNoAudio => '속도를 변화시키는 동안 이 오브젝트의 소리는 내보내지 않습니다';
 
   @override
+  String exEditTypedRange(String limit) {
+    return '직접 입력하면 ±$limit까지';
+  }
+
+  @override
   String get headerHintFromHeader => '헤더에서';
 
   @override
@@ -9266,6 +9271,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingInviteLabel => '초대 코드';
+
+  @override
+  String get onboardingDiscoverDropHint => '이미지·텍스트·URL을 여기에 놓아 찾기';
+
+  @override
+  String get onboardingQrDropHint => 'QR 이미지(또는 URL)를 여기에 놓기';
+
+  @override
+  String get onboardingExportDropHint => '내보내기 파일을 여기에 놓기';
 
   @override
   String get onboardingDiscoverTitle => 'SNS 서비스 찾기';

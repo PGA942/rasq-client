@@ -120,5 +120,7 @@
   "exEditCurveDescEaseInOut": "Starts and ends slowly",
   "exEditMore": "More",
   "exEditRemove": "Delete",
-  "exEditSpeedAnimatedNoAudio": "While the speed changes, this object's audio isn't exported"
+  "exEditSpeedAnimatedNoAudio": "While the speed changes, this object's audio isn't exported",
+  "exEditTypedRange": "Typed values up to ±{limit}",
+  "@exEditTypedRange": {"placeholders": {"limit": {"type": "String"}}}
 }

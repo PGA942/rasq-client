@@ -4901,6 +4901,15 @@
   "@exEditSpeedAnimatedNoAudio": {
     "description": "再生速度にトランジションを付けたときの注意"
   },
+  "exEditTypedRange": "手で打つと ±{limit} まで",
+  "@exEditTypedRange": {
+    "description": "値の FOW: 角度などは手で打てばスライダーの範囲を超えられる",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "headerHintFromHeader": "ヘッダーから",
   "@headerHintFromHeader": {
     "description": "SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足"
@@ -10720,6 +10729,18 @@
   "onboardingInviteLabel": "招待コード",
   "@onboardingInviteLabel": {
     "description": "① の招待コードの欄"
+  },
+  "onboardingDiscoverDropHint": "画像・文字・URL をここに落として探す",
+  "@onboardingDiscoverDropHint": {
+    "description": "好きな画像やコンテンツから探す: ドロップの案内"
+  },
+  "onboardingQrDropHint": "QR の画像(または URL)をここに落とす",
+  "@onboardingQrDropHint": {
+    "description": "友達の QR から探す: ドロップの案内"
+  },
+  "onboardingExportDropHint": "書き出しのファイルをここに落とす",
+  "@onboardingExportDropHint": {
+    "description": "外部 SNS のエクスポートデータから探す: ドロップの案内"
   },
   "onboardingDiscoverTitle": "SNS サービスを探す",
   "onboardingDiscoverIntro": "好きなものから、合いそうな SNS のサーバーと RASQ リスト(SNS をまたいだ人のリスト)を探します。",

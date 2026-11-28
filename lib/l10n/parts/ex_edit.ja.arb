@@ -272,5 +272,7 @@
   "exEditRemove": "削除",
   "@exEditRemove": {"description": "帯 / 効果のメニュー"},
   "exEditSpeedAnimatedNoAudio": "速さを変化させている間、このオブジェクトの音は書き出しません",
-  "@exEditSpeedAnimatedNoAudio": {"description": "再生速度にトランジションを付けたときの注意"}
+  "@exEditSpeedAnimatedNoAudio": {"description": "再生速度にトランジションを付けたときの注意"},
+  "exEditTypedRange": "手で打つと ±{limit} まで",
+  "@exEditTypedRange": {"description": "値の FOW: 角度などは手で打てばスライダーの範囲を超えられる", "placeholders": {"limit": {"type": "String"}}}
 }

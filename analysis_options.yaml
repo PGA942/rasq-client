@@ -20,6 +20,7 @@ analyzer:
     strict-casts: true
   exclude:
     - build/**
+    - third_party/**   # 写した外のパッケージ(D-751)
     - .semgrep/**   # Semgrep の規則の例(コンパイルしない)
     - android/**
     - ios/**

@@ -2,8 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show HSVColor;
 import 'package:flutter/rendering.dart' show Matrix4;
+
+import 'exedit_shapes.dart' show exEditShapeSpecs;
 
 /// **ExE プラグイン(効果)** (D-715、設計 docs/EXEDIT_PLUGINS_2026-11-27.md、ユーザー決定 2026-11-27「A をメインで、B の口も」)。
 ///
@@ -24,8 +25,14 @@ enum ExEditShader { edge, noise }
 /// パラメーターの宣言。
 @immutable
 class ExEditParamSpec {
-  const ExEditParamSpec(this.name, {required this.label, this.min = 0, this.max = 1, this.value = 0, this.integer = false});
+  const ExEditParamSpec(this.name, {required this.label, this.min = 0, this.max = 1, this.value = 0, this.integer = false, this.toggle = false, this.typedLimit});
   final String name;
+
+  /// 切り替えのスイッチ(0 / 1。例: 色を RGB で指定、D-749)。スライダーでなくスイッチで出し、変化させない。
+  final bool toggle;
+
+  /// 手で打つとスライダーの範囲を超えられる上限(±、0.1 刻み。int16 ÷ 10 = 3276.7、D-749)。null = スライダーの範囲まで。
+  final double? typedLimit;
 
   /// 表示の名前(各言語、無ければ [name])。
   final Map<String, String> label;
@@ -40,7 +47,10 @@ class ExEditParamSpec {
 /// 効果の宣言(組み込み / プラグイン)。
 @immutable
 class ExEditEffectSpec {
-  const ExEditEffectSpec({required this.id, required this.kind, required this.label, this.params = const [], this.shaders = const [], this.pluginId, this.wasmPixels = false});
+  const ExEditEffectSpec({required this.id, required this.kind, required this.label, this.params = const [], this.shaders = const [], this.pluginId, this.wasmPixels = false, this.groupOnly = false});
+
+  /// グループ制御だけに付ける効果(移動・色域オーバーライド、D-750)。
+  final bool groupOnly;
 
   /// 組み込み = `rotate3d` など、プラグイン = `plugin:<プラグインの id>/<効果の id>`。
   final String id;
@@ -82,14 +92,22 @@ final exEditBuiltinEffects = <ExEditEffectSpec>[
     ExEditParamSpec('size', label: _l('粒の大きさ', 'Grain size'), min: 1, max: 16, value: 2, integer: true),
     ExEditParamSpec('mono', label: _l('白黒', 'Monochrome'), value: 1, integer: true),
   ]),
-  ExEditEffectSpec(id: 'fan', kind: ExEditEffectKind.shape, label: _l('扇形', 'Fan'), params: [
-    ExEditParamSpec('radius', label: _l('半径', 'Radius'), min: 0, max: 1, value: 0.35),
-    ExEditParamSpec('angle', label: _l('開く角度(度)', 'Open angle (deg)'), min: 0, max: 360, value: 90),
-    ExEditParamSpec('rotation', label: _l('向き(度)', 'Direction (deg)'), min: -180, max: 180, value: -90),
-    ExEditParamSpec('lineWidth', label: _l('線の太さ(0 = 塗る)', 'Line width (0 = fill)'), min: 0, max: 80, value: 0),
-    ExEditParamSpec('hue', label: _l('色相', 'Hue'), min: 0, max: 360, value: 200),
-    ExEditParamSpec('cx', label: _l('中心 X', 'Center X'), min: 0, max: 1, value: 0.5),
-    ExEditParamSpec('cy', label: _l('中心 Y', 'Center Y'), min: 0, max: 1, value: 0.5),
+  // 図形(扇形・角丸ドーナツ・多角形・多角星・3D、D-749)は exedit_shapes.dart。
+  ...exEditShapeSpecs,
+  // グループ制御の効果 (D-750、ユーザー指定 2026-11-28): 配下のオブジェクトをまとめて動かす / 色を変える。
+  ExEditEffectSpec(id: 'groupMove', kind: ExEditEffectKind.transform, groupOnly: true, label: _l('移動', 'Move'), params: [
+    ExEditParamSpec('dx', label: _l('X 方向(画面の幅に対する割合)', 'X (ratio of width)'), min: -1, max: 1),
+    ExEditParamSpec('dy', label: _l('Y 方向(画面の高さに対する割合)', 'Y (ratio of height)'), min: -1, max: 1),
+  ]),
+  ExEditEffectSpec(id: 'colorOverride', kind: ExEditEffectKind.pixel, groupOnly: true, label: _l('色域オーバーライド', 'Color override'), params: [
+    ExEditParamSpec('or', label: _l('上書きの色 R', 'Override R'), max: 255, value: 255, integer: true),
+    ExEditParamSpec('og', label: _l('上書きの色 G', 'Override G'), max: 255, value: 255, integer: true),
+    ExEditParamSpec('ob', label: _l('上書きの色 B', 'Override B'), max: 255, value: 255, integer: true),
+    ExEditParamSpec('otransparency', label: _l('上書きの色の透明度', 'Override transparency'), value: 0),
+    ExEditParamSpec('maxR', label: _l('最大色域 R', 'Max gamut R'), max: 255, value: 255, integer: true),
+    ExEditParamSpec('maxG', label: _l('最大色域 G', 'Max gamut G'), max: 255, value: 255, integer: true),
+    ExEditParamSpec('maxB', label: _l('最大色域 B', 'Max gamut B'), max: 255, value: 255, integer: true),
+    ExEditParamSpec('groupTransparency', label: _l('グループの透明度', 'Group transparency'), value: 0),
   ]),
 ];
 
@@ -134,27 +152,18 @@ Matrix4 exEditRotate3d(Size size, {double rx = 0, double ry = 0, double rz = 0, 
     ..translateByDouble(-size.width / 2, -size.height / 2, 0, 1);
 }
 
-/// 扇形を描く(図形のオブジェクトの中身)。[size] = 画面の大きさ、パラメーターは [exEditBuiltinEffects] の `fan`。
-void exEditPaintFan(Canvas canvas, Size size, Map<String, double> p) {
-  final r = (p['radius'] ?? 0.35) * math.min(size.width, size.height);
-  final c = Offset((p['cx'] ?? 0.5) * size.width, (p['cy'] ?? 0.5) * size.height);
-  final sweep = (p['angle'] ?? 90).clamp(0, 360) * math.pi / 180;
-  final start = (p['rotation'] ?? -90) * math.pi / 180 - sweep / 2;
-  final line = p['lineWidth'] ?? 0;
-  final color = HSVColor.fromAHSV(1, ((p['hue'] ?? 200) % 360 + 360) % 360, 0.75, 0.95).toColor();
-  final paint = Paint()
-    ..color = color
-    ..isAntiAlias = true
-    ..style = line > 0 ? PaintingStyle.stroke : PaintingStyle.fill
-    ..strokeWidth = line
-    ..strokeJoin = StrokeJoin.round;
-  // 360 度は円(arcTo は 1 周ちょうどだと何も描かない)。
-  final full = sweep >= 2 * math.pi - 1e-6;
-  final path = full
-      ? (Path()..addOval(Rect.fromCircle(center: c, radius: r)))
-      : (Path()
-        ..moveTo(c.dx, c.dy)
-        ..arcTo(Rect.fromCircle(center: c, radius: r), start, sweep, false)
-        ..close());
-  canvas.drawPath(path, paint);
+/// 色域オーバーライド (D-750): 既定(真っ白・透明度 0・最大色域 255・グループの透明度 0)では何も変えない。
+/// チャンネルごと = 元の色 × 上書きの色(透明度ぶん薄める、白なら変わらない)× 最大色域 / 255、不透明度 = 1 − グループの透明度。
+/// 色の行列(4×5、[ColorFilter.matrix] の形)。
+List<double> exEditColorOverrideMatrix(Map<String, double> p) {
+  final strength = 1 - (p['otransparency'] ?? 0).clamp(0.0, 1.0);
+  double ch(String o, String max) => (1 + ((p[o] ?? 255).clamp(0, 255) / 255 - 1) * strength) * (p[max] ?? 255).clamp(0, 255) / 255;
+  final alpha = 1 - (p['groupTransparency'] ?? 0).clamp(0.0, 1.0);
+  return [
+    ch('or', 'maxR'), 0, 0, 0, 0,
+    0, ch('og', 'maxG'), 0, 0, 0,
+    0, 0, ch('ob', 'maxB'), 0, 0,
+    0, 0, 0, alpha, 0,
+  ];
 }
+

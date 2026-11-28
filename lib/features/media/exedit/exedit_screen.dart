@@ -25,6 +25,7 @@ import 'exedit_export.dart';
 import 'exedit_model.dart';
 import 'exedit_plugins.dart';
 import 'exedit_render.dart';
+import 'exedit_shapes.dart';
 
 /// ExEdit を開くときに渡すもの(ルートの extra、D-728)。
 class ExEditArgs {
@@ -248,6 +249,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
               child: Opacity(
                 opacity: o.propAt('opacity', o.progressAt(_at), curves: _curves).clamp(0, 1).toDouble(),
                 child: ExEditEffectsPreview(
+                  screenSize: box.biggest,
                   effects: p.effectsFor(o, _at),
                   size: rect.size,
                   at: _at,
@@ -773,6 +775,28 @@ class _ExEditScreenState extends State<ExEditScreen> {
                       onHorizontalDragUpdate: (d) => setState(() => _at = _seekTo(d.localPosition.dx)),
                     ),
                   ),
+                  // グループ制御の配下 (D-750、ユーザー指定 2026-11-28「帯の配下に灰色の領域」): グループの時間 × 配下のレイヤー。
+                  for (final g in p.objects)
+                    if (g.kind == ExEditKind.group)
+                      Positioned(
+                        left: _px(g.start),
+                        top: 24 + (g.layer + 1) * _rowH,
+                        width: math.max(12, _px(g.length)),
+                        height: g.groupLayers * _rowH,
+                        child: IgnorePointer(
+                          child: Container(
+                            key: ValueKey('exedit.groupArea.${g.id}'),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF6B7280).withValues(alpha: 0.18),
+                              border: Border(
+                                left: BorderSide(color: const Color(0xFF6B7280).withValues(alpha: 0.6)),
+                                right: BorderSide(color: const Color(0xFF6B7280).withValues(alpha: 0.6)),
+                                bottom: BorderSide(color: const Color(0xFF6B7280).withValues(alpha: 0.6)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                   for (final o in p.objects) _bar(context, p, o),
                   // 再生位置 (D-728): 線は押せない(下の帯やハンドルを押せるように)。頭のつまみは目盛りの帯の中。
                   Positioned(
@@ -1042,6 +1066,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
           ]),
           if (o.points.isNotEmpty) _regionBar(context, o),
           // 図形の中身(扇形など)のパラメーターは上に(ノードにしない)。
+          // 図形の種類 (D-749): 押すと、同じ名前のパラメーターを引き継いで替える。
+          if (se != null) _shapePicker(context, o, se),
           if (se != null) ..._paramRows(context, o, se),
           _slider('length', l.exEditLength, o.length.inMilliseconds / 1000, 0.1, math.max(0.1, maxLen), (v) {
             final len = Duration(milliseconds: (v * 1000).round());
@@ -1150,6 +1176,74 @@ class _ExEditScreenState extends State<ExEditScreen> {
     return e == null ? null : e.params[ps.name] ?? ExEditParam(ps.value);
   }
 
+  /// 図形の種類を選ぶ行 (D-749): 扇形 / 角丸ドーナツ / 多角形 / 多角星 / 3D。替えると同じ名前のパラメーターを引き継ぐ。
+  Widget _shapePicker(BuildContext context, ExEditObject o, ExEditEffect se) {
+    final lang = Localizations.localeOf(context).languageCode;
+    return SizedBox(
+      height: 44,
+      child: ListView(key: const ValueKey('exedit.shapeTypes'), scrollDirection: Axis.horizontal, children: [
+        for (final id in exEditShapeIds)
+          if (_specOf(id) case final sp?)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: ChoiceChip(
+                key: ValueKey('exedit.shapeType.$id'),
+                label: Text(sp.labelFor(lang), style: RasqTypography.caption),
+                selected: se.spec == id,
+                onSelected: (_) {
+                  if (se.spec == id) return;
+                  final p = _p, cur = _p?.byId(o.id);
+                  final e = cur?.effects.where((x) => x.id == se.id).firstOrNull;
+                  if (p == null || cur == null || e == null) return;
+                  final next = ExEditEffect(id: e.id, spec: id, enabled: e.enabled, params: {for (final kv in e.params.entries) if (sp.param(kv.key) != null) kv.key: kv.value});
+                  _set(p.replace(cur.withEffect(next)));
+                },
+              ),
+            ),
+      ]),
+    );
+  }
+
+  /// 色を HSV ⇄ RGB に切り替える (D-749): 3 つのスライダー(本体と光源)の値を、始め・制御点・終わりごとに写しかえる。
+  void _toggleColorMode(String objectId, String effectId, bool rgb) {
+    final p = _p, o = _p?.byId(objectId);
+    final e = o?.effects.where((x) => x.id == effectId).firstOrNull;
+    final sp = e == null ? null : _specOf(e.spec);
+    if (p == null || o == null || e == null || sp == null) return;
+    final params = {...e.params};
+    for (final triple in exEditColorTriples) {
+      final specs = [for (final n in triple) sp.param(n)];
+      if (specs.any((x) => x == null)) continue;
+      final cur = [for (final ps in specs) params[ps!.name] ?? ExEditParam(ps.value)];
+      final template = cur.where((x) => x.animated).firstOrNull;
+      final ts = [0.0, for (final k in template?.mids ?? const <ExEditKey>[]) k.t, 1.0];
+      final conv = [
+        for (final t in ts)
+          () {
+            final v = [for (final c in cur) c.valueAt(t, curves: _curves)];
+            return rgb ? exEditHsvToRgb(v[0], v[1], v[2]) : exEditRgbToHsv(v[0], v[1], v[2]);
+          }(),
+      ];
+      double pick((double, double, double) t, int i) => switch (i) { 0 => t.$1, 1 => t.$2, _ => t.$3 };
+      for (var i = 0; i < 3; i++) {
+        final name = specs[i]!.name;
+        if (template == null) {
+          params[name] = ExEditParam(pick(conv.first, i));
+        } else {
+          params[name] = ExEditParam(
+            pick(conv.first, i),
+            end: pick(conv.last, i),
+            animated: true,
+            curve: template.curve,
+            mids: [for (var k = 0; k < template.mids.length; k++) ExEditKey(template.mids[k].t, pick(conv[k + 1], i), curve: template.mids[k].curve)],
+          );
+        }
+      }
+    }
+    params['colorMode'] = ExEditParam(rgb ? 1 : 0);
+    _set(p.replace(o.withEffect(e.copyWith(params: params))));
+  }
+
   /// 変化させられない既定のパラメーター(音量は合成で決まるので時間で変えられない。速さは D-745 から変化させられる)。
   static const _fixedProps = {'volume', 'groupLayers'};
 
@@ -1187,9 +1281,25 @@ class _ExEditScreenState extends State<ExEditScreen> {
   /// パラメーターの行の本体。[effectId] が null ならオブジェクトの既定のパラメーター(キーは `exedit.<名前>`、D-744)。
   List<Widget> _paramRowsFor(BuildContext context, ExEditObject o, String? effectId, List<ExEditParamSpec> specs, ExEditParam Function(ExEditParamSpec) current) {
     final lang = Localizations.localeOf(context).languageCode;
+    // 色を RGB で指定しているか (D-749): 3 つのスライダーを R / G / B に。
+    final modeSpec = specs.where((x) => x.toggle && x.name == 'colorMode').firstOrNull;
+    final rgb = modeSpec != null && current(modeSpec).start >= 0.5;
+    bool isChannel(String n) => exEditColorTriples.any((t) => t.contains(n));
     return [
-      for (final ps in specs)
+      for (final ps0 in specs)
         () {
+          if (ps0.toggle) {
+            final on = current(ps0).start >= 0.5;
+            return SwitchListTile(
+              key: ValueKey(effectId == null ? 'exedit.${ps0.name}' : 'exedit.param.$effectId.${ps0.name}'),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(ps0.labelFor(lang), style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700)),
+              value: on,
+              onChanged: effectId == null ? null : (v) => _toggleColorMode(o.id, effectId, v),
+            );
+          }
+          final ps = rgb && isChannel(ps0.name) ? exEditRgbSpecFor(ps0) : ps0;
           final cur = current(ps);
           double snap(double v) => ps.integer ? v.roundToDouble() : v;
           final segs = cur.segments;
@@ -1252,7 +1362,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
           ];
           final hits = [
             for (final sp in _specs)
-              if (allowed.contains(sp.kind) &&
+              // グループ制御だけの効果(移動・色域オーバーライド、D-750)はグループにだけ。
+              if (allowed.contains(sp.kind) && (!sp.groupOnly || kind == ExEditKind.group) &&
                   (genre == 'all' || (genre == 'plugin' ? sp.pluginId != null : sp.kind.name == genre)) &&
                   (q.isEmpty || sp.labelFor(lang).toLowerCase().contains(q) || sp.id.toLowerCase().contains(q) || (sp.pluginId ?? '').toLowerCase().contains(q)))
                 sp,
@@ -1338,7 +1449,10 @@ class _ExEditScreenState extends State<ExEditScreen> {
     double? num(String text) {
       final v = double.tryParse(text.trim());
       if (v == null) return null;
-      final c = v.clamp(ps.min, ps.max).toDouble();
+      // 角度などは手で打てばスライダーの範囲を超えられる(int16 ÷ 10 = ±3276.7、0.1 刻み、D-749)。
+      final lim = ps.typedLimit;
+      var c = v.clamp(lim == null ? ps.min : -lim, lim ?? ps.max).toDouble();
+      if (lim != null) c = (c * 10).roundToDouble() / 10;
       return ps.integer ? c.roundToDouble() : c;
     }
 
@@ -1435,7 +1549,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
-                    [ps.labelFor(lang), '${_fmt(ps, ps.min)} 〜 ${_fmt(ps, ps.max)}', if (cur.animated && o != null && o.points.isNotEmpty) l.exEditRegion(i + 1, o.segmentCount)].join(' · '),
+                    [ps.labelFor(lang), '${_fmt(ps, ps.min)} 〜 ${_fmt(ps, ps.max)}', if (ps.typedLimit != null) l.exEditTypedRange(ps.typedLimit!.toStringAsFixed(1)), if (cur.animated && o != null && o.points.isNotEmpty) l.exEditRegion(i + 1, o.segmentCount)].join(' · '),
                     style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 ),

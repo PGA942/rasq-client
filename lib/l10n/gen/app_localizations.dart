@@ -7380,6 +7380,12 @@ abstract class AppLocalizations {
   /// **'速さを変化させている間、このオブジェクトの音は書き出しません'**
   String get exEditSpeedAnimatedNoAudio;
 
+  /// 値の FOW: 角度などは手で打てばスライダーの範囲を超えられる
+  ///
+  /// In ja, this message translates to:
+  /// **'手で打つと ±{limit} まで'**
+  String exEditTypedRange(String limit);
+
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
   /// In ja, this message translates to:
@@ -15482,6 +15488,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'招待コード'**
   String get onboardingInviteLabel;
+
+  /// 好きな画像やコンテンツから探す: ドロップの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'画像・文字・URL をここに落として探す'**
+  String get onboardingDiscoverDropHint;
+
+  /// 友達の QR から探す: ドロップの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'QR の画像(または URL)をここに落とす'**
+  String get onboardingQrDropHint;
+
+  /// 外部 SNS のエクスポートデータから探す: ドロップの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しのファイルをここに落とす'**
+  String get onboardingExportDropHint;
 
   /// No description provided for @onboardingDiscoverTitle.
   ///

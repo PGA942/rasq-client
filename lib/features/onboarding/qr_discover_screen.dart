@@ -7,13 +7,15 @@ import 'package:rasq_design/rasq_design.dart';
 import 'package:zxing2/qrcode.dart';
 
 import '../../backend/link_match_api.dart' show LinkMatchAccount;
+import '../../backend/onboarding_discover_api.dart' show discoverImageMime;
 import '../../backend/orgate_client.dart';
 import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../backend/rasq_account_page_api.dart' show rasqAccountPageApiProvider;
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
 import 'export_discover_screen.dart' show LinkMatchAccountCard;
-import 'sns_discover_screen.dart' show discoverCameraSupported, discoverImagePickerProvider;
+import '../compose/media_drop.dart' show ComposerMediaDropTarget, droppedMediaMime;
+import 'sns_discover_screen.dart' show DiscoverDrop, discoverCameraSupported, discoverImagePickerProvider, readDiscoverDrop;
 
 /// 友だちの QR から探す (D-553)。
 ///
@@ -65,7 +67,10 @@ String? decodeQrText(Uint8List bytes) {
 final qrDecoderProvider = Provider<Future<String?> Function(Uint8List)>((ref) => (bytes) => kIsWeb ? Future.value(decodeQrText(bytes)) : compute(decodeQrText, bytes));
 
 class DiscoverQrScreen extends ConsumerStatefulWidget {
-  const DiscoverQrScreen({super.key});
+  const DiscoverQrScreen({super.key, this.drop});
+
+  /// 「SNS サービスを探す」のボタンに落としたもの (D-752)。
+  final DiscoverDrop? drop;
   @override
   ConsumerState<DiscoverQrScreen> createState() => _DiscoverQrScreenState();
 }
@@ -75,7 +80,23 @@ class _DiscoverQrScreenState extends ConsumerState<DiscoverQrScreen> {
   String? _error;
   LinkMatchAccount? _found;
 
-  Future<void> _read({required bool camera}) async {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.drop case final d?) WidgetsBinding.instance.addPostFrameCallback((_) => _receiveDrop(d));
+  }
+
+  /// 落としたもの (D-752): 画像なら QR を読む、文字 / URL なら QR の中身として。
+  Future<void> _receiveDrop(DiscoverDrop d) async {
+    final image = d.files.where((f) => (droppedMediaMime(f.$1) ?? '').startsWith('image/') || discoverImageMime(f.$2) != null).firstOrNull;
+    if (image != null) return _read(camera: false, bytes: image.$2);
+    final t = d.text?.trim() ?? '';
+    if (t.isNotEmpty) return _read(camera: false, droppedText: t);
+    if (d.files.isNotEmpty && mounted) setState(() => _error = context.l10n.onboardingQrNotFound);
+  }
+
+  /// [bytes] / [droppedText] を渡せば、選ばずにそれを使う(落としたもの)。
+  Future<void> _read({required bool camera, Uint8List? bytes, String? droppedText}) async {
     final l10n = context.l10n;
     setState(() {
       _busy = true;
@@ -83,9 +104,13 @@ class _DiscoverQrScreenState extends ConsumerState<DiscoverQrScreen> {
       _found = null;
     });
     try {
-      final picked = await ref.read(discoverImagePickerProvider)(camera: camera, limit: 1);
-      if (picked.isEmpty) return;
-      final text = await ref.read(qrDecoderProvider)(picked.first);
+      String? text0 = droppedText;
+      if (text0 == null) {
+        final img = bytes ?? (await ref.read(discoverImagePickerProvider)(camera: camera, limit: 1)).firstOrNull;
+        if (img == null) return;
+        text0 = await ref.read(qrDecoderProvider)(img);
+      }
+      final text = text0;
       if (!mounted) return;
       if (text == null) {
         setState(() => _error = l10n.onboardingQrNotFound);
@@ -125,7 +150,13 @@ class _DiscoverQrScreenState extends ConsumerState<DiscoverQrScreen> {
     final me = ref.watch(orgateAccountProvider).value;
     final central = ref.watch(centralBaseUrlProvider);
     final myUrl = me == null || central == null ? null : centralAccountUrl(central, me.handle);
-    return Scaffold(
+    return ComposerMediaDropTarget(
+      key: const ValueKey('discover.qr.drop'),
+      hint: l10n.onboardingQrDropHint,
+      enabled: !_busy,
+      onDrop: (files) async => _receiveDrop(await readDiscoverDrop(files)),
+      onDropText: (t) => _receiveDrop(DiscoverDrop(text: t)),
+      child: Scaffold(
       appBar: RasqPageHeader(title: l10n.onboardingQrTitle, showMore: false),
       body: SafeArea(
         top: false,
@@ -173,6 +204,6 @@ class _DiscoverQrScreenState extends ConsumerState<DiscoverQrScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
