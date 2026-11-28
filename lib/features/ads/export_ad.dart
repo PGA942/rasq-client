@@ -154,6 +154,12 @@ class _ExportAdSlotState extends ConsumerState<ExportAdSlot> {
       final width = math.min(c.maxWidth, ExportAdSlot.maxWidth);
       if (width < ExportAdSlot.minWidth) return const SizedBox.shrink();
       final muted = widget.onDark ? Colors.white54 : Theme.of(context).colorScheme.onSurfaceVariant;
+      // 枠の高さ [ExportAdSlot.maxHeight] には、上の余白と「広告」の文字も入る (D-748、ユーザー指摘 2026-11-28「畳んだタイルの
+      // 広告の所が 24px はみ出す」): 広告に頼む高さは、そのぶんを引いたもの(前は枠いっぱいを頼み、文字のぶんはみ出していた)。
+      final label = RasqTypography.caption;
+      final labelH = MediaQuery.textScalerOf(context).scale(label.fontSize ?? 12) * (label.height ?? 1.4) + 2;
+      final bannerMax = widget.maxHeight - RasqSpacing.sm - labelH;
+      if (bannerMax < 32) return const SizedBox.shrink();
       return Padding(
         key: exportAdSlotKey,
         padding: const EdgeInsets.only(top: RasqSpacing.sm),
@@ -164,7 +170,7 @@ class _ExportAdSlotState extends ConsumerState<ExportAdSlot> {
             network: network,
             config: config,
             width: width,
-            maxHeight: widget.maxHeight,
+            maxHeight: bannerMax,
             // 変わったときだけ描き直す(作り直すたびに読めたと知らせる SDK でも回り続けない)。
             onLoaded: () {
               if (!_loaded) _later(() => _loaded = true);

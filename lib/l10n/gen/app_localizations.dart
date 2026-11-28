@@ -7380,6 +7380,12 @@ abstract class AppLocalizations {
   /// **'速さを変化させている間、このオブジェクトの音は書き出しません'**
   String get exEditSpeedAnimatedNoAudio;
 
+  /// 値の FOW: 角度などは手で打てばスライダーの範囲を超えられる
+  ///
+  /// In ja, this message translates to:
+  /// **'手で打つと ±{limit} まで'**
+  String exEditTypedRange(String limit);
+
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
   /// In ja, this message translates to:

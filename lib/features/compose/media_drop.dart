@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:super_drag_and_drop/super_drag_and_drop.dart' as dnd;
 import 'package:super_native_extensions/raw_drag_drop.dart' as raw;
@@ -134,10 +135,15 @@ class _ComposerMediaDropTargetState extends State<ComposerMediaDropTarget> {
       await raw.DropContext.instance();
       await raw.DragContext.instance();
       return true;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('media drop: native drag and drop unavailable: $e');
       return false;
     }
   }
+
+  /// iOS / Android は desktop_drop が無い (D-751、ユーザー指摘 2026-11-28「iPad で効かない」): 必ず super_drag_and_drop を使う
+  /// (前は準備の確かめが通らないと desktop_drop に落ち、iPad では何も起きなかった)。
+  static final bool _mobile = !kIsWeb && (Platform.isIOS || Platform.isAndroid);
 
   static const _formats = {
     dnd.Formats.png: 'image/png', dnd.Formats.jpeg: 'image/jpeg', dnd.Formats.gif: 'image/gif',
@@ -151,12 +157,14 @@ class _ComposerMediaDropTargetState extends State<ComposerMediaDropTarget> {
 
   Future<void> _receive(dnd.PerformDropEvent event) async {
     _setHover(false);
+    debugPrint('media drop: ${event.session.items.length} item(s) at ${event.position.global}, onTop=${_onTop(event.position.global)}');
     if (!_onTop(event.position.global) || widget.blockedReason != null || !widget.enabled) return;
     final files = <DroppedMediaFile>[];
     for (final item in event.session.items) {
       final reader = item.dataReader;
       if (reader == null) continue;
       final available = _formats.keys.where(reader.canProvide);
+      if (available.isEmpty) debugPrint('media drop: no supported format in ${reader.platformFormats}');
       final format = available.where((f) => !reader.isSynthesized(f)).firstOrNull ?? available.firstOrNull;
       final mime = _formats[format];
       final name = await reader.getSuggestedName() ?? (mime == null ? 'file' : 'media.${mime.split('/').last}');
@@ -238,7 +246,7 @@ class _ComposerMediaDropTargetState extends State<ComposerMediaDropTarget> {
       ]);
     if (!widget.enabled) return content;
     return FutureBuilder<bool>(future: _native, builder: (context, snapshot) {
-      if (snapshot.data != true) {
+      if (snapshot.data != true && !_mobile) {
         return DropTarget(onDragEntered: (d) => _setHover(_onTop(d.globalPosition)),
           onDragUpdated: (d) => _setHover(_onTop(d.globalPosition)), onDragExited: (_) => _setHover(false),
           onDragDone: _done, child: content);

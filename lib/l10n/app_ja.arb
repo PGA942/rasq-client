@@ -4901,6 +4901,15 @@
   "@exEditSpeedAnimatedNoAudio": {
     "description": "再生速度にトランジションを付けたときの注意"
   },
+  "exEditTypedRange": "手で打つと ±{limit} まで",
+  "@exEditTypedRange": {
+    "description": "値の FOW: 角度などは手で打てばスライダーの範囲を超えられる",
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "headerHintFromHeader": "ヘッダーから",
   "@headerHintFromHeader": {
     "description": "SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足"

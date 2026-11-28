@@ -4415,6 +4415,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditSpeedAnimatedNoAudio => '速さを変化させている間、このオブジェクトの音は書き出しません';
 
   @override
+  String exEditTypedRange(String limit) {
+    return '手で打つと ±$limit まで';
+  }
+
+  @override
   String get headerHintFromHeader => 'ヘッダーから';
 
   @override

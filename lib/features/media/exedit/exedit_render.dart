@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'exedit_effects.dart';
 import 'exedit_model.dart';
+import 'exedit_shapes.dart' show exEditPaintShape;
 
 /// ExEdit の描き方 (D-716 見本 / D-717 書き出し)。
 ///
@@ -56,7 +57,10 @@ ExEditEffectSpec? exEditBuiltinSpec(String id) => exEditBuiltinEffects.where((s)
 
 /// 見本: [child](動画の面 / 図形)に、[effects] をかけて包む。[size] = 包むものの大きさ。
 class ExEditEffectsPreview extends StatelessWidget {
-  const ExEditEffectsPreview({super.key, required this.child, required this.effects, required this.size, required this.at, required this.specOf, this.shaders, this.curves = const {}, this.pluginMatrix});
+  const ExEditEffectsPreview({super.key, required this.child, required this.effects, required this.size, required this.at, required this.specOf, this.shaders, this.curves = const {}, this.pluginMatrix, this.screenSize});
+
+  /// 画面の大きさ(グループの移動は画面に対する割合、D-750)。null = [size]。
+  final Size? screenSize;
   final Widget child;
   final List<(ExEditEffect, ExEditObject)> effects;
   final Size size;
@@ -82,8 +86,12 @@ class ExEditEffectsPreview extends StatelessWidget {
             if (m != null) w = Transform(transform: m, child: w);
           } else if (spec.id == 'rotate3d') {
             w = Transform(transform: exEditRotate3d(size, rx: p['rx'] ?? 0, ry: p['ry'] ?? 0, rz: p['rz'] ?? 0, perspective: p['perspective'] ?? 0.4), child: w);
+          } else if (spec.id == 'groupMove') {
+            final s = screenSize ?? size;
+            w = Transform.translate(offset: Offset((p['dx'] ?? 0) * s.width, (p['dy'] ?? 0) * s.height), child: w);
           }
         case ExEditEffectKind.pixel:
+          if (spec.id == 'colorOverride') w = ColorFiltered(colorFilter: ColorFilter.matrix(exEditColorOverrideMatrix(p)), child: w);
           for (final sh in spec.shaders) {
             final program = shaders?.programs[sh];
             if (program == null) continue;
@@ -126,8 +134,8 @@ void paintExEditShape(Canvas canvas, Size size, ExEditObject o, Duration at, ExE
       for (final op in pluginOps ?? const <ExEditDrawOp>[]) {
         op.paint(canvas, size);
       }
-    } else if (spec.id == 'fan') {
-      exEditPaintFan(canvas, size, p);
+    } else {
+      exEditPaintShape(spec.id, canvas, size, p);
     }
     return;
   }
@@ -243,6 +251,8 @@ Future<ui.Image> renderExEditFrame({
     var layer = await _layerImage(o, at, out, frames[o.id], specOf, curves, ops);
     if (layer == null) continue;
     final transforms = <Matrix4>[];
+    // 色域オーバーライド (D-750): 重ねるときの色の行列(対角だけなので、掛け合わせる)。
+    var tint = const [1.0, 1.0, 1.0, 1.0];
     for (final (e, owner) in project.effectsFor(o, at)) {
       final spec = specOf(e.spec);
       if (spec == null || spec.kind == ExEditEffectKind.shape) continue;
@@ -254,8 +264,14 @@ Future<ui.Image> renderExEditFrame({
             if (m != null) transforms.add(m);
           } else if (spec.id == 'rotate3d') {
             transforms.add(exEditRotate3d(out, rx: p['rx'] ?? 0, ry: p['ry'] ?? 0, rz: p['rz'] ?? 0, perspective: p['perspective'] ?? 0.4));
+          } else if (spec.id == 'groupMove') {
+            transforms.add(Matrix4.translationValues((p['dx'] ?? 0) * out.width, (p['dy'] ?? 0) * out.height, 0));
           }
         case ExEditEffectKind.pixel:
+          if (spec.id == 'colorOverride') {
+            final m = exEditColorOverrideMatrix(p);
+            tint = [tint[0] * m[0], tint[1] * m[6], tint[2] * m[12], tint[3] * m[18]];
+          }
           for (final sh in spec.shaders) {
             final program = shaders?.programs[sh];
             if (program == null) continue;
@@ -270,7 +286,11 @@ Future<ui.Image> renderExEditFrame({
     for (final m in transforms) {
       canvas.transform(m.storage);
     }
-    canvas.drawImage(layer!, Offset.zero, Paint()..color = Color.fromRGBO(0, 0, 0, o.propAt('opacity', o.progressAt(at), curves: curves).clamp(0, 1).toDouble()));
+    final drawPaint = Paint()..color = Color.fromRGBO(0, 0, 0, (o.propAt('opacity', o.progressAt(at), curves: curves) * tint[3]).clamp(0, 1).toDouble());
+    if (tint[0] != 1 || tint[1] != 1 || tint[2] != 1) {
+      drawPaint.colorFilter = ColorFilter.matrix([tint[0], 0, 0, 0, 0, 0, tint[1], 0, 0, 0, 0, 0, tint[2], 0, 0, 0, 0, 0, 1, 0]);
+    }
+    canvas.drawImage(layer!, Offset.zero, drawPaint);
     canvas.restore();
     layer.dispose();
   }

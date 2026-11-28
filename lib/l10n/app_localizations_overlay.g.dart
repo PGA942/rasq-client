@@ -1224,6 +1224,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditTooLong': [],
     'exEditTransition': [],
     'exEditTransitionPick': [],
+    'exEditTypedRange': ['limit'],
     'exEditValue': [],
     'exEditVolume': [],
     'exEditX': [],
@@ -10115,6 +10116,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get exEditTransitionPick => RasqLangOverride.text(localeName, domain, 'exEditTransitionPick') ?? base.exEditTransitionPick;
+
+  @override
+  String exEditTypedRange(String limit) => RasqLangOverride.text(localeName, domain, 'exEditTypedRange', {'limit': limit}) ?? base.exEditTypedRange(limit);
 
   @override
   String get exEditValue => RasqLangOverride.text(localeName, domain, 'exEditValue') ?? base.exEditValue;

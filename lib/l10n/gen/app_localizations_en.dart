@@ -4629,6 +4629,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'While the speed changes, this object\'s audio isn\'t exported';
 
   @override
+  String exEditTypedRange(String limit) {
+    return 'Typed values up to ±$limit';
+  }
+
+  @override
   String get headerHintFromHeader => 'from header';
 
   @override

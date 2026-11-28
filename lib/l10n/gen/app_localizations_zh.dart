@@ -4386,6 +4386,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditSpeedAnimatedNoAudio => '速度变化期间,不导出此对象的声音';
 
   @override
+  String exEditTypedRange(String limit) {
+    return '手动输入可达 ±$limit';
+  }
+
+  @override
   String get headerHintFromHeader => '来自页眉';
 
   @override
@@ -27452,6 +27457,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditSpeedAnimatedNoAudio => '速度變化期間,不匯出此物件的聲音';
+
+  @override
+  String exEditTypedRange(String limit) {
+    return '手動輸入可達 ±$limit';
+  }
 
   @override
   String get headerHintFromHeader => '來自橫幅';

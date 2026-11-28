@@ -476,7 +476,8 @@ class ExEditProject {
   Duration get duration => objects.fold(Duration.zero, (a, o) => o.end > a ? o.end : a);
 
   /// 使っているレイヤーの数(画面に出す段の数。少なくとも 4)。
-  int get layerCount => math.max(4, objects.fold(0, (a, o) => math.max(a, o.layer + 1)) + 1);
+  /// グループ制御の配下のレイヤーまで含める (D-750: 帯の下の灰色の場所が切れないように)。
+  int get layerCount => math.max(4, objects.fold(0, (a, o) => math.max(a, o.layer + 1 + (o.kind == ExEditKind.group ? o.groupLayers : 0))) + 1);
 
   ExEditObject? byId(String id) => objects.where((o) => o.id == id).firstOrNull;
 

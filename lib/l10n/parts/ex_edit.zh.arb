@@ -120,5 +120,7 @@
   "exEditCurveDescEaseInOut": "慢慢开始,慢慢停下",
   "exEditMore": "更多",
   "exEditRemove": "删除",
-  "exEditSpeedAnimatedNoAudio": "速度变化期间,不导出此对象的声音"
+  "exEditSpeedAnimatedNoAudio": "速度变化期间,不导出此对象的声音",
+  "exEditTypedRange": "手动输入可达 ±{limit}",
+  "@exEditTypedRange": {"placeholders": {"limit": {"type": "String"}}}
 }

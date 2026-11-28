@@ -4440,6 +4440,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditSpeedAnimatedNoAudio => '속도를 변화시키는 동안 이 오브젝트의 소리는 내보내지 않습니다';
 
   @override
+  String exEditTypedRange(String limit) {
+    return '직접 입력하면 ±$limit까지';
+  }
+
+  @override
   String get headerHintFromHeader => '헤더에서';
 
   @override

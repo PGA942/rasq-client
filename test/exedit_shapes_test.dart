@@ -1,0 +1,236 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/features/ads/export_ad.dart';
+import 'package:rasq_client/features/media/exedit/exedit_effects.dart';
+import 'package:rasq_client/features/media/exedit/exedit_model.dart';
+import 'package:rasq_client/features/media/exedit/exedit_render.dart' show exEditBuiltinSpec;
+import 'package:rasq_client/features/media/exedit/exedit_screen.dart';
+import 'package:rasq_client/features/media/exedit/exedit_shapes.dart';
+import 'package:rasq_client/l10n/gen/app_localizations.dart';
+import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
+
+// D-748〜D-750: 図形(インフィル・角丸ドーナツ・多角形・多角星・3D)、色の HSV / RGB、手で打つ値の上限、グループ制御、広告の枠の高さ。
+void main() {
+  Future<ByteDataView> draw(WidgetTester tester, String id, Map<String, double> params, {int size = 100}) async {
+    final spec = exEditBuiltinSpec(id)!;
+    final p = {for (final ps in spec.params) ps.name: ps.value, ...params};
+    final rec = ui.PictureRecorder();
+    final canvas = Canvas(rec)..drawRect(Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()), Paint()..color = Colors.black);
+    exEditPaintShape(id, canvas, Size(size.toDouble(), size.toDouble()), p);
+    final img = (await tester.runAsync(() => rec.endRecording().toImage(size, size)))!;
+    final data = (await tester.runAsync(() => img.toByteData(format: ui.ImageByteFormat.rawRgba)))!;
+    return ByteDataView(data, size);
+  }
+
+  testWidgets('扇形のインフィル: 0 は描かない、増やすと円弧から中心へ、最大で塗りつぶし', (tester) async {
+    const base = {'radius': 0.45, 'angle': 360.0, 'cx': 0.5, 'cy': 0.5};
+    final none = await draw(tester, 'fan', {...base, 'infill': 0});
+    expect(none.lit(50, 50) || none.lit(50, 8), isFalse, reason: '0 = 描かない');
+    // 短い辺 100 → 1080 基準で 108 = 10px の帯。
+    final band = await draw(tester, 'fan', {...base, 'infill': 108});
+    expect(band.lit(50, 8), isTrue, reason: '円弧のそば(外側から 10px の内)は色');
+    expect(band.lit(50, 50), isFalse, reason: '中心は空');
+    final full = await draw(tester, 'fan', {...base, 'infill': exEditInfillMax});
+    expect(full.lit(50, 50), isTrue);
+  });
+
+  testWidgets('角丸ドーナツ・多角形・多角星: 外側の輪郭から内へ太る。3D は陰の付いた面', (tester) async {
+    final donut = await draw(tester, 'donut', {'radius': 0.45, 'angle': 360, 'innerRadius': 0.5});
+    expect(donut.lit(50, 50), isFalse, reason: '穴');
+    expect(donut.lit(50, 12), isTrue, reason: '輪');
+    final poly = await draw(tester, 'polygon', {'radius': 0.45, 'sides': 4, 'cornerRadius': 0.4});
+    expect(poly.lit(50, 50), isTrue);
+    final ring = await draw(tester, 'polygon', {'radius': 0.45, 'sides': 6, 'infill': 108});
+    expect(ring.lit(50, 50), isFalse, reason: '内は空(輪郭から 10px だけ)');
+    final star = await draw(tester, 'star', {'radius': 0.45, 'sides': 5, 'innerRadius': 0.4});
+    expect(star.lit(50, 50), isTrue);
+    for (final id in ['cylinder3d', 'prism3d', 'cone3d', 'star3d']) {
+      final img = await draw(tester, id, {'radius': 0.3});
+      expect(img.lit(50, 50), isTrue, reason: id);
+    }
+    // 光の当たり方で明るさが変わる(光源を反対へ)。
+    final lit = await draw(tester, 'prism3d', {'radius': 0.3, 'lx': 0, 'ly': 0, 'lz': 2, 'ax': 0, 'ay': 0});
+    final dark = await draw(tester, 'prism3d', {'radius': 0.3, 'lx': 0, 'ly': 0, 'lz': -2, 'ax': 0, 'ay': 0});
+    expect(lit.sum(50, 50), greaterThan(dark.sum(50, 50)));
+  });
+
+  test('色: HSV / RGB のスライダーの値と、行き来の変換。角の丸めの多角形', () {
+    expect(exEditColorOf({'c1': 0, 'c2': 100, 'c3': 100}), const Color(0xFFFF0000));
+    expect(exEditColorOf({'colorMode': 1, 'c1': 0, 'c2': 255, 'c3': 0}), const Color(0xFF00FF00));
+    expect(exEditHsvToRgb(240, 100, 100), (0.0, 0.0, 255.0));
+    expect(exEditRgbToHsv(0, 0, 255), (240.0, 100.0, 100.0));
+    final sq = exEditRoundedPolygon(const [Offset(0, 0), Offset(10, 0), Offset(10, 10), Offset(0, 10)], 2);
+    expect(sq.contains(const Offset(0.2, 0.2)), isFalse, reason: '角は丸めて欠ける');
+    expect(sq.contains(const Offset(5, 5)), isTrue);
+  });
+
+  test('色域オーバーライド: 既定は何も変えない。上書きの色・最大色域・グループの透明度', () {
+    final id = exEditColorOverrideMatrix(const {});
+    expect([id[0], id[6], id[12], id[18]], [1.0, 1.0, 1.0, 1.0]);
+    final m = exEditColorOverrideMatrix(const {'or': 255, 'og': 0, 'ob': 255, 'maxB': 128, 'groupTransparency': 0.25});
+    expect(m[0], 1.0);
+    expect(m[6], 0.0, reason: '上書きの色の G が 0 → 緑は消える');
+    expect(m[12], closeTo(128 / 255, 1e-9), reason: '最大色域');
+    expect(m[18], 0.75);
+    final half = exEditColorOverrideMatrix(const {'og': 0, 'otransparency': 0.5});
+    expect(half[6], closeTo(0.5, 1e-9), reason: '透明度ぶん薄める');
+  });
+
+  group('画面', () {
+    late OverlayManager manager;
+    Future<void> pump(WidgetTester tester, List<ExEditObject> objects) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      manager = OverlayManager();
+      await tester.pumpWidget(ProviderScope(
+        overrides: [overlayManagerProvider.overrideWithValue(manager)],
+        child: MaterialApp(
+          theme: RasqTheme.light(),
+          locale: const Locale('ja'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: OverlayHost(manager: manager, child: ExEditScreen(project: ExEditProject(canvas: const Size(1280, 720), objects: objects), preview: (_, _, _) => const SizedBox())),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    Finder panelScroll() => find.descendant(of: find.byKey(const ValueKey('exedit.panel')), matching: find.byType(Scrollable)).first;
+    Future<void> reveal(WidgetTester tester, Finder f, {double delta = 200}) async {
+      await tester.scrollUntilVisible(f, delta, scrollable: panelScroll());
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+    }
+
+    const shape = ExEditObject(id: 's', kind: ExEditKind.shape, layer: 0, start: Duration.zero, length: Duration(seconds: 4), name: '図形', effects: [ExEditEffect(id: 'f', spec: 'fan', params: {'radius': ExEditParam(0.3)})]);
+
+    testWidgets('図形の種類を替えると同じ名前のパラメーターを引き継ぐ。色は RGB に切り替えると値も変換。角度は手で打てば範囲を超える', (tester) async {
+      await pump(tester, [shape]);
+      await tester.tap(find.byKey(const ValueKey('exedit.object.s')));
+      await tester.pumpAndSettle();
+      expect(find.text('扇形(図形)'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('exedit.shapeType.polygon')));
+      await tester.pumpAndSettle();
+      expect(find.text('角の数'), findsOneWidget);
+      final radius = find.byKey(const ValueKey('exedit.param.f.radius.value'));
+      await reveal(tester, radius);
+      expect(find.descendant(of: radius, matching: find.text('0.30')), findsOneWidget, reason: '半径を引き継ぐ');
+
+      // 色: HSV(200, 75, 95)→ RGB。
+      final toggle = find.byKey(const ValueKey('exedit.param.f.colorMode'));
+      await reveal(tester, toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.text('赤 R'), findsOneWidget);
+      final (r, g, b) = exEditHsvToRgb(200, 75, 95);
+      final c1 = find.byKey(const ValueKey('exedit.param.f.c1.value'));
+      await reveal(tester, c1);
+      expect(find.descendant(of: c1, matching: find.text('${r.round()}')), findsOneWidget);
+      expect((g, b), isNot((0.0, 0.0)));
+
+      // 向き(度): 手で 5000 → ±3276.7 に収める、0.1 刻み。
+      final rot = find.byKey(const ValueKey('exedit.param.f.rotation.value'));
+      await reveal(tester, rot, delta: -200);
+      await tester.tap(rot);
+      await tester.pumpAndSettle();
+      expect(find.text('手で打つと ±3276.7 まで', findRichText: true), findsNothing);
+      expect(find.textContaining('手で打つと ±3276.7 まで'), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('exedit.value.from')), '5000.04');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK').last);
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: rot, matching: find.text('3276.7')), findsOneWidget);
+    });
+
+    testWidgets('グループ制御: 配下のレイヤーに灰色の場所。移動と色域オーバーライドはグループにだけ', (tester) async {
+      const g = ExEditObject(id: 'g', kind: ExEditKind.group, layer: 0, start: Duration(seconds: 1), length: Duration(seconds: 2), name: 'グループ制御', groupLayers: 2);
+      const v = ExEditObject(id: 'v', kind: ExEditKind.video, layer: 1, start: Duration.zero, length: Duration(seconds: 4), path: '/tmp/v.mp4', name: 'v.mp4');
+      await pump(tester, [g, v]);
+      final area = tester.getRect(find.byKey(const ValueKey('exedit.groupArea.g')));
+      final bar = tester.getRect(find.byKey(const ValueKey('exedit.object.g')));
+      expect(area.left, closeTo(bar.left, 1));
+      expect(area.width, closeTo(bar.width, 1));
+      expect(area.top, greaterThan(bar.bottom - 1), reason: '帯の下');
+      expect(area.height, closeTo(44 * 2, 1), reason: '配下の 2 レイヤー');
+
+      Future<void> search(String id) async {
+        await tester.tap(find.byKey(ValueKey('exedit.object.$id')));
+        await tester.pumpAndSettle();
+        await reveal(tester, find.byKey(const ValueKey('exedit.addEffect')));
+        await tester.tap(find.byKey(const ValueKey('exedit.addEffect')));
+        await tester.pumpAndSettle();
+      }
+
+      await search('g');
+      expect(find.byKey(const ValueKey('exedit.pick.groupMove')), findsOneWidget);
+      expect(find.byKey(const ValueKey('exedit.pick.colorOverride')), findsOneWidget);
+      manager.close('exedit.effectSearch');
+      manager.close('exedit.object', result: true);
+      await tester.pumpAndSettle();
+      await search('v');
+      expect(find.byKey(const ValueKey('exedit.pick.groupMove')), findsNothing, reason: 'グループだけ');
+      expect(find.byKey(const ValueKey('exedit.pick.colorOverride')), findsNothing);
+    });
+  });
+
+  testWidgets('広告の枠 (D-748): 上の余白と「広告」の文字のぶんを引いた高さを広告に頼み、枠の高さに収まる', (tester) async {
+    final sdk = _FakeAdSdk();
+    final errors = <FlutterErrorDetails>[];
+    final old = FlutterError.onError;
+    FlutterError.onError = errors.add;
+    try {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          exportAdSdkProvider.overrideWithValue(sdk),
+          exportAdNetworkProvider.overrideWithValue(ExportAdNetwork.admob),
+          exportAdAllowedProvider.overrideWithValue(true),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('ja'),
+          home: const Scaffold(body: Center(child: SizedBox(width: 360, height: 100, child: ExportAdSlot(maxHeight: 100)))),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    } finally {
+      FlutterError.onError = old;
+    }
+    expect(sdk.asked, lessThan(100));
+    expect(sdk.asked, greaterThan(50));
+    expect(errors, isEmpty, reason: 'はみ出さない');
+    expect(tester.getSize(find.byKey(exportAdSlotKey)).height, lessThanOrEqualTo(100));
+  });
+}
+
+class ByteDataView {
+  ByteDataView(this.data, this.size);
+  final ByteData data;
+  final int size;
+  int sum(int x, int y) => data.getUint8((y * size + x) * 4) + data.getUint8((y * size + x) * 4 + 1) + data.getUint8((y * size + x) * 4 + 2);
+  bool lit(int x, int y) => sum(x, y) > 60;
+}
+
+class _FakeAdSdk implements ExportAdSdk {
+  double asked = 0;
+  @override
+  Widget buildAd({required ExportAdNetwork network, required ExportAdConfig config, required double width, double maxHeight = 250, required VoidCallback onLoaded, required VoidCallback onFailed}) {
+    asked = maxHeight;
+    scheduleMicrotask(onLoaded);
+    return SizedBox(width: width, height: maxHeight, child: const ColoredBox(color: Colors.green));
+  }
+
+  @override
+  Future<bool> loadFullscreen({required ExportAdNetwork network, required ExportAdConfig config}) async => false;
+
+  @override
+  Future<bool> showFullscreen() async => false;
+}
