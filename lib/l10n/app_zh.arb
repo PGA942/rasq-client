@@ -769,6 +769,8 @@
       }
     }
   },
+  "composeMediaExportHeader": "导出中…",
+  "composeMediaExportCancelled": "已取消导出(附件保持原样)",
   "composeMediaHistoryEmpty": "没有最近的搜索（在搜索首页搜索后会显示在这里）",
   "composeMediaHistoryNoMatch": "没有符合的搜索",
   "composeMediaPostsEmpty": "没有帖子",
@@ -1226,6 +1228,7 @@
   "exEditCurveDescEaseInOut": "慢慢开始,慢慢停下",
   "exEditMore": "更多",
   "exEditRemove": "删除",
+  "exEditSpeedAnimatedNoAudio": "速度变化期间,不导出此对象的声音",
   "headerHintFromHeader": "来自页眉",
   "headerHintUnlinkedTitle": "未关联你正在查看的 SNS 账号",
   "headerHintUnlinkedText": "{account} 的页眉写着此 RASQ 账号，但此账号并未关联 {account}。任何人都可以在页眉中写入用户名，因此不一定是本人。",
@@ -2819,6 +2822,7 @@
   "pluginsMediaVideoAsObject": "将视频作为对象放置。",
   "pluginsMediaAddFailed": "无法添加媒体：{error}",
   "pluginsMediaAudioConverting": "正在将音频转换为视频…",
+  "pluginsMediaAudioHandOff": "不等待直接返回(可以浏览其他页面)",
   "pluginsMediaPanelNotEditable": "{name} 无法在此编辑（请在插件面板中操作）",
   "pluginsMediaSnapDragUnset": "拖到此处（取消）",
   "pluginsMediaSnapDragSet": "拖到此处（设为对齐目标）",

@@ -3261,6 +3261,14 @@
       }
     }
   },
+  "composeMediaExportHeader": "書き出し中…",
+  "@composeMediaExportHeader": {
+    "description": "畳んだコンポーザーの見出し"
+  },
+  "composeMediaExportCancelled": "書き出しを取り消しました(添付は元のままです)",
+  "@composeMediaExportCancelled": {
+    "description": "書き出しのキャンセルの知らせ"
+  },
   "composeMediaHistoryEmpty": "最近の検索はありません(検索ホームで検索すると、ここに並びます)",
   "composeMediaHistoryNoMatch": "当てはまる検索はありません",
   "composeMediaPostsEmpty": "投稿はありません",
@@ -4888,6 +4896,10 @@
   "exEditRemove": "削除",
   "@exEditRemove": {
     "description": "帯 / 効果のメニュー"
+  },
+  "exEditSpeedAnimatedNoAudio": "速さを変化させている間、このオブジェクトの音は書き出しません",
+  "@exEditSpeedAnimatedNoAudio": {
+    "description": "再生速度にトランジションを付けたときの注意"
   },
   "headerHintFromHeader": "ヘッダーから",
   "@headerHintFromHeader": {
@@ -11767,6 +11779,10 @@
     }
   },
   "pluginsMediaAudioConverting": "音声を動画に変換しています…",
+  "pluginsMediaAudioHandOff": "待たずに戻る(ほかの画面を見られます)",
+  "@pluginsMediaAudioHandOff": {
+    "description": "音声を動画にしている間のボタン。変換はコンポーザーが裏で続ける"
+  },
   "pluginsMediaPanelNotEditable": "{name} はここでは編集できません(プラグインのパネルで操作してください)",
   "@pluginsMediaPanelNotEditable": {
     "description": "name はプラグインの名前",

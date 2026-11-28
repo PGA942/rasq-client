@@ -3007,6 +3007,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get composeMediaExportHeader => '导出中…';
+
+  @override
+  String get composeMediaExportCancelled => '已取消导出(附件保持原样)';
+
+  @override
   String get composeMediaHistoryEmpty => '没有最近的搜索（在搜索首页搜索后会显示在这里）';
 
   @override
@@ -4375,6 +4381,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exEditRemove => '删除';
+
+  @override
+  String get exEditSpeedAnimatedNoAudio => '速度变化期间,不导出此对象的声音';
 
   @override
   String get headerHintFromHeader => '来自页眉';
@@ -10568,6 +10577,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginsMediaAudioConverting => '正在将音频转换为视频…';
+
+  @override
+  String get pluginsMediaAudioHandOff => '不等待直接返回(可以浏览其他页面)';
 
   @override
   String pluginsMediaPanelNotEditable(String name) {
@@ -26063,6 +26075,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get composeMediaExportHeader => '匯出中…';
+
+  @override
+  String get composeMediaExportCancelled => '已取消匯出(附件保持原樣)';
+
+  @override
   String get composeMediaHistoryEmpty => '沒有最近的搜尋（在搜尋首頁搜尋後會顯示在這裡）';
 
   @override
@@ -27431,6 +27449,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditRemove => '刪除';
+
+  @override
+  String get exEditSpeedAnimatedNoAudio => '速度變化期間,不匯出此物件的聲音';
 
   @override
   String get headerHintFromHeader => '來自橫幅';
@@ -33041,6 +33062,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginsMediaAudioConverting => '正在將音訊轉換為影片…';
+
+  @override
+  String get pluginsMediaAudioHandOff => '不等待直接返回(可以瀏覽其他頁面)';
 
   @override
   String pluginsMediaPanelNotEditable(String name) {

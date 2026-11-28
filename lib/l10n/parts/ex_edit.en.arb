@@ -119,5 +119,6 @@
   "exEditCurveDescEaseOut": "Starts fast, settles slowly",
   "exEditCurveDescEaseInOut": "Starts and ends slowly",
   "exEditMore": "More",
-  "exEditRemove": "Delete"
+  "exEditRemove": "Delete",
+  "exEditSpeedAnimatedNoAudio": "While the speed changes, this object's audio isn't exported"
 }

@@ -3204,6 +3204,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get composeMediaExportHeader => 'Exporting…';
+
+  @override
+  String get composeMediaExportCancelled =>
+      'Export canceled (the attachment is unchanged)';
+
+  @override
   String get composeMediaHistoryEmpty =>
       'No recent searches (searches from the search home will appear here)';
 
@@ -4616,6 +4623,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exEditRemove => 'Delete';
+
+  @override
+  String get exEditSpeedAnimatedNoAudio =>
+      'While the speed changes, this object\'s audio isn\'t exported';
 
   @override
   String get headerHintFromHeader => 'from header';
@@ -11120,6 +11131,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pluginsMediaAudioConverting => 'Converting audio to video…';
+
+  @override
+  String get pluginsMediaAudioHandOff =>
+      'Go back without waiting (browse other screens)';
 
   @override
   String pluginsMediaPanelNotEditable(String name) {

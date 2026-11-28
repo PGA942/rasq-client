@@ -3052,6 +3052,12 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get composeMediaExportHeader => '내보내는 중…';
+
+  @override
+  String get composeMediaExportCancelled => '내보내기를 취소했습니다(첨부는 그대로입니다)';
+
+  @override
   String get composeMediaHistoryEmpty => '최근 검색이 없습니다(검색 홈에서 검색하면 여기에 표시됩니다)';
 
   @override
@@ -4429,6 +4435,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get exEditRemove => '삭제';
+
+  @override
+  String get exEditSpeedAnimatedNoAudio => '속도를 변화시키는 동안 이 오브젝트의 소리는 내보내지 않습니다';
 
   @override
   String get headerHintFromHeader => '헤더에서';
@@ -10718,6 +10727,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pluginsMediaAudioConverting => '오디오를 동영상으로 변환하는 중…';
+
+  @override
+  String get pluginsMediaAudioHandOff => '기다리지 않고 돌아가기(다른 화면을 볼 수 있습니다)';
 
   @override
   String pluginsMediaPanelNotEditable(String name) {

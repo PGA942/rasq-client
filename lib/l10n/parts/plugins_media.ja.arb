@@ -50,6 +50,8 @@
   "pluginsMediaAddFailed": "メディアを追加できませんでした: {error}",
   "@pluginsMediaAddFailed": {"placeholders": {"error": {"type": "String"}}},
   "pluginsMediaAudioConverting": "音声を動画に変換しています…",
+  "pluginsMediaAudioHandOff": "待たずに戻る(ほかの画面を見られます)",
+  "@pluginsMediaAudioHandOff": {"description": "音声を動画にしている間のボタン。変換はコンポーザーが裏で続ける"},
   "pluginsMediaPanelNotEditable": "{name} はここでは編集できません(プラグインのパネルで操作してください)",
   "@pluginsMediaPanelNotEditable": {"description": "name はプラグインの名前", "placeholders": {"name": {"type": "String"}}},
   "pluginsMediaSnapDragUnset": "この上にドラッグ(解除)",

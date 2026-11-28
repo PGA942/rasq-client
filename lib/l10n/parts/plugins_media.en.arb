@@ -36,6 +36,7 @@
   "pluginsMediaVideoAsObject": "The video is placed as an object.",
   "pluginsMediaAddFailed": "Couldn't add media: {error}",
   "pluginsMediaAudioConverting": "Converting audio to video…",
+  "pluginsMediaAudioHandOff": "Go back without waiting (browse other screens)",
   "pluginsMediaPanelNotEditable": "{name} can't be edited here (use the plugin's panel)",
   "pluginsMediaSnapDragUnset": "Drag onto this (unset)",
   "pluginsMediaSnapDragSet": "Drag onto this (set as snap target)",

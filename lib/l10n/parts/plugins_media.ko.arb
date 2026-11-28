@@ -36,6 +36,7 @@
   "pluginsMediaVideoAsObject": "동영상을 오브젝트로 놓습니다.",
   "pluginsMediaAddFailed": "미디어를 추가하지 못했습니다: {error}",
   "pluginsMediaAudioConverting": "오디오를 동영상으로 변환하는 중…",
+  "pluginsMediaAudioHandOff": "기다리지 않고 돌아가기(다른 화면을 볼 수 있습니다)",
   "pluginsMediaPanelNotEditable": "{name}은(는) 여기서 편집할 수 없습니다(플러그인 패널에서 조작하세요)",
   "pluginsMediaSnapDragUnset": "이 위로 드래그(해제)",
   "pluginsMediaSnapDragSet": "이 위로 드래그(맞출 대상으로 설정)",

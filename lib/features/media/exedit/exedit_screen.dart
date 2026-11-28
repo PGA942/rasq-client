@@ -17,7 +17,7 @@ import 'package:video_player/video_player.dart';
 import '../../../app/providers.dart' show overlayManagerProvider;
 import '../../../l10n/l10n.dart';
 import '../../../shell/headers.dart' show RasqPageHeader;
-import '../../plugins/media_plugin_panel.dart' show MediaEditResult, MediaExportJob;
+import '../../plugins/media_plugin_panel.dart' show MediaEditResult, MediaExportCancel, MediaExportCancelled, MediaExportJob;
 import '../../plugins/slot_plugins.dart' show SlotPlugin, slotPluginsProvider;
 import '../../plugins/pro_media_editor_screen.dart' show videoEditTempFile;
 import 'exedit_effects.dart';
@@ -233,7 +233,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
             Widget face;
             if (o.kind == ExEditKind.video) {
               final c = _players.putIfAbsent(o.path!, () => VideoPlayerController.file(File(o.path!))..initialize().then((_) => mounted ? setState(() {}) : null));
-              if (c.value.isInitialized) unawaited(c.seekTo(exEditSourceTime(o, _at)));
+              if (c.value.isInitialized) unawaited(c.seekTo(exEditSourceTime(o, _at, curves: _curves)));
               face = c.value.isInitialized ? VideoPlayer(c) : const SizedBox.shrink();
             } else {
               final se = exEditShapeEffect(o, _specOf);
@@ -399,14 +399,26 @@ class _ExEditScreenState extends State<ExEditScreen> {
     final n = widget.name;
     final dot = n.lastIndexOf('.');
     final outName = '${dot > 0 ? n.substring(0, dot) : n}.mp4';
-    return (onProgress) async {
+    return (onProgress, cancel) async {
       final stamp = DateTime.now().microsecondsSinceEpoch;
+      // 止めたら (D-747): 走っている書き出し直し / 合成を止め、フレームの道は次の区切りで止まる。
+      final renderIds = <String>[];
+      cancel.onCancel(() {
+        for (final id in renderIds) {
+          unawaited(pve.ProVideoEditor.instance.cancel(id).then((_) {}, onError: (_) {}));
+        }
+      });
+      void check() {
+        if (cancel.cancelled) throw const MediaExportCancelled();
+      }
       final dir = await getTemporaryDirectory();
       // 再生速度を変えたオブジェクト (D-714): 合成の前に、その速さで書き出し直した素材を作る(合成は速さを変えられない)。
       final rendered = <String, String>{};
       final jobs = p.speedJobs(idPrefix: 'exedit-speed-$stamp');
       if (jobs.isNotEmpty) onProgress(null);
       for (final e in jobs.entries) {
+        check();
+        renderIds.add(e.value.id);
         final bytes = await pve.ProVideoEditor.instance.renderVideo(e.value);
         final f = await videoEditTempFile(dir, 'speed-$stamp-${rendered.length}.mp4');
         await f.writeAsBytes(bytes, flush: true);
@@ -414,13 +426,17 @@ class _ExEditScreenState extends State<ExEditScreen> {
       }
       if (p.needsFrameRender) {
         onProgress(0);
-        final file = await exportExEditFrames(project: p, workDir: dir, specOf: specOf, fps: fps, shaders: shaders, hooks: hooks, curves: curves, speedRendered: rendered, onProgress: onProgress);
+        check();
+        final file = await exportExEditFrames(project: p, workDir: dir, specOf: specOf, fps: fps, shaders: shaders, hooks: hooks, curves: curves, speedRendered: rendered, onProgress: onProgress, cancelled: () => cancel.cancelled);
+        check();
         final bytes = await file.readAsBytes();
         unawaited(file.delete().then((_) {}, onError: (_) {}));
         return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
       }
+      check();
       final data = p.toRenderData(id: 'exedit-$stamp', speedRendered: rendered);
       if (data == null) throw StateError('ExEdit: no video');
+      renderIds.add(data.id);
       onProgress(0);
       StreamSubscription<pve.ProgressModel>? sub;
       try {
@@ -428,6 +444,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
           sub = data.progressStream.listen((e) => onProgress(e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
         } catch (_) {}
         final bytes = await pve.ProVideoEditor.instance.renderVideo(data);
+        check();
         return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
       } finally {
         await sub?.cancel();
@@ -455,7 +472,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
     }
     setState(() => _progress = 0);
     try {
-      final r = await job((v) => mounted ? setState(() => _progress = v) : null);
+      final r = await job((v) => mounted ? setState(() => _progress = v) : null, MediaExportCancel());
       if (!mounted) return;
       Navigator.of(context).pop(r);
     } catch (e) {
@@ -1034,6 +1051,13 @@ class _ExEditScreenState extends State<ExEditScreen> {
             _slider('in', l.exEditSourceIn, o.sourceIn.inMilliseconds / 1000, 0, math.max(0.0, (o.sourceLength! - o.sourceSpan).inMilliseconds / 1000), (v) => put(o.copyWith(sourceIn: Duration(milliseconds: (v * 1000).round())))),
           // 既定のパラメーター (D-744): 効果と同じ行(トランジション・制御点の区間)。再生速度・音量・グループのレイヤー数は値だけ。
           ..._paramRowsFor(context, o, null, _baseSpecs(context, o), (ps) => o.param(ps.name)),
+          // 速さを変化させている間は、この音を書き出さない (D-745)。
+          if (o.speedAnimated && (o.kind == ExEditKind.audio || (o.kind == ExEditKind.video && !o.audioSplit)))
+            Padding(
+              key: const ValueKey('exedit.speed.noAudio'),
+              padding: const EdgeInsets.only(left: 4, bottom: 4),
+              child: Text(l.exEditSpeedAnimatedNoAudio, style: RasqTypography.caption.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ),
           if (o.kind == ExEditKind.video) ...[
             SwitchListTile(
               key: const ValueKey('exedit.chroma'),
@@ -1100,9 +1124,13 @@ class _ExEditScreenState extends State<ExEditScreen> {
     if (effectId == null) {
       final next = f(o.param(ps.name), o);
       if (ps.name == 'speed') {
-        // 再生速度は分離した相手(動画 ⇄ 音声)も同じ速さに (D-714)。
+        // 再生速度は分離した相手(動画 ⇄ 音声)も同じ速さに (D-714)。変化させるなら両方に同じ変化 (D-745)。
         var q = p.setSpeed(o.id, next.start);
         if (o.linkId != null) q = q.setSpeed(o.linkId!, next.start);
+        for (final id in [o.id, ?o.linkId]) {
+          final x = q.byId(id);
+          if (x != null) q = q.replace(x.withProp('speed', next));
+        }
         _set(q);
         return;
       }
@@ -1122,8 +1150,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
     return e == null ? null : e.params[ps.name] ?? ExEditParam(ps.value);
   }
 
-  /// 変化させられない既定のパラメーター(音量は合成で、速さは書き出し直しで決まるので、時間で変えられない)。
-  static const _fixedProps = {'speed', 'volume', 'groupLayers'};
+  /// 変化させられない既定のパラメーター(音量は合成で決まるので時間で変えられない。速さは D-745 から変化させられる)。
+  static const _fixedProps = {'volume', 'groupLayers'};
 
   /// オブジェクトの既定のパラメーター (D-744): 種類ごと。長さと素材の開始位置は今まで通りのスライダー。
   List<ExEditParamSpec> _baseSpecs(BuildContext context, ExEditObject o) {

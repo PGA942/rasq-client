@@ -119,5 +119,6 @@
   "exEditCurveDescEaseOut": "快速开始,慢慢停下",
   "exEditCurveDescEaseInOut": "慢慢开始,慢慢停下",
   "exEditMore": "更多",
-  "exEditRemove": "删除"
+  "exEditRemove": "删除",
+  "exEditSpeedAnimatedNoAudio": "速度变化期间,不导出此对象的声音"
 }

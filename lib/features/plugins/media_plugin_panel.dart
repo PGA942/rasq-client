@@ -39,8 +39,43 @@ class MediaEditResult {
   bool get isDeferred => job != null;
 }
 
-/// 裏で走らせる書き出し: 進み具合(0〜1、分からなければ null)を知らせながら、できた中身を返す。
-typedef MediaExportJob = Future<MediaEditResult> Function(void Function(double? progress) onProgress);
+/// 裏で走らせる書き出し: 進み具合(0〜1、分からなければ null)を知らせながら、できた中身を返す。[cancel] で止められる (D-747)。
+typedef MediaExportJob = Future<MediaEditResult> Function(void Function(double? progress) onProgress, MediaExportCancel cancel);
+
+/// 裏の書き出しを止める口 (D-747、コンポーザーの「キャンセル」): 書き出しの側が [onCancel] で止め方を登録し、コンポーザーが [cancel]。
+class MediaExportCancel {
+  bool _cancelled = false;
+  final _handlers = <void Function()>[];
+
+  bool get cancelled => _cancelled;
+
+  /// 止めるときにすること(もう止めていれば、すぐ)。
+  void onCancel(void Function() f) {
+    if (_cancelled) {
+      f();
+    } else {
+      _handlers.add(f);
+    }
+  }
+
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    for (final h in _handlers) {
+      try {
+        h();
+      } catch (_) {}
+    }
+    _handlers.clear();
+  }
+}
+
+/// 止めたので書き出さなかった (D-747)。
+class MediaExportCancelled implements Exception {
+  const MediaExportCancelled();
+  @override
+  String toString() => 'export cancelled';
+}
 
 const mediaEditorPreviewKey = Key('media.editor.preview');
 const mediaEditorStripKey = Key('media.editor.strip');

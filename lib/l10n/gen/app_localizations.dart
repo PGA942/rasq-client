@@ -4957,6 +4957,18 @@ abstract class AppLocalizations {
   /// **'動画を書き出せませんでした: {error}'**
   String composeMediaExportFailed(String error);
 
+  /// 畳んだコンポーザーの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出し中…'**
+  String get composeMediaExportHeader;
+
+  /// 書き出しのキャンセルの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しを取り消しました(添付は元のままです)'**
+  String get composeMediaExportCancelled;
+
   /// No description provided for @composeMediaHistoryEmpty.
   ///
   /// In ja, this message translates to:
@@ -7361,6 +7373,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'削除'**
   String get exEditRemove;
+
+  /// 再生速度にトランジションを付けたときの注意
+  ///
+  /// In ja, this message translates to:
+  /// **'速さを変化させている間、このオブジェクトの音は書き出しません'**
+  String get exEditSpeedAnimatedNoAudio;
 
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
@@ -17869,6 +17887,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'音声を動画に変換しています…'**
   String get pluginsMediaAudioConverting;
+
+  /// 音声を動画にしている間のボタン。変換はコンポーザーが裏で続ける
+  ///
+  /// In ja, this message translates to:
+  /// **'待たずに戻る(ほかの画面を見られます)'**
+  String get pluginsMediaAudioHandOff;
 
   /// name はプラグインの名前
   ///

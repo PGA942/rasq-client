@@ -1,6 +1,7 @@
 import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/features/media/exedit/exedit_export.dart';
 import 'package:rasq_client/features/media/exedit/exedit_model.dart';
 
 // D-732: パラメーターの中間点(区間ごとの値と変化のしかた)。
@@ -93,6 +94,24 @@ void main() {
     expect(p.props['opacity']!.mids.single.t, 0.5);
     expect(p.withoutPoint(0.5).props['opacity']!.mids, isEmpty);
     expect(o.withProp('groupLayers', const ExEditParam(3.4)).groupLayers, 3);
+  });
+
+  test('再生速度の変化 (D-745): 素材の位置は速さを積み上げた量。書き出し直しの仕事と音は出さない', () {
+    const o = ExEditObject(id: 'v', kind: ExEditKind.video, layer: 0, start: Duration(seconds: 1), length: Duration(seconds: 4), path: '/tmp/v.mp4');
+    // 一定の速さ 2 → 今まで通り。
+    final c = o.copyWith(speed: 2);
+    expect(c.sourceTimeAt(const Duration(seconds: 2)), const Duration(seconds: 2));
+    expect(c.sourceSpan, const Duration(seconds: 8));
+    // 1 → 3 に直線で変える: 半分(2 秒)までに ∫(1 + 2u)du = 0.75 → 3 秒ぶん、全体で 2 倍 → 8 秒ぶん。
+    final a = o.withProp('speed', const ExEditParam(1, end: 3, animated: true));
+    expect(a.speedAnimated, isTrue);
+    expect(a.sourceTimeAt(const Duration(seconds: 3)).inMilliseconds, closeTo(3000, 5));
+    expect(a.sourceSpan.inMilliseconds, closeTo(8000, 5));
+    final p = ExEditProject(canvas: const Size(1280, 720), objects: [a]);
+    expect(p.speedJobs(idPrefix: 't'), isEmpty, reason: '書き出し直さない(フレームの道で取る)');
+    expect(exEditAudioTracks(p), isEmpty, reason: '速さを変えている間の音は出さない');
+    expect(p.needsFrameRender, isTrue);
+    expect(exEditFramePlan(p, [const Duration(seconds: 3)])['v']!.single.$2.inMilliseconds, closeTo(3000, 5));
   });
 }
 

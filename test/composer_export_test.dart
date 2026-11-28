@@ -70,7 +70,7 @@ void main() {
     c.read(routerProvider).pop(MediaEditResult.deferred(
       mimeType: 'video/mp4',
       name: 'v.mp4',
-      job: (onProgress) {
+      job: (onProgress, _) {
         report = onProgress;
         return done.future;
       },
@@ -81,6 +81,15 @@ void main() {
     }
     expect(find.byKey(const ValueKey('composer.export.stick')), findsOneWidget, reason: '畳んだタイル');
     expect(find.byKey(const ValueKey('composer.cancel')), findsNothing);
+    // 見出し(書き出し中… / 開く / キャンセル)と、バナーの広告の場所が全部見える (D-747)。
+    expect(find.text('書き出し中…'), findsOneWidget);
+    expect(find.byKey(const ValueKey('composer.export.cancel')), findsOneWidget);
+    final area = tester.getRect(find.byKey(const ValueKey('composer.export.adArea')));
+    final fow = tester.getRect(find.byKey(const ValueKey('rasqOverlay.fow.fow.composer')));
+    expect(area.height, 100);
+    expect(area.bottom, lessThanOrEqualTo(fow.bottom + 0.5), reason: 'バナーが FOW の中に収まる');
+    final scroll = tester.state<ScrollableState>(find.descendant(of: find.byKey(const ValueKey('composer.export.stick')), matching: find.byType(Scrollable)).first);
+    expect(scroll.position.maxScrollExtent, 0, reason: '畳んだタイルの中身が全部入る(送らなくても見える)');
     report!(0.5);
     await tester.pump();
     expect(find.text('50%'), findsOneWidget);
@@ -101,7 +110,7 @@ void main() {
     await openComposer(tester, c, files: [ComposerInitialFile(bytes: Uint8List.fromList(List.filled(16, 1)), name: 'v.mp4', mimeType: 'video/mp4')]);
     await tester.tap(find.byIcon(Icons.auto_fix_high));
     await tester.pump();
-    c.read(routerProvider).pop(MediaEditResult.deferred(mimeType: 'video/mp4', name: 'v.mp4', job: (_) async => throw StateError('boom')));
+    c.read(routerProvider).pop(MediaEditResult.deferred(mimeType: 'video/mp4', name: 'v.mp4', job: (_, _) async => throw StateError('boom')));
     await tester.pumpAndSettle();
     expect(find.textContaining('動画を書き出せませんでした'), findsOneWidget);
     expect(find.byKey(const ValueKey('composer.export.stick')), findsNothing);
@@ -154,4 +163,41 @@ void main() {
     expect(postShareQrUrl(p), postWebUrl(p));
     expect(postShareQrUrl(p).host, isNot('central.test'));
   });
+
+  testWidgets('「キャンセル」で書き出しを止め、元の添付のまま開き直す (D-747)', (tester) async {
+    final c = await pumpApp(tester);
+    final original = Uint8List.fromList(List.filled(16, 1));
+    await openComposer(tester, c, files: [ComposerInitialFile(bytes: original, name: 'v.mp4', mimeType: 'video/mp4')]);
+    final done = Completer<MediaEditResult>();
+    MediaExportCancel? got;
+    var stopped = false;
+    await tester.tap(find.byIcon(Icons.auto_fix_high));
+    await tester.pump();
+    c.read(routerProvider).pop(MediaEditResult.deferred(
+      mimeType: 'video/mp4',
+      name: 'v.mp4',
+      job: (onProgress, cancel) {
+        got = cancel;
+        cancel.onCancel(() => stopped = true);
+        onProgress(0.3);
+        return done.future;
+      },
+    ));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.byKey(const ValueKey('composer.export.cancel')));
+    await tester.pumpAndSettle();
+    expect(stopped, isTrue, reason: '書き出しの側に止めるよう伝える');
+    expect(got!.cancelled, isTrue);
+    expect(find.byKey(const ValueKey('composer.export.stick')), findsNothing);
+    expect(find.byKey(const ValueKey('composer.cancel')), findsOneWidget, reason: '開き直す');
+    expect(find.text('書き出しを取り消しました(添付は元のままです)'), findsOneWidget);
+    expect(find.byKey(const ValueKey('composer.attachment.exporting.0')), findsNothing);
+    // 止めたあとに書き出しが終わっても、添付は差し替えない。
+    done.complete(MediaEditResult(bytes: Uint8List.fromList([9]), mimeType: 'video/mp4', name: 'v.mp4'));
+    await tester.pumpAndSettle();
+    expect(find.text('動画の書き出しが終わりました'), findsNothing);
+  });
 }
+

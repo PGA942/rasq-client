@@ -340,5 +340,25 @@ void main() {
     m.releaseFowSuspend(exedit);
     expect(m.isFowSuspended(composer), isFalse);
   });
+
+  testWidgets('再生速度もトランジションで変化させられ (D-745)、変化させている間は音を書き出さない旨を出す', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]));
+    await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));
+    await tester.pumpAndSettle();
+    final speed = find.byKey(const ValueKey('exedit.speed.value'));
+    await reveal(tester, speed);
+    await tester.tap(speed);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.value.curveButton')), findsOneWidget, reason: 'トランジションを選べる');
+    await tester.tap(find.byKey(const ValueKey('exedit.curve.accel')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('exedit.value.to')), '2');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK').last);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: speed, matching: find.text('1.0→2.0')), findsOneWidget);
+    await reveal(tester, find.byKey(const ValueKey('exedit.speed.noAudio')));
+    expect(find.text('速さを変化させている間、このオブジェクトの音は書き出しません'), findsOneWidget);
+  });
 }
 
