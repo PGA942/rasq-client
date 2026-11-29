@@ -4328,6 +4328,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditKindShape => '图形';
 
   @override
+  String get exEditKindImage => '图片';
+
+  @override
+  String get exEditKindSequence => '普通编辑的叠加';
+
+  @override
+  String get exEditBackToEditor => '返回普通编辑';
+
+  @override
+  String get exEditAddPreset => '文字·贴纸';
+
+  @override
+  String get exEditPresetPlace => '放到 ExEdit';
+
+  @override
   String get exEditKindGroup => '组控制';
 
   @override
@@ -12742,6 +12757,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get raiDiagRetry3d => '再次尝试 3D';
+
+  @override
+  String get raiModelsChatgptTitle => 'ChatGPT';
+
+  @override
+  String get raiModelsChatgptCaption =>
+      '使用 ChatGPT 账号登录后，RAi 会用 ChatGPT 的模型回答。';
+
+  @override
+  String get raiModelsChatgptSignIn => 'Sign in with ChatGPT';
+
+  @override
+  String get raiModelsChatgptPending => '暂时无法使用（尚未向提供方申请）';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {
@@ -27410,6 +27438,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get exEditKindShape => '圖形';
 
   @override
+  String get exEditKindImage => '圖片';
+
+  @override
+  String get exEditKindSequence => '一般編輯的疊加';
+
+  @override
+  String get exEditBackToEditor => '返回一般編輯';
+
+  @override
+  String get exEditAddPreset => '文字·貼紙';
+
+  @override
+  String get exEditPresetPlace => '放到 ExEdit';
+
+  @override
   String get exEditKindGroup => '群組控制';
 
   @override
@@ -35231,6 +35274,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get raiDiagRetry3d => '再次嘗試 3D';
+
+  @override
+  String get raiModelsChatgptTitle => 'ChatGPT';
+
+  @override
+  String get raiModelsChatgptCaption =>
+      '使用 ChatGPT 帳號登入後，RAi 會用 ChatGPT 的模型回答。';
+
+  @override
+  String get raiModelsChatgptSignIn => 'Sign in with ChatGPT';
+
+  @override
+  String get raiModelsChatgptPending => '暫時無法使用（尚未向提供方申請）';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {

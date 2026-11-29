@@ -4570,6 +4570,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditKindShape => 'Shape';
 
   @override
+  String get exEditKindImage => 'Image';
+
+  @override
+  String get exEditKindSequence => 'Editor overlay';
+
+  @override
+  String get exEditBackToEditor => 'Back to the editor';
+
+  @override
+  String get exEditAddPreset => 'Text & stickers';
+
+  @override
+  String get exEditPresetPlace => 'Place in ExEdit';
+
+  @override
   String get exEditKindGroup => 'Group control';
 
   @override
@@ -13406,6 +13421,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get raiDiagRetry3d => 'Try 3D again';
+
+  @override
+  String get raiModelsChatgptTitle => 'ChatGPT';
+
+  @override
+  String get raiModelsChatgptCaption =>
+      'Sign in with your ChatGPT account to let RAi answer with ChatGPT models.';
+
+  @override
+  String get raiModelsChatgptSignIn => 'Sign in with ChatGPT';
+
+  @override
+  String get raiModelsChatgptPending =>
+      'Not available yet (we haven\'t applied to the provider yet)';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {

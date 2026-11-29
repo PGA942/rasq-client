@@ -4382,6 +4382,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditKindShape => '도형';
 
   @override
+  String get exEditKindImage => '이미지';
+
+  @override
+  String get exEditKindSequence => '일반 편집 오버레이';
+
+  @override
+  String get exEditBackToEditor => '일반 편집으로 돌아가기';
+
+  @override
+  String get exEditAddPreset => '텍스트·스티커';
+
+  @override
+  String get exEditPresetPlace => 'ExEdit에 배치';
+
+  @override
   String get exEditKindGroup => '그룹 제어';
 
   @override
@@ -12922,6 +12937,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get raiDiagRetry3d => '3D 다시 시도';
+
+  @override
+  String get raiModelsChatgptTitle => 'ChatGPT';
+
+  @override
+  String get raiModelsChatgptCaption =>
+      'ChatGPT 계정으로 로그인하면 RAi가 ChatGPT 모델로 답합니다.';
+
+  @override
+  String get raiModelsChatgptSignIn => 'Sign in with ChatGPT';
+
+  @override
+  String get raiModelsChatgptPending => '아직 사용할 수 없습니다(제공처에 신청하기 전입니다)';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {

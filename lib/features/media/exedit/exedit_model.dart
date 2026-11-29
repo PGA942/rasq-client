@@ -18,7 +18,8 @@ import 'exedit_effects.dart';
 ///   音声は音声トラック、フィルタは時間つきの色の補正。
 
 /// オブジェクトの種類。図形 = 中身を図形の効果(扇形など)で描く。グループ = 下のレイヤーへ配下の効果をまとめてかける (D-715)。
-enum ExEditKind { video, audio, filter, shape, group }
+/// [image] = 絵(通常の編集で置いたテキスト・ステッカー・絵文字・ノートなどを 1 枚ずつ、D-767)。
+enum ExEditKind { video, audio, filter, shape, group, image }
 
 /// 変化の中間点 (D-732): オブジェクトの中での位置 [t](0〜1、両端は除く)と、そこでの値。[curve] = この点から次の点までの変化のしかた。
 @immutable
@@ -149,6 +150,38 @@ class ExEditEffect {
       };
 }
 
+/// 連番の絵のコマのファイル (D-770): `<フォルダ>/f<番号 6 桁>.png`。
+String exEditSequenceFrame(String dir, int index) => '$dir/f${index.toString().padLeft(6, '0')}.png';
+
+/// 通常の編集で置いたレイヤー 1 つ (D-767): 絵のファイル、見た目の大きさ(回転を含む外枠、編集の画面の論理の大きさ)、
+/// 中心からのずれ(同じ座標)。
+@immutable
+class ExEditLayerImport {
+  const ExEditLayerImport({required this.path, required this.size, required this.offset, this.name = ''});
+  final String path;
+  final Size size;
+  final Offset offset;
+  final String name;
+}
+
+/// 通常の編集のレイヤーを ExEdit の絵のオブジェクトに (D-767、ユーザー指定 2026-11-29「通常編集画面で追加されたオブジェクトに
+/// ついても ExEdit に持ってくる」)。[reference] = 編集の画面で絵(動画)が出ていた大きさ(レイヤーの座標の基準、中心が原点)。
+/// 位置・大きさは、画面の縦横比の枠([ExEditObject.rectAt])に絵を収めたときに、元と同じ場所・大きさになるように決める。
+/// レイヤーは [firstLayer] から 1 つずつ上へ、どれも [start] から [length] の間。
+List<ExEditObject> exEditObjectsFromLayers(List<ExEditLayerImport> layers, {required Size reference, required int firstLayer, required Duration start, required Duration length, required String Function() newId}) {
+  if (reference.width <= 0 || reference.height <= 0) return const [];
+  return [
+    for (var i = 0; i < layers.length; i++)
+      if (layers[i].size.width > 0 && layers[i].size.height > 0)
+        () {
+          final l = layers[i];
+          final s = math.max(l.size.width / reference.width, l.size.height / reference.height);
+          final cx = 0.5 + l.offset.dx / reference.width, cy = 0.5 + l.offset.dy / reference.height;
+          return ExEditObject(id: newId(), kind: ExEditKind.image, layer: firstLayer + i, start: start, length: length, path: l.path, name: l.name, x: cx - s / 2, y: cy - s / 2, scale: s);
+        }(),
+  ];
+}
+
 @immutable
 class ExEditObject {
   const ExEditObject({
@@ -177,6 +210,7 @@ class ExEditObject {
     this.groupLayers = 1,
     this.points = const [],
     this.props = const {},
+    this.sequenceFps,
   });
 
   final String id;
@@ -238,6 +272,18 @@ class ExEditObject {
   /// いじれる部分も直す」): 透明度・大きさ・位置・色の補正などを効果のパラメーターと同じく変化させる(制御点の区間も同じ)。
   /// 変化させているものだけを持つ([ExEditParam.animated])。値そのもの(始め)は [opacity] などの欄。
   final Map<String, ExEditParam> props;
+
+  /// 連番の絵 (D-770、通常の編集との行き来の透明な焼き込み): 絵のオブジェクトの [path] が `f<番号>.png` の入ったフォルダで、
+  /// この速さ(コマ / 秒)で進める。番号は素材の時刻([sourceIn] から)× この速さ。無いコマは描かない。null = 1 枚の絵。
+  final double? sequenceFps;
+
+  /// 連番の絵の、タイムラインの時刻 [at] でのコマのファイル(無ければ null)。
+  String? sequenceFrameAt(Duration at) {
+    final fps = sequenceFps;
+    if (fps == null || path == null || at < start || at >= end) return null;
+    final i = ((sourceIn + (at - start)).inMicroseconds * fps / 1000000).floor();
+    return exEditSequenceFrame(path!, i);
+  }
 
   /// 既定のパラメーター [name] のいまの値(始め)。
   double baseValue(String name) => switch (name) {
@@ -314,6 +360,27 @@ class ExEditObject {
     );
   }
 
+  /// 制御点 [from] を [to] へ動かす (D-771、ユーザー指定 2026-11-29「制御点を移動させるシステム」): 隣の点・両端を越えない
+  /// (0.01 ずつ空ける)。変化させているパラメーターの同じ位置の中間点も一緒に動かす(値はそのまま)。点が無ければそのまま。
+  ExEditObject movePoint(double from, double to, {double tolerance = 0.005}) {
+    final i = points.indexWhere((x) => (x - from).abs() <= tolerance);
+    if (i < 0) return this;
+    final lo = (i == 0 ? 0.0 : points[i - 1]) + 0.01;
+    final hi = (i == points.length - 1 ? 1.0 : points[i + 1]) - 0.01;
+    if (lo > hi) return this;
+    final old = points[i];
+    final next = to.clamp(lo, hi).toDouble();
+    if (next == old) return this;
+    ExEditParam shift(ExEditParam p) => p.mids.any((k) => (k.t - old).abs() <= tolerance)
+        ? p.copyWith(mids: [for (final k in p.mids) (k.t - old).abs() <= tolerance ? k.copyWith(t: next) : k])
+        : p;
+    return copyWith(
+      points: [for (var j = 0; j < points.length; j++) j == i ? next : points[j]],
+      effects: [for (final e in effects) e.copyWith(params: {for (final p in e.params.entries) p.key: shift(p.value)})],
+      props: {for (final p in props.entries) p.key: shift(p.value)},
+    );
+  }
+
   /// 位置 [t] の制御点(± [tolerance])を消す。パラメーターの同じ位置の中間点も消す。
   ExEditObject withoutPoint(double t, {double tolerance = 0.01}) {
     final hit = points.where((x) => (x - t).abs() <= tolerance).firstOrNull;
@@ -356,6 +423,7 @@ class ExEditObject {
         groupLayers: groupLayers,
         points: points,
         props: props,
+        sequenceFps: sequenceFps,
       );
 
   Duration get end => start + length;
@@ -364,7 +432,7 @@ class ExEditObject {
   double progressAt(Duration at) => length <= Duration.zero ? 0 : ((at - start).inMicroseconds / length.inMicroseconds).clamp(0.0, 1.0);
 
   /// フレームごとの効果(変形・画面効果・図形)を持つか。
-  bool get hasFrameEffects => effects.any((e) => e.enabled) || kind == ExEditKind.shape || hasAnimatedProps;
+  bool get hasFrameEffects => effects.any((e) => e.enabled) || kind == ExEditKind.shape || kind == ExEditKind.image || hasAnimatedProps;
 
   /// 既定のパラメーターを変化させているか(合成では変えられないので、フレームの道で書き出す、D-744)。
   bool get hasAnimatedProps => props.values.any((p) => p.animated);
@@ -456,6 +524,7 @@ class ExEditObject {
         groupLayers: groupLayers ?? this.groupLayers,
         points: points ?? this.points,
         props: props ?? this.props,
+        sequenceFps: sequenceFps,
       );
 
   ExEditObject withEffect(ExEditEffect e) => copyWith(effects: [for (final x in effects) x.id == e.id ? e : x]);
@@ -689,4 +758,51 @@ List<double> exEditColorMatrix({double brightness = 0, double contrast = 0, doub
             ? sat[r * 5 + col]
             : sat[r * 5 + col] * c + (col == 4 ? t : 0),
   ];
+}
+
+/// 通常の編集へ戻すときの分け方 (D-770、ユーザー指定 2026-11-29「ExEdit から通常画面に戻る、透明な動画形式に焼き込む」):
+/// - [base] = 通常の編集でそのまま扱う動画: フレームの効果の無い動画(グループの効果も掛かっていない)・音声・フィルタとぼかし。
+///   フレームの道に回した動画の音も、ここに音声として残す。動画が 1 つも残らなければ null(全部を 1 本に焼き込む)。
+/// - [overlay] = 透明なコマに焼き込むもの: 図形・絵・グループ・効果の掛かった動画(いつも動画の上に重なる)。
+({ExEditProject? base, ExEditProject overlay}) exEditSplitForEditor(ExEditProject p) {
+  bool grouped(ExEditObject o) => p.objects.any((g) =>
+      g.kind == ExEditKind.group && g.effects.any((e) => e.enabled) && g.layer < o.layer && o.layer <= g.layer + g.groupLayers && g.start < o.end && o.start < g.end);
+  final base = <ExEditObject>[];
+  final overlay = <ExEditObject>[];
+  for (final o in p.objects) {
+    switch (o.kind) {
+      case ExEditKind.audio || ExEditKind.filter:
+        base.add(o);
+      case ExEditKind.video when !o.hasFrameEffects && !grouped(o):
+        base.add(o);
+      case ExEditKind.video:
+        overlay.add(o.copyWith(audioSplit: true));
+        if (!o.audioSplit && o.volume > 0 && o.path != null) {
+          base.add(ExEditObject(id: '${o.id}-audio', kind: ExEditKind.audio, layer: o.layer, start: o.start, length: o.length, path: o.path, name: o.name, sourceIn: o.sourceIn, sourceLength: o.sourceLength, volume: o.volume, speed: o.speed));
+        }
+      case ExEditKind.shape || ExEditKind.image || ExEditKind.group:
+        overlay.add(o);
+    }
+  }
+  return (
+    base: base.any((o) => o.kind == ExEditKind.video) ? p.copyWith(objects: base) : null,
+    overlay: p.copyWith(objects: overlay, blur: 0),
+  );
+}
+
+/// [base] が、元の動画を手を加えずにそのまま 1 つ置いただけか (D-770: そのときは書き出し直さず、元のものを返す)。
+bool exEditIsUntouchedOriginal(ExEditProject base, String originalPath) {
+  if (base.blur > 0 || base.objects.length != 1) return false;
+  final o = base.objects.single;
+  return o.kind == ExEditKind.video &&
+      o.path == originalPath &&
+      o.start == Duration.zero &&
+      o.sourceIn == Duration.zero &&
+      o.speed == 1 &&
+      !o.isTransformed &&
+      !o.audioSplit &&
+      o.volume == 1 &&
+      o.props.isEmpty &&
+      o.chromaKey == null &&
+      (o.sourceLength == null || (o.sourceLength! - o.length).inMilliseconds.abs() <= 50);
 }

@@ -192,6 +192,9 @@ Widget _packedColumns(List<MediaItem> items, int visible, Widget Function(int) t
   );
 }
 
+/// 横に並べる(詰めない)ときの高さ (D-759、ユーザー指定 2026-11-29「横方向複数枚表示時の画像高を今の 1.3 倍ぐらい」: 160 → 208)。
+const double kRasqMediaStripHeight = 208;
+
 Widget _arranged(RasqMediaArrangement a, List<MediaItem> items, int visible, Widget Function(int) tile, {double radius = 0}) {
   const g = RasqSpacing.mediaGap;
   double ratio(int i) => (items[i].aspectRatio ?? 1).clamp(0.4, 2.5);
@@ -199,12 +202,12 @@ Widget _arranged(RasqMediaArrangement a, List<MediaItem> items, int visible, Wid
     case RasqMediaArrangement.horizontal:
       return SizedBox(
         key: const ValueKey('media.arranged.horizontal'),
-        height: 160,
+        height: kRasqMediaStripHeight,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: visible,
           separatorBuilder: (_, _) => const SizedBox(width: g),
-          itemBuilder: (_, i) => SizedBox(width: 160 * ratio(i), child: tile(i)),
+          itemBuilder: (_, i) => SizedBox(width: kRasqMediaStripHeight * ratio(i), child: tile(i)),
         ),
       );
     case RasqMediaArrangement.horizontalPacked:

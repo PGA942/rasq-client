@@ -15,12 +15,14 @@ class MiAuthFlow extends BrowserAuthFlow {
     required this.host,
     required this.pluginId,
     required this.permissions,
-    this.appName = 'RASQ',
+    String? appName,
     this.iconUrl,
     this.callback,
     String? sessionId,
     this.client,
-  }) : sessionId = sessionId ?? _uuidV4();
+  })  : sessionId = sessionId ?? _uuidV4(),
+        // トークンの名前 (D-762): 無指定なら `RASQ_yymmdd_<英単語>`。
+        appName = appName ?? rasqTokenName();
 
   final String host;
   final String pluginId;

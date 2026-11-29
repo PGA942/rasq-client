@@ -53,6 +53,10 @@ void main() {
     test('QR の中身', () {
       expect(shareQrUrl(Uri.parse('https://rasq.example/api/v1')).toString(), 'https://rasq.example/');
       expect(shareQrUrl(null), isNull);
+      // プロフィールの QR はその人のインスタンスのページ (D-763)。
+      const hana = UserSummary(id: 'u', account: AccountId(kind: SnsKind.misskey, instance: 'misskey.example', handle: 'hana'), displayName: 'はな');
+      expect(profileShareQrUrl(const UserProfile(summary: hana)), Uri.https('misskey.example', '/@hana'));
+      expect(profileShareQrUrl(UserProfile(summary: hana, profileUrl: Uri.parse('https://other.example/@hana'))), Uri.parse('https://other.example/@hana'));
     });
   });
 

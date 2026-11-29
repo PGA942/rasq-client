@@ -1132,9 +1132,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditAddFilter': [],
     'exEditAddGroup': [],
     'exEditAddMid': [],
+    'exEditAddPreset': [],
     'exEditAddShape': [],
     'exEditAddVideo': [],
     'exEditAnimate': [],
+    'exEditBackToEditor': [],
     'exEditBlurOff': [],
     'exEditBoundary': [],
     'exEditBrightness': [],
@@ -1182,6 +1184,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditKindAudio': [],
     'exEditKindFilter': [],
     'exEditKindGroup': [],
+    'exEditKindImage': [],
+    'exEditKindSequence': [],
     'exEditKindShape': [],
     'exEditKindVideo': [],
     'exEditLayer': ['n'],
@@ -1202,6 +1206,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditPlay': [],
     'exEditPointAdd': [],
     'exEditPointRemove': [],
+    'exEditPresetPlace': [],
     'exEditRegion': ['n', 'count'],
     'exEditRegionNext': [],
     'exEditRegionPrev': [],
@@ -3708,6 +3713,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiModelsCaption': ['codename', 'ram'],
     'raiModelsCaptionDetail': ['codename', 'label', 'ram'],
     'raiModelsCentralNotConfigured': [],
+    'raiModelsChatgptCaption': [],
+    'raiModelsChatgptPending': [],
+    'raiModelsChatgptSignIn': [],
+    'raiModelsChatgptTitle': [],
     'raiModelsChecksumMismatch': [],
     'raiModelsClose': [],
     'raiModelsCloudLine': ['label', 'params'],
@@ -9845,6 +9854,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditAddMid => RasqLangOverride.text(localeName, domain, 'exEditAddMid') ?? base.exEditAddMid;
 
   @override
+  String get exEditAddPreset => RasqLangOverride.text(localeName, domain, 'exEditAddPreset') ?? base.exEditAddPreset;
+
+  @override
   String get exEditAddShape => RasqLangOverride.text(localeName, domain, 'exEditAddShape') ?? base.exEditAddShape;
 
   @override
@@ -9852,6 +9864,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get exEditAnimate => RasqLangOverride.text(localeName, domain, 'exEditAnimate') ?? base.exEditAnimate;
+
+  @override
+  String get exEditBackToEditor => RasqLangOverride.text(localeName, domain, 'exEditBackToEditor') ?? base.exEditBackToEditor;
 
   @override
   String get exEditBlurOff => RasqLangOverride.text(localeName, domain, 'exEditBlurOff') ?? base.exEditBlurOff;
@@ -9995,6 +10010,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditKindGroup => RasqLangOverride.text(localeName, domain, 'exEditKindGroup') ?? base.exEditKindGroup;
 
   @override
+  String get exEditKindImage => RasqLangOverride.text(localeName, domain, 'exEditKindImage') ?? base.exEditKindImage;
+
+  @override
+  String get exEditKindSequence => RasqLangOverride.text(localeName, domain, 'exEditKindSequence') ?? base.exEditKindSequence;
+
+  @override
   String get exEditKindShape => RasqLangOverride.text(localeName, domain, 'exEditKindShape') ?? base.exEditKindShape;
 
   @override
@@ -10053,6 +10074,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get exEditPointRemove => RasqLangOverride.text(localeName, domain, 'exEditPointRemove') ?? base.exEditPointRemove;
+
+  @override
+  String get exEditPresetPlace => RasqLangOverride.text(localeName, domain, 'exEditPresetPlace') ?? base.exEditPresetPlace;
 
   @override
   String exEditRegion(int n, int count) => RasqLangOverride.text(localeName, domain, 'exEditRegion', {'n': n, 'count': count}) ?? base.exEditRegion(n, count);
@@ -17571,6 +17595,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get raiModelsCentralNotConfigured => RasqLangOverride.text(localeName, domain, 'raiModelsCentralNotConfigured') ?? base.raiModelsCentralNotConfigured;
+
+  @override
+  String get raiModelsChatgptCaption => RasqLangOverride.text(localeName, domain, 'raiModelsChatgptCaption') ?? base.raiModelsChatgptCaption;
+
+  @override
+  String get raiModelsChatgptPending => RasqLangOverride.text(localeName, domain, 'raiModelsChatgptPending') ?? base.raiModelsChatgptPending;
+
+  @override
+  String get raiModelsChatgptSignIn => RasqLangOverride.text(localeName, domain, 'raiModelsChatgptSignIn') ?? base.raiModelsChatgptSignIn;
+
+  @override
+  String get raiModelsChatgptTitle => RasqLangOverride.text(localeName, domain, 'raiModelsChatgptTitle') ?? base.raiModelsChatgptTitle;
 
   @override
   String get raiModelsChecksumMismatch => RasqLangOverride.text(localeName, domain, 'raiModelsChecksumMismatch') ?? base.raiModelsChecksumMismatch;

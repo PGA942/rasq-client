@@ -7272,6 +7272,36 @@ abstract class AppLocalizations {
   /// **'図形'**
   String get exEditKindShape;
 
+  /// ExEdit のオブジェクトの種類: 絵(通常の編集のテキスト・ステッカーなど、D-767)
+  ///
+  /// In ja, this message translates to:
+  /// **'絵'**
+  String get exEditKindImage;
+
+  /// ExEdit に持ってきた、通常の編集で重ねていた透明なコマのオブジェクトの名前(D-770)
+  ///
+  /// In ja, this message translates to:
+  /// **'通常の編集の重ね'**
+  String get exEditKindSequence;
+
+  /// ExEdit の見出しのボタン: 図形などを透明なコマに焼き込んで通常の編集に戻る(D-770)
+  ///
+  /// In ja, this message translates to:
+  /// **'通常の編集に戻る'**
+  String get exEditBackToEditor;
+
+  /// ExEdit の素材の道具: 通常の編集でテキスト・ステッカー・ノート・絵文字を作って置く(D-768)
+  ///
+  /// In ja, this message translates to:
+  /// **'テキスト・ステッカー'**
+  String get exEditAddPreset;
+
+  /// 通常の編集の画面のボタン: 置いたレイヤーを ExEdit の絵のオブジェクトにして戻る(D-768)
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit に置く'**
+  String get exEditPresetPlace;
+
   /// オブジェクトの種類
   ///
   /// In ja, this message translates to:
@@ -21523,6 +21553,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'3D をもう一度試す'**
   String get raiDiagRetry3d;
+
+  /// RAi のモデルの一覧のクラウドの欄: ChatGPT のタイルの見出し(D-764)
+  ///
+  /// In ja, this message translates to:
+  /// **'ChatGPT'**
+  String get raiModelsChatgptTitle;
+
+  /// ChatGPT のタイルの説明(D-764)
+  ///
+  /// In ja, this message translates to:
+  /// **'ChatGPT のアカウントでサインインすると、RAi が ChatGPT のモデルで答えます。'**
+  String get raiModelsChatgptCaption;
+
+  /// ChatGPT でサインインするボタン(名前はそのまま英語、D-764)
+  ///
+  /// In ja, this message translates to:
+  /// **'Sign in with ChatGPT'**
+  String get raiModelsChatgptSignIn;
+
+  /// ChatGPT でサインインを押したときの知らせ(未申請、D-764)
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ使えません(提供元への申請の前です)'**
+  String get raiModelsChatgptPending;
 
   /// RAi の関数 settings.get / set の結果(ユーザーにも注記で見える)。keys は「, 」区切りのある設定のキー
   ///

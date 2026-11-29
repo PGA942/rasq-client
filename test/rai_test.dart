@@ -335,6 +335,7 @@ void main() {
     expect(find.textContaining('CyLLM'), findsNothing, reason: 'D-558 で外した');
     expect(find.text('完遂率 集計外'), findsNothing, reason: '35B 以上のモデルはもう無い');
     expect(tester.widget<Text>(find.byKey(const ValueKey('rai.model.phase.cloud-qwen3.8-27b'))).data, '未接続');
+    expect(find.byKey(const ValueKey('rai.chatgpt.tile')), findsNothing, reason: 'D-764: Sign in with ChatGPT は申請が済むまでフラグで隠す');
     await tester.scrollUntilVisible(find.byKey(const ValueKey('rai.model.download')), -120, scrollable: fowList);
     await tester.pumpAndSettle();
     // 既定は Qwen3.5 2B Q4_K_M の GGUF (D-188 → D-219)。ダウンロード → 準備完了(解放 / 削除が出る)。

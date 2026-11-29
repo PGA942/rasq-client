@@ -22,6 +22,35 @@ const exEditMaxFps = 60;
 const exEditMaxDuration = Duration(minutes: 5);
 const exEditChunkSeconds = 2;
 
+/// 素材のフレームを一度に頼む数 (D-765)。
+const exEditThumbBatch = 10;
+
+/// 素材のフレームを頼んで返ってこないとき、待つ長さ (D-769)。過ぎたら、その分は取れなかったものとして先へ進む。
+const exEditThumbTimeout = Duration(seconds: 12);
+
+/// 頼み直しで待つ長さ (D-769)。
+const exEditThumbRetryTimeout = Duration(seconds: 12);
+
+/// フレームを取る前に素材を揃えるときの指示 (D-769、iPad で書き出しが 3% で止まった件): 使う範囲だけを、音無しの H.264 の
+/// 1080p(8Mbps → `AVAssetExportPreset1920x1080`)に書き出し直す。iPad の動画(HEVC など)は時刻ちょうどのフレームを
+/// 取る呼び出しが途中で返ってこなくなった(記録: 10 枚 → 10 枚 → 3 回目で止まる)。
+pve.VideoRenderData exEditNormalizeJob(ExEditObject o, {required String id}) => pve.VideoRenderData(
+      id: id,
+      videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(o.path!), startTime: o.sourceIn, endTime: o.sourceIn + o.sourceSpan)],
+      enableAudio: false,
+      bitrate: 8000000,
+      outputFormat: pve.VideoOutputFormat.mp4,
+    );
+
+/// 素材の時刻を、揃えた素材の中の時刻に([exEditNormalizeJob] は [ExEditObject.sourceIn] から使う範囲だけ)。
+Duration exEditNormalizedTime(ExEditObject o, Duration source) {
+  final t = source - o.sourceIn;
+  final span = o.sourceSpan;
+  final last = span > exEditSourceTailGuard ? span - exEditSourceTailGuard : Duration.zero;
+  if (t < Duration.zero) return Duration.zero;
+  return t > last ? last : t;
+}
+
 /// 書き出しの大きさ: 画面の大きさを、縦横比を保って 1080p に収める(偶数に丸める)。
 Size exEditOutputSize(Size canvas) {
   final longSide = math.max(canvas.width, canvas.height);
@@ -52,7 +81,37 @@ Map<String, List<(int, Duration)>> exEditFramePlan(ExEditProject p, List<Duratio
     if (o.kind != ExEditKind.video || o.path == null) continue;
     for (var i = 0; i < times.length; i++) {
       final t = times[i];
-      if (o.start <= t && t < o.end) out.putIfAbsent(o.id, () => []).add((i, exEditSourceTime(o, t, curves: curves)));
+      if (o.start <= t && t < o.end) out.putIfAbsent(o.id, () => []).add((i, exEditClampSource(o, exEditSourceTime(o, t, curves: curves))));
+    }
+  }
+  return out;
+}
+
+/// 素材の時刻を素材の中に収める (D-754): 素材の長さ(入れ物の長さ)は映像より少し長いことがあり、端ちょうどの
+/// フレームは取れない(iOS は時刻の誤差 0 で取る)。終わりの [exEditSourceTailGuard] 手前までにする。
+const exEditSourceTailGuard = Duration(milliseconds: 50);
+
+Duration exEditClampSource(ExEditObject o, Duration t) {
+  if (t < Duration.zero) return Duration.zero;
+  final len = o.sourceLength;
+  if (len == null || len <= exEditSourceTailGuard) return t;
+  final last = len - exEditSourceTailGuard;
+  return t > last ? last : t;
+}
+
+/// 取れなかったフレームを埋める (D-754、ユーザー指摘 2026-11-29「動画オブジェクトのせいで書き出せない」)。
+/// 素材のフレーム取りは、取れなかった時刻を空のデータで返す(iOS / Android とも)。そのまま画像として読むと書き出し
+/// ごと失敗するので: 同じ塊の直前のフレーム → 直後のフレーム → 前の塊の最後のフレーム([carry])の順に借りる。
+/// どれも無ければ null(そのフレームではそのオブジェクトを描かない)。
+List<Uint8List?> exEditFillMissingFrames(List<Uint8List> shots, {Uint8List? carry}) {
+  final out = <Uint8List?>[for (final b in shots) b.isEmpty ? null : b];
+  Uint8List? prev = carry;
+  final firstGood = out.firstWhere((b) => b != null, orElse: () => null);
+  for (var i = 0; i < out.length; i++) {
+    if (out[i] != null) {
+      prev = out[i];
+    } else {
+      out[i] = prev ?? firstGood;
     }
   }
   return out;
@@ -72,6 +131,27 @@ List<pve.VideoAudioTrack> exEditAudioTracks(ExEditProject p, {Map<String, String
           }(),
     ];
 
+/// [at] に見えるもの(絵になるオブジェクト)があるか (D-770、連番に書くコマを選ぶ)。
+bool exEditAnyVisible(ExEditProject p, Duration at) => p.objects.any((o) =>
+    (o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.image) && o.start <= at && at < o.end);
+
+/// 書き出しの記録 (D-765): iPad で書き出しが進まない件を確かめるため、手順と時間を一時フォルダの `exedit_export.log` にも書く
+/// (リリース版の print は端末の外から読めない。`devicectl device copy from` で `tmp/exedit_export.log` を吸い出す)。64KB を超えたら
+/// 書き直す。
+void exEditLog(String msg) {
+  final line = '${DateTime.now().toIso8601String()} exedit: $msg';
+  debugPrint(line);
+  final f = exEditLogFile;
+  if (f == null) return;
+  try {
+    final big = f.existsSync() && f.lengthSync() > 64 * 1024;
+    f.writeAsStringSync('$line\n', mode: big ? FileMode.write : FileMode.append, flush: true);
+  } catch (_) {}
+}
+
+/// 記録のファイル(画面が開くときに一時フォルダの下へ。テストでは null = 書かない)。
+File? exEditLogFile;
+
 /// フレームの道で書き出す。[fps] は 60 まで。返すのは書き出したファイル。
 Future<File> exportExEditFrames({
   required ExEditProject project,
@@ -84,15 +164,49 @@ Future<File> exportExEditFrames({
   Map<String, String> speedRendered = const {},
   void Function(double progress)? onProgress,
   bool Function()? cancelled,
+  String? sequenceDir,
 }) async {
+  // [sequenceDir] (D-770): mp4 にせず、透明なコマを `f<番号>.png` でこのフォルダへ(何も見えないコマは書かない)。返すのは
+  // そのフォルダの道(File の形)。
   if (exEditLimitError(project) != null) throw StateError('ExEdit: longer than ${exEditMaxDuration.inMinutes} minutes');
   final rate = fps.clamp(1, exEditMaxFps);
   final out = exEditOutputSize(project.canvas);
+  exEditLog('frames start fps=$rate out=${out.width.round()}x${out.height.round()} total=${project.duration.inMilliseconds}ms objects=${[for (final o in project.objects) '${o.kind.name}:${o.path?.split('.').last ?? '-'}'].join(',')}');
   final total = project.duration;
   final stamp = DateTime.now().microsecondsSinceEpoch;
   final dir = Directory('${workDir.path}/exedit-$stamp')..createSync(recursive: true);
   final chunks = <String>[];
+  // オブジェクトごとの、最後に取れた素材のフレーム(次の塊の頭が取れなかったときに借りる、D-754)。
+  final lastShot = <String, Uint8List>{};
+  // 絵のオブジェクト (D-767): 一度だけ読み、フレームごとに写しを渡す。
+  final stills = <String, ui.Image>{};
+  for (final o in project.objects) {
+    if (o.kind != ExEditKind.image || o.path == null || o.sequenceFps != null) continue;
+    try {
+      final codec = await ui.instantiateImageCodec(await File(o.path!).readAsBytes());
+      stills[o.id] = (await codec.getNextFrame()).image;
+      codec.dispose();
+    } catch (err) {
+      exEditLog('image ${o.id} $err');
+    }
+  }
+  // 素材を揃える (D-769): 動画のオブジェクトごとに、使う範囲を H.264 の 1080p に(同じ素材・範囲は 1 本)。
+  final normalized = <String, String>{};
+  final videos = [for (final o in project.objects) if (o.kind == ExEditKind.video && o.path != null) o];
   try {
+    for (var i = 0; i < videos.length; i++) {
+      final o = videos[i];
+      final key = '${o.path}|${o.sourceIn.inMicroseconds}|${o.sourceSpan.inMicroseconds}';
+      if (normalized.containsKey(key)) continue;
+      if (cancelled?.call() ?? false) throw StateError('ExEdit: export cancelled');
+      final t0 = DateTime.now();
+      final file = '${dir.path}/src$i.mp4';
+      await pve.ProVideoEditor.instance.renderVideoToFile(file, exEditNormalizeJob(o, id: 'exedit-$stamp-src$i'));
+      normalized[key] = file;
+      exEditLog('normalized ${o.id} ${DateTime.now().difference(t0).inMilliseconds}ms');
+      onProgress?.call(0.05 * (i + 1) / videos.length);
+    }
+    String sourceOf(ExEditObject o) => normalized['${o.path}|${o.sourceIn.inMicroseconds}|${o.sourceSpan.inMicroseconds}'] ?? o.path!;
     for (var from = Duration.zero; from < total; from += const Duration(seconds: exEditChunkSeconds)) {
       // 止めたら (D-747) 次の塊から先は作らない。
       if (cancelled?.call() ?? false) throw StateError('ExEdit: export cancelled');
@@ -102,37 +216,114 @@ Future<File> exportExEditFrames({
       // 素材のフレームを取る(オブジェクトごとにまとめて)。
       final plan = exEditFramePlan(project, times, curves: curves);
       final frames = List.generate(times.length, (_) => <String, ui.Image>{});
+      final chunkStart = DateTime.now();
+      final chunkShare = (to - from).inMicroseconds / total.inMicroseconds;
+      final base = from.inMicroseconds / total.inMicroseconds;
       for (final e in plan.entries) {
         final o = project.byId(e.key)!;
-        final shots = await pve.ProVideoEditor.instance.getThumbnails(pve.ThumbnailConfigs(
-          video: pve.EditorVideo.file(o.path!),
-          outputSize: out,
-          boxFit: pve.ThumbnailBoxFit.contain,
-          timestamps: [for (final (_, t) in e.value) t],
-          outputFormat: pve.ThumbnailFormat.jpeg,
-        ));
-        for (var k = 0; k < shots.length && k < e.value.length; k++) {
-          final codec = await ui.instantiateImageCodec(shots[k]);
-          frames[e.value[k].$1][o.id] = (await codec.getNextFrame()).image;
-          codec.dispose();
+        // 素材のフレームは小分けに取る (D-765): iPad の動画(HEVC)は時刻ちょうどのフレームを 1 枚ずつ解くので遅く、
+        // 塊ごとにまとめて頼むと、その間ずっと進み具合が止まって見えた。小分けにするたびに進み具合を出し、止めるのも効く。
+        final shots = <Uint8List>[];
+        for (var k = 0; k < e.value.length; k += exEditThumbBatch) {
+          if (cancelled?.call() ?? false) throw StateError('ExEdit: export cancelled');
+          final part = e.value.sublist(k, math.min(e.value.length, k + exEditThumbBatch));
+          final t0 = DateTime.now();
+          final src = sourceOf(o);
+          final viaNormalized = src != o.path;
+          Future<List<Uint8List>> ask(Duration wait) => pve.ProVideoEditor.instance
+              .getThumbnails(pve.ThumbnailConfigs(
+                video: pve.EditorVideo.file(src),
+                outputSize: out,
+                boxFit: pve.ThumbnailBoxFit.contain,
+                timestamps: [for (final (_, t) in part) viaNormalized ? exEditNormalizedTime(o, t) : t],
+                outputFormat: pve.ThumbnailFormat.jpeg,
+              ))
+              .timeout(wait);
+          List<Uint8List> got;
+          try {
+            got = await ask(exEditThumbTimeout);
+          } on TimeoutException {
+            // 返ってこない (D-769): 次の呼び出しは返る(iPad の記録)ので、一度だけ頼み直す。それもだめなら前後のフレームで埋める。
+            exEditLog('thumbs timeout ${o.id} at ${k + part.length}, retry');
+            try {
+              got = await ask(exEditThumbRetryTimeout);
+            } on TimeoutException {
+              exEditLog('thumbs timeout again ${o.id} at ${k + part.length}');
+              got = const [];
+            }
+          }
+          shots.addAll(got);
+          for (var m = got.length; m < part.length; m++) {
+            shots.add(Uint8List(0));
+          }
+          exEditLog('thumbs ${o.id} ${k + part.length}/${e.value.length} empty=${got.where((b) => b.isEmpty).length} ${DateTime.now().difference(t0).inMilliseconds}ms');
+          onProgress?.call(0.05 + (base + chunkShare * 0.5 * (k + part.length) / e.value.length / plan.length).clamp(0.0, 1.0) * 0.85);
+        }
+        final filled = exEditFillMissingFrames(shots, carry: lastShot[o.id]);
+        for (var k = 0; k < filled.length && k < e.value.length; k++) {
+          final bytes = filled[k];
+          if (bytes == null) continue;
+          try {
+            final codec = await ui.instantiateImageCodec(bytes);
+            frames[e.value[k].$1][o.id] = (await codec.getNextFrame()).image;
+            codec.dispose();
+            lastShot[o.id] = bytes;
+          } catch (err) {
+            exEditLog('frame ${o.id}@${e.value[k].$2.inMilliseconds}ms $err');
+          }
         }
       }
+      for (final e in stills.entries) {
+        final o = project.byId(e.key)!;
+        for (var i = 0; i < times.length; i++) {
+          if (o.start <= times[i] && times[i] < o.end) frames[i][o.id] = e.value.clone();
+        }
+      }
+      // 連番の絵 (D-770): そのコマのファイルを読む(無いコマは描かない)。
+      for (final o in project.objects) {
+        if (o.kind != ExEditKind.image || o.sequenceFps == null) continue;
+        for (var i = 0; i < times.length; i++) {
+          final f = o.sequenceFrameAt(times[i]);
+          if (f == null || !File(f).existsSync()) continue;
+          try {
+            final codec = await ui.instantiateImageCodec(await File(f).readAsBytes());
+            frames[i][o.id] = (await codec.getNextFrame()).image;
+            codec.dispose();
+          } catch (err) {
+            exEditLog('sequence ${o.id} $f $err');
+          }
+        }
+      }
+      exEditLog('chunk ${chunks.length} thumbs done ${DateTime.now().difference(chunkStart).inMilliseconds}ms');
       // 1 フレームずつ描いて PNG に。
       final files = <pve.StopMotionFrame>[];
       final paths = <String>[];
       for (var i = 0; i < times.length; i++) {
-        final img = await renderExEditFrame(project: project, at: times[i], out: out, frames: frames[i], specOf: specOf, shaders: shaders, hooks: hooks, curves: curves);
+        if (sequenceDir != null && !exEditAnyVisible(project, times[i])) {
+          for (final f in frames[i].values) {
+            f.dispose();
+          }
+          continue;
+        }
+        final img = await renderExEditFrame(project: project, at: times[i], out: out, frames: frames[i], specOf: specOf, shaders: shaders, hooks: hooks, curves: curves, transparent: sequenceDir != null);
         final png = await img.toByteData(format: ui.ImageByteFormat.png);
         img.dispose();
         for (final f in frames[i].values) {
           f.dispose();
         }
+        if (sequenceDir != null) {
+          await File(exEditSequenceFrame(sequenceDir, (times[i].inMicroseconds * rate / 1000000).round())).writeAsBytes(png!.buffer.asUint8List(), flush: true);
+          onProgress?.call(0.05 + (base + chunkShare * (plan.isEmpty ? 0.0 : 0.5) + chunkShare * (plan.isEmpty ? 1.0 : 0.5) * (i + 1) / times.length).clamp(0.0, 1.0) * 0.95);
+          continue;
+        }
         final file = File('${dir.path}/f${chunks.length}-$i.png');
         await file.writeAsBytes(png!.buffer.asUint8List(), flush: true);
         files.add(pve.StopMotionFrame(image: pve.EditorLayerImage.file(file.path)));
         paths.add(file.path);
-        onProgress?.call((times[i].inMicroseconds / total.inMicroseconds).clamp(0.0, 1.0) * 0.9);
+        onProgress?.call(0.05 + (base + chunkShare * (plan.isEmpty ? 0.0 : 0.5) + chunkShare * (plan.isEmpty ? 1.0 : 0.5) * (i + 1) / times.length).clamp(0.0, 1.0) * 0.85);
       }
+      exEditLog('chunk ${chunks.length} frames done ${DateTime.now().difference(chunkStart).inMilliseconds}ms');
+      if (sequenceDir != null) continue;
       final chunk = '${dir.path}/chunk${chunks.length}.mp4';
       await pve.ProVideoEditor.instance.renderStopMotionToFile(chunk, pve.StopMotionRenderData(id: 'exedit-$stamp-${chunks.length}', frames: files, frameRate: rate.toDouble(), resolution: out));
       for (final path in paths) {
@@ -141,8 +332,14 @@ Future<File> exportExEditFrames({
         } catch (_) {}
       }
       chunks.add(chunk);
+      exEditLog('chunk ${chunks.length - 1} encoded ${DateTime.now().difference(chunkStart).inMilliseconds}ms');
+    }
+    if (sequenceDir != null) {
+      onProgress?.call(1);
+      return File(sequenceDir);
     }
     if (chunks.isEmpty) throw StateError('ExEdit: nothing to export');
+    exEditLog('joining ${chunks.length} chunks');
     final result = File('${workDir.path}/exedit-$stamp.mp4');
     await pve.ProVideoEditor.instance.renderVideoToFile(
       result.path,
@@ -156,10 +353,40 @@ Future<File> exportExEditFrames({
     onProgress?.call(1);
     return result;
   } finally {
+    for (final s in stills.values) {
+      s.dispose();
+    }
     try {
       dir.deleteSync(recursive: true);
     } catch (e) {
-      debugPrint('exedit: cleanup $e');
+      exEditLog('cleanup $e');
     }
+  }
+}
+
+/// 透明なコマを動画に重ねる (D-770、通常の編集の書き出し): [video] の上に [dir] の連番(`f<番号>.png`、[fps])を、動画いっぱいに。
+/// [trimStart] = 動画を頭から切ったぶん(コマの番号は切る前の時刻)。フレームの道(D-717)で書き出し、mp4 の中身を返す。
+Future<Uint8List> exEditCompositeSequence({
+  required File video,
+  required String dir,
+  required double fps,
+  required Directory workDir,
+  Duration trimStart = Duration.zero,
+  void Function(double progress)? onProgress,
+  bool Function()? cancelled,
+}) async {
+  final meta = await pve.ProVideoEditor.instance.getMetadata(pve.EditorVideo.file(video.path));
+  final len = meta.duration;
+  final project = ExEditProject(canvas: meta.resolution, objects: [
+    ExEditObject(id: 'base', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: len, path: video.path, sourceLength: len),
+    ExEditObject(id: 'overlay', kind: ExEditKind.image, layer: 1, start: Duration.zero, length: len, path: dir, sourceIn: trimStart, sequenceFps: fps),
+  ]);
+  final out = await exportExEditFrames(project: project, workDir: workDir, specOf: exEditBuiltinSpec, fps: fps.round().clamp(1, exEditMaxFps), onProgress: onProgress, cancelled: cancelled);
+  try {
+    return await out.readAsBytes();
+  } finally {
+    try {
+      out.deleteSync();
+    } catch (_) {}
   }
 }

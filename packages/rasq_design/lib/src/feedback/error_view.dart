@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:rasq_models/rasq_models.dart';
 
@@ -78,11 +80,21 @@ class RasqInlineErrorTile extends StatelessWidget {
   }
 }
 
-/// RAi のエラーバナー (D-700): コードの系統ごとの絵(各 3 カット、`assets/error_banners/`、480px の WebP、背景は透明)。
-/// 同じコードはいつも同じカット。飾りなので読み上げない(コードと文は横に文字で出る)。
-class RasqErrorBanner extends StatelessWidget {
-  const RasqErrorBanner({super.key, required this.code});
+/// RAi のエラーバナー (D-700 → D-758): コードの系統ごとの絵(各 3 カット、`assets/error_banners/`、480px の WebP、背景は透明)。
+/// カットは出すたびに 3 つから抽選(ユーザー指定 2026-11-29「各エラー種別の 3 バナーからランダム抽選」)。同じ表示のあいだ
+/// (描き直し)は同じカットのまま。飾りなので読み上げない(コードと文は横に文字で出る)。
+class RasqErrorBanner extends StatefulWidget {
+  const RasqErrorBanner({super.key, required this.code, this.cut});
   final ErrorCode code;
+
+  /// カット(1〜3)。null = 抽選。
+  final int? cut;
+
+  /// 抽選に使う乱数(テストで差し替える)。
+  static math.Random random = math.Random();
+
+  /// 系統ごとのカットの数。
+  static const cuts = 3;
 
   /// コード → 絵のジャンル(ファイル名の頭)。
   static String genreOf(ErrorCode code) => switch (code.family) {
@@ -101,18 +113,33 @@ class RasqErrorBanner extends StatelessWidget {
           },
       };
 
-  /// 絵のアセットのパス(パッケージ rasq_design の中)。
-  static String assetOf(ErrorCode code) {
-    final n = code.code.codeUnits.fold<int>(0, (a, c) => a + c) % 3 + 1;
-    return 'assets/error_banners/${genreOf(code)}_0$n.webp';
+  /// 絵のアセットのパス(パッケージ rasq_design の中)。[cut] は 1〜[cuts]。
+  static String assetOf(ErrorCode code, {required int cut}) => 'assets/error_banners/${genreOf(code)}_0${cut.clamp(1, cuts)}.webp';
+
+  @override
+  State<RasqErrorBanner> createState() => _RasqErrorBannerState();
+}
+
+class _RasqErrorBannerState extends State<RasqErrorBanner> {
+  late int _cut = widget.cut ?? RasqErrorBanner.random.nextInt(RasqErrorBanner.cuts) + 1;
+
+  @override
+  void didUpdateWidget(RasqErrorBanner old) {
+    super.didUpdateWidget(old);
+    // 別の種類のエラーに変わったら引き直す。
+    if (widget.cut != null) {
+      _cut = widget.cut!;
+    } else if (RasqErrorBanner.genreOf(old.code) != RasqErrorBanner.genreOf(widget.code)) {
+      _cut = RasqErrorBanner.random.nextInt(RasqErrorBanner.cuts) + 1;
+    }
   }
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: Image.asset(
-          assetOf(code),
+          RasqErrorBanner.assetOf(widget.code, cut: _cut),
           package: 'rasq_design',
-          key: ValueKey('errorBanner.${code.code}'),
+          key: ValueKey('errorBanner.${widget.code.code}'),
           fit: BoxFit.contain,
           errorBuilder: (_, _, _) => Icon(Icons.image_not_supported_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),

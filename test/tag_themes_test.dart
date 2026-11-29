@@ -119,6 +119,8 @@ void main() {
       expect(ProviderContainer().read(featureFlagsProvider), const RasqFeatureFlags());
       expect(RasqFeatureFlags.parse('atmos, unknown'), const RasqFeatureFlags(atmos: true));
       expect(RasqFeatureFlags.parse('communityTagThemes,atmos').anyTagThemes, isTrue);
+      expect(RasqFeatureFlags.parse('chatgptSignIn'), const RasqFeatureFlags(chatgptSignIn: true), reason: 'D-764');
+      expect(const RasqFeatureFlags().chatgptSignIn, isFalse);
     });
 
     test('無効なら一覧を取りに行かない / 有効ならトークンを付けず via=app だけで取る(タグも送らない)', () async {

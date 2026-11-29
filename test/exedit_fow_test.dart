@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/providers.dart';
@@ -198,6 +199,24 @@ void main() {
     expect(nodeIds(tester), isEmpty, reason: 'キャンセルで戻る');
   });
 
+  testWidgets('制御点を左右にドラッグして動かす (D-771): 選んだ帯だけ', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [ExEditObject(id: 'v1', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: Duration(seconds: 4), path: '/tmp/v1.mp4', name: 'v1.mp4', sourceLength: Duration(seconds: 4), points: [0.5])]));
+    expect(find.byKey(const ValueKey('exedit.point.v1.500')), findsOneWidget);
+    await tester.drag(find.byKey(const ValueKey('exedit.pointDrag.v1.0')), const Offset(60, 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.point.v1.500')), findsOneWidget, reason: '選んでいない帯では動かない');
+    // 選ぶ(FOW はキャンセルで閉じる)。
+    await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('キャンセル').last);
+    await tester.pumpAndSettle();
+    final bar = tester.getRect(find.byKey(const ValueKey('exedit.object.v1')));
+    // 動き出すまでの遊び(kTouchSlop)のぶんを足す。
+    await tester.drag(find.byKey(const ValueKey('exedit.pointDrag.v1.0')), Offset(bar.width / 4 + kTouchSlop, 0));
+    await tester.pumpAndSettle();
+    expect(byPrefix('exedit.point.v1.7'), findsOneWidget, reason: '0.5 → 0.75 ぐらい');
+  });
+
   testWidgets('制御点: 帯の長押しで再生位置に足す / 消す。区間の行で移り、パラメーターの値のボタンは区間の「始まり→終わり」。トランジションの FOW で選ぶ', (tester) async {
     const fx = ExEditEffect(id: 'fx', spec: 'rotate3d');
     await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [ExEditObject(id: 'v1', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: Duration(seconds: 4), path: '/tmp/v1.mp4', name: 'v1.mp4', sourceLength: Duration(seconds: 4), effects: [fx])]));
@@ -283,18 +302,33 @@ void main() {
     expect(bars, findsNWidgets(3));
   });
 
-  testWidgets('道具: 丸いボタンで種類を横に並べ(いまの種類をハイライト)、選ぶと道具に', (tester) async {
+  testWidgets('道具 (D-756): 最初は種類の丸いボタンの横の並び、押すと角丸の帯に道具と逆の端に ×、× で並びに戻る', (tester) async {
     await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]));
-    expect(find.byKey(const ValueKey('exedit.addVideo')), findsOneWidget);
-    expect(find.byKey(const ValueKey('exedit.addShape')), findsNothing);
+    expect(find.byKey(const ValueKey('exedit.genres')), findsOneWidget);
+    expect(find.byKey(const ValueKey('exedit.addVideo')), findsNothing, reason: '最初は種類だけ');
     for (final (g, key) in [('object', 'exedit.addShape'), ('scene', 'exedit.blur'), ('view', 'exedit.zoomIn'), ('media', 'exedit.addAudio')]) {
-      await tester.tap(find.byKey(const ValueKey('exedit.genre')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('exedit.genre.media')), findsOneWidget, reason: '種類を並べる');
       await tester.tap(find.byKey(ValueKey('exedit.genre.$g')));
       await tester.pumpAndSettle();
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: g);
+      expect(find.byKey(const ValueKey('exedit.genres')), findsNothing);
+      final close = tester.getCenter(find.byKey(const ValueKey('exedit.tools.close')));
+      expect(close.dx, greaterThan(tester.getCenter(find.byKey(const ValueKey('exedit.genre'))).dx), reason: '× は丸いボタンの逆の端');
+      await tester.tap(find.byKey(const ValueKey('exedit.tools.close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('exedit.genres')), findsOneWidget);
     }
+    // 素材にテキスト・ステッカー (D-768)。
+    await tester.tap(find.byKey(const ValueKey('exedit.genre.media')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.addPreset')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('exedit.tools.close')));
+    await tester.pumpAndSettle();
+    // 丸いボタンを押しても戻る。
+    await tester.tap(find.byKey(const ValueKey('exedit.genre.view')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exedit.genre')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.genres')), findsOneWidget);
   });
 
   testWidgets('既定のパラメーター (D-744): 透明度は効果と同じ行(トランジションで変化)、音量は値だけ(トランジションを出さない)', (tester) async {

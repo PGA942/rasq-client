@@ -9,10 +9,11 @@ import 'settings_pages.dart';
 
 /// Official Misskey plugin (Dart implementation).
 class MisskeyPlugin extends SnsPlugin {
-  MisskeyPlugin({this.client, this.appName = 'RASQ', this.iconUrl});
+  MisskeyPlugin({this.client, this.appName, this.iconUrl});
 
   final http.Client? client;
-  final String appName;
+  /// トークンの名前。null = ログインのたびに `RASQ_yymmdd_<英単語>`(D-762)。
+  final String? appName;
   final Uri? iconUrl;
 
   static const pluginId = 'rasq.official.misskey';

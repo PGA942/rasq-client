@@ -295,11 +295,60 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
   double? _lastTy;
   double _viewportH = 0;
 
+  // 拡大中の横 (D-753、ユーザー指定 2026-11-29「メディアの端まで行っていないのに次のメディアに進もうとする」): 拡大中は PageView を
+  // 止め(パンに譲る)、パンが左右の端で止まっているのに同じ向きへ引いたぶんだけページを指に付けて動かす。離すと、引いたぶんが
+  // 幅の 1/5 を超えていれば前 / 次へ、そうでなければ戻す。
+  double? _lastTx;
+  double _viewportW = 0;
+  double _pageDrag = 0;
+  double? _pageFrom;
+
   void _onZoomedPointerDown(PointerDownEvent e) {
     _pointers.add(e.pointer);
     _pointerTravel = 0;
-    _lastTy = _zoomOf(_page.value).value.getTranslation().y;
-    if (_pointers.length > 1) _resetSwipe();
+    final t = _zoomOf(_page.value).value.getTranslation();
+    _lastTy = t.y;
+    _lastTx = t.x;
+    if (_pointers.length > 1) {
+      _resetSwipe();
+      _settlePageDrag(cancel: true);
+    }
+  }
+
+  /// 拡大中に、パンの左右の端を越えて引いたぶん、ページを動かす。動かしたら true(縦の引っ張りは数えない)。
+  bool _zoomedPageDrag(PointerMoveEvent e, Matrix4 m, bool pannedX) {
+    if (!_ctrl.hasClients || _viewportW <= 0 || _swipeDy != 0) return false;
+    final dx = e.delta.dx;
+    if (_pageDrag != 0) {
+      final next = _pageDrag + dx;
+      _pageDrag = next.sign == _pageDrag.sign ? next : 0;
+      _ctrl.position.jumpTo((_pageFrom ?? _ctrl.position.pixels) - _pageDrag);
+      return true;
+    }
+    if (pannedX || dx == 0 || dx.abs() < e.delta.dy.abs()) return false;
+    final scale = m.getMaxScaleOnAxis();
+    final tx = m.getTranslation().x;
+    final atLeft = tx >= -0.5;
+    final atRight = tx <= _viewportW - scale * _viewportW + 0.5;
+    if ((dx > 0 && atLeft && _page.value > 0) || (dx < 0 && atRight && _page.value < _slides.length - 1)) {
+      _pageFrom = _ctrl.position.pixels;
+      _pageDrag = dx;
+      _ctrl.position.jumpTo(_pageFrom! - _pageDrag);
+      return true;
+    }
+    return false;
+  }
+
+  /// 離したとき: 幅の 1/5 を超えて引いていれば前 / 次へ、そうでなければ戻す。
+  void _settlePageDrag({bool cancel = false}) {
+    final from = _pageFrom;
+    if (from == null || !_ctrl.hasClients) return;
+    final drag = _pageDrag;
+    _pageDrag = 0;
+    _pageFrom = null;
+    final go = !cancel && drag.abs() > _viewportW / 5;
+    final target = go ? (_page.value + (drag < 0 ? 1 : -1)).clamp(0, _slides.length - 1) : _page.value;
+    unawaited(_ctrl.animateToPage(target, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic));
   }
 
   void _onZoomedPointerMove(PointerMoveEvent e) {
@@ -307,9 +356,13 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
     _pointerTravel += e.delta.distance;
     final m = _zoomOf(_page.value).value;
     final ty = m.getTranslation().y;
+    final tx = m.getTranslation().x;
     final panned = _lastTy != null && (ty - _lastTy!).abs() > 0.01;
+    final pannedX = _lastTx != null && (tx - _lastTx!).abs() > 0.01;
     _lastTy = ty;
+    _lastTx = tx;
     if (_pointerTravel < kTouchSlop) return;
+    if (_zoomedPageDrag(e, m, pannedX)) return;
     final dy = e.delta.dy;
     if (_swipeDy != 0) {
       // 引いている途中: 戻す向きならそのぶん減らす(0 を越えたら引くのをやめる)。
@@ -331,6 +384,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
 
   void _onZoomedPointerUp(PointerEvent e) {
     _pointers.remove(e.pointer);
+    if (_pageFrom != null && _pointers.isEmpty) _settlePageDrag(cancel: e is! PointerUpEvent);
     if (!_zoomed || _swipeDy == 0) return;
     if (e is PointerUpEvent && _pointers.isEmpty && _swipeDy.abs() >= viewerSwipeCloseDistance) {
       _close();
@@ -448,13 +502,20 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
     manager.close(viewerFowId);
   }
 
-  /// 展開中だけバリア(外側タップで折りたたみ)。折りたたみ中は背面(ページ送り / 動画のタップ)を触れる。
-  void _syncBarrier() {
-    final stops = _spec.heightStops;
+  /// アクションバーの FOW を展開しているか。
+  bool get _fowExpanded {
+    final spec = _specOrNull;
+    if (spec == null) return false;
+    final stops = spec.heightStops;
     final mid = stops.length >= 2 ? (stops.first + stops.last) / 2 : (viewerFowCollapsedFactor + viewerFowExpandedFactor) / 2;
-    final expanded = _spec.heightFactor.value >= mid;
-    if (_barrier.value != expanded) {
-      _barrier.value = expanded;
+    return spec.heightFactor.value >= mid;
+  }
+
+  /// バリアは張らない (D-753、ユーザー指定 2026-11-29「アクションバーを展開したまま次のメディアへ進める」): 前は展開中だけ
+  /// バリア(外側タップで折りたたみ)を張っていて、ページ送りの指を取っていた。外側のタップで折りたたむのは面のタップで([build])。
+  void _syncBarrier() {
+    if (_barrier.value) {
+      _barrier.value = false;
       _manager?.requestRebuild();
     }
   }
@@ -635,6 +696,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
                 // タップ (D-203): 下側の FOW が消えていれば開き直す(開く手段が無くならないように)。出ていれば上のクロームの表示切替。
                 // 動画の面のタップでは再生を止めない。
                 onTap: () {
+                  // 展開中のアクションバーは、面のタップで折りたたむ(D-753、前はバリアのタップ)。
+                  if (manager.contains(viewerFowId) && _fowExpanded) {
+                    _collapse();
+                    return;
+                  }
                   if (_chrome && !manager.contains(viewerFowId)) {
                     _openPanel();
                     return;
@@ -647,8 +713,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
                 onVerticalDragCancel: _zoomed ? null : _resetSwipe,
                 child: LayoutBuilder(builder: (context, c) {
                   _viewportH = c.maxHeight;
+                  _viewportW = c.maxWidth;
                   return PageView.builder(
                     controller: _ctrl,
+                    // 拡大中はページ送りを止め、パンに譲る(端を越えて引いたぶんだけ送る、D-753)。
+                    physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
                     itemCount: _slides.length,
                     onPageChanged: (i) {
                       for (final e in _sessions.entries) {

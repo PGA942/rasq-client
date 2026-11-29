@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -25,18 +26,48 @@ import 'slot_plugins.dart';
 /// - 押されたボタンの宣言 id が `genres` のアクション id と同じなら、開いた直後にその `media.action` を呼ぶ。
 /// - ヘッダーに キャンセル / 適用。結果は [onDone] へ(null = キャンセル)。
 class MediaEditResult {
-  const MediaEditResult({required this.bytes, required this.mimeType, this.name}) : job = null;
+  const MediaEditResult({required this.bytes, required this.mimeType, this.name})
+      : job = null,
+        overlay = null,
+        backToEditor = false;
+
+  /// 通常の編集に戻す (D-770、ExEdit の「通常の編集に戻る」): [bytes] の動画を通常の編集で開き直し、[overlay](透明なコマ)を
+  /// その上に重ねる。
+  const MediaEditResult.backToEditor({required this.bytes, required this.mimeType, this.name, this.overlay})
+      : job = null,
+        backToEditor = true;
 
   /// あとで書き出す (D-742、ユーザー指定 2026-11-27「動画の変換 / 書き出し中にコンポーザーを stick にして、ほかの画面を見られるように」):
   /// 編集の画面はすぐ閉じ、呼んだ側(コンポーザー)が [job] を裏で走らせて中身を受け取る。[bytes] は空。
-  MediaEditResult.deferred({required MediaExportJob this.job, required this.mimeType, this.name}) : bytes = Uint8List(0);
+  MediaEditResult.deferred({required MediaExportJob this.job, required this.mimeType, this.name})
+      : bytes = Uint8List(0),
+        overlay = null,
+        backToEditor = false;
 
   final Uint8List bytes;
   final String mimeType;
   final String? name;
   final MediaExportJob? job;
+  final MediaEditorOverlay? overlay;
+  final bool backToEditor;
 
   bool get isDeferred => job != null;
+}
+
+/// 動画の上に重ねる透明なコマ (D-770): [dir] に `f<番号 6 桁>.png`(番号 = 動画の時刻 × [fps]、無いコマは何も重ねない)。
+/// 絵は動画と同じ縦横比で、動画いっぱいに重ねる。
+@immutable
+class MediaEditorOverlay {
+  const MediaEditorOverlay({required this.dir, required this.fps});
+  final String dir;
+  final double fps;
+
+  /// 動画の時刻 [at] のコマのファイル(無ければ null)。
+  String? frameAt(Duration at) {
+    if (at < Duration.zero) return null;
+    final f = '$dir/f${(at.inMicroseconds * fps / 1000000).floor().toString().padLeft(6, '0')}.png';
+    return File(f).existsSync() ? f : null;
+  }
 }
 
 /// 裏で走らせる書き出し: 進み具合(0〜1、分からなければ null)を知らせながら、できた中身を返す。[cancel] で止められる (D-747)。

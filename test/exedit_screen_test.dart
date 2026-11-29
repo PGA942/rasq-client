@@ -38,8 +38,11 @@ void main() {
 
   /// 道具の種類を選ぶ (D-733)。
   Future<void> genre(WidgetTester tester, String label) async {
-    await tester.tap(find.byKey(const ValueKey('exedit.genre')));
-    await tester.pumpAndSettle();
+    // D-756: 道具を出していれば × で種類の並びに戻してから選ぶ。
+    if (find.byKey(const ValueKey('exedit.genres')).evaluate().isEmpty) {
+      await tester.tap(find.byKey(const ValueKey('exedit.tools.close')));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text(label).last);
     await tester.pumpAndSettle();
   }
@@ -98,7 +101,7 @@ void main() {
 
   testWidgets('フィルタを足すと、動画の上のレイヤーに色の補正のパネル', (tester) async {
     await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]), []);
-    expect(find.byKey(const ValueKey('exedit.addFilter')), findsNothing, reason: '道具は種類ごと(最初は素材)');
+    expect(find.byKey(const ValueKey('exedit.addFilter')), findsNothing, reason: '道具は種類ごと(最初は種類の並び、D-756)');
     await genre(tester, 'オブジェクト');
     await tester.tap(find.byKey(const ValueKey('exedit.addFilter')));
     await tester.pumpAndSettle();

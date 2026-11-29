@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,14 +27,29 @@ void main() {
     expect(g('F00'), 'http_500');
   });
 
-  test('どのコードの絵もパッケージにある(30 枚)、同じコードはいつも同じカット', () {
+  test('どのコードの絵もパッケージにある(30 枚、各 3 カット)', () {
     final files = Directory('assets/error_banners').listSync().whereType<File>().map((f) => f.uri.pathSegments.last).toSet();
     expect(files.length, 30);
     for (final c in ['401', '404', '405', '408', '500', 'A00', 'A01', 'A02', 'B11', 'C22', 'D33', 'E44', '503', '400']) {
-      final a = RasqErrorBanner.assetOf(ErrorCode.tryParse(c)!);
-      expect(files, contains(a.split('/').last), reason: c);
-      expect(RasqErrorBanner.assetOf(ErrorCode.tryParse(c)!), a);
+      for (var cut = 1; cut <= RasqErrorBanner.cuts; cut++) {
+        expect(files, contains(RasqErrorBanner.assetOf(ErrorCode.tryParse(c)!, cut: cut).split('/').last), reason: '$c / $cut');
+      }
     }
+  });
+
+  testWidgets('カットは出すたびに 3 つから抽選、描き直しでは変わらない (D-758)', (t) async {
+    final seen = <String>{};
+    String shown() => (t.widget<Image>(find.byType(Image)).image as AssetImage).assetName;
+    for (var seed = 0; seed < 30; seed++) {
+      RasqErrorBanner.random = math.Random(seed);
+      await t.pumpWidget(MaterialApp(key: ValueKey(seed), home: Scaffold(body: RasqErrorBanner(code: ErrorCode.tryParse('500')!))));
+      final first = shown();
+      await t.pumpWidget(MaterialApp(key: ValueKey(seed), home: Scaffold(body: RasqErrorBanner(code: ErrorCode.tryParse('500')!))));
+      expect(shown(), first, reason: '描き直しでは同じ');
+      seen.add(first);
+    }
+    expect(seen, {for (var i = 1; i <= 3; i++) 'assets/error_banners/http_500_0$i.webp'});
+    RasqErrorBanner.random = math.Random();
   });
 
   testWidgets('エラーの表示は既定でバナーの絵、404 は小さく', (t) async {

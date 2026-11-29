@@ -4813,6 +4813,26 @@
   "@exEditKindShape": {
     "description": "オブジェクトの種類"
   },
+  "exEditKindImage": "絵",
+  "@exEditKindImage": {
+    "description": "ExEdit のオブジェクトの種類: 絵(通常の編集のテキスト・ステッカーなど、D-767)"
+  },
+  "exEditKindSequence": "通常の編集の重ね",
+  "@exEditKindSequence": {
+    "description": "ExEdit に持ってきた、通常の編集で重ねていた透明なコマのオブジェクトの名前(D-770)"
+  },
+  "exEditBackToEditor": "通常の編集に戻る",
+  "@exEditBackToEditor": {
+    "description": "ExEdit の見出しのボタン: 図形などを透明なコマに焼き込んで通常の編集に戻る(D-770)"
+  },
+  "exEditAddPreset": "テキスト・ステッカー",
+  "@exEditAddPreset": {
+    "description": "ExEdit の素材の道具: 通常の編集でテキスト・ステッカー・ノート・絵文字を作って置く(D-768)"
+  },
+  "exEditPresetPlace": "ExEdit に置く",
+  "@exEditPresetPlace": {
+    "description": "通常の編集の画面のボタン: 置いたレイヤーを ExEdit の絵のオブジェクトにして戻る(D-768)"
+  },
   "exEditKindGroup": "グループ制御",
   "@exEditKindGroup": {
     "description": "オブジェクトの種類"
@@ -13743,6 +13763,22 @@
   },
   "raiDiagEmpty": "記録された失敗はありません",
   "raiDiagRetry3d": "3D をもう一度試す",
+  "raiModelsChatgptTitle": "ChatGPT",
+  "@raiModelsChatgptTitle": {
+    "description": "RAi のモデルの一覧のクラウドの欄: ChatGPT のタイルの見出し(D-764)"
+  },
+  "raiModelsChatgptCaption": "ChatGPT のアカウントでサインインすると、RAi が ChatGPT のモデルで答えます。",
+  "@raiModelsChatgptCaption": {
+    "description": "ChatGPT のタイルの説明(D-764)"
+  },
+  "raiModelsChatgptSignIn": "Sign in with ChatGPT",
+  "@raiModelsChatgptSignIn": {
+    "description": "ChatGPT でサインインするボタン(名前はそのまま英語、D-764)"
+  },
+  "raiModelsChatgptPending": "まだ使えません(提供元への申請の前です)",
+  "@raiModelsChatgptPending": {
+    "description": "ChatGPT でサインインを押したときの知らせ(未申請、D-764)"
+  },
   "raiFunctionsSettingMissing": "「{area}」に「{key}」という設定はありません(ある: {keys})",
   "@raiFunctionsSettingMissing": {
     "description": "RAi の関数 settings.get / set の結果(ユーザーにも注記で見える)。keys は「, 」区切りのある設定のキー",
