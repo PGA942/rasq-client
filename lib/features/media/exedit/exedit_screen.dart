@@ -24,6 +24,7 @@ import '../../../shell/headers.dart' show RasqPageHeader;
 import '../../../shell/third_column.dart' show thirdColumnProvider;
 import '../../plugins/media_plugin_panel.dart' show MediaEditResult, MediaEditorOverlay, MediaExportCancel, MediaExportCancelled, MediaExportJob;
 import '../../plugins/slot_plugins.dart' show SlotPlugin, slotPluginsProvider;
+import '../foreground_retry.dart';
 import '../../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorLayerExport, videoEditTempFile;
 import 'exedit_effects.dart';
 import 'exedit_export.dart';
@@ -330,8 +331,11 @@ class _ExEditScreenState extends State<ExEditScreen> {
     final bytes = widget.bytes;
     if (bytes == null) return;
     try {
-      final l10nOverlay = context.l10n.exEditKindSequence;
       final (path, duration, size) = await _materialize(bytes, widget.name);
+      // 文言は待ったあとで読む (D-777、ユーザー指摘 2026-11-30「Android で ExEdit が動かない」): `_open` は initState から呼ぶので、
+      // 最初の await の前に context(Localizations)を読むと「initState が終わる前に dependOnInheritedWidget」で落ちていた。
+      if (!mounted) return;
+      final l10nOverlay = context.l10n.exEditKindSequence;
       _originalPath = path;
       // 通常の編集で置いたレイヤー (D-767): 絵のファイルにして、動画の上に 1 つずつ。
       final imports = <ExEditLayerImport>[];
@@ -667,7 +671,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
       for (final e in jobs.entries) {
         check();
         renderIds.add(e.value.id);
-        final bytes = await pve.ProVideoEditor.instance.renderVideo(e.value);
+        final bytes = await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(e.value), log: exEditLog);
         final f = await videoEditTempFile(dir, 'speed-$stamp-${rendered.length}.mp4');
         await f.writeAsBytes(bytes, flush: true);
         rendered[e.key] = f.path;
@@ -692,7 +696,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
         try {
           sub = data.progressStream.listen((e) => onProgress(e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
         } catch (_) {}
-        final bytes = await pve.ProVideoEditor.instance.renderVideo(data);
+        final bytes = await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: exEditLog);
         check();
         return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
       } finally {

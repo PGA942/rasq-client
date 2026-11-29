@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Size;
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
+import '../foreground_retry.dart';
 import 'exedit_model.dart';
 import 'exedit_render.dart';
 
@@ -201,7 +202,7 @@ Future<File> exportExEditFrames({
       if (cancelled?.call() ?? false) throw StateError('ExEdit: export cancelled');
       final t0 = DateTime.now();
       final file = '${dir.path}/src$i.mp4';
-      await pve.ProVideoEditor.instance.renderVideoToFile(file, exEditNormalizeJob(o, id: 'exedit-$stamp-src$i'));
+      await runInForeground(() => pve.ProVideoEditor.instance.renderVideoToFile(file, exEditNormalizeJob(o, id: 'exedit-$stamp-src$i')), log: exEditLog);
       normalized[key] = file;
       exEditLog('normalized ${o.id} ${DateTime.now().difference(t0).inMilliseconds}ms');
       onProgress?.call(0.05 * (i + 1) / videos.length);
@@ -325,7 +326,7 @@ Future<File> exportExEditFrames({
       exEditLog('chunk ${chunks.length} frames done ${DateTime.now().difference(chunkStart).inMilliseconds}ms');
       if (sequenceDir != null) continue;
       final chunk = '${dir.path}/chunk${chunks.length}.mp4';
-      await pve.ProVideoEditor.instance.renderStopMotionToFile(chunk, pve.StopMotionRenderData(id: 'exedit-$stamp-${chunks.length}', frames: files, frameRate: rate.toDouble(), resolution: out));
+      await runInForeground(() => pve.ProVideoEditor.instance.renderStopMotionToFile(chunk, pve.StopMotionRenderData(id: 'exedit-$stamp-${chunks.length}', frames: files, frameRate: rate.toDouble(), resolution: out)), log: exEditLog);
       for (final path in paths) {
         try {
           File(path).deleteSync();
@@ -341,7 +342,7 @@ Future<File> exportExEditFrames({
     if (chunks.isEmpty) throw StateError('ExEdit: nothing to export');
     exEditLog('joining ${chunks.length} chunks');
     final result = File('${workDir.path}/exedit-$stamp.mp4');
-    await pve.ProVideoEditor.instance.renderVideoToFile(
+    await runInForeground(() => pve.ProVideoEditor.instance.renderVideoToFile(
       result.path,
       pve.VideoRenderData(
         id: 'exedit-$stamp-join',
@@ -349,7 +350,7 @@ Future<File> exportExEditFrames({
         audioTracks: exEditAudioTracks(project, speedRendered: speedRendered),
         outputFormat: pve.VideoOutputFormat.mp4,
       ),
-    );
+    ), log: exEditLog);
     onProgress?.call(1);
     return result;
   } finally {
