@@ -31,6 +31,7 @@ import 'exedit_model.dart';
 import 'exedit_plugins.dart';
 import 'exedit_render.dart';
 import 'exedit_shapes.dart';
+import 'exedit_vector.dart';
 
 /// ExEdit を開くときに渡すもの(ルートの extra、D-728)。
 class ExEditArgs {
@@ -185,7 +186,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
     if (box is! RenderBox || !box.hasSize) return null;
     final stage = box.localToGlobal(Offset.zero) & box.size;
     final o = objectId == null ? null : _p?.byId(objectId);
-    if (o == null || !(o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.image) || _at < o.start || _at >= o.end) return stage;
+    if (o == null || !o.isVisual || _at < o.start || _at >= o.end) return stage;
     final r = o.rectAt(box.size, o.progressAt(_at), curves: _curves).shift(stage.topLeft).intersect(stage);
     return r.width > 0 && r.height > 0 ? r : stage;
   }
@@ -315,6 +316,16 @@ class _ExEditScreenState extends State<ExEditScreen> {
     }
   }
 
+  /// 通常の編集のレイヤー 1 つを、持ってくる形に (D-767 / D-774): 描いた線・テキスト・絵文字はデータのまま、ほかは絵のファイルに。
+  Future<ExEditLayerImport> _importOf(Directory dir, ProEditorLayerExport l, String fileName) async {
+    if (l.vector != null && l.data != null) {
+      return ExEditLayerImport(kind: l.vector == 'paint' ? ExEditKind.paint : ExEditKind.text, data: l.data, size: l.size, offset: l.offset, name: l.name, rotation: l.rotation, flipX: l.flipX, flipY: l.flipY);
+    }
+    final f = await videoEditTempFile(dir, fileName);
+    await f.writeAsBytes(l.bytes, flush: true);
+    return ExEditLayerImport(path: f.path, size: l.size, offset: l.offset, name: l.name);
+  }
+
   Future<void> _open() async {
     final bytes = widget.bytes;
     if (bytes == null) return;
@@ -328,9 +339,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
       if (ref != null) {
         final dir = await getTemporaryDirectory();
         for (final l in widget.importLayers) {
-          final f = await videoEditTempFile(dir, 'layer.png');
-          await f.writeAsBytes(l.bytes, flush: true);
-          imports.add(ExEditLayerImport(path: f.path, size: l.size, offset: l.offset, name: l.name));
+          imports.add(await _importOf(dir, l, 'layer.png'));
         }
       }
       if (!mounted) return;
@@ -382,7 +391,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
     // 見えているオブジェクトを、レイヤーの順に重ねる(動画 / 図形)。効果はウィジェットで包む (D-716)。
     final shown = [
       for (final o in p.objects)
-        if ((o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.image) && o.start <= _at && _at < o.end) o,
+        if (o.isVisual && o.start <= _at && _at < o.end) o,
     ]..sort((a, b) => a.layer.compareTo(b.layer));
     Widget stage = LayoutBuilder(builder: (context, box) {
       return Stack(children: [
@@ -394,10 +403,22 @@ class _ExEditScreenState extends State<ExEditScreen> {
               final c = _players.putIfAbsent(o.path!, () => VideoPlayerController.file(File(o.path!))..initialize().then((_) => mounted ? setState(() {}) : null));
               if (c.value.isInitialized) unawaited(c.seekTo(exEditSourceTime(o, _at, curves: _curves)));
               face = c.value.isInitialized ? VideoPlayer(c) : const SizedBox.shrink();
+            } else if (o.isVector) {
+              // ベクター (D-774): レイヤーのデータで描く(向きもここで)。
+              face = CustomPaint(painter: ExEditVectorPainter(o, rotationDeg: o.propAt('rotation', o.progressAt(_at), curves: _curves)), size: rect.size);
             } else if (o.kind == ExEditKind.image) {
               // 絵のオブジェクト (D-767): 枠に収める(書き出しと同じ)。
               final file = o.sequenceFps != null ? o.sequenceFrameAt(_at) : o.path;
               face = file == null ? const SizedBox.shrink() : Image.file(File(file), fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink());
+              // 向き・反転 (D-773): 書き出しと同じく、枠の中心のまわり。
+              final deg = o.propAt('rotation', o.progressAt(_at), curves: _curves);
+              if (deg != 0 || o.flipX || o.flipY) {
+                face = Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.rotationZ(deg * math.pi / 180)..scaleByDouble(o.flipX ? -1.0 : 1.0, o.flipY ? -1.0 : 1.0, 1, 1),
+                  child: face,
+                );
+              }
             } else {
               final se = exEditShapeEffect(o, _specOf);
               final ops = se != null && se.$2.pluginId != null && _hooks != null
@@ -534,9 +555,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
     if (carried case final c?) {
       reference = c.reference;
       for (final l in c.layers) {
-        final f = await videoEditTempFile(dir, 'preset.png');
-        await f.writeAsBytes(l.bytes, flush: true);
-        imports.add(ExEditLayerImport(path: f.path, size: l.size, offset: l.offset, name: l.name));
+        imports.add(await _importOf(dir, l, 'preset.png'));
       }
     } else if (done != null && done.job == null && done.bytes.isNotEmpty) {
       final f = await videoEditTempFile(dir, done.name ?? 'preset.png');
@@ -722,6 +741,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
       appBar: RasqPageHeader(
         title: l.exEditTitle,
         showMore: false,
+        // 閉じると編集をやめる (D-772、ユーザー指定 2026-11-30「ExEdit の < ボタンは × ボタンに」)。
+        closeIcon: true,
         actions: [
           if (widget.backToEditor)
             IconButton(key: const ValueKey('exedit.backToEditor'), icon: const Icon(Icons.auto_fix_high), tooltip: l.exEditBackToEditor, onPressed: p == null || _progress != null ? null : _backToEditor),
@@ -1081,6 +1102,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
       ExEditKind.shape => const Color(0xFFD08A2E),
       ExEditKind.group => const Color(0xFF6B7280),
       ExEditKind.image => const Color(0xFFC24F86),
+      ExEditKind.paint => const Color(0xFF2E9DB0),
+      ExEditKind.text => const Color(0xFF9A7B2E),
     };
     final selected = o.id == _selected;
     return Positioned(
@@ -1204,6 +1227,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
       ExEditKind.shape => l.exEditKindShape,
       ExEditKind.group => l.exEditKindGroup,
       ExEditKind.image => l.exEditKindImage,
+      ExEditKind.paint => l.exEditKindPaint,
+      ExEditKind.text => l.exEditKindText,
     };
   }
 
@@ -1366,7 +1391,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
               onChanged: (v) => put(v ? o.copyWith(chromaKey: const Color(0xFF00B140)) : o.copyWith(clearChromaKey: true)),
             ),
           ],
-          if (o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.group || o.kind == ExEditKind.image) ..._effectsSection(context, p, o, put, skip: se),
+          if (o.isVisual || o.kind == ExEditKind.group) ..._effectsSection(context, p, o, put, skip: se),
         ]),
     );
   }
@@ -1552,12 +1577,13 @@ class _ExEditScreenState extends State<ExEditScreen> {
         ExEditParamSpec(name, label: {lang: label}, min: min, max: max, value: o.baseValue(name), integer: integer);
     return [
       if (o.canChangeSpeed) sp('speed', l.exEditSpeed, 0.25, 4),
-      if (o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.image) sp('opacity', l.exEditOpacity, 0, 1),
+      if (o.isVisual) sp('opacity', l.exEditOpacity, 0, 1),
       // 絵 (D-767): 通常の編集から持ってきた小さいもの(絵文字など)も扱えるよう、大きさは 0.01 から。
-      if (o.kind == ExEditKind.image) ...[
+      if (o.kind == ExEditKind.image || o.isVector) ...[
         sp('scale', l.exEditScale, 0.01, 2),
         sp('x', l.exEditX, -1, 1),
         sp('y', l.exEditY, -1, 1),
+        sp('rotation', l.exEditRotation, -180, 180),
       ],
       if (o.kind == ExEditKind.video) ...[
         sp('scale', l.exEditScale, 0.1, 2),
@@ -1982,7 +2008,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
       // いちばん上: このオブジェクト(出力だけのノード)。
       _ExEditNode(
         key: const ValueKey('exedit.node.source'),
-        icon: switch (o.kind) { ExEditKind.shape => Icons.pie_chart_outline, ExEditKind.group => Icons.layers_outlined, ExEditKind.image => Icons.image_outlined, _ => Icons.movie_outlined },
+        icon: switch (o.kind) { ExEditKind.shape => Icons.pie_chart_outline, ExEditKind.group => Icons.layers_outlined, ExEditKind.image => Icons.image_outlined, ExEditKind.paint => Icons.brush_outlined, ExEditKind.text => Icons.text_fields, _ => Icons.movie_outlined },
         title: o.name.isEmpty ? o.kind.name : o.name,
         subtitle: o.kind == ExEditKind.group ? l.exEditGroupLayers : null,
       ),

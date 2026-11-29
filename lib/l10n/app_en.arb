@@ -1247,6 +1247,9 @@
   "exEditKindShape": "Shape",
   "exEditKindImage": "Image",
   "exEditKindSequence": "Editor overlay",
+  "exEditRotation": "Rotation (deg)",
+  "exEditKindPaint": "Paint",
+  "exEditKindText": "Text",
   "exEditBackToEditor": "Back to the editor",
   "exEditAddPreset": "Text & stickers",
   "exEditPresetPlace": "Place in ExEdit",
@@ -3481,6 +3484,16 @@
   "profilePageMdBodyHint": "Write in Markdown. You can also use @mentions / #hashtags / :emoji: / MFM tags like <center>",
   "profilePageMdDraftCaption": "Drafts stay on this device. \"Publish\" puts it on your RASQ page",
   "profilePageRasqAccount": "RASQ account",
+  "profilePageAccounts": "Accounts",
+  "profilePageAccountPreview": "{name}'s accounts",
+  "@profilePageAccountPreview": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePageAccountPreviewEmpty": "No other accounts found",
   "profilePageViewingVerified": "This account's owner is verified ({method})",
   "profilePageVerifiedSemantics": "Owner verified",
   "profilePostLoginToUse": "Log in to your RASQ account to use this",

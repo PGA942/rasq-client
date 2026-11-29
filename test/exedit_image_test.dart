@@ -43,4 +43,17 @@ void main() {
     expect(px(48, 48), greaterThan(200), reason: '右下の 1/4 に絵');
     expect(px(16, 16), lessThan(10), reason: 'ほかは黒');
   });
+
+  testWidgets('向き (D-773): 横長の絵を 90 度回すと縦長に', (tester) async {
+    final rec = ui.PictureRecorder();
+    Canvas(rec).drawRect(const Rect.fromLTWH(0, 0, 16, 4), Paint()..color = Colors.white);
+    final still = (await tester.runAsync(() => rec.endRecording().toImage(16, 4)))!;
+    const o = ExEditObject(id: 'i', kind: ExEditKind.image, layer: 0, start: Duration.zero, length: Duration(seconds: 1), path: '/i.png', rotation: 90);
+    final p = ExEditProject(canvas: const Size(64, 64), objects: const [o]);
+    final img = (await tester.runAsync(() => renderExEditFrame(project: p, at: Duration.zero, out: const Size(64, 64), frames: {'i': still}, specOf: (_) => null)))!;
+    final data = (await tester.runAsync(() => img.toByteData(format: ui.ImageByteFormat.rawRgba)))!;
+    int px(int x, int y) => data.getUint8((y * 64 + x) * 4);
+    expect(px(32, 4), greaterThan(200), reason: '縦に伸びる');
+    expect(px(4, 32), lessThan(10), reason: '横は細い');
+  });
 }

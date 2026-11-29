@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -160,11 +161,19 @@ abstract class ProEditorHandle {
 /// 通常の編集のレイヤー 1 つ (D-767): PNG、見た目の大きさ(回転を含む外枠)、中心からのずれ(どちらも編集の画面の論理の大きさ)。
 @immutable
 class ProEditorLayerExport {
-  const ProEditorLayerExport({required this.bytes, required this.size, required this.offset, this.name = ''});
+  const ProEditorLayerExport({required this.bytes, required this.size, required this.offset, this.name = '', this.vector, this.data, this.rotation = 0, this.flipX = false, this.flipY = false});
   final Uint8List bytes;
   final Size size;
   final Offset offset;
   final String name;
+
+  /// 絵にしないもの (D-774): `paint`(描いた線)/ `text`(テキスト・絵文字)。[data] = `{'layer': Layer.toMap()}`、[size] は回す前の
+  /// 中身の大きさ、[rotation] は度、[bytes] は空。null = 絵([bytes]、回転は焼き込み済み)。
+  final String? vector;
+  final Map<String, Object?>? data;
+  final double rotation;
+  final bool flipX;
+  final bool flipY;
 }
 
 class _ProEditorHandle implements ProEditorHandle {
@@ -183,16 +192,32 @@ class _ProEditorHandle implements ProEditorHandle {
     final shots = await editor.captureAllLayersWithMeta(applyTransforms: true);
     final img = editor.sizesManager.decodedImageSize;
     final reference = img.width > 0 && img.height > 0 ? img : editor.sizesManager.bodySize;
+    ProEditorLayerExport of(ExportedLayer s) {
+      final l = s.layer;
+      final name = switch (l) { TextLayer(:final text) => text, EmojiLayer(:final emoji) => emoji, _ => '' };
+      // 描いた線・テキスト・絵文字 (D-774): 絵にせず、レイヤーのデータのまま(回す前の中身の大きさは画面で測る)。
+      final vector = switch (l) { PaintLayer() => 'paint', TextLayer() || EmojiLayer() => 'text', _ => null };
+      final box = l.repaintBoundaryKey.currentContext?.size;
+      if (vector != null && box != null && !box.isEmpty) {
+        return ProEditorLayerExport(
+          bytes: Uint8List(0),
+          size: box,
+          offset: l.offset,
+          name: name,
+          vector: vector,
+          data: {'layer': l.toMap()},
+          rotation: l.rotation * 180 / math.pi,
+          flipX: l.flipX,
+          flipY: l.flipY,
+        );
+      }
+      return ProEditorLayerExport(bytes: s.bytes, size: s.logicalSize, offset: l.offset, name: name);
+    }
+
     return (
       layers: [
         for (final s in shots)
-          if (s.bytes.isNotEmpty)
-            ProEditorLayerExport(
-              bytes: s.bytes,
-              size: s.logicalSize,
-              offset: s.layer.offset,
-              name: switch (s.layer) { TextLayer(:final text) => text, EmojiLayer(:final emoji) => emoji, _ => '' },
-            ),
+          if (s.bytes.isNotEmpty) of(s),
       ],
       reference: reference,
     );
@@ -1033,9 +1058,12 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     if (f == null || m == null) return;
     // D-420: 何も変えていなければ書き出し直さず、元のファイルを返す(向きの印 = tkhd の行列をそのまま残す)。
     final overlay = widget.args.overlay;
-    // 透明なコマ (D-770): 切り抜き・回転していると位置が合わないので、重ねない(知らせる)。
-    final useOverlay = overlay != null && !p.isTransformed;
-    if (overlay != null && p.isTransformed) _notify(appL10n.pluginsMediaCropWithMovingObject);
+    // 透明なコマ (D-770 → D-773): 動かせるオブジェクトとして置いたもの。消していれば重ねない。切り抜き・回転していると位置が
+    // 合わないので、重ねない(知らせる)。
+    final seqLayer = p.layers.where((l) => l.meta?['rasqOverlaySeq'] == true).firstOrNull;
+    final shownSize = _imageEditor?.sizesManager.decodedImageSize ?? ui.Size.zero;
+    final useOverlay = overlay != null && seqLayer != null && !p.isTransformed && !shownSize.isEmpty;
+    if (overlay != null && seqLayer != null && p.isTransformed) _notify(appL10n.pluginsMediaCropWithMovingObject);
     if (!_isAudio && !useOverlay && !proVideoNeedsRender(p, mimeType: widget.args.mimeType, duration: m.duration, audioEnabled: _video?.isAudioEnabled ?? true)) {
       _finish(MediaEditResult(bytes: widget.args.bytes, mimeType: widget.args.mimeType, name: widget.args.name));
       return;
@@ -1047,7 +1075,22 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       final base = await videoEditTempFile(dir, 'overlay-seq-base.mp4');
       await base.writeAsBytes(bytes, flush: true);
       try {
-        return await exEditCompositeSequence(video: base, dir: overlay.dir, fps: overlay.fps, workDir: dir, trimStart: p.startTime ?? Duration.zero, onProgress: onProgress, cancelled: cancelled);
+        final l = seqLayer;
+        return await exEditCompositeSequence(
+          video: base,
+          dir: overlay.dir,
+          fps: overlay.fps,
+          workDir: dir,
+          trimStart: p.startTime ?? Duration.zero,
+          // 置いた位置・大きさ・向き・反転 (D-773): レイヤーの中心のずれは、絵の出ている大きさに対して。
+          center: ui.Offset(0.5 + l.offset.dx / shownSize.width, 0.5 + l.offset.dy / shownSize.height),
+          scale: l.scale,
+          rotation: l.rotation * 180 / math.pi,
+          flipX: l.flipX,
+          flipY: l.flipY,
+          onProgress: onProgress,
+          cancelled: cancelled,
+        );
       } finally {
         _deleteQuietly(base);
       }
@@ -1483,6 +1526,37 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     }
   }
 
+  /// ExEdit から戻した透明なコマを置いたか (D-773)。
+  bool _overlayPlaced = false;
+
+  /// ExEdit から戻した透明なコマ (D-770 → D-773、ユーザー指定 2026-11-30「通常編集画面に移行したときに、サイズや角度の変えられる
+  /// オブジェクト扱いにする」): 動画と同じ大きさのオブジェクト(レイヤー)として真ん中に置く。動かす・拡縮・回転・反転・削除は
+  /// pro_image_editor。再生に合わせてコマを替え、完了の写しには入れない(書き出しで、置いた所に重ねる)。
+  void _placeOverlay(ProImageEditorState editor) {
+    final overlay = widget.args.overlay;
+    if (overlay == null || _overlayPlaced) return;
+    final shown = editor.sizesManager.decodedImageSize;
+    if (shown.isEmpty) return;
+    _overlayPlaced = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      editor.addLayer(
+        WidgetLayer(
+          width: shown.width,
+          interaction: LayerInteraction(enableEdit: false),
+          widget: SizedBox(
+            key: const ValueKey('media.pro.overlay'),
+            width: shown.width,
+            height: shown.height,
+            child: _OverlaySequence(overlay: overlay, player: () => _player, live: _objectsLive),
+          ),
+          meta: const {'rasqOverlaySeq': true},
+        ),
+        blockSelectLayer: true,
+      );
+    });
+  }
+
   /// 「ノート」(D-260 → D-261): 「ノート画像の追加」FOW で投稿を選び、その投稿タイルを**オブジェクト(レイヤー)**として置く
   /// (動かす / 拡縮 / 回転 / 削除は pro_image_editor)。画像にも動画にも置ける。
   /// 画像の加工中に**動く / 鳴る投稿**を選ぶと「動画に変換しますか?」と尋ねる。はい → 置くのは静止画のまま、完了したときに
@@ -1743,6 +1817,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
 
   Widget _bar(ProImageEditorState editor, Key key) {
     _imageEditor = editor;
+    _placeOverlay(editor);
     Widget extra(ProEditorExtraAction x, String label) => EditorActionBar.item('extra:${x.id}', label, Icon(x.icon, size: 22, color: RasqColors.accent), (_) => x.onTap(_ProEditorHandle(editor, context, _isVideo)),
         color: RasqColors.accent, onLongPress: x.onLongPress == null ? null : (_) => x.onLongPress!(_ProEditorHandle(editor, context, _isVideo)));
     final plugins = _pluginActions;
@@ -1937,37 +2012,12 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           tools: const [SubEditorMode.paint, SubEditorMode.text, SubEditorMode.cropRotate, SubEditorMode.tune, SubEditorMode.filter, SubEditorMode.blur, SubEditorMode.emoji, SubEditorMode.sticker],
           widgets: MainEditorWidgets(
             bottomBar: (editor, rebuildStream, key) => ReactiveWidget(stream: rebuildStream, builder: (_) => _bar(editor, key)),
-            // 透明なコマ (D-770): 再生に合わせて動画の上に見せる(画面の写しには入れない = 書き出しで重ねる)。
-            bodyItems: widget.args.overlay == null ? null : (editor, rebuildStream) => [ReactiveWidget(stream: rebuildStream, builder: (_) => _overlayView(editor, widget.args.overlay!))],
           ),
         ),
       ),
     )));
   }
 
-  /// 透明なコマの見本 (D-770): 本体の動画の位置のコマを、動画の枠いっぱいに。
-  Widget _overlayView(ProImageEditorState editor, MediaEditorOverlay overlay) {
-    final player = _player;
-    final size = editor.sizesManager.decodedImageSize;
-    if (player == null || size.isEmpty) return const SizedBox.shrink();
-    return Positioned.fill(
-      child: IgnorePointer(
-        child: Center(
-          child: SizedBox.fromSize(
-            key: const ValueKey('media.pro.overlay'),
-            size: size,
-            child: ValueListenableBuilder<VideoPlayerValue>(
-              valueListenable: player,
-              builder: (_, v, _) {
-                final f = overlay.frameAt(v.position);
-                return f == null ? const SizedBox.shrink() : Image.file(File(f), fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink());
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// 掛かっているカスタムフィルター 1 つ (D-255 / D-257)。
@@ -1992,6 +2042,30 @@ class _ActiveFilter {
 
 /// 動くオブジェクト (D-264): 下に静止画、上に再生中の動画。再生器が無い間 / 書き出しのために写す間は静止画だけ。
 /// 画面に出ている間、自分の要素を [mounted] に載せる(書き出しのとき、画面上の枠を測るため。D-265)。
+/// 透明なコマのオブジェクトの中身 (D-773): 本体の動画の位置のコマ。完了の写しを撮る間([live] が false)は何も描かない。
+class _OverlaySequence extends StatelessWidget {
+  const _OverlaySequence({required this.overlay, required this.player, required this.live});
+  final MediaEditorOverlay overlay;
+  final VideoPlayerController? Function() player;
+  final ValueNotifier<bool> live;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: live,
+        builder: (_, on, _) {
+          final p = player();
+          if (!on || p == null) return const SizedBox.expand();
+          return ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: p,
+            builder: (_, v, _) {
+              final f = overlay.frameAt(v.position);
+              return f == null ? const SizedBox.expand() : Image.file(File(f), fit: BoxFit.fill, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.expand());
+            },
+          );
+        },
+      );
+}
+
 class _MotionObject extends StatefulWidget {
   const _MotionObject({required this.still, required this.player, required this.live, required this.mounted, this.hideStillOnCapture = false});
   final bool hideStillOnCapture;

@@ -133,7 +133,7 @@ List<pve.VideoAudioTrack> exEditAudioTracks(ExEditProject p, {Map<String, String
 
 /// [at] に見えるもの(絵になるオブジェクト)があるか (D-770、連番に書くコマを選ぶ)。
 bool exEditAnyVisible(ExEditProject p, Duration at) => p.objects.any((o) =>
-    (o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.image) && o.start <= at && at < o.end);
+    o.isVisual && o.start <= at && at < o.end);
 
 /// 書き出しの記録 (D-765): iPad で書き出しが進まない件を確かめるため、手順と時間を一時フォルダの `exedit_export.log` にも書く
 /// (リリース版の print は端末の外から読めない。`devicectl device copy from` で `tmp/exedit_export.log` を吸い出す)。64KB を超えたら
@@ -372,14 +372,21 @@ Future<Uint8List> exEditCompositeSequence({
   required double fps,
   required Directory workDir,
   Duration trimStart = Duration.zero,
+  ui.Offset center = const ui.Offset(0.5, 0.5),
+  double scale = 1,
+  double rotation = 0,
+  bool flipX = false,
+  bool flipY = false,
   void Function(double progress)? onProgress,
   bool Function()? cancelled,
 }) async {
+  // [center] / [scale] / [rotation](度)/ 反転 (D-773): 通常の編集でオブジェクトとして動かした位置・大きさ・向き。中心は動画の
+  // 幅 / 高さに対する割合、大きさ 1 = 動画いっぱい。
   final meta = await pve.ProVideoEditor.instance.getMetadata(pve.EditorVideo.file(video.path));
   final len = meta.duration;
   final project = ExEditProject(canvas: meta.resolution, objects: [
     ExEditObject(id: 'base', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: len, path: video.path, sourceLength: len),
-    ExEditObject(id: 'overlay', kind: ExEditKind.image, layer: 1, start: Duration.zero, length: len, path: dir, sourceIn: trimStart, sequenceFps: fps),
+    ExEditObject(id: 'overlay', kind: ExEditKind.image, layer: 1, start: Duration.zero, length: len, path: dir, sourceIn: trimStart, sequenceFps: fps, x: center.dx - scale / 2, y: center.dy - scale / 2, scale: scale, rotation: rotation, flipX: flipX, flipY: flipY),
   ]);
   final out = await exportExEditFrames(project: project, workDir: workDir, specOf: exEditBuiltinSpec, fps: fps.round().clamp(1, exEditMaxFps), onProgress: onProgress, cancelled: cancelled);
   try {

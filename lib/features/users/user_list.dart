@@ -6,6 +6,7 @@ import 'package:rasq_store/rasq_store.dart';
 
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
+import '../profile/account_preview_fow.dart' show showAccountPreview;
 import '../search/search_recent_users.dart' show SearchActionScope;
 
 /// Helper that primes/sets follow state through the Store (状態はDSLの外).
@@ -93,6 +94,8 @@ class UserList extends ConsumerWidget {
                   ref.read(userListHelperProvider).toggleFollow(u, account: account);
                 },
           onTap: () => context.pushUser(u, account: account), // 行タップでプロフィールへ (D-177)。一覧を引いたアカウントで (D-469)
+          // アイコンの長押し (D-776): アカウントのプレビュー。
+          onAvatarLongPress: (anchor) => showAccountPreview(ref, u, anchor: anchor, account: account),
           onMore: () {},
         );
       },

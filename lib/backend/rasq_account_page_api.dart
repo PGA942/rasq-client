@@ -691,6 +691,48 @@ List<RasqSnsTile> snsProfileOtherAccounts(RasqSnsOwner owner, {required AccountI
   ];
 }
 
+/// 自己紹介・追加情報に書いてある SNS のアカウント (D-775、ユーザー指定 2026-11-30「SNS アカウントが追加情報に書かれている場合に
+/// RASQ アカウントと同じ欄に表示」「概要欄に書いてある場合はアイコンのプレビューにも」): `@user@host`・`https://host/@user`
+/// (Misskey / Mastodon など)・`bsky.app/profile/<handle>`(Bluesky)・`x.com/<id>` / `twitter.com/<id>`(X)。見ている本人と、
+/// 同じものは 1 つだけ。[kindOf] = ホストの SNS の種類(分からなければ `fediverse`)。名前・アイコンは無い(サーバーの名前はホスト)。
+List<RasqSnsTile> snsTilesInText(Iterable<String> texts, {required AccountId viewing, String Function(String host)? kindOf}) {
+  final out = <RasqSnsTile>[];
+  final seen = <String>{};
+  void add(String kind, String instance, String handle, Uri url) {
+    final t = RasqSnsTile(kind: kind, instance: instance, handle: handle, profileUrl: url);
+    // 種類はホストからの見立てなので、同じかどうかはサーバーとハンドルで見る。
+    final k = '${instance.toLowerCase()}:${handle.toLowerCase()}';
+    final self = instance.toLowerCase() == viewing.instance.toLowerCase() && handle.toLowerCase() == viewing.handle.toLowerCase();
+    if (self || !seen.add(k)) return;
+    out.add(t);
+  }
+
+  final fedi = RegExp(r'(?<![\w@])@([A-Za-z0-9_][A-Za-z0-9_.-]*)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)');
+  final fediUrl = RegExp(r'https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/@([A-Za-z0-9_][A-Za-z0-9_.-]*)(?![A-Za-z0-9_@])');
+  final bsky = RegExp(r'https?://bsky\.app/profile/([A-Za-z0-9.:-]+)');
+  final x = RegExp(r'https?://(?:www\.)?(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_/])');
+  const notX = {'home', 'search', 'explore', 'i', 'intent', 'share', 'settings', 'hashtag'};
+  for (final text in texts) {
+    for (final m in bsky.allMatches(text)) {
+      final h = m.group(1)!.replaceFirst(RegExp(r'[.:-]+$'), '');
+      add('bluesky', 'bsky.social', h, Uri.parse('https://bsky.app/profile/$h'));
+    }
+    for (final m in x.allMatches(text)) {
+      if (notX.contains(m.group(1)!.toLowerCase())) continue;
+      add('x', 'x.com', m.group(1)!, Uri.parse('https://x.com/${m.group(1)}'));
+    }
+    for (final m in fediUrl.allMatches(text)) {
+      final host = m.group(1)!.toLowerCase(), h = m.group(2)!.replaceFirst(RegExp(r'[.-]+$'), '');
+      add(kindOf?.call(host) ?? 'fediverse', host, h, Uri.parse('https://$host/@$h'));
+    }
+    for (final m in fedi.allMatches(text)) {
+      final host = m.group(2)!.toLowerCase().replaceFirst(RegExp(r'[.-]+$'), ''), h = m.group(1)!;
+      add(kindOf?.call(host) ?? 'fediverse', host, h, Uri.parse('https://$host/@$h'));
+    }
+  }
+  return out;
+}
+
 bool _isSameAccount(RasqSnsTile t, AccountId a) =>
     t.kind == a.kind.name && t.instance.toLowerCase() == a.instance.toLowerCase() && t.handle.toLowerCase() == a.handle.toLowerCase();
 

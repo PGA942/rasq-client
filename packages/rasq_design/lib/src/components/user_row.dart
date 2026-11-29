@@ -26,7 +26,11 @@ class RasqUserRow extends StatelessWidget {
     this.trailing,
     this.bio,
     this.subtitle,
+    this.onAvatarLongPress,
   });
+
+  /// アイコンの長押し (D-776: アカウントのプレビュー)。[anchor] = アイコンの画面の枠。
+  final void Function(Rect anchor)? onAvatarLongPress;
 
   final UserSummary user;
 
@@ -57,7 +61,18 @@ class RasqUserRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.md),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (leading != null) ...[leading!, const SizedBox(width: RasqSpacing.sm)],
-          RasqAvatar(imageUrl: user.avatarUrl, size: RasqSizes.avatarLg, presence: user.presence, fallbackLabel: user.displayName),
+          Builder(
+            builder: (ctx) => GestureDetector(
+              key: const ValueKey('userRow.avatar'),
+              onLongPress: onAvatarLongPress == null
+                  ? null
+                  : () {
+                      final box = ctx.findRenderObject();
+                      if (box is RenderBox && box.attached) onAvatarLongPress!(box.localToGlobal(Offset.zero) & box.size);
+                    },
+              child: RasqAvatar(imageUrl: user.avatarUrl, size: RasqSizes.avatarLg, presence: user.presence, fallbackLabel: user.displayName),
+            ),
+          ),
           const SizedBox(width: RasqSpacing.md),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

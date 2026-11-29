@@ -15,6 +15,7 @@ import 'package:rasq_client/features/profile/rasq_account_page_screen.dart';
 import 'package:rasq_client/features/profile/rasq_links_on_sns_profile.dart';
 import 'package:rasq_client/features/profile/rasq_profile_edit_screen.dart';
 import 'package:rasq_client/features/users/user_page_screen.dart';
+import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_client/mock/mock_data.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_models/rasq_models.dart';
@@ -62,6 +63,22 @@ void main() {
       expect(keep(tiles, bio: '@bob@masto.example.jp と @bobbyx@far.example、@bobsub@elsewhere.example'), ['mastodon:masto.example:bob', 'misskey:far.example:bobby', 'misskey:example.test:bobsub']);
       // よそのサーバーのアカウントは、@handle だけでは決められない。
       expect(keep(tiles, bio: '@bobby'), contains('misskey:far.example:bobby'));
+    });
+
+    test('自己紹介・追加情報のアカウントを読む (D-775): @user@host / host/@user / Bluesky / X、本人と同じものは 1 つ', () {
+      final tiles = snsTilesInText([
+        'Mastodon @Alice@masto.example と https://misskey.example/@alice',
+        'Bluesky https://bsky.app/profile/alice.bsky.social / X https://x.com/alice_x / https://x.com/home',
+        '本人 @bob@example.test、同じもの https://masto.example/@Alice',
+      ], viewing: bob, kindOf: (h) => h == 'misskey.example' ? 'misskey' : 'fediverse');
+      expect([for (final t in tiles) '${t.kind}:${t.instance}:${t.handle}'], [
+        'misskey:misskey.example:alice',
+        'fediverse:masto.example:Alice',
+        'bluesky:bsky.social:alice.bsky.social',
+        'x:x.com:alice_x',
+      ]);
+      expect(tiles.last.profileUrl, Uri.parse('https://x.com/alice_x'));
+      expect(snsTilesInText(['mail@example.com'], viewing: bob), isEmpty, reason: 'メールの宛先は @ の前に文字があるので拾わない');
     });
 
     test('モデル: account が無ければ null、http(s) でない URL は捨てる', () {
@@ -133,7 +150,9 @@ void main() {
       expect(section, findsOneWidget);
       expect(find.descendant(of: section, matching: find.text('RASQ アカウント')), findsOneWidget);
       expect(find.descendant(of: section, matching: find.text('タロ')), findsOneWidget);
-      expect(find.descendant(of: section, matching: find.text('@taro')), findsOneWidget);
+      // RASQ アカウントもほかの SNS と同じチップ(名前 + 印 + 「RASQ」、ハンドルは長押しの説明、D-775)。
+      expect(find.descendant(of: section, matching: find.text('RASQ')), findsOneWidget);
+      expect(find.byTooltip('@taro'), findsOneWidget);
       // 見ているアカウント自身と、自己紹介にある Mastodon は出さない。Bluesky だけ。
       expect(find.byKey(const ValueKey('rasqPage.tile.bluesky:bsky.social:bob.bsky.social')), findsOneWidget);
       expect(find.byKey(const ValueKey('rasqPage.tile.misskey:example.test:bob')), findsNothing);
@@ -154,6 +173,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('snsProfile.rasq')), findsOneWidget);
       expect(lookups, hasLength(1));
+    });
+
+    testWidgets('追加情報に書いてある SNS は、RASQ が無くても同じ欄にチップで (D-775)', (tester) async {
+      final mock = MockClient((req) async => json({'error': {'code': '404', 'message': 'no'}}, 404));
+      final c = await pump(tester, mock);
+      c.read(routerProvider).push('/user/bob', extra: UserSummary(id: 'bob', account: bob, displayName: 'ボブ', bio: ''));
+      await tester.pumpAndSettle();
+      final page = tester.widget<RasqLinksOnSnsProfile>(find.byType(RasqLinksOnSnsProfile));
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: c,
+        child: MaterialApp(
+          locale: const Locale('ja'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: RasqLinksOnSnsProfile(profile: UserProfile(summary: page.profile.summary, fields: const [ProfileField(name: 'Bluesky', value: 'https://bsky.app/profile/bob.bsky.social')]))),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('snsProfile.rasq')), findsOneWidget);
+      expect(find.text('アカウント'), findsOneWidget, reason: 'RASQ が無いときの見出し');
+      expect(find.byKey(const ValueKey('rasqPage.tile.bluesky:bsky.social:bob.bsky.social')), findsOneWidget);
     });
 
     testWidgets('つないでいない / 出していない(404)、Central が落ちている: 何も出さない', (tester) async {

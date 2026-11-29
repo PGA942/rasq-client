@@ -1193,6 +1193,9 @@
   "exEditKindShape": "도형",
   "exEditKindImage": "이미지",
   "exEditKindSequence": "일반 편집 오버레이",
+  "exEditRotation": "방향(도)",
+  "exEditKindPaint": "페인트",
+  "exEditKindText": "텍스트",
   "exEditBackToEditor": "일반 편집으로 돌아가기",
   "exEditAddPreset": "텍스트·스티커",
   "exEditPresetPlace": "ExEdit에 배치",
@@ -3248,6 +3251,16 @@
   "profilePageMdBodyHint": "Markdown으로 작성합니다. @멘션 / #해시태그 / :이모지: / <center> 등의 MFM 태그도 사용할 수 있습니다",
   "profilePageMdDraftCaption": "초안은 이 기기에 남습니다. '공개'로 RASQ 페이지에 게시합니다",
   "profilePageRasqAccount": "RASQ 계정",
+  "profilePageAccounts": "계정",
+  "profilePageAccountPreview": "{name}의 계정",
+  "@profilePageAccountPreview": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePageAccountPreviewEmpty": "다른 계정을 찾지 못했습니다",
   "profilePageViewingVerified": "이 계정의 소유자 확인됨({method})",
   "profilePageVerifiedSemantics": "소유자 확인됨",
   "profilePostLoginToUse": "RASQ 계정에 로그인하면 사용할 수 있습니다",

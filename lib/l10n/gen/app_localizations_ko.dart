@@ -4388,6 +4388,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditKindSequence => '일반 편집 오버레이';
 
   @override
+  String get exEditRotation => '방향(도)';
+
+  @override
+  String get exEditKindPaint => '페인트';
+
+  @override
+  String get exEditKindText => '텍스트';
+
+  @override
   String get exEditBackToEditor => '일반 편집으로 돌아가기';
 
   @override
@@ -12155,6 +12164,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profilePageRasqAccount => 'RASQ 계정';
+
+  @override
+  String get profilePageAccounts => '계정';
+
+  @override
+  String profilePageAccountPreview(String name) {
+    return '$name의 계정';
+  }
+
+  @override
+  String get profilePageAccountPreviewEmpty => '다른 계정을 찾지 못했습니다';
 
   @override
   String profilePageViewingVerified(String method) {

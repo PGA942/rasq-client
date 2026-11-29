@@ -4334,6 +4334,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditKindSequence => '普通编辑的叠加';
 
   @override
+  String get exEditRotation => '方向（度）';
+
+  @override
+  String get exEditKindPaint => '绘画';
+
+  @override
+  String get exEditKindText => '文字';
+
+  @override
   String get exEditBackToEditor => '返回普通编辑';
 
   @override
@@ -11976,6 +11985,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profilePageRasqAccount => 'RASQ 账号';
+
+  @override
+  String get profilePageAccounts => '账号';
+
+  @override
+  String profilePageAccountPreview(String name) {
+    return '$name 的账号';
+  }
+
+  @override
+  String get profilePageAccountPreviewEmpty => '没有找到其他账号';
 
   @override
   String profilePageViewingVerified(String method) {
@@ -27444,6 +27464,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get exEditKindSequence => '一般編輯的疊加';
 
   @override
+  String get exEditRotation => '方向（度）';
+
+  @override
+  String get exEditKindPaint => '繪畫';
+
+  @override
+  String get exEditKindText => '文字';
+
+  @override
   String get exEditBackToEditor => '返回一般編輯';
 
   @override
@@ -34493,6 +34522,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get profilePageRasqAccount => 'RASQ 帳號';
+
+  @override
+  String get profilePageAccounts => '帳號';
+
+  @override
+  String profilePageAccountPreview(String name) {
+    return '$name 的帳號';
+  }
+
+  @override
+  String get profilePageAccountPreviewEmpty => '沒有找到其他帳號';
 
   @override
   String profilePageViewingVerified(String method) {

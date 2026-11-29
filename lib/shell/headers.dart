@@ -155,7 +155,10 @@ class NestedBackScope extends InheritedWidget {
 }
 
 class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
-  const RasqPageHeader({super.key, required this.title, this.onBack, this.onMore, this.actions = const [], this.leadingAvatar, this.leading, this.bottom, this.showMore = true});
+  const RasqPageHeader({super.key, required this.title, this.onBack, this.onMore, this.actions = const [], this.leadingAvatar, this.leading, this.bottom, this.showMore = true, this.closeIcon = false});
+
+  /// 戻るを × で出す (D-772: ExEdit など、閉じると編集をやめる画面)。動きは戻ると同じ。
+  final bool closeIcon;
 
   final String title;
   final VoidCallback? onBack;
@@ -192,8 +195,8 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
         // ことがある(リストページ等の戻るボタン)。
         Builder(builder: (ctx) {
           return RasqActionButton.icon(
-            icon: Icons.arrow_back_ios_new,
-            tooltip: context.l10n.shellHeaderBackTooltip,
+            icon: closeIcon ? Icons.close : Icons.arrow_back_ios_new,
+            tooltip: closeIcon ? MaterialLocalizations.of(context).closeButtonTooltip : context.l10n.shellHeaderBackTooltip,
             onTap: onBack ??
                 () {
                   if (nested != null) {

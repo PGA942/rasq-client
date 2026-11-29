@@ -4576,6 +4576,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditKindSequence => 'Editor overlay';
 
   @override
+  String get exEditRotation => 'Rotation (deg)';
+
+  @override
+  String get exEditKindPaint => 'Paint';
+
+  @override
+  String get exEditKindText => 'Text';
+
+  @override
   String get exEditBackToEditor => 'Back to the editor';
 
   @override
@@ -12607,6 +12616,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePageRasqAccount => 'RASQ account';
+
+  @override
+  String get profilePageAccounts => 'Accounts';
+
+  @override
+  String profilePageAccountPreview(String name) {
+    return '$name\'s accounts';
+  }
+
+  @override
+  String get profilePageAccountPreviewEmpty => 'No other accounts found';
 
   @override
   String profilePageViewingVerified(String method) {

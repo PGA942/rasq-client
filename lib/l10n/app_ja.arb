@@ -4821,6 +4821,18 @@
   "@exEditKindSequence": {
     "description": "ExEdit に持ってきた、通常の編集で重ねていた透明なコマのオブジェクトの名前(D-770)"
   },
+  "exEditRotation": "向き(度)",
+  "@exEditRotation": {
+    "description": "ExEdit の絵・ベクターのオブジェクトの既定のパラメーター: 向き(D-773)"
+  },
+  "exEditKindPaint": "ペイント",
+  "@exEditKindPaint": {
+    "description": "ExEdit のオブジェクトの種類: 通常の編集で描いた線など(ベクターのまま、D-774)"
+  },
+  "exEditKindText": "テキスト",
+  "@exEditKindText": {
+    "description": "ExEdit のオブジェクトの種類: 通常の編集のテキスト・絵文字(文字のまま、D-774)"
+  },
   "exEditBackToEditor": "通常の編集に戻る",
   "@exEditBackToEditor": {
     "description": "ExEdit の見出しのボタン: 図形などを透明なコマに焼き込んで通常の編集に戻る(D-770)"
@@ -13027,6 +13039,23 @@
   "profilePageRasqAccount": "RASQ アカウント",
   "@profilePageRasqAccount": {
     "description": "SNS のプロフィールに出す、つないだ RASQ アカウントの欄の見出し"
+  },
+  "profilePageAccounts": "アカウント",
+  "@profilePageAccounts": {
+    "description": "SNS のプロフィールの欄の見出し: RASQ アカウントと、ほかの SNS のアカウント(追加情報に書いてあるものも)を同じ並びに(D-775)"
+  },
+  "profilePageAccountPreview": "{name} のアカウント",
+  "@profilePageAccountPreview": {
+    "description": "アイコンの長押しのプレビューの見出し(D-776)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePageAccountPreviewEmpty": "ほかのアカウントは見つかりませんでした",
+  "@profilePageAccountPreviewEmpty": {
+    "description": "アイコンの長押しのプレビュー: RASQ アカウントも自己紹介のアカウントも無いとき(D-776)"
   },
   "profilePageViewingVerified": "このアカウントの持ち主を確認済み({method})",
   "@profilePageViewingVerified": {
