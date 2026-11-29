@@ -68,6 +68,7 @@ class RasqPostTile extends StatelessWidget {
     this.actionBar,
     this.onTap,
     this.onAuthorTap,
+    this.onAuthorLongPress,
     this.onMore,
     this.headerAction,
     this.dense = false,
@@ -119,6 +120,9 @@ class RasqPostTile extends StatelessWidget {
   final Widget? actionBar;
   final VoidCallback? onTap;
   final VoidCallback? onAuthorTap;
+
+  /// アイコンの長押し (D-776: アカウントのプレビュー)。[anchor] = アイコンの画面の枠。
+  final void Function(Rect anchor)? onAuthorLongPress;
 
   /// `…` context menu. Receives the button's global rect so the host can
   /// anchor an Overlay-Manager dropdown on it. Hidden when null.
@@ -196,7 +200,20 @@ class RasqPostTile extends StatelessWidget {
         ),
     ]);
 
-    final avatarWidget = avatar ?? RasqAvatar(imageUrl: author.avatarUrl, size: avatarSize, presence: author.presence, fallbackLabel: author.displayName, onTap: onAuthorTap, rounded: avatarRounded);
+    Widget avatarWidget = avatar ?? RasqAvatar(imageUrl: author.avatarUrl, size: avatarSize, presence: author.presence, fallbackLabel: author.displayName, onTap: onAuthorTap, rounded: avatarRounded);
+    if (onAuthorLongPress != null) {
+      final inner = avatarWidget;
+      avatarWidget = Builder(
+        builder: (ctx) => GestureDetector(
+          key: const ValueKey('post.avatar'),
+          onLongPress: () {
+            final box = ctx.findRenderObject();
+            if (box is RenderBox && box.attached) onAuthorLongPress!(box.localToGlobal(Offset.zero) & box.size);
+          },
+          child: inner,
+        ),
+      );
+    }
 
     // 上付きバナー行(RT の「♻︎ 〇〇がリノートしました」と同スタイル)。
     // D-085: TL プラグインもアイコン名 + 表示テキストで同じ行を出せる。

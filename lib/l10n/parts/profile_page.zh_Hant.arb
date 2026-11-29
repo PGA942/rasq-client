@@ -73,6 +73,10 @@
   "profilePageMdBodyHint": "使用 Markdown 撰寫。也可以使用 @提及 / #主題標籤 / :表情符號：/ <center> 等 MFM 標籤",
   "profilePageMdDraftCaption": "草稿保留在此裝置上。點按「公開」即可發布到 RASQ 頁面",
   "profilePageRasqAccount": "RASQ 帳號",
+  "profilePageAccounts": "帳號",
+  "profilePageAccountPreview": "{name} 的帳號",
+  "@profilePageAccountPreview": {"placeholders": {"name": {"type": "String"}}},
+  "profilePageAccountPreviewEmpty": "沒有找到其他帳號",
   "profilePageViewingVerified": "此帳號的擁有者已驗證（{method}）",
   "profilePageVerifiedSemantics": "擁有者已驗證"
 }

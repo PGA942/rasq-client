@@ -89,6 +89,12 @@
   "profilePageMdDraftCaption": "下書きはこの端末に残ります。「公開」で RASQ のページに出します",
   "profilePageRasqAccount": "RASQ アカウント",
   "@profilePageRasqAccount": {"description": "SNS のプロフィールに出す、つないだ RASQ アカウントの欄の見出し"},
+  "profilePageAccounts": "アカウント",
+  "@profilePageAccounts": {"description": "SNS のプロフィールの欄の見出し: RASQ アカウントと、ほかの SNS のアカウント(追加情報に書いてあるものも)を同じ並びに(D-775)"},
+  "profilePageAccountPreview": "{name} のアカウント",
+  "@profilePageAccountPreview": {"description": "アイコンの長押しのプレビューの見出し(D-776)", "placeholders": {"name": {"type": "String"}}},
+  "profilePageAccountPreviewEmpty": "ほかのアカウントは見つかりませんでした",
+  "@profilePageAccountPreviewEmpty": {"description": "アイコンの長押しのプレビュー: RASQ アカウントも自己紹介のアカウントも無いとき(D-776)"},
   "profilePageViewingVerified": "このアカウントの持ち主を確認済み({method})",
   "@profilePageViewingVerified": {"description": "method は確認の方法(サーバーが返す名前)", "placeholders": {"method": {"type": "String"}}},
   "profilePageVerifiedSemantics": "持ち主を確認済み"

@@ -73,6 +73,10 @@
   "profilePageMdBodyHint": "Write in Markdown. You can also use @mentions / #hashtags / :emoji: / MFM tags like <center>",
   "profilePageMdDraftCaption": "Drafts stay on this device. \"Publish\" puts it on your RASQ page",
   "profilePageRasqAccount": "RASQ account",
+  "profilePageAccounts": "Accounts",
+  "profilePageAccountPreview": "{name}'s accounts",
+  "@profilePageAccountPreview": {"placeholders": {"name": {"type": "String"}}},
+  "profilePageAccountPreviewEmpty": "No other accounts found",
   "profilePageViewingVerified": "This account's owner is verified ({method})",
   "profilePageVerifiedSemantics": "Owner verified"
 }

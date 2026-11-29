@@ -1185,8 +1185,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditKindFilter': [],
     'exEditKindGroup': [],
     'exEditKindImage': [],
+    'exEditKindPaint': [],
     'exEditKindSequence': [],
     'exEditKindShape': [],
+    'exEditKindText': [],
     'exEditKindVideo': [],
     'exEditLayer': ['n'],
     'exEditLength': [],
@@ -1212,6 +1214,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditRegionPrev': [],
     'exEditRemove': [],
     'exEditRemoveMid': [],
+    'exEditRotation': [],
     'exEditSaturation': [],
     'exEditScale': [],
     'exEditSceneBlur': [],
@@ -3306,6 +3309,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profileOwnershipWhereFields': [],
     'profileOwnershipWhereMastodon': [],
     'profileOwnershipWhereMisskey': [],
+    'profilePageAccountPreview': ['name'],
+    'profilePageAccountPreviewEmpty': [],
+    'profilePageAccounts': [],
     'profilePageCancel': [],
     'profilePageClipsEmpty': [],
     'profilePageClipsEmptyMine': [],
@@ -10013,10 +10019,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditKindImage => RasqLangOverride.text(localeName, domain, 'exEditKindImage') ?? base.exEditKindImage;
 
   @override
+  String get exEditKindPaint => RasqLangOverride.text(localeName, domain, 'exEditKindPaint') ?? base.exEditKindPaint;
+
+  @override
   String get exEditKindSequence => RasqLangOverride.text(localeName, domain, 'exEditKindSequence') ?? base.exEditKindSequence;
 
   @override
   String get exEditKindShape => RasqLangOverride.text(localeName, domain, 'exEditKindShape') ?? base.exEditKindShape;
+
+  @override
+  String get exEditKindText => RasqLangOverride.text(localeName, domain, 'exEditKindText') ?? base.exEditKindText;
 
   @override
   String get exEditKindVideo => RasqLangOverride.text(localeName, domain, 'exEditKindVideo') ?? base.exEditKindVideo;
@@ -10092,6 +10104,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get exEditRemoveMid => RasqLangOverride.text(localeName, domain, 'exEditRemoveMid') ?? base.exEditRemoveMid;
+
+  @override
+  String get exEditRotation => RasqLangOverride.text(localeName, domain, 'exEditRotation') ?? base.exEditRotation;
 
   @override
   String get exEditSaturation => RasqLangOverride.text(localeName, domain, 'exEditSaturation') ?? base.exEditSaturation;
@@ -16374,6 +16389,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get profileOwnershipWhereMisskey => RasqLangOverride.text(localeName, domain, 'profileOwnershipWhereMisskey') ?? base.profileOwnershipWhereMisskey;
+
+  @override
+  String profilePageAccountPreview(String name) => RasqLangOverride.text(localeName, domain, 'profilePageAccountPreview', {'name': name}) ?? base.profilePageAccountPreview(name);
+
+  @override
+  String get profilePageAccountPreviewEmpty => RasqLangOverride.text(localeName, domain, 'profilePageAccountPreviewEmpty') ?? base.profilePageAccountPreviewEmpty;
+
+  @override
+  String get profilePageAccounts => RasqLangOverride.text(localeName, domain, 'profilePageAccounts') ?? base.profilePageAccounts;
 
   @override
   String get profilePageCancel => RasqLangOverride.text(localeName, domain, 'profilePageCancel') ?? base.profilePageCancel;

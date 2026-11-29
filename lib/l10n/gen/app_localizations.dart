@@ -7284,6 +7284,24 @@ abstract class AppLocalizations {
   /// **'通常の編集の重ね'**
   String get exEditKindSequence;
 
+  /// ExEdit の絵・ベクターのオブジェクトの既定のパラメーター: 向き(D-773)
+  ///
+  /// In ja, this message translates to:
+  /// **'向き(度)'**
+  String get exEditRotation;
+
+  /// ExEdit のオブジェクトの種類: 通常の編集で描いた線など(ベクターのまま、D-774)
+  ///
+  /// In ja, this message translates to:
+  /// **'ペイント'**
+  String get exEditKindPaint;
+
+  /// ExEdit のオブジェクトの種類: 通常の編集のテキスト・絵文字(文字のまま、D-774)
+  ///
+  /// In ja, this message translates to:
+  /// **'テキスト'**
+  String get exEditKindText;
+
   /// ExEdit の見出しのボタン: 図形などを透明なコマに焼き込んで通常の編集に戻る(D-770)
   ///
   /// In ja, this message translates to:
@@ -20293,6 +20311,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'RASQ アカウント'**
   String get profilePageRasqAccount;
+
+  /// SNS のプロフィールの欄の見出し: RASQ アカウントと、ほかの SNS のアカウント(追加情報に書いてあるものも)を同じ並びに(D-775)
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウント'**
+  String get profilePageAccounts;
+
+  /// アイコンの長押しのプレビューの見出し(D-776)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} のアカウント'**
+  String profilePageAccountPreview(String name);
+
+  /// アイコンの長押しのプレビュー: RASQ アカウントも自己紹介のアカウントも無いとき(D-776)
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかのアカウントは見つかりませんでした'**
+  String get profilePageAccountPreviewEmpty;
 
   /// method は確認の方法(サーバーが返す名前)
   ///

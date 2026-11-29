@@ -18,8 +18,9 @@ import 'exedit_effects.dart';
 ///   音声は音声トラック、フィルタは時間つきの色の補正。
 
 /// オブジェクトの種類。図形 = 中身を図形の効果(扇形など)で描く。グループ = 下のレイヤーへ配下の効果をまとめてかける (D-715)。
-/// [image] = 絵(通常の編集で置いたテキスト・ステッカー・絵文字・ノートなどを 1 枚ずつ、D-767)。
-enum ExEditKind { video, audio, filter, shape, group, image }
+/// [image] = 絵(通常の編集で置いたステッカー・ノートなどを 1 枚ずつ、D-767)。[paint] / [text] = 通常の編集で描いた線 / テキスト・
+/// 絵文字を、絵にせずそのまま(D-774、pro_image_editor のレイヤーのデータで描く)。
+enum ExEditKind { video, audio, filter, shape, group, image, paint, text }
 
 /// 変化の中間点 (D-732): オブジェクトの中での位置 [t](0〜1、両端は除く)と、そこでの値。[curve] = この点から次の点までの変化のしかた。
 @immutable
@@ -157,11 +158,19 @@ String exEditSequenceFrame(String dir, int index) => '$dir/f${index.toString().p
 /// 中心からのずれ(同じ座標)。
 @immutable
 class ExEditLayerImport {
-  const ExEditLayerImport({required this.path, required this.size, required this.offset, this.name = ''});
-  final String path;
+  const ExEditLayerImport({this.path, required this.size, required this.offset, this.name = '', this.kind = ExEditKind.image, this.data, this.rotation = 0, this.flipX = false, this.flipY = false});
+  final String? path;
   final Size size;
   final Offset offset;
   final String name;
+
+  /// [ExEditKind.image](絵、回転は焼き込み済み)か、[ExEditKind.paint] / [ExEditKind.text](D-774: [data] で描く。[size] は回す前の
+  /// 中身の大きさ、[rotation] は度)。
+  final ExEditKind kind;
+  final Map<String, Object?>? data;
+  final double rotation;
+  final bool flipX;
+  final bool flipY;
 }
 
 /// 通常の編集のレイヤーを ExEdit の絵のオブジェクトに (D-767、ユーザー指定 2026-11-29「通常編集画面で追加されたオブジェクトに
@@ -177,7 +186,23 @@ List<ExEditObject> exEditObjectsFromLayers(List<ExEditLayerImport> layers, {requ
           final l = layers[i];
           final s = math.max(l.size.width / reference.width, l.size.height / reference.height);
           final cx = 0.5 + l.offset.dx / reference.width, cy = 0.5 + l.offset.dy / reference.height;
-          return ExEditObject(id: newId(), kind: ExEditKind.image, layer: firstLayer + i, start: start, length: length, path: l.path, name: l.name, x: cx - s / 2, y: cy - s / 2, scale: s);
+          return ExEditObject(
+            id: newId(),
+            kind: l.kind,
+            layer: firstLayer + i,
+            start: start,
+            length: length,
+            path: l.path,
+            name: l.name,
+            x: cx - s / 2,
+            y: cy - s / 2,
+            scale: s,
+            rotation: l.rotation,
+            flipX: l.flipX,
+            flipY: l.flipY,
+            data: l.data,
+            contentSize: l.kind == ExEditKind.image ? null : l.size,
+          );
         }(),
   ];
 }
@@ -211,6 +236,11 @@ class ExEditObject {
     this.points = const [],
     this.props = const {},
     this.sequenceFps,
+    this.rotation = 0,
+    this.flipX = false,
+    this.flipY = false,
+    this.data,
+    this.contentSize,
   });
 
   final String id;
@@ -277,6 +307,17 @@ class ExEditObject {
   /// この速さ(コマ / 秒)で進める。番号は素材の時刻([sourceIn] から)× この速さ。無いコマは描かない。null = 1 枚の絵。
   final double? sequenceFps;
 
+  /// 絵(とベクターのオブジェクト)の向き(度、枠の中心のまわり、時計回り)と反転 (D-773: 通常の編集のレイヤーの回転・反転を
+  /// そのまま持つ)。向きは既定のパラメーター `rotation` として変化もさせられる。
+  final double rotation;
+  final bool flipX;
+  final bool flipY;
+
+  /// ベクター (D-774): pro_image_editor のレイヤーのデータ(`{'layer': Layer.toMap()}`)と、その中身の大きさ(回す前、通常の編集の
+  /// 画面の論理の大きさ)。枠には、この縦横比で収める。
+  final Map<String, Object?>? data;
+  final Size? contentSize;
+
   /// 連番の絵の、タイムラインの時刻 [at] でのコマのファイル(無ければ null)。
   String? sequenceFrameAt(Duration at) {
     final fps = sequenceFps;
@@ -297,6 +338,7 @@ class ExEditObject {
         'saturation' => saturation,
         'speed' => speed,
         'groupLayers' => groupLayers.toDouble(),
+        'rotation' => rotation,
         _ => 0,
       };
 
@@ -424,6 +466,11 @@ class ExEditObject {
         points: points,
         props: props,
         sequenceFps: sequenceFps,
+        rotation: rotation,
+        flipX: flipX,
+        flipY: flipY,
+        data: data,
+        contentSize: contentSize,
       );
 
   Duration get end => start + length;
@@ -432,7 +479,16 @@ class ExEditObject {
   double progressAt(Duration at) => length <= Duration.zero ? 0 : ((at - start).inMicroseconds / length.inMicroseconds).clamp(0.0, 1.0);
 
   /// フレームごとの効果(変形・画面効果・図形)を持つか。
-  bool get hasFrameEffects => effects.any((e) => e.enabled) || kind == ExEditKind.shape || kind == ExEditKind.image || hasAnimatedProps;
+  bool get hasFrameEffects => effects.any((e) => e.enabled) || kind == ExEditKind.shape || kind == ExEditKind.image || isVector || hasAnimatedProps;
+
+  /// 通常の編集のレイヤーのデータで描くもの (D-774)。
+  bool get isVector => kind == ExEditKind.paint || kind == ExEditKind.text;
+
+  /// 画面に絵として出るもの(動画・図形・絵・ベクター)。
+  bool get isVisual => kind == ExEditKind.video || kind == ExEditKind.shape || kind == ExEditKind.image || isVector;
+
+  /// 枠の中で回したり反転したりできるもの (D-773)。
+  bool get canRotate => kind == ExEditKind.image || isVector;
 
   /// 既定のパラメーターを変化させているか(合成では変えられないので、フレームの道で書き出す、D-744)。
   bool get hasAnimatedProps => props.values.any((p) => p.animated);
@@ -497,6 +553,7 @@ class ExEditObject {
     int? groupLayers,
     List<double>? points,
     Map<String, ExEditParam>? props,
+    double? rotation,
   }) =>
       ExEditObject(
         id: id,
@@ -525,6 +582,11 @@ class ExEditObject {
         points: points ?? this.points,
         props: props ?? this.props,
         sequenceFps: sequenceFps,
+        rotation: rotation ?? this.rotation,
+        flipX: flipX,
+        flipY: flipY,
+        data: data,
+        contentSize: contentSize,
       );
 
   ExEditObject withEffect(ExEditEffect e) => copyWith(effects: [for (final x in effects) x.id == e.id ? e : x]);
@@ -780,7 +842,7 @@ List<double> exEditColorMatrix({double brightness = 0, double contrast = 0, doub
         if (!o.audioSplit && o.volume > 0 && o.path != null) {
           base.add(ExEditObject(id: '${o.id}-audio', kind: ExEditKind.audio, layer: o.layer, start: o.start, length: o.length, path: o.path, name: o.name, sourceIn: o.sourceIn, sourceLength: o.sourceLength, volume: o.volume, speed: o.speed));
         }
-      case ExEditKind.shape || ExEditKind.image || ExEditKind.group:
+      case ExEditKind.shape || ExEditKind.image || ExEditKind.group || ExEditKind.paint || ExEditKind.text:
         overlay.add(o);
     }
   }

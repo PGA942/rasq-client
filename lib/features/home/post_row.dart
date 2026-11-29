@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:rasq_store/rasq_store.dart';
 
 import '../../backend/rasq_account_page_api.dart';
+import '../profile/account_preview_fow.dart' show showAccountPreview;
 import '../profile/rasq_post_tile.dart';
 import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
 import '../theme/tag_themes/atmos.dart';
@@ -474,6 +476,8 @@ class _PostRowState extends ConsumerState<PostRow> {
       // 作者の id は投稿を引いたサーバーのもの (D-469): 作者自身のアカウント(`post.author.account`)ではなく、
       // 投稿が流れてきたアカウント(↓ で選んだコピーならそのアカウント)のセッションでページを引く。
       onAuthorTap: widget.onAuthorTap ?? () => context.pushUser(post.author, account: post.account.key),
+      // アイコンの長押し (D-776): RASQ アカウントとほかの SNS のアカウントのプレビュー。
+      onAuthorLongPress: (anchor) => unawaited(showAccountPreview(ref, post.author, anchor: anchor, account: post.account.key, column: fowColumnOf(context))),
       onMore: (anchor) => showPostMenu(context, ref, post, anchor, pin: widget.menuPin, tetherIcon: const Icon(Icons.more_horiz, size: 20)),
       // アカウント選択 (D-110/D-111): 複数アカウントに流れてきた同一投稿は
       // 1 枚に畳まれる — ヘッダー右上(… の左)の ↓ でどのアカウントとして

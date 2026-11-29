@@ -4363,6 +4363,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditKindSequence => '通常の編集の重ね';
 
   @override
+  String get exEditRotation => '向き(度)';
+
+  @override
+  String get exEditKindPaint => 'ペイント';
+
+  @override
+  String get exEditKindText => 'テキスト';
+
+  @override
   String get exEditBackToEditor => '通常の編集に戻る';
 
   @override
@@ -12110,6 +12119,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profilePageRasqAccount => 'RASQ アカウント';
+
+  @override
+  String get profilePageAccounts => 'アカウント';
+
+  @override
+  String profilePageAccountPreview(String name) {
+    return '$name のアカウント';
+  }
+
+  @override
+  String get profilePageAccountPreviewEmpty => 'ほかのアカウントは見つかりませんでした';
 
   @override
   String profilePageViewingVerified(String method) {

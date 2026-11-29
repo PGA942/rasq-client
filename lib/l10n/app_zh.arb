@@ -1193,6 +1193,9 @@
   "exEditKindShape": "图形",
   "exEditKindImage": "图片",
   "exEditKindSequence": "普通编辑的叠加",
+  "exEditRotation": "方向（度）",
+  "exEditKindPaint": "绘画",
+  "exEditKindText": "文字",
   "exEditBackToEditor": "返回普通编辑",
   "exEditAddPreset": "文字·贴纸",
   "exEditPresetPlace": "放到 ExEdit",
@@ -3248,6 +3251,16 @@
   "profilePageMdBodyHint": "使用 Markdown 编写。也可以使用 @提及 / #话题标签 / :表情：/ <center> 等 MFM 标签",
   "profilePageMdDraftCaption": "草稿保留在此设备上。点按“公开”即可发布到 RASQ 页面",
   "profilePageRasqAccount": "RASQ 账号",
+  "profilePageAccounts": "账号",
+  "profilePageAccountPreview": "{name} 的账号",
+  "@profilePageAccountPreview": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePageAccountPreviewEmpty": "没有找到其他账号",
   "profilePageViewingVerified": "此账号的所有者已验证（{method}）",
   "profilePageVerifiedSemantics": "所有者已验证",
   "profilePostLoginToUse": "登录 RASQ 账号后即可使用",

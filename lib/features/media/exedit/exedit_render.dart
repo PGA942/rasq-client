@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'exedit_effects.dart';
 import 'exedit_model.dart';
+import 'exedit_vector.dart';
 import 'exedit_shapes.dart' show exEditPaintShape;
 
 /// ExEdit の描き方 (D-716 見本 / D-717 書き出し)。
@@ -238,7 +240,7 @@ Future<ui.Image> renderExEditFrame({
 }) async {
   final visible = [
     for (final o in project.objects)
-      if ((o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.image) && o.start <= at && at < o.end) o,
+      if (o.isVisual && o.start <= at && at < o.end) o,
   ]..sort((a, b) => a.layer != b.layer ? a.layer.compareTo(b.layer) : a.start.compareTo(b.start));
   final w = out.width.round(), h = out.height.round();
   final rec = ui.PictureRecorder();
@@ -328,7 +330,22 @@ Future<ui.Image?> _layerImage(ExEditObject o, Duration at, Size out, ui.Image? f
     final src = Offset.zero & Size(frame.width.toDouble(), frame.height.toDouble());
     final fitted = applyBoxFit(BoxFit.contain, src.size, rect.size);
     final dst = Alignment.center.inscribe(fitted.destination, rect);
+    // 向き・反転 (D-773): 枠の中心のまわり。
+    final deg = o.propAt('rotation', o.progressAt(at), curves: curves);
+    final turned = deg != 0 || o.flipX || o.flipY;
+    if (turned) {
+      canvas
+        ..save()
+        ..translate(dst.center.dx, dst.center.dy)
+        ..rotate(deg * math.pi / 180)
+        ..scale(o.flipX ? -1.0 : 1.0, o.flipY ? -1.0 : 1.0)
+        ..translate(-dst.center.dx, -dst.center.dy);
+    }
     canvas.drawImageRect(frame, Alignment.center.inscribe(fitted.source, src), dst, Paint()..filterQuality = FilterQuality.medium);
+    if (turned) canvas.restore();
+  } else if (o.isVector) {
+    // ベクター (D-774): レイヤーのデータで描く。
+    paintExEditVector(canvas, o, rect, rotationDeg: o.propAt('rotation', o.progressAt(at), curves: curves));
   } else {
     canvas.save();
     canvas.translate(rect.left, rect.top);
