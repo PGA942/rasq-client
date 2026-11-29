@@ -26,7 +26,10 @@ const exEditChunkSeconds = 2;
 const exEditThumbBatch = 10;
 
 /// 素材のフレームを頼んで返ってこないとき、待つ長さ (D-769)。過ぎたら、その分は取れなかったものとして先へ進む。
-const exEditThumbTimeout = Duration(seconds: 20);
+const exEditThumbTimeout = Duration(seconds: 12);
+
+/// 頼み直しで待つ長さ (D-769)。
+const exEditThumbRetryTimeout = Duration(seconds: 12);
 
 /// フレームを取る前に素材を揃えるときの指示 (D-769、iPad で書き出しが 3% で止まった件): 使う範囲だけを、音無しの H.264 の
 /// 1080p(8Mbps → `AVAssetExportPreset1920x1080`)に書き出し直す。iPad の動画(HEVC など)は時刻ちょうどのフレームを
@@ -220,21 +223,27 @@ Future<File> exportExEditFrames({
           final t0 = DateTime.now();
           final src = sourceOf(o);
           final viaNormalized = src != o.path;
+          Future<List<Uint8List>> ask(Duration wait) => pve.ProVideoEditor.instance
+              .getThumbnails(pve.ThumbnailConfigs(
+                video: pve.EditorVideo.file(src),
+                outputSize: out,
+                boxFit: pve.ThumbnailBoxFit.contain,
+                timestamps: [for (final (_, t) in part) viaNormalized ? exEditNormalizedTime(o, t) : t],
+                outputFormat: pve.ThumbnailFormat.jpeg,
+              ))
+              .timeout(wait);
           List<Uint8List> got;
           try {
-            got = await pve.ProVideoEditor.instance
-                .getThumbnails(pve.ThumbnailConfigs(
-                  video: pve.EditorVideo.file(src),
-                  outputSize: out,
-                  boxFit: pve.ThumbnailBoxFit.contain,
-                  timestamps: [for (final (_, t) in part) viaNormalized ? exEditNormalizedTime(o, t) : t],
-                  outputFormat: pve.ThumbnailFormat.jpeg,
-                ))
-                .timeout(exEditThumbTimeout);
+            got = await ask(exEditThumbTimeout);
           } on TimeoutException {
-            // 返ってこない (D-769): 止まらずに、この分は前後のフレームで埋める。
-            exEditLog('thumbs timeout ${o.id} at ${k + part.length}');
-            got = const [];
+            // 返ってこない (D-769): 次の呼び出しは返る(iPad の記録)ので、一度だけ頼み直す。それもだめなら前後のフレームで埋める。
+            exEditLog('thumbs timeout ${o.id} at ${k + part.length}, retry');
+            try {
+              got = await ask(exEditThumbRetryTimeout);
+            } on TimeoutException {
+              exEditLog('thumbs timeout again ${o.id} at ${k + part.length}');
+              got = const [];
+            }
           }
           shots.addAll(got);
           for (var m = got.length; m < part.length; m++) {
