@@ -27,4 +27,16 @@ void main() {
     expect(exEditClampSource(o, const Duration(seconds: 5)), const Duration(seconds: 2) - exEditSourceTailGuard);
     expect(exEditClampSource(o, const Duration(milliseconds: -3)), Duration.zero);
   });
+
+  test('素材を揃える (D-769): 使う範囲だけを音無しの H.264 1080p に、時刻は揃えた素材の中へ', () {
+    const o = ExEditObject(id: 'v', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: Duration(seconds: 2), path: '/v.mov', sourceIn: Duration(seconds: 3), sourceLength: Duration(seconds: 10));
+    final job = exEditNormalizeJob(o, id: 'n');
+    expect(job.videoSegments!.single.startTime, const Duration(seconds: 3));
+    expect(job.videoSegments!.single.endTime, const Duration(seconds: 5));
+    expect(job.enableAudio, isFalse);
+    expect(job.bitrate, 8000000, reason: 'AVAssetExportPreset1920x1080(H.264)');
+    expect(exEditNormalizedTime(o, const Duration(milliseconds: 3500)), const Duration(milliseconds: 500));
+    expect(exEditNormalizedTime(o, const Duration(seconds: 1)), Duration.zero);
+    expect(exEditNormalizedTime(o, const Duration(seconds: 9)), const Duration(seconds: 2) - exEditSourceTailGuard);
+  });
 }

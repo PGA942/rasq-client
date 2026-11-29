@@ -152,7 +152,9 @@ extension RasqNavigation on BuildContext {
 
   /// ExEdit モード (D-713)。アプリのナビゲーターに積む(ルートに積むと FOW が画面の裏に出る、D-728)。
   /// [defer] (D-742) = 書き出しは呼んだ側で裏で(結果は [MediaEditResult.deferred])。
-  Future<MediaEditResult?> pushExEdit({required Uint8List bytes, required String name, bool defer = false}) => push<MediaEditResult>(Routes.exEdit, extra: ExEditArgs(bytes: bytes, name: name, defer: defer));
+  /// [layers] / [reference] (D-767) = 通常の編集で置いたレイヤー(絵のオブジェクトとして持ってくる)。
+  Future<MediaEditResult?> pushExEdit({required Uint8List bytes, required String name, bool defer = false, List<ProEditorLayerExport> layers = const [], Size? reference}) =>
+      push<MediaEditResult>(Routes.exEdit, extra: ExEditArgs(bytes: bytes, name: name, defer: defer, layers: layers, reference: reference));
 
   /// トレンドTL。[account] (D-397) = そのアカウント(`AccountId.key`)で開く(トレンドを出したアカウント /
   /// 「別のアカウントで開く」)。null = 現在のアカウント。

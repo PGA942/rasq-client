@@ -1191,6 +1191,9 @@
   "exEditKindAudio": "音频",
   "exEditKindFilter": "滤镜",
   "exEditKindShape": "图形",
+  "exEditKindImage": "图片",
+  "exEditAddPreset": "文字·贴纸",
+  "exEditPresetPlace": "放到 ExEdit",
   "exEditKindGroup": "组控制",
   "exEditObjectTitle": "{name}({kind})",
   "@exEditObjectTitle": {

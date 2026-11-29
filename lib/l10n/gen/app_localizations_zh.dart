@@ -4328,6 +4328,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditKindShape => '图形';
 
   @override
+  String get exEditKindImage => '图片';
+
+  @override
+  String get exEditAddPreset => '文字·贴纸';
+
+  @override
+  String get exEditPresetPlace => '放到 ExEdit';
+
+  @override
   String get exEditKindGroup => '组控制';
 
   @override
@@ -27421,6 +27430,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditKindShape => '圖形';
+
+  @override
+  String get exEditKindImage => '圖片';
+
+  @override
+  String get exEditAddPreset => '文字·貼紙';
+
+  @override
+  String get exEditPresetPlace => '放到 ExEdit';
 
   @override
   String get exEditKindGroup => '群組控制';

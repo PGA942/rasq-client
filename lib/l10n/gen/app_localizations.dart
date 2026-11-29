@@ -7272,6 +7272,24 @@ abstract class AppLocalizations {
   /// **'図形'**
   String get exEditKindShape;
 
+  /// ExEdit のオブジェクトの種類: 絵(通常の編集のテキスト・ステッカーなど、D-767)
+  ///
+  /// In ja, this message translates to:
+  /// **'絵'**
+  String get exEditKindImage;
+
+  /// ExEdit の素材の道具: 通常の編集でテキスト・ステッカー・ノート・絵文字を作って置く(D-768)
+  ///
+  /// In ja, this message translates to:
+  /// **'テキスト・ステッカー'**
+  String get exEditAddPreset;
+
+  /// 通常の編集の画面のボタン: 置いたレイヤーを ExEdit の絵のオブジェクトにして戻る(D-768)
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit に置く'**
+  String get exEditPresetPlace;
+
   /// オブジェクトの種類
   ///
   /// In ja, this message translates to:

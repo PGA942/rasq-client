@@ -4570,6 +4570,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditKindShape => 'Shape';
 
   @override
+  String get exEditKindImage => 'Image';
+
+  @override
+  String get exEditAddPreset => 'Text & stickers';
+
+  @override
+  String get exEditPresetPlace => 'Place in ExEdit';
+
+  @override
   String get exEditKindGroup => 'Group control';
 
   @override

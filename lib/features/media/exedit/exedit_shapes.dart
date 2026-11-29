@@ -65,9 +65,10 @@ List<ExEditParamSpec> _threeD() => [
 ExEditParamSpec _sides(String ja, String en, double v) => _p('sides', ja, en, min: 3, max: 64, value: v, integer: true);
 ExEditParamSpec _inner(double v) => _p('innerRadius', '内側の半径(半径に対する割合)', 'Inner radius (ratio)', value: v);
 ExEditParamSpec _corner() => _p('cornerRadius', '角の丸み', 'Corner radius', value: 0);
-/// 多角形の大きさ (D-757、ユーザー指定 2026-11-29「高さ / 横幅の指定・比率固定(これのみボタン)、トグルスイッチで縦横比 + 今の半径
-/// システムに」): `sizeMode` が 0 なら横幅・高さ(短い辺に対する割合)と縦横比の固定のボタン、1 なら縦横比(横 ÷ 縦)と半径。
-List<ExEditParamSpec> _polygonSize() => const [
+/// 図形の大きさ (D-757 → D-766、ユーザー指定 2026-11-29「高さ / 横幅の指定・比率固定(これのみボタン)、トグルスイッチで縦横比 +
+/// 今の半径システムに」「縦横比 / 幅と高さは全ての図形に」): `sizeMode` が 0 なら横幅・高さ(短い辺に対する割合)と縦横比の
+/// 固定のボタン、1 なら縦横比(横 ÷ 縦)と半径。多角形以外は、半径で描いたものを横と縦に伸ばす。
+List<ExEditParamSpec> _shapeSize() => const [
       ExEditParamSpec('sizeMode', label: {'ja': '大きさの指定', 'en': 'Size'}, max: 1, integer: true, toggle: true, onLabel: {'ja': '縦横比 + 半径', 'en': 'Aspect + radius'}, offLabel: {'ja': '横幅 / 高さ', 'en': 'Width / height'}),
       ExEditParamSpec('width', label: {'ja': '横幅', 'en': 'Width'}, max: 2, value: 0.7, when: {'sizeMode': 0}),
       ExEditParamSpec('height', label: {'ja': '高さ', 'en': 'Height'}, max: 2, value: 0.7, when: {'sizeMode': 0}),
@@ -75,26 +76,29 @@ List<ExEditParamSpec> _polygonSize() => const [
       ExEditParamSpec('aspect', label: {'ja': '縦横比(横 ÷ 縦)', 'en': 'Aspect (W / H)'}, min: 0.1, max: 10, value: 1, when: {'sizeMode': 1}),
     ];
 
-/// 多角形の横と縦の半径(画素)。
-(double, double) exEditPolygonRadii(Map<String, double> p, double short) {
+/// 図形の横と縦の半径(画素)。
+(double, double) exEditShapeRadii(Map<String, double> p, double short) {
   if ((p['sizeMode'] ?? 0) < 0.5) return ((p['width'] ?? 0.7) * short / 2, (p['height'] ?? 0.7) * short / 2);
   final r = (p['radius'] ?? 0.35) * short;
   final a = (p['aspect'] ?? 1).clamp(0.01, 100.0);
   return a >= 1 ? (r, r / a) : (r * a, r);
 }
 
+/// 大きさ(横幅 / 高さ ⇄ 縦横比 + 半径)と、向き・インフィル・中心 (D-766)。
+List<ExEditParamSpec> _sized({bool infill = true}) => [..._shapeSize(), ..._common(infill: infill, radiusWhen: const {'sizeMode': 1})];
+
 ExEditParamSpec _angle() => _p('angle', '開く角度(度)', 'Open angle (deg)', max: 360, value: 90, typed: exEditTypedAngleLimit);
 
 /// 組み込みの図形の宣言。
 final exEditShapeSpecs = <ExEditEffectSpec>[
-  ExEditEffectSpec(id: 'fan', kind: ExEditEffectKind.shape, label: _l('扇形', 'Fan'), params: [_angle(), ..._common(), ..._color()]),
-  ExEditEffectSpec(id: 'donut', kind: ExEditEffectKind.shape, label: _l('角丸ドーナツ', 'Rounded donut'), params: [_angle(), _inner(0.55), _corner(), ..._common(), ..._color()]),
-  ExEditEffectSpec(id: 'polygon', kind: ExEditEffectKind.shape, label: _l('多角形', 'Polygon'), params: [_sides('角の数', 'Corners', 6), _corner(), ..._polygonSize(), ..._common(radiusWhen: const {'sizeMode': 1}), ..._color()]),
-  ExEditEffectSpec(id: 'star', kind: ExEditEffectKind.shape, label: _l('多角星', 'Star'), params: [_sides('角の数', 'Points', 5), _inner(0.5), _corner(), ..._common(), ..._color()]),
-  ExEditEffectSpec(id: 'cylinder3d', kind: ExEditEffectKind.shape, label: _l('3D 円柱', '3D cylinder'), params: [..._common(infill: false), ..._color(), ..._threeD()]),
-  ExEditEffectSpec(id: 'prism3d', kind: ExEditEffectKind.shape, label: _l('3D 多角形', '3D polygon'), params: [_sides('角の数', 'Corners', 6), _corner(), ..._common(infill: false), ..._color(), ..._threeD()]),
-  ExEditEffectSpec(id: 'cone3d', kind: ExEditEffectKind.shape, label: _l('3D 円錐', '3D cone'), params: [..._common(infill: false), ..._color(), ..._threeD()]),
-  ExEditEffectSpec(id: 'star3d', kind: ExEditEffectKind.shape, label: _l('3D 多角星', '3D star'), params: [_sides('角の数', 'Points', 5), _inner(0.5), _corner(), ..._common(infill: false), ..._color(), ..._threeD()]),
+  ExEditEffectSpec(id: 'fan', kind: ExEditEffectKind.shape, label: _l('扇形', 'Fan'), params: [_angle(), ..._sized(), ..._color()]),
+  ExEditEffectSpec(id: 'donut', kind: ExEditEffectKind.shape, label: _l('角丸ドーナツ', 'Rounded donut'), params: [_angle(), _inner(0.55), _corner(), ..._sized(), ..._color()]),
+  ExEditEffectSpec(id: 'polygon', kind: ExEditEffectKind.shape, label: _l('多角形', 'Polygon'), params: [_sides('角の数', 'Corners', 6), _corner(), ..._sized(), ..._color()]),
+  ExEditEffectSpec(id: 'star', kind: ExEditEffectKind.shape, label: _l('多角星', 'Star'), params: [_sides('角の数', 'Points', 5), _inner(0.5), _corner(), ..._sized(), ..._color()]),
+  ExEditEffectSpec(id: 'cylinder3d', kind: ExEditEffectKind.shape, label: _l('3D 円柱', '3D cylinder'), params: [..._sized(infill: false), ..._color(), ..._threeD()]),
+  ExEditEffectSpec(id: 'prism3d', kind: ExEditEffectKind.shape, label: _l('3D 多角形', '3D polygon'), params: [_sides('角の数', 'Corners', 6), _corner(), ..._sized(infill: false), ..._color(), ..._threeD()]),
+  ExEditEffectSpec(id: 'cone3d', kind: ExEditEffectKind.shape, label: _l('3D 円錐', '3D cone'), params: [..._sized(infill: false), ..._color(), ..._threeD()]),
+  ExEditEffectSpec(id: 'star3d', kind: ExEditEffectKind.shape, label: _l('3D 多角星', '3D star'), params: [_sides('角の数', 'Points', 5), _inner(0.5), _corner(), ..._sized(infill: false), ..._color(), ..._threeD()]),
 ];
 
 /// 色(`colorMode` が 1 なら RGB 0〜255、それ以外は HSV: 色相 0〜360・彩度 / 明度 0〜100)。
@@ -133,13 +137,23 @@ ExEditParamSpec exEditRgbSpecFor(ExEditParamSpec ps) {
 /// 図形 [id] を描く。[size] = 画面の大きさ、[p] = パラメーター(宣言の既定値で埋めたもの)。
 void exEditPaintShape(String id, Canvas canvas, Size size, Map<String, double> p) {
   final short = math.min(size.width, size.height);
-  final r = id == 'polygon' ? math.max(exEditPolygonRadii(p, short).$1, exEditPolygonRadii(p, short).$2) : (p['radius'] ?? 0.35) * short;
+  final (rx, ry) = exEditShapeRadii(p, short);
+  final r = math.max(rx, ry);
   if (r <= 0) return;
   final c = Offset((p['cx'] ?? 0.5) * size.width, (p['cy'] ?? 0.5) * size.height);
   final rot = (p['rotation'] ?? -90) * math.pi / 180;
   final color = exEditColorOf(p);
   final infill = (p['infill'] ?? exEditInfillMax).clamp(0.0, exEditInfillMax) * short / 1080;
   final corner = (p['cornerRadius'] ?? 0).clamp(0.0, 1.0);
+  // 多角形以外 (D-766): 半径 r で描いたものを、中心のまわりに横 rx / 縦 ry へ伸ばす。
+  final stretch = id != 'polygon' && (rx - ry).abs() > 1e-6;
+  if (stretch) {
+    canvas
+      ..save()
+      ..translate(c.dx, c.dy)
+      ..scale(rx / r, ry / r)
+      ..translate(-c.dx, -c.dy);
+  }
   switch (id) {
     case 'fan':
       _paintFan(canvas, c, r, rot, (p['angle'] ?? 90) * math.pi / 180, infill, color);
@@ -149,7 +163,6 @@ void exEditPaintShape(String id, Canvas canvas, Size size, Map<String, double> p
       final outline = _donutPath(c, r, ri, rot, sweep, corner * (r - ri) / 2);
       _paintInfill(canvas, outline, infill, color);
     case 'polygon':
-      final (rx, ry) = exEditPolygonRadii(p, short);
       final pts = [for (final q in _polygon(Offset.zero, 1, (p['sides'] ?? 6).round().clamp(3, 360), rot)) c + Offset(q.dx * rx, q.dy * ry)];
       _paintInfill(canvas, exEditRoundedPolygon(pts, corner * math.min(rx, ry) * 0.5), infill, color);
     case 'star':
@@ -163,6 +176,7 @@ void exEditPaintShape(String id, Canvas canvas, Size size, Map<String, double> p
       };
       _paint3d(canvas, c, r, base, p, color, cone: id == 'cone3d');
   }
+  if (stretch) canvas.restore();
 }
 
 // ── 2D ───────────────────────────────────────────────────────────

@@ -1132,6 +1132,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditAddFilter': [],
     'exEditAddGroup': [],
     'exEditAddMid': [],
+    'exEditAddPreset': [],
     'exEditAddShape': [],
     'exEditAddVideo': [],
     'exEditAnimate': [],
@@ -1182,6 +1183,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditKindAudio': [],
     'exEditKindFilter': [],
     'exEditKindGroup': [],
+    'exEditKindImage': [],
     'exEditKindShape': [],
     'exEditKindVideo': [],
     'exEditLayer': ['n'],
@@ -1202,6 +1204,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditPlay': [],
     'exEditPointAdd': [],
     'exEditPointRemove': [],
+    'exEditPresetPlace': [],
     'exEditRegion': ['n', 'count'],
     'exEditRegionNext': [],
     'exEditRegionPrev': [],
@@ -9849,6 +9852,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditAddMid => RasqLangOverride.text(localeName, domain, 'exEditAddMid') ?? base.exEditAddMid;
 
   @override
+  String get exEditAddPreset => RasqLangOverride.text(localeName, domain, 'exEditAddPreset') ?? base.exEditAddPreset;
+
+  @override
   String get exEditAddShape => RasqLangOverride.text(localeName, domain, 'exEditAddShape') ?? base.exEditAddShape;
 
   @override
@@ -9999,6 +10005,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditKindGroup => RasqLangOverride.text(localeName, domain, 'exEditKindGroup') ?? base.exEditKindGroup;
 
   @override
+  String get exEditKindImage => RasqLangOverride.text(localeName, domain, 'exEditKindImage') ?? base.exEditKindImage;
+
+  @override
   String get exEditKindShape => RasqLangOverride.text(localeName, domain, 'exEditKindShape') ?? base.exEditKindShape;
 
   @override
@@ -10057,6 +10066,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get exEditPointRemove => RasqLangOverride.text(localeName, domain, 'exEditPointRemove') ?? base.exEditPointRemove;
+
+  @override
+  String get exEditPresetPlace => RasqLangOverride.text(localeName, domain, 'exEditPresetPlace') ?? base.exEditPresetPlace;
 
   @override
   String exEditRegion(int n, int count) => RasqLangOverride.text(localeName, domain, 'exEditRegion', {'n': n, 'count': count}) ?? base.exEditRegion(n, count);

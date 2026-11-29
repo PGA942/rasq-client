@@ -4357,6 +4357,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditKindShape => '図形';
 
   @override
+  String get exEditKindImage => '絵';
+
+  @override
+  String get exEditAddPreset => 'テキスト・ステッカー';
+
+  @override
+  String get exEditPresetPlace => 'ExEdit に置く';
+
+  @override
   String get exEditKindGroup => 'グループ制御';
 
   @override

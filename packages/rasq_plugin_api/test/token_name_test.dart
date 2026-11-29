@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 // D-762: アクセストークンの名前 = RASQ_yymmdd_<英単語>。

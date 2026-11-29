@@ -237,7 +237,7 @@ Future<ui.Image> renderExEditFrame({
 }) async {
   final visible = [
     for (final o in project.objects)
-      if ((o.kind == ExEditKind.video || o.kind == ExEditKind.shape) && o.start <= at && at < o.end) o,
+      if ((o.kind == ExEditKind.video || o.kind == ExEditKind.shape || o.kind == ExEditKind.image) && o.start <= at && at < o.end) o,
   ]..sort((a, b) => a.layer != b.layer ? a.layer.compareTo(b.layer) : a.start.compareTo(b.start));
   final w = out.width.round(), h = out.height.round();
   final rec = ui.PictureRecorder();
@@ -319,7 +319,8 @@ Future<ui.Image?> _layerImage(ExEditObject o, Duration at, Size out, ui.Image? f
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec, Offset.zero & out);
   final rect = o.rectAt(out, o.progressAt(at), curves: curves);
-  if (o.kind == ExEditKind.video) {
+  // 動画の素材のフレームと、絵のオブジェクト (D-767) は、枠に収めて描く。
+  if (o.kind == ExEditKind.video || o.kind == ExEditKind.image) {
     if (frame == null) return null;
     final src = Offset.zero & Size(frame.width.toDouble(), frame.height.toDouble());
     final fitted = applyBoxFit(BoxFit.contain, src.size, rect.size);

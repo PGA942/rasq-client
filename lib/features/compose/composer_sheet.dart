@@ -53,7 +53,7 @@ import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../plugins/slot_plugins.dart';
 import 'poll_editor.dart';
-import '../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction;
+import '../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorLayerExport;
 
 /// 送った後に出す、プラグインの知らせ(契約 v0.25 の `notice`、D-500)の文。[notices] = (アカウント表記, 知らせ)。
 /// [multi] = 複数のアカウントへ送った(本体 + 連動)ので、どのアカウントの話かをアカウント名で添える。
@@ -864,14 +864,21 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     // 動画 / 音声の加工では、書き出しの始めの全画面の広告を読んでおく (D-747)。
     if (isVideo || (a.mimeType ?? '').startsWith('audio/')) _preloadExportAd();
     var toExEdit = false;
+    // 通常の編集で置いたレイヤー (D-767、ユーザー指定 2026-11-29): ExEdit へ、1 つずつ絵のオブジェクトとして持っていく。
+    ({List<ProEditorLayerExport> layers, Size reference})? carried;
     var result = await context.pushProMediaEditor(bytes: a.bytes, name: a.name, mimeType: a.mimeType ?? 'image/png', deferVideo: true, extraActions: [
       if (isVideo)
-        ProEditorExtraAction(id: 'exedit', label: context.l10n.exEditOpenFromEditor, icon: Icons.view_timeline_outlined, onTap: (editor) {
+        ProEditorExtraAction(id: 'exedit', label: context.l10n.exEditOpenFromEditor, icon: Icons.view_timeline_outlined, onTap: (editor) async {
+          try {
+            carried = await editor.captureLayers();
+          } catch (e) {
+            debugPrint('composer: capture layers $e');
+          }
           toExEdit = true;
           editor.close();
         }),
     ]);
-    if (toExEdit && mounted) result = await context.pushExEdit(bytes: a.bytes, name: a.name, defer: true);
+    if (toExEdit && mounted) result = await context.pushExEdit(bytes: a.bytes, name: a.name, defer: true, layers: carried?.layers ?? const [], reference: carried?.reference);
     final edited = result;
     if (!mounted || edited == null) return;
     // 動画の書き出しは裏で (D-742): 待つ間はコンポーザーを畳んで、ほかの画面を見られる。

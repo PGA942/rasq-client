@@ -42,7 +42,7 @@ import 'package:rasq_client/shell/column_takeover.dart';
 import 'package:rasq_client/shell/third_column.dart' show ThirdColumnView, thirdColumnProvider;
 import 'package:rasq_client/features/home/create_fow.dart';
 import 'package:rasq_client/features/plugins/media_plugin_panel.dart' show MediaEditResult;
-import 'package:rasq_client/features/plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorHandle;
+import 'package:rasq_client/features/plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorHandle, ProEditorLayerExport;
 import 'package:rasq_client/features/plugins/slot_plugins.dart';
 import 'package:rasq_client/features/swing/swing_composer.dart';
 import 'package:rasq_client/features/swing/swing_models.dart';
@@ -2242,6 +2242,9 @@ class _FakeHandle implements ProEditorHandle {
     closed = true;
     onClose();
   }
+
+  @override
+  Future<({List<ProEditorLayerExport> layers, Size reference})> captureLayers() async => (layers: const <ProEditorLayerExport>[], reference: Size.zero);
 }
 
 /// 動画の再生のまね (D-420): シークバーの位置と、引いて移った先を控える。

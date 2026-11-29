@@ -20,7 +20,8 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 void main() {
   Future<ByteDataView> draw(WidgetTester tester, String id, Map<String, double> params, {int size = 100}) async {
     final spec = exEditBuiltinSpec(id)!;
-    final p = {for (final ps in spec.params) ps.name: ps.value, ...params};
+    // 半径を渡したら半径で描く(D-766 から既定は横幅 / 高さ)。
+    final p = {for (final ps in spec.params) ps.name: ps.value, if (params.containsKey('radius')) 'sizeMode': 1.0, ...params};
     final rec = ui.PictureRecorder();
     final canvas = Canvas(rec)..drawRect(Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()), Paint()..color = Colors.black);
     exEditPaintShape(id, canvas, Size(size.toDouble(), size.toDouble()), p);
@@ -39,6 +40,20 @@ void main() {
     expect(band.lit(50, 50), isFalse, reason: '中心は空');
     final full = await draw(tester, 'fan', {...base, 'infill': exEditInfillMax});
     expect(full.lit(50, 50), isTrue);
+  });
+
+  testWidgets('どの図形にも横幅 / 高さ (D-766): 横長に伸ばすと横の端は色、縦の端は空', (tester) async {
+    for (final id in exEditShapeIds) {
+      final spec = exEditBuiltinSpec(id)!;
+      expect(spec.param('width'), isNotNull, reason: id);
+      expect(spec.param('aspectLock')!.button, isTrue, reason: id);
+    }
+    final wide = await draw(tester, 'fan', {'angle': 360, 'width': 0.9, 'height': 0.2});
+    expect(wide.lit(90, 50), isTrue, reason: '横は 0.45 まで');
+    expect(wide.lit(50, 80), isFalse, reason: '縦は 0.1 まで');
+    final tall = await draw(tester, 'fan', {'angle': 360, 'sizeMode': 1, 'radius': 0.45, 'aspect': 0.25});
+    expect(tall.lit(50, 90), isTrue);
+    expect(tall.lit(85, 50), isFalse);
   });
 
   testWidgets('角丸ドーナツ・多角形・多角星: 外側の輪郭から内へ太る。3D は陰の付いた面', (tester) async {
@@ -72,10 +87,10 @@ void main() {
   });
 
   test('多角形の大きさ (D-757): 横幅 / 高さ、または縦横比 + 半径(長い方を半径に)', () {
-    expect(exEditPolygonRadii(const {}, 100), (35.0, 35.0), reason: '既定は横幅 = 高さ = 0.7(半径 0.35 と同じ)');
-    expect(exEditPolygonRadii(const {'width': 1, 'height': 0.5}, 100), (50.0, 25.0));
-    expect(exEditPolygonRadii(const {'sizeMode': 1, 'radius': 0.4, 'aspect': 2}, 100), (40.0, 20.0));
-    expect(exEditPolygonRadii(const {'sizeMode': 1, 'radius': 0.4, 'aspect': 0.5}, 100), (20.0, 40.0));
+    expect(exEditShapeRadii(const {}, 100), (35.0, 35.0), reason: '既定は横幅 = 高さ = 0.7(半径 0.35 と同じ)');
+    expect(exEditShapeRadii(const {'width': 1, 'height': 0.5}, 100), (50.0, 25.0));
+    expect(exEditShapeRadii(const {'sizeMode': 1, 'radius': 0.4, 'aspect': 2}, 100), (40.0, 20.0));
+    expect(exEditShapeRadii(const {'sizeMode': 1, 'radius': 0.4, 'aspect': 0.5}, 100), (20.0, 40.0));
     final poly = exEditShapeSpecs.firstWhere((x) => x.id == 'polygon');
     double v(String n) => n == 'sizeMode' ? 0 : 0;
     expect(poly.param('radius')!.visibleWith(v), isFalse);

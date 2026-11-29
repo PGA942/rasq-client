@@ -146,6 +146,20 @@ abstract class ProEditorHandle {
 
   /// 何も返さずに閉じる。
   void close();
+
+  /// 置いたレイヤーを 1 つずつ絵にする (D-767、ExEdit へ持っていく): 回転・大きさ・反転は絵に焼き込み、位置は中心からのずれ。
+  /// [reference] = レイヤーの座標の基準(編集の画面で絵 / 動画が出ている大きさ)。
+  Future<({List<ProEditorLayerExport> layers, Size reference})> captureLayers();
+}
+
+/// 通常の編集のレイヤー 1 つ (D-767): PNG、見た目の大きさ(回転を含む外枠)、中心からのずれ(どちらも編集の画面の論理の大きさ)。
+@immutable
+class ProEditorLayerExport {
+  const ProEditorLayerExport({required this.bytes, required this.size, required this.offset, this.name = ''});
+  final Uint8List bytes;
+  final Size size;
+  final Offset offset;
+  final String name;
 }
 
 class _ProEditorHandle implements ProEditorHandle {
@@ -159,6 +173,25 @@ class _ProEditorHandle implements ProEditorHandle {
   Future<void> setBackground(Uint8List bytes) => editor.updateBackgroundImage(EditorImage(byteArray: bytes));
   @override
   void close() => Navigator.of(context).pop();
+  @override
+  Future<({List<ProEditorLayerExport> layers, Size reference})> captureLayers() async {
+    final shots = await editor.captureAllLayersWithMeta(applyTransforms: true);
+    final img = editor.sizesManager.decodedImageSize;
+    final reference = img.width > 0 && img.height > 0 ? img : editor.sizesManager.bodySize;
+    return (
+      layers: [
+        for (final s in shots)
+          if (s.bytes.isNotEmpty)
+            ProEditorLayerExport(
+              bytes: s.bytes,
+              size: s.logicalSize,
+              offset: s.layer.offset,
+              name: switch (s.layer) { TextLayer(:final text) => text, EmojiLayer(:final emoji) => emoji, _ => '' },
+            ),
+      ],
+      reference: reference,
+    );
+  }
 }
 
 /// 動画編集の一時ファイル (D-248)。

@@ -298,6 +298,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('exedit.genres')), findsOneWidget);
     }
+    // 素材にテキスト・ステッカー (D-768)。
+    await tester.tap(find.byKey(const ValueKey('exedit.genre.media')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.addPreset')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('exedit.tools.close')));
+    await tester.pumpAndSettle();
     // 丸いボタンを押しても戻る。
     await tester.tap(find.byKey(const ValueKey('exedit.genre.view')));
     await tester.pumpAndSettle();

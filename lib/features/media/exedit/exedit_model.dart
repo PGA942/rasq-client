@@ -18,7 +18,8 @@ import 'exedit_effects.dart';
 ///   音声は音声トラック、フィルタは時間つきの色の補正。
 
 /// オブジェクトの種類。図形 = 中身を図形の効果(扇形など)で描く。グループ = 下のレイヤーへ配下の効果をまとめてかける (D-715)。
-enum ExEditKind { video, audio, filter, shape, group }
+/// [image] = 絵(通常の編集で置いたテキスト・ステッカー・絵文字・ノートなどを 1 枚ずつ、D-767)。
+enum ExEditKind { video, audio, filter, shape, group, image }
 
 /// 変化の中間点 (D-732): オブジェクトの中での位置 [t](0〜1、両端は除く)と、そこでの値。[curve] = この点から次の点までの変化のしかた。
 @immutable
@@ -147,6 +148,35 @@ class ExEditEffect {
         for (final ps in spec?.params ?? const <ExEditParamSpec>[]) ps.name: ps.value,
         for (final e in params.entries) e.key: e.value.valueAt(progress, curves: curves),
       };
+}
+
+/// 通常の編集で置いたレイヤー 1 つ (D-767): 絵のファイル、見た目の大きさ(回転を含む外枠、編集の画面の論理の大きさ)、
+/// 中心からのずれ(同じ座標)。
+@immutable
+class ExEditLayerImport {
+  const ExEditLayerImport({required this.path, required this.size, required this.offset, this.name = ''});
+  final String path;
+  final Size size;
+  final Offset offset;
+  final String name;
+}
+
+/// 通常の編集のレイヤーを ExEdit の絵のオブジェクトに (D-767、ユーザー指定 2026-11-29「通常編集画面で追加されたオブジェクトに
+/// ついても ExEdit に持ってくる」)。[reference] = 編集の画面で絵(動画)が出ていた大きさ(レイヤーの座標の基準、中心が原点)。
+/// 位置・大きさは、画面の縦横比の枠([ExEditObject.rectAt])に絵を収めたときに、元と同じ場所・大きさになるように決める。
+/// レイヤーは [firstLayer] から 1 つずつ上へ、どれも [start] から [length] の間。
+List<ExEditObject> exEditObjectsFromLayers(List<ExEditLayerImport> layers, {required Size reference, required int firstLayer, required Duration start, required Duration length, required String Function() newId}) {
+  if (reference.width <= 0 || reference.height <= 0) return const [];
+  return [
+    for (var i = 0; i < layers.length; i++)
+      if (layers[i].size.width > 0 && layers[i].size.height > 0)
+        () {
+          final l = layers[i];
+          final s = math.max(l.size.width / reference.width, l.size.height / reference.height);
+          final cx = 0.5 + l.offset.dx / reference.width, cy = 0.5 + l.offset.dy / reference.height;
+          return ExEditObject(id: newId(), kind: ExEditKind.image, layer: firstLayer + i, start: start, length: length, path: l.path, name: l.name, x: cx - s / 2, y: cy - s / 2, scale: s);
+        }(),
+  ];
 }
 
 @immutable
@@ -364,7 +394,7 @@ class ExEditObject {
   double progressAt(Duration at) => length <= Duration.zero ? 0 : ((at - start).inMicroseconds / length.inMicroseconds).clamp(0.0, 1.0);
 
   /// フレームごとの効果(変形・画面効果・図形)を持つか。
-  bool get hasFrameEffects => effects.any((e) => e.enabled) || kind == ExEditKind.shape || hasAnimatedProps;
+  bool get hasFrameEffects => effects.any((e) => e.enabled) || kind == ExEditKind.shape || kind == ExEditKind.image || hasAnimatedProps;
 
   /// 既定のパラメーターを変化させているか(合成では変えられないので、フレームの道で書き出す、D-744)。
   bool get hasAnimatedProps => props.values.any((p) => p.animated);
