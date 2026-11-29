@@ -4385,6 +4385,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exEditKindImage => '이미지';
 
   @override
+  String get exEditKindSequence => '일반 편집 오버레이';
+
+  @override
+  String get exEditBackToEditor => '일반 편집으로 돌아가기';
+
+  @override
   String get exEditAddPreset => '텍스트·스티커';
 
   @override

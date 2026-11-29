@@ -4360,6 +4360,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exEditKindImage => '絵';
 
   @override
+  String get exEditKindSequence => '通常の編集の重ね';
+
+  @override
+  String get exEditBackToEditor => '通常の編集に戻る';
+
+  @override
   String get exEditAddPreset => 'テキスト・ステッカー';
 
   @override

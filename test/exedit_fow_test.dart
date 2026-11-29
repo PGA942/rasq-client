@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/providers.dart';
@@ -196,6 +197,24 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));
     await tester.pumpAndSettle();
     expect(nodeIds(tester), isEmpty, reason: 'キャンセルで戻る');
+  });
+
+  testWidgets('制御点を左右にドラッグして動かす (D-771): 選んだ帯だけ', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [ExEditObject(id: 'v1', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: Duration(seconds: 4), path: '/tmp/v1.mp4', name: 'v1.mp4', sourceLength: Duration(seconds: 4), points: [0.5])]));
+    expect(find.byKey(const ValueKey('exedit.point.v1.500')), findsOneWidget);
+    await tester.drag(find.byKey(const ValueKey('exedit.pointDrag.v1.0')), const Offset(60, 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.point.v1.500')), findsOneWidget, reason: '選んでいない帯では動かない');
+    // 選ぶ(FOW はキャンセルで閉じる)。
+    await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('キャンセル').last);
+    await tester.pumpAndSettle();
+    final bar = tester.getRect(find.byKey(const ValueKey('exedit.object.v1')));
+    // 動き出すまでの遊び(kTouchSlop)のぶんを足す。
+    await tester.drag(find.byKey(const ValueKey('exedit.pointDrag.v1.0')), Offset(bar.width / 4 + kTouchSlop, 0));
+    await tester.pumpAndSettle();
+    expect(byPrefix('exedit.point.v1.7'), findsOneWidget, reason: '0.5 → 0.75 ぐらい');
   });
 
   testWidgets('制御点: 帯の長押しで再生位置に足す / 消す。区間の行で移り、パラメーターの値のボタンは区間の「始まり→終わり」。トランジションの FOW で選ぶ', (tester) async {

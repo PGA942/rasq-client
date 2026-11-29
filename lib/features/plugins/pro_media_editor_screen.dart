@@ -40,6 +40,7 @@ import '../../l10n/l10n.dart';
 import 'media_filter.dart';
 import 'media_filter_fow.dart';
 import 'media_object_fow.dart';
+import '../media/exedit/exedit_export.dart' show exEditCompositeSequence;
 import 'media_plugin_panel.dart';
 import 'pro_video_export.dart';
 import 'slot_plugins.dart';
@@ -71,7 +72,7 @@ import 'svg_paint_editor.dart';
 ///   SVG で `media.edit` に渡し、返った SVG(消毒する)で紙を描き直す。閉じると `media.editor.open` なら [SvgPaintResult](保存)か
 ///   null(やめた)、添付の SVG なら [MediaEditResult]。ページ型プラグインの「みんなで落書き」(plugin-sample custom-plugin-paint)が使う。
 class ProMediaEditorArgs {
-  const ProMediaEditorArgs({required this.bytes, required this.name, required this.mimeType, this.extraActions = const [], this.avoidFows = false, this.cropAspectRatio, this.deferVideo = false})
+  const ProMediaEditorArgs({required this.bytes, required this.name, required this.mimeType, this.extraActions = const [], this.avoidFows = false, this.cropAspectRatio, this.deferVideo = false, this.overlay})
       : svgAspect = null,
         svg = null,
         svgTitle = null;
@@ -85,6 +86,7 @@ class ProMediaEditorArgs {
         avoidFows = false,
         cropAspectRatio = null,
         deferVideo = false,
+        overlay = null,
         svgAspect = aspect,
         svgTitle = title;
 
@@ -116,6 +118,9 @@ class ProMediaEditorArgs {
   /// 切り抜きの縦横比(幅 / 高さ、D-598)。渡すと切り抜きの初期比率にし、比率の選択肢をこれ 1 つにする(プロフィールの
   /// アイコン 1:1 / ヘッダー = SNS の既定)。null = 今まで通り(自由)。
   final double? cropAspectRatio;
+
+  /// 動画の上に重ねる透明なコマ (D-770、ExEdit の「通常の編集に戻る」): 再生に合わせて見せ、書き出しで重ねる。
+  final MediaEditorOverlay? overlay;
 }
 
 /// 下段バーに足すボタン。キーは `media.pro.bar.extra:<id>`。
@@ -1027,10 +1032,27 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     final m = _meta;
     if (f == null || m == null) return;
     // D-420: 何も変えていなければ書き出し直さず、元のファイルを返す(向きの印 = tkhd の行列をそのまま残す)。
-    if (!_isAudio && !proVideoNeedsRender(p, mimeType: widget.args.mimeType, duration: m.duration, audioEnabled: _video?.isAudioEnabled ?? true)) {
+    final overlay = widget.args.overlay;
+    // 透明なコマ (D-770): 切り抜き・回転していると位置が合わないので、重ねない(知らせる)。
+    final useOverlay = overlay != null && !p.isTransformed;
+    if (overlay != null && p.isTransformed) _notify(appL10n.pluginsMediaCropWithMovingObject);
+    if (!_isAudio && !useOverlay && !proVideoNeedsRender(p, mimeType: widget.args.mimeType, duration: m.duration, audioEnabled: _video?.isAudioEnabled ?? true)) {
       _finish(MediaEditResult(bytes: widget.args.bytes, mimeType: widget.args.mimeType, name: widget.args.name));
       return;
     }
+    // 書き出した動画に透明なコマを重ねる (D-770)。コマの番号は切る前の時刻なので、頭を切ったぶんずらす。
+    Future<Uint8List> withOverlay(Uint8List bytes, void Function(double)? onProgress, bool Function()? cancelled) async {
+      if (!useOverlay) return bytes;
+      final dir = await getTemporaryDirectory();
+      final base = await videoEditTempFile(dir, 'overlay-seq-base.mp4');
+      await base.writeAsBytes(bytes, flush: true);
+      try {
+        return await exEditCompositeSequence(video: base, dir: overlay.dir, fps: overlay.fps, workDir: dir, trimStart: p.startTime ?? Duration.zero, onProgress: onProgress, cancelled: cancelled);
+      } finally {
+        _deleteQuietly(base);
+      }
+    }
+
     pve.VideoRenderData buildData() => pve.VideoRenderData(
           id: 'rasq-${DateTime.now().microsecondsSinceEpoch}',
           videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(f.path))],
@@ -1066,8 +1088,13 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
             try {
               sub = data.progressStream.listen((e) => onProgress(e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
             } catch (_) {}
-            final bytes = await pve.ProVideoEditor.instance.renderVideo(data);
+            var bytes = await pve.ProVideoEditor.instance.renderVideo(data);
             if (cancel.cancelled) throw const MediaExportCancelled();
+            if (useOverlay) {
+              await sub?.cancel();
+              sub = null;
+              bytes = await withOverlay(bytes, (v) => onProgress(v), () => cancel.cancelled);
+            }
             return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
           } finally {
             await sub?.cancel();
@@ -1102,6 +1129,11 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           bytes = await _overlayOnVideo(bytes, moving) ?? bytes;
           if (!mounted) return;
         }
+      }
+      if (useOverlay) {
+        _renderProgress.value = 0;
+        bytes = await withOverlay(bytes, (v) => _renderProgress.value = v, null);
+        if (!mounted) return;
       }
       _finish(MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName));
     } catch (e) {
@@ -1905,10 +1937,36 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           tools: const [SubEditorMode.paint, SubEditorMode.text, SubEditorMode.cropRotate, SubEditorMode.tune, SubEditorMode.filter, SubEditorMode.blur, SubEditorMode.emoji, SubEditorMode.sticker],
           widgets: MainEditorWidgets(
             bottomBar: (editor, rebuildStream, key) => ReactiveWidget(stream: rebuildStream, builder: (_) => _bar(editor, key)),
+            // 透明なコマ (D-770): 再生に合わせて動画の上に見せる(画面の写しには入れない = 書き出しで重ねる)。
+            bodyItems: widget.args.overlay == null ? null : (editor, rebuildStream) => [ReactiveWidget(stream: rebuildStream, builder: (_) => _overlayView(editor, widget.args.overlay!))],
           ),
         ),
       ),
     )));
+  }
+
+  /// 透明なコマの見本 (D-770): 本体の動画の位置のコマを、動画の枠いっぱいに。
+  Widget _overlayView(ProImageEditorState editor, MediaEditorOverlay overlay) {
+    final player = _player;
+    final size = editor.sizesManager.decodedImageSize;
+    if (player == null || size.isEmpty) return const SizedBox.shrink();
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Center(
+          child: SizedBox.fromSize(
+            key: const ValueKey('media.pro.overlay'),
+            size: size,
+            child: ValueListenableBuilder<VideoPlayerValue>(
+              valueListenable: player,
+              builder: (_, v, _) {
+                final f = overlay.frameAt(v.position);
+                return f == null ? const SizedBox.shrink() : Image.file(File(f), fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink());
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

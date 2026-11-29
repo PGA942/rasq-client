@@ -4573,6 +4573,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exEditKindImage => 'Image';
 
   @override
+  String get exEditKindSequence => 'Editor overlay';
+
+  @override
+  String get exEditBackToEditor => 'Back to the editor';
+
+  @override
   String get exEditAddPreset => 'Text & stickers';
 
   @override

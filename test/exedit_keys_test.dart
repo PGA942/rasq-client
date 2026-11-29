@@ -113,5 +113,21 @@ void main() {
     expect(p.needsFrameRender, isTrue);
     expect(exEditFramePlan(p, [const Duration(seconds: 3)])['v']!.single.$2.inMilliseconds, closeTo(3000, 5));
   });
+
+  test('制御点を動かす (D-771): 中間点も一緒に、隣の点と両端は越えない', () {
+    const o = ExEditObject(id: 'o', kind: ExEditKind.shape, layer: 0, start: Duration.zero, length: Duration(seconds: 4), points: [0.3, 0.6], props: {
+      'opacity': ExEditParam(0, end: 1, animated: true, mids: [ExEditKey(0.3, 0.2), ExEditKey(0.6, 0.9)]),
+    }, effects: [
+      ExEditEffect(id: 'e', spec: 'fan', params: {'angle': ExEditParam(0, end: 100, animated: true, mids: [ExEditKey(0.3, 10), ExEditKey(0.6, 70)]), 'radius': ExEditParam(0.3)}),
+    ]);
+    final a = o.movePoint(0.3, 0.4);
+    expect(a.points, [0.4, 0.6]);
+    expect([for (final k in a.props['opacity']!.mids) (k.t, k.value)], [(0.4, 0.2), (0.6, 0.9)], reason: '値はそのまま');
+    expect(a.effects.single.params['angle']!.mids.first.t, 0.4);
+    expect(o.movePoint(0.3, 0.9).points.first, closeTo(0.59, 1e-9), reason: '隣の点の手前まで');
+    expect(o.movePoint(0.3, -1).points.first, closeTo(0.01, 1e-9), reason: '端の手前まで');
+    expect(o.movePoint(0.6, 2).points.last, closeTo(0.99, 1e-9));
+    expect(identical(o.movePoint(0.45, 0.5), o), isTrue, reason: '点が無ければそのまま');
+  });
 }
 

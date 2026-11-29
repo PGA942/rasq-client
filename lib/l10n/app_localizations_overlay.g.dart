@@ -1136,6 +1136,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditAddShape': [],
     'exEditAddVideo': [],
     'exEditAnimate': [],
+    'exEditBackToEditor': [],
     'exEditBlurOff': [],
     'exEditBoundary': [],
     'exEditBrightness': [],
@@ -1184,6 +1185,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditKindFilter': [],
     'exEditKindGroup': [],
     'exEditKindImage': [],
+    'exEditKindSequence': [],
     'exEditKindShape': [],
     'exEditKindVideo': [],
     'exEditLayer': ['n'],
@@ -9864,6 +9866,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get exEditAnimate => RasqLangOverride.text(localeName, domain, 'exEditAnimate') ?? base.exEditAnimate;
 
   @override
+  String get exEditBackToEditor => RasqLangOverride.text(localeName, domain, 'exEditBackToEditor') ?? base.exEditBackToEditor;
+
+  @override
   String get exEditBlurOff => RasqLangOverride.text(localeName, domain, 'exEditBlurOff') ?? base.exEditBlurOff;
 
   @override
@@ -10006,6 +10011,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get exEditKindImage => RasqLangOverride.text(localeName, domain, 'exEditKindImage') ?? base.exEditKindImage;
+
+  @override
+  String get exEditKindSequence => RasqLangOverride.text(localeName, domain, 'exEditKindSequence') ?? base.exEditKindSequence;
 
   @override
   String get exEditKindShape => RasqLangOverride.text(localeName, domain, 'exEditKindShape') ?? base.exEditKindShape;

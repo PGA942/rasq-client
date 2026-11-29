@@ -4817,6 +4817,14 @@
   "@exEditKindImage": {
     "description": "ExEdit のオブジェクトの種類: 絵(通常の編集のテキスト・ステッカーなど、D-767)"
   },
+  "exEditKindSequence": "通常の編集の重ね",
+  "@exEditKindSequence": {
+    "description": "ExEdit に持ってきた、通常の編集で重ねていた透明なコマのオブジェクトの名前(D-770)"
+  },
+  "exEditBackToEditor": "通常の編集に戻る",
+  "@exEditBackToEditor": {
+    "description": "ExEdit の見出しのボタン: 図形などを透明なコマに焼き込んで通常の編集に戻る(D-770)"
+  },
   "exEditAddPreset": "テキスト・ステッカー",
   "@exEditAddPreset": {
     "description": "ExEdit の素材の道具: 通常の編集でテキスト・ステッカー・ノート・絵文字を作って置く(D-768)"

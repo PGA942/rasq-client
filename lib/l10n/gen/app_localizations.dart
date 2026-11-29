@@ -7278,6 +7278,18 @@ abstract class AppLocalizations {
   /// **'絵'**
   String get exEditKindImage;
 
+  /// ExEdit に持ってきた、通常の編集で重ねていた透明なコマのオブジェクトの名前(D-770)
+  ///
+  /// In ja, this message translates to:
+  /// **'通常の編集の重ね'**
+  String get exEditKindSequence;
+
+  /// ExEdit の見出しのボタン: 図形などを透明なコマに焼き込んで通常の編集に戻る(D-770)
+  ///
+  /// In ja, this message translates to:
+  /// **'通常の編集に戻る'**
+  String get exEditBackToEditor;
+
   /// ExEdit の素材の道具: 通常の編集でテキスト・ステッカー・ノート・絵文字を作って置く(D-768)
   ///
   /// In ja, this message translates to:

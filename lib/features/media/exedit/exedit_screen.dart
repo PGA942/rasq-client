@@ -22,7 +22,7 @@ import '../../../shell/app_overlay_root.dart' show fowColumnSlotsOf;
 import '../../../shell/column_layout.dart' show columnLayoutProvider;
 import '../../../shell/headers.dart' show RasqPageHeader;
 import '../../../shell/third_column.dart' show thirdColumnProvider;
-import '../../plugins/media_plugin_panel.dart' show MediaEditResult, MediaExportCancel, MediaExportCancelled, MediaExportJob;
+import '../../plugins/media_plugin_panel.dart' show MediaEditResult, MediaEditorOverlay, MediaExportCancel, MediaExportCancelled, MediaExportJob;
 import '../../plugins/slot_plugins.dart' show SlotPlugin, slotPluginsProvider;
 import '../../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorLayerExport, videoEditTempFile;
 import 'exedit_effects.dart';
@@ -34,7 +34,13 @@ import 'exedit_shapes.dart';
 
 /// ExEdit を開くときに渡すもの(ルートの extra、D-728)。
 class ExEditArgs {
-  const ExEditArgs({required this.bytes, required this.name, this.defer = false, this.layers = const [], this.reference});
+  const ExEditArgs({required this.bytes, required this.name, this.defer = false, this.layers = const [], this.reference, this.overlay, this.backToEditor = false});
+
+  /// 通常の編集で重ねていた透明なコマ (D-770): 連番の絵のオブジェクトにして、動画の上に。
+  final MediaEditorOverlay? overlay;
+
+  /// 「通常の編集に戻る」を出す (D-770、通常の編集から来たとき)。
+  final bool backToEditor;
   final Uint8List bytes;
   final String name;
 
@@ -50,7 +56,13 @@ class ExEditArgs {
 /// 下 = タイムライン(左にレイヤーの番号、上に秒の目盛り、オブジェクトは帯。押すと選ぶ、長押しして動かすと時間とレイヤーを
 /// 移す、目盛りや空いた所を押すと再生位置)。選んだオブジェクトの効果は下のパネルで変える。「書き出す」で mp4 にして返す。
 class ExEditScreen extends StatefulWidget {
-  const ExEditScreen({super.key, this.bytes, this.name = 'video.mp4', this.project, this.preview, this.deferExport = false, this.importLayers = const [], this.importReference});
+  const ExEditScreen({super.key, this.bytes, this.name = 'video.mp4', this.project, this.preview, this.deferExport = false, this.importLayers = const [], this.importReference, this.importOverlay, this.backToEditor = false});
+
+  /// 通常の編集で重ねていた透明なコマ (D-770)。
+  final MediaEditorOverlay? importOverlay;
+
+  /// 「通常の編集に戻る」を出す (D-770)。
+  final bool backToEditor;
 
   /// 通常の編集で置いたレイヤー (D-767): 動画の上のレイヤーに、1 つずつ絵のオブジェクトとして。
   final List<ProEditorLayerExport> importLayers;
@@ -245,11 +257,71 @@ class _ExEditScreenState extends State<ExEditScreen> {
     }
   }
 
+  /// 最初の動画の、この画面のファイル(手を加えていなければ「通常の編集に戻る」で書き出し直さない、D-770)。
+  String? _originalPath;
+
+  /// 通常の編集に戻る (D-770、ユーザー指定 2026-11-29「ExEdit から通常画面に戻る、透明な動画形式に焼き込む」): 手を加えて
+  /// いない動画・音声は 1 本の動画に(元のままならそのまま)、図形・絵・効果の掛かった動画などは透明なコマ(連番の PNG)に
+  /// 焼き込み、通常の編集で動画の上に重ねる。動画が残らなければ全部を 1 本に焼き込む。
+  Future<void> _backToEditor() async {
+    final p = _p;
+    if (p == null) return;
+    if (exEditLimitError(p) != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.exEditTooLong)));
+      return;
+    }
+    final split = exEditSplitForEditor(p);
+    final specs = _specs;
+    ExEditEffectSpec? specOf(String id) => specs.where((x) => x.id == id).firstOrNull;
+    setState(() => _progress = 0);
+    try {
+      Uint8List bytes;
+      MediaEditorOverlay? overlay;
+      final base = split.base;
+      if (base == null) {
+        // 動画が残らない: 全部を 1 本に。
+        bytes = (await _exportJob(p)((v) => mounted ? setState(() => _progress = v) : null, MediaExportCancel())).bytes;
+      } else {
+        if (_originalPath != null && widget.bytes != null && exEditIsUntouchedOriginal(base, _originalPath!)) {
+          bytes = widget.bytes!;
+        } else {
+          bytes = (await _exportJob(base)((v) => mounted ? setState(() => _progress = v == null ? null : v * 0.3) : null, MediaExportCancel())).bytes;
+        }
+        if (split.overlay.objects.isNotEmpty) {
+          final dir = Directory('${(await getTemporaryDirectory()).path}/exedit-overlay-${DateTime.now().microsecondsSinceEpoch}')..createSync(recursive: true);
+          await exportExEditFrames(
+            project: split.overlay,
+            workDir: dir.parent,
+            specOf: specOf,
+            fps: _fps,
+            shaders: _shaders,
+            hooks: _hooks,
+            curves: _curves,
+            sequenceDir: dir.path,
+            onProgress: (v) => mounted ? setState(() => _progress = 0.3 + v * 0.7) : null,
+          );
+          overlay = MediaEditorOverlay(dir: dir.path, fps: _fps.toDouble());
+        }
+      }
+      if (!mounted) return;
+      final n = widget.name;
+      final dot = n.lastIndexOf('.');
+      Navigator.of(context).pop(MediaEditResult.backToEditor(bytes: bytes, mimeType: 'video/mp4', name: '${dot > 0 ? n.substring(0, dot) : n}.mp4', overlay: overlay));
+    } catch (e) {
+      exEditLog('back to editor failed: $e');
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.exEditExportFailed('$e'))));
+    } finally {
+      if (mounted) setState(() => _progress = null);
+    }
+  }
+
   Future<void> _open() async {
     final bytes = widget.bytes;
     if (bytes == null) return;
     try {
+      final l10nOverlay = context.l10n.exEditKindSequence;
       final (path, duration, size) = await _materialize(bytes, widget.name);
+      _originalPath = path;
       // 通常の編集で置いたレイヤー (D-767): 絵のファイルにして、動画の上に 1 つずつ。
       final imports = <ExEditLayerImport>[];
       final ref = widget.importReference;
@@ -267,6 +339,9 @@ class _ExEditScreenState extends State<ExEditScreen> {
             objects: [
               ExEditObject(id: _newId(), kind: ExEditKind.video, layer: 0, start: Duration.zero, length: duration, path: path, name: widget.name, sourceLength: duration),
               if (ref != null) ...exEditObjectsFromLayers(imports, reference: ref, firstLayer: 1, start: Duration.zero, length: duration, newId: _newId),
+              // 通常の編集で重ねていた透明なコマ (D-770): 1 つの連番の絵に(いちばん上)。
+              if (widget.importOverlay case final ov?)
+                ExEditObject(id: _newId(), kind: ExEditKind.image, layer: 1 + (ref == null ? 0 : imports.length), start: Duration.zero, length: duration, path: ov.dir, name: l10nOverlay, sequenceFps: ov.fps, sourceLength: duration),
             ],
           ));
     } catch (e) {
@@ -321,7 +396,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
               face = c.value.isInitialized ? VideoPlayer(c) : const SizedBox.shrink();
             } else if (o.kind == ExEditKind.image) {
               // 絵のオブジェクト (D-767): 枠に収める(書き出しと同じ)。
-              face = Image.file(File(o.path!), fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink());
+              final file = o.sequenceFps != null ? o.sequenceFrameAt(_at) : o.path;
+              face = file == null ? const SizedBox.shrink() : Image.file(File(file), fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => const SizedBox.shrink());
             } else {
               final se = exEditShapeEffect(o, _specOf);
               final ops = se != null && se.$2.pluginId != null && _hooks != null
@@ -647,6 +723,8 @@ class _ExEditScreenState extends State<ExEditScreen> {
         title: l.exEditTitle,
         showMore: false,
         actions: [
+          if (widget.backToEditor)
+            IconButton(key: const ValueKey('exedit.backToEditor'), icon: const Icon(Icons.auto_fix_high), tooltip: l.exEditBackToEditor, onPressed: p == null || _progress != null ? null : _backToEditor),
           TextButton(key: const ValueKey('exedit.export'), onPressed: p == null || _progress != null ? null : _export, child: Text(l.exEditExport)),
         ],
       ),
@@ -1050,15 +1128,33 @@ class _ExEditScreenState extends State<ExEditScreen> {
             border: Border.all(color: selected ? scheme.onSurface : Colors.transparent, width: 2),
           ),
           child: Stack(children: [
-            // 制御点の印 (D-737): 帯の中の縦の線と、上の小さなひし形。
-            for (final t in o.points)
+            // 制御点の印 (D-737): 帯の中の縦の線と、上の小さなひし形。選んだ帯では左右にドラッグして動かせる (D-771)。
+            for (var i = 0; i < o.points.length; i++)
               Positioned(
-                left: math.max(12, _px(o.length)) * t - 4,
+                key: ValueKey('exedit.pointDrag.${o.id}.$i'),
+                left: math.max(12, _px(o.length)) * o.points[i] - (selected ? 12 : 4),
                 top: 0,
                 bottom: 0,
-                child: IgnorePointer(
-                  key: ValueKey('exedit.point.${o.id}.${(t * 1000).round()}'),
-                  child: SizedBox(width: 8, child: CustomPaint(painter: _PointMarkPainter())),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragUpdate: !selected
+                      ? null
+                      : (d) {
+                          final cur = _p?.byId(o.id);
+                          if (cur == null || i >= cur.points.length) return;
+                          final w = math.max(12, _px(cur.length));
+                          final moved = cur.movePoint(cur.points[i], cur.points[i] + d.delta.dx / w);
+                          if (!identical(moved, cur)) _set(_p!.replace(moved));
+                        },
+                  child: SizedBox(
+                    width: selected ? 24 : 8,
+                    child: Center(
+                      child: IgnorePointer(
+                        key: ValueKey('exedit.point.${o.id}.${(o.points[i] * 1000).round()}'),
+                        child: SizedBox(width: 8, child: CustomPaint(painter: _PointMarkPainter(), size: Size.infinite)),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             Positioned.fill(left: selected ? 14 : 6, right: selected ? 14 : 6, child: Align(alignment: Alignment.centerLeft, child: Text(o.name.isEmpty ? o.kind.name : o.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12)))),

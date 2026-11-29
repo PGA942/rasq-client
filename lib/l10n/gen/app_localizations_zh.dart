@@ -4331,6 +4331,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exEditKindImage => '图片';
 
   @override
+  String get exEditKindSequence => '普通编辑的叠加';
+
+  @override
+  String get exEditBackToEditor => '返回普通编辑';
+
+  @override
   String get exEditAddPreset => '文字·贴纸';
 
   @override
@@ -27433,6 +27439,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exEditKindImage => '圖片';
+
+  @override
+  String get exEditKindSequence => '一般編輯的疊加';
+
+  @override
+  String get exEditBackToEditor => '返回一般編輯';
 
   @override
   String get exEditAddPreset => '文字·貼紙';

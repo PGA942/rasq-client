@@ -45,7 +45,7 @@ import 'media_file_pick.dart';
 import 'media_drop.dart';
 import 'drafts_fow.dart';
 import '../ads/export_ad.dart' show ExportAdSlot, exportAdAllowedProvider, exportAdConfigProvider, exportAdNetworkProvider, exportAdSdkProvider;
-import '../plugins/media_plugin_panel.dart' show MediaExportCancel, MediaExportJob;
+import '../plugins/media_plugin_panel.dart' show MediaEditResult, MediaEditorOverlay, MediaExportCancel, MediaExportJob;
 import 'emoji_picker_fow.dart';
 import 'mfm_picker_fow.dart';
 import '../../backend/orgate_client.dart';
@@ -863,22 +863,36 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     final isVideo = (a.mimeType ?? '').startsWith('video/');
     // 動画 / 音声の加工では、書き出しの始めの全画面の広告を読んでおく (D-747)。
     if (isVideo || (a.mimeType ?? '').startsWith('audio/')) _preloadExportAd();
-    var toExEdit = false;
-    // 通常の編集で置いたレイヤー (D-767、ユーザー指定 2026-11-29): ExEdit へ、1 つずつ絵のオブジェクトとして持っていく。
-    ({List<ProEditorLayerExport> layers, Size reference})? carried;
-    var result = await context.pushProMediaEditor(bytes: a.bytes, name: a.name, mimeType: a.mimeType ?? 'image/png', deferVideo: true, extraActions: [
-      if (isVideo)
-        ProEditorExtraAction(id: 'exedit', label: context.l10n.exEditOpenFromEditor, icon: Icons.view_timeline_outlined, onTap: (editor) async {
-          try {
-            carried = await editor.captureLayers();
-          } catch (e) {
-            debugPrint('composer: capture layers $e');
-          }
-          toExEdit = true;
-          editor.close();
-        }),
-    ]);
-    if (toExEdit && mounted) result = await context.pushExEdit(bytes: a.bytes, name: a.name, defer: true, layers: carried?.layers ?? const [], reference: carried?.reference);
+    // 通常の編集 ⇄ ExEdit (D-767 / D-770): 「ExEdit で編集」で置いたレイヤーを持って ExEdit へ、ExEdit の「通常の編集に戻る」で
+    // 焼き込んだ動画と透明なコマを持って通常の編集へ、を何度でも。
+    var bytes = a.bytes;
+    var name = a.name;
+    var mime = a.mimeType ?? 'image/png';
+    MediaEditorOverlay? overlay;
+    MediaEditResult? result;
+    while (true) {
+      var toExEdit = false;
+      ({List<ProEditorLayerExport> layers, Size reference})? carried;
+      result = await context.pushProMediaEditor(bytes: bytes, name: name, mimeType: mime, deferVideo: true, overlay: overlay, extraActions: [
+        if (isVideo)
+          ProEditorExtraAction(id: 'exedit', label: context.l10n.exEditOpenFromEditor, icon: Icons.view_timeline_outlined, onTap: (editor) async {
+            try {
+              carried = await editor.captureLayers();
+            } catch (e) {
+              debugPrint('composer: capture layers $e');
+            }
+            toExEdit = true;
+            editor.close();
+          }),
+      ]);
+      if (!toExEdit || !mounted) break;
+      result = await context.pushExEdit(bytes: bytes, name: name, defer: true, layers: carried?.layers ?? const [], reference: carried?.reference, overlay: overlay, backToEditor: true);
+      if (!mounted || result == null || !result.backToEditor) break;
+      bytes = result.bytes;
+      name = result.name ?? name;
+      mime = result.mimeType;
+      overlay = result.overlay;
+    }
     final edited = result;
     if (!mounted || edited == null) return;
     // 動画の書き出しは裏で (D-742): 待つ間はコンポーザーを畳んで、ほかの画面を見られる。

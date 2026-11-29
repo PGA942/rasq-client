@@ -234,6 +234,7 @@ Future<ui.Image> renderExEditFrame({
   ExEditShaders? shaders,
   ExEditPluginHooks? hooks,
   Map<String, List<double>> curves = const {},
+  bool transparent = false,
 }) async {
   final visible = [
     for (final o in project.objects)
@@ -241,7 +242,9 @@ Future<ui.Image> renderExEditFrame({
   ]..sort((a, b) => a.layer != b.layer ? a.layer.compareTo(b.layer) : a.start.compareTo(b.start));
   final w = out.width.round(), h = out.height.round();
   final rec = ui.PictureRecorder();
-  final canvas = Canvas(rec, Offset.zero & out)..drawRect(Offset.zero & out, Paint()..color = Colors.black);
+  // [transparent] (D-770): 地を黒で塗らない(通常の編集へ戻すときの透明な焼き込み)。
+  final canvas = Canvas(rec, Offset.zero & out);
+  if (!transparent) canvas.drawRect(Offset.zero & out, Paint()..color = Colors.black);
   for (final o in visible) {
     List<ExEditDrawOp>? ops;
     if (o.kind == ExEditKind.shape && hooks != null) {

@@ -102,6 +102,8 @@
   "exEditKindFilter": "Filter",
   "exEditKindShape": "Shape",
   "exEditKindImage": "Image",
+  "exEditKindSequence": "Editor overlay",
+  "exEditBackToEditor": "Back to the editor",
   "exEditAddPreset": "Text & stickers",
   "exEditPresetPlace": "Place in ExEdit",
   "exEditKindGroup": "Group control",

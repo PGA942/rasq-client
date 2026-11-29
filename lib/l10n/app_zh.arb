@@ -1192,6 +1192,8 @@
   "exEditKindFilter": "滤镜",
   "exEditKindShape": "图形",
   "exEditKindImage": "图片",
+  "exEditKindSequence": "普通编辑的叠加",
+  "exEditBackToEditor": "返回普通编辑",
   "exEditAddPreset": "文字·贴纸",
   "exEditPresetPlace": "放到 ExEdit",
   "exEditKindGroup": "组控制",
