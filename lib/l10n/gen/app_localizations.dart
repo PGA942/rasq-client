@@ -21524,6 +21524,30 @@ abstract class AppLocalizations {
   /// **'3D をもう一度試す'**
   String get raiDiagRetry3d;
 
+  /// RAi のモデルの一覧のクラウドの欄: ChatGPT のタイルの見出し(D-764)
+  ///
+  /// In ja, this message translates to:
+  /// **'ChatGPT'**
+  String get raiModelsChatgptTitle;
+
+  /// ChatGPT のタイルの説明(D-764)
+  ///
+  /// In ja, this message translates to:
+  /// **'ChatGPT のアカウントでサインインすると、RAi が ChatGPT のモデルで答えます。'**
+  String get raiModelsChatgptCaption;
+
+  /// ChatGPT でサインインするボタン(名前はそのまま英語、D-764)
+  ///
+  /// In ja, this message translates to:
+  /// **'Sign in with ChatGPT'**
+  String get raiModelsChatgptSignIn;
+
+  /// ChatGPT でサインインを押したときの知らせ(未申請、D-764)
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ使えません(提供元への申請の前です)'**
+  String get raiModelsChatgptPending;
+
   /// RAi の関数 settings.get / set の結果(ユーザーにも注記で見える)。keys は「, 」区切りのある設定のキー
   ///
   /// In ja, this message translates to:

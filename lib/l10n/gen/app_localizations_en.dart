@@ -13408,6 +13408,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiDiagRetry3d => 'Try 3D again';
 
   @override
+  String get raiModelsChatgptTitle => 'ChatGPT';
+
+  @override
+  String get raiModelsChatgptCaption =>
+      'Sign in with your ChatGPT account to let RAi answer with ChatGPT models.';
+
+  @override
+  String get raiModelsChatgptSignIn => 'Sign in with ChatGPT';
+
+  @override
+  String get raiModelsChatgptPending =>
+      'Not available yet (we haven\'t applied to the provider yet)';
+
+  @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {
     return 'There is no setting \"$key\" in \"$area\" (available: $keys)';
   }

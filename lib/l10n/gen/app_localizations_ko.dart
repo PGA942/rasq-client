@@ -12924,6 +12924,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiDiagRetry3d => '3D 다시 시도';
 
   @override
+  String get raiModelsChatgptTitle => 'ChatGPT';
+
+  @override
+  String get raiModelsChatgptCaption =>
+      'ChatGPT 계정으로 로그인하면 RAi가 ChatGPT 모델로 답합니다.';
+
+  @override
+  String get raiModelsChatgptSignIn => 'Sign in with ChatGPT';
+
+  @override
+  String get raiModelsChatgptPending => '아직 사용할 수 없습니다(제공처에 신청하기 전입니다)';
+
+  @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {
     return '\'$area\'에 \'$key\'라는 설정이 없습니다(있는 설정: $keys)';
   }

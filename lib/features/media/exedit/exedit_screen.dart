@@ -16,7 +16,10 @@ import 'package:video_player/video_player.dart';
 
 import '../../../app/providers.dart' show overlayManagerProvider;
 import '../../../l10n/l10n.dart';
+import '../../../shell/app_overlay_root.dart' show fowColumnSlotsOf;
+import '../../../shell/column_layout.dart' show columnLayoutProvider;
 import '../../../shell/headers.dart' show RasqPageHeader;
+import '../../../shell/third_column.dart' show thirdColumnProvider;
 import '../../plugins/media_plugin_panel.dart' show MediaEditResult, MediaExportCancel, MediaExportCancelled, MediaExportJob;
 import '../../plugins/slot_plugins.dart' show SlotPlugin, slotPluginsProvider;
 import '../../plugins/pro_media_editor_screen.dart' show videoEditTempFile;
@@ -110,6 +113,60 @@ class _ExEditScreenState extends State<ExEditScreen> {
 
   /// 中身が変わった印(オブジェクトの FOW が描き直すため、D-714)。
   final _rev = ValueNotifier<int>(0);
+
+  /// 画面(キャンバス)の場所を測る印 (D-755)。
+  final _stageKey = GlobalKey();
+
+  /// 2 カラムのときの ExEdit の FOW の置き場 (D-755、ユーザー指定 2026-11-29「2 カラムモードの時に FOW 展開をデフォルトで右に
+  /// 出現するようにして、動画プレビューに FOW が被った時には逆サイドへ移動」): 既定は右のカラム。FOW の高さ・中身が変わるたびに
+  /// 見直し、いじっているオブジェクト(無ければ画面)に右の FOW が被るなら、被りの少ない側へ移す。返すのは見張りを外す関数。
+  VoidCallback _placeFow(FowSpec spec, {String? objectId}) {
+    List<FowColumnSlot> slots() {
+      try {
+        final c = ProviderScope.containerOf(context, listen: false);
+        return fowColumnSlotsOf(context, thirdColumnOccupied: c.read(thirdColumnProvider) != null, layout: c.read(columnLayoutProvider));
+      } catch (_) {
+        return const [];
+      }
+    }
+
+    final initial = slots();
+    if (initial.length < 2) return () {};
+    spec.columnIndex = initial.length - 1;
+    void update() {
+      if (!mounted || spec.dragging.value || spec.pinnedWall != 0) return;
+      final s = slots();
+      final avoid = _avoidRect(objectId);
+      if (s.length < 2 || avoid == null) return;
+      final col = exEditFowColumn(slots: s, fowWidth: spec.maxWidth ?? double.infinity, fowTop: MediaQuery.sizeOf(context).height * (1 - spec.heightFactor.value), avoid: avoid);
+      if (col == spec.columnIndex) return;
+      spec.columnIndex = col;
+      try {
+        ProviderScope.containerOf(context, listen: false).read(overlayManagerProvider).requestRebuild();
+      } catch (_) {}
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => update());
+    spec.heightFactor.addListener(update);
+    spec.dragging.addListener(update);
+    _rev.addListener(update);
+    return () {
+      spec.heightFactor.removeListener(update);
+      spec.dragging.removeListener(update);
+      _rev.removeListener(update);
+    };
+  }
+
+  /// FOW に被せたくない場所(画面の座標): いじっているオブジェクトが今の時刻に見えていればその枠(画面の中だけ)、無ければ画面。
+  Rect? _avoidRect(String? objectId) {
+    final box = _stageKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    final stage = box.localToGlobal(Offset.zero) & box.size;
+    final o = objectId == null ? null : _p?.byId(objectId);
+    if (o == null || !(o.kind == ExEditKind.video || o.kind == ExEditKind.shape) || _at < o.start || _at >= o.end) return stage;
+    final r = o.rectAt(box.size, o.progressAt(_at), curves: _curves).shift(stage.topLeft).intersect(stage);
+    return r.width > 0 && r.height > 0 ? r : stage;
+  }
 
   void _set(ExEditProject p) {
     setState(() => _p = p);
@@ -278,7 +335,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
       }
     }
     if (p.blur > 0) stage = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: p.blur, sigmaY: p.blur), child: stage);
-    return ColoredBox(color: Colors.black, child: Center(child: AspectRatio(aspectRatio: w / h, child: ClipRect(child: stage))));
+    return ColoredBox(color: Colors.black, child: Center(child: AspectRatio(aspectRatio: w / h, child: ClipRect(key: _stageKey, child: stage))));
   }
 
   /// 時刻の見せ方(分:秒.1)。
@@ -513,7 +570,9 @@ class _ExEditScreenState extends State<ExEditScreen> {
   }
 
   /// 道具の種類 (D-733、ユーザー指定 2026-11-27「操作 UI のボタンをジャンルごとに分ける」): 素材 / オブジェクト / 画面 / 表示。
-  String _toolGenre = 'media';
+  /// D-756 (ユーザー指定 2026-11-29「初期状態では丸ボタンの横方向 ListView、タップで角丸四角の選択 ListView(丸ボタンとは逆サイドに
+  /// × ボタン)」): null = 種類の丸いボタンを横に並べているところ。
+  String? _toolGenre;
 
   static const _toolGenres = ['media', 'object', 'scene', 'view'];
 
@@ -524,9 +583,6 @@ class _ExEditScreenState extends State<ExEditScreen> {
 
   static IconData _genreIcon(String g) => switch (g) { 'object' => Icons.category_outlined, 'scene' => Icons.wb_iridescent_outlined, 'view' => Icons.zoom_in, _ => Icons.perm_media_outlined };
 
-  /// 種類を選んでいるところか(丸いボタンを押すと、横のバーに種類を並べる)。
-  bool _genrePicking = false;
-
   /// 道具のボタンから出すメニュー。
   Future<T?> _toolMenu<T>(BuildContext buttonContext, String id, List<RasqDropdownItem<T>> items) async {
     final box = buttonContext.findRenderObject();
@@ -535,54 +591,15 @@ class _ExEditScreenState extends State<ExEditScreen> {
     return manager.showDropdown<T>(id: id, anchor: box.localToGlobal(Offset.zero) & box.size, dense: true, items: items);
   }
 
-  /// 道具の行 (D-733 → D-736、ユーザー指定 2026-11-27「メディア加工プラグインのボタンとほぼ同じ仕組みで、丸ボタン(第 1 階層、
-  /// ジャンル)は選んだときに横にハイライト」): 左に丸い種類のボタン、右に暗い帯の道具(アイコン + 名前)。丸いボタンを押すと、
-  /// 帯に種類を並べ(いまの種類をハイライト)、選ぶと道具に戻る。
+  /// 道具の行 (D-733 → D-736 → D-756): 最初は種類の丸いボタン(下に名前)を横に並べる。押すと、その丸いボタンの横に角丸の帯で
+  /// 道具(アイコン + 名前)を並べ、帯の逆の端(右)に × ボタン。× か丸いボタンを押すと、種類の並びに戻る。
   Widget _toolbar(BuildContext context, ExEditProject p) {
     final l = context.l10n;
     const accent = Color(0xFF4A90E2);
-    final tools = <_Tool>[
-      if (_genrePicking)
-        for (final g in _toolGenres)
-          _Tool('exedit.genre.$g', _genreIcon(g), _genreLabel(context, g), active: g == _toolGenre, onTap: (_) => setState(() {
-                _toolGenre = g;
-                _genrePicking = false;
-              }))
-      else
-        ...switch (_toolGenre) {
-          'object' => [
-              _Tool('exedit.addFilter', Icons.tune, l.exEditFilter, onTap: (_) => _addFilter()),
-              _Tool('exedit.addShape', Icons.pie_chart_outline, l.exEditShape, onTap: (_) => _addShape()),
-              _Tool('exedit.addGroup', Icons.layers_outlined, l.exEditGroup, onTap: (_) => _addGroup()),
-            ],
-          'scene' => [
-              _Tool('exedit.blur', Icons.blur_on, l.exEditSceneBlur, active: p.blur > 0, onTap: (c) async {
-                final v = await _toolMenu<double>(c, 'exedit.blur.menu', [for (final v in const [0.0, 2.0, 5.0, 10.0]) RasqDropdownItem(v == 0 ? l.exEditBlurOff : '${v.toInt()}', v, checked: _p?.blur == v)]);
-                if (v != null && _p != null) _set(_p!.copyWith(blur: v));
-              }),
-              _Tool('exedit.fps', Icons.speed, '${_fps}fps', onTap: (c) async {
-                final v = await _toolMenu<int>(c, 'exedit.fps.menu', [for (final v in const [24, 30, 60]) RasqDropdownItem('$v fps', v, checked: _fps == v)]);
-                if (v != null) setState(() => _fps = v);
-              }),
-            ],
-          'view' => [
-              _Tool('exedit.zoomOut', Icons.zoom_out, l.exEditZoomOut, onTap: (_) => setState(() => _pxPerSec = math.max(15, _pxPerSec / 1.5))),
-              _Tool('exedit.zoomIn', Icons.zoom_in, l.exEditZoomIn, onTap: (_) => setState(() => _pxPerSec = math.min(400, _pxPerSec * 1.5))),
-            ],
-          _ => [
-              _Tool('exedit.addVideo', Icons.movie_outlined, l.exEditAddVideo, onTap: (_) => _addMedia(ExEditKind.video)),
-              _Tool('exedit.addAudio', Icons.music_note_outlined, l.exEditAddAudio, onTap: (_) => _addMedia(ExEditKind.audio)),
-            ],
-        },
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        // 丸い種類のボタン(下に名前)。
-        GestureDetector(
-          key: const ValueKey('exedit.genre'),
+    Widget circle(String g, {required bool active, required VoidCallback onTap, Key? key}) => GestureDetector(
+          key: key ?? ValueKey('exedit.genre.$g'),
           behavior: HitTestBehavior.opaque,
-          onTap: () => setState(() => _genrePicking = !_genrePicking),
+          onTap: onTap,
           child: SizedBox(
             width: 56,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -592,27 +609,85 @@ class _ExEditScreenState extends State<ExEditScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFF1F2023),
                   shape: BoxShape.circle,
-                  border: Border.all(color: _genrePicking ? accent : Colors.transparent, width: 2),
+                  border: Border.all(color: active ? accent : Colors.transparent, width: 2),
                 ),
-                child: Icon(_genreIcon(_toolGenre), color: _genrePicking ? accent : Colors.white, size: 20),
+                child: Icon(_genreIcon(g), color: active ? accent : Colors.white, size: 20),
               ),
               const SizedBox(height: 2),
-              Text(_genreLabel(context, _toolGenre), style: RasqTypography.caption.copyWith(fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(_genreLabel(context, g), style: RasqTypography.caption.copyWith(fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
             ]),
           ),
+        );
+    final genre = _toolGenre;
+    if (genre == null) {
+      // 高さは道具を出したとき(丸いボタン 40 + 名前、上下 6)と揃える。
+      return SizedBox(
+        height: 68,
+        child: ListView(
+          key: const ValueKey('exedit.genres'),
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          children: [
+            for (final g in _toolGenres) Padding(padding: const EdgeInsets.only(right: 6), child: Center(child: circle(g, active: false, onTap: () => setState(() => _toolGenre = g)))),
+          ],
         ),
+      );
+    }
+    final tools = <_Tool>[
+      ...switch (genre) {
+        'object' => [
+            _Tool('exedit.addFilter', Icons.tune, l.exEditFilter, onTap: (_) => _addFilter()),
+            _Tool('exedit.addShape', Icons.pie_chart_outline, l.exEditShape, onTap: (_) => _addShape()),
+            _Tool('exedit.addGroup', Icons.layers_outlined, l.exEditGroup, onTap: (_) => _addGroup()),
+          ],
+        'scene' => [
+            _Tool('exedit.blur', Icons.blur_on, l.exEditSceneBlur, active: p.blur > 0, onTap: (c) async {
+              final v = await _toolMenu<double>(c, 'exedit.blur.menu', [for (final v in const [0.0, 2.0, 5.0, 10.0]) RasqDropdownItem(v == 0 ? l.exEditBlurOff : '${v.toInt()}', v, checked: _p?.blur == v)]);
+              if (v != null && _p != null) _set(_p!.copyWith(blur: v));
+            }),
+            _Tool('exedit.fps', Icons.speed, '${_fps}fps', onTap: (c) async {
+              final v = await _toolMenu<int>(c, 'exedit.fps.menu', [for (final v in const [24, 30, 60]) RasqDropdownItem('$v fps', v, checked: _fps == v)]);
+              if (v != null) setState(() => _fps = v);
+            }),
+          ],
+        'view' => [
+            _Tool('exedit.zoomOut', Icons.zoom_out, l.exEditZoomOut, onTap: (_) => setState(() => _pxPerSec = math.max(15, _pxPerSec / 1.5))),
+            _Tool('exedit.zoomIn', Icons.zoom_in, l.exEditZoomIn, onTap: (_) => setState(() => _pxPerSec = math.min(400, _pxPerSec * 1.5))),
+          ],
+        _ => [
+            _Tool('exedit.addVideo', Icons.movie_outlined, l.exEditAddVideo, onTap: (_) => _addMedia(ExEditKind.video)),
+            _Tool('exedit.addAudio', Icons.music_note_outlined, l.exEditAddAudio, onTap: (_) => _addMedia(ExEditKind.audio)),
+          ],
+      },
+    ];
+    void back() => setState(() => _toolGenre = null);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        // 選んだ種類の丸いボタン(押すと種類の並びに戻る)。
+        circle(genre, active: true, onTap: back, key: const ValueKey('exedit.genre')),
         const SizedBox(width: 6),
-        // 暗い帯の道具(狭い画面でも全部出せるよう横に送れる)。
+        // 角丸の帯の道具(狭い画面でも全部出せるよう横に送れる)+ 逆の端に ×。
         Expanded(
           child: Container(
             height: 52,
             decoration: BoxDecoration(color: const Color(0xFF1F2023), borderRadius: BorderRadius.circular(12)),
-            child: SingleChildScrollView(
-              key: ValueKey('exedit.tools.${_genrePicking ? 'genres' : _toolGenre}'),
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Row(children: [for (final t in tools) _ToolButton(tool: t, accent: accent)]),
-            ),
+            child: Row(children: [
+              Expanded(
+                child: ListView(
+                  key: ValueKey('exedit.tools.$genre'),
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  children: [for (final t in tools) Center(child: _ToolButton(tool: t, accent: accent))],
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('exedit.tools.close'),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                onPressed: back,
+              ),
+            ]),
           ),
         ),
       ]),
@@ -968,9 +1043,11 @@ class _ExEditScreenState extends State<ExEditScreen> {
       _openEffect = o0.effects.where((e) => e != se).firstOrNull?.id;
       _region = o0.segmentAt(o0.progressAt(_at));
     });
+    final spec = FowSpec(title: _objectTitle(context, o0), cancelText: l.exEditCancel, confirmText: l.exEditOk, confirmMode: FowConfirmMode.confirm, initialHeightFactor: 0.5, maxWidth: 640);
+    final unplace = _placeFow(spec, objectId: id);
     final ok = await manager.showFow<bool>(
       id: 'exedit.object',
-      spec: FowSpec(title: _objectTitle(context, o0), cancelText: l.exEditCancel, confirmText: l.exEditOk, confirmMode: FowConfirmMode.confirm, initialHeightFactor: 0.5, maxWidth: 640),
+      spec: spec,
       builder: (ctx, _) => ValueListenableBuilder<int>(
         valueListenable: _rev,
         builder: (ctx, _, _) {
@@ -983,6 +1060,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
         },
       ),
     );
+    unplace();
     if (!mounted || gen != _panelGen) return;
     setState(() => _panelId = null);
     if (ok != true && !committed && before != null) _set(before);
@@ -1165,7 +1243,32 @@ class _ExEditScreenState extends State<ExEditScreen> {
     }
     final e = o.effects.where((x) => x.id == effectId).firstOrNull;
     if (e == null) return;
-    _set(p.replace(o.withEffect(e.withParam(ps.name, f(e.params[ps.name] ?? ExEditParam(ps.value), o)))));
+    final before = e.params[ps.name] ?? ExEditParam(ps.value);
+    final next = f(before, o);
+    var edited = e.withParam(ps.name, next);
+    // 縦横比の固定 (D-757): 横幅 / 高さを変えたら、もう一方も同じ割合で(始め・制御点・終わりごと)。
+    final sp = _specOf(e.spec);
+    if ((ps.name == 'width' || ps.name == 'height') && (e.params['aspectLock']?.start ?? 0) >= 0.5 && sp != null) {
+      final otherName = ps.name == 'width' ? 'height' : 'width';
+      final os = sp.param(otherName);
+      if (os != null) {
+        final other = e.params[otherName] ?? ExEditParam(os.value);
+        double k(double a, double b) => a.abs() < 1e-9 ? 1 : b / a;
+        double scale(double v, double ratio) => (v * ratio).clamp(os.min, os.max).toDouble();
+        edited = edited.withParam(
+          otherName,
+          other.copyWith(
+            start: scale(other.start, k(before.start, next.start)),
+            end: scale(other.end, k(before.end, next.end)),
+            mids: [
+              for (var i = 0; i < other.mids.length; i++)
+                ExEditKey(other.mids[i].t, scale(other.mids[i].value, i < before.mids.length && i < next.mids.length ? k(before.mids[i].value, next.mids[i].value) : 1), curve: other.mids[i].curve),
+            ],
+          ),
+        );
+      }
+    }
+    _set(p.replace(o.withEffect(edited)));
   }
 
   ExEditParam? _paramOf(String objectId, String? effectId, ExEditParamSpec ps) {
@@ -1285,18 +1388,62 @@ class _ExEditScreenState extends State<ExEditScreen> {
     final modeSpec = specs.where((x) => x.toggle && x.name == 'colorMode').firstOrNull;
     final rgb = modeSpec != null && current(modeSpec).start >= 0.5;
     bool isChannel(String n) => exEditColorTriples.any((t) => t.contains(n));
+    // 出す条件 (D-757): 多角形の大きさの指定(横幅 / 高さ ⇄ 縦横比 + 半径)で出すものを替える。
+    double valueOf(String name) {
+      final s = specs.where((x) => x.name == name).firstOrNull;
+      return s == null ? 0 : current(s).start;
+    }
+
+    final shown = [for (final ps in specs) if (ps.visibleWith(valueOf)) ps];
     return [
-      for (final ps0 in specs)
+      for (final ps0 in shown)
         () {
           if (ps0.toggle) {
             final on = current(ps0).start >= 0.5;
+            final key = effectId == null ? 'exedit.${ps0.name}' : 'exedit.param.$effectId.${ps0.name}';
+            void set(bool v) {
+              if (effectId == null) return;
+              if (ps0.name == 'colorMode') {
+                _toggleColorMode(o.id, effectId, v);
+              } else {
+                _editParam(o.id, effectId, ps0, (_, _) => ExEditParam(v ? 1 : 0));
+              }
+            }
+
+            if (ps0.button) {
+              // 縦横比の固定 (D-757): スイッチでなく、鍵のボタン。
+              final scheme = Theme.of(context).colorScheme;
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: ValueKey(key),
+                  onPressed: effectId == null ? null : () => set(!on),
+                  icon: Icon(on ? Icons.lock : Icons.lock_open, size: 18, color: on ? scheme.primary : scheme.onSurfaceVariant),
+                  label: Text(ps0.labelFor(lang), style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700, color: on ? scheme.primary : scheme.onSurfaceVariant)),
+                ),
+              );
+            }
+            final onText = ps0.onLabelFor(lang), offText = ps0.offLabelFor(lang);
+            if (onText != null && offText != null) {
+              // 「RGB {スイッチ} HSV」(D-757): 選んでいない側は薄く。スイッチは右に倒すと右の名前。
+              final scheme = Theme.of(context).colorScheme;
+              final leftText = ps0.onLeft ? onText : offText, rightText = ps0.onLeft ? offText : onText;
+              final right = ps0.onLeft ? !on : on;
+              TextStyle side(bool active) => RasqTypography.caption.copyWith(fontWeight: FontWeight.w700, color: active ? scheme.onSurface : scheme.onSurface.withValues(alpha: 0.35));
+              return Row(key: ValueKey('$key.row'), children: [
+                SizedBox(width: 88, child: Text(ps0.labelFor(lang), style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis)),
+                Flexible(child: Text(leftText, key: ValueKey('$key.left'), style: side(!right), textAlign: TextAlign.end, maxLines: 2)),
+                Switch(key: ValueKey(key), value: right, onChanged: effectId == null ? null : (v) => set(ps0.onLeft ? !v : v)),
+                Flexible(child: Text(rightText, key: ValueKey('$key.right'), style: side(right), maxLines: 2)),
+              ]);
+            }
             return SwitchListTile(
-              key: ValueKey(effectId == null ? 'exedit.${ps0.name}' : 'exedit.param.$effectId.${ps0.name}'),
+              key: ValueKey(key),
               dense: true,
               contentPadding: EdgeInsets.zero,
               title: Text(ps0.labelFor(lang), style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700)),
               value: on,
-              onChanged: effectId == null ? null : (v) => _toggleColorMode(o.id, effectId, v),
+              onChanged: effectId == null ? null : set,
             );
           }
           final ps = rgb && isChannel(ps0.name) ? exEditRgbSpecFor(ps0) : ps0;
@@ -1347,10 +1494,12 @@ class _ExEditScreenState extends State<ExEditScreen> {
     var genre = 'all';
     var expanded = true;
     String kindLabel(ExEditEffectKind k) => switch (k) { ExEditEffectKind.transform => l.exEditEffectKindTransform, ExEditEffectKind.pixel => l.exEditEffectKindPixel, ExEditEffectKind.shape => l.exEditEffectKindShape };
+    final spec = FowSpec(title: l.exEditAddEffect, cancelText: l.exEditCancel, initialHeightFactor: 0.6, maxWidth: 640);
+    final unplace = _placeFow(spec, objectId: objectId);
     try {
       final picked = await manager.showFow<String>(
         id: 'exedit.effectSearch',
-        spec: FowSpec(title: l.exEditAddEffect, cancelText: l.exEditCancel, initialHeightFactor: 0.6, maxWidth: 640),
+        spec: spec,
         builder: (ctx, handle) => StatefulBuilder(builder: (ctx, setLocal) => ListenableBuilder(listenable: query, builder: (ctx, _) {
           final q = query.text.trim().toLowerCase();
           final genres = <(String, String)>[
@@ -1418,6 +1567,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
       _openEffect = e.id; // 足したものはパラメーターを開いておく
       _set(p.replace(o.copyWith(effects: [...o.effects, e])));
     } finally {
+      unplace();
       query.dispose();
     }
   }
@@ -1457,10 +1607,12 @@ class _ExEditScreenState extends State<ExEditScreen> {
     }
 
     fill();
+    final spec = FowSpec(title: fixed ? ps.labelFor(lang) : l.exEditTransition, cancelText: l.exEditCancel, confirmText: l.exEditOk, confirmMode: FowConfirmMode.confirm, initialHeightFactor: fixed ? 0.3 : 0.6, maxWidth: 640);
+    final unplace = _placeFow(spec, objectId: objectId);
     try {
       final ok = await manager.showFow<bool>(
         id: 'exedit.value',
-        spec: FowSpec(title: fixed ? ps.labelFor(lang) : l.exEditTransition, cancelText: l.exEditCancel, confirmText: l.exEditOk, confirmMode: FowConfirmMode.confirm, initialHeightFactor: fixed ? 0.3 : 0.6, maxWidth: 640),
+        spec: spec,
         builder: (ctx, _) => ValueListenableBuilder<int>(
           valueListenable: _rev,
           builder: (ctx, _, _) => StatefulBuilder(builder: (ctx, setLocal) => ListenableBuilder(listenable: query, builder: (ctx, _) {
@@ -1573,6 +1725,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
       );
       if (mounted && ok != true && before != null) _set(before);
     } finally {
+      unplace();
       query.dispose();
       from.dispose();
       to.dispose();
@@ -1888,4 +2041,29 @@ class _CurvePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CurvePainter old) => old.curve != curve || old.color != color;
+}
+
+/// 2 カラムのときの FOW のカラム (D-755): 既定は右(最後のカラム)。右に置いたパネル([fowWidth] まで、カラムの中央)が [avoid] に
+/// 被るなら、被りの面積が小さいカラムにする(同じなら右)。[fowTop] = パネルの上辺(画面の座標)。
+int exEditFowColumn({required List<FowColumnSlot> slots, required double fowWidth, required double fowTop, required Rect avoid}) {
+  if (slots.length < 2) return 0;
+  double overlap(FowColumnSlot c) {
+    final w = math.min(fowWidth, c.width);
+    final panel = Rect.fromLTRB(c.x + (c.width - w) / 2, fowTop, c.x + (c.width + w) / 2, double.maxFinite);
+    final r = panel.intersect(avoid);
+    return r.width > 0 && r.height > 0 ? r.width * r.height : 0;
+  }
+
+  final right = slots.length - 1;
+  var best = right;
+  var bestArea = overlap(slots[right]);
+  if (bestArea == 0) return right;
+  for (var i = right - 1; i >= 0; i--) {
+    final a = overlap(slots[i]);
+    if (a < bestArea) {
+      best = i;
+      bestArea = a;
+    }
+  }
+  return best;
 }

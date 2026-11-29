@@ -551,9 +551,9 @@ class _ActionTile extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               // リアクションの絵文字 (D-560): リモートの絵文字(`:name@host:`)は、その投稿の reactionEmojis から。
-              child: Wrap(spacing: 4, children: [for (final r in reactions) _Reaction(r, emojis, remote: item.post?.reactionEmojis ?? const {})]),
+              child: Wrap(spacing: 4, children: [for (final r in reactions) _Reaction(r, emojis, remote: item.post?.reactionEmojis ?? const {}, viewer: item.account)]),
             ),
-          if (item.post != null) Padding(padding: const EdgeInsets.only(top: 2), child: RasqRichText(InlineSpans.parse(item.post!.excerpt(l10n), emojis: emojis), style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis)),
+          if (item.post != null) Padding(padding: const EdgeInsets.only(top: 2), child: RasqRichText(InlineSpans.parse(item.post!.excerpt(l10n), emojis: item.post!.emojis.isEmpty ? emojis : {...emojis, ...item.post!.emojis}), style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant), maxLines: 2, overflow: TextOverflow.ellipsis)),
         ]),
       ),
     ]);
@@ -561,10 +561,13 @@ class _ActionTile extends ConsumerWidget {
 }
 
 class _Reaction extends StatelessWidget {
-  const _Reaction(this.r, this.emojis, {this.remote = const {}, this.size = 18});
+  const _Reaction(this.r, this.emojis, {this.remote = const {}, this.size = 18, this.viewer});
   final String r;
   final Map<String, Uri?> emojis;
   final double size;
+
+  /// 通知を受けたアカウント(ほかのサーバーの絵文字を、そのサーバー越しに引く、D-761)。
+  final AccountId? viewer;
 
   /// その投稿のリアクションの絵文字(`name@host` → URL、D-560)。
   final Map<String, Uri> remote;
@@ -576,7 +579,8 @@ class _Reaction extends StatelessWidget {
       // まだ問い合わせていないサーバーの絵文字 (D-703): 問い合わせる(届けば表が替わって描き直す)。ほかのサーバーの絵文字は投稿の reactionEmojis から。
       final bare = code.replaceAll('@.', '');
       if (url == null && !bare.contains('@') && !emojis.containsKey(bare)) InlineSpans.onMissingEmoji?.call(bare, emojis);
-      return url == null ? Text(r, style: RasqTypography.caption) : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, url.toString(), height: size, errorBuilder: (_, _, _) => Text(r, style: RasqTypography.caption));
+      final shown = url ?? remoteEmojiFallbackUrl(code, viewer);
+      return shown == null ? Text(r, style: RasqTypography.caption) : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, shown.toString(), height: size, errorBuilder: (_, _, _) => Text(r, style: RasqTypography.caption));
     }
     // 画像の URL (D-695: プラグインの通知のアイコン)。
     final u = Uri.tryParse(r);
@@ -585,6 +589,18 @@ class _Reaction extends StatelessWidget {
     }
     return Text(r, style: TextStyle(fontSize: size * 0.85, height: 1.15));
   }
+}
+
+/// ほかのサーバーの絵文字の URL (D-761、ユーザー指定 2026-11-29「通知に来た外部鯖の絵文字についてもプレビューを有効に」):
+/// 投稿の reactionEmojis などに URL が無いとき、Misskey 系は受けたサーバーの `/emoji/<name>@<host>.webp`(サーバーが
+/// その絵文字の画像へ送ってくれる)。`name@.`(そのサーバーの絵文字)も同じ道。Misskey 系でなければ null。
+Uri? remoteEmojiFallbackUrl(String code, AccountId? viewer) {
+  if (viewer == null || viewer.kind != SnsKind.misskey || viewer.instance.isEmpty) return null;
+  final at = code.indexOf('@');
+  if (at <= 0) return null;
+  final name = code.substring(0, at), host = code.substring(at + 1);
+  final path = host == '.' || host.isEmpty ? '/emoji/$name.webp' : '/emoji/$name@$host.webp';
+  return Uri.https(viewer.instance, path);
 }
 
 /// 通知の絵文字 (D-695): 閲覧中のサーバーの絵文字に、通知が持ってきた絵文字(プラグインの `emojis`)を重ねる。
@@ -607,7 +623,7 @@ class NotificationLeadIcon extends StatelessWidget {
       key: ValueKey('notif.icon.${item.id}'),
       width: 24,
       height: 24,
-      child: FittedBox(fit: BoxFit.scaleDown, child: _Reaction(custom, emojis, remote: item.post?.reactionEmojis ?? const {}, size: 24)),
+      child: FittedBox(fit: BoxFit.scaleDown, child: _Reaction(custom, emojis, remote: item.post?.reactionEmojis ?? const {}, size: 24, viewer: item.account)),
     );
   }
 }

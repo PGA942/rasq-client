@@ -3708,6 +3708,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiModelsCaption': ['codename', 'ram'],
     'raiModelsCaptionDetail': ['codename', 'label', 'ram'],
     'raiModelsCentralNotConfigured': [],
+    'raiModelsChatgptCaption': [],
+    'raiModelsChatgptPending': [],
+    'raiModelsChatgptSignIn': [],
+    'raiModelsChatgptTitle': [],
     'raiModelsChecksumMismatch': [],
     'raiModelsClose': [],
     'raiModelsCloudLine': ['label', 'params'],
@@ -17571,6 +17575,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get raiModelsCentralNotConfigured => RasqLangOverride.text(localeName, domain, 'raiModelsCentralNotConfigured') ?? base.raiModelsCentralNotConfigured;
+
+  @override
+  String get raiModelsChatgptCaption => RasqLangOverride.text(localeName, domain, 'raiModelsChatgptCaption') ?? base.raiModelsChatgptCaption;
+
+  @override
+  String get raiModelsChatgptPending => RasqLangOverride.text(localeName, domain, 'raiModelsChatgptPending') ?? base.raiModelsChatgptPending;
+
+  @override
+  String get raiModelsChatgptSignIn => RasqLangOverride.text(localeName, domain, 'raiModelsChatgptSignIn') ?? base.raiModelsChatgptSignIn;
+
+  @override
+  String get raiModelsChatgptTitle => RasqLangOverride.text(localeName, domain, 'raiModelsChatgptTitle') ?? base.raiModelsChatgptTitle;
 
   @override
   String get raiModelsChecksumMismatch => RasqLangOverride.text(localeName, domain, 'raiModelsChecksumMismatch') ?? base.raiModelsChecksumMismatch;

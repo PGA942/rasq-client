@@ -12744,6 +12744,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiDiagRetry3d => '再次尝试 3D';
 
   @override
+  String get raiModelsChatgptTitle => 'ChatGPT';
+
+  @override
+  String get raiModelsChatgptCaption =>
+      '使用 ChatGPT 账号登录后，RAi 会用 ChatGPT 的模型回答。';
+
+  @override
+  String get raiModelsChatgptSignIn => 'Sign in with ChatGPT';
+
+  @override
+  String get raiModelsChatgptPending => '暂时无法使用（尚未向提供方申请）';
+
+  @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {
     return '“$area”中没有名为“$key”的设置（现有：$keys）';
   }
@@ -35231,6 +35244,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get raiDiagRetry3d => '再次嘗試 3D';
+
+  @override
+  String get raiModelsChatgptTitle => 'ChatGPT';
+
+  @override
+  String get raiModelsChatgptCaption =>
+      '使用 ChatGPT 帳號登入後，RAi 會用 ChatGPT 的模型回答。';
+
+  @override
+  String get raiModelsChatgptSignIn => 'Sign in with ChatGPT';
+
+  @override
+  String get raiModelsChatgptPending => '暫時無法使用（尚未向提供方申請）';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {

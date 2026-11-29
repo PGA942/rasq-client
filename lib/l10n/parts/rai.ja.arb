@@ -208,5 +208,13 @@
   "raiDiagEmbedding": "埋め込みモデル: {phase}({message})",
   "@raiDiagEmbedding": {"description": "phase は状態の名前(ready など、そのまま)、message は理由", "placeholders": {"phase": {"type": "String"}, "message": {"type": "String"}}},
   "raiDiagEmpty": "記録された失敗はありません",
-  "raiDiagRetry3d": "3D をもう一度試す"
+  "raiDiagRetry3d": "3D をもう一度試す",
+  "raiModelsChatgptTitle": "ChatGPT",
+  "@raiModelsChatgptTitle": {"description": "RAi のモデルの一覧のクラウドの欄: ChatGPT のタイルの見出し(D-764)"},
+  "raiModelsChatgptCaption": "ChatGPT のアカウントでサインインすると、RAi が ChatGPT のモデルで答えます。",
+  "@raiModelsChatgptCaption": {"description": "ChatGPT のタイルの説明(D-764)"},
+  "raiModelsChatgptSignIn": "Sign in with ChatGPT",
+  "@raiModelsChatgptSignIn": {"description": "ChatGPT でサインインするボタン(名前はそのまま英語、D-764)"},
+  "raiModelsChatgptPending": "まだ使えません(提供元への申請の前です)",
+  "@raiModelsChatgptPending": {"description": "ChatGPT でサインインを押したときの知らせ(未申請、D-764)"}
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 
+import '../../app/feature_flags.dart' show featureFlagsProvider;
 import '../../app/providers.dart';
 import 'rai_embedding_model.dart';
 import 'rai_layout.dart';
@@ -70,6 +71,8 @@ class RaiModelsBody extends ConsumerWidget {
       _EmbeddingTile(ram: ram, model: emojiVisionModelProvider, status: emojiVisionStatusProvider, tag: 'emojiVision', readyNote: context.l10n.raiModelsEmojiVisionReady, idleNote: context.l10n.raiModelsEmojiVisionIdle),
       RasqSectionHeader(title: context.l10n.raiModelsSectionCloud, topMargin: RasqSpacing.md),
       const _ServerTile(),
+      // Sign in with ChatGPT (D-764): 提供元への申請が済むまで、フラグで隠す。
+      if (ref.watch(featureFlagsProvider).chatgptSignIn) const _ChatgptTile(),
       for (final m in raiCloudModelSpecs) _tile(context, ref, m, llm: llm, st: st, ram: ram, guard: guard, manager: manager),
       const SizedBox(height: RasqSpacing.sm),
       RasqCaption(context.l10n.raiModelsCompletionCaption, detail: context.l10n.raiModelsCompletionCaptionDetail, padding: EdgeInsets.zero),
@@ -227,6 +230,35 @@ class _EmbeddingTile extends ConsumerWidget {
 
 /// ローカル推論サーバー (D-216): OpenAI 互換の URL(…/v1)とモデル名。端末内モデルが失敗 / 無応答のとき、
 /// 質問と近かったリファレンスを添えて渡す。設定エリア `rai`。
+/// 「Sign in with ChatGPT」のタイル (D-764)。まだ申請の前なので、押しても知らせを出すだけ(サインインの流れは申請のあとで)。
+class _ChatgptTile extends StatelessWidget {
+  const _ChatgptTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    return Container(
+      key: const ValueKey('rai.chatgpt.tile'),
+      margin: const EdgeInsets.only(bottom: RasqSpacing.sm),
+      padding: const EdgeInsets.all(RasqSpacing.md),
+      decoration: BoxDecoration(color: scheme.surfaceContainerHighest.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(RasqSizes.radiusMd)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l.raiModelsChatgptTitle, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: RasqSpacing.xs),
+        Text(l.raiModelsChatgptCaption, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+        const SizedBox(height: RasqSpacing.sm),
+        FilledButton(
+          key: const ValueKey('rai.chatgpt.signIn'),
+          onPressed: () => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(l.raiModelsChatgptPending))),
+          style: FilledButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white, minimumSize: const Size(0, 36)),
+          child: Text(l.raiModelsChatgptSignIn),
+        ),
+      ]),
+    );
+  }
+}
+
 class _ServerTile extends ConsumerStatefulWidget {
   const _ServerTile();
   @override

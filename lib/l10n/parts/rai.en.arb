@@ -146,5 +146,9 @@
   "raiDiagLlm": "On-device LLM: {phase} ({message})",
   "raiDiagEmbedding": "Embedding model: {phase} ({message})",
   "raiDiagEmpty": "No recorded failures",
-  "raiDiagRetry3d": "Try 3D again"
+  "raiDiagRetry3d": "Try 3D again",
+  "raiModelsChatgptTitle": "ChatGPT",
+  "raiModelsChatgptCaption": "Sign in with your ChatGPT account to let RAi answer with ChatGPT models.",
+  "raiModelsChatgptSignIn": "Sign in with ChatGPT",
+  "raiModelsChatgptPending": "Not available yet (we haven't applied to the provider yet)"
 }

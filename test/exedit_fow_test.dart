@@ -283,18 +283,27 @@ void main() {
     expect(bars, findsNWidgets(3));
   });
 
-  testWidgets('道具: 丸いボタンで種類を横に並べ(いまの種類をハイライト)、選ぶと道具に', (tester) async {
+  testWidgets('道具 (D-756): 最初は種類の丸いボタンの横の並び、押すと角丸の帯に道具と逆の端に ×、× で並びに戻る', (tester) async {
     await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1]));
-    expect(find.byKey(const ValueKey('exedit.addVideo')), findsOneWidget);
-    expect(find.byKey(const ValueKey('exedit.addShape')), findsNothing);
+    expect(find.byKey(const ValueKey('exedit.genres')), findsOneWidget);
+    expect(find.byKey(const ValueKey('exedit.addVideo')), findsNothing, reason: '最初は種類だけ');
     for (final (g, key) in [('object', 'exedit.addShape'), ('scene', 'exedit.blur'), ('view', 'exedit.zoomIn'), ('media', 'exedit.addAudio')]) {
-      await tester.tap(find.byKey(const ValueKey('exedit.genre')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('exedit.genre.media')), findsOneWidget, reason: '種類を並べる');
       await tester.tap(find.byKey(ValueKey('exedit.genre.$g')));
       await tester.pumpAndSettle();
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: g);
+      expect(find.byKey(const ValueKey('exedit.genres')), findsNothing);
+      final close = tester.getCenter(find.byKey(const ValueKey('exedit.tools.close')));
+      expect(close.dx, greaterThan(tester.getCenter(find.byKey(const ValueKey('exedit.genre'))).dx), reason: '× は丸いボタンの逆の端');
+      await tester.tap(find.byKey(const ValueKey('exedit.tools.close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('exedit.genres')), findsOneWidget);
     }
+    // 丸いボタンを押しても戻る。
+    await tester.tap(find.byKey(const ValueKey('exedit.genre.view')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exedit.genre')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('exedit.genres')), findsOneWidget);
   });
 
   testWidgets('既定のパラメーター (D-744): 透明度は効果と同じ行(トランジションで変化)、音量は値だけ(トランジションを出さない)', (tester) async {

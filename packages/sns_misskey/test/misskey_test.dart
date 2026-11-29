@@ -29,6 +29,12 @@ Map<String, Object?> note(String id, {String? text = 'hello :blobcat:', Map<Stri
     };
 
 void main() {
+  test('MiAuth のトークンの名前 (D-762): 無指定なら RASQ_yymmdd_<英単語>、指定すればそれ', () {
+    final url = MiAuthFlow(host: 'misskey.example', pluginId: 'p', permissions: const ['read:account']).url;
+    expect(url.queryParameters['name'], matches(RegExp(r'^RASQ_\d{6}_[a-z]+$')));
+    expect(MiAuthFlow(host: 'misskey.example', pluginId: 'p', permissions: const [], appName: 'X').url.queryParameters['name'], 'X');
+  });
+
   group('mappers', () {
     test('note → Post with media, poll, counts', () {
       final p = MisskeyMappers.note(

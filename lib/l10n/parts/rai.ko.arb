@@ -146,5 +146,9 @@
   "raiDiagLlm": "기기 내 LLM: {phase}({message})",
   "raiDiagEmbedding": "임베딩 모델: {phase}({message})",
   "raiDiagEmpty": "기록된 실패가 없습니다",
-  "raiDiagRetry3d": "3D 다시 시도"
+  "raiDiagRetry3d": "3D 다시 시도",
+  "raiModelsChatgptTitle": "ChatGPT",
+  "raiModelsChatgptCaption": "ChatGPT 계정으로 로그인하면 RAi가 ChatGPT 모델로 답합니다.",
+  "raiModelsChatgptSignIn": "Sign in with ChatGPT",
+  "raiModelsChatgptPending": "아직 사용할 수 없습니다(제공처에 신청하기 전입니다)"
 }

@@ -25,11 +25,26 @@ enum ExEditShader { edge, noise }
 /// パラメーターの宣言。
 @immutable
 class ExEditParamSpec {
-  const ExEditParamSpec(this.name, {required this.label, this.min = 0, this.max = 1, this.value = 0, this.integer = false, this.toggle = false, this.typedLimit});
+  const ExEditParamSpec(this.name, {required this.label, this.min = 0, this.max = 1, this.value = 0, this.integer = false, this.toggle = false, this.typedLimit, this.onLabel, this.offLabel, this.onLeft = false, this.button = false, this.when});
   final String name;
 
   /// 切り替えのスイッチ(0 / 1。例: 色を RGB で指定、D-749)。スライダーでなくスイッチで出し、変化させない。
   final bool toggle;
+
+  /// スイッチの両側の名前 (D-757、ユーザー指定 2026-11-29「『RGB {スイッチ} HSV』(無効な方は薄く表示)」): 1 のときの名前と
+  /// 0 のときの名前。[onLeft] なら 1 の名前が左(スイッチを左に倒すと 1)。無ければ [label] の 1 行のスイッチ。
+  final Map<String, String>? onLabel;
+  final Map<String, String>? offLabel;
+  final bool onLeft;
+
+  /// スイッチでなくボタン(押すたびに 0 / 1。例: 縦横比の固定〔鍵のアイコン〕、D-757)。[toggle] と合わせて使う。
+  final bool button;
+
+  /// 出す条件 (D-757): ほかのパラメーターの値(丸めた整数)がすべてこの通りのときだけ出す。null = いつも。
+  final Map<String, int>? when;
+
+  /// [values] の今の値で、このパラメーターを出すか。
+  bool visibleWith(double Function(String name) values) => when == null || when!.entries.every((e) => values(e.key).round() == e.value);
 
   /// 手で打つとスライダーの範囲を超えられる上限(±、0.1 刻み。int16 ÷ 10 = 3276.7、D-749)。null = スライダーの範囲まで。
   final double? typedLimit;
@@ -42,6 +57,10 @@ class ExEditParamSpec {
   final bool integer;
 
   String labelFor(String lang) => label[lang] ?? label['ja'] ?? label['en'] ?? name;
+
+  static String _of(Map<String, String> m, String lang) => m[lang] ?? m['ja'] ?? m['en'] ?? '';
+  String? onLabelFor(String lang) => onLabel == null ? null : _of(onLabel!, lang);
+  String? offLabelFor(String lang) => offLabel == null ? null : _of(offLabel!, lang);
 }
 
 /// 効果の宣言(組み込み / プラグイン)。

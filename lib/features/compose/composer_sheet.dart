@@ -1858,25 +1858,25 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   /// 投稿するアカウントで MFM を使えるか(Misskey 系。RASQ 指定は装飾を送れない)。
   bool get _mfmOn => !_rasqTarget && (_effectivePostAs?.account ?? ref.read(currentAccountProvider))?.kind == SnsKind.misskey;
 
-  static final _mfmTyping = RegExp(r'\$\[([a-z0-9]*)$');
-
   void _updateMfmHits() {
     final v = _text.value;
     final caret = v.selection.isValid ? v.selection.start : v.text.length;
-    final m = _mfmOn ? _mfmTyping.firstMatch(v.text.substring(0, caret)) : null;
-    final hits = m == null ? const <MfmFn>[] : [for (final f in mfmFunctions) if (f.name.startsWith(m.group(1)!)) f].take(12).toList();
+    final q = _mfmOn ? mfmPredictAt(v.text, caret, functions: mfmFunctions, markup: mfmMarkupFunctions) : null;
+    final hits = q?.hits ?? const <MfmFn>[];
     if (hits.length != _mfmHits.length || !hits.every((f) => _mfmHits.any((g) => g.name == f.name))) setState(() => _mfmHits = hits);
   }
 
-  /// 打っている途中の `$[…` を `$[name ` にして、閉じの `]` をカーソルの後ろに置く。
+  /// 打っている途中の `$…` / `$[…` を置き換える: 関数なら `$[name ` にして閉じの `]` をカーソルの後ろに、書式(`**` など、
+  /// D-760)なら前と後ろの印のあいだにカーソル。
   void _applyMfm(MfmFn fn) {
     final v = _text.value;
     final caret = v.selection.isValid ? v.selection.start : v.text.length;
-    final m = _mfmTyping.firstMatch(v.text.substring(0, caret));
-    if (m == null) return;
-    final head = '\$[${fn.name} ';
-    final text = v.text.replaceRange(m.start, caret, '$head]');
-    _text.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: m.start + head.length));
+    final q = mfmPredictAt(v.text, caret, functions: mfmFunctions, markup: mfmMarkupFunctions);
+    if (q == null) return;
+    final head = fn.prefix ?? '\$[${fn.name} ';
+    final tail = fn.prefix == null ? ']' : fn.suffix ?? '';
+    final text = v.text.replaceRange(q.start, caret, '$head$tail');
+    _text.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: q.start + head.length));
     setState(() => _mfmHits = const []);
     _focus.requestFocus();
   }
@@ -2870,6 +2870,25 @@ enum _CloseChoice { overwrite, saveNew, discard }
 /// [caret] の直前で打っている途中のハッシュタグ (D-475): `(# の位置, # のあとの文字)`。考え方は [mentionQueryAt] と同じ。
 /// - `#` のあとは、空白 / `#` / `@` と、文の区切りの記号(、。,.!?! ?)「」())以外。
 /// - `#` の前は、行頭 / 空白 / 日本語の文字 / 記号。英数字・`&`・`/` の直後は拾わない(`C#`、`&#123;`、URL の `#frag`)。
+/// MFM の予測 (D-692 → D-760、ユーザー指定 2026-11-29「ハッシュタグと同じ感じで MFM も予測する」): キャレットの直前の
+/// `$…`(`#…` と同じく、`$` だけでも出す)か `$[…`。打った文字は関数の名前の頭か、説明(「ゆれる」など)に含まれるもの。
+/// `[` を打っていなければ、`**` などの書式([markup])も名前 / 説明で引く。`$` の前が英数字(`US$` など)なら出さない。
+/// 戻り = (`$` の位置, 候補 12 件まで)。打っていなければ null。
+({int start, List<MfmFn> hits})? mfmPredictAt(String text, int caret, {required List<MfmFn> functions, List<MfmFn> markup = const []}) {
+  final before = text.substring(0, caret.clamp(0, text.length));
+  final m = RegExp(r'(?<![A-Za-z0-9_$])\$(\[?)([^\s\[\]$]*)$').firstMatch(before);
+  if (m == null) return null;
+  final bracket = m.group(1)!.isNotEmpty;
+  final q = m.group(2)!;
+  final lower = q.toLowerCase();
+  bool hit(MfmFn f) => f.name.toLowerCase().startsWith(lower) || (q.isNotEmpty && f.description.toLowerCase().contains(lower));
+  final hits = [
+    for (final f in functions) if (hit(f)) f,
+    if (!bracket && q.isNotEmpty) for (final f in markup) if (hit(f)) f,
+  ].take(12).toList();
+  return (start: m.start, hits: hits);
+}
+
 (int, String)? hashtagQueryAt(String text, int caret) {
   if (caret < 0 || caret > text.length) return null;
   final m = RegExp(r'(?:^|[^A-Za-z0-9_&/#])#([^\s#@、。,.!?！？「」()（）]*)$').firstMatch(text.substring(0, caret)); // l10n-ignore

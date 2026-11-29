@@ -23,6 +23,11 @@ void main() {
       await tester.pump();
       expect(find.text('センシティブな可能性のあるメディアです'), findsNothing);
     });
+
+    testWidgets('横に並べる(詰めない)ときの高さは 208(D-759、前の 1.3 倍)', (tester) async {
+      await tester.pumpWidget(wrap(RasqMediaGrid(items: items(3), arrangement: RasqMediaArrangement.horizontal)));
+      expect(tester.getSize(find.byKey(const ValueKey('media.arranged.horizontal'))).height, 208);
+    });
   });
 
   group('RasqActionButton', () {

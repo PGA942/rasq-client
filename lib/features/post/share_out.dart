@@ -92,6 +92,10 @@ Uri? shareQrUrl(Uri? central) => central == null ? null : Uri(scheme: central.sc
 /// 投稿の QR に入れる URL (D-741): その投稿の SNS のページ(RASQ の Central ではない)。
 Uri postShareQrUrl(Post post) => postWebUrl(post);
 
+/// プロフィールの QR に入れる URL (D-763、ユーザー指定 2026-11-29「一旦プロフィール共有の QR も URL 先をそのインスタンスの
+/// URL に」): その人のプロフィールの SNS のページ(無ければ `https://<インスタンス>/@<ハンドル>`)。
+Uri profileShareQrUrl(UserProfile p) => p.profileUrl ?? Uri.https(p.summary.account.instance, '/@${p.summary.handle}');
+
 /// 投稿を他のアプリで共有する FOW。見本は [PostShareCard](左に QR、アクションバーの右端に「Share by RASQ」、D-612)。
 Future<void> showExternalPostShare(WidgetRef ref, Post post, {int column = 0}) {
   if (!canShareExternally(post)) return Future.value();
@@ -136,7 +140,8 @@ Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {Accou
     text: externalProfileShareText(profile),
     textOnly: externalProfileShareText(profile, url: _webLink(ref, RasqOpenTarget.ofUser(profile.summary))),
     check: () async => account == null ? RepostVerdict.unknown : policy.ofUser(account, profile.summary),
-    preview: (qr) => ProfileShareCard(profile: profile, avatarRounded: avatarRounded, qr: qr),
+    // プロフィールの QR も RASQ でなく、その人のインスタンスのページ (D-763)。
+    preview: (_) => ProfileShareCard(profile: profile, avatarRounded: avatarRounded, qr: profileShareQrUrl(profile)),
   );
 }
 

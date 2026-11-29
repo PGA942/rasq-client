@@ -71,6 +71,18 @@ void main() {
     expect(sq.contains(const Offset(5, 5)), isTrue);
   });
 
+  test('多角形の大きさ (D-757): 横幅 / 高さ、または縦横比 + 半径(長い方を半径に)', () {
+    expect(exEditPolygonRadii(const {}, 100), (35.0, 35.0), reason: '既定は横幅 = 高さ = 0.7(半径 0.35 と同じ)');
+    expect(exEditPolygonRadii(const {'width': 1, 'height': 0.5}, 100), (50.0, 25.0));
+    expect(exEditPolygonRadii(const {'sizeMode': 1, 'radius': 0.4, 'aspect': 2}, 100), (40.0, 20.0));
+    expect(exEditPolygonRadii(const {'sizeMode': 1, 'radius': 0.4, 'aspect': 0.5}, 100), (20.0, 40.0));
+    final poly = exEditShapeSpecs.firstWhere((x) => x.id == 'polygon');
+    double v(String n) => n == 'sizeMode' ? 0 : 0;
+    expect(poly.param('radius')!.visibleWith(v), isFalse);
+    expect(poly.param('width')!.visibleWith(v), isTrue);
+    expect(poly.param('aspectLock')!.button, isTrue);
+  });
+
   test('色域オーバーライド: 既定は何も変えない。上書きの色・最大色域・グループの透明度', () {
     final id = exEditColorOverrideMatrix(const {});
     expect([id[0], id[6], id[12], id[18]], [1.0, 1.0, 1.0, 1.0]);
@@ -120,6 +132,15 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('exedit.shapeType.polygon')));
       await tester.pumpAndSettle();
       expect(find.text('角の数'), findsOneWidget);
+      // 多角形の大きさ (D-757): 既定は横幅 / 高さ(半径は出さない)。スイッチで縦横比 + 半径に。
+      expect(find.byKey(const ValueKey('exedit.param.f.width.value')), findsOneWidget);
+      expect(find.byKey(const ValueKey('exedit.param.f.radius.value')), findsNothing);
+      final sizeMode = find.byKey(const ValueKey('exedit.param.f.sizeMode'));
+      await reveal(tester, sizeMode);
+      await tester.tap(sizeMode);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('exedit.param.f.width.value')), findsNothing);
+      expect(find.byKey(const ValueKey('exedit.param.f.aspect.value')), findsOneWidget);
       final radius = find.byKey(const ValueKey('exedit.param.f.radius.value'));
       await reveal(tester, radius);
       expect(find.descendant(of: radius, matching: find.text('0.30')), findsOneWidget, reason: '半径を引き継ぐ');
@@ -127,9 +148,13 @@ void main() {
       // 色: HSV(200, 75, 95)→ RGB。
       final toggle = find.byKey(const ValueKey('exedit.param.f.colorMode'));
       await reveal(tester, toggle);
+      // 「RGB {スイッチ} HSV」(D-757): 選んでいない側は薄い。
+      double alphaOf(String side) => tester.widget<Text>(find.byKey(ValueKey('exedit.param.f.colorMode.$side'))).style!.color!.a;
+      expect(alphaOf('left'), lessThan(alphaOf('right')), reason: 'HSV(右)を選んでいる');
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(find.text('赤 R'), findsOneWidget);
+      expect(alphaOf('left'), greaterThan(alphaOf('right')), reason: 'RGB(左)に');
       final (r, g, b) = exEditHsvToRgb(200, 75, 95);
       final c1 = find.byKey(const ValueKey('exedit.param.f.c1.value'));
       await reveal(tester, c1);
@@ -148,6 +173,28 @@ void main() {
       await tester.tap(find.text('OK').last);
       await tester.pumpAndSettle();
       expect(find.descendant(of: rot, matching: find.text('3276.7')), findsOneWidget);
+    });
+
+    testWidgets('多角形の比率の固定 (D-757): 鍵のボタンを押すと、横幅を変えたら高さも同じ割合で', (tester) async {
+      const poly = ExEditObject(id: 's', kind: ExEditKind.shape, layer: 0, start: Duration.zero, length: Duration(seconds: 4), name: '図形', effects: [ExEditEffect(id: 'f', spec: 'polygon', params: {'width': ExEditParam(0.8), 'height': ExEditParam(0.4)})]);
+      await pump(tester, [poly]);
+      await tester.tap(find.byKey(const ValueKey('exedit.object.s')));
+      await tester.pumpAndSettle();
+      final lock = find.byKey(const ValueKey('exedit.param.f.aspectLock'));
+      await reveal(tester, lock);
+      await tester.tap(lock);
+      await tester.pumpAndSettle();
+      final width = find.byKey(const ValueKey('exedit.param.f.width.value'));
+      await reveal(tester, width, delta: -200);
+      await tester.tap(width);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('exedit.value.from')), '1.6');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK').last);
+      await tester.pumpAndSettle();
+      final height = find.byKey(const ValueKey('exedit.param.f.height.value'));
+      await reveal(tester, height);
+      expect(find.descendant(of: height, matching: find.text('0.80')), findsOneWidget, reason: '0.4 × 2');
     });
 
     testWidgets('グループ制御: 配下のレイヤーに灰色の場所。移動と色域オーバーライドはグループにだけ', (tester) async {

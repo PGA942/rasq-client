@@ -146,5 +146,9 @@
   "raiDiagLlm": "裝置端 LLM:{phase}({message})",
   "raiDiagEmbedding": "嵌入模型：{phase}({message})",
   "raiDiagEmpty": "沒有記錄的失敗",
-  "raiDiagRetry3d": "再次嘗試 3D"
+  "raiDiagRetry3d": "再次嘗試 3D",
+  "raiModelsChatgptTitle": "ChatGPT",
+  "raiModelsChatgptCaption": "使用 ChatGPT 帳號登入後，RAi 會用 ChatGPT 的模型回答。",
+  "raiModelsChatgptSignIn": "Sign in with ChatGPT",
+  "raiModelsChatgptPending": "暫時無法使用（尚未向提供方申請）"
 }

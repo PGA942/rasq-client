@@ -77,7 +77,9 @@ void main() {
     await tester.pumpAndSettle();
     final expanded = tester.getRect(find.byKey(viewerPanelKey)).height;
     expect(expanded, greaterThan(collapsed + 100));
-    await tester.tapAt(const Offset(180, 120)); // バリア(展開中だけ)
+    // 面のタップで畳む (D-753: バリアは張らない。ダブルタップの拡大を待つぶん、少し進める)。
+    await tester.tapAt(const Offset(180, 120));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byKey(viewerPanelKey)).height, lessThan(expanded - 100));
     // 次のページへ(画像)→ 動画の操作は消え、戻ると動画ページは生きている。

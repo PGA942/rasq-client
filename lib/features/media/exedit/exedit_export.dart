@@ -52,7 +52,37 @@ Map<String, List<(int, Duration)>> exEditFramePlan(ExEditProject p, List<Duratio
     if (o.kind != ExEditKind.video || o.path == null) continue;
     for (var i = 0; i < times.length; i++) {
       final t = times[i];
-      if (o.start <= t && t < o.end) out.putIfAbsent(o.id, () => []).add((i, exEditSourceTime(o, t, curves: curves)));
+      if (o.start <= t && t < o.end) out.putIfAbsent(o.id, () => []).add((i, exEditClampSource(o, exEditSourceTime(o, t, curves: curves))));
+    }
+  }
+  return out;
+}
+
+/// 素材の時刻を素材の中に収める (D-754): 素材の長さ(入れ物の長さ)は映像より少し長いことがあり、端ちょうどの
+/// フレームは取れない(iOS は時刻の誤差 0 で取る)。終わりの [exEditSourceTailGuard] 手前までにする。
+const exEditSourceTailGuard = Duration(milliseconds: 50);
+
+Duration exEditClampSource(ExEditObject o, Duration t) {
+  if (t < Duration.zero) return Duration.zero;
+  final len = o.sourceLength;
+  if (len == null || len <= exEditSourceTailGuard) return t;
+  final last = len - exEditSourceTailGuard;
+  return t > last ? last : t;
+}
+
+/// 取れなかったフレームを埋める (D-754、ユーザー指摘 2026-11-29「動画オブジェクトのせいで書き出せない」)。
+/// 素材のフレーム取りは、取れなかった時刻を空のデータで返す(iOS / Android とも)。そのまま画像として読むと書き出し
+/// ごと失敗するので: 同じ塊の直前のフレーム → 直後のフレーム → 前の塊の最後のフレーム([carry])の順に借りる。
+/// どれも無ければ null(そのフレームではそのオブジェクトを描かない)。
+List<Uint8List?> exEditFillMissingFrames(List<Uint8List> shots, {Uint8List? carry}) {
+  final out = <Uint8List?>[for (final b in shots) b.isEmpty ? null : b];
+  Uint8List? prev = carry;
+  final firstGood = out.firstWhere((b) => b != null, orElse: () => null);
+  for (var i = 0; i < out.length; i++) {
+    if (out[i] != null) {
+      prev = out[i];
+    } else {
+      out[i] = prev ?? firstGood;
     }
   }
   return out;
@@ -92,6 +122,8 @@ Future<File> exportExEditFrames({
   final stamp = DateTime.now().microsecondsSinceEpoch;
   final dir = Directory('${workDir.path}/exedit-$stamp')..createSync(recursive: true);
   final chunks = <String>[];
+  // オブジェクトごとの、最後に取れた素材のフレーム(次の塊の頭が取れなかったときに借りる、D-754)。
+  final lastShot = <String, Uint8List>{};
   try {
     for (var from = Duration.zero; from < total; from += const Duration(seconds: exEditChunkSeconds)) {
       // 止めたら (D-747) 次の塊から先は作らない。
@@ -111,10 +143,18 @@ Future<File> exportExEditFrames({
           timestamps: [for (final (_, t) in e.value) t],
           outputFormat: pve.ThumbnailFormat.jpeg,
         ));
-        for (var k = 0; k < shots.length && k < e.value.length; k++) {
-          final codec = await ui.instantiateImageCodec(shots[k]);
-          frames[e.value[k].$1][o.id] = (await codec.getNextFrame()).image;
-          codec.dispose();
+        final filled = exEditFillMissingFrames(shots, carry: lastShot[o.id]);
+        for (var k = 0; k < filled.length && k < e.value.length; k++) {
+          final bytes = filled[k];
+          if (bytes == null) continue;
+          try {
+            final codec = await ui.instantiateImageCodec(bytes);
+            frames[e.value[k].$1][o.id] = (await codec.getNextFrame()).image;
+            codec.dispose();
+            lastShot[o.id] = bytes;
+          } catch (err) {
+            debugPrint('exedit: frame ${o.id}@${e.value[k].$2.inMilliseconds}ms $err');
+          }
         }
       }
       // 1 フレームずつ描いて PNG に。

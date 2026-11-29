@@ -1,0 +1,30 @@
+import 'dart:typed_data';
+import 'dart:ui' show Size;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/features/media/exedit/exedit_export.dart';
+import 'package:rasq_client/features/media/exedit/exedit_model.dart';
+
+// D-754: 動画のオブジェクトがあると書き出せない(ユーザー指摘 2026-11-29)。素材のフレーム取りは取れなかった時刻を
+// 空のデータで返すので、前後のフレームで埋める。端ちょうどの時刻は取れないので、素材の終わりの少し手前に収める。
+void main() {
+  Uint8List b(int v) => Uint8List.fromList([v]);
+
+  test('空のフレームは直前 → 直後 → 前の塊の最後の順に借りる', () {
+    expect(exEditFillMissingFrames([b(1), Uint8List(0), b(3)]), [b(1), b(1), b(3)]);
+    expect(exEditFillMissingFrames([Uint8List(0), b(2)]), [b(2), b(2)], reason: '頭が取れなければ直後');
+    expect(exEditFillMissingFrames([Uint8List(0), b(2)], carry: b(9)), [b(9), b(2)], reason: '前の塊の最後があればそれ');
+    expect(exEditFillMissingFrames([Uint8List(0), Uint8List(0)]), [null, null], reason: '何も無ければ描かない');
+  });
+
+  test('素材の時刻は素材の終わりの少し手前まで', () {
+    const o = ExEditObject(id: 'v', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: Duration(seconds: 2), path: '/v.mp4', sourceLength: Duration(seconds: 2));
+    final p = ExEditProject(canvas: const Size(1280, 720), objects: [o]);
+    final plan = exEditFramePlan(p, exEditFrameTimes(Duration.zero, const Duration(seconds: 2), 30));
+    final last = plan['v']!.last.$2;
+    expect(last, lessThanOrEqualTo(const Duration(seconds: 2) - exEditSourceTailGuard));
+    expect(plan['v']!.first.$2, Duration.zero);
+    expect(exEditClampSource(o, const Duration(seconds: 5)), const Duration(seconds: 2) - exEditSourceTailGuard);
+    expect(exEditClampSource(o, const Duration(milliseconds: -3)), Duration.zero);
+  });
+}
