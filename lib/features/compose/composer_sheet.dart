@@ -34,6 +34,7 @@ import '../nodeprog/tl_components.dart';
 import '../settings/settings_dsl.dart';
 import '../../l10n/l10n.dart';
 import 'composer_learning.dart';
+import 'composer_tool_order.dart';
 import 'compose_providers.dart';
 export 'compose_providers.dart' show ComposerInitialFile;
 import 'account_select.dart';
@@ -1943,85 +1944,6 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     return const [];
   }
 
-  /// 道具の並び替え (D-779): ツールバーの並び替えのボタンにつながった FOW で、つまんで動かす。元の並びに戻せる。
-  Future<void> _openToolReorder() async {
-    final l = context.l10n;
-    final store = ref.read(settingsAreaProvider(composerPrefsArea).notifier);
-    var order = composerToolOrder((ref.read(settingsAreaProvider(composerPrefsArea)).value ?? const {})['toolOrder']);
-    String label(String id) => switch (id) {
-          'camera' => l.composeToolCamera,
-          'image' => l.composeToolImage,
-          'video' => l.composeToolVideo,
-          'cw' => l.composeToolCw,
-          'poll' => l.composeToolPoll,
-          'emoji' => l.composeToolEmoji,
-          'textPlugins' => l.composeToolTextPlugins,
-          'mfm' => l.composeToolDecoration,
-          'preview' => l.composePreview,
-          _ => l.composeToolOptions,
-        };
-    IconData icon(String id) => switch (id) {
-          'camera' => Icons.photo_camera_outlined,
-          'image' => Icons.image_outlined,
-          'video' => Icons.videocam_outlined,
-          'cw' => Icons.visibility_outlined,
-          'poll' => Icons.poll_outlined,
-          'emoji' => Icons.emoji_emotions_outlined,
-          'textPlugins' => Icons.extension_outlined,
-          'mfm' => Icons.code,
-          'preview' => Icons.preview_outlined,
-          _ => Icons.public,
-        };
-    await ref.read(overlayManagerProvider).showFow<void>(
-      id: 'composer.toolReorder',
-      ownerId: _ownerId,
-      spec: FowSpec(title: l.composeToolReorder, cancelText: MaterialLocalizations.of(context).closeButtonTooltip, columnIndex: _column, initialHeightFactor: 0.6),
-      builder: (ctx, _) => StatefulBuilder(
-        builder: (ctx, setLocal) => Material(
-          type: MaterialType.transparency,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 4, RasqSpacing.page, 4),
-              child: Row(children: [
-                Expanded(child: Text(l.composeToolReorderHint, style: RasqTypography.caption.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant))),
-                TextButton(
-                  key: const ValueKey('composer.toolReorder.reset'),
-                  onPressed: () {
-                    setLocal(() => order = composerToolOrder(null));
-                    unawaited(store.set('toolOrder', null));
-                  },
-                  child: Text(l.composeToolReorderReset),
-                ),
-              ]),
-            ),
-            Expanded(
-              child: ReorderableListView(
-                key: const ValueKey('composer.toolReorder.list'),
-                buildDefaultDragHandles: false,
-                onReorderItem: (from, to) {
-                  setLocal(() {
-                    final id = order.removeAt(from);
-                    order.insert(to, id);
-                  });
-                  unawaited(store.set('toolOrder', [...order]));
-                },
-                children: [
-                  for (var i = 0; i < order.length; i++)
-                    ListTile(
-                      key: ValueKey('composer.toolReorder.${order[i]}'),
-                      leading: Icon(icon(order[i])),
-                      title: Text(label(order[i])),
-                      trailing: ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_handle)),
-                    ),
-                ],
-              ),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-
   /// MFM の予測タイル (2026-11-26): 本文で `$[…` を打っている間だけ、関数の候補を @ / # の補完と同じ帯に。
   List<MfmFn> _mfmHits = const [];
 
@@ -2716,9 +2638,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                // 道具の並び (D-779、ユーザー指定 2026-11-30「投稿コンポーザーのアクション並び替え機能」): 保存した順に、最後に並び替えのボタン。
+                // 道具の並び (D-779 → D-780): 保存した順(並び替えは「投稿先のカスタマイズ」で)。
                 for (final id in composerToolOrder((ref.watch(settingsAreaProvider(composerPrefsArea)).value ?? const {})['toolOrder'])) ..._tool(id, top: top),
-                RasqActionButton.icon(key: const ValueKey('composer.tool.reorder'), icon: Icons.swap_horiz, tooltip: context.l10n.composeToolReorder, onTap: _openToolReorder),
               ]),
             ),
           ),
@@ -3001,23 +2922,6 @@ enum _CloseChoice { overwrite, saveNew, discard }
 /// [caret] の直前で打っている途中のハッシュタグ (D-475): `(# の位置, # のあとの文字)`。考え方は [mentionQueryAt] と同じ。
 /// - `#` のあとは、空白 / `#` / `@` と、文の区切りの記号(、。,.!?! ?)「」())以外。
 /// - `#` の前は、行頭 / 空白 / 日本語の文字 / 記号。英数字・`&`・`/` の直後は拾わない(`C#`、`&#123;`、URL の `#frag`)。
-/// コンポーザーの設定の置き場(自動のアカウント選択などと同じ)。
-const composerPrefsArea = 'composer.prefs';
-
-/// コンポーザーのツールバーの道具(既定の並び、D-779)。
-const composerToolIds = ['camera', 'image', 'video', 'cw', 'poll', 'emoji', 'textPlugins', 'mfm', 'preview', 'options'];
-
-/// 保存した並び [saved](道具の id の list)→ 使う並び: 知らないもの・重なりは捨て、足りないものは既定の位置の順で後ろに。
-List<String> composerToolOrder(Object? saved) {
-  final s = <String>[];
-  if (saved is List) {
-    for (final x in saved) {
-      if (x is String && composerToolIds.contains(x) && !s.contains(x)) s.add(x);
-    }
-  }
-  return [...s, for (final id in composerToolIds) if (!s.contains(id)) id];
-}
-
 /// MFM の予測 (D-692 → D-760、ユーザー指定 2026-11-29「ハッシュタグと同じ感じで MFM も予測する」): キャレットの直前の
 /// `$…`(`#…` と同じく、`$` だけでも出す)か `$[…`。打った文字は関数の名前の頭か、説明(「ゆれる」など)に含まれるもの。
 /// `[` を打っていなければ、`**` などの書式([markup])も名前 / 説明で引く。`$` の前が英数字(`US$` など)なら出さない。

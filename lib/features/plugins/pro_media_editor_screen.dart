@@ -43,6 +43,9 @@ import 'media_filter_fow.dart';
 import 'media_object_fow.dart';
 import '../media/exedit/exedit_export.dart' show exEditCompositeSequence, exEditLog, exEditLogFile;
 import '../media/foreground_retry.dart';
+import 'editor_layers_fow.dart';
+import 'editor_marks.dart';
+import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import 'media_plugin_panel.dart';
 import 'pro_video_export.dart';
 import 'slot_plugins.dart';
@@ -124,6 +127,19 @@ class ProMediaEditorArgs {
   /// 動画の上に重ねる透明なコマ (D-770、ExEdit の「通常の編集に戻る」): 再生に合わせて見せ、書き出しで重ねる。
   final MediaEditorOverlay? overlay;
 }
+
+/// 動画の切り出しの帯の見た目 (D-784): ExEdit の動画の帯(`0xFF4A7BD6`、角丸 6)に揃え、つまみの当たりを広く。
+const proVideoTrimStyle = VideoEditorStyle(
+  trimBarBackground: Color(0xFF4A7BD6),
+  trimBarColor: Color(0xFFFFFFFF),
+  trimBarBorderWidth: 3,
+  trimBarHandlerRadius: 6,
+  trimBarHandlerWidth: 32,
+  trimBarHandlerButtonSize: 14,
+  trimBarOutsideAreaBackground: Color.fromARGB(150, 0, 0, 0),
+  trimBarPlayTimeIndicatorColor: Color(0xFFFFFFFF),
+  trimBarPlayTimeIndicatorWidth: 2,
+);
 
 /// 下段バーに足すボタン。キーは `media.pro.bar.extra:<id>`。
 class ProEditorExtraAction {
@@ -1538,6 +1554,60 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     }
   }
 
+  /// QR のオブジェクトを置く (D-785): 中身は前に打ったもの、無ければ自分のプロフィールの URL。絵の短い辺の 3 割の大きさで真ん中に。
+  Future<void> _addQr(ProImageEditorState editor) async {
+    final me = ref.read(currentUserProvider);
+    final saved = ref.read(settingsAreaProvider(editorMarksArea)).value?['qr'];
+    final initial = saved is String && saved.isNotEmpty ? saved : Uri.https(me.account.instance, '/@${me.handle}').toString();
+    final data = await showEditorQrFow(ref, initial: initial);
+    if (data == null || !mounted) return;
+    final shown = editor.sizesManager.decodedImageSize;
+    final size = math.max(80.0, shown.shortestSide * 0.3);
+    editor.addLayer(WidgetLayer(width: size, widget: editorQrWidget(data, size), meta: {'rasqQr': data}));
+  }
+
+  /// 透かしを置く (D-786): 絵と同じ大きさのオブジェクト(動かす・拡縮もできる)。設定は保存する。
+  Future<void> _addWatermark(ProImageEditorState editor) async {
+    final me = ref.read(currentUserProvider);
+    final config = await showEditorWatermarkFow(ref, displayName: me.displayName, handle: me.handle);
+    if (config == null || !mounted) return;
+    final shown = editor.sizesManager.decodedImageSize;
+    if (shown.isEmpty) return;
+    editor.addLayer(
+      WidgetLayer(
+        width: shown.width,
+        widget: SizedBox(width: shown.width, height: shown.height, child: CustomPaint(painter: WatermarkPainter(config, displayName: me.displayName, handle: me.handle))),
+        meta: const {'rasqWatermark': true},
+      ),
+      blockSelectLayer: true,
+    );
+  }
+
+  /// レイヤーの FOW の状態(隠しているもの・前に出しているもの、D-783)。
+  final _layers = EditorLayersController();
+
+  Future<void> _openLayers(ProImageEditorState editor) => showEditorLayersFow(
+        manager: _overlay,
+        context: context,
+        editor: editor,
+        controller: _layers,
+        describe: (l) {
+          final s = context.l10n;
+          final meta = l.meta ?? const <String, dynamic>{};
+          return switch (l) {
+            TextLayer(:final text) => (text.trim().isEmpty ? s.pluginsMediaLayerText : text.trim(), Icons.text_fields),
+            EmojiLayer(:final emoji) => ('${s.pluginsMediaLayerEmoji} $emoji', Icons.emoji_emotions_outlined),
+            PaintLayer() => (s.pluginsMediaLayerPaint, Icons.brush_outlined),
+            _ when meta['rasqOverlaySeq'] == true => (s.pluginsMediaLayerOverlay, Icons.view_timeline_outlined),
+            _ when meta['rasqPost'] != null => (s.pluginsMediaLayerNote, Icons.article_outlined),
+            _ when meta['rasqQr'] != null => ('${s.pluginsMediaQr} ${meta['rasqQr']}', Icons.qr_code_2),
+            _ when meta['rasqWatermark'] == true => (s.pluginsMediaWatermark, Icons.branding_watermark_outlined),
+            _ when _filters.values.any((f) => identical(f.layer, l) || f.layer.id == l.id) => (s.pluginsMediaLayerFilter, Icons.auto_awesome_outlined),
+            _ => (s.pluginsMediaLayerSticker, Icons.image_outlined),
+          };
+        },
+      );
+
   /// ExEdit から戻した透明なコマを置いたか (D-773)。
   bool _overlayPlaced = false;
 
@@ -1846,6 +1916,11 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       leading: [
         for (final x in widget.args.extraActions)
           if (x.liveLabel case final live?) ValueListenableBuilder<String>(valueListenable: live, builder: (_, label, _) => extra(x, label)) else extra(x, x.label),
+        // レイヤーの一覧 (D-783): 前に出して見る / 一時的に隠す / 重なりの順を変える。
+        EditorActionBar.item('layers', context.l10n.pluginsMediaLayers, const Icon(Icons.layers_outlined, size: 22), (_) => _openLayers(editor)),
+        // QR・透かし (D-785 / D-786)。
+        EditorActionBar.item('qr', context.l10n.pluginsMediaQr, const Icon(Icons.qr_code_2, size: 22), (_) => _addQr(editor)),
+        EditorActionBar.item('watermark', context.l10n.pluginsMediaWatermark, const Icon(Icons.branding_watermark_outlined, size: 22), (_) => _addWatermark(editor)),
       ],
       onPerform: (a) => _perform(editor, a, plugins),
       // フィルターの長押し (契約 v0.14 temp): 「次からも自動でオン / オフ」。
@@ -2019,7 +2094,15 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
             },
           ),
         ),
-        videoEditor: const VideoEditorConfigs(initialMuted: false, initialPlay: false, isAudioSupported: false, minTrimDuration: Duration(seconds: 1)),
+        videoEditor: const VideoEditorConfigs(
+          initialMuted: false,
+          initialPlay: false,
+          isAudioSupported: false,
+          minTrimDuration: Duration(seconds: 1),
+          // 切り出しの帯 (D-784、ユーザー指定 2026-11-30「帯のデザインを ExEdit と揃える。帯のサイズ変更判定を少し広く」):
+          // ExEdit の動画の帯と同じ青い枠・角丸・白いつまみ。つまみの当たりを 24 → 32 に。
+          style: proVideoTrimStyle,
+        ),
         mainEditor: MainEditorConfigs(
           tools: const [SubEditorMode.paint, SubEditorMode.text, SubEditorMode.cropRotate, SubEditorMode.tune, SubEditorMode.filter, SubEditorMode.blur, SubEditorMode.emoji, SubEditorMode.sticker],
           widgets: MainEditorWidgets(

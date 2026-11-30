@@ -64,9 +64,9 @@
     },
     "media_fullscreen_plugin.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/plugin-sample/media-fullscreen-plugin.git",
-      "commit": "dc4be57400eaa32a0f28ee6b3e564b3500d826b1",
-      "version": "0.2.2",
-      "sha256": "24f211767363fa17e92cfb68bfa3654d6cdb50da627f653f8d378f7141c69542"
+      "commit": "ea7218020a5245b45eaba7105bed1f79704b0357",
+      "version": "0.2.3",
+      "sha256": "70b13d3ad1eba88fe72d107a97f56ee3ca4b7c3db3b9adfe000aaf3bc3e33cde"
     },
     "media_process_plugin.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/plugin-sample/media-process-plugin.git",

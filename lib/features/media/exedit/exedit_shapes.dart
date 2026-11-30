@@ -15,7 +15,10 @@ import 'exedit_effects.dart' show ExEditEffectKind, ExEditEffectSpec, ExEditPara
 /// - 角度などは手で打てばスライダーの範囲を超えられる(int16 ÷ 10 = ±3276.7、0.1 刻み、[ExEditParamSpec.typedLimit])。
 ///
 /// 画素の値(インフィル)は、短い辺 1080 の画面のときの画素(画面の大きさに合わせて縮める)。
-const exEditShapeIds = ['fan', 'donut', 'polygon', 'star', 'cylinder3d', 'prism3d', 'cone3d', 'star3d'];
+const exEditShapeIds = ['fan', 'donut', 'polygon', 'star', 'cylinder3d', 'prism3d', 'cone3d', 'star3d', 'tetra3d', 'cube3d', 'octa3d', 'dodeca3d', 'icosa3d', 'sphere3d'];
+
+/// 多面体と球 (D-782、ユーザー指定 2026-11-30「多面立体 / 球の追加」): 正四面体・立方体・正八面体・正十二面体・正二十面体・球。
+const exEditMeshShapeIds = {'tetra3d', 'cube3d', 'octa3d', 'dodeca3d', 'icosa3d', 'sphere3d'};
 
 /// 手で打てる角度の上限(int16 ÷ 10)。
 const exEditTypedAngleLimit = 3276.7;
@@ -31,15 +34,15 @@ const exEditColorTriples = [
 
 Map<String, String> _l(String ja, String en) => {'ja': ja, 'en': en};
 
-ExEditParamSpec _p(String name, String ja, String en, {double min = 0, double max = 1, double value = 0, bool integer = false, double? typed}) =>
-    ExEditParamSpec(name, label: _l(ja, en), min: min, max: max, value: value, integer: integer, typedLimit: typed);
+ExEditParamSpec _p(String name, String ja, String en, {double min = 0, double max = 1, double value = 0, bool integer = false, double? typed, String? px}) =>
+    ExEditParamSpec(name, label: _l(ja, en), min: min, max: max, value: value, integer: integer, typedLimit: typed, px: px);
 
 List<ExEditParamSpec> _common({bool infill = true, Map<String, int>? radiusWhen}) => [
-      ExEditParamSpec('radius', label: _l('半径', 'Radius'), value: 0.35, when: radiusWhen),
+      ExEditParamSpec('radius', label: _l('半径', 'Radius'), value: 0.35, when: radiusWhen, px: 'short'),
       _p('rotation', '向き(度)', 'Direction (deg)', min: -180, max: 180, value: -90, typed: exEditTypedAngleLimit),
-      if (infill) _p('infill', 'インフィル(塗りの厚み)', 'Infill (thickness)', max: exEditInfillMax, value: exEditInfillMax),
-      _p('cx', '中心 X', 'Center X', value: 0.5),
-      _p('cy', '中心 Y', 'Center Y', value: 0.5),
+      if (infill) _p('infill', 'インフィル(塗りの厚み)', 'Infill (thickness)', max: exEditInfillMax, value: exEditInfillMax, px: 'short1080'),
+      _p('cx', '中心 X', 'Center X', value: 0.5, px: 'w'),
+      _p('cy', '中心 Y', 'Center Y', value: 0.5, px: 'h'),
     ];
 
 List<ExEditParamSpec> _color({String prefix = 'c', double h = 200, double s = 75, double v = 95, bool toggle = true}) => [
@@ -50,8 +53,8 @@ List<ExEditParamSpec> _color({String prefix = 'c', double h = 200, double s = 75
       _p('${prefix}3', prefix == 'c' ? '明度' : '光源の明度', prefix == 'c' ? 'Value' : 'Light value', max: 100, value: v),
     ];
 
-List<ExEditParamSpec> _threeD() => [
-      _p('depth', '奥行き', 'Depth', max: 2, value: 0.6),
+List<ExEditParamSpec> _threeD({bool depth = true}) => [
+      if (depth) _p('depth', '奥行き', 'Depth', max: 2, value: 0.6),
       _p('ax', '軸 X(度)', 'Axis X (deg)', min: -180, max: 180, value: 55, typed: exEditTypedAngleLimit),
       _p('ay', '軸 Y(度)', 'Axis Y (deg)', min: -180, max: 180, value: -25, typed: exEditTypedAngleLimit),
       _p('az', '軸 Z(度)', 'Axis Z (deg)', min: -180, max: 180, value: 0, typed: exEditTypedAngleLimit),
@@ -70,8 +73,8 @@ ExEditParamSpec _corner() => _p('cornerRadius', '角の丸み', 'Corner radius',
 /// 固定のボタン、1 なら縦横比(横 ÷ 縦)と半径。多角形以外は、半径で描いたものを横と縦に伸ばす。
 List<ExEditParamSpec> _shapeSize() => const [
       ExEditParamSpec('sizeMode', label: {'ja': '大きさの指定', 'en': 'Size'}, max: 1, integer: true, toggle: true, onLabel: {'ja': '縦横比 + 半径', 'en': 'Aspect + radius'}, offLabel: {'ja': '横幅 / 高さ', 'en': 'Width / height'}),
-      ExEditParamSpec('width', label: {'ja': '横幅', 'en': 'Width'}, max: 2, value: 0.7, when: {'sizeMode': 0}),
-      ExEditParamSpec('height', label: {'ja': '高さ', 'en': 'Height'}, max: 2, value: 0.7, when: {'sizeMode': 0}),
+      ExEditParamSpec('width', label: {'ja': '横幅', 'en': 'Width'}, max: 2, value: 0.7, when: {'sizeMode': 0}, px: 'short'),
+      ExEditParamSpec('height', label: {'ja': '高さ', 'en': 'Height'}, max: 2, value: 0.7, when: {'sizeMode': 0}, px: 'short'),
       ExEditParamSpec('aspectLock', label: {'ja': '比率を固定', 'en': 'Lock ratio'}, max: 1, integer: true, toggle: true, button: true, when: {'sizeMode': 0}),
       ExEditParamSpec('aspect', label: {'ja': '縦横比(横 ÷ 縦)', 'en': 'Aspect (W / H)'}, min: 0.1, max: 10, value: 1, when: {'sizeMode': 1}),
     ];
@@ -99,6 +102,13 @@ final exEditShapeSpecs = <ExEditEffectSpec>[
   ExEditEffectSpec(id: 'prism3d', kind: ExEditEffectKind.shape, label: _l('3D 多角形', '3D polygon'), params: [_sides('角の数', 'Corners', 6), _corner(), ..._sized(infill: false), ..._color(), ..._threeD()]),
   ExEditEffectSpec(id: 'cone3d', kind: ExEditEffectKind.shape, label: _l('3D 円錐', '3D cone'), params: [..._sized(infill: false), ..._color(), ..._threeD()]),
   ExEditEffectSpec(id: 'star3d', kind: ExEditEffectKind.shape, label: _l('3D 多角星', '3D star'), params: [_sides('角の数', 'Points', 5), _inner(0.5), _corner(), ..._sized(infill: false), ..._color(), ..._threeD()]),
+  // 多面体と球 (D-782): 押し出しでなく、本物の立体(奥行きは無い。大きさ = 外接球の半径)。
+  ExEditEffectSpec(id: 'tetra3d', kind: ExEditEffectKind.shape, label: _l('正四面体', 'Tetrahedron'), params: [..._sized(infill: false), ..._color(), ..._threeD(depth: false)]),
+  ExEditEffectSpec(id: 'cube3d', kind: ExEditEffectKind.shape, label: _l('立方体', 'Cube'), params: [..._sized(infill: false), ..._color(), ..._threeD(depth: false)]),
+  ExEditEffectSpec(id: 'octa3d', kind: ExEditEffectKind.shape, label: _l('正八面体', 'Octahedron'), params: [..._sized(infill: false), ..._color(), ..._threeD(depth: false)]),
+  ExEditEffectSpec(id: 'dodeca3d', kind: ExEditEffectKind.shape, label: _l('正十二面体', 'Dodecahedron'), params: [..._sized(infill: false), ..._color(), ..._threeD(depth: false)]),
+  ExEditEffectSpec(id: 'icosa3d', kind: ExEditEffectKind.shape, label: _l('正二十面体', 'Icosahedron'), params: [..._sized(infill: false), ..._color(), ..._threeD(depth: false)]),
+  ExEditEffectSpec(id: 'sphere3d', kind: ExEditEffectKind.shape, label: _l('球', 'Sphere'), params: [..._sized(infill: false), ..._color(), ..._threeD(depth: false)]),
 ];
 
 /// 色(`colorMode` が 1 なら RGB 0〜255、それ以外は HSV: 色相 0〜360・彩度 / 明度 0〜100)。
@@ -175,6 +185,9 @@ void exEditPaintShape(String id, Canvas canvas, Size size, Map<String, double> p
         _ => _polygon(Offset.zero, 1, 48, rot),
       };
       _paint3d(canvas, c, r, base, p, color, cone: id == 'cone3d');
+    case 'tetra3d' || 'cube3d' || 'octa3d' || 'dodeca3d' || 'icosa3d' || 'sphere3d':
+      final mesh = exEditMesh(id);
+      _paint3dFaces(canvas, c, r, [for (final f in mesh.faces) [for (final i in f) _V(mesh.vertices[i].x, mesh.vertices[i].y, mesh.vertices[i].z)]], p, color);
   }
   if (stretch) canvas.restore();
 }
@@ -404,3 +417,163 @@ void _paint3d(Canvas canvas, Offset c, double r, List<Offset> base, Map<String, 
 }
 
 double _avgZ(List<_V> pts) => pts.fold(0.0, (a, v) => a + v.z) / pts.length;
+
+// ── 多面体と球 (D-782) ────────────────────────────────────────────
+
+/// 立体の頂点(外接球の半径 1)と面(頂点の番号、外から見て並んだ順)。
+typedef ExEditMesh = ({List<({double x, double y, double z})> vertices, List<List<int>> faces});
+
+final _meshes = <String, ExEditMesh>{};
+
+/// 図形 [id] の立体(一度作ったら使い回す)。
+ExEditMesh exEditMesh(String id) => _meshes.putIfAbsent(id, () {
+      final m = switch (id) {
+        'tetra3d' => _byEdges(const [_V(1, 1, 1), _V(1, -1, -1), _V(-1, 1, -1), _V(-1, -1, 1)]),
+        'octa3d' => _octa(),
+        'cube3d' => _dual(_octa()),
+        'icosa3d' => _icosa(),
+        'dodeca3d' => _dual(_icosa()),
+        _ => _sphere(32, 16),
+      };
+      return (vertices: [for (final v in m.$1) (x: v.x, y: v.y, z: v.z)], faces: m.$2);
+    });
+
+typedef _Mesh = (List<_V>, List<List<int>>);
+
+_Mesh _octa() => _byEdges(const [_V(1, 0, 0), _V(-1, 0, 0), _V(0, 1, 0), _V(0, -1, 0), _V(0, 0, 1), _V(0, 0, -1)]);
+
+_Mesh _icosa() {
+  final g = (1 + math.sqrt(5)) / 2;
+  return _byEdges([
+    for (final a in const [-1.0, 1.0])
+      for (final b in const [-1.0, 1.0]) ...[_V(0, a, b * g), _V(a, b * g, 0), _V(b * g, 0, a)],
+  ]);
+}
+
+/// 三角の面の立体: 頂点を外接球にのせ、いちばん短い辺の長さで結ばれた 3 つ組を面に(正四面体・正八面体・正二十面体)。
+_Mesh _byEdges(List<_V> raw) {
+  final v = [for (final x in raw) x.unit];
+  var edge = double.infinity;
+  for (var i = 0; i < v.length; i++) {
+    for (var j = i + 1; j < v.length; j++) {
+      edge = math.min(edge, _len(v[i] - v[j]));
+    }
+  }
+  bool near(int a, int b) => (_len(v[a] - v[b]) - edge).abs() < edge * 1e-3;
+  final faces = <List<int>>[];
+  for (var i = 0; i < v.length; i++) {
+    for (var j = i + 1; j < v.length; j++) {
+      if (!near(i, j)) continue;
+      for (var k = j + 1; k < v.length; k++) {
+        if (near(i, k) && near(j, k)) faces.add(_outward(v, [i, j, k]));
+      }
+    }
+  }
+  return (v, faces);
+}
+
+/// 双対: 面の中心を頂点に、元の頂点のまわりの面を 1 つの面に(正八面体 → 立方体、正二十面体 → 正十二面体)。
+_Mesh _dual(_Mesh m) {
+  final (v, faces) = m;
+  final centers = [
+    for (final f in faces) _V(f.fold(0.0, (a, i) => a + v[i].x), f.fold(0.0, (a, i) => a + v[i].y), f.fold(0.0, (a, i) => a + v[i].z)).unit,
+  ];
+  final out = <List<int>>[];
+  for (var i = 0; i < v.length; i++) {
+    final around = [for (var f = 0; f < faces.length; f++) if (faces[f].contains(i)) f];
+    out.add(_outward(centers, _angular(centers, around, v[i])));
+  }
+  return (centers, out);
+}
+
+/// 球: 緯度 [rings] × 経度 [segments] の四角(両極は三角)。
+_Mesh _sphere(int segments, int rings) {
+  final v = <_V>[];
+  for (var r = 0; r <= rings; r++) {
+    final t = math.pi * r / rings;
+    for (var s = 0; s < segments; s++) {
+      final ph = 2 * math.pi * s / segments;
+      v.add(_V(math.sin(t) * math.cos(ph), math.cos(t), math.sin(t) * math.sin(ph)));
+    }
+  }
+  int at(int r, int s) => r * segments + s % segments;
+  final faces = <List<int>>[
+    for (var r = 0; r < rings; r++)
+      for (var s = 0; s < segments; s++) _outward(v, [at(r, s), at(r, s + 1), at(r + 1, s + 1), at(r + 1, s)]),
+  ];
+  return (v, faces);
+}
+
+double _len(_V a) => math.sqrt(a.dot(a));
+
+/// [ids] を、[axis] のまわりに角度の順に並べる。
+List<int> _angular(List<_V> v, List<int> ids, _V axis) {
+  final n = axis.unit;
+  final ref = (n.x.abs() < 0.9 ? const _V(1, 0, 0) : const _V(0, 1, 0)).cross(n).unit;
+  final ref2 = n.cross(ref);
+  double ang(int i) => math.atan2(v[i].dot(ref2), v[i].dot(ref));
+  return [...ids]..sort((a, b) => ang(a).compareTo(ang(b)));
+}
+
+/// 外から見て反時計回り(法線が外向き)になるように並べ直す。
+List<int> _outward(List<_V> v, List<int> f) {
+  final c = _V(f.fold(0.0, (a, i) => a + v[i].x), f.fold(0.0, (a, i) => a + v[i].y), f.fold(0.0, (a, i) => a + v[i].z));
+  final ordered = f.length > 3 ? _angular(v, f, c) : f;
+  final nn = (v[ordered[1]] - v[ordered[0]]).cross(v[ordered[2]] - v[ordered[0]]);
+  return nn.dot(c) >= 0 ? ordered : ordered.reversed.toList();
+}
+
+/// 立体の面([faces] = 頂点の並び、外接球の半径 1)を、軸の向きで回して透視で描く(陰の付け方・見える面の選び方は [_paint3d] と同じ。
+/// 法線は面の中心の向き = 中心から外向き)。
+void _paint3dFaces(Canvas canvas, Offset c, double r, List<List<_V>> faces, Map<String, double> p, Color color) {
+  const deg = math.pi / 180;
+  final ax = (p['ax'] ?? 55) * deg, ay = (p['ay'] ?? -25) * deg, az = (p['az'] ?? 0) * deg;
+  _V rotate(_V v) {
+    var x = v.x * math.cos(az) - v.y * math.sin(az), y = v.x * math.sin(az) + v.y * math.cos(az), z = v.z;
+    final y2 = y * math.cos(ax) - z * math.sin(ax), z2 = y * math.sin(ax) + z * math.cos(ax);
+    y = y2;
+    z = z2;
+    final x2 = x * math.cos(ay) + z * math.sin(ay), z3 = -x * math.sin(ay) + z * math.cos(ay);
+    return _V(x2, y, z3);
+  }
+
+  const camera = 5.0;
+  Offset project(_V v) {
+    final s = camera / (camera - v.z);
+    return c + Offset(v.x * s, v.y * s) * r;
+  }
+
+  final light = _V(p['lx'] ?? -0.6, p['ly'] ?? -0.8, p['lz'] ?? 1.2).unit;
+  final strength = (p['light'] ?? 1).clamp(0.0, 4.0);
+  final lc = exEditColorOf(p, prefix: 'lc', fallback: const Color(0xFFFFFFFF));
+  Color shade(_V normal) {
+    final d = math.max(0.0, normal.dot(light));
+    double ch(double base, double l) => (base * (0.25 + strength * d * l)).clamp(0.0, 1.0);
+    return Color.from(alpha: 1, red: ch(color.r, lc.r), green: ch(color.g, lc.g), blue: ch(color.b, lc.b));
+  }
+
+  final turned = [
+    for (final f in faces)
+      () {
+        final pts = [for (final v in f) rotate(v)];
+        final ctr = _V(pts.fold(0.0, (a, v) => a + v.x), pts.fold(0.0, (a, v) => a + v.y), pts.fold(0.0, (a, v) => a + v.z)).unit;
+        return (pts, ctr);
+      }(),
+  ];
+  final visible = [for (final f in turned) if (f.$2.z > -1e-6) f]..sort((a, b) => _avgZ(a.$1).compareTo(_avgZ(b.$1)));
+  for (final (pts, nn) in visible) {
+    final paint = Paint()
+      ..color = shade(nn)
+      ..isAntiAlias = true;
+    final path = Path()..addPolygon([for (final v in pts) project(v)], true);
+    canvas.drawPath(path, paint);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = paint.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.6
+        ..isAntiAlias = true,
+    );
+  }
+}

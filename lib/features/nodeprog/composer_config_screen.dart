@@ -13,6 +13,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart' show Routes, routerProvider;
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
+import '../compose/composer_tool_order.dart' show ComposerToolOrderEditor;
 import '../settings/settings_dsl.dart';
 import '../compose/composer_learning.dart';
 import 'node_tabs.dart';
@@ -297,6 +298,9 @@ class _ComposerConfigScreenState extends ConsumerState<ComposerConfigScreen> {
                   for (var i = 0; i < f.linkFilters.length; i++) _extraFilterTile(scheme, f, i, linked: true),
                   _addNodeButton(context.l10n.nodeprogTimelineAddNode, () => _update(_tab, f.copyWith(linkFilters: [...f.linkFilters, const ComposerFilterSpec()]))),
                   ],
+                  // ---- ツールバーの道具の並び (D-780、アカウントに依らず 1 つ) ----
+                  RasqSectionHeader(title: context.l10n.composeToolReorder),
+                  const ComposerToolOrderEditor(),
                 ]),
     );
   }

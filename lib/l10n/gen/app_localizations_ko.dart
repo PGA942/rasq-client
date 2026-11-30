@@ -10681,6 +10681,91 @@ class AppLocalizationsKo extends AppLocalizations {
       '자르기 / 회전과 움직이는 오브젝트는 함께 사용할 수 없습니다. 정지 이미지로 넣었습니다';
 
   @override
+  String get pluginsMediaLayers => '레이어';
+
+  @override
+  String get pluginsMediaLayersHint =>
+      '누르면 맨 앞으로 보여 줍니다(다시 누르거나 닫으면 돌아갑니다). 눈 버튼으로 잠시 숨기고, 끌어서 겹치는 순서를 바꿉니다';
+
+  @override
+  String get pluginsMediaLayersEmpty => '아직 아무것도 놓지 않았습니다';
+
+  @override
+  String get pluginsMediaLayerText => '텍스트';
+
+  @override
+  String get pluginsMediaLayerEmoji => '이모지';
+
+  @override
+  String get pluginsMediaLayerPaint => '페인트';
+
+  @override
+  String get pluginsMediaLayerNote => '노트';
+
+  @override
+  String get pluginsMediaLayerSticker => '스티커·이미지';
+
+  @override
+  String get pluginsMediaLayerFilter => '필터';
+
+  @override
+  String get pluginsMediaLayerOverlay => 'ExEdit 오버레이';
+
+  @override
+  String get pluginsMediaLayerHidden => '숨김(내보내기에 포함되지 않음)';
+
+  @override
+  String get pluginsMediaLayerHide => '숨기기';
+
+  @override
+  String get pluginsMediaLayerShow => '보이기';
+
+  @override
+  String get pluginsMediaQr => 'QR';
+
+  @override
+  String get pluginsMediaQrTitle => 'QR 코드 놓기';
+
+  @override
+  String get pluginsMediaQrHint => 'URL 또는 문자(처음에는 내 프로필)';
+
+  @override
+  String get pluginsMediaPlace => '놓기';
+
+  @override
+  String get pluginsMediaWatermark => '워터마크';
+
+  @override
+  String get pluginsMediaWatermarkName => '이름 넣기';
+
+  @override
+  String get pluginsMediaWatermarkShared => 'Shared by RASQ 넣기';
+
+  @override
+  String get pluginsMediaWatermarkMask => '마스크';
+
+  @override
+  String get pluginsMediaWatermarkMaskNone => '없음';
+
+  @override
+  String get pluginsMediaWatermarkMaskText => '문자';
+
+  @override
+  String get pluginsMediaWatermarkMaskSymbols => '기호 반복';
+
+  @override
+  String get pluginsMediaWatermarkMaskNoise => '노이즈';
+
+  @override
+  String get pluginsMediaWatermarkText => '깔 문자';
+
+  @override
+  String get pluginsMediaWatermarkSymbols => '반복할 기호(사인 등)';
+
+  @override
+  String get pluginsMediaWatermarkOpacity => '농도';
+
+  @override
   String pluginsMediaExportFailed(String error) {
     return '동영상을 내보내지 못했습니다: $error';
   }

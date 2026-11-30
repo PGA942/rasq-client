@@ -2961,6 +2961,19 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsMediaFiltersFailed': ['names'],
     'pluginsMediaFirstFrameFailed': [],
     'pluginsMediaImageUnreadable': [],
+    'pluginsMediaLayerEmoji': [],
+    'pluginsMediaLayerFilter': [],
+    'pluginsMediaLayerHidden': [],
+    'pluginsMediaLayerHide': [],
+    'pluginsMediaLayerNote': [],
+    'pluginsMediaLayerOverlay': [],
+    'pluginsMediaLayerPaint': [],
+    'pluginsMediaLayerShow': [],
+    'pluginsMediaLayerSticker': [],
+    'pluginsMediaLayerText': [],
+    'pluginsMediaLayers': [],
+    'pluginsMediaLayersEmpty': [],
+    'pluginsMediaLayersHint': [],
     'pluginsMediaNotSvg': ['name'],
     'pluginsMediaObjectEditSemantics': ['title'],
     'pluginsMediaObjectImage': [],
@@ -2980,6 +2993,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsMediaPanelNoResult': [],
     'pluginsMediaPanelNotEditable': ['name'],
     'pluginsMediaPaperDoneMissing': [],
+    'pluginsMediaPlace': [],
+    'pluginsMediaQr': [],
+    'pluginsMediaQrHint': [],
+    'pluginsMediaQrTitle': [],
     'pluginsMediaReexportFailed': ['error'],
     'pluginsMediaSnapClearAll': [],
     'pluginsMediaSnapDragSet': [],
@@ -3001,6 +3018,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsMediaVideoLoadFailed': [],
     'pluginsMediaVideoLoadFailedDetail': ['ext', 'bytes', 'error'],
     'pluginsMediaVideoPostFailed': ['error'],
+    'pluginsMediaWatermark': [],
+    'pluginsMediaWatermarkMask': [],
+    'pluginsMediaWatermarkMaskNoise': [],
+    'pluginsMediaWatermarkMaskNone': [],
+    'pluginsMediaWatermarkMaskSymbols': [],
+    'pluginsMediaWatermarkMaskText': [],
+    'pluginsMediaWatermarkName': [],
+    'pluginsMediaWatermarkOpacity': [],
+    'pluginsMediaWatermarkShared': [],
+    'pluginsMediaWatermarkSymbols': [],
+    'pluginsMediaWatermarkText': [],
     'pluginsMuteAddConfirm': [],
     'pluginsMuteAddMessage': ['name', 'word'],
     'pluginsMuteAddTitle': [],
@@ -15353,6 +15381,45 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get pluginsMediaImageUnreadable => RasqLangOverride.text(localeName, domain, 'pluginsMediaImageUnreadable') ?? base.pluginsMediaImageUnreadable;
 
   @override
+  String get pluginsMediaLayerEmoji => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerEmoji') ?? base.pluginsMediaLayerEmoji;
+
+  @override
+  String get pluginsMediaLayerFilter => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerFilter') ?? base.pluginsMediaLayerFilter;
+
+  @override
+  String get pluginsMediaLayerHidden => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerHidden') ?? base.pluginsMediaLayerHidden;
+
+  @override
+  String get pluginsMediaLayerHide => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerHide') ?? base.pluginsMediaLayerHide;
+
+  @override
+  String get pluginsMediaLayerNote => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerNote') ?? base.pluginsMediaLayerNote;
+
+  @override
+  String get pluginsMediaLayerOverlay => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerOverlay') ?? base.pluginsMediaLayerOverlay;
+
+  @override
+  String get pluginsMediaLayerPaint => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerPaint') ?? base.pluginsMediaLayerPaint;
+
+  @override
+  String get pluginsMediaLayerShow => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerShow') ?? base.pluginsMediaLayerShow;
+
+  @override
+  String get pluginsMediaLayerSticker => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerSticker') ?? base.pluginsMediaLayerSticker;
+
+  @override
+  String get pluginsMediaLayerText => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayerText') ?? base.pluginsMediaLayerText;
+
+  @override
+  String get pluginsMediaLayers => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayers') ?? base.pluginsMediaLayers;
+
+  @override
+  String get pluginsMediaLayersEmpty => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayersEmpty') ?? base.pluginsMediaLayersEmpty;
+
+  @override
+  String get pluginsMediaLayersHint => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayersHint') ?? base.pluginsMediaLayersHint;
+
+  @override
   String pluginsMediaNotSvg(String name) => RasqLangOverride.text(localeName, domain, 'pluginsMediaNotSvg', {'name': name}) ?? base.pluginsMediaNotSvg(name);
 
   @override
@@ -15408,6 +15475,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get pluginsMediaPaperDoneMissing => RasqLangOverride.text(localeName, domain, 'pluginsMediaPaperDoneMissing') ?? base.pluginsMediaPaperDoneMissing;
+
+  @override
+  String get pluginsMediaPlace => RasqLangOverride.text(localeName, domain, 'pluginsMediaPlace') ?? base.pluginsMediaPlace;
+
+  @override
+  String get pluginsMediaQr => RasqLangOverride.text(localeName, domain, 'pluginsMediaQr') ?? base.pluginsMediaQr;
+
+  @override
+  String get pluginsMediaQrHint => RasqLangOverride.text(localeName, domain, 'pluginsMediaQrHint') ?? base.pluginsMediaQrHint;
+
+  @override
+  String get pluginsMediaQrTitle => RasqLangOverride.text(localeName, domain, 'pluginsMediaQrTitle') ?? base.pluginsMediaQrTitle;
 
   @override
   String pluginsMediaReexportFailed(String error) => RasqLangOverride.text(localeName, domain, 'pluginsMediaReexportFailed', {'error': error}) ?? base.pluginsMediaReexportFailed(error);
@@ -15471,6 +15550,39 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String pluginsMediaVideoPostFailed(String error) => RasqLangOverride.text(localeName, domain, 'pluginsMediaVideoPostFailed', {'error': error}) ?? base.pluginsMediaVideoPostFailed(error);
+
+  @override
+  String get pluginsMediaWatermark => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermark') ?? base.pluginsMediaWatermark;
+
+  @override
+  String get pluginsMediaWatermarkMask => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkMask') ?? base.pluginsMediaWatermarkMask;
+
+  @override
+  String get pluginsMediaWatermarkMaskNoise => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkMaskNoise') ?? base.pluginsMediaWatermarkMaskNoise;
+
+  @override
+  String get pluginsMediaWatermarkMaskNone => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkMaskNone') ?? base.pluginsMediaWatermarkMaskNone;
+
+  @override
+  String get pluginsMediaWatermarkMaskSymbols => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkMaskSymbols') ?? base.pluginsMediaWatermarkMaskSymbols;
+
+  @override
+  String get pluginsMediaWatermarkMaskText => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkMaskText') ?? base.pluginsMediaWatermarkMaskText;
+
+  @override
+  String get pluginsMediaWatermarkName => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkName') ?? base.pluginsMediaWatermarkName;
+
+  @override
+  String get pluginsMediaWatermarkOpacity => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkOpacity') ?? base.pluginsMediaWatermarkOpacity;
+
+  @override
+  String get pluginsMediaWatermarkShared => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkShared') ?? base.pluginsMediaWatermarkShared;
+
+  @override
+  String get pluginsMediaWatermarkSymbols => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkSymbols') ?? base.pluginsMediaWatermarkSymbols;
+
+  @override
+  String get pluginsMediaWatermarkText => RasqLangOverride.text(localeName, domain, 'pluginsMediaWatermarkText') ?? base.pluginsMediaWatermarkText;
 
   @override
   String get pluginsMuteAddConfirm => RasqLangOverride.text(localeName, domain, 'pluginsMuteAddConfirm') ?? base.pluginsMuteAddConfirm;

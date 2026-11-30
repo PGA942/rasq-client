@@ -10533,6 +10533,91 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginsMediaCropWithMovingObject => '裁剪 / 旋转不能与动态对象同时使用。已以静态图片添加';
 
   @override
+  String get pluginsMediaLayers => '图层';
+
+  @override
+  String get pluginsMediaLayersHint =>
+      '点按可置于最前查看（再次点按或关闭即恢复）。用眼睛按钮暂时隐藏，拖动可改变叠放顺序';
+
+  @override
+  String get pluginsMediaLayersEmpty => '还没有放置任何内容';
+
+  @override
+  String get pluginsMediaLayerText => '文字';
+
+  @override
+  String get pluginsMediaLayerEmoji => '表情';
+
+  @override
+  String get pluginsMediaLayerPaint => '绘画';
+
+  @override
+  String get pluginsMediaLayerNote => '帖子';
+
+  @override
+  String get pluginsMediaLayerSticker => '贴纸·图片';
+
+  @override
+  String get pluginsMediaLayerFilter => '滤镜';
+
+  @override
+  String get pluginsMediaLayerOverlay => 'ExEdit 叠加';
+
+  @override
+  String get pluginsMediaLayerHidden => '已隐藏（不会导出）';
+
+  @override
+  String get pluginsMediaLayerHide => '隐藏';
+
+  @override
+  String get pluginsMediaLayerShow => '显示';
+
+  @override
+  String get pluginsMediaQr => '二维码';
+
+  @override
+  String get pluginsMediaQrTitle => '放置二维码';
+
+  @override
+  String get pluginsMediaQrHint => 'URL 或文字（默认为自己的主页）';
+
+  @override
+  String get pluginsMediaPlace => '放置';
+
+  @override
+  String get pluginsMediaWatermark => '水印';
+
+  @override
+  String get pluginsMediaWatermarkName => '加入名字';
+
+  @override
+  String get pluginsMediaWatermarkShared => '加入 Shared by RASQ';
+
+  @override
+  String get pluginsMediaWatermarkMask => '遮罩';
+
+  @override
+  String get pluginsMediaWatermarkMaskNone => '无';
+
+  @override
+  String get pluginsMediaWatermarkMaskText => '文字';
+
+  @override
+  String get pluginsMediaWatermarkMaskSymbols => '重复符号';
+
+  @override
+  String get pluginsMediaWatermarkMaskNoise => '噪点';
+
+  @override
+  String get pluginsMediaWatermarkText => '平铺的文字';
+
+  @override
+  String get pluginsMediaWatermarkSymbols => '重复的符号（签名等）';
+
+  @override
+  String get pluginsMediaWatermarkOpacity => '浓度';
+
+  @override
   String pluginsMediaExportFailed(String error) {
     return '无法导出视频：$error';
   }
@@ -33096,6 +33181,91 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginsMediaCropWithMovingObject => '裁切 / 旋轉無法與動態物件同時使用。已以靜態圖片加入';
+
+  @override
+  String get pluginsMediaLayers => '圖層';
+
+  @override
+  String get pluginsMediaLayersHint =>
+      '點按可置於最前查看（再次點按或關閉即恢復）。用眼睛按鈕暫時隱藏，拖曳可改變疊放順序';
+
+  @override
+  String get pluginsMediaLayersEmpty => '還沒有放置任何內容';
+
+  @override
+  String get pluginsMediaLayerText => '文字';
+
+  @override
+  String get pluginsMediaLayerEmoji => '表情';
+
+  @override
+  String get pluginsMediaLayerPaint => '繪畫';
+
+  @override
+  String get pluginsMediaLayerNote => '貼文';
+
+  @override
+  String get pluginsMediaLayerSticker => '貼紙·圖片';
+
+  @override
+  String get pluginsMediaLayerFilter => '濾鏡';
+
+  @override
+  String get pluginsMediaLayerOverlay => 'ExEdit 疊加';
+
+  @override
+  String get pluginsMediaLayerHidden => '已隱藏（不會匯出）';
+
+  @override
+  String get pluginsMediaLayerHide => '隱藏';
+
+  @override
+  String get pluginsMediaLayerShow => '顯示';
+
+  @override
+  String get pluginsMediaQr => 'QR 碼';
+
+  @override
+  String get pluginsMediaQrTitle => '放置 QR 碼';
+
+  @override
+  String get pluginsMediaQrHint => 'URL 或文字（預設為自己的個人檔案）';
+
+  @override
+  String get pluginsMediaPlace => '放置';
+
+  @override
+  String get pluginsMediaWatermark => '浮水印';
+
+  @override
+  String get pluginsMediaWatermarkName => '加入名字';
+
+  @override
+  String get pluginsMediaWatermarkShared => '加入 Shared by RASQ';
+
+  @override
+  String get pluginsMediaWatermarkMask => '遮罩';
+
+  @override
+  String get pluginsMediaWatermarkMaskNone => '無';
+
+  @override
+  String get pluginsMediaWatermarkMaskText => '文字';
+
+  @override
+  String get pluginsMediaWatermarkMaskSymbols => '重複符號';
+
+  @override
+  String get pluginsMediaWatermarkMaskNoise => '雜訊';
+
+  @override
+  String get pluginsMediaWatermarkText => '平鋪的文字';
+
+  @override
+  String get pluginsMediaWatermarkSymbols => '重複的符號（簽名等）';
+
+  @override
+  String get pluginsMediaWatermarkOpacity => '濃度';
 
   @override
   String pluginsMediaExportFailed(String error) {
