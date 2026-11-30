@@ -2812,6 +2812,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeToolEmoji => '表情';
 
   @override
+  String get composeToolReorder => '调整工具顺序';
+
+  @override
+  String get composeToolReorderHint => '拖动即可改变工具栏的顺序';
+
+  @override
+  String get composeToolReorderReset => '恢复默认顺序';
+
+  @override
+  String get composeToolTextPlugins => '文本处理插件';
+
+  @override
+  String get composeToolDecoration => 'MFM / Markdown';
+
+  @override
+  String get composeToolOptions => '发帖选项（公开范围等）';
+
+  @override
   String get composeSendReply => '回复';
 
   @override
@@ -25940,6 +25958,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get composeToolEmoji => '表情符號';
+
+  @override
+  String get composeToolReorder => '調整工具順序';
+
+  @override
+  String get composeToolReorderHint => '拖曳即可改變工具列的順序';
+
+  @override
+  String get composeToolReorderReset => '恢復預設順序';
+
+  @override
+  String get composeToolTextPlugins => '文字處理外掛';
+
+  @override
+  String get composeToolDecoration => 'MFM / Markdown';
+
+  @override
+  String get composeToolOptions => '發文選項（公開範圍等）';
 
   @override
   String get composeSendReply => '回覆';

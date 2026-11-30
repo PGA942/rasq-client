@@ -2986,6 +2986,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeToolEmoji => 'Emoji';
 
   @override
+  String get composeToolReorder => 'Reorder tools';
+
+  @override
+  String get composeToolReorderHint =>
+      'Drag to change the order of the toolbar';
+
+  @override
+  String get composeToolReorderReset => 'Reset order';
+
+  @override
+  String get composeToolTextPlugins => 'Text plugins';
+
+  @override
+  String get composeToolDecoration => 'MFM / Markdown';
+
+  @override
+  String get composeToolOptions => 'Post options (visibility etc.)';
+
+  @override
   String get composeSendReply => 'Reply';
 
   @override

@@ -2834,6 +2834,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeToolEmoji => '絵文字';
 
   @override
+  String get composeToolReorder => '道具の並び替え';
+
+  @override
+  String get composeToolReorderHint => 'つまんで動かすと、ツールバーの並びが変わります';
+
+  @override
+  String get composeToolReorderReset => '元の並びに戻す';
+
+  @override
+  String get composeToolTextPlugins => 'テキスト加工プラグイン';
+
+  @override
+  String get composeToolDecoration => 'MFM / Markdown';
+
+  @override
+  String get composeToolOptions => '投稿のオプション(公開範囲など)';
+
+  @override
   String get composeSendReply => '返信';
 
   @override

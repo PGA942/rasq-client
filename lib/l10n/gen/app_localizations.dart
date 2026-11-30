@@ -4633,6 +4633,42 @@ abstract class AppLocalizations {
   /// **'絵文字'**
   String get composeToolEmoji;
 
+  /// コンポーザーのツールバーの最後のボタン: 道具の並びを変える FOW を開く(D-779)
+  ///
+  /// In ja, this message translates to:
+  /// **'道具の並び替え'**
+  String get composeToolReorder;
+
+  /// 道具の並び替えの FOW の説明(D-779)
+  ///
+  /// In ja, this message translates to:
+  /// **'つまんで動かすと、ツールバーの並びが変わります'**
+  String get composeToolReorderHint;
+
+  /// 道具の並び替えの FOW のボタン(D-779)
+  ///
+  /// In ja, this message translates to:
+  /// **'元の並びに戻す'**
+  String get composeToolReorderReset;
+
+  /// 道具の並び替えの項目: テキスト加工プラグインのボタンの並び(D-779)
+  ///
+  /// In ja, this message translates to:
+  /// **'テキスト加工プラグイン'**
+  String get composeToolTextPlugins;
+
+  /// 道具の並び替えの項目: 装飾のピッカー(D-779)
+  ///
+  /// In ja, this message translates to:
+  /// **'MFM / Markdown'**
+  String get composeToolDecoration;
+
+  /// 道具の並び替えの項目: 公開範囲などのオプション(D-779)
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿のオプション(公開範囲など)'**
+  String get composeToolOptions;
+
   /// 送信ボタン(返信のとき)
   ///
   /// In ja, this message translates to:
