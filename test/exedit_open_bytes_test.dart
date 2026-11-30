@@ -31,8 +31,10 @@ void main() {
         home: OverlayHost(manager: manager, child: ExEditScreen(bytes: Uint8List.fromList(const [0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70]), name: 'v.mp4', preview: (_, _, _) => const ColoredBox(color: Colors.black))),
       ),
     ));
-    for (var i = 0; i < 10; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    // 一時ファイルの書き込みなどは本物の入出力: タイムラインか「開けない」が出るまで待つ(遅い CI でも、5 秒まで)。
+    for (var i = 0; i < 100; i++) {
+      if (find.byKey(const ValueKey('exedit.timeline')).evaluate().isNotEmpty || find.text('動画を開けませんでした').evaluate().isNotEmpty) break;
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
     }
     // テストでは動画のプラグインの口が無い(そのログの流れの例外は捨てる。素材の長さは読めずに既定の 5 秒)。
