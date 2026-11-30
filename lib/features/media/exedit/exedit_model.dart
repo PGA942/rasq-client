@@ -74,6 +74,9 @@ class ExEditParam {
     return s.from + (s.to - s.from) * exEditCurve(s.curve, local, tables: curves);
   }
 
+  /// 値をみな [k] 倍に(画素で見せるとき、D-781)。
+  ExEditParam scaledBy(double k) => k == 1 ? this : copyWith(start: start * k, end: end * k, mids: [for (final m in mids) m.copyWith(value: m.value * k)]);
+
   ExEditParam copyWith({double? start, double? end, String? curve, bool? animated, List<ExEditKey>? mids}) =>
       ExEditParam(start ?? this.start, end: end ?? this.end, curve: curve ?? this.curve, animated: animated ?? this.animated, mids: mids ?? this.mids);
 

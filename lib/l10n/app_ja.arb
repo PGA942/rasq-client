@@ -11751,6 +11751,118 @@
     }
   },
   "pluginsMediaCropWithMovingObject": "クロップ / 回転と、動くオブジェクトは一緒に使えません。静止画で入れました",
+  "pluginsMediaLayers": "レイヤー",
+  "@pluginsMediaLayers": {
+    "description": "通常の編集の下段バーのボタンと FOW の見出し: 置いたものの一覧(D-783)"
+  },
+  "pluginsMediaLayersHint": "押すといちばん前にして見せます(もう一度押すか閉じると戻ります)。目のボタンで一時的に隠し、つまんで動かすと重なりの順が変わります",
+  "@pluginsMediaLayersHint": {
+    "description": "レイヤーの FOW の説明(D-783)"
+  },
+  "pluginsMediaLayersEmpty": "まだ何も置いていません",
+  "@pluginsMediaLayersEmpty": {
+    "description": "レイヤーの FOW: 置いたものが無いとき(D-783)"
+  },
+  "pluginsMediaLayerText": "テキスト",
+  "@pluginsMediaLayerText": {
+    "description": "レイヤーの種類(D-783)"
+  },
+  "pluginsMediaLayerEmoji": "絵文字",
+  "@pluginsMediaLayerEmoji": {
+    "description": "レイヤーの種類(D-783)"
+  },
+  "pluginsMediaLayerPaint": "ペイント",
+  "@pluginsMediaLayerPaint": {
+    "description": "レイヤーの種類(D-783)"
+  },
+  "pluginsMediaLayerNote": "ノート",
+  "@pluginsMediaLayerNote": {
+    "description": "レイヤーの種類: 投稿のタイル(D-783)"
+  },
+  "pluginsMediaLayerSticker": "ステッカー・画像",
+  "@pluginsMediaLayerSticker": {
+    "description": "レイヤーの種類(D-783)"
+  },
+  "pluginsMediaLayerFilter": "フィルター",
+  "@pluginsMediaLayerFilter": {
+    "description": "レイヤーの種類: プラグインのフィルター(D-783)"
+  },
+  "pluginsMediaLayerOverlay": "ExEdit の重ね",
+  "@pluginsMediaLayerOverlay": {
+    "description": "レイヤーの種類: ExEdit から戻した透明なコマ(D-783)"
+  },
+  "pluginsMediaLayerHidden": "隠しています(書き出しには入りません)",
+  "@pluginsMediaLayerHidden": {
+    "description": "レイヤーの FOW: 隠しているもの(D-783)"
+  },
+  "pluginsMediaLayerHide": "隠す",
+  "@pluginsMediaLayerHide": {
+    "description": "レイヤーの FOW の目のボタン(D-783)"
+  },
+  "pluginsMediaLayerShow": "見せる",
+  "@pluginsMediaLayerShow": {
+    "description": "レイヤーの FOW の目のボタン(D-783)"
+  },
+  "pluginsMediaQr": "QR",
+  "@pluginsMediaQr": {
+    "description": "通常の編集の下段バーのボタン: QR コードのオブジェクトを置く(D-785)"
+  },
+  "pluginsMediaQrTitle": "QR コードを置く",
+  "@pluginsMediaQrTitle": {
+    "description": "QR の FOW の見出し(D-785)"
+  },
+  "pluginsMediaQrHint": "URL や文字(最初は自分のプロフィール)",
+  "@pluginsMediaQrHint": {
+    "description": "QR の FOW の入力欄(D-785)"
+  },
+  "pluginsMediaPlace": "置く",
+  "@pluginsMediaPlace": {
+    "description": "QR / 透かしの FOW の決定ボタン(D-785)"
+  },
+  "pluginsMediaWatermark": "透かし",
+  "@pluginsMediaWatermark": {
+    "description": "通常の編集の下段バーのボタン: 透かしを付ける(D-786)"
+  },
+  "pluginsMediaWatermarkName": "名前を入れる",
+  "@pluginsMediaWatermarkName": {
+    "description": "透かしの FOW のスイッチ(D-786)"
+  },
+  "pluginsMediaWatermarkShared": "Shared by RASQ を入れる",
+  "@pluginsMediaWatermarkShared": {
+    "description": "透かしの FOW のスイッチ(D-786)"
+  },
+  "pluginsMediaWatermarkMask": "マスク",
+  "@pluginsMediaWatermarkMask": {
+    "description": "透かしの FOW: 全体に敷くものの選び(D-786)"
+  },
+  "pluginsMediaWatermarkMaskNone": "なし",
+  "@pluginsMediaWatermarkMaskNone": {
+    "description": "透かしのマスク(D-786)"
+  },
+  "pluginsMediaWatermarkMaskText": "文字",
+  "@pluginsMediaWatermarkMaskText": {
+    "description": "透かしのマスク: SAMPLE などの文字を斜めに敷き詰める(D-786)"
+  },
+  "pluginsMediaWatermarkMaskSymbols": "記号のくり返し",
+  "@pluginsMediaWatermarkMaskSymbols": {
+    "description": "透かしのマスク: 自作のサインなどの記号をくり返す(D-786)"
+  },
+  "pluginsMediaWatermarkMaskNoise": "ノイズ",
+  "@pluginsMediaWatermarkMaskNoise": {
+    "description": "透かしのマスク: ノイズを全体に(D-786)"
+  },
+  "pluginsMediaWatermarkText": "敷き詰める文字",
+  "@pluginsMediaWatermarkText": {
+    "description": "透かしの FOW の入力欄(D-786)"
+  },
+  "pluginsMediaWatermarkSymbols": "くり返す記号(サインなど)",
+  "@pluginsMediaWatermarkSymbols": {
+    "description": "透かしの FOW の入力欄(D-786)"
+  },
+  "pluginsMediaWatermarkOpacity": "濃さ",
+  "@pluginsMediaWatermarkOpacity": {
+    "description": "透かしの FOW のスライダー(D-786)"
+  },
   "pluginsMediaExportFailed": "動画を書き出せませんでした: {error}",
   "@pluginsMediaExportFailed": {
     "placeholders": {

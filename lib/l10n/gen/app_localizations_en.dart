@@ -11084,6 +11084,92 @@ class AppLocalizationsEn extends AppLocalizations {
       'Crop / rotate can\'t be used together with moving objects. Added as a still image';
 
   @override
+  String get pluginsMediaLayers => 'Layers';
+
+  @override
+  String get pluginsMediaLayersHint =>
+      'Tap to bring it to the front for a look (tap again or close to put it back). Use the eye to hide it for now, and drag to change the stacking order';
+
+  @override
+  String get pluginsMediaLayersEmpty => 'Nothing placed yet';
+
+  @override
+  String get pluginsMediaLayerText => 'Text';
+
+  @override
+  String get pluginsMediaLayerEmoji => 'Emoji';
+
+  @override
+  String get pluginsMediaLayerPaint => 'Paint';
+
+  @override
+  String get pluginsMediaLayerNote => 'Note';
+
+  @override
+  String get pluginsMediaLayerSticker => 'Sticker / image';
+
+  @override
+  String get pluginsMediaLayerFilter => 'Filter';
+
+  @override
+  String get pluginsMediaLayerOverlay => 'ExEdit overlay';
+
+  @override
+  String get pluginsMediaLayerHidden => 'Hidden (not included in the export)';
+
+  @override
+  String get pluginsMediaLayerHide => 'Hide';
+
+  @override
+  String get pluginsMediaLayerShow => 'Show';
+
+  @override
+  String get pluginsMediaQr => 'QR';
+
+  @override
+  String get pluginsMediaQrTitle => 'Place a QR code';
+
+  @override
+  String get pluginsMediaQrHint => 'URL or text (your profile by default)';
+
+  @override
+  String get pluginsMediaPlace => 'Place';
+
+  @override
+  String get pluginsMediaWatermark => 'Watermark';
+
+  @override
+  String get pluginsMediaWatermarkName => 'Include my name';
+
+  @override
+  String get pluginsMediaWatermarkShared => 'Include “Shared by RASQ”';
+
+  @override
+  String get pluginsMediaWatermarkMask => 'Mask';
+
+  @override
+  String get pluginsMediaWatermarkMaskNone => 'None';
+
+  @override
+  String get pluginsMediaWatermarkMaskText => 'Text';
+
+  @override
+  String get pluginsMediaWatermarkMaskSymbols => 'Repeated symbols';
+
+  @override
+  String get pluginsMediaWatermarkMaskNoise => 'Noise';
+
+  @override
+  String get pluginsMediaWatermarkText => 'Text to tile';
+
+  @override
+  String get pluginsMediaWatermarkSymbols =>
+      'Symbols to repeat (e.g. your sign)';
+
+  @override
+  String get pluginsMediaWatermarkOpacity => 'Opacity';
+
+  @override
   String pluginsMediaExportFailed(String error) {
     return 'Couldn\'t export the video: $error';
   }

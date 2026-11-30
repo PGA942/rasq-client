@@ -25,7 +25,7 @@ enum ExEditShader { edge, noise }
 /// パラメーターの宣言。
 @immutable
 class ExEditParamSpec {
-  const ExEditParamSpec(this.name, {required this.label, this.min = 0, this.max = 1, this.value = 0, this.integer = false, this.toggle = false, this.typedLimit, this.onLabel, this.offLabel, this.onLeft = false, this.button = false, this.when});
+  const ExEditParamSpec(this.name, {required this.label, this.min = 0, this.max = 1, this.value = 0, this.integer = false, this.toggle = false, this.typedLimit, this.onLabel, this.offLabel, this.onLeft = false, this.button = false, this.when, this.px, this.shownInPixels = false});
   final String name;
 
   /// 切り替えのスイッチ(0 / 1。例: 色を RGB で指定、D-749)。スライダーでなくスイッチで出し、変化させない。
@@ -39,6 +39,31 @@ class ExEditParamSpec {
 
   /// スイッチでなくボタン(押すたびに 0 / 1。例: 縦横比の固定〔鍵のアイコン〕、D-757)。[toggle] と合わせて使う。
   final bool button;
+
+  /// 画面の大きさを基準にした値 (D-781、ユーザー指定 2026-11-30「既存の画面幅基準系(最大値が 1.0 系)を px 単位に」): 持つ値は
+  /// 今まで通り割合のまま、見せる / 打つときだけ画面(素材の動画)の画素にする。`w` = 幅に対する割合、`h` = 高さ、`short` = 短い辺、
+  /// `short1080` = 短い辺 1080 のときの画素(インフィル)。null = 画面に依らない値。
+  final String? px;
+
+  /// [inPixels] で作った、画素で見せる宣言か(値は画素。持つ値へは [pxFactor] で割る)。
+  final bool shownInPixels;
+
+  /// [canvas](画面の大きさ、画素)で、持つ値 → 見せる画素の倍率。画面に依らない値は 1。
+  double pxFactor(Size canvas) => switch (px) {
+        'w' => canvas.width,
+        'h' => canvas.height,
+        'short' => canvas.shortestSide,
+        'short1080' => canvas.shortestSide / 1080,
+        _ => 1,
+      };
+
+  /// 画素で見せる宣言(範囲・既定値を [canvas] の画素に、整数)。画面に依らない値はそのまま。[px] は残す(値の換算に使う)。
+  ExEditParamSpec inPixels(Size canvas) {
+    final k = pxFactor(canvas);
+    if (px == null || k == 1 || shownInPixels) return this;
+    final pxLabel = {for (final e in label.entries) e.key: '${e.value} (px)'};
+    return ExEditParamSpec(name, label: pxLabel, min: (min * k).roundToDouble(), max: (max * k).roundToDouble(), value: value * k, integer: true, typedLimit: typedLimit == null ? null : typedLimit! * k, when: when, px: px, shownInPixels: true);
+  }
 
   /// 出す条件 (D-757): ほかのパラメーターの値(丸めた整数)がすべてこの通りのときだけ出す。null = いつも。
   final Map<String, int>? when;
@@ -115,8 +140,8 @@ final exEditBuiltinEffects = <ExEditEffectSpec>[
   ...exEditShapeSpecs,
   // グループ制御の効果 (D-750、ユーザー指定 2026-11-28): 配下のオブジェクトをまとめて動かす / 色を変える。
   ExEditEffectSpec(id: 'groupMove', kind: ExEditEffectKind.transform, groupOnly: true, label: _l('移動', 'Move'), params: [
-    ExEditParamSpec('dx', label: _l('X 方向(画面の幅に対する割合)', 'X (ratio of width)'), min: -1, max: 1),
-    ExEditParamSpec('dy', label: _l('Y 方向(画面の高さに対する割合)', 'Y (ratio of height)'), min: -1, max: 1),
+    ExEditParamSpec('dx', label: _l('X 方向', 'X'), min: -1, max: 1, px: 'w'),
+    ExEditParamSpec('dy', label: _l('Y 方向', 'Y'), min: -1, max: 1, px: 'h'),
   ]),
   ExEditEffectSpec(id: 'colorOverride', kind: ExEditEffectKind.pixel, groupOnly: true, label: _l('色域オーバーライド', 'Color override'), params: [
     ExEditParamSpec('or', label: _l('上書きの色 R', 'Override R'), max: 255, value: 255, integer: true),

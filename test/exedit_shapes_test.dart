@@ -158,7 +158,7 @@ void main() {
       expect(find.byKey(const ValueKey('exedit.param.f.aspect.value')), findsOneWidget);
       final radius = find.byKey(const ValueKey('exedit.param.f.radius.value'));
       await reveal(tester, radius);
-      expect(find.descendant(of: radius, matching: find.text('0.30')), findsOneWidget, reason: '半径を引き継ぐ');
+      expect(find.descendant(of: radius, matching: find.text('216')), findsOneWidget, reason: '半径を引き継ぐ(0.3 × 短い辺 720 = 216 px、D-781)');
 
       // 色: HSV(200, 75, 95)→ RGB。
       final toggle = find.byKey(const ValueKey('exedit.param.f.colorMode'));
@@ -203,13 +203,13 @@ void main() {
       await reveal(tester, width, delta: -200);
       await tester.tap(width);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('exedit.value.from')), '1.6');
+      await tester.enterText(find.byKey(const ValueKey('exedit.value.from')), '1152');
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK').last);
       await tester.pumpAndSettle();
       final height = find.byKey(const ValueKey('exedit.param.f.height.value'));
       await reveal(tester, height);
-      expect(find.descendant(of: height, matching: find.text('0.80')), findsOneWidget, reason: '0.4 × 2');
+      expect(find.descendant(of: height, matching: find.text('576')), findsOneWidget, reason: '0.4 × 2 = 0.8 → 576 px');
     });
 
     testWidgets('グループ制御: 配下のレイヤーに灰色の場所。移動と色域オーバーライドはグループにだけ', (tester) async {

@@ -10641,6 +10641,91 @@ class AppLocalizationsJa extends AppLocalizations {
       'クロップ / 回転と、動くオブジェクトは一緒に使えません。静止画で入れました';
 
   @override
+  String get pluginsMediaLayers => 'レイヤー';
+
+  @override
+  String get pluginsMediaLayersHint =>
+      '押すといちばん前にして見せます(もう一度押すか閉じると戻ります)。目のボタンで一時的に隠し、つまんで動かすと重なりの順が変わります';
+
+  @override
+  String get pluginsMediaLayersEmpty => 'まだ何も置いていません';
+
+  @override
+  String get pluginsMediaLayerText => 'テキスト';
+
+  @override
+  String get pluginsMediaLayerEmoji => '絵文字';
+
+  @override
+  String get pluginsMediaLayerPaint => 'ペイント';
+
+  @override
+  String get pluginsMediaLayerNote => 'ノート';
+
+  @override
+  String get pluginsMediaLayerSticker => 'ステッカー・画像';
+
+  @override
+  String get pluginsMediaLayerFilter => 'フィルター';
+
+  @override
+  String get pluginsMediaLayerOverlay => 'ExEdit の重ね';
+
+  @override
+  String get pluginsMediaLayerHidden => '隠しています(書き出しには入りません)';
+
+  @override
+  String get pluginsMediaLayerHide => '隠す';
+
+  @override
+  String get pluginsMediaLayerShow => '見せる';
+
+  @override
+  String get pluginsMediaQr => 'QR';
+
+  @override
+  String get pluginsMediaQrTitle => 'QR コードを置く';
+
+  @override
+  String get pluginsMediaQrHint => 'URL や文字(最初は自分のプロフィール)';
+
+  @override
+  String get pluginsMediaPlace => '置く';
+
+  @override
+  String get pluginsMediaWatermark => '透かし';
+
+  @override
+  String get pluginsMediaWatermarkName => '名前を入れる';
+
+  @override
+  String get pluginsMediaWatermarkShared => 'Shared by RASQ を入れる';
+
+  @override
+  String get pluginsMediaWatermarkMask => 'マスク';
+
+  @override
+  String get pluginsMediaWatermarkMaskNone => 'なし';
+
+  @override
+  String get pluginsMediaWatermarkMaskText => '文字';
+
+  @override
+  String get pluginsMediaWatermarkMaskSymbols => '記号のくり返し';
+
+  @override
+  String get pluginsMediaWatermarkMaskNoise => 'ノイズ';
+
+  @override
+  String get pluginsMediaWatermarkText => '敷き詰める文字';
+
+  @override
+  String get pluginsMediaWatermarkSymbols => 'くり返す記号(サインなど)';
+
+  @override
+  String get pluginsMediaWatermarkOpacity => '濃さ';
+
+  @override
   String pluginsMediaExportFailed(String error) {
     return '動画を書き出せませんでした: $error';
   }

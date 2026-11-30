@@ -1202,11 +1202,18 @@ class _ExEditScreenState extends State<ExEditScreen> {
         // 指を置いた所から数える(動き出しの遊びのぶんも帯の端が付いてくる)。
         dragStartBehavior: DragStartBehavior.down,
         onHorizontalDragUpdate: (d) => onDx(d.delta.dx),
-        child: Container(
-          width: 12,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(3)),
-          child: Container(width: 2, height: 14, color: Colors.black54),
+        // 当たりは 24(見た目は 12 のまま、帯の端に寄せる。D-784 で広げた)。
+        child: SizedBox(
+          width: 24,
+          child: Align(
+            alignment: key.contains('.start.') ? Alignment.centerLeft : Alignment.centerRight,
+            child: Container(
+              width: 12,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(3)),
+              child: Container(width: 2, height: 14, color: Colors.black54),
+            ),
+          ),
         ),
       );
 
@@ -1445,9 +1452,18 @@ class _ExEditScreenState extends State<ExEditScreen> {
 
   /// いまの中身で、オブジェクト [objectId] の効果 [effectId] のパラメーター [name] を変える(FOW を重ねても古い中身を使わない)。
   /// [effectId] が null ならオブジェクトの既定のパラメーター(透明度・位置など、D-744)。
+  /// 画素で見せている宣言の、見せる値 → 持つ値の倍率 (D-781)。
+  double _pxK(ExEditParamSpec ps) => ps.shownInPixels && _p != null ? ps.pxFactor(_p!.canvas) : 1;
+
   void _editParam(String objectId, String? effectId, ExEditParamSpec ps, ExEditParam Function(ExEditParam cur, ExEditObject o) f) {
     final p = _p, o = _p?.byId(objectId);
     if (p == null || o == null) return;
+    // 画素で見せている値 (D-781): 画素で渡して画素で受け取り、持つ値(割合)に戻す。
+    final k = _pxK(ps);
+    if (k != 1) {
+      final inner = f;
+      f = (c, x) => inner(c.scaledBy(k), x).scaledBy(1 / k);
+    }
     if (effectId == null) {
       final next = f(o.param(ps.name), o);
       if (ps.name == 'speed') {
@@ -1466,7 +1482,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
     }
     final e = o.effects.where((x) => x.id == effectId).firstOrNull;
     if (e == null) return;
-    final before = e.params[ps.name] ?? ExEditParam(ps.value);
+    final before = e.params[ps.name] ?? ExEditParam(ps.value / k);
     final next = f(before, o);
     var edited = e.withParam(ps.name, next);
     // 縦横比の固定 (D-757): 横幅 / 高さを変えたら、もう一方も同じ割合で(始め・制御点・終わりごと)。
@@ -1497,9 +1513,10 @@ class _ExEditScreenState extends State<ExEditScreen> {
   ExEditParam? _paramOf(String objectId, String? effectId, ExEditParamSpec ps) {
     final o = _p?.byId(objectId);
     if (o == null) return null;
-    if (effectId == null) return o.param(ps.name);
+    final k = _pxK(ps);
+    if (effectId == null) return o.param(ps.name).scaledBy(k);
     final e = o.effects.where((x) => x.id == effectId).firstOrNull;
-    return e == null ? null : e.params[ps.name] ?? ExEditParam(ps.value);
+    return e == null ? null : (e.params[ps.name] ?? ExEditParam(ps.value / k)).scaledBy(k);
   }
 
   /// 図形の種類を選ぶ行 (D-749): 扇形 / 角丸ドーナツ / 多角形 / 多角星 / 3D。替えると同じ名前のパラメーターを引き継ぐ。
@@ -1577,22 +1594,22 @@ class _ExEditScreenState extends State<ExEditScreen> {
   List<ExEditParamSpec> _baseSpecs(BuildContext context, ExEditObject o) {
     final l = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
-    ExEditParamSpec sp(String name, String label, double min, double max, {bool integer = false}) =>
-        ExEditParamSpec(name, label: {lang: label}, min: min, max: max, value: o.baseValue(name), integer: integer);
+    ExEditParamSpec sp(String name, String label, double min, double max, {bool integer = false, String? px}) =>
+        ExEditParamSpec(name, label: {lang: label}, min: min, max: max, value: o.baseValue(name), integer: integer, px: px);
     return [
       if (o.canChangeSpeed) sp('speed', l.exEditSpeed, 0.25, 4),
       if (o.isVisual) sp('opacity', l.exEditOpacity, 0, 1),
       // 絵 (D-767): 通常の編集から持ってきた小さいもの(絵文字など)も扱えるよう、大きさは 0.01 から。
       if (o.kind == ExEditKind.image || o.isVector) ...[
         sp('scale', l.exEditScale, 0.01, 2),
-        sp('x', l.exEditX, -1, 1),
-        sp('y', l.exEditY, -1, 1),
+        sp('x', l.exEditX, -1, 1, px: 'w'),
+        sp('y', l.exEditY, -1, 1, px: 'h'),
         sp('rotation', l.exEditRotation, -180, 180),
       ],
       if (o.kind == ExEditKind.video) ...[
         sp('scale', l.exEditScale, 0.1, 2),
-        sp('x', l.exEditX, -1, 1),
-        sp('y', l.exEditY, -1, 1),
+        sp('x', l.exEditX, -1, 1, px: 'w'),
+        sp('y', l.exEditY, -1, 1, px: 'h'),
       ],
       if (o.kind == ExEditKind.audio || (o.kind == ExEditKind.video && !o.audioSplit)) sp('volume', l.exEditVolume, 0, 2),
       if (o.kind == ExEditKind.filter) ...[
@@ -1676,8 +1693,10 @@ class _ExEditScreenState extends State<ExEditScreen> {
               onChanged: effectId == null ? null : set,
             );
           }
-          final ps = rgb && isChannel(ps0.name) ? exEditRgbSpecFor(ps0) : ps0;
-          final cur = current(ps);
+          final psStored = rgb && isChannel(ps0.name) ? exEditRgbSpecFor(ps0) : ps0;
+          // 画面の大きさを基準にした値は画素で見せる (D-781)。
+          final ps = _p == null ? psStored : psStored.inPixels(_p!.canvas);
+          final cur = current(psStored).scaledBy(_pxK(ps));
           double snap(double v) => ps.integer ? v.roundToDouble() : v;
           final segs = cur.segments;
           final i = cur.animated ? _region.clamp(0, segs.length - 1) : 0;

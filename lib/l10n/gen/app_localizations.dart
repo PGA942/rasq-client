@@ -17846,6 +17846,174 @@ abstract class AppLocalizations {
   /// **'クロップ / 回転と、動くオブジェクトは一緒に使えません。静止画で入れました'**
   String get pluginsMediaCropWithMovingObject;
 
+  /// 通常の編集の下段バーのボタンと FOW の見出し: 置いたものの一覧(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'レイヤー'**
+  String get pluginsMediaLayers;
+
+  /// レイヤーの FOW の説明(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'押すといちばん前にして見せます(もう一度押すか閉じると戻ります)。目のボタンで一時的に隠し、つまんで動かすと重なりの順が変わります'**
+  String get pluginsMediaLayersHint;
+
+  /// レイヤーの FOW: 置いたものが無いとき(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ何も置いていません'**
+  String get pluginsMediaLayersEmpty;
+
+  /// レイヤーの種類(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'テキスト'**
+  String get pluginsMediaLayerText;
+
+  /// レイヤーの種類(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'絵文字'**
+  String get pluginsMediaLayerEmoji;
+
+  /// レイヤーの種類(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'ペイント'**
+  String get pluginsMediaLayerPaint;
+
+  /// レイヤーの種類: 投稿のタイル(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'ノート'**
+  String get pluginsMediaLayerNote;
+
+  /// レイヤーの種類(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'ステッカー・画像'**
+  String get pluginsMediaLayerSticker;
+
+  /// レイヤーの種類: プラグインのフィルター(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'フィルター'**
+  String get pluginsMediaLayerFilter;
+
+  /// レイヤーの種類: ExEdit から戻した透明なコマ(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'ExEdit の重ね'**
+  String get pluginsMediaLayerOverlay;
+
+  /// レイヤーの FOW: 隠しているもの(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'隠しています(書き出しには入りません)'**
+  String get pluginsMediaLayerHidden;
+
+  /// レイヤーの FOW の目のボタン(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'隠す'**
+  String get pluginsMediaLayerHide;
+
+  /// レイヤーの FOW の目のボタン(D-783)
+  ///
+  /// In ja, this message translates to:
+  /// **'見せる'**
+  String get pluginsMediaLayerShow;
+
+  /// 通常の編集の下段バーのボタン: QR コードのオブジェクトを置く(D-785)
+  ///
+  /// In ja, this message translates to:
+  /// **'QR'**
+  String get pluginsMediaQr;
+
+  /// QR の FOW の見出し(D-785)
+  ///
+  /// In ja, this message translates to:
+  /// **'QR コードを置く'**
+  String get pluginsMediaQrTitle;
+
+  /// QR の FOW の入力欄(D-785)
+  ///
+  /// In ja, this message translates to:
+  /// **'URL や文字(最初は自分のプロフィール)'**
+  String get pluginsMediaQrHint;
+
+  /// QR / 透かしの FOW の決定ボタン(D-785)
+  ///
+  /// In ja, this message translates to:
+  /// **'置く'**
+  String get pluginsMediaPlace;
+
+  /// 通常の編集の下段バーのボタン: 透かしを付ける(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'透かし'**
+  String get pluginsMediaWatermark;
+
+  /// 透かしの FOW のスイッチ(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'名前を入れる'**
+  String get pluginsMediaWatermarkName;
+
+  /// 透かしの FOW のスイッチ(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'Shared by RASQ を入れる'**
+  String get pluginsMediaWatermarkShared;
+
+  /// 透かしの FOW: 全体に敷くものの選び(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'マスク'**
+  String get pluginsMediaWatermarkMask;
+
+  /// 透かしのマスク(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get pluginsMediaWatermarkMaskNone;
+
+  /// 透かしのマスク: SAMPLE などの文字を斜めに敷き詰める(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'文字'**
+  String get pluginsMediaWatermarkMaskText;
+
+  /// 透かしのマスク: 自作のサインなどの記号をくり返す(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'記号のくり返し'**
+  String get pluginsMediaWatermarkMaskSymbols;
+
+  /// 透かしのマスク: ノイズを全体に(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'ノイズ'**
+  String get pluginsMediaWatermarkMaskNoise;
+
+  /// 透かしの FOW の入力欄(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'敷き詰める文字'**
+  String get pluginsMediaWatermarkText;
+
+  /// 透かしの FOW の入力欄(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'くり返す記号(サインなど)'**
+  String get pluginsMediaWatermarkSymbols;
+
+  /// 透かしの FOW のスライダー(D-786)
+  ///
+  /// In ja, this message translates to:
+  /// **'濃さ'**
+  String get pluginsMediaWatermarkOpacity;
+
   /// No description provided for @pluginsMediaExportFailed.
   ///
   /// In ja, this message translates to:
