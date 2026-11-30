@@ -3,6 +3,7 @@ import EventKit
 import Flutter
 import Security
 import UIKit
+import UserNotifications
 import Vision
 import WebKit
 
@@ -25,6 +26,7 @@ import WebKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

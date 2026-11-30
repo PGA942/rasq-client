@@ -4177,10 +4177,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get devicePlansMarkdownHint =>
-      '[タイトル](https://example.com) を1行に書くとリンクバナーになります';
+      'URL または [タイトル](https://example.com) を1行に書くとプレビューを埋め込めます';
 
   @override
   String get devicePlansSavedLocally => 'RASQ には保存しました。端末との同期は保存ボタンで再試行できます。';
+
+  @override
+  String get devicePlansSaved => 'RASQ に予定を保存しました。';
 
   @override
   String get dmRoomSettings => 'このDMの設定';
@@ -22908,6 +22911,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vcLoginRequired => 'RASQ アカウントにログインしてください';
+
+  @override
+  String get vcMenuShareOutsidePost => '投稿以外で共有';
+
+  @override
+  String get vcMenuShareOutsidePostFailed => '共有画面を開けませんでした';
 
   @override
   String vcCreateUninvite(String name) {

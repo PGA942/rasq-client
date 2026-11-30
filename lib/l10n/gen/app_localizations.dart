@@ -6921,7 +6921,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicePlansMarkdownHint.
   ///
   /// In ja, this message translates to:
-  /// **'[タイトル](https://example.com) を1行に書くとリンクバナーになります'**
+  /// **'URL または [タイトル](https://example.com) を1行に書くとプレビューを埋め込めます'**
   String get devicePlansMarkdownHint;
 
   /// No description provided for @devicePlansSavedLocally.
@@ -6929,6 +6929,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'RASQ には保存しました。端末との同期は保存ボタンで再試行できます。'**
   String get devicePlansSavedLocally;
+
+  /// No description provided for @devicePlansSaved.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ に予定を保存しました。'**
+  String get devicePlansSaved;
 
   /// DM のルームの画面の歯車のボタンのツールチップ(このルームだけの表示の設定)
   ///
@@ -38157,6 +38163,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'RASQ アカウントにログインしてください'**
   String get vcLoginRequired;
+
+  /// No description provided for @vcMenuShareOutsidePost.
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿以外で共有'**
+  String get vcMenuShareOutsidePost;
+
+  /// No description provided for @vcMenuShareOutsidePostFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'共有画面を開けませんでした'**
+  String get vcMenuShareOutsidePostFailed;
 
   /// 作成画面の招待のチップのツールチップ。name は表示名
   ///

@@ -11,6 +11,7 @@ import '../compose/composer_sheet.dart';
 import '../device_plans/device_plan_sources.dart';
 import '../device_plans/device_plan_widgets.dart';
 import '../device_plans/device_plans.dart';
+import '../post/share_out.dart' show externalSharerProvider;
 import 'astell_bookmarks.dart';
 import 'astell_fows.dart';
 import 'astell_links.dart';
@@ -24,6 +25,19 @@ import 'astell_tile.dart';
 /// 投稿コンポーザーへリンクを転送して共有する (D-159)。
 Future<void> shareAstellRoom(BuildContext context, WidgetRef ref, AstellRoom room) async {
   await showComposer(ref, const ComposeNormal(), initialText: astellShareText(room, astellRoomLink(room)));
+}
+
+Future<void> _shareRoomOutsidePost(BuildContext context, WidgetRef ref, AstellRoom room, Rect anchor) async {
+  if (!canShareAstellRoomExternally(room)) return;
+  try {
+    await ref.read(externalSharerProvider)(
+      text: astellShareText(room, astellRoomLink(room)), origin: anchor,
+    );
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.vcMenuShareOutsidePostFailed)));
+    }
+  }
 }
 
 Future<void> copyAstellRoomLink(BuildContext context, WidgetRef ref, AstellRoom room) async {
@@ -79,6 +93,7 @@ Future<void> showAstellTileMenu(BuildContext context, WidgetRef ref, AstellRoom 
   final l = context.l10n;
   final pick = await manager.showDropdown<String>(id: 'astell.tile.more', anchor: anchor, dense: true, items: [
     RasqDropdownItem(l.vcMenuShareAsPost, 'share'),
+    if (canShareAstellRoomExternally(room)) RasqDropdownItem(l.vcMenuShareOutsidePost, 'externalShare'),
     RasqDropdownItem(l.vcMenuCopyLink, 'copy'),
     RasqDropdownItem(bookmarked ? l.vcBookmarkRemove : l.vcBookmarkSave, 'bookmark'),
     if (room.scheduledAt != null || hasPlan) RasqDropdownItem(l.devicePlansAction, 'devicePlan'),
@@ -94,6 +109,8 @@ Future<void> showAstellTileMenu(BuildContext context, WidgetRef ref, AstellRoom 
   switch (pick) {
     case 'share':
       await shareAstellRoom(context, ref, room);
+    case 'externalShare':
+      await _shareRoomOutsidePost(context, ref, room, anchor);
     case 'copy':
       await copyAstellRoomLink(context, ref, room);
     case 'bookmark':

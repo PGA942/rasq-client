@@ -36,6 +36,7 @@
   "devicePlansWeekAndDay": "週と日",
   "devicePlansDayOnly": "日だけ",
   "devicePlansPreview": "本文をプレビュー",
-  "devicePlansMarkdownHint": "[タイトル](https://example.com) を1行に書くとリンクバナーになります",
-  "devicePlansSavedLocally": "RASQ には保存しました。端末との同期は保存ボタンで再試行できます。"
+  "devicePlansMarkdownHint": "URL または [タイトル](https://example.com) を1行に書くとプレビューを埋め込めます",
+  "devicePlansSavedLocally": "RASQ には保存しました。端末との同期は保存ボタンで再試行できます。",
+  "devicePlansSaved": "RASQ に予定を保存しました。"
 }

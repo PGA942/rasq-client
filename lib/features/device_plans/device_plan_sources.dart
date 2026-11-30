@@ -7,6 +7,7 @@ import '../child_safe/child_safe_providers.dart';
 import '../post/share_out.dart';
 import '../vc/astell_links.dart';
 import '../vc/astell_models.dart';
+import '../vc/astell_post_share.dart' show postWebUrl;
 import 'device_plan_widgets.dart';
 import 'device_plans.dart';
 
@@ -23,28 +24,31 @@ String? _publicUrl(Uri? url) =>
     ? url.toString()
     : null;
 
-DevicePlanDraft astellPlanDraft(AstellRoom room) => DevicePlanDraft(
-  source: 'astell:${room.id}',
-  title: room.visibility == 'public'
-      ? _planTitle(room.title, appL10n.devicePlansAstell)
-      : appL10n.devicePlansAstell,
-  at: room.scheduledAt,
-  body: room.visibility == 'public' ? room.description : '',
-  link: room.visibility == 'public' && room.sharePolicy == 'everyone'
-      ? _publicUrl(Uri.tryParse(room.shareUrl ?? ''))
-      : null,
-);
+DevicePlanDraft astellPlanDraft(AstellRoom room) {
+  final shareable = canShareAstellRoomExternally(room);
+  final link = shareable ? _publicUrl(Uri.tryParse(room.shareUrl ?? '')) : null;
+  return DevicePlanDraft(
+    source: 'astell:${room.id}',
+    title: room.visibility == 'public'
+        ? _planTitle(room.title, appL10n.devicePlansAstell)
+        : appL10n.devicePlansAstell,
+    at: room.scheduledAt,
+    body: shareable ? astellRoomLink(room) : '',
+    link: link,
+  );
+}
 
 DevicePlanDraft postPlanDraft(Post post) {
   final approved = !post.localOnly && canShareExternally(post);
   final link = approved ? _publicUrl(post.url) : null;
+  final inline = approved ? _publicUrl(postWebUrl(post)) : null;
   return DevicePlanDraft(
     source: 'post:${link ?? post.key}',
     title: approved
         ? _planTitle(post.body, appL10n.devicePlansPost)
         : appL10n.devicePlansPost,
     at: devicePlanDateIn(post.body, now: DateTime.now()),
-    body: approved ? post.body : '',
+    body: inline ?? '',
     link: link,
   );
 }

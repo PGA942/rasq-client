@@ -10,6 +10,7 @@ import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/features/compose/composer_sheet.dart';
 import 'package:rasq_client/features/device_plans/device_plans.dart';
+import 'package:rasq_client/features/post/share_out.dart' show ExternalSharer, externalSharerProvider;
 import 'package:rasq_client/features/vc/astell_bookmarks.dart';
 import 'package:rasq_client/features/vc/astell_client.dart';
 import 'package:rasq_client/features/vc/astell_links.dart';
@@ -52,7 +53,7 @@ void main() {
 
   final notifier = MemoryLocalNotifier();
 
-  Future<ProviderContainer> pump(WidgetTester tester, {List<Post>? posts}) async {
+  Future<ProviderContainer> pump(WidgetTester tester, {List<Post>? posts, ExternalSharer? share}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -66,6 +67,7 @@ void main() {
         sessionStorageProvider.overrideWithValue(storage),
         pluginRegistryProvider.overrideWithValue(registry),
         localNotifierProvider.overrideWithValue(notifier),
+        if (share != null) externalSharerProvider.overrideWithValue(share),
         // 「共有する」のファイル選択はダミー画像を返す。
         astellMediaPickerProvider.overrideWithValue(() async => XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'photo.png', path: '/tmp/photo.png', mimeType: 'image/png')),
       ],
@@ -1282,7 +1284,12 @@ void main() {
   });
 
   testWidgets('TL の AsTell タイル (D-160): リンク付き投稿 → タイル、ブックマーク保存/削除、開始通知、参加中は「戻る」', (tester) async {
-    final container = await pump(tester, posts: [post('p1', '今夜やります rasq://astell/r-launch'), post('p2', '来週の反省会 rasq://astell/r-planned')]);
+    final shared = <(String, Rect?)>[];
+    final container = await pump(
+      tester,
+      posts: [post('p1', '今夜やります rasq://astell/r-launch'), post('p2', '来週の反省会 rasq://astell/r-planned')],
+      share: ({required String text, Uint8List? png, Rect? origin}) async => shared.add((text, origin)),
+    );
     // 開催中のルーム(打ち上げの打ち上げ)のタイルが本文の下に出る。
     expect(find.byKey(const ValueKey('astell.post.tile.r-launch')), findsOneWidget);
     expect(find.text('打ち上げの打ち上げ'), findsOneWidget);
@@ -1290,6 +1297,14 @@ void main() {
     // 投稿の中のタイルは 300px より細いので、ブックマークのボタンは出さず … から (D-386)。
     expect(find.descendant(of: liveTile, matching: find.byKey(const ValueKey('astell.tile.bookmark'))), findsNothing);
     expect(find.descendant(of: liveTile, matching: find.byKey(const ValueKey('astell.tile.remind'))), findsNothing, reason: '開催中には通知ボタンなし');
+    final menu = find.descendant(of: liveTile, matching: find.byTooltip('メニュー'));
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('投稿以外で共有'));
+    await tester.pumpAndSettle();
+    final liveRoom = (await container.read(astellClientProvider).room('r-launch'))!;
+    expect(shared.single.$1, astellShareText(liveRoom, astellRoomLink(liveRoom)));
+    expect(shared.single.$2?.isEmpty, isFalse);
     // ブックマーク保存 → ブックマーク画面に AsTell の帯。
     await tester.tap(find.descendant(of: liveTile, matching: find.byTooltip('メニュー')));
     await tester.pumpAndSettle();
@@ -1312,6 +1327,7 @@ void main() {
     final room = (await container.read(astellClientProvider).room('r-planned'))!;
     expect(plan.source, 'astell:${room.id}');
     expect(plan.at, room.scheduledAt);
+    expect(plan.body, astellRoomLink(room));
     final bell = find.descendant(of: find.byKey(const ValueKey('astell.post.tile.r-planned')), matching: find.byKey(const ValueKey('astell.tile.remind')));
     await tester.tap(bell);
     await tester.pumpAndSettle();

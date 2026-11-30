@@ -35,11 +35,12 @@ const externalShareFowId = 'fow.share.external';
 const externalShareBodyMax = 100;
 
 /// 共有シートへ渡す口(テストで差し替えて、渡した中身だけを確かめる)。
-typedef ExternalSharer = Future<void> Function({required String text, Uint8List? png});
+typedef ExternalSharer = Future<void> Function({required String text, Uint8List? png, Rect? origin});
 
-final externalSharerProvider = Provider<ExternalSharer>((ref) => ({required String text, Uint8List? png}) async {
+final externalSharerProvider = Provider<ExternalSharer>((ref) => ({required String text, Uint8List? png, Rect? origin}) async {
       await SharePlus.instance.share(ShareParams(
         text: text,
+        sharePositionOrigin: origin,
         files: png == null ? null : [XFile.fromData(png, mimeType: 'image/png', name: 'rasq-share.png')],
       ));
     });

@@ -253,10 +253,12 @@ void scheduleRasqPageImageCleanup(WidgetRef ref) {
 /// ほか(続く行)は段落で、行内は [InlineSpans.parse](太字 / 斜体 / 打ち消し / コード / リンク / 引用 / メンション / ハッシュタグ /
 /// カスタム絵文字 / URL / HTML 風の MFM)。
 class RasqMarkdownView extends ConsumerWidget {
-  const RasqMarkdownView(this.markdown, {super.key, this.selectable = false, this.linkBanners = false});
+  const RasqMarkdownView(this.markdown, {super.key, this.selectable = false, this.linkBanners = false, this.bareBannerUrl, this.bannerBuilder});
   final String markdown;
   final bool selectable;
   final bool linkBanners;
+  final Uri? Function(String line)? bareBannerUrl;
+  final Widget Function(BuildContext context, Uri url, String label)? bannerBuilder;
 
   static final _heading = RegExp(r'^(#{1,3})\s+(.*)$');
   static final _bullet = RegExp(r'^\s*([-*+]|\d+\.)\s+(.*)$');
@@ -272,7 +274,7 @@ class RasqMarkdownView extends ConsumerWidget {
   }
 
   /// 段落 / 見出し / 箇条書きなどのブロックに分ける(テストでも使う)。
-  static List<({String kind, String text, String? extra})> blocks(String md, {bool linkBanners = false}) {
+  static List<({String kind, String text, String? extra})> blocks(String md, {bool linkBanners = false, Uri? Function(String)? bareBannerUrl}) {
     final out = <({String kind, String text, String? extra})>[];
     final lines = const LineSplitter().convert(md);
     final para = <String>[];
@@ -303,7 +305,8 @@ class RasqMarkdownView extends ConsumerWidget {
       final h = _heading.firstMatch(l);
       final img = _image.firstMatch(l.trim());
       final b = _bullet.firstMatch(l);
-      final banner = linkBanners ? linkBanner(l) : null;
+      final bare = bareBannerUrl?.call(l.trim());
+      final banner = bare == null ? (linkBanners ? linkBanner(l) : null) : ('', bare);
       if (banner != null) {
         flush();
         out.add((kind: 'banner', text: banner.$1, extra: banner.$2.toString()));
@@ -340,7 +343,7 @@ class RasqMarkdownView extends ConsumerWidget {
           onHashtag: (tag) => context.pushTrend(tag),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (final b in blocks(markdown, linkBanners: linkBanners))
+      for (final b in blocks(markdown, linkBanners: linkBanners, bareBannerUrl: bareBannerUrl))
         Padding(
           padding: const EdgeInsets.symmetric(vertical: RasqSpacing.xs),
           child: switch (b.kind) {
@@ -348,7 +351,7 @@ class RasqMarkdownView extends ConsumerWidget {
             'h2' => RasqRichText(spans(b.text), style: RasqTypography.title.copyWith(fontSize: 19)),
             'h3' => RasqRichText(spans(b.text), style: RasqTypography.title),
             'hr' => const Divider(),
-            'banner' => RasqLinkBanner(
+            'banner' => bannerBuilder?.call(context, Uri.parse(b.extra!), b.text) ?? RasqLinkBanner(
                 url: Uri.parse(b.extra!),
                 title: b.text,
                 onTap: () => launchUrl(Uri.parse(b.extra!), mode: LaunchMode.externalApplication),

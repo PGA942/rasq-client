@@ -102,6 +102,36 @@ void main() {
     expect(find.text('明日の予定'), findsOneWidget);
   });
 
+  testWidgets('＋から選択中の日に予定を作成できる', (tester) async {
+    final container = await open(tester, width: 440);
+    await tester.tap(find.byTooltip('次の日'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('devicePlans.add')));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(overlayManagerProvider).contains(devicePlanCreateFowId),
+      isTrue,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('devicePlans.adjust.title')),
+      '新規の予定',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('devicePlans.adjust.save')));
+    await tester.pumpAndSettle();
+    final plan = container
+        .read(devicePlansProvider)
+        .requireValue
+        .singleWhere((item) => item.title == '新規の予定');
+    expect(plan.at, DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 9));
+    expect(plan.end.difference(plan.at), const Duration(hours: 1));
+    expect(plan.source, 'manual:${plan.id}');
+    expect(
+      find.byKey(ValueKey('devicePlans.entry.${plan.id}')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('幅広画面の週は左、時間帯の予定を押すと調節 FOW で編集できる', (tester) async {
     final container = await open(tester, width: 1100);
     final days = find.byKey(const ValueKey('devicePlans.days'));

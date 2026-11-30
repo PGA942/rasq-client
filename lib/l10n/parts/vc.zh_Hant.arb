@@ -173,5 +173,7 @@
   "vcStreamUnavailable": "直播尚無法使用（未設定直播伺服器）",
   "vcStreamForbidden": "不允許（{message}）",
   "vcTtsNotConfigured": "未設定朗讀後端（CENTRAL_TTS_URL）",
-  "vcLoginRequired": "請登入 RASQ 帳號"
+  "vcLoginRequired": "請登入 RASQ 帳號",
+  "vcMenuShareOutsidePost": "分享到貼文以外",
+  "vcMenuShareOutsidePostFailed": "無法開啟分享面板。"
 }
