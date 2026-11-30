@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ColoredBox, Colors;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -127,21 +128,25 @@ void main() {
       return storage;
     }
 
-    testWidgets('保存した SNS セッションを読む間はスプラッシュを表示する', (tester) async {
-      final savedSessions = Completer<String?>();
-      await tester.pumpWidget(ProviderScope(
-        overrides: overrides(_DelayedSessionStorage(savedSessions.future)),
-        child: const RasqApp(),
-      ));
-      final splash = find.byKey(const ValueKey('app.startupSplash'));
-      expect(splash, findsOneWidget);
-      expect(find.byType(OnboardingScreen), findsNothing);
+    for (final dark in [false, true]) {
+      testWidgets('保存した SNS セッションの読み込み中のスプラッシュ (dark=$dark)', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = dark ? Brightness.dark : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        final savedSessions = Completer<String?>();
+        await tester.pumpWidget(ProviderScope(
+          overrides: overrides(_DelayedSessionStorage(savedSessions.future)),
+          child: const RasqApp(),
+        ));
+        final splash = find.byKey(const ValueKey('app.startupSplash'));
+        expect(tester.widget<ColoredBox>(splash).color, dark ? Colors.black : Colors.white);
+        expect(find.byType(OnboardingScreen), findsNothing);
 
-      savedSessions.complete(null);
-      await tester.pumpAndSettle();
-      expect(splash, findsNothing);
-      expect(find.byType(OnboardingScreen), findsOneWidget);
-    });
+        savedSessions.complete(null);
+        await tester.pumpAndSettle();
+        expect(splash, findsNothing);
+        expect(find.byType(OnboardingScreen), findsOneWidget);
+      });
+    }
 
     testWidgets('Safari 拡張へログイン中の SNS のホストだけを共有し、ログアウトで消す', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;

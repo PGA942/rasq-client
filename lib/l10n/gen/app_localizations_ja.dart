@@ -4058,6 +4058,71 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get devicePlansTitle => '端末の予定';
+
+  @override
+  String get devicePlansEmpty => '登録した予定はありません';
+
+  @override
+  String get devicePlansAction => '端末の予定に登録・管理';
+
+  @override
+  String get devicePlansAdd => '予定を追加';
+
+  @override
+  String get devicePlansManage => '予定を管理';
+
+  @override
+  String get devicePlansName => '予定の名前';
+
+  @override
+  String get devicePlansPost => '投稿の予定';
+
+  @override
+  String get devicePlansAstell => 'ASTell の開催予定';
+
+  @override
+  String get devicePlansNotification => '端末の時刻通知';
+
+  @override
+  String get devicePlansCalendar => '端末のカレンダー';
+
+  @override
+  String get devicePlansCalendarHint => '既定のカレンダーに1時間の予定として追加します';
+
+  @override
+  String get devicePlansCheckDate => '候補の日時を確認してから保存してください';
+
+  @override
+  String get devicePlansClose => '閉じる';
+
+  @override
+  String get devicePlansSave => '保存';
+
+  @override
+  String get devicePlansDelete => '予定を削除';
+
+  @override
+  String get devicePlansError => '予定を更新できませんでした';
+
+  @override
+  String get devicePlansTitleRequired => '予定の名前を入力してください';
+
+  @override
+  String get devicePlansFutureRequired => '時刻通知には未来の日時を選んでください';
+
+  @override
+  String get devicePlansCalendarPermission => '端末の設定でカレンダーへのアクセスを許可してください';
+
+  @override
+  String get devicePlansCalendarUnavailable =>
+      'カレンダーを更新できませんでした。予定を書き込めるカレンダーを確認してください';
+
+  @override
+  String get devicePlansNotificationUnavailable =>
+      '時刻通知を登録できませんでした。端末の通知設定を確認してください';
+
+  @override
   String get dmRoomSettings => 'このDMの設定';
 
   @override
@@ -17653,13 +17718,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSectionsIconDefault => '標準';
 
   @override
-  String get settingsSectionsIconPerson => '人物';
+  String get settingsSectionsIconPerson => '青天';
 
   @override
-  String get settingsSectionsIconCompany => '企業';
+  String get settingsSectionsIconCompany => '黄金';
 
   @override
-  String get settingsSectionsIconGovernment => '政府';
+  String get settingsSectionsIconGovernment => '漆';
 
   @override
   String get settingsSectionsLauncherIconApply => 'このアイコンにする';

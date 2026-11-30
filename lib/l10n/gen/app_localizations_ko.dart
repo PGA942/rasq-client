@@ -4083,6 +4083,71 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get devicePlansTitle => '기기 일정';
+
+  @override
+  String get devicePlansEmpty => '저장된 일정이 없습니다';
+
+  @override
+  String get devicePlansAction => '기기 일정 추가 및 관리';
+
+  @override
+  String get devicePlansAdd => '일정 추가';
+
+  @override
+  String get devicePlansManage => '일정 관리';
+
+  @override
+  String get devicePlansName => '일정 이름';
+
+  @override
+  String get devicePlansPost => '게시물 일정';
+
+  @override
+  String get devicePlansAstell => 'ASTell 방 일정';
+
+  @override
+  String get devicePlansNotification => '기기 알림';
+
+  @override
+  String get devicePlansCalendar => '기기 캘린더';
+
+  @override
+  String get devicePlansCalendarHint => '기본 캘린더에 한 시간 일정으로 추가합니다.';
+
+  @override
+  String get devicePlansCheckDate => '저장하기 전에 제안된 날짜와 시간을 확인하세요.';
+
+  @override
+  String get devicePlansClose => '닫기';
+
+  @override
+  String get devicePlansSave => '저장';
+
+  @override
+  String get devicePlansDelete => '일정 삭제';
+
+  @override
+  String get devicePlansError => '일정을 업데이트할 수 없습니다';
+
+  @override
+  String get devicePlansTitleRequired => '일정 이름을 입력하세요.';
+
+  @override
+  String get devicePlansFutureRequired => '알림을 받으려면 미래의 날짜와 시간을 선택하세요.';
+
+  @override
+  String get devicePlansCalendarPermission => '기기 설정에서 캘린더 접근을 허용하세요.';
+
+  @override
+  String get devicePlansCalendarUnavailable =>
+      '캘린더를 업데이트할 수 없습니다. 쓰기 가능한 캘린더를 확인하세요.';
+
+  @override
+  String get devicePlansNotificationUnavailable =>
+      '알림을 예약할 수 없습니다. 기기의 알림 설정을 확인하세요.';
+
+  @override
   String get dmRoomSettings => '이 DM 설정';
 
   @override
@@ -17715,13 +17780,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionsIconDefault => '기본';
 
   @override
-  String get settingsSectionsIconPerson => '개인';
+  String get settingsSectionsIconPerson => '청천 (파란색)';
 
   @override
-  String get settingsSectionsIconCompany => '기업';
+  String get settingsSectionsIconCompany => '황금 (금색)';
 
   @override
-  String get settingsSectionsIconGovernment => '정부';
+  String get settingsSectionsIconGovernment => '옻칠 (검은색)';
 
   @override
   String get settingsSectionsLauncherIconApply => '이 아이콘으로';

@@ -4396,6 +4396,27 @@
       }
     }
   },
+  "devicePlansTitle": "端末の予定",
+  "devicePlansEmpty": "登録した予定はありません",
+  "devicePlansAction": "端末の予定に登録・管理",
+  "devicePlansAdd": "予定を追加",
+  "devicePlansManage": "予定を管理",
+  "devicePlansName": "予定の名前",
+  "devicePlansPost": "投稿の予定",
+  "devicePlansAstell": "ASTell の開催予定",
+  "devicePlansNotification": "端末の時刻通知",
+  "devicePlansCalendar": "端末のカレンダー",
+  "devicePlansCalendarHint": "既定のカレンダーに1時間の予定として追加します",
+  "devicePlansCheckDate": "候補の日時を確認してから保存してください",
+  "devicePlansClose": "閉じる",
+  "devicePlansSave": "保存",
+  "devicePlansDelete": "予定を削除",
+  "devicePlansError": "予定を更新できませんでした",
+  "devicePlansTitleRequired": "予定の名前を入力してください",
+  "devicePlansFutureRequired": "時刻通知には未来の日時を選んでください",
+  "devicePlansCalendarPermission": "端末の設定でカレンダーへのアクセスを許可してください",
+  "devicePlansCalendarUnavailable": "カレンダーを更新できませんでした。予定を書き込めるカレンダーを確認してください",
+  "devicePlansNotificationUnavailable": "時刻通知を登録できませんでした。端末の通知設定を確認してください",
   "dmRoomSettings": "このDMの設定",
   "@dmRoomSettings": {
     "description": "DM のルームの画面の歯車のボタンのツールチップ(このルームだけの表示の設定)"
@@ -18407,9 +18428,9 @@
   "settingsSectionsAboutDeveloperSubtitle": "画面の説明を詳しく表示する",
   "settingsSectionsLauncherIcon": "アプリアイコン",
   "settingsSectionsIconDefault": "標準",
-  "settingsSectionsIconPerson": "人物",
-  "settingsSectionsIconCompany": "企業",
-  "settingsSectionsIconGovernment": "政府",
+  "settingsSectionsIconPerson": "青天",
+  "settingsSectionsIconCompany": "黄金",
+  "settingsSectionsIconGovernment": "漆",
   "settingsSectionsLauncherIconApply": "このアイコンにする",
   "@settingsSectionsLauncherIconApply": {
     "description": "アプリのアイコンの見本のページのボタン"

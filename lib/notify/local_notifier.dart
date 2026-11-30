@@ -12,11 +12,11 @@ import '../l10n/l10n.dart';
 /// (登録内容を覚えるだけ)に差し替える。
 abstract class LocalNotifier {
   /// [at] に 1 回だけ鳴る通知を登録する。同じ [id] は上書き。登録できたら true。
-  Future<bool> schedule({required int id, required String title, required String body, required DateTime at, String? payload});
+  Future<bool> schedule({required int id, required String title, required String body, required DateTime at, String? payload, bool useAstellSound = true});
 
   /// いますぐ出す通知 (D-415: 画面の読み取りの入口)。同じ [id] は上書き。出せたら true。
   Future<bool> show({required int id, required String title, required String body, String? payload});
-  Future<void> cancel(int id);
+  Future<void> cancel(int id, {bool strict = false});
 
   /// 通知をタップしたときの payload (D-415)。アプリが通知から起動したときの分も、[listenForTaps] のあとに流す。
   Stream<String> get taps;
@@ -31,7 +31,7 @@ class MemoryLocalNotifier implements LocalNotifier {
   final Map<int, ({String title, String body, String? payload})> shown = {};
   final _taps = StreamController<String>.broadcast();
   @override
-  Future<bool> schedule({required int id, required String title, required String body, required DateTime at, String? payload}) async {
+  Future<bool> schedule({required int id, required String title, required String body, required DateTime at, String? payload, bool useAstellSound = true}) async {
     scheduled[id] = (title: title, body: body, at: at, payload: payload);
     return true;
   }
@@ -43,7 +43,7 @@ class MemoryLocalNotifier implements LocalNotifier {
   }
 
   @override
-  Future<void> cancel(int id) async {
+  Future<void> cancel(int id, {bool strict = false}) async {
     scheduled.remove(id);
     shown.remove(id);
   }
@@ -157,9 +157,14 @@ class FlutterLocalNotifier implements LocalNotifier {
   /// で予約のたびに名前 / 説明を入れ直すので、既存の端末にも次の予約で反映される。
   static AndroidNotificationDetails get _channel => AndroidNotificationDetails('rasq.astell.v2', appL10n.notifyAstellChannelName, channelDescription: appL10n.notifyAstellChannelDescription, importance: Importance.high, priority: Priority.high, sound: RawResourceAndroidNotificationSound('alarm'), channelAction: AndroidNotificationChannelAction.update);
   static const _darwin = DarwinNotificationDetails(sound: 'alarm.wav');
+  static AndroidNotificationDetails get _plansChannel => AndroidNotificationDetails(
+    'rasq.device.plans', appL10n.devicePlansNotification,
+    importance: Importance.high, priority: Priority.high,
+  );
+
 
   @override
-  Future<bool> schedule({required int id, required String title, required String body, required DateTime at, String? payload}) async {
+  Future<bool> schedule({required int id, required String title, required String body, required DateTime at, String? payload, bool useAstellSound = true}) async {
     if (kIsWeb) return false;
     if (!await _init()) {
       _logUnavailable();
@@ -167,6 +172,13 @@ class FlutterLocalNotifier implements LocalNotifier {
     }
     await _ensurePermission();
     try {
+      final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (ios != null) {
+        final permission = await ios.checkPermissions();
+        if (permission != null && !permission.isEnabled && !permission.isProvisionalEnabled) return false;
+      }
+      if (android != null && await android.areNotificationsEnabled() == false) return false;
       if (!_tzReady) {
         tzdata.initializeTimeZones();
         _tzReady = true;
@@ -176,7 +188,12 @@ class FlutterLocalNotifier implements LocalNotifier {
         title: title,
         body: body,
         scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
-        notificationDetails: NotificationDetails(android: _channel, iOS: _darwin, macOS: _darwin, linux: const LinuxNotificationDetails()),
+        notificationDetails: NotificationDetails(
+          android: useAstellSound ? _channel : _plansChannel,
+          iOS: useAstellSound ? _darwin : const DarwinNotificationDetails(presentSound: true),
+          macOS: _darwin,
+          linux: const LinuxNotificationDetails(),
+        ),
         // 正確なアラーム権限を要求しない(数分のずれは許容)。
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
@@ -189,11 +206,15 @@ class FlutterLocalNotifier implements LocalNotifier {
   }
 
   @override
-  Future<void> cancel(int id) async {
-    if (kIsWeb || !await _init()) return;
+  Future<void> cancel(int id, {bool strict = false}) async {
+    if (kIsWeb || !await _init()) {
+      if (strict) throw StateError('Local notifications unavailable');
+      return;
+    }
     try {
       await _plugin.cancel(id: id);
     } catch (e) {
+      if (strict) rethrow;
       debugPrint('local notification cancel failed: $e');
     }
   }

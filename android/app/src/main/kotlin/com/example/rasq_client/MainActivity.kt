@@ -13,6 +13,7 @@ class MainActivity : FlutterActivity() {
     private var astellAudio: AstellAudioBridge? = null
     private var webSnapshot: WebSnapshotBridge? = null
     private var shareIn: ShareInBridge? = null
+    private var deviceCalendar: DeviceCalendarBridge? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -61,6 +62,7 @@ class MainActivity : FlutterActivity() {
         webSnapshot = WebSnapshotBridge(flutterEngine)
         // ほかのアプリからの共有 (D-698)。
         shareIn = ShareInBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        deviceCalendar = DeviceCalendarBridge(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -72,6 +74,8 @@ class MainActivity : FlutterActivity() {
         webSnapshot = null
         shareIn?.detach()
         shareIn = null
+        deviceCalendar?.detach()
+        deviceCalendar = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -97,6 +101,7 @@ class MainActivity : FlutterActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         if (glimpse?.onRequestPermissionsResult(requestCode, grantResults) == true) return
         if (astellAudio?.onRequestPermissionsResult(requestCode) == true) return
+        if (deviceCalendar?.onRequestPermissionsResult(requestCode) == true) return
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 }

@@ -8,6 +8,9 @@ import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
+import '../device_plans/device_plan_sources.dart';
+import '../device_plans/device_plan_widgets.dart';
+import '../device_plans/device_plans.dart';
 import 'astell_bookmarks.dart';
 import 'astell_fows.dart';
 import 'astell_links.dart';
@@ -68,6 +71,8 @@ Future<void> showAstellTileMenu(BuildContext context, WidgetRef ref, AstellRoom 
   final manager = ref.read(overlayManagerProvider);
   final following = ref.read(astellFollowingProvider).value?.contains(room.ownerId) ?? false;
   final bookmarked = ref.read(astellBookmarkedProvider(room.id));
+  final planDraft = astellPlanDraft(room);
+  final hasPlan = ref.read(devicePlansProvider).value?.any((plan) => plan.source == planDraft.source) ?? false;
   final reminded = ref.read(astellRemindedProvider(room.id));
   final mine = room.ownerId == ref.read(astellMyAccountIdProvider);
   final joined = ref.read(astellSessionProvider)?.room.id == room.id;
@@ -76,6 +81,7 @@ Future<void> showAstellTileMenu(BuildContext context, WidgetRef ref, AstellRoom 
     RasqDropdownItem(l.vcMenuShareAsPost, 'share'),
     RasqDropdownItem(l.vcMenuCopyLink, 'copy'),
     RasqDropdownItem(bookmarked ? l.vcBookmarkRemove : l.vcBookmarkSave, 'bookmark'),
+    if (room.scheduledAt != null || hasPlan) RasqDropdownItem(l.devicePlansAction, 'devicePlan'),
     if (!mine && room.isScheduled) RasqDropdownItem(reminded ? l.vcRemindCancel : l.vcRemindSet, 'remind'),
     if (mine && room.isScheduled && !joined) RasqDropdownItem(l.vcMenuStartNow, 'start'),
     if (mine) RasqDropdownItem(joined ? l.vcMenuBackToRoom : l.vcMenuJoin, 'open'),
@@ -92,6 +98,8 @@ Future<void> showAstellTileMenu(BuildContext context, WidgetRef ref, AstellRoom 
       await copyAstellRoomLink(context, ref, room);
     case 'bookmark':
       await bookmarkAstellRoom(context, ref, room);
+    case 'devicePlan':
+      await showDevicePlanEditor(context, planDraft);
     case 'remind':
       await remindAstellRoom(context, ref, room);
     case 'start':

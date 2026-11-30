@@ -6690,6 +6690,132 @@ abstract class AppLocalizations {
   /// **'大きさが不正です({bytes} bytes)'**
   String devReviewImportBadSize(int bytes);
 
+  /// No description provided for @devicePlansTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の予定'**
+  String get devicePlansTitle;
+
+  /// No description provided for @devicePlansEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録した予定はありません'**
+  String get devicePlansEmpty;
+
+  /// No description provided for @devicePlansAction.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の予定に登録・管理'**
+  String get devicePlansAction;
+
+  /// No description provided for @devicePlansAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を追加'**
+  String get devicePlansAdd;
+
+  /// No description provided for @devicePlansManage.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を管理'**
+  String get devicePlansManage;
+
+  /// No description provided for @devicePlansName.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の名前'**
+  String get devicePlansName;
+
+  /// No description provided for @devicePlansPost.
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿の予定'**
+  String get devicePlansPost;
+
+  /// No description provided for @devicePlansAstell.
+  ///
+  /// In ja, this message translates to:
+  /// **'ASTell の開催予定'**
+  String get devicePlansAstell;
+
+  /// No description provided for @devicePlansNotification.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の時刻通知'**
+  String get devicePlansNotification;
+
+  /// No description provided for @devicePlansCalendar.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末のカレンダー'**
+  String get devicePlansCalendar;
+
+  /// No description provided for @devicePlansCalendarHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'既定のカレンダーに1時間の予定として追加します'**
+  String get devicePlansCalendarHint;
+
+  /// No description provided for @devicePlansCheckDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'候補の日時を確認してから保存してください'**
+  String get devicePlansCheckDate;
+
+  /// No description provided for @devicePlansClose.
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get devicePlansClose;
+
+  /// No description provided for @devicePlansSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get devicePlansSave;
+
+  /// No description provided for @devicePlansDelete.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を削除'**
+  String get devicePlansDelete;
+
+  /// No description provided for @devicePlansError.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を更新できませんでした'**
+  String get devicePlansError;
+
+  /// No description provided for @devicePlansTitleRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の名前を入力してください'**
+  String get devicePlansTitleRequired;
+
+  /// No description provided for @devicePlansFutureRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'時刻通知には未来の日時を選んでください'**
+  String get devicePlansFutureRequired;
+
+  /// No description provided for @devicePlansCalendarPermission.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の設定でカレンダーへのアクセスを許可してください'**
+  String get devicePlansCalendarPermission;
+
+  /// No description provided for @devicePlansCalendarUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'カレンダーを更新できませんでした。予定を書き込めるカレンダーを確認してください'**
+  String get devicePlansCalendarUnavailable;
+
+  /// No description provided for @devicePlansNotificationUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'時刻通知を登録できませんでした。端末の通知設定を確認してください'**
+  String get devicePlansNotificationUnavailable;
+
   /// DM のルームの画面の歯車のボタンのツールチップ(このルームだけの表示の設定)
   ///
   /// In ja, this message translates to:
@@ -29474,19 +29600,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionsIconPerson.
   ///
   /// In ja, this message translates to:
-  /// **'人物'**
+  /// **'青天'**
   String get settingsSectionsIconPerson;
 
   /// No description provided for @settingsSectionsIconCompany.
   ///
   /// In ja, this message translates to:
-  /// **'企業'**
+  /// **'黄金'**
   String get settingsSectionsIconCompany;
 
   /// No description provided for @settingsSectionsIconGovernment.
   ///
   /// In ja, this message translates to:
-  /// **'政府'**
+  /// **'漆'**
   String get settingsSectionsIconGovernment;
 
   /// アプリのアイコンの見本のページのボタン

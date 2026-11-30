@@ -1,0 +1,23 @@
+{
+  "devicePlansTitle": "裝置行程",
+  "devicePlansEmpty": "尚未儲存行程",
+  "devicePlansAction": "新增或管理裝置行程",
+  "devicePlansAdd": "新增行程",
+  "devicePlansManage": "管理行程",
+  "devicePlansName": "行程名稱",
+  "devicePlansPost": "貼文行程",
+  "devicePlansAstell": "ASTell 房間行程",
+  "devicePlansNotification": "裝置定時提醒",
+  "devicePlansCalendar": "裝置行事曆",
+  "devicePlansCalendarHint": "以一小時的行程新增至預設行事曆。",
+  "devicePlansCheckDate": "儲存前請確認建議的日期和時間。",
+  "devicePlansClose": "關閉",
+  "devicePlansSave": "儲存",
+  "devicePlansDelete": "刪除行程",
+  "devicePlansError": "無法更新行程",
+  "devicePlansTitleRequired": "請輸入行程名稱。",
+  "devicePlansFutureRequired": "請為提醒選擇未來的日期和時間。",
+  "devicePlansCalendarPermission": "請在裝置設定中允許存取行事曆。",
+  "devicePlansCalendarUnavailable": "無法更新行事曆。請確認有可寫入的行事曆。",
+  "devicePlansNotificationUnavailable": "無法設定提醒。請檢查裝置的通知設定。"
+}

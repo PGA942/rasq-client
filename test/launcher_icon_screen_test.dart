@@ -26,6 +26,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('launcherIcon.preview.default')), findsOneWidget);
+    for (final label in ['青天', '黄金', '漆']) {
+      expect(find.text(label), findsOneWidget);
+    }
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('launcherIcon.apply'))).onPressed, isNull, reason: 'いまと同じ');
     await tester.tap(find.byKey(const ValueKey('launcherIcon.choice.VerifiedPerson')));
     await tester.pumpAndSettle();

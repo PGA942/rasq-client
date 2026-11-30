@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/router.dart';
+import '../device_plans/device_plans.dart' show devicePlanNotificationPayload;
 import '../../l10n/l10n.dart';
 import '../../notify/local_notifier.dart';
 
@@ -387,7 +388,7 @@ final discoverGlimpseRequestsProvider = Provider<DiscoverGlimpseRequests>((ref) 
   return r;
 });
 
-/// 通知のタップを受けて画面へ (D-415 / D-416)。アプリの起動時に 1 回 watch する。いまは画面の読み取りの通知だけを扱う
+/// 通知のタップを受けて画面へ (D-415 / D-416)。アプリの起動時に 1 回 watch する。画面の読み取りや端末内の予定へ案内する
 /// (AsTell の開始の通知 `rasq://astell/...` は、これまでどおりアプリを開くだけ)。Android では起動時に置いたままのコマも消す。
 final notificationTapRouterProvider = Provider<void>((ref) {
   final notifier = ref.watch(localNotifierProvider);
@@ -403,6 +404,7 @@ final notificationTapRouterProvider = Provider<void>((ref) {
 
   final sub = notifier.taps.listen((payload) {
     if (payload == discoverGlimpsePayload) open();
+    if (payload == devicePlanNotificationPayload) unawaited(ref.read(routerProvider).push(Routes.devicePlans));
     // 開いている間に届いたプッシュ(D-449)を押した → 通知のページ。
     if (payload == pushNotificationPayload) unawaited(ref.read(routerProvider).push(Routes.notifications));
   });

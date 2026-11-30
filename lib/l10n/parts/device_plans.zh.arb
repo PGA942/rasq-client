@@ -1,0 +1,23 @@
+{
+  "devicePlansTitle": "设备日程",
+  "devicePlansEmpty": "尚未保存日程",
+  "devicePlansAction": "添加或管理设备日程",
+  "devicePlansAdd": "添加日程",
+  "devicePlansManage": "管理日程",
+  "devicePlansName": "日程名称",
+  "devicePlansPost": "帖子日程",
+  "devicePlansAstell": "ASTell 房间日程",
+  "devicePlansNotification": "设备定时提醒",
+  "devicePlansCalendar": "设备日历",
+  "devicePlansCalendarHint": "作为一小时的日程添加到默认日历。",
+  "devicePlansCheckDate": "保存前请确认建议的日期和时间。",
+  "devicePlansClose": "关闭",
+  "devicePlansSave": "保存",
+  "devicePlansDelete": "删除日程",
+  "devicePlansError": "无法更新日程",
+  "devicePlansTitleRequired": "请输入日程名称。",
+  "devicePlansFutureRequired": "请为提醒选择将来的日期和时间。",
+  "devicePlansCalendarPermission": "请在设备设置中允许访问日历。",
+  "devicePlansCalendarUnavailable": "无法更新日历。请确认有可写的日历。",
+  "devicePlansNotificationUnavailable": "无法设置提醒。请检查设备的通知设置。"
+}

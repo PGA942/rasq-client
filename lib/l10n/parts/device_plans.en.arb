@@ -1,0 +1,23 @@
+{
+  "devicePlansTitle": "Device plans",
+  "devicePlansEmpty": "No plans saved",
+  "devicePlansAction": "Add or manage a device plan",
+  "devicePlansAdd": "Add plan",
+  "devicePlansManage": "Manage plan",
+  "devicePlansName": "Plan title",
+  "devicePlansPost": "Plan from a post",
+  "devicePlansAstell": "ASTell room plan",
+  "devicePlansNotification": "Device reminder",
+  "devicePlansCalendar": "Device calendar",
+  "devicePlansCalendarHint": "Adds a one-hour event to the default calendar.",
+  "devicePlansCheckDate": "Review the suggested date and time before saving.",
+  "devicePlansClose": "Close",
+  "devicePlansSave": "Save",
+  "devicePlansDelete": "Delete plan",
+  "devicePlansError": "Could not update the plan",
+  "devicePlansTitleRequired": "Enter a title for the plan.",
+  "devicePlansFutureRequired": "Choose a future date and time for the reminder.",
+  "devicePlansCalendarPermission": "Allow calendar access in device settings.",
+  "devicePlansCalendarUnavailable": "Could not update the calendar. Check that a writable calendar is available.",
+  "devicePlansNotificationUnavailable": "Could not schedule a reminder. Check your device notification settings."
+}

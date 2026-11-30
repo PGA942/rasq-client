@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCalendarsUsageDescription</key>
+	<string>RASQ で選んだ予定を端末のカレンダーに追加し、RASQ から削除するために使います。</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>RASQ から追加した予定を端末のカレンダーで見つけ、削除するために使います。</string>
 	<key>RASQSafariKeychainGroup</key>
 	<string>$(AppIdentifierPrefix)com.example.rasqClient.safari</string>
 	<key>NSPhotoLibraryUsageDescription</key>

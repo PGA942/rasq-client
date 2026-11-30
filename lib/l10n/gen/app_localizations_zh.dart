@@ -4029,6 +4029,69 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get devicePlansTitle => '设备日程';
+
+  @override
+  String get devicePlansEmpty => '尚未保存日程';
+
+  @override
+  String get devicePlansAction => '添加或管理设备日程';
+
+  @override
+  String get devicePlansAdd => '添加日程';
+
+  @override
+  String get devicePlansManage => '管理日程';
+
+  @override
+  String get devicePlansName => '日程名称';
+
+  @override
+  String get devicePlansPost => '帖子日程';
+
+  @override
+  String get devicePlansAstell => 'ASTell 房间日程';
+
+  @override
+  String get devicePlansNotification => '设备定时提醒';
+
+  @override
+  String get devicePlansCalendar => '设备日历';
+
+  @override
+  String get devicePlansCalendarHint => '作为一小时的日程添加到默认日历。';
+
+  @override
+  String get devicePlansCheckDate => '保存前请确认建议的日期和时间。';
+
+  @override
+  String get devicePlansClose => '关闭';
+
+  @override
+  String get devicePlansSave => '保存';
+
+  @override
+  String get devicePlansDelete => '删除日程';
+
+  @override
+  String get devicePlansError => '无法更新日程';
+
+  @override
+  String get devicePlansTitleRequired => '请输入日程名称。';
+
+  @override
+  String get devicePlansFutureRequired => '请为提醒选择将来的日期和时间。';
+
+  @override
+  String get devicePlansCalendarPermission => '请在设备设置中允许访问日历。';
+
+  @override
+  String get devicePlansCalendarUnavailable => '无法更新日历。请确认有可写的日历。';
+
+  @override
+  String get devicePlansNotificationUnavailable => '无法设置提醒。请检查设备的通知设置。';
+
+  @override
   String get dmRoomSettings => '此私信的设置';
 
   @override
@@ -17448,13 +17511,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsIconDefault => '默认';
 
   @override
-  String get settingsSectionsIconPerson => '个人';
+  String get settingsSectionsIconPerson => '青天（蓝色）';
 
   @override
-  String get settingsSectionsIconCompany => '企业';
+  String get settingsSectionsIconCompany => '黄金（金色）';
 
   @override
-  String get settingsSectionsIconGovernment => '政府';
+  String get settingsSectionsIconGovernment => '漆（黑色）';
 
   @override
   String get settingsSectionsLauncherIconApply => '使用此图标';
@@ -27260,6 +27323,69 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String devReviewImportBadSize(int bytes) {
     return '大小無效（$bytes 位元組）';
   }
+
+  @override
+  String get devicePlansTitle => '裝置行程';
+
+  @override
+  String get devicePlansEmpty => '尚未儲存行程';
+
+  @override
+  String get devicePlansAction => '新增或管理裝置行程';
+
+  @override
+  String get devicePlansAdd => '新增行程';
+
+  @override
+  String get devicePlansManage => '管理行程';
+
+  @override
+  String get devicePlansName => '行程名稱';
+
+  @override
+  String get devicePlansPost => '貼文行程';
+
+  @override
+  String get devicePlansAstell => 'ASTell 房間行程';
+
+  @override
+  String get devicePlansNotification => '裝置定時提醒';
+
+  @override
+  String get devicePlansCalendar => '裝置行事曆';
+
+  @override
+  String get devicePlansCalendarHint => '以一小時的行程新增至預設行事曆。';
+
+  @override
+  String get devicePlansCheckDate => '儲存前請確認建議的日期和時間。';
+
+  @override
+  String get devicePlansClose => '關閉';
+
+  @override
+  String get devicePlansSave => '儲存';
+
+  @override
+  String get devicePlansDelete => '刪除行程';
+
+  @override
+  String get devicePlansError => '無法更新行程';
+
+  @override
+  String get devicePlansTitleRequired => '請輸入行程名稱。';
+
+  @override
+  String get devicePlansFutureRequired => '請為提醒選擇未來的日期和時間。';
+
+  @override
+  String get devicePlansCalendarPermission => '請在裝置設定中允許存取行事曆。';
+
+  @override
+  String get devicePlansCalendarUnavailable => '無法更新行事曆。請確認有可寫入的行事曆。';
+
+  @override
+  String get devicePlansNotificationUnavailable => '無法設定提醒。請檢查裝置的通知設定。';
 
   @override
   String get dmRoomSettings => '此私訊的設定';
@@ -40055,13 +40181,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsSectionsIconDefault => '預設';
 
   @override
-  String get settingsSectionsIconPerson => '個人';
+  String get settingsSectionsIconPerson => '青天（藍色）';
 
   @override
-  String get settingsSectionsIconCompany => '企業';
+  String get settingsSectionsIconCompany => '黃金（金色）';
 
   @override
-  String get settingsSectionsIconGovernment => '政府';
+  String get settingsSectionsIconGovernment => '漆（黑色）';
 
   @override
   String get settingsSectionsLauncherIconApply => '使用此圖示';

@@ -124,6 +124,7 @@ class _RasqAppState extends ConsumerState<RasqApp> {
       },
       builder: (context, child) {
         final mq = MediaQuery.of(context);
+        final splashDark = mq.platformBrightness == Brightness.dark;
         final app = MediaQuery(
           data: mq.copyWith(
             textScaler: TextScaler.linear(mq.textScaler.scale(1.0) * textScale),
@@ -143,14 +144,16 @@ class _RasqAppState extends ConsumerState<RasqApp> {
         return Stack(fit: StackFit.expand, children: [
           Offstage(offstage: !_startupComplete, child: app),
           if (!_startupComplete)
-            const AnnotatedRegion<SystemUiOverlayStyle>(
-              value: SystemUiOverlayStyle.dark,
+            AnnotatedRegion<SystemUiOverlayStyle>(
+              value: splashDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
               child: ColoredBox(
-                key: ValueKey('app.startupSplash'),
-                color: Color(0xFFFFF4DE),
+                key: const ValueKey('app.startupSplash'),
+                color: splashDark ? Colors.black : Colors.white,
                 child: Center(
                   child: Image(
-                    image: AssetImage(RasqBrandAssets.icon, package: RasqBrandAssets.package),
+                    image: splashDark
+                        ? const AssetImage('assets/brand/launcher/splash_dark.png')
+                        : const AssetImage(RasqBrandAssets.icon, package: RasqBrandAssets.package),
                     width: 96,
                     height: 96,
                     semanticLabel: 'RASQ',

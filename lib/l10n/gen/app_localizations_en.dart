@@ -4272,6 +4272,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get devicePlansTitle => 'Device plans';
+
+  @override
+  String get devicePlansEmpty => 'No plans saved';
+
+  @override
+  String get devicePlansAction => 'Add or manage a device plan';
+
+  @override
+  String get devicePlansAdd => 'Add plan';
+
+  @override
+  String get devicePlansManage => 'Manage plan';
+
+  @override
+  String get devicePlansName => 'Plan title';
+
+  @override
+  String get devicePlansPost => 'Plan from a post';
+
+  @override
+  String get devicePlansAstell => 'ASTell room plan';
+
+  @override
+  String get devicePlansNotification => 'Device reminder';
+
+  @override
+  String get devicePlansCalendar => 'Device calendar';
+
+  @override
+  String get devicePlansCalendarHint =>
+      'Adds a one-hour event to the default calendar.';
+
+  @override
+  String get devicePlansCheckDate =>
+      'Review the suggested date and time before saving.';
+
+  @override
+  String get devicePlansClose => 'Close';
+
+  @override
+  String get devicePlansSave => 'Save';
+
+  @override
+  String get devicePlansDelete => 'Delete plan';
+
+  @override
+  String get devicePlansError => 'Could not update the plan';
+
+  @override
+  String get devicePlansTitleRequired => 'Enter a title for the plan.';
+
+  @override
+  String get devicePlansFutureRequired =>
+      'Choose a future date and time for the reminder.';
+
+  @override
+  String get devicePlansCalendarPermission =>
+      'Allow calendar access in device settings.';
+
+  @override
+  String get devicePlansCalendarUnavailable =>
+      'Could not update the calendar. Check that a writable calendar is available.';
+
+  @override
+  String get devicePlansNotificationUnavailable =>
+      'Could not schedule a reminder. Check your device notification settings.';
+
+  @override
   String get dmRoomSettings => 'Settings for this DM';
 
   @override
@@ -18406,13 +18475,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionsIconDefault => 'Default';
 
   @override
-  String get settingsSectionsIconPerson => 'Person';
+  String get settingsSectionsIconPerson => 'Seiten (blue)';
 
   @override
-  String get settingsSectionsIconCompany => 'Company';
+  String get settingsSectionsIconCompany => 'Ōgon (gold)';
 
   @override
-  String get settingsSectionsIconGovernment => 'Government';
+  String get settingsSectionsIconGovernment => 'Urushi (black)';
 
   @override
   String get settingsSectionsLauncherIconApply => 'Use this icon';
