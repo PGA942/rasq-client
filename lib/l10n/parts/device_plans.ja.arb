@@ -32,5 +32,10 @@
   "devicePlansStart": "開始",
   "devicePlansEnd": "終了",
   "devicePlansBody": "本文",
-  "devicePlansEndAfterStart": "終了は開始より後の日時を選んでください"
+  "devicePlansEndAfterStart": "終了は開始より後の日時を選んでください",
+  "devicePlansWeekAndDay": "週と日",
+  "devicePlansDayOnly": "日だけ",
+  "devicePlansPreview": "本文をプレビュー",
+  "devicePlansMarkdownHint": "[タイトル](https://example.com) を1行に書くとリンクバナーになります",
+  "devicePlansSavedLocally": "RASQ には保存しました。端末との同期は保存ボタンで再試行できます。"
 }

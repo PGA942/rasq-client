@@ -237,11 +237,16 @@ class ComposerHeaderControls extends ConsumerWidget {
   }
 }
 
+final _composeCapabilitiesProvider = FutureProvider.autoDispose.family<void, SnsSession>(
+  (_, session) => session.ensurePostCapabilities(),
+);
+
 class _Attachment {
   _Attachment({required this.bytes, required this.name, this.mimeType});
   final Uint8List bytes;
   final String name;
   final String? mimeType;
+  String? get uploadMimeType => mediaMimeFor(name, reported: mimeType) ?? mimeType;
   bool sensitive = false;
   MediaItem? uploaded;
 }
@@ -1204,8 +1209,58 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   /// RASQ 指定を、ポスト先ノードの一致で自動で入れたか (D-283)。手で入り切りしたら false。
   bool _rasqSuggested = false;
 
-  /// 添付の上限: SNS は 4 つ、RASQ は 6 つ (S-023 / D-276: RASQ も動画・音声を付けられる)。
-  int get _maxFiles => _rasqTarget ? rasqPostMaxImages : 4;
+  int get _maxFiles => _fileLimit(hasVideo: _files.any(_videoAttachment));
+
+  int _fileLimit({required bool hasVideo}) {
+    if (_rasqTextOnlyReply) return 0;
+    if (_isDm) return 1;
+    return _rasqTarget
+        ? rasqPostMaxImages
+        : _attachmentLimit(_session, _selectedAttachmentTargets, hasVideo: hasVideo);
+  }
+
+  Iterable<AccountSession> get _selectedAttachmentTargets sync* {
+    if (!_multiSelect || widget.target is! ComposeNormal) return;
+    final primary = _session?.account.key;
+    for (final session in [
+      ...ref.read(usableSessionsProvider),
+      if (_rasqLinkEnabled) _rasqLinkSession,
+    ]) {
+      if (session.account.key != primary &&
+          (_multiSel['${session.account}'] ?? _selNone) != _selNone) {
+        yield session;
+      }
+    }
+  }
+
+  static bool _videoAttachment(_Attachment file) =>
+      file.uploadMimeType?.startsWith('video/') ?? false;
+
+  int _attachmentLimit(SnsSession? primary, Iterable<AccountSession> linked, {required bool hasVideo}) {
+    final registry = ref.read(pluginRegistryProvider);
+    int allowedFor(SnsSession? sns) {
+      final max = sns?.maxPostAttachments ?? 4;
+      return hasVideo && sns?.account.kind == SnsKind.bluesky
+          ? math.min(max, 1)
+          : max;
+    }
+    var limit = allowedFor(primary);
+    for (final target in linked) {
+      final allowed = target.pluginId == rasqLinkPluginId
+          ? rasqPostMaxImages
+          : allowedFor(registry.session(target));
+      limit = math.min(limit, allowed);
+    }
+    return limit;
+  }
+
+  Iterable<SnsSession> _composeSnsSessions(SnsSession? primary, Iterable<AccountSession> linked) sync* {
+    if (primary != null) yield primary;
+    final registry = ref.read(pluginRegistryProvider);
+    for (final target in linked) {
+      if (target.pluginId != rasqLinkPluginId) yield registry.session(target);
+    }
+  }
 
   /// 複数選択モード (D-128): アカウントごとに 非選択(0)→ 通常投稿(1)→
   /// **ノードを通した連動投稿**(2, ポスト先グラフにそのアカウントの
@@ -1760,13 +1815,16 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       }
       try {
         final session = registry.session(_usableSession(s.account.key)!);
+        if (files.length > session.maxPostAttachments) {
+          throw StateError(appL10n.composeAttachmentLimit(session.maxPostAttachments));
+        }
         // メディアは各アカウントのサーバーへ上げ直す(id は流用できない)。
         final ids = <String>[];
         for (final (f, sensitive) in files) {
           // 各添付を上げる直前にも確かめ直す (D-595、Codex Security 2026-11-18 #8): 前の添付を上げている間に見守りの制限が
           // 変わった / このアカウントが使えなくなったなら、残りを連動先の SNS へ上げない。
           if (childComposeFeatureBlock(ref.read(childGateProvider), media: true) != null || _usableSession(s.account.key) == null) throw StateError('blocked while uploading');
-          ids.add((await session.uploadMedia(f.bytes, f.name, mimeType: f.mimeType, sensitive: sensitive)).id);
+          ids.add((await session.uploadMedia(f.bytes, f.name, mimeType: f.uploadMimeType, sensitive: sensitive)).id);
         }
         if (childComposeFeatureBlock(ref.read(childGateProvider), media: files.isNotEmpty) != null || _usableSession(s.account.key) == null) throw StateError('blocked while uploading');
         final sent = await session.createPostWithNotice(NewPost(
@@ -1891,7 +1949,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     switch (id) {
       // RASQ の返信は文字だけ (D-292)。Swing のスレッドへの返信は付けられる (D-421)。付けられないときは押せない理由を出す。
       case 'camera':
-        return [RasqActionButton.icon(key: const ValueKey('composer.tool.camera'), icon: Icons.photo_camera_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolCamera, onTap: _busy || _rasqTextOnlyReply ? null : () => _pick(camera: true))];
+        return [RasqActionButton.icon(key: const ValueKey('composer.tool.camera'), icon: Icons.photo_camera_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolCamera, onTap: _busy || _rasqTextOnlyReply || _files.length >= _maxFiles ? null : () => _pick(camera: true))];
       case 'image':
         return [RasqActionButton.icon(key: const ValueKey('composer.tool.image'), icon: Icons.image_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolImage, onTap: _busy || _rasqTextOnlyReply || _files.length >= _maxFiles ? null : () => _pick())];
       case 'video':
@@ -2113,11 +2171,19 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     final picker = ImagePicker();
     try {
       final files = camera ? [await picker.pickImage(source: ImageSource.camera)].whereType<XFile>().toList() : await picker.pickMultiImage();
-      for (final f in files.take(_maxFiles - _files.length)) {
-        _files.add(_Attachment(bytes: await f.readAsBytes(), name: f.name, mimeType: f.mimeType));
+      if (!mounted || _busy) return;
+      var added = 0;
+      for (final f in files) {
+        if (_files.length >= _maxFiles) break;
+        final bytes = await f.readAsBytes();
+        if (!mounted || _busy) return;
+        if (_files.length >= _maxFiles) break;
+        _files.add(_Attachment(bytes: bytes, name: f.name, mimeType: f.mimeType));
+        added++;
       }
-      setState(() {});
+      setState(() => _error = added < files.length ? appL10n.composeAttachmentLimit(_maxFiles) : null);
     } catch (e) {
+      if (!mounted) return;
       if (camera) return _pick();
       setState(() => _error = appL10n.composePickImageFailed('$e'));
     }
@@ -2133,16 +2199,24 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     if (from == null || !mounted) return;
     try {
       final f = from == 'file' ? await ref.read(mediaFilePickerProvider)() : await ImagePicker().pickVideo(source: ImageSource.gallery);
-      if (f == null || _files.length >= _maxFiles) return;
+      if (!mounted || _busy || f == null || _files.length >= _maxFiles) return;
       final name = f.name.isEmpty ? 'video.mp4' : f.name;
       final mime = mediaMimeFor(name, reported: f.mimeType);
       if (mime == null) {
         setState(() => _error = appL10n.composePickNotMedia(name));
         return;
       }
-      _files.add(_Attachment(bytes: await f.readAsBytes(), name: name, mimeType: mime));
+      final bytes = await f.readAsBytes();
+      if (!mounted || _busy) return;
+      final limit = _fileLimit(hasVideo: mime.startsWith('video/') || _files.any(_videoAttachment));
+      if (_files.length >= limit) {
+        setState(() => _error = appL10n.composeAttachmentLimit(limit));
+        return;
+      }
+      _files.add(_Attachment(bytes: bytes, name: name, mimeType: mime));
       setState(() {});
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = appL10n.composePickMediaFailed('$e'));
     }
   }
@@ -2158,10 +2232,11 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     for (final (f, mime) in plan.accepted) {
       try {
         final bytes = await f.read();
-        if (!mounted) return;
+        if (!mounted || _busy) return;
         // 読んでいる間にほかの経路で埋まったら、そこで止める。
-        if (_files.length >= _maxFiles) {
-          notes.add(appL10n.composeDropOverLimit(_maxFiles, 1));
+        final limit = _fileLimit(hasVideo: mime.startsWith('video/') || _files.any(_videoAttachment));
+        if (_files.length >= limit) {
+          notes.add(appL10n.composeDropOverLimit(limit, 1));
           continue;
         }
         if (bytes.isEmpty) {
@@ -2182,12 +2257,13 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     if (_busy || (_session == null && !_rasqTarget)) return false;
     // 書き出しが終わるまで送らない (D-742)。
     if (_exporting.isNotEmpty) return false;
+    if (_files.length > _maxFiles) return false;
     final hasText = _text.text.trim().isNotEmpty;
     final hasMedia = _files.isNotEmpty;
     final pollOk = _poll == null || _poll!.isValid;
     if (_poll != null && !_poll!.isValid) return false;
     if (_text.text.length > _max) return false;
-    return (hasText || hasMedia || (_poll != null && pollOk)) && !(_isDm && _files.length > 1);
+    return hasText || hasMedia || (_poll != null && pollOk);
   }
 
   /// 今の入力から送る内容を確定する (#19)。写しなので、あとで入力欄 / 注釈 / 投票 / 公開範囲 / 添付の並び / センシティブの印が
@@ -2427,9 +2503,25 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       removedByConfirm = approved.$2;
     }
     if (!mounted) return;
+    if (!_isDm) {
+      await Future.wait([
+        for (final destination in _composeSnsSessions(session, multiPlan.map((entry) => entry.$1)))
+          destination.ensurePostCapabilities(),
+      ]);
+      if (!mounted) return;
+    }
     // 送る内容を確定する (セキュリティ確認 2026-10-21 の #19): ここから先は入力欄 / 注釈 / 投票 / 公開範囲 / 添付を読まない。
     // 判定するのも送るのもこの値(アップロード / 検閲の待ちのあいだに書き換えても、判定し直していないものは送らない)。
     final plan = _freezePlan(primaryLabel: primaryLabel, fallback: fb, linked: multiPlan, regexRules: regexRules);
+    final attachmentLimit = _isDm ? 1 : _attachmentLimit(
+      session,
+      multiPlan.map((entry) => entry.$1),
+      hasVideo: plan.files.any((entry) => _videoAttachment(entry.$1)),
+    );
+    if (plan.files.length > attachmentLimit) {
+      setState(() => _error = appL10n.composeAttachmentLimit(attachmentLimit));
+      return;
+    }
     // アカウントの処置 (D-151): 投稿 / メディア付き投稿 / DM が止まっていれば送らない。
     // 公開範囲がダイレクトになる返信も DM として([_sendsDirect]、[19])。
     final sanctions = ref.read(rasqSanctionsProvider).value ?? RasqSanctions.none;
@@ -2471,7 +2563,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
         final (f, sensitive) = plan.files[i];
         if (!_stillAllowed(plan, accountKey: session.account.key, dm: _isDm)) return;
         setState(() => _progress = appL10n.composeUploading(i + 1, plan.files.length));
-        f.uploaded ??= await session.uploadMedia(f.bytes, f.name, mimeType: f.mimeType, sensitive: sensitive);
+        f.uploaded ??= await session.uploadMedia(f.bytes, f.name, mimeType: f.uploadMimeType, sensitive: sensitive);
         ids.add(f.uploaded!.id);
       }
       // 送る直前 (#9 / #10): 待ちのあいだに止めたものは送らない。
@@ -2581,6 +2673,11 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   Widget build(BuildContext context) {
     // 裏で書き出している間は小さく畳んだタイル (D-742)。
     if (_exportCollapsed) return _exportStick(context);
+    if (!_rasqTarget && !_isDm) {
+      for (final session in _composeSnsSessions(_session, _selectedAttachmentTargets)) {
+        ref.watch(_composeCapabilitiesProvider(session));
+      }
+    }
     final scheme = Theme.of(context).colorScheme;
     final tokens = RasqTokens.of(context);
     // 投稿先 (D-089): バンドルタイルで選んだ(またはポスト先ノードが
@@ -2673,7 +2770,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       ));
     return ComposerMediaDropTarget(
       enabled: !_busy,
-      remaining: _maxFiles - _files.length,
+      remaining: math.max(0, _maxFiles - _files.length),
       max: _maxFiles,
       blockedReason: _rasqTextOnlyReply ? _rasqTextOnlyTip : null,
       onDrop: _addDropped,
@@ -2686,6 +2783,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
             // パネル内ヘッダー (D-047/D-051): タイトル + 投稿オプション + ✕ と
             // 対象タイル。常駐 stick ではフォーカスで上から割り込んでくる。
             if (!top) header,
+            if (_files.length > _maxFiles)
+              Text(context.l10n.composeAttachmentLimit(_maxFiles), style: TextStyle(color: scheme.error)),
             // アカウントバンドルタイル (D-089/D-091): **アバターをタップすると
             // 出てくる**(常設だと引用時に場所が取れないため)。行タップで
             // 投稿先切替、設定リンクはノードプログラミングの入口。DM 以外で有効。

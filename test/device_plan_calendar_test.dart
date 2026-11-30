@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/features/device_plans/device_plan_adjustment.dart';
 import 'package:rasq_client/features/device_plans/device_plan_calendar.dart';
@@ -29,7 +30,7 @@ void main() {
         source: 'p1',
         id: 'meeting',
         title: '午前の予定',
-        body: '集合の案内',
+        body: '集合の案内\n[会場](https://example.org/meeting)',
         at: today.add(const Duration(hours: 9)),
         notificationId: -1,
       ),
@@ -134,6 +135,20 @@ void main() {
     );
     await tester.tap(find.text(material.okButtonLabel));
     await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('devicePlans.adjust.start.time')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(material.inputTimeModeButtonLabel));
+    await tester.pumpAndSettle();
+    final timeFields = find.descendant(
+      of: find.byType(TimePickerDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(timeFields.first, '11');
+    await tester.enterText(timeFields.last, '15');
+    await tester.tap(find.text(material.okButtonLabel));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('devicePlans.adjust.title')),
       '時間を調節した予定',
@@ -147,11 +162,71 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('時間を調節した予定'), findsOneWidget);
+    final moved = container
+        .read(devicePlansProvider)
+        .requireValue
+        .singleWhere((p) => p.id == 'meeting');
+    expect(
+      moved.at,
+      DateTime(movedDay.year, movedDay.month, movedDay.day, 11, 15),
+    );
     expect(
       container
           .read(overlayManagerProvider)
           .contains(devicePlanAdjustmentFowId),
       isFalse,
+    );
+  });
+
+  testWidgets('縦帯の両端から開始と終了を15分刻みで保存できる', (tester) async {
+    final container = await open(tester, width: 440);
+    DevicePlan meeting() => container
+        .read(devicePlansProvider)
+        .requireValue
+        .firstWhere((p) => p.id == 'meeting');
+    final initial = meeting();
+    final start = find.byKey(
+      const ValueKey('devicePlans.handle.meeting.start'),
+    );
+    final end = find.byKey(const ValueKey('devicePlans.handle.meeting.end'));
+    await tester.drag(start, const Offset(0, 36));
+    await tester.pumpAndSettle();
+    expect(meeting().at, initial.at.add(const Duration(minutes: 30)));
+    expect(meeting().end, initial.end);
+    await tester.drag(end, const Offset(0, 36));
+    await tester.pumpAndSettle();
+    expect(meeting().end, initial.end.add(const Duration(minutes: 30)));
+  });
+
+  testWidgets('日付見出しから日表示に切り替え、予定本文のバナーを確認できる', (tester) async {
+    await open(tester, width: 440);
+    final dayLabel = MaterialLocalizations.of(
+      tester.element(find.byType(DevicePlansScreen)),
+    ).formatFullDate(today);
+    await tester.tap(find.byKey(ValueKey('devicePlans.view.$dayLabel')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('日だけ'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('devicePlans.week.horizontal')),
+      findsNothing,
+    );
+    final tile = find.byKey(const ValueKey('devicePlans.entry.meeting'));
+    expect(
+      find.descendant(of: tile, matching: find.byType(RasqLinkBanner)),
+      findsOneWidget,
+    );
+    await tester.tap(tile);
+    final preview = find.text('本文をプレビュー');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(preview);
+    await tester.tap(preview);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<RasqLinkBanner>(find.byType(RasqLinkBanner))
+          .any((banner) => !banner.compact && banner.url.host == 'example.org'),
+      isTrue,
     );
   });
 

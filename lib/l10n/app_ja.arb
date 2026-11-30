@@ -3069,6 +3069,14 @@
   },
   "composeVisibilityPublicOnlyBody": "この投稿は公開になり、誰でも見られます。公開で送りますか?",
   "composeVisibilityPublicOnlySend": "公開で送る",
+  "composeAttachmentLimit": "この投稿先の添付は {max} 件までです",
+  "@composeAttachmentLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "composeDropHint": "離すと添付します(あと {count} 件)",
   "@composeDropHint": {
     "description": "コンポーザーの上にメディアをドラッグしている間に出す案内。{count} = あと何件付けられるか。",
@@ -4430,6 +4438,11 @@
   "devicePlansEnd": "終了",
   "devicePlansBody": "本文",
   "devicePlansEndAfterStart": "終了は開始より後の日時を選んでください",
+  "devicePlansWeekAndDay": "週と日",
+  "devicePlansDayOnly": "日だけ",
+  "devicePlansPreview": "本文をプレビュー",
+  "devicePlansMarkdownHint": "[タイトル](https://example.com) を1行に書くとリンクバナーになります",
+  "devicePlansSavedLocally": "RASQ には保存しました。端末との同期は保存ボタンで再試行できます。",
   "dmRoomSettings": "このDMの設定",
   "@dmRoomSettings": {
     "description": "DM のルームの画面の歯車のボタンのツールチップ(このルームだけの表示の設定)"

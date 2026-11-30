@@ -1,13 +1,18 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_overlay/rasq_overlay.dart' show RasqDropdownItem;
 
+import '../../app/fow_menu.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
 import '../../text/inline_spans.dart';
+import '../profile/rasq_pages.dart' show RasqMarkdownView;
 import 'device_plan_adjustment.dart';
+import 'device_plan_widgets.dart' show devicePlanErrorLabel;
 import 'device_plans.dart';
 
 DateTime _day(DateTime value, [int offset = 0]) =>
@@ -29,6 +34,24 @@ String _time(BuildContext context, DateTime value) =>
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
 
+enum _CalendarView { weekAndDay, day, months }
+
+Future<_CalendarView?> _viewMenu(BuildContext anchor, _CalendarView current) {
+  final l = anchor.l10n;
+  return showFowMenu<_CalendarView>(
+    anchor,
+    id: 'devicePlans.views',
+    items: [
+      for (final (view, label) in [
+        (_CalendarView.weekAndDay, l.devicePlansWeekAndDay),
+        (_CalendarView.day, l.devicePlansDayOnly),
+        (_CalendarView.months, l.devicePlansMonths),
+      ])
+        RasqDropdownItem(label, view, checked: view == current),
+    ],
+  );
+}
+
 class DevicePlansScreen extends ConsumerStatefulWidget {
   const DevicePlansScreen({super.key});
 
@@ -41,6 +64,7 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
   late final _anchor = _day(DateTime.now());
   late DateTime _selected = _anchor;
   final _pager = PageController(initialPage: _initialPage);
+  bool _showWeek = true;
 
   @override
   void dispose() {
@@ -54,19 +78,79 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
     setState(() => _selected = day);
     final index =
         _initialPage + _dayAsUtc(day).difference(_dayAsUtc(_anchor)).inDays;
-    if (_pager.hasClients) _pager.jumpToPage(index);
+    if (_pager.hasClients) {
+      _pager.jumpToPage(index);
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && day == _selected && _pager.hasClients) {
+          _pager.jumpToPage(index);
+        }
+      });
+    }
   }
 
   Future<void> _openMonths() async {
-    final day = await Navigator.of(context).push<DateTime>(
-      MaterialPageRoute(builder: (_) => _MonthsScreen(selected: _selected)),
-    );
-    if (mounted && day != null) _select(day);
+    final choice = await Navigator.of(context)
+        .push<(_CalendarView?, DateTime?)>(
+          MaterialPageRoute(builder: (_) => _MonthsScreen(selected: _selected)),
+        );
+    if (!mounted || choice == null) return;
+    final (view, day) = choice;
+    if (view != null) _setView(view);
+    if (day != null) _select(day);
   }
 
   Future<void> _openPlan(DevicePlan plan) async {
     final day = await showDevicePlanAdjustment(context, ref, plan);
     if (mounted && day != null && _day(day) != _day(plan.at)) _select(day);
+  }
+
+  Future<void> _resizePlan(
+    DevicePlan plan,
+    DateTime start,
+    DateTime end,
+  ) async {
+    try {
+      final errors = await ref
+          .read(devicePlansProvider.notifier)
+          .edit(
+            plan.id,
+            title: plan.title,
+            body: plan.body,
+            at: start,
+            end: end,
+          );
+      if (!mounted || errors.isEmpty) return;
+      _showError(
+        [
+          context.l10n.devicePlansSavedLocally,
+          ...errors.map((e) => devicePlanErrorLabel(context, e)).toSet(),
+        ].join('\n'),
+      );
+    } catch (error) {
+      if (mounted) _showError(devicePlanErrorLabel(context, error));
+    }
+  }
+
+  void _showError(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _pickView(BuildContext anchor) async {
+    final view = await _viewMenu(
+      anchor,
+      _showWeek ? _CalendarView.weekAndDay : _CalendarView.day,
+    );
+    if (!mounted || view == null) return;
+    if (view == _CalendarView.months) {
+      await _openMonths();
+    } else {
+      _setView(view);
+    }
+  }
+
+  void _setView(_CalendarView view) {
+    setState(() => _showWeek = view == _CalendarView.weekAndDay);
   }
 
   @override
@@ -102,6 +186,7 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
               plans: items,
               vertical: split,
               onSelect: _select,
+              onView: _pickView,
             );
             final timeline = Column(
               children: [
@@ -112,6 +197,7 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
                   nextLabel: l.devicePlansNextDay,
                   onPrevious: () => _select(_day(_selected, -1)),
                   onNext: () => _select(_day(_selected, 1)),
+                  onLabel: _pickView,
                 ),
                 Expanded(
                   child: PageView.builder(
@@ -131,27 +217,28 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
                             if (_overlapsDay(plan, day)) plan,
                         ],
                         onOpen: _openPlan,
+                        onResize: _resizePlan,
                       );
                     },
                   ),
                 ),
               ],
             );
-            if (split) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(width: 260, child: week),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: timeline),
-                ],
-              );
-            }
-            return Column(
+            return Flex(
+              direction: split ? Axis.horizontal : Axis.vertical,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                week,
-                const Divider(height: 1),
-                Expanded(child: timeline),
+                if (_showWeek) ...[
+                  if (split) SizedBox(width: 260, child: week) else week,
+                  if (split)
+                    const VerticalDivider(width: 1)
+                  else
+                    const Divider(height: 1),
+                ],
+                Expanded(
+                  key: const ValueKey('devicePlans.timelinePane'),
+                  child: timeline,
+                ),
               ],
             );
           },
@@ -168,6 +255,7 @@ class _CalendarHeading extends StatelessWidget {
     required this.nextLabel,
     required this.onPrevious,
     required this.onNext,
+    this.onLabel,
   });
 
   final String label;
@@ -175,6 +263,7 @@ class _CalendarHeading extends StatelessWidget {
   final String nextLabel;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
+  final ValueChanged<BuildContext>? onLabel;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -185,10 +274,26 @@ class _CalendarHeading extends StatelessWidget {
         icon: const Icon(Icons.chevron_left),
       ),
       Expanded(
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700),
+        child: Builder(
+          builder: (context) {
+            final title = Text(
+              label,
+              textAlign: TextAlign.center,
+              style: RasqTypography.bodySmall.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            );
+            if (onLabel == null) return title;
+            return TextButton(
+              key: ValueKey('devicePlans.view.$label'),
+              onPressed: () => onLabel!(context),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [title, const Icon(Icons.expand_more, size: 16)],
+              ),
+            );
+          },
         ),
       ),
       IconButton(
@@ -206,12 +311,14 @@ class _Week extends StatelessWidget {
     required this.plans,
     required this.vertical,
     required this.onSelect,
+    required this.onView,
   });
 
   final DateTime selected;
   final List<DevicePlan> plans;
   final bool vertical;
   final ValueChanged<DateTime> onSelect;
+  final ValueChanged<BuildContext> onView;
 
   @override
   Widget build(BuildContext context) {
@@ -238,6 +345,7 @@ class _Week extends StatelessWidget {
       nextLabel: l.devicePlansNextWeek,
       onPrevious: () => onSelect(_day(selected, -7)),
       onNext: () => onSelect(_day(selected, 7)),
+      onLabel: onView,
     );
     if (vertical) {
       return ListView(
@@ -431,11 +539,13 @@ class _DayTimeline extends StatefulWidget {
     required this.day,
     required this.plans,
     required this.onOpen,
+    required this.onResize,
   });
 
   final DateTime day;
   final List<DevicePlan> plans;
   final ValueChanged<DevicePlan> onOpen;
+  final Future<void> Function(DevicePlan, DateTime, DateTime) onResize;
 
   @override
   State<_DayTimeline> createState() => _DayTimelineState();
@@ -445,6 +555,66 @@ class _DayTimelineState extends State<_DayTimeline> {
   late final ScrollController _scroll = ScrollController(
     initialScrollOffset: _initialOffset(),
   );
+  DevicePlan? _dragPlan;
+  bool _dragStart = false;
+  double _dragDistance = 0;
+  DateTime? _draftTime;
+  bool _saving = false;
+
+  DateTime? _snapped(DevicePlan plan, bool start, double minutes) {
+    const step = 15;
+    final day = widget.day;
+    final dayMinutes = _day(day, 1).difference(day).inMinutes;
+    double offset(DateTime value) =>
+        value.difference(day).inMilliseconds / Duration.millisecondsPerMinute;
+    final lower = start ? 0 : math.max(0, (offset(plan.at) / step).ceil() + 1);
+    final upper = start
+        ? math.min(dayMinutes ~/ step, (offset(plan.end) / step).floor() - 1)
+        : dayMinutes ~/ step;
+    if (upper < lower) return null;
+    final snapped = ((offset(start ? plan.at : plan.end) + minutes) / step)
+        .round()
+        .clamp(lower, upper);
+    return day.add(Duration(minutes: snapped * step));
+  }
+
+  Future<void> _commit(DevicePlan plan, bool start, DateTime? value) async {
+    if (value == null || value == (start ? plan.at : plan.end) || _saving) {
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _dragPlan = plan;
+      _dragStart = start;
+      _draftTime = value;
+    });
+    await widget.onResize(
+      plan,
+      start ? value : plan.at,
+      start ? plan.end : value,
+    );
+    if (mounted) {
+      setState(() {
+        _saving = false;
+        _dragPlan = null;
+        _draftTime = null;
+      });
+    }
+  }
+
+  DevicePlan _preview(DevicePlan plan) {
+    final time = _draftTime;
+    if (time == null || _dragPlan?.id != plan.id) return plan;
+    return DevicePlan(
+      source: plan.source,
+      id: plan.id,
+      title: plan.title,
+      body: plan.body,
+      at: _dragStart ? time : plan.at,
+      endAt: _dragStart ? plan.end : time,
+      notificationId: plan.notificationId,
+    );
+  }
 
   double _initialOffset() {
     final starts = widget.plans.map(
@@ -465,7 +635,12 @@ class _DayTimelineState extends State<_DayTimeline> {
     final day = widget.day;
     final hours = _day(day, 1).difference(day).inMinutes / 60;
     final height = hours * _hourHeight;
-    final groups = _placePlans(day, height, widget.plans);
+    final groups = _placePlans(
+      day,
+      height,
+      widget.plans.map(_preview).toList(),
+    );
+    final originalPlans = {for (final plan in widget.plans) plan.id: plan};
     final scheme = Theme.of(context).colorScheme;
     return SingleChildScrollView(
       key: ValueKey('devicePlans.timeline.${_dayKey(day)}'),
@@ -515,7 +690,22 @@ class _DayTimelineState extends State<_DayTimeline> {
                     ),
                   for (final group in groups)
                     for (final placement in group)
-                      _position(context, placement, available, group),
+                      _position(placement, available, group),
+                  for (final group in groups)
+                    for (final placement in group)
+                      for (final start in [true, false])
+                        if (_hasHandle(
+                          originalPlans[placement.plan.id]!,
+                          start,
+                        ))
+                          _handle(
+                            originalPlans[placement.plan.id]!,
+                            placement,
+                            start,
+                            available,
+                            group,
+                            height,
+                          ),
                 ],
               );
             },
@@ -525,15 +715,17 @@ class _DayTimelineState extends State<_DayTimeline> {
     );
   }
 
-  Widget _position(
-    BuildContext context,
-    _Placement place,
-    double available,
-    List<_Placement> group,
-  ) {
-    final lanes = 1 + group.map((p) => p.lane).reduce(math.max);
-    final width = available / lanes;
+  bool _hasHandle(DevicePlan plan, bool start) => start
+      ? !plan.at.isBefore(widget.day)
+      : !plan.end.isAfter(_day(widget.day, 1));
+
+  double _laneWidth(double available, List<_Placement> group) =>
+      available / (1 + group.map((p) => p.lane).reduce(math.max));
+
+  Widget _position(_Placement place, double available, List<_Placement> group) {
+    final width = _laneWidth(available, group);
     return Positioned(
+      key: ValueKey('devicePlans.position.${place.plan.id}'),
       top: place.top,
       left: _timeGutter + place.lane * width,
       width: width,
@@ -542,6 +734,110 @@ class _DayTimelineState extends State<_DayTimeline> {
         key: ValueKey('devicePlans.entry.${place.plan.id}'),
         placement: place,
         onTap: () => widget.onOpen(place.plan),
+      ),
+    );
+  }
+
+  Widget _handle(
+    DevicePlan plan,
+    _Placement placement,
+    bool start,
+    double available,
+    List<_Placement> group,
+    double height,
+  ) {
+    final renderedTime = start ? placement.plan.at : placement.plan.end;
+    final elapsed = renderedTime.difference(widget.day).inMilliseconds;
+    final y = elapsed * _hourHeight / Duration.millisecondsPerHour;
+    final width = _laneWidth(available, group);
+    final left = _timeGutter + placement.lane * width;
+    final scheme = Theme.of(context).colorScheme;
+    final color = [
+      scheme.primary,
+      scheme.tertiary,
+      scheme.secondary,
+    ][placement.lane % 3];
+    final label = start
+        ? context.l10n.devicePlansStart
+        : context.l10n.devicePlansEnd;
+    final current = start ? plan.at : plan.end;
+    final later = _snapped(plan, start, 15);
+    final earlier = _snapped(plan, start, -15);
+    final canIncrease =
+        _dragPlan == null && later != null && later.isAfter(current);
+    final canDecrease =
+        _dragPlan == null && earlier != null && earlier.isBefore(current);
+
+    return Positioned(
+      key: ValueKey('devicePlans.handle.${plan.id}.${start ? 'start' : 'end'}'),
+      left: left - 5,
+      top: (y - 13).clamp(0.0, height - 26),
+      width: 24,
+      height: 26,
+      child: Semantics(
+        label: label,
+        value: _time(context, renderedTime),
+        increasedValue: canIncrease ? _time(context, later) : null,
+        decreasedValue: canDecrease ? _time(context, earlier) : null,
+        onIncrease: canIncrease ? () => _commit(plan, start, later) : null,
+        onDecrease: canDecrease ? () => _commit(plan, start, earlier) : null,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.resizeUpDown,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            dragStartBehavior: DragStartBehavior.down,
+            onVerticalDragStart: _saving
+                ? null
+                : (_) {
+                    _dragPlan = plan;
+                    _dragStart = start;
+                    _dragDistance = 0;
+                  },
+            onVerticalDragUpdate: _saving
+                ? null
+                : (details) {
+                    if (_dragPlan?.id != plan.id || _dragStart != start) return;
+                    _dragDistance += details.primaryDelta ?? 0;
+                    setState(
+                      () => _draftTime = _snapped(
+                        plan,
+                        start,
+                        _dragDistance * 60 / _hourHeight,
+                      ),
+                    );
+                  },
+            onVerticalDragEnd: _saving
+                ? null
+                : (_) {
+                    final time = _draftTime;
+                    setState(() {
+                      _dragPlan = null;
+                      _draftTime = null;
+                    });
+                    _commit(plan, start, time);
+                  },
+            onVerticalDragCancel: _saving
+                ? null
+                : () {
+                    setState(() {
+                      _dragPlan = null;
+                      _draftTime = null;
+                    });
+                  },
+            child: Align(
+              alignment: const Alignment(-0.62, 0),
+              child: Container(
+                width: 14,
+                height: 9,
+                decoration: BoxDecoration(
+                  color: color,
+                  border: Border.all(color: scheme.surface, width: 1.5),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -566,6 +862,9 @@ class _PlanTile extends StatelessWidget {
     final bodyStyle = RasqTypography.caption.copyWith(
       color: scheme.onSurfaceVariant,
     );
+    final blocks = RasqMarkdownView.blocks(plan.body, linkBanners: true);
+    final preview = blocks.where((b) => b.kind != 'hr').firstOrNull;
+    final banner = blocks.where((b) => b.kind == 'banner').firstOrNull;
     final times = '${_time(context, plan.at)} – ${_time(context, plan.end)}';
     return Semantics(
       button: true,
@@ -619,7 +918,15 @@ class _PlanTile extends StatelessWidget {
                           final lineHeight =
                               scale.scale(bodyStyle.fontSize!) *
                               bodyStyle.height!;
-                          final hasBody = plan.body.isNotEmpty;
+                          final hasBody = preview != null;
+                          final startsWithBanner = preview?.kind == 'banner';
+                          final showBanner =
+                              banner != null &&
+                              constraints.maxHeight >=
+                                  titleHeight + lineHeight + 6 &&
+                              (startsWithBanner ||
+                                  constraints.maxHeight >=
+                                      titleHeight + lineHeight * 2 + 8);
                           return ClipRect(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -631,28 +938,36 @@ class _PlanTile extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                if (constraints.maxHeight >=
-                                    titleHeight +
-                                        lineHeight * (hasBody ? 2 : 1))
+                                if (!showBanner &&
+                                    constraints.maxHeight >=
+                                        titleHeight +
+                                            lineHeight * (hasBody ? 2 : 1))
                                   Text(
                                     times,
                                     style: bodyStyle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                if (hasBody &&
+                                if (preview != null &&
+                                    !startsWithBanner &&
                                     constraints.maxHeight >=
                                         titleHeight + lineHeight)
                                   Flexible(
                                     child: RasqRichText(
                                       InlineSpans.parse(
-                                        plan.body,
+                                        preview.text,
                                         emojis: const {},
                                       ),
                                       style: bodyStyle,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),
+                                  ),
+                                if (showBanner)
+                                  RasqLinkBanner(
+                                    url: Uri.parse(banner.extra!),
+                                    title: banner.text,
+                                    compact: true,
                                   ),
                               ],
                             ),
@@ -698,6 +1013,13 @@ class _MonthsScreenState extends ConsumerState<_MonthsScreen> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
+  Future<void> _pickView(BuildContext anchor) async {
+    final view = await _viewMenu(anchor, _CalendarView.months);
+    if (mounted && view != null && view != _CalendarView.months) {
+      Navigator.of(context).pop((view, null));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -718,6 +1040,7 @@ class _MonthsScreenState extends ConsumerState<_MonthsScreen> {
             nextLabel: l.devicePlansNextMonths,
             onPrevious: () => _move(-1),
             onNext: () => _move(1),
+            onLabel: _pickView,
           ),
           Expanded(
             child: LayoutBuilder(
@@ -740,7 +1063,8 @@ class _MonthsScreenState extends ConsumerState<_MonthsScreen> {
                             month: DateTime(_first.year, _first.month + i),
                             selected: widget.selected,
                             plans: plans,
-                            onSelect: (day) => Navigator.of(context).pop(day),
+                            onSelect: (day) =>
+                                Navigator.of(context).pop((null, day)),
                           ),
                         ),
                     ],

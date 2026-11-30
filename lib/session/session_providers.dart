@@ -48,7 +48,7 @@ final pluginRegistryProvider = Provider<PluginRegistry>((ref) {
     manifest: const PluginManifest(
       id: blueskyPluginId,
       name: 'Bluesky',
-      version: '0.1.0',
+      version: '0.1.1',
       kind: PluginKind.sns,
       supportedSns: [SnsKind.bluesky],
       permissions: ['network', 'storage.safe', 'register_action'],
@@ -96,7 +96,7 @@ final pluginRegistryProvider = Provider<PluginRegistry>((ref) {
       manifest: const PluginManifest(
         id: mastodonPluginId,
         name: 'Mastodon',
-        version: '0.1.0',
+        version: '0.1.2',
         kind: PluginKind.sns,
         supportedSns: [SnsKind.mastodon],
         permissions: ['network', 'storage.safe', 'register_action'],

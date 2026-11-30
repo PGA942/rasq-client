@@ -156,5 +156,6 @@
   "composeTargetUnavailable": "This account can't be used right now (blocked by your guardian)",
   "composeVisibilityPublicOnlyTitle": "{sns} has no post visibility settings",
   "composeVisibilityPublicOnlyBody": "This post will be public and visible to anyone. Send it publicly?",
-  "composeVisibilityPublicOnlySend": "Send publicly"
+  "composeVisibilityPublicOnlySend": "Send publicly",
+  "composeAttachmentLimit": "This destination allows up to {max} attachments."
 }

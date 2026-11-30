@@ -238,5 +238,13 @@
   "composeVisibilityPublicOnlyTitle": "{sns} では公開範囲を選べません",
   "@composeVisibilityPublicOnlyTitle": {"description": "投稿先の SNS が公開範囲(ホーム / フォロワー限定)を持たないときの確認の見出し", "placeholders": {"sns": {"type": "String"}}},
   "composeVisibilityPublicOnlyBody": "この投稿は公開になり、誰でも見られます。公開で送りますか?",
-  "composeVisibilityPublicOnlySend": "公開で送る"
+  "composeVisibilityPublicOnlySend": "公開で送る",
+  "composeAttachmentLimit": "この投稿先の添付は {max} 件までです",
+  "@composeAttachmentLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

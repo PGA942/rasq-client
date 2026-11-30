@@ -10,6 +10,7 @@ import 'package:rasq_client/features/compose/composer_sheet.dart';
 import 'package:rasq_client/features/compose/media_drop.dart';
 import 'package:rasq_client/mock/mock_data.dart';
 import 'package:rasq_client/session/session_storage.dart';
+import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
@@ -57,13 +58,18 @@ void main() {
     });
   });
 
-  Future<void> openComposer(WidgetTester tester) async {
+  Future<void> openComposer(WidgetTester tester, {SnsKind kind = SnsKind.misskey}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    final plugin = FakeSnsPlugin(posts: MockData.timeline);
+    final plugin = FakeSnsPlugin(posts: MockData.timeline, kind: kind);
+    final original = fakeSession();
+    final session = AccountSession(
+      account: AccountId(kind: kind, instance: original.account.instance, handle: original.account.handle),
+      pluginId: original.pluginId, token: original.token, createdAt: original.createdAt, displayName: original.displayName,
+    );
     final storage = MemorySessionStorage({
-      SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key}),
+      SessionsNotifier.storageKey: jsonEncode({'sessions': [session.toJson()], 'current': session.account.key}),
     });
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -100,8 +106,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('ホバー中は枠と「あと n 件」、離すと上限(SNS は 4 件)まで添付し、メディアでないもの / 超えた分は知らせる', (tester) async {
-    await openComposer(tester);
+  testWidgets('ホバー中は枠と「あと n 件」、Mastodon は既定の4件まで添付する', (tester) async {
+    await openComposer(tester, kind: SnsKind.mastodon);
     final at = composerCenter(tester);
     await hover(tester, at);
     expect(find.byKey(const ValueKey('composer.drop.hover')), findsOneWidget);
@@ -124,6 +130,16 @@ void main() {
     expect(find.text('添付は 4 件までです'), findsOneWidget);
     await drop(tester, [('more.png', 'image/png', png)]);
     expect(find.descendant(of: attachments, matching: find.byType(Image)), findsNWidgets(4));
+  });
+
+  testWidgets('Misskey では5件以上のファイルを添付でき、上限は16件になる', (tester) async {
+    await openComposer(tester);
+    await hover(tester, composerCenter(tester));
+    expect(find.text('離すと添付します(あと 16 件)'), findsOneWidget);
+    await drop(tester, [
+      for (var i = 1; i <= 6; i++) ('photo$i.png', 'image/png', png),
+    ]);
+    expect(tester.widget<ComposerMediaDropTarget>(find.byType(ComposerMediaDropTarget)).remaining, 10);
   });
 
   testWidgets('コンポーザーの外に落としたものは入れない', (tester) async {

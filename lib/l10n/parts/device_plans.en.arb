@@ -32,5 +32,10 @@
   "devicePlansStart": "Starts",
   "devicePlansEnd": "Ends",
   "devicePlansBody": "Description",
-  "devicePlansEndAfterStart": "Choose an end time after the start."
+  "devicePlansEndAfterStart": "Choose an end time after the start.",
+  "devicePlansWeekAndDay": "Week and day",
+  "devicePlansDayOnly": "Day only",
+  "devicePlansPreview": "Preview body",
+  "devicePlansMarkdownHint": "Put [Title](https://example.com) on its own line to embed a link banner.",
+  "devicePlansSavedLocally": "Saved in RASQ. Use Save to retry device sync."
 }

@@ -2884,6 +2884,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeVisibilityPublicOnlySend => '公開で送る';
 
   @override
+  String composeAttachmentLimit(int max) {
+    return 'この投稿先の添付は $max 件までです';
+  }
+
+  @override
   String composeDropHint(int count) {
     return '離すと添付します(あと $count 件)';
   }
@@ -4160,6 +4165,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get devicePlansEndAfterStart => '終了は開始より後の日時を選んでください';
+
+  @override
+  String get devicePlansWeekAndDay => '週と日';
+
+  @override
+  String get devicePlansDayOnly => '日だけ';
+
+  @override
+  String get devicePlansPreview => '本文をプレビュー';
+
+  @override
+  String get devicePlansMarkdownHint =>
+      '[タイトル](https://example.com) を1行に書くとリンクバナーになります';
+
+  @override
+  String get devicePlansSavedLocally => 'RASQ には保存しました。端末との同期は保存ボタンで再試行できます。';
 
   @override
   String get dmRoomSettings => 'このDMの設定';

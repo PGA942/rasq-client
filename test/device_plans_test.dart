@@ -133,25 +133,40 @@ void main() {
       expect(persisted.body, '**本文**');
       expect(persisted.end, changedEnd);
       calendar.denied = true;
-      await expectLater(
-        restoredStore.edit(
+      final syncErrors = await restoredStore.edit(
+        restored.id,
+        title: 'Local edit',
+        body: '',
+        at: at,
+        end: changedEnd,
+      );
+      expect(syncErrors, hasLength(1));
+      expect(syncErrors.single, isA<DevicePlanException>());
+      expect(
+        (await second.read(devicePlansProvider.future)).single.title,
+        'Local edit',
+      );
+      expect(
+        (await second.read(devicePlansProvider.future)).single.calendarPending,
+        isTrue,
+      );
+      expect(notifications.scheduled[restored.notificationId]?.at, at);
+      calendar.denied = false;
+      expect(
+        await restoredStore.edit(
           restored.id,
-          title: 'Failed edit',
+          title: 'Local edit',
           body: '',
           at: at,
           end: changedEnd,
         ),
-        throwsA(isA<DevicePlanException>()),
+        isEmpty,
       );
+      expect(calendar.events.values.single.at, at);
       expect(
-        (await second.read(devicePlansProvider.future)).single.title,
-        'Updated event',
+        (await second.read(devicePlansProvider.future)).single.calendarPending,
+        isFalse,
       );
-      expect(
-        notifications.scheduled[restored.notificationId]?.at,
-        changedStart,
-      );
-      calendar.denied = false;
       await restoredStore.setNotification(restored.id, false);
       expect(notifications.scheduled, isEmpty);
       expect(calendar.events, hasLength(1));

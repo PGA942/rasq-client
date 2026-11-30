@@ -2904,6 +2904,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeVisibilityPublicOnlySend => '공개로 보내기';
 
   @override
+  String composeAttachmentLimit(int max) {
+    return '이 게시 대상에는 첨부 파일을 최대 $max개까지 추가할 수 있습니다.';
+  }
+
+  @override
   String composeDropHint(int count) {
     return '놓으면 첨부합니다(앞으로 $count개)';
   }
@@ -4185,6 +4190,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get devicePlansEndAfterStart => '시작 이후의 종료 일시를 선택하세요.';
+
+  @override
+  String get devicePlansWeekAndDay => '주간 및 일간';
+
+  @override
+  String get devicePlansDayOnly => '일간만';
+
+  @override
+  String get devicePlansPreview => '본문 미리보기';
+
+  @override
+  String get devicePlansMarkdownHint =>
+      '[제목](https://example.com)을 한 줄에 쓰면 링크 배너가 표시됩니다.';
+
+  @override
+  String get devicePlansSavedLocally =>
+      'RASQ에 저장했습니다. 저장 버튼으로 기기 동기화를 다시 시도할 수 있습니다.';
 
   @override
   String get dmRoomSettings => '이 DM 설정';

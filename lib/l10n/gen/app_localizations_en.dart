@@ -3039,6 +3039,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeVisibilityPublicOnlySend => 'Send publicly';
 
   @override
+  String composeAttachmentLimit(int max) {
+    return 'This destination allows up to $max attachments.';
+  }
+
+  @override
   String composeDropHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4378,6 +4383,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicePlansEndAfterStart => 'Choose an end time after the start.';
+
+  @override
+  String get devicePlansWeekAndDay => 'Week and day';
+
+  @override
+  String get devicePlansDayOnly => 'Day only';
+
+  @override
+  String get devicePlansPreview => 'Preview body';
+
+  @override
+  String get devicePlansMarkdownHint =>
+      'Put [Title](https://example.com) on its own line to embed a link banner.';
+
+  @override
+  String get devicePlansSavedLocally =>
+      'Saved in RASQ. Use Save to retry device sync.';
 
   @override
   String get dmRoomSettings => 'Settings for this DM';
