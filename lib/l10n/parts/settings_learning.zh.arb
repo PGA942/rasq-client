@@ -1,6 +1,6 @@
 {
   "@@locale": "zh",
-  "settingsLearningTitle": "为算法和社区做贡献",
+  "settingsLearningTitle": "改进时间线算法",
   "settingsLearningError": "操作失败 — {error}",
   "settingsLearningGrantConfirmButton": "同意并参与",
   "settingsLearningGrantPointOptional": "此项为自愿。即使拒绝或退出，RASQ 的功能和付费功能仍可照常使用",
@@ -27,7 +27,7 @@
   "settingsLearningReasonAgeRequired": "需要申报年龄",
   "settingsLearningReasonUnder16": "需年满 16 岁才能参与",
   "settingsLearningReasonGuardianRequired": "16～17 岁的用户需要监护人同意",
-  "settingsLearningIntroNotice": "你可以发送自己发布的公开帖子，协助改进对话的归纳方式。此项为自愿，可随时退出。",
+  "settingsLearningIntroNotice": "你可以将自己发布的公开帖子作为改进数据，帮助改进关系时间线归类对话的方式。是否提供由你决定，也可以随时停止。",
   "settingsLearningIntroNoticeDetail": "D-243 / D-363 / D-370。同意记录在 Central 的 account_consents（kind = learning）中。默认范围（own）下，仅将关联 TL 对话中自己的公开帖子发送到 POST /me/learning/contributions。正式环境中关闭接收（CENTRAL_LEARNING_OPEN=false）。",
   "settingsLearningReadAboutTitle": "阅读说明",
   "settingsLearningReadAboutSubtitle": "发送的内容、用途和保存期限",
@@ -45,7 +45,7 @@
   "settingsLearningOpenYes": "接收中",
   "settingsLearningOpenNo": "尚未开始",
   "settingsLearningAgeUndeclared": "未申报",
-  "settingsLearningSentTitle": "已发送的数据",
+  "settingsLearningSentTitle": "已提供的改进数据",
   "settingsLearningSentValue": "对话 {relational, plural, other{{relational} 条}} · RAi {rai, plural, other{{rai} 条}}",
   "settingsLearningExamplesTitle": "云端判定示例",
   "settingsLearningExamplesValue": "{examples, plural, other{{examples} 条}}(疑似但不同 {hardNegative, plural, other{{hardNegative} 条}})",
@@ -107,7 +107,7 @@
   "settingsLearningDebugLogSection": "记录",
   "settingsLearningItemFromSns": "由于社交平台设置或简介中表示拒绝，已设为关闭",
   "settingsLearningItemUnknown": "由于无法读取设置，已设为关闭",
-  "settingsLearningItemNotConsent": "开启或标为已读均不代表同意提供学习数据。提供数据需要在设置中另行同意。关闭之前已提供的数据，可在该处撤回后删除。",
+  "settingsLearningItemNotConsent": "提供改进数据需要在设置的「改进时间线算法」中单独同意。在该处撤回同意后，已提供的数据会被删除。",
   "settingsLearningItemAllowFailed": "无法保存到 RASQ 服务器，因此保持关闭",
   "settingsLearningItemRefuseFailed": "已在此设备上关闭，但尚未保存到 RASQ 服务器"
 }

@@ -1438,7 +1438,19 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
 
   /// 投稿先のカスタマイズ (D-089/D-126): 完全に別ページ(アカウントごと
   /// タブ選択形式。グラフでの編集は … メニューの「グラフで編集」)。
-  void _openTargetCustomize() => ref.read(routerProvider).push(Routes.composerConfig);
+  Future<void> _openTargetCustomize() async {
+    // 設定を編集している間も下書きの State は保持する。
+    final manager = ref.read(overlayManagerProvider);
+    final router = ref.read(routerProvider);
+    final owner = _ownerId;
+    bool suspendComposer(RasqOverlayEntry entry) => entry.id == owner || entry.ownerId == owner;
+    manager.setFowSuspend(suspendComposer);
+    try {
+      await router.push<void>(Routes.composerConfig);
+    } finally {
+      manager.releaseFowSuspend(suspendComposer);
+    }
+  }
 
   /// アカウントバンドルタイル (D-089/D-091): アバタータップで出てくる。
   /// RASQ アカウントの顔 + 投稿先リスト。サイドバー(D-087)と同じ作法

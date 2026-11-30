@@ -2837,7 +2837,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeToolReorder => '道具の並び替え';
 
   @override
-  String get composeToolReorderHint => 'つまんで動かすと、ツールバーの並びが変わります';
+  String get composeToolReorderHint => '道具を長押しして、並べたい位置の隙間に移動します';
 
   @override
   String get composeToolReorderReset => '元の並びに戻す';
@@ -4056,6 +4056,71 @@ class AppLocalizationsJa extends AppLocalizations {
   String devReviewImportBadSize(int bytes) {
     return '大きさが不正です($bytes bytes)';
   }
+
+  @override
+  String get devicePlansTitle => '端末の予定';
+
+  @override
+  String get devicePlansEmpty => '登録した予定はありません';
+
+  @override
+  String get devicePlansAction => '端末の予定に登録・管理';
+
+  @override
+  String get devicePlansAdd => '予定を追加';
+
+  @override
+  String get devicePlansManage => '予定を管理';
+
+  @override
+  String get devicePlansName => '予定の名前';
+
+  @override
+  String get devicePlansPost => '投稿の予定';
+
+  @override
+  String get devicePlansAstell => 'ASTell の開催予定';
+
+  @override
+  String get devicePlansNotification => '端末の時刻通知';
+
+  @override
+  String get devicePlansCalendar => '端末のカレンダー';
+
+  @override
+  String get devicePlansCalendarHint => '既定のカレンダーに1時間の予定として追加します';
+
+  @override
+  String get devicePlansCheckDate => '候補の日時を確認してから保存してください';
+
+  @override
+  String get devicePlansClose => '閉じる';
+
+  @override
+  String get devicePlansSave => '保存';
+
+  @override
+  String get devicePlansDelete => '予定を削除';
+
+  @override
+  String get devicePlansError => '予定を更新できませんでした';
+
+  @override
+  String get devicePlansTitleRequired => '予定の名前を入力してください';
+
+  @override
+  String get devicePlansFutureRequired => '時刻通知には未来の日時を選んでください';
+
+  @override
+  String get devicePlansCalendarPermission => '端末の設定でカレンダーへのアクセスを許可してください';
+
+  @override
+  String get devicePlansCalendarUnavailable =>
+      'カレンダーを更新できませんでした。予定を書き込めるカレンダーを確認してください';
+
+  @override
+  String get devicePlansNotificationUnavailable =>
+      '時刻通知を登録できませんでした。端末の通知設定を確認してください';
 
   @override
   String get dmRoomSettings => 'このDMの設定';
@@ -8794,7 +8859,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notificationsAnnouncementSampleData =>
-      '学習へのデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。';
+      'タイムラインのアルゴリズム改良のためにデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。';
 
   @override
   String get notificationsAnnouncementSampleScopeHead => '成果の利用範囲';
@@ -8958,7 +9023,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingTermsContributionNote =>
-      '「アルゴリズムとコミュニティへの貢献」は、この登録には含まれません(別の任意の同意で、既定は「提供しない」です)。RASQ アカウントはいつでも削除できます。';
+      '「タイムラインのアルゴリズム改良」は、この登録には含まれません(別の任意の同意で、既定は「提供しない」です)。RASQ アカウントはいつでも削除できます。';
 
   @override
   String get onboardingRegister => '同意して登録する';
@@ -15403,7 +15468,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsLearningTitle => 'アルゴリズムとコミュニティへの貢献';
+  String get settingsLearningTitle => 'タイムラインのアルゴリズム改良';
 
   @override
   String settingsLearningError(String error) {
@@ -15498,7 +15563,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsLearningIntroNotice =>
-      'あなたが書いた公開の投稿を送って、会話のまとめ方の改善に協力できます。任意で、いつでもやめられます。';
+      'あなたが書いた公開投稿を改善データとして提供し、リレーショナルタイムラインの会話のまとめ方の改良に協力できます。提供は任意で、いつでもやめられます。';
 
   @override
   String get settingsLearningIntroNoticeDetail =>
@@ -15555,7 +15620,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsLearningAgeUndeclared => '未申告';
 
   @override
-  String get settingsLearningSentTitle => '送ったデータ';
+  String get settingsLearningSentTitle => '提供した改善データ';
 
   @override
   String settingsLearningSentValue(int relational, int rai) {
@@ -15795,7 +15860,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsLearningItemNotConsent =>
-      'ON にしても、既読にしても、学習へのデータ提供への同意にはなりません。提供するには設定の「学習へのデータ提供」で別に同意が要ります。OFF にする前に提供した分は、そこから撤回すると消えます。';
+      'この項目を ON にする操作や既読にする操作とは別に、改善データの提供には設定の「タイムラインのアルゴリズム改良」で同意が必要です。提供済みのデータは、そこで同意を撤回すると削除されます。';
 
   @override
   String get settingsLearningItemAllowFailed =>
@@ -17607,10 +17672,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSectionsAboutTermsTitle => '利用規約';
 
   @override
-  String get settingsSectionsAboutLearningTitle => 'アルゴリズムとコミュニティへの貢献';
+  String get settingsSectionsAboutLearningTitle => 'タイムラインのアルゴリズム改良';
 
   @override
-  String get settingsSectionsAboutLearningSubtitle => '任意。既定は「提供しない」';
+  String get settingsSectionsAboutLearningSubtitle =>
+      '改善データの提供は任意です。既定では提供しません。';
 
   @override
   String get settingsSectionsAboutAstellTermsTitle => 'ASTell の利用条件';
@@ -17652,13 +17718,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSectionsIconDefault => '標準';
 
   @override
-  String get settingsSectionsIconPerson => '人物';
+  String get settingsSectionsIconPerson => '青天';
 
   @override
-  String get settingsSectionsIconCompany => '企業';
+  String get settingsSectionsIconCompany => '黄金';
 
   @override
-  String get settingsSectionsIconGovernment => '政府';
+  String get settingsSectionsIconGovernment => '漆';
 
   @override
   String get settingsSectionsLauncherIconApply => 'このアイコンにする';
@@ -18704,7 +18770,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shellAccountDeleteMessage =>
-      'サーバー上のプロフィール、アカウントバンドル、同期設定、レビュー・ブックマーク、ASTell のルームと共有、通知トークン、同意記録を削除します(学習データの提供に同意していた場合は提供停止と削除も同時に開始)。\n元に戻せません。各 SNS 上のアカウントと投稿は残ります。';
+      'サーバー上のプロフィール、アカウントバンドル、同期設定、レビュー・ブックマーク、ASTell のルームと共有、通知トークン、同意記録を削除します(改善データの提供に同意していた場合は提供停止と削除も同時に開始)。\n元に戻せません。各 SNS 上のアカウントと投稿は残ります。';
 
   @override
   String get shellAccountDeleteConfirmButton => '削除する';

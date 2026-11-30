@@ -142,7 +142,7 @@
   "composeToolPoll": "Poll",
   "composeToolEmoji": "Emoji",
   "composeToolReorder": "Reorder tools",
-  "composeToolReorderHint": "Drag to change the order of the toolbar",
+  "composeToolReorderHint": "Press and hold a tool, then drag it into a gap.",
   "composeToolReorderReset": "Reset order",
   "composeToolTextPlugins": "Text plugins",
   "composeToolDecoration": "MFM / Markdown",

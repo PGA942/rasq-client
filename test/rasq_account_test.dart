@@ -350,7 +350,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('RASQ アカウントを削除'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('学習データの提供に同意していた場合は'), findsOneWidget);
+    expect(find.textContaining('改善データの提供に同意していた場合は'), findsOneWidget);
     // SNS アカウントをどうするか (D-409): 既定は「SNS もログアウト」。ここでは「「この端末のみ」に移す」を選ぶ。
     await tester.tap(find.byKey(const ValueKey('rasq.account.delete.sns.moveToLocal')));
     await tester.pumpAndSettle();

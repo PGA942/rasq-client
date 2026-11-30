@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/features/compose/composer_tool_order.dart';
 import 'package:rasq_client/features/nodeprog/node_canvas.dart';
 import 'package:rasq_client/features/nodeprog/node_editor_screen.dart';
 import 'package:rasq_client/features/nodeprog/node_graph.dart';
@@ -360,7 +361,7 @@ void main() {
   });
 
   testWidgets('コンポーザーの「投稿先のカスタマイズ」→ アカウントごとタブの絞り込み画面 (D-125)', (tester) async {
-    await pump(tester);
+    final container = await pump(tester);
     await openHomeComposer(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('投稿先を選ぶ')); // アバタータップでタイル (D-091)
@@ -390,13 +391,32 @@ void main() {
     // いちばん下に道具の並び替え (D-780)。
     await tester.dragUntilVisible(find.byKey(const ValueKey('composer.toolReorder.list')), page, const Offset(0, -200));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('composer.toolReorder.camera')), findsOneWidget);
-    // 戻るで 1 ページ前へ帰れる(最初のタップはコンポーザー FOW の
-    // スクリムを閉じる)。
-    await tester.tap(find.byTooltip('戻る'), warnIfMissed: false);
+    final camera = find.byKey(const ValueKey('composer.toolReorder.camera'));
+    final gap = find.byKey(const ValueKey('composer.toolReorder.gap.3'));
+    final prefs = settingsAreaProvider(composerPrefsArea);
+    expect(camera, findsOneWidget);
+    await tester.ensureVisible(camera);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('戻る'), warnIfMissed: false);
+    expect(camera.hitTestable(), findsOneWidget);
+    final gesture = await tester.startGesture(tester.getCenter(camera));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(tester.getSize(gap).width, greaterThan(6), reason: 'holding the tile should open drop targets');
+    expect(gap.hitTestable(), findsOneWidget);
+    await gesture.moveTo(tester.getCenter(gap));
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect((container.read(prefs).value!['toolOrder'] as List).take(3), ['image', 'video', 'camera']);
+    final reset = find.byKey(const ValueKey('composer.toolReorder.reset'));
+    await tester.ensureVisible(reset);
+    await tester.tap(reset);
+    await tester.pumpAndSettle();
+    expect(container.read(prefs).value!['toolOrder'], isNull);
+    // 設定の操作中はコンポーザーを退避し、戻ると再び表示される。
+    await tester.tap(find.byTooltip('戻る'));
     await tester.pumpAndSettle();
     expect(find.byType(ComposerConfigScreen), findsNothing);
+    expect(find.byTooltip('投稿先を選ぶ'), findsOneWidget);
   });
 }

@@ -7,10 +7,36 @@ import { normalizeSettings, updateSettings, normalizeHost } from './lib/settings
 import { RedirectIndex, chromeStorageAdapter } from './lib/redirect-index.js';
 import { decide, bypassKey } from './lib/decide.js';
 import { showRasqBanner } from './content/banner.js';
+import { parseSnsUrl } from './lib/sns-url.js';
 
 const SETTINGS_KEY = 'settings';
 const ALARM = 'redirect-index-sync';
 const BADGE_COLOR = '#F09937';
+const safari = chrome.runtime.getManifest().permissions.includes('nativeMessaging');
+
+async function getSafariHosts() {
+  if (!safari) return null;
+  try {
+    const response = await browser.runtime.sendNativeMessage('rasq', { type: 'getHosts' });
+    return Array.isArray(response?.hosts)
+      ? [...new Set(response.hosts.filter(host => typeof host === 'string' && normalizeHost(host) === host))].sort()
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+async function canAccessSnsPage(url) {
+  if (!safari) return true;
+  const page = parseSnsUrl(url);
+  if (!page || !url.startsWith('https://')) return false;
+  if (!(await getSafariHosts()).includes(page.host)) return false;
+  return hasSitePermission(page.host);
+}
+
+function hasSitePermission(host) {
+  return chrome.permissions.contains({ origins: [`https://${host}/*`] }).catch(() => false);
+}
 
 let settingsCache = null;
 
@@ -92,12 +118,23 @@ function bannerText(state) {
 
 async function injectBanner(tabId, state) {
   // Safari enforces the current site's permission when executing the script.
+  if (!(await canAccessSnsPage(state.url))) return false;
   try {
     await chrome.scripting.executeScript({ target: { tabId }, func: showRasqBanner, args: [{ target: state.target, text: bannerText(state) }] });
     return true;
   } catch {
     return false;
   }
+}
+
+// A banner can survive SPA navigation. Only remove it from its original site,
+// and never run a cleanup script if Safari would have to ask for access.
+async function removeBanner(tabId, currentUrl, originalUrl) {
+  if (safari) {
+    const original = new URL(originalUrl);
+    if (new URL(currentUrl).origin !== original.origin || !(await hasSitePermission(original.hostname))) return;
+  }
+  await chrome.scripting.executeScript({ target: { tabId }, func: showRasqBanner, args: [{ remove: true }] }).catch(() => {});
 }
 
 // ── ページの移動 ──
@@ -133,7 +170,9 @@ async function onNavigate(tabId, url, kind) {
   const settings = await getSettings();
   let result;
   try {
-    result = await decide(url, { settings, lookup: (cid) => index.lookup(cid), bypass: await getBypass(tabId), detectFamily: () => pageFamily(tabId, url) });
+    result = await canAccessSnsPage(url)
+      ? await decide(url, { settings, lookup: (cid) => index.lookup(cid), bypass: await getBypass(tabId), detectFamily: () => pageFamily(tabId, url) })
+      : { action: 'none' };
   } catch {
     result = { action: 'none', reason: 'error' };
   }
@@ -141,7 +180,7 @@ async function onNavigate(tabId, url, kind) {
   if (result.action === 'none') {
     const previous = await getTabState(tabId);
     await setTabState(tabId, null);
-    if (previous) await chrome.scripting.executeScript({target: {tabId}, func: showRasqBanner, args: [{remove: true}]}).catch(() => {});
+    if (previous) await removeBanner(tabId, url, previous.url);
     return;
   }
   const state = { url, target: result.target, handle: result.handle ?? null, kind: result.kind, page: result.page };
@@ -202,18 +241,18 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 async function handleMessage(msg, sender) {
   switch (msg?.type) {
     case 'inspectTab': {
-      const tab = await chrome.tabs.get(msg.tabId);
-      const url = tab.url ?? (!sender.tab && typeof msg.url === 'string' ? msg.url : null);
+      const tab = await chrome.tabs.get(msg.tabId).catch(() => null);
+      const url = tab?.url ?? (!sender.tab && typeof msg.url === 'string' ? msg.url : null);
       if (url) await onNavigate(msg.tabId, url, 'popup');
-      return { ok: true, state: await getTabState(msg.tabId), settings: await getSettings() };
+      return { ok: true, state: url ? await getTabState(msg.tabId) : null, settings: await getSettings() };
     }
     case 'getSettings':
-      return { ok: true, settings: await getSettings() };
+      return { ok: true, settings: await getSettings(), safariHosts: await getSafariHosts() };
     case 'getTabState':
       return { ok: true, state: await getTabState(msg.tabId), settings: await getSettings() };
     case 'openInRasq': {
       const state = await getTabState(msg.tabId);
-      if (!state) return { ok: false };
+      if (!state || !(await canAccessSnsPage(state.url))) return { ok: false };
       await addBypass(msg.tabId, state.url);
       await chrome.tabs.update(msg.tabId, { url: state.target });
       return { ok: true };
@@ -226,8 +265,14 @@ async function handleMessage(msg, sender) {
       await saveSettings(updateSettings(s, { excludedHosts: [...s.excludedHosts, host] }));
       if (sender.tab?.id != null) await setTabState(sender.tab.id, null);
       if (msg.tabId != null) {
+        const state = await getTabState(msg.tabId);
         await setTabState(msg.tabId, null);
-        await chrome.scripting.executeScript({ target: { tabId: msg.tabId }, func: showRasqBanner, args: [{ remove: true }] }).catch(() => {});
+        if (safari && state) {
+          const tab = await chrome.tabs.get(msg.tabId).catch(() => null);
+          if (tab?.url) await removeBanner(msg.tabId, tab.url, state.url);
+        } else if (!safari) {
+          await removeBanner(msg.tabId);
+        }
       }
       return { ok: true, host };
     }
@@ -254,7 +299,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   await saveSettings(await getSettings());
   await chrome.alarms.create(ALARM, { periodInMinutes: 60, delayInMinutes: 1 });
   index.sync().catch(() => {});
-  if (details.reason === 'install') chrome.runtime.openOptionsPage();
+  if (!safari && details.reason === 'install') chrome.runtime.openOptionsPage();
 });
 
 chrome.runtime.onStartup.addListener(async () => {

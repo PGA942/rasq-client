@@ -2856,7 +2856,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeToolReorder => '도구 순서 바꾸기';
 
   @override
-  String get composeToolReorderHint => '끌어서 툴바 순서를 바꿉니다';
+  String get composeToolReorderHint => '도구를 길게 누른 다음 원하는 위치의 틈으로 끌어다 놓으세요.';
 
   @override
   String get composeToolReorderReset => '원래 순서로';
@@ -4081,6 +4081,71 @@ class AppLocalizationsKo extends AppLocalizations {
   String devReviewImportBadSize(int bytes) {
     return '크기가 올바르지 않습니다 ($bytes바이트)';
   }
+
+  @override
+  String get devicePlansTitle => '기기 일정';
+
+  @override
+  String get devicePlansEmpty => '저장된 일정이 없습니다';
+
+  @override
+  String get devicePlansAction => '기기 일정 추가 및 관리';
+
+  @override
+  String get devicePlansAdd => '일정 추가';
+
+  @override
+  String get devicePlansManage => '일정 관리';
+
+  @override
+  String get devicePlansName => '일정 이름';
+
+  @override
+  String get devicePlansPost => '게시물 일정';
+
+  @override
+  String get devicePlansAstell => 'ASTell 방 일정';
+
+  @override
+  String get devicePlansNotification => '기기 알림';
+
+  @override
+  String get devicePlansCalendar => '기기 캘린더';
+
+  @override
+  String get devicePlansCalendarHint => '기본 캘린더에 한 시간 일정으로 추가합니다.';
+
+  @override
+  String get devicePlansCheckDate => '저장하기 전에 제안된 날짜와 시간을 확인하세요.';
+
+  @override
+  String get devicePlansClose => '닫기';
+
+  @override
+  String get devicePlansSave => '저장';
+
+  @override
+  String get devicePlansDelete => '일정 삭제';
+
+  @override
+  String get devicePlansError => '일정을 업데이트할 수 없습니다';
+
+  @override
+  String get devicePlansTitleRequired => '일정 이름을 입력하세요.';
+
+  @override
+  String get devicePlansFutureRequired => '알림을 받으려면 미래의 날짜와 시간을 선택하세요.';
+
+  @override
+  String get devicePlansCalendarPermission => '기기 설정에서 캘린더 접근을 허용하세요.';
+
+  @override
+  String get devicePlansCalendarUnavailable =>
+      '캘린더를 업데이트할 수 없습니다. 쓰기 가능한 캘린더를 확인하세요.';
+
+  @override
+  String get devicePlansNotificationUnavailable =>
+      '알림을 예약할 수 없습니다. 기기의 알림 설정을 확인하세요.';
 
   @override
   String get dmRoomSettings => '이 DM 설정';
@@ -8831,7 +8896,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get notificationsAnnouncementSampleData =>
-      '학습 데이터 제공에 동의한 사람이 쓴 공개 글과, 그 글들이 같은 대화인지에 대한 라벨입니다. DM, 제한 공개 글, ASTell 대화는 사용하지 않습니다. 멘션과 URL은 가려서 보냅니다.';
+      '타임라인 알고리즘 개선에 데이터 제공을 동의한 사람이 쓴 공개 글과, 그 글들이 같은 대화인지에 대한 라벨입니다. DM, 제한 공개 글, ASTell 대화는 사용하지 않습니다. 멘션과 URL은 가려서 보냅니다.';
 
   @override
   String get notificationsAnnouncementSampleScopeHead => '성과의 이용 범위';
@@ -8994,7 +9059,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingTermsContributionNote =>
-      '\'알고리즘과 커뮤니티에 기여\'는 이번 가입에 포함되지 않습니다(별도의 선택 동의이며, 기본값은 \'제공하지 않음\'입니다). RASQ 계정은 언제든지 삭제할 수 있습니다.';
+      '\'타임라인 알고리즘 개선\'는 이번 가입에 포함되지 않습니다(별도의 선택 동의이며, 기본값은 \'제공하지 않음\'입니다). RASQ 계정은 언제든지 삭제할 수 있습니다.';
 
   @override
   String get onboardingRegister => '동의하고 가입';
@@ -15457,7 +15522,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get settingsLearningTitle => '알고리즘과 커뮤니티에 기여';
+  String get settingsLearningTitle => '타임라인 알고리즘 개선';
 
   @override
   String settingsLearningError(String error) {
@@ -15552,7 +15617,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLearningIntroNotice =>
-      '직접 작성한 공개 게시물을 보내 대화를 묶는 방식의 개선에 협력할 수 있습니다. 선택 사항이며 언제든지 그만둘 수 있습니다.';
+      '직접 작성한 공개 게시물을 개선 데이터로 제공하여 관계형 타임라인의 대화 분류를 개선할 수 있습니다. 제공은 선택 사항이며 언제든 중단할 수 있습니다.';
 
   @override
   String get settingsLearningIntroNoticeDetail =>
@@ -15611,7 +15676,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsLearningAgeUndeclared => '미신고';
 
   @override
-  String get settingsLearningSentTitle => '보낸 데이터';
+  String get settingsLearningSentTitle => '제공한 개선 데이터';
 
   @override
   String settingsLearningSentValue(int relational, int rai) {
@@ -15852,7 +15917,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLearningItemNotConsent =>
-      '켜거나 읽음으로 표시해도 학습 데이터 제공에 동의한 것이 아닙니다. 제공하려면 설정에서 별도의 동의가 필요합니다. 끄기 전에 제공한 데이터는 그곳에서 철회하면 삭제됩니다.';
+      '개선 데이터를 제공하려면 설정의 ‘타임라인 알고리즘 개선’에서 별도로 동의해야 합니다. 해당 설정에서 동의를 철회하면 이미 제공한 데이터가 삭제됩니다.';
 
   @override
   String get settingsLearningItemAllowFailed => 'RASQ 서버에 저장하지 못해 꺼진 상태로 둡니다';
@@ -17669,10 +17734,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionsAboutTermsTitle => '이용약관';
 
   @override
-  String get settingsSectionsAboutLearningTitle => '알고리즘과 커뮤니티에 기여';
+  String get settingsSectionsAboutLearningTitle => '타임라인 알고리즘 개선';
 
   @override
-  String get settingsSectionsAboutLearningSubtitle => '선택 사항. 기본값은 \'제공하지 않음\'';
+  String get settingsSectionsAboutLearningSubtitle =>
+      '개선 데이터 제공은 선택 사항이며 기본적으로 꺼져 있습니다';
 
   @override
   String get settingsSectionsAboutAstellTermsTitle => 'ASTell 이용 조건';
@@ -17714,13 +17780,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionsIconDefault => '기본';
 
   @override
-  String get settingsSectionsIconPerson => '개인';
+  String get settingsSectionsIconPerson => '청천 (파란색)';
 
   @override
-  String get settingsSectionsIconCompany => '기업';
+  String get settingsSectionsIconCompany => '황금 (금색)';
 
   @override
-  String get settingsSectionsIconGovernment => '정부';
+  String get settingsSectionsIconGovernment => '옻칠 (검은색)';
 
   @override
   String get settingsSectionsLauncherIconApply => '이 아이콘으로';
@@ -18765,7 +18831,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shellAccountDeleteMessage =>
-      '서버의 프로필, 계정 번들, 동기화된 설정, 리뷰와 북마크, ASTell 룸과 공유, 알림 토큰, 동의 기록을 삭제합니다. \'알고리즘과 커뮤니티에 기여\'에 동의한 경우 제공 중지와 이미 제공된 데이터 삭제도 함께 시작됩니다.\n되돌릴 수 없습니다. 각 SNS의 계정과 게시물은 삭제되지 않습니다.';
+      '서버의 프로필, 계정 번들, 동기화된 설정, 리뷰와 북마크, ASTell 룸과 공유, 알림 토큰, 동의 기록을 삭제합니다. \'타임라인 알고리즘 개선\'에 동의한 경우 제공 중지와 이미 제공된 데이터 삭제도 함께 시작됩니다.\n되돌릴 수 없습니다. 각 SNS의 계정과 게시물은 삭제되지 않습니다.';
 
   @override
   String get shellAccountDeleteConfirmButton => '삭제';

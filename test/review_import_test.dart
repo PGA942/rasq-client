@@ -59,20 +59,20 @@ void main() {
     expect(find.byKey(const ValueKey('wasm.url.fromLink')), findsOneWidget);
     expect(requests, isEmpty, reason: '開いただけでは落とさない');
 
-    // 期限切れのリンク。
-    await tester.tap(find.byKey(const ValueKey('wasm.url.load')));
-    for (var i = 0; i < 40 && find.textContaining('リンクの期限が切れた').evaluate().isEmpty; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-      await tester.pump();
+    Future<void> readUrl() async {
+      final button = tester.widget<OutlinedButton>(find.byKey(const ValueKey('wasm.url.load')));
+      // Await the button's async action in the real I/O zone before rendering the result.
+      final action = button.onPressed! as Future<void> Function();
+      await tester.runAsync(action);
+      await tester.pumpAndSettle();
     }
+
+    // 期限切れのリンク。
+    await readUrl();
     expect(find.textContaining('リンクの期限が切れた'), findsOneWidget);
 
     await tester.enterText(find.descendant(of: find.byKey(const ValueKey('wasm.url.field')), matching: find.byType(EditableText)), 'https://judge.test/review-dl/ok');
-    await tester.tap(find.byKey(const ValueKey('wasm.url.load')));
-    for (var i = 0; i < 80 && find.byKey(const ValueKey('wasm.parent.dev.test.mysns')).evaluate().isEmpty; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-      await tester.pump();
-    }
+    await readUrl();
     expect(File('${dir.path}/net.example.later-0.1.0.rasqpkg').existsSync(), isTrue);
     expect(find.textContaining('net.example.later 0.1.0'), findsWidgets, reason: '.rasqpkg として読み込んだ');
     expect(find.byKey(const ValueKey('wasm.parent.dev.test.mysns')), findsOneWidget);

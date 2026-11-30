@@ -58,10 +58,47 @@ function render() {
 }
 
 async function renderPermission() {
-  const has = await chrome.permissions.contains(SITE_ORIGINS);
-  $('#grant').hidden = has;
-  $('#granted').hidden = !has;
-  $('#revoke').hidden = !has;
+  const { safariHosts } = await send({ type: 'getSettings' });
+  if (safariHosts === null) {
+    const has = await chrome.permissions.contains(SITE_ORIGINS);
+    $('#grant').hidden = has;
+    $('#granted').hidden = !has;
+    $('#revoke').hidden = !has;
+    $('#allSitesPermission').hidden = false;
+    return;
+  }
+
+  const list = $('#safariSitePermissions');
+  $('#permissionHint').textContent = t('optSafariPermission');
+  const rows = await Promise.all(safariHosts.map(async (host) => {
+    const scope = { origins: [`https://${host}/*`] };
+    const has = await chrome.permissions.contains(scope).catch(() => false);
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = host;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = t(has ? 'optRevoke' : 'optSafariGrant');
+    button.setAttribute('aria-label', `${button.textContent} ${host}`);
+    button.addEventListener('click', async () => {
+      try {
+        // Safari requires permissions.request to be called directly from a click.
+        if (has) await chrome.permissions.remove(scope);
+        else await chrome.permissions.request(scope);
+      } catch { /* 断られた */ }
+      await renderPermission();
+    });
+    row.append(label, button);
+    return row;
+  }));
+  if (rows.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = t('optSafariNoHosts');
+    rows.push(empty);
+  }
+  list.replaceChildren(...rows);
+  list.hidden = false;
 }
 
 function fmt(ms) {
@@ -83,7 +120,9 @@ async function main() {
   const r = await send({ type: 'getSettings' });
   settings = r.settings;
   render();
-  void renderPermission().catch(() => {});
+  const refreshPermissions = () => { void renderPermission().catch(() => {}); };
+  refreshPermissions();
+  window.addEventListener('focus', refreshPermissions);
   void renderIndex().catch(() => {});
 
   $('#enabled').addEventListener('change', (e) => patch({ enabled: e.target.checked }));

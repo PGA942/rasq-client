@@ -1,6 +1,6 @@
 {
   "@@locale": "zh_Hant",
-  "settingsLearningTitle": "為演算法和社群做出貢獻",
+  "settingsLearningTitle": "改進時間軸演算法",
   "settingsLearningError": "操作失敗 — {error}",
   "settingsLearningGrantConfirmButton": "同意並參與",
   "settingsLearningGrantPointOptional": "此項為自願。即使拒絕或退出，RASQ 的功能和付費功能仍可照常使用",
@@ -27,7 +27,7 @@
   "settingsLearningReasonAgeRequired": "需要申報年齡",
   "settingsLearningReasonUnder16": "需年滿 16 歲才能參與",
   "settingsLearningReasonGuardianRequired": "16～17 歲的使用者需要監護人同意",
-  "settingsLearningIntroNotice": "你可以傳送自己發布的公開貼文，協助改善對話的彙整方式。此項為自願，可隨時退出。",
+  "settingsLearningIntroNotice": "你可以將自己發布的公開貼文作為改進資料，協助改進關聯時間軸歸類對話的方式。是否提供由你決定，也可以隨時停止。",
   "settingsLearningIntroNoticeDetail": "D-243 / D-363 / D-370。同意記錄在 Central 的 account_consents（kind = learning）中。預設範圍（own）下，僅將關聯 TL 對話中自己的公開貼文傳送到 POST /me/learning/contributions。正式環境中關閉接收（CENTRAL_LEARNING_OPEN=false）。",
   "settingsLearningReadAboutTitle": "閱讀說明",
   "settingsLearningReadAboutSubtitle": "傳送的內容、用途和保存期間",
@@ -45,7 +45,7 @@
   "settingsLearningOpenYes": "接收中",
   "settingsLearningOpenNo": "尚未開始",
   "settingsLearningAgeUndeclared": "未申報",
-  "settingsLearningSentTitle": "已傳送的資料",
+  "settingsLearningSentTitle": "已提供的改進資料",
   "settingsLearningSentValue": "對話 {relational, plural, other{{relational} 筆}} · RAi {rai, plural, other{{rai} 筆}}",
   "settingsLearningExamplesTitle": "雲端判定範例",
   "settingsLearningExamplesValue": "{examples, plural, other{{examples} 筆}}(疑似但不同 {hardNegative, plural, other{{hardNegative} 筆}})",
@@ -107,7 +107,7 @@
   "settingsLearningDebugLogSection": "記錄",
   "settingsLearningItemFromSns": "由於社群平台設定或簡介中表示拒絕，已設為關閉",
   "settingsLearningItemUnknown": "由於無法讀取設定，已設為關閉",
-  "settingsLearningItemNotConsent": "開啟或標為已讀均不代表同意提供學習資料。提供資料需要在設定中另行同意。關閉之前已提供的資料，可在該處撤回後刪除。",
+  "settingsLearningItemNotConsent": "提供改進資料需要在設定的「改進時間軸演算法」中另行同意。在該處撤回同意後，已提供的資料會被刪除。",
   "settingsLearningItemAllowFailed": "無法儲存到 RASQ 伺服器，因此維持關閉",
   "settingsLearningItemRefuseFailed": "已在此裝置上關閉，但尚未儲存到 RASQ 伺服器"
 }

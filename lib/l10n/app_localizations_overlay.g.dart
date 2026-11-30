@@ -1115,6 +1115,27 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'devUrlInvalid': [],
     'devUrlLoad': [],
     'devUrlLoadFailed': ['error'],
+    'devicePlansAction': [],
+    'devicePlansAdd': [],
+    'devicePlansAstell': [],
+    'devicePlansCalendar': [],
+    'devicePlansCalendarHint': [],
+    'devicePlansCalendarPermission': [],
+    'devicePlansCalendarUnavailable': [],
+    'devicePlansCheckDate': [],
+    'devicePlansClose': [],
+    'devicePlansDelete': [],
+    'devicePlansEmpty': [],
+    'devicePlansError': [],
+    'devicePlansFutureRequired': [],
+    'devicePlansManage': [],
+    'devicePlansName': [],
+    'devicePlansNotification': [],
+    'devicePlansNotificationUnavailable': [],
+    'devicePlansPost': [],
+    'devicePlansSave': [],
+    'devicePlansTitle': [],
+    'devicePlansTitleRequired': [],
     'dmEmptyHint': [],
     'dmEmptyTitle': [],
     'dmFollowingEmpty': [],
@@ -9841,6 +9862,69 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String devUrlLoadFailed(String error) => RasqLangOverride.text(localeName, domain, 'devUrlLoadFailed', {'error': error}) ?? base.devUrlLoadFailed(error);
+
+  @override
+  String get devicePlansAction => RasqLangOverride.text(localeName, domain, 'devicePlansAction') ?? base.devicePlansAction;
+
+  @override
+  String get devicePlansAdd => RasqLangOverride.text(localeName, domain, 'devicePlansAdd') ?? base.devicePlansAdd;
+
+  @override
+  String get devicePlansAstell => RasqLangOverride.text(localeName, domain, 'devicePlansAstell') ?? base.devicePlansAstell;
+
+  @override
+  String get devicePlansCalendar => RasqLangOverride.text(localeName, domain, 'devicePlansCalendar') ?? base.devicePlansCalendar;
+
+  @override
+  String get devicePlansCalendarHint => RasqLangOverride.text(localeName, domain, 'devicePlansCalendarHint') ?? base.devicePlansCalendarHint;
+
+  @override
+  String get devicePlansCalendarPermission => RasqLangOverride.text(localeName, domain, 'devicePlansCalendarPermission') ?? base.devicePlansCalendarPermission;
+
+  @override
+  String get devicePlansCalendarUnavailable => RasqLangOverride.text(localeName, domain, 'devicePlansCalendarUnavailable') ?? base.devicePlansCalendarUnavailable;
+
+  @override
+  String get devicePlansCheckDate => RasqLangOverride.text(localeName, domain, 'devicePlansCheckDate') ?? base.devicePlansCheckDate;
+
+  @override
+  String get devicePlansClose => RasqLangOverride.text(localeName, domain, 'devicePlansClose') ?? base.devicePlansClose;
+
+  @override
+  String get devicePlansDelete => RasqLangOverride.text(localeName, domain, 'devicePlansDelete') ?? base.devicePlansDelete;
+
+  @override
+  String get devicePlansEmpty => RasqLangOverride.text(localeName, domain, 'devicePlansEmpty') ?? base.devicePlansEmpty;
+
+  @override
+  String get devicePlansError => RasqLangOverride.text(localeName, domain, 'devicePlansError') ?? base.devicePlansError;
+
+  @override
+  String get devicePlansFutureRequired => RasqLangOverride.text(localeName, domain, 'devicePlansFutureRequired') ?? base.devicePlansFutureRequired;
+
+  @override
+  String get devicePlansManage => RasqLangOverride.text(localeName, domain, 'devicePlansManage') ?? base.devicePlansManage;
+
+  @override
+  String get devicePlansName => RasqLangOverride.text(localeName, domain, 'devicePlansName') ?? base.devicePlansName;
+
+  @override
+  String get devicePlansNotification => RasqLangOverride.text(localeName, domain, 'devicePlansNotification') ?? base.devicePlansNotification;
+
+  @override
+  String get devicePlansNotificationUnavailable => RasqLangOverride.text(localeName, domain, 'devicePlansNotificationUnavailable') ?? base.devicePlansNotificationUnavailable;
+
+  @override
+  String get devicePlansPost => RasqLangOverride.text(localeName, domain, 'devicePlansPost') ?? base.devicePlansPost;
+
+  @override
+  String get devicePlansSave => RasqLangOverride.text(localeName, domain, 'devicePlansSave') ?? base.devicePlansSave;
+
+  @override
+  String get devicePlansTitle => RasqLangOverride.text(localeName, domain, 'devicePlansTitle') ?? base.devicePlansTitle;
+
+  @override
+  String get devicePlansTitleRequired => RasqLangOverride.text(localeName, domain, 'devicePlansTitleRequired') ?? base.devicePlansTitleRequired;
 
   @override
   String get dmEmptyHint => RasqLangOverride.text(localeName, domain, 'dmEmptyHint') ?? base.dmEmptyHint;

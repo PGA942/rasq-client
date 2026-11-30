@@ -108,7 +108,7 @@
   "notificationsAnnouncementSampleHowHead": "How the Relational timeline works",
   "notificationsAnnouncementSampleHow": "Replies and nearby posts on the same topic are grouped into one conversation. An algorithm on your device decides which posts belong together. Training improves that decision.",
   "notificationsAnnouncementSampleDataHead": "What is used",
-  "notificationsAnnouncementSampleData": "Public posts written by people who consented to provide training data, and labels saying whether those posts share a conversation. DMs, limited posts and ASTell conversations are not used. Mentions and URLs are masked.",
+  "notificationsAnnouncementSampleData": "Public posts written by people who consented to share improvement data for the timeline algorithm, and labels saying whether those posts share a conversation. DMs, limited posts and ASTell conversations are not used. Mentions and URLs are masked.",
   "notificationsAnnouncementSampleScopeHead": "How the results are used",
   "notificationsAnnouncementSampleScope": "Only to improve relatedness, classification and ranking in the Relational timeline. Not to assess emotions or people. Models are distributed to devices; the original posts are not.",
   "notificationsAnnouncementSampleRefuseHead": "How to opt out",

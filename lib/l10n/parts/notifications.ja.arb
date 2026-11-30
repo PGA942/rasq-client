@@ -209,7 +209,7 @@
   "@notificationsAnnouncementSampleHow": {"description": "見本の本文"},
   "notificationsAnnouncementSampleDataHead": "使うもの",
   "@notificationsAnnouncementSampleDataHead": {"description": "見本の節の見出し"},
-  "notificationsAnnouncementSampleData": "学習へのデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。",
+  "notificationsAnnouncementSampleData": "タイムラインのアルゴリズム改良のためにデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。",
   "@notificationsAnnouncementSampleData": {"description": "見本の本文"},
   "notificationsAnnouncementSampleScopeHead": "成果の利用範囲",
   "@notificationsAnnouncementSampleScopeHead": {"description": "見本の節の見出し"},

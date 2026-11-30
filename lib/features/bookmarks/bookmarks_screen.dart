@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_store/rasq_store.dart';
@@ -7,9 +8,11 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
+import '../../app/router.dart' show Routes;
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../../shell/headers.dart';
 import '../clips/clip_providers.dart';
+import '../device_plans/device_plan_sources.dart';
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
 import '../vc/astell_actions.dart';
@@ -79,7 +82,14 @@ class BookmarksScreen extends ConsumerWidget {
     final removed = ref.watch(_removedBookmarksProvider);
     final canRemove = bookmarkActionOf(ref.watch(currentSnsSessionProvider)) != null;
     return Scaffold(
-      appBar: RasqPageHeader(title: context.l10n.bookmarksTitle),
+      appBar: RasqPageHeader(title: context.l10n.bookmarksTitle, actions: [
+        IconButton(
+          key: const ValueKey('bookmarks.devicePlans'),
+          icon: const Icon(Icons.calendar_month_outlined),
+          tooltip: context.l10n.devicePlansTitle,
+          onPressed: () => context.push(Routes.devicePlans),
+        ),
+      ]),
       body: favs.when(
         loading: () => const RasqLoading(),
         error: (e, _) => RasqErrorView(code: e is SnsApiException ? e.code : ErrorCode.internalServerError.copyWith(message: e is StateError ? e.message : '$e'), onRetry: () => ref.invalidate(favoritesProvider), retryLabel: context.l10n.bookmarksRetry),
@@ -135,15 +145,21 @@ class BookmarksScreen extends ConsumerWidget {
                     onDismissed: (_) => removeBookmark(ref, p),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       PostRow(post: p, actions: actions, onAction: (a, {args = const {}}) => notifier.perform(p, a, args: args), onTap: () => context.pushPost(p)),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
+                      Wrap(alignment: WrapAlignment.end, children: [
+                        if (postHasPlanDate(p))
+                          TextButton.icon(
+                            key: ValueKey('bookmarks.plan.${p.key}'),
+                            onPressed: () => showPostDevicePlanEditor(context, ref, p),
+                            icon: const Icon(Icons.event_outlined, size: 18),
+                            label: Text(context.l10n.devicePlansAction),
+                          ),
+                        TextButton.icon(
                           key: ValueKey('bookmarks.remove.${p.id}'),
                           onPressed: () => removeBookmark(ref, p),
                           icon: const Icon(Icons.bookmark_remove_outlined, size: 18),
                           label: Text(context.l10n.bookmarksRemove),
                         ),
-                      ),
+                      ]),
                     ]),
                   )
                 else

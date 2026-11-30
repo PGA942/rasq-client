@@ -18,6 +18,7 @@ import '../settings/settings_dsl.dart';
 import '../store/store_providers.dart';
 import '../vc/astell_bar.dart';
 import 'action_bar_config.dart';
+import 'action_order_tiles.dart';
 import 'material_icons.dart';
 import 'plugin_actions.dart';
 import 'post_row.dart';
@@ -86,9 +87,6 @@ String actionBarConfigKey(ActionBarSurface surface, String accountKey) => switch
       ActionBarSurface.rasqViewer => rasqViewerConfigKey,
       ActionBarSurface.astell => astellBarConfigKey,
     };
-
-/// タイルの大きさ (D-208: 少し大型化)。
-const actionBarTileSize = 56.0;
 
 /// [surfaces] を渡すとそのバーだけ(加工画面から開くとき)。既定は全部。
 /// [accountKey] = どのアカウントのバーを編集するか (D-284)。投稿の … から開くときは、**その投稿が流れてきたアカウント**(総合 TL では、
@@ -708,11 +706,7 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
 
     void reorder(String key, int gap) {
       final ids = orderOf();
-      final from = ids.indexOf(key);
-      if (from < 0) return;
-      ids.removeAt(from);
-      final to = (gap > from ? gap - 1 : gap).clamp(0, ids.length);
-      ids.insert(to, key);
+      if (!moveActionToGap(ids, key, gap)) return;
       store.set(config.copyWith(order: ids, lists: listsWithAuto()));
     }
 
@@ -808,11 +802,7 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
         SingleActionEntry() => e.action.label,
         ActionListEntry() => e.list.name,
       };
-      final face = Container(
-        width: actionBarTileSize,
-        height: actionBarTileSize,
-        decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(RasqSizes.radiusMd)),
-        alignment: Alignment.center,
+      final face = ActionOrderTileFace(
         child: switch (e) {
           SingleActionEntry() => Icon(PostRow.iconFor(e.action.icon, Icons.circle_outlined), size: 28, color: scheme.onSurface),
           ActionListEntry() => bundleIconWidget(e.list, e.members, size: 28, color: scheme.onSurface),
@@ -835,7 +825,7 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
           return LongPressDraggable<String>(
             key: ValueKey('actionbar.tile.$key$_sfx'),
             data: '$_sfx:$key',
-            delay: const Duration(milliseconds: 200),
+            delay: actionOrderDragDelay,
             onDragStarted: () => setState(() => _dragging = key),
             onDragEnd: (_) => setState(() => _dragging = null),
             feedback: Material(color: Colors.transparent, child: Opacity(opacity: 0.85, child: face)),
@@ -884,17 +874,11 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
     }
 
     /// 隙間 (D-208): ここに落とすと並び替え。ドラッグ中は広がる。
-    Widget gap(int i) => DragTarget<String>(
-          onWillAcceptWithDetails: (d) => d.data.startsWith('$_sfx:'),
-          onAcceptWithDetails: (d) => reorder(d.data.substring(_sfx.length + 1), i),
-          builder: (_, candidates, _) => AnimatedContainer(
-            key: ValueKey('actionbar.gap.$i$_sfx'),
-            duration: const Duration(milliseconds: 120),
-            width: _dragging == null ? 6 : (candidates.isNotEmpty ? 28 : 18),
-            height: actionBarTileSize + 12,
-            alignment: Alignment.center,
-            child: candidates.isNotEmpty ? Container(width: 3, height: actionBarTileSize, decoration: BoxDecoration(color: RasqColors.accent, borderRadius: BorderRadius.circular(2))) : null,
-          ),
+    Widget gap(int i) => ActionOrderGap(
+          key: ValueKey('actionbar.gap.$i$_sfx'),
+          dragging: _dragging != null,
+          accepts: (data) => data.startsWith('$_sfx:'),
+          onDrop: (data) => reorder(data.substring(_sfx.length + 1), i),
         );
 
     final bar = Padding(

@@ -4642,7 +4642,7 @@ abstract class AppLocalizations {
   /// 道具の並び替えの FOW の説明(D-779)
   ///
   /// In ja, this message translates to:
-  /// **'つまんで動かすと、ツールバーの並びが変わります'**
+  /// **'道具を長押しして、並べたい位置の隙間に移動します'**
   String get composeToolReorderHint;
 
   /// 道具の並び替えの FOW のボタン(D-779)
@@ -6689,6 +6689,132 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'大きさが不正です({bytes} bytes)'**
   String devReviewImportBadSize(int bytes);
+
+  /// No description provided for @devicePlansTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の予定'**
+  String get devicePlansTitle;
+
+  /// No description provided for @devicePlansEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'登録した予定はありません'**
+  String get devicePlansEmpty;
+
+  /// No description provided for @devicePlansAction.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の予定に登録・管理'**
+  String get devicePlansAction;
+
+  /// No description provided for @devicePlansAdd.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を追加'**
+  String get devicePlansAdd;
+
+  /// No description provided for @devicePlansManage.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を管理'**
+  String get devicePlansManage;
+
+  /// No description provided for @devicePlansName.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の名前'**
+  String get devicePlansName;
+
+  /// No description provided for @devicePlansPost.
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿の予定'**
+  String get devicePlansPost;
+
+  /// No description provided for @devicePlansAstell.
+  ///
+  /// In ja, this message translates to:
+  /// **'ASTell の開催予定'**
+  String get devicePlansAstell;
+
+  /// No description provided for @devicePlansNotification.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の時刻通知'**
+  String get devicePlansNotification;
+
+  /// No description provided for @devicePlansCalendar.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末のカレンダー'**
+  String get devicePlansCalendar;
+
+  /// No description provided for @devicePlansCalendarHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'既定のカレンダーに1時間の予定として追加します'**
+  String get devicePlansCalendarHint;
+
+  /// No description provided for @devicePlansCheckDate.
+  ///
+  /// In ja, this message translates to:
+  /// **'候補の日時を確認してから保存してください'**
+  String get devicePlansCheckDate;
+
+  /// No description provided for @devicePlansClose.
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get devicePlansClose;
+
+  /// No description provided for @devicePlansSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get devicePlansSave;
+
+  /// No description provided for @devicePlansDelete.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を削除'**
+  String get devicePlansDelete;
+
+  /// No description provided for @devicePlansError.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を更新できませんでした'**
+  String get devicePlansError;
+
+  /// No description provided for @devicePlansTitleRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の名前を入力してください'**
+  String get devicePlansTitleRequired;
+
+  /// No description provided for @devicePlansFutureRequired.
+  ///
+  /// In ja, this message translates to:
+  /// **'時刻通知には未来の日時を選んでください'**
+  String get devicePlansFutureRequired;
+
+  /// No description provided for @devicePlansCalendarPermission.
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の設定でカレンダーへのアクセスを許可してください'**
+  String get devicePlansCalendarPermission;
+
+  /// No description provided for @devicePlansCalendarUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'カレンダーを更新できませんでした。予定を書き込めるカレンダーを確認してください'**
+  String get devicePlansCalendarUnavailable;
+
+  /// No description provided for @devicePlansNotificationUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'時刻通知を登録できませんでした。端末の通知設定を確認してください'**
+  String get devicePlansNotificationUnavailable;
 
   /// DM のルームの画面の歯車のボタンのツールチップ(このルームだけの表示の設定)
   ///
@@ -14760,7 +14886,7 @@ abstract class AppLocalizations {
   /// 見本の本文
   ///
   /// In ja, this message translates to:
-  /// **'学習へのデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。'**
+  /// **'タイムラインのアルゴリズム改良のためにデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。'**
   String get notificationsAnnouncementSampleData;
 
   /// 見本の節の見出し
@@ -15048,7 +15174,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTermsContributionNote.
   ///
   /// In ja, this message translates to:
-  /// **'「アルゴリズムとコミュニティへの貢献」は、この登録には含まれません(別の任意の同意で、既定は「提供しない」です)。RASQ アカウントはいつでも削除できます。'**
+  /// **'「タイムラインのアルゴリズム改良」は、この登録には含まれません(別の任意の同意で、既定は「提供しない」です)。RASQ アカウントはいつでも削除できます。'**
   String get onboardingTermsContributionNote;
 
   /// No description provided for @onboardingRegister.
@@ -25509,7 +25635,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLearningTitle.
   ///
   /// In ja, this message translates to:
-  /// **'アルゴリズムとコミュニティへの貢献'**
+  /// **'タイムラインのアルゴリズム改良'**
   String get settingsLearningTitle;
 
   /// No description provided for @settingsLearningError.
@@ -25671,7 +25797,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLearningIntroNotice.
   ///
   /// In ja, this message translates to:
-  /// **'あなたが書いた公開の投稿を送って、会話のまとめ方の改善に協力できます。任意で、いつでもやめられます。'**
+  /// **'あなたが書いた公開投稿を改善データとして提供し、リレーショナルタイムラインの会話のまとめ方の改良に協力できます。提供は任意で、いつでもやめられます。'**
   String get settingsLearningIntroNotice;
 
   /// No description provided for @settingsLearningIntroNoticeDetail.
@@ -25779,7 +25905,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLearningSentTitle.
   ///
   /// In ja, this message translates to:
-  /// **'送ったデータ'**
+  /// **'提供した改善データ'**
   String get settingsLearningSentTitle;
 
   /// 送ったデータの件数。{relational} = 会話の件数、{rai} = RAi の件数。
@@ -26162,7 +26288,7 @@ abstract class AppLocalizations {
   /// お知らせのページの学習の枠の注意 (D-656)
   ///
   /// In ja, this message translates to:
-  /// **'ON にしても、既読にしても、学習へのデータ提供への同意にはなりません。提供するには設定の「学習へのデータ提供」で別に同意が要ります。OFF にする前に提供した分は、そこから撤回すると消えます。'**
+  /// **'この項目を ON にする操作や既読にする操作とは別に、改善データの提供には設定の「タイムラインのアルゴリズム改良」で同意が必要です。提供済みのデータは、そこで同意を撤回すると削除されます。'**
   String get settingsLearningItemNotConsent;
 
   /// 学習の項目を ON にする保存に失敗
@@ -29384,13 +29510,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionsAboutLearningTitle.
   ///
   /// In ja, this message translates to:
-  /// **'アルゴリズムとコミュニティへの貢献'**
+  /// **'タイムラインのアルゴリズム改良'**
   String get settingsSectionsAboutLearningTitle;
 
   /// No description provided for @settingsSectionsAboutLearningSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'任意。既定は「提供しない」'**
+  /// **'改善データの提供は任意です。既定では提供しません。'**
   String get settingsSectionsAboutLearningSubtitle;
 
   /// No description provided for @settingsSectionsAboutAstellTermsTitle.
@@ -29474,19 +29600,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionsIconPerson.
   ///
   /// In ja, this message translates to:
-  /// **'人物'**
+  /// **'青天'**
   String get settingsSectionsIconPerson;
 
   /// No description provided for @settingsSectionsIconCompany.
   ///
   /// In ja, this message translates to:
-  /// **'企業'**
+  /// **'黄金'**
   String get settingsSectionsIconCompany;
 
   /// No description provided for @settingsSectionsIconGovernment.
   ///
   /// In ja, this message translates to:
-  /// **'政府'**
+  /// **'漆'**
   String get settingsSectionsIconGovernment;
 
   /// アプリのアイコンの見本のページのボタン
@@ -31292,7 +31418,7 @@ abstract class AppLocalizations {
   /// No description provided for @shellAccountDeleteMessage.
   ///
   /// In ja, this message translates to:
-  /// **'サーバー上のプロフィール、アカウントバンドル、同期設定、レビュー・ブックマーク、ASTell のルームと共有、通知トークン、同意記録を削除します(学習データの提供に同意していた場合は提供停止と削除も同時に開始)。\n元に戻せません。各 SNS 上のアカウントと投稿は残ります。'**
+  /// **'サーバー上のプロフィール、アカウントバンドル、同期設定、レビュー・ブックマーク、ASTell のルームと共有、通知トークン、同意記録を削除します(改善データの提供に同意していた場合は提供停止と削除も同時に開始)。\n元に戻せません。各 SNS 上のアカウントと投稿は残ります。'**
   String get shellAccountDeleteMessage;
 
   /// No description provided for @shellAccountDeleteConfirmButton.

@@ -36,7 +36,7 @@
   "onboardingBundleReplaceSubtitle": "{count, plural, =1{Bundle the 1 logged-in account into this RASQ account} other{Bundle the {count} logged-in accounts into this RASQ account}}",
   "onboardingBundleKeep": "Don't replace",
   "onboardingBundleKeepSubtitle": "Keep SNS accounts on this device only",
-  "onboardingTermsContributionNote": "\"Contributing to algorithms and the community\" is not part of this registration (it's a separate optional consent, and the default is \"Don't share\"). You can delete your RASQ account at any time.",
+  "onboardingTermsContributionNote": "\"Timeline algorithm improvement\" is not part of this registration (it's a separate optional consent, and the default is \"Don't share\"). You can delete your RASQ account at any time.",
   "onboardingRegister": "Agree and register",
   "onboardingSnsTitle": "Log in with an SNS account",
   "onboardingSnsDescription": "Your RASQ account is ready. Log in with the account of the social network you use. If you don't use one yet, you can find a server or list that suits you under \"Find SNS services\".",

@@ -70,6 +70,7 @@ import '../features/relational/relational_event_screen.dart';
 import '../features/web/web_column.dart';
 import '../features/web/web_login_settings_screen.dart';
 import '../features/bookmarks/bookmarks_screen.dart';
+import '../features/device_plans/device_plan_widgets.dart';
 import '../features/users/follow_requests_screen.dart';
 import '../features/users/follows_screen.dart';
 import '../features/users/user_page_screen.dart';
@@ -179,6 +180,7 @@ abstract final class Routes {
   static const exEdit = '/media-editor/exedit';
   static const lists = '/lists';
   static const bookmarks = '/bookmarks';
+  static const devicePlans = '/bookmarks/plans';
   static const profileEdit = '/profile/edit';
 
   /// RAi ホーム (D-179)。
@@ -571,6 +573,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: 'achievements', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const RaiAchievementsScreen()),
           ]),
           GoRoute(path: Routes.bookmarks, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const BookmarksScreen()),
+          GoRoute(path: Routes.devicePlans, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DevicePlansScreen()),
           // タブ外(リスト/クリップ/設定などアプリ直下のページ)から開く
           // 投稿/ユーザー/トレンドの複製ルート (D-038)。タブ配下の同ルートを
           // タブ外から push すると StatefulShellRoute のページキーが二重に

@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ColoredBox, Colors;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +12,7 @@ import 'package:http/testing.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/app/safari_redirect_hosts.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/rasq_account.dart';
 import 'package:rasq_client/features/onboarding/onboarding_screen.dart';
@@ -124,6 +128,56 @@ void main() {
       return storage;
     }
 
+    for (final dark in [false, true]) {
+      testWidgets('保存した SNS セッションの読み込み中のスプラッシュ (dark=$dark)', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = dark ? Brightness.dark : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        final savedSessions = Completer<String?>();
+        await tester.pumpWidget(ProviderScope(
+          overrides: overrides(_DelayedSessionStorage(savedSessions.future)),
+          child: const RasqApp(),
+        ));
+        final splash = find.byKey(const ValueKey('app.startupSplash'));
+        expect(tester.widget<ColoredBox>(splash).color, dark ? Colors.black : Colors.white);
+        expect(find.byType(OnboardingScreen), findsNothing);
+
+        savedSessions.complete(null);
+        await tester.pumpAndSettle();
+        expect(splash, findsNothing);
+        expect(find.byType(OnboardingScreen), findsOneWidget);
+      });
+    }
+
+    testWidgets('Safari 拡張へログイン中の SNS のホストだけを共有し、ログアウトで消す', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        const channel = MethodChannel('rasq/safari_redirect');
+        final messenger = tester.binding.defaultBinaryMessenger;
+        final calls = <MethodCall>[];
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          calls.add(call);
+          return null;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+        const bluesky = AccountId(kind: SnsKind.bluesky, instance: 'pds.example', handle: 'alice.example');
+        final storage = MemorySessionStorage({
+          SessionsNotifier.storageKey: jsonEncode({'sessions': [session(snsA).toJson(), session(bluesky).toJson()]}),
+        });
+        final container = ProviderContainer(overrides: overrides(storage));
+        addTearDown(container.dispose);
+        container.read(safariRedirectHostsSyncProvider);
+        await container.read(sessionsProvider.future);
+        expect(calls.single.method, 'setHosts');
+        expect(calls.single.arguments, ['bsky.app', 'example.test']);
+
+        await container.read(sessionsProvider.notifier).removeKeys([snsA.key, bluesky.key]);
+        expect(calls.last.arguments, isEmpty);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
     testWidgets('ほかの RASQ アカウント(B)が残っていても、ログアウトして起動したら RASQ アカウントの入口。B で続けられる', (tester) async {
       final storage = await loggedOutOfA();
       final c = await launch(tester, storage);
@@ -179,4 +233,13 @@ void main() {
       expect(c.read(rasqAccountsProvider).value!.current!.id, RasqAccountsNotifier.localId);
     });
   });
+}
+
+class _DelayedSessionStorage extends MemorySessionStorage {
+  _DelayedSessionStorage(this.savedSessions);
+
+  final Future<String?> savedSessions;
+
+  @override
+  Future<String?> read(String key) => key == SessionsNotifier.storageKey ? savedSessions : super.read(key);
 }

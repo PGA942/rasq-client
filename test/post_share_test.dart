@@ -7,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/shell/header_account_button.dart' show AccountPickerPanel;
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/compose/compose_providers.dart';
 import 'package:rasq_client/features/compose/account_select.dart';
+import 'package:rasq_client/features/device_plans/device_plans.dart';
 import 'package:rasq_client/features/plugins/slot_plugins.dart';
 import 'package:rasq_client/features/post/share_fow.dart';
 import 'package:rasq_client/session/session_storage.dart';
@@ -74,6 +76,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(postShareAccountKey), findsOneWidget);
   }
+
+  testWidgets('共有 FOW から本文の日付を使って端末の予定に登録できる', (tester) async {
+    final (container, _) = await pump(tester, postOf: (a) => post(a, body: '勉強会 2027年2月10日 18:30'));
+    await openShare(tester);
+    final entry = find.byKey(const ValueKey('post.share.devicePlan'));
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.text('候補の日時を確認してから保存してください'), findsOneWidget);
+    await tester.tap(find.text('保存'));
+    await tester.pumpAndSettle();
+    final plan = (await container.read(devicePlansProvider.future)).single;
+    expect(plan.at, DateTime(2027, 2, 10, 18, 30));
+    expect(plan.link, 'https://example.test/notes/p1');
+
+    await tester.tap(find.widgetWithText(TextButton, '閉じる'));
+    await tester.pumpAndSettle();
+    container.read(routerProvider).push(Routes.bookmarks);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('bookmarks.devicePlans')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('devicePlans.entry.${plan.id}')), findsOneWidget);
+  });
 
   testWidgets('共有 FOW / 他のアプリで共有 (D-607): 見出しの左にキャンセル、外を押すと閉じる。アカウントのドロップダウンを押しても閉じない', (tester) async {
     await pump(tester, postOf: (a) => post(a));

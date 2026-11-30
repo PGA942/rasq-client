@@ -15,6 +15,7 @@ import 'share_out.dart';
 import '../compose/account_select.dart';
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
+import '../device_plans/device_plan_sources.dart';
 import '../home/account_affinity.dart';
 import '../plugins/slot_plugins.dart';
 import '../vc/astell_post_share.dart';
@@ -258,6 +259,12 @@ class _ShareBodyState extends ConsumerState<_ShareBody> {
           ),
         ],
       ]),
+      RasqListTile(
+        key: const ValueKey('post.share.devicePlan'),
+        leading: const Icon(Icons.event_outlined),
+        title: context.l10n.devicePlansAction,
+        onTap: () => showPostDevicePlanEditor(context, ref, post),
+      ),
       // 「プラグインに共有」(D-178): 参加中の AsTell(ホスト内蔵)+ post.share を宣言したプラグイン。
       // 投稿メニューの「AsTell で共有」はここへ統合。
       RasqSectionHeader(title: context.l10n.postSharePluginsHeader, topMargin: RasqSpacing.md),

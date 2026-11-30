@@ -33,7 +33,7 @@
   "shellAccountDeleteReloginRequiredError": "Log in to this account again, then delete it",
   "shellAccountDeleteNeedsEmailCodeSnack": "Deleting requires an email verification code. Continue from \"Delete account\"",
   "shellAccountDeleteTitle": "Delete RASQ account",
-  "shellAccountDeleteMessage": "This deletes your profile on the server, account bundles, synced settings, reviews and bookmarks, ASTell rooms and shares, notification tokens, and consent records. If you agreed to \"Contributing to algorithms and the community\", we will also stop collecting and start deleting the data already provided.\nThis can't be undone. Your accounts and posts on each SNS will not be deleted.",
+  "shellAccountDeleteMessage": "This deletes your profile on the server, account bundles, synced settings, reviews and bookmarks, ASTell rooms and shares, notification tokens, and consent records. If you agreed to \"Timeline algorithm improvement\", we will also stop collecting and start deleting the data already provided.\nThis can't be undone. Your accounts and posts on each SNS will not be deleted.",
   "shellAccountDeleteConfirmButton": "Delete",
   "shellAccountDeletedSnack": "RASQ account deleted",
   "shellAccountDeleteFailedError": "Couldn't delete: {error}",

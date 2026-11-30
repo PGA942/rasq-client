@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../../notify/local_notifier.dart';
 import '../settings/settings_dsl.dart';
+import '../device_plans/device_plans.dart';
 import 'astell_models.dart';
 import 'astell_providers.dart';
 
@@ -79,12 +80,20 @@ final astellRemindersProvider = FutureProvider<List<AstellReminder>>((ref) async
   return list;
 });
 
-final astellRemindedProvider = Provider.family<bool, String>((ref, id) => ref.watch(astellRemindersProvider).value?.any((r) => r.roomId == id) ?? false);
+final astellRemindedProvider = Provider.family<bool, String>((ref, id) {
+  final planned = ref.watch(devicePlansProvider).value?.any((plan) => plan.source == 'astell:$id' && plan.notification) ?? false;
+  return planned || (ref.watch(astellRemindersProvider).value?.any((r) => r.roomId == id) ?? false);
+});
 
 enum AstellReminderResult { registered, removed, unavailable, notScheduled }
 
 /// 開始通知の登録/解除 (D-160): 開催予定時刻に OS のローカル通知を 1 回鳴らす。
 Future<AstellReminderResult> toggleAstellReminder(WidgetRef ref, AstellRoom room) async {
+  final planned = (await ref.read(devicePlansProvider.future)).where((plan) => plan.source == 'astell:${room.id}' && plan.notification).firstOrNull;
+  if (planned != null) {
+    await ref.read(devicePlansProvider.notifier).setNotification(planned.id, false);
+    return AstellReminderResult.removed;
+  }
   final store = ref.read(settingsAreaProvider(_area).notifier);
   final notifier = ref.read(localNotifierProvider);
   final current = await ref.read(astellRemindersProvider.future);

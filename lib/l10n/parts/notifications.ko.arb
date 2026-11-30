@@ -72,7 +72,7 @@
   "notificationsAnnouncementSampleHowHead": "관련 타임라인의 작동 방식",
   "notificationsAnnouncementSampleHow": "답글의 연결과 비슷한 시각에 쓰인 같은 주제의 글을 하나의 대화로 묶어 표시합니다. 어떤 글이 같은 대화인지는 기기 안의 알고리즘이 정합니다. 훈련은 이 판정의 정확도를 높입니다.",
   "notificationsAnnouncementSampleDataHead": "사용하는 것",
-  "notificationsAnnouncementSampleData": "학습 데이터 제공에 동의한 사람이 쓴 공개 글과, 그 글들이 같은 대화인지에 대한 라벨입니다. DM, 제한 공개 글, ASTell 대화는 사용하지 않습니다. 멘션과 URL은 가려서 보냅니다.",
+  "notificationsAnnouncementSampleData": "타임라인 알고리즘 개선에 데이터 제공을 동의한 사람이 쓴 공개 글과, 그 글들이 같은 대화인지에 대한 라벨입니다. DM, 제한 공개 글, ASTell 대화는 사용하지 않습니다. 멘션과 URL은 가려서 보냅니다.",
   "notificationsAnnouncementSampleScopeHead": "성과의 이용 범위",
   "notificationsAnnouncementSampleScope": "관련 타임라인의 관련 판정, 분류, 정렬 개선에만 사용합니다. 감정이나 인물 평가에는 사용하지 않습니다. 모델은 기기에 배포되지만 원본 글은 배포되지 않습니다.",
   "notificationsAnnouncementSampleRefuseHead": "거부하려면",

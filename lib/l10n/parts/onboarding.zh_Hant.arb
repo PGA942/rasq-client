@@ -36,7 +36,7 @@
   "onboardingBundleReplaceSubtitle": "{count, plural, other{將已登入的 {count} 個帳號彙整到此 RASQ 帳號}}",
   "onboardingBundleKeep": "不取代",
   "onboardingBundleKeepSubtitle": "SNS 帳號只保留在此裝置上",
-  "onboardingTermsContributionNote": "「為演算法和社群做出貢獻」不包含在本次註冊中（這是另外的選擇性同意，預設為「不提供」）。你可以隨時刪除 RASQ 帳號。",
+  "onboardingTermsContributionNote": "「改進時間軸演算法」不包含在本次註冊中（這是另外的選擇性同意，預設為「不提供」）。你可以隨時刪除 RASQ 帳號。",
   "onboardingRegister": "同意並註冊",
   "onboardingSnsTitle": "使用 SNS 帳號登入",
   "onboardingSnsDescription": "RASQ 帳號已建立。請使用你正在用的社群帳號登入。如果還沒有使用任何社群服務，可以透過「尋找 SNS 服務」找到合適的伺服器或清單。",

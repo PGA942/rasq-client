@@ -72,7 +72,7 @@
   "notificationsAnnouncementSampleHowHead": "关联时间线的原理",
   "notificationsAnnouncementSampleHow": "将回复关系和相近时间发布的同话题帖子归为一个对话显示。哪些帖子属于同一对话由设备内的算法决定。训练用于提高该判断的准确度。",
   "notificationsAnnouncementSampleDataHead": "使用的数据",
-  "notificationsAnnouncementSampleData": "同意提供学习数据的用户所写的公开帖子，以及这些帖子是否属于同一对话的标签。不使用私信、限定公开的帖子和 ASTell 对话。提及和网址会被隐去。",
+  "notificationsAnnouncementSampleData": "同意为改进时间线算法提供数据的用户所写的公开帖子，以及这些帖子是否属于同一对话的标签。不使用私信、限定公开的帖子和 ASTell 对话。提及和网址会被隐去。",
   "notificationsAnnouncementSampleScopeHead": "成果的使用范围",
   "notificationsAnnouncementSampleScope": "仅用于改进关联时间线的关联判断、分类和排序。不用于评价情绪或人物。模型会分发到设备，但不会分发原帖。",
   "notificationsAnnouncementSampleRefuseHead": "如何拒绝",

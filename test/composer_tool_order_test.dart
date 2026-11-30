@@ -7,7 +7,6 @@ import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/features/compose/composer_tool_order.dart';
 import 'package:rasq_client/l10n/gen/app_localizations.dart';
-import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/mock/mock_data.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
@@ -44,10 +43,9 @@ void main() {
     expect(x('composer.tool.emoji'), lessThan(x('composer.tool.camera')), reason: '絵文字が先');
     expect(x('composer.tool.camera'), lessThan(x('composer.tool.image')));
     expect(find.byKey(const ValueKey('composer.tool.reorder')), findsNothing, reason: 'D-780: 並び替えは投稿先のカスタマイズで');
-
   });
 
-  testWidgets('投稿先のカスタマイズの並び替え (D-780): つまんで動かすと保存、「元の並びに戻す」で消す', (tester) async {
+  testWidgets('投稿先のカスタマイズの並び替え (D-780): 長押しして隙間に落とすと保存、「元の並びに戻す」で消す', (tester) async {
     final storage = MemorySessionStorage({'$composerPrefsArea.v1': jsonEncode({'toolOrder': ['emoji']})});
     await tester.pumpWidget(ProviderScope(
       overrides: [sessionStorageProvider.overrideWithValue(storage)],
@@ -59,24 +57,29 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    double y(String id) => tester.getCenter(find.byKey(ValueKey('composer.toolReorder.$id'))).dy;
-    expect(y('emoji'), lessThan(y('camera')));
-    // カメラを 1 つ上(絵文字の上)へ。
-    final handle = find.descendant(of: find.byKey(const ValueKey('composer.toolReorder.camera')), matching: find.byIcon(Icons.drag_handle));
-    final g = await tester.startGesture(tester.getCenter(handle));
-    await tester.pump();
-    final dy = -(y('camera') - y('emoji')) - 8;
-    for (var k = 0; k < 10; k++) {
-      await g.moveBy(Offset(0, dy / 10));
-      await tester.pump(const Duration(milliseconds: 16));
+    Finder tool(String id) => find.byKey(ValueKey('composer.toolReorder.$id'));
+    double x(String id) => tester.getCenter(tool(id)).dx;
+    Future<Object?> savedOrder() async {
+      final raw = await storage.read('$composerPrefsArea.v1');
+      return (jsonDecode(raw!) as Map<String, dynamic>)['toolOrder'];
     }
-    await g.up();
+
+    expect(x('emoji'), lessThan(x('camera')));
+    final gesture = await tester.startGesture(tester.getCenter(tool('camera')));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 150));
+    final firstGap = find.byKey(const ValueKey('composer.toolReorder.gap.0'));
+    await gesture.moveTo(tester.getCenter(firstGap));
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesture.up();
     await tester.pumpAndSettle();
-    final c = ProviderScope.containerOf(tester.element(find.byType(ComposerToolOrderEditor)));
-    expect((c.read(settingsAreaProvider(composerPrefsArea)).value?['toolOrder'] as List).first, 'camera');
+
+    expect(await savedOrder(), ['camera', 'emoji', ...composerToolIds.where((id) => id != 'camera' && id != 'emoji')]);
+    expect(x('camera'), lessThan(x('emoji')));
     await tester.tap(find.byKey(const ValueKey('composer.toolReorder.reset')));
     await tester.pumpAndSettle();
-    expect(c.read(settingsAreaProvider(composerPrefsArea)).value?['toolOrder'], isNull);
-    expect(y('camera'), lessThan(y('emoji')), reason: '元の並び');
+    expect(await savedOrder(), isNull);
+    expect(x('camera'), lessThan(x('image')));
+    expect(x('image'), lessThan(x('emoji')), reason: '元の並び順');
   });
 }

@@ -1,5 +1,7 @@
 import CryptoKit
+import EventKit
 import Flutter
+import Security
 import UIKit
 import Vision
 import WebKit
@@ -17,6 +19,7 @@ import WebKit
   // 画像の文字を端末の中で読む (D-640)。
   private var ocr: FlutterMethodChannel?
   private var nativeVideoPip: NativeVideoPip?
+  private let deviceCalendar = RasqDeviceCalendar()
 
   override func application(
     _ application: UIApplication,
@@ -50,6 +53,21 @@ import WebKit
         }
       }
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RasqDeviceCalendar") {
+      let channel = FlutterMethodChannel(name: "rasq/device_calendar", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler(deviceCalendar.handle)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RasqSafariRedirect") {
+      let channel = FlutterMethodChannel(name: "rasq/safari_redirect", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        guard call.method == "setHosts", let hosts = call.arguments as? [String] else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        let status = Self.storeSafariHosts(hosts)
+        result(status == errSecSuccess ? nil : FlutterError(code: "safari_hosts", message: "Keychain status \(status)", details: nil))
+      }
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenGlimpseBridge") {
       screenGlimpse = ScreenGlimpseBridge(messenger: registrar.messenger())
     }
@@ -78,6 +96,89 @@ import WebKit
         }
       }
       ocr = channel
+    }
+  }
+
+  private static func storeSafariHosts(_ hosts: [String]) -> OSStatus {
+    guard let group = Bundle.main.object(forInfoDictionaryKey: "RASQSafariKeychainGroup") as? String,
+          let data = try? JSONEncoder().encode(hosts) else { return errSecParam }
+    let query: [String: Any] = [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrAccessGroup as String: group,
+      kSecAttrService as String: "rasq.safari_redirect",
+      kSecAttrAccount as String: "hosts",
+    ]
+    let values = [kSecValueData as String: data]
+    let status = SecItemUpdate(query as CFDictionary, values as CFDictionary)
+    if status != errSecItemNotFound { return status }
+    var item = query.merging(values) { _, updated in updated }
+    item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    return SecItemAdd(item as CFDictionary, nil)
+  }
+}
+
+private final class RasqDeviceCalendar {
+  private lazy var store = EKEventStore()
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "add" || call.method == "remove" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    guard let args = call.arguments as? [String: Any],
+          let id = args["id"] as? String,
+          id.range(of: "^[a-z0-9]{20}$", options: .regularExpression) != nil,
+          let start = args["start"] as? NSNumber, let end = args["end"] as? NSNumber else {
+      result(FlutterError(code: "calendar_unavailable", message: nil, details: nil))
+      return
+    }
+    let eventStore = store
+    let complete: (Bool, Error?) -> Void = { granted, _ in
+      DispatchQueue.main.async {
+        guard granted else {
+          result(FlutterError(code: "calendar_permission", message: nil, details: nil))
+          return
+        }
+        do {
+          let marker = "RASQ plan: \(id)"
+          let startDate = Date(timeIntervalSince1970: start.doubleValue / 1000)
+          let endDate = Date(timeIntervalSince1970: end.doubleValue / 1000)
+          func lookup() -> EKEvent? {
+            let predicate = eventStore.predicateForEvents(withStart: startDate, end: endDate, calendars: nil)
+            return eventStore.events(matching: predicate).first { $0.notes == marker }
+          }
+          if call.method == "remove" {
+            let stored = (args["eventId"] as? String).flatMap(eventStore.event(withIdentifier:))
+            if let event = stored?.notes == marker ? stored : lookup() {
+              try eventStore.remove(event, span: .thisEvent, commit: true)
+            }
+            result(nil)
+          } else if let existing = lookup() {
+            result(existing.eventIdentifier)
+          } else if let calendar = eventStore.defaultCalendarForNewEvents, calendar.allowsContentModifications {
+            let event = EKEvent(eventStore: eventStore)
+            event.calendar = calendar
+            event.title = args["title"] as? String
+            event.startDate = startDate
+            event.endDate = endDate
+            event.notes = marker
+            event.url = (args["link"] as? String).flatMap { URL(string: $0) }
+            try eventStore.save(event, span: .thisEvent, commit: true)
+            result(event.eventIdentifier)
+          } else {
+            result(FlutterError(code: "calendar_unavailable", message: nil, details: nil))
+          }
+        } catch {
+          result(FlutterError(code: "calendar_unavailable", message: nil, details: nil))
+        }
+      }
+    }
+    if #available(iOS 17.0, *) {
+      if EKEventStore.authorizationStatus(for: .event) == .fullAccess { complete(true, nil) }
+      else { store.requestFullAccessToEvents(completion: complete) }
+    } else {
+      if EKEventStore.authorizationStatus(for: .event) == .authorized { complete(true, nil) }
+      else { store.requestAccess(to: .event, completion: complete) }
     }
   }
 }
