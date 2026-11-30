@@ -4113,7 +4113,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get devicePlansCalendar => '기기 캘린더';
 
   @override
-  String get devicePlansCalendarHint => '기본 캘린더에 한 시간 일정으로 추가합니다.';
+  String get devicePlansCalendarHint => '기본 캘린더에 일정을 추가합니다.';
 
   @override
   String get devicePlansCheckDate => '저장하기 전에 제안된 날짜와 시간을 확인하세요.';
@@ -4146,6 +4146,45 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get devicePlansNotificationUnavailable =>
       '알림을 예약할 수 없습니다. 기기의 알림 설정을 확인하세요.';
+
+  @override
+  String get devicePlansToday => '오늘';
+
+  @override
+  String get devicePlansMonths => '여러 달 달력';
+
+  @override
+  String get devicePlansPreviousWeek => '이전 주';
+
+  @override
+  String get devicePlansNextWeek => '다음 주';
+
+  @override
+  String get devicePlansPreviousDay => '이전 날';
+
+  @override
+  String get devicePlansNextDay => '다음 날';
+
+  @override
+  String get devicePlansPreviousMonths => '이전 6개월';
+
+  @override
+  String get devicePlansNextMonths => '다음 6개월';
+
+  @override
+  String get devicePlansAdjust => '일정 조정';
+
+  @override
+  String get devicePlansStart => '시작';
+
+  @override
+  String get devicePlansEnd => '종료';
+
+  @override
+  String get devicePlansBody => '내용';
+
+  @override
+  String get devicePlansEndAfterStart => '시작 이후의 종료 일시를 선택하세요.';
 
   @override
   String get dmRoomSettings => '이 DM 설정';

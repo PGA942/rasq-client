@@ -29,6 +29,7 @@ DevicePlanDraft astellPlanDraft(AstellRoom room) => DevicePlanDraft(
       ? _planTitle(room.title, appL10n.devicePlansAstell)
       : appL10n.devicePlansAstell,
   at: room.scheduledAt,
+  body: room.visibility == 'public' ? room.description : '',
   link: room.visibility == 'public' && room.sharePolicy == 'everyone'
       ? _publicUrl(Uri.tryParse(room.shareUrl ?? ''))
       : null,
@@ -43,6 +44,7 @@ DevicePlanDraft postPlanDraft(Post post) {
         ? _planTitle(post.body, appL10n.devicePlansPost)
         : appL10n.devicePlansPost,
     at: devicePlanDateIn(post.body, now: DateTime.now()),
+    body: approved ? post.body : '',
     link: link,
   );
 }

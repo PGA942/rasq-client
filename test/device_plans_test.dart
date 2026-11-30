@@ -23,6 +23,14 @@ class _Calendar implements DeviceCalendar {
   }
 
   @override
+  Future<String> update(DevicePlan plan) async {
+    if (denied) throw const DevicePlanException('calendar_permission');
+    final id = plan.calendarId!;
+    events[id] = plan;
+    return id;
+  }
+
+  @override
   Future<void> remove(DevicePlan plan) async {
     if (denied) throw const DevicePlanException('calendar_permission');
     events.remove(plan.calendarId);
@@ -99,6 +107,51 @@ void main() {
       expect(restored.notification, isTrue);
       expect(restored.calendarId, calendar.events.keys.single);
       final restoredStore = second.read(devicePlansProvider.notifier);
+      final changedStart = at.add(const Duration(days: 1));
+      final changedEnd = changedStart.add(const Duration(minutes: 45));
+      await restoredStore.edit(
+        restored.id,
+        title: 'Updated event',
+        body: '**本文**',
+        at: changedStart,
+        end: changedEnd,
+      );
+      expect(calendar.events.values.single.end, changedEnd);
+      expect(
+        notifications.scheduled[restored.notificationId]?.at,
+        changedStart,
+      );
+      expect(
+        notifications.scheduled[restored.notificationId]?.title,
+        'Updated event',
+      );
+      final persisted = DevicePlan.fromJson(
+        (jsonDecode(
+          (await storage.read(DevicePlans.storageKey))!,
+        ) as List).single,
+      )!;
+      expect(persisted.body, '**本文**');
+      expect(persisted.end, changedEnd);
+      calendar.denied = true;
+      await expectLater(
+        restoredStore.edit(
+          restored.id,
+          title: 'Failed edit',
+          body: '',
+          at: at,
+          end: changedEnd,
+        ),
+        throwsA(isA<DevicePlanException>()),
+      );
+      expect(
+        (await second.read(devicePlansProvider.future)).single.title,
+        'Updated event',
+      );
+      expect(
+        notifications.scheduled[restored.notificationId]?.at,
+        changedStart,
+      );
+      calendar.denied = false;
       await restoredStore.setNotification(restored.id, false);
       expect(notifications.scheduled, isEmpty);
       expect(calendar.events, hasLength(1));

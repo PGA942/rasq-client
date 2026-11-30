@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 
 import '../../l10n/l10n.dart';
-import '../../shell/headers.dart';
 import 'device_plans.dart';
 
 Future<void> showDevicePlanEditor(
@@ -20,50 +19,21 @@ String _formatDate(BuildContext context, DateTime at) {
   return '${l.formatFullDate(at.toLocal())} · ${l.formatTimeOfDay(TimeOfDay.fromDateTime(at.toLocal()), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}';
 }
 
-class DevicePlansScreen extends ConsumerWidget {
-  const DevicePlansScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    return Scaffold(
-      appBar: RasqPageHeader(title: l.devicePlansTitle),
-      body: ref
-          .watch(devicePlansProvider)
-          .when(
-            loading: () => const RasqLoading(),
-            error: (_, _) => Center(child: Text(l.devicePlansError)),
-            data: (plans) {
-              if (plans.isEmpty) return Center(child: Text(l.devicePlansEmpty));
-              final sorted = [...plans]..sort((a, b) => a.at.compareTo(b.at));
-              return ListView(
-                children: [
-                  for (final plan in sorted)
-                    RasqListTile(
-                      key: ValueKey('devicePlans.entry.${plan.id}'),
-                      leading: const Icon(Icons.event_outlined),
-                      title: plan.title,
-                      subtitle: [
-                        _formatDate(context, plan.at),
-                        if (plan.notification) l.devicePlansNotification,
-                        if (plan.calendarId != null) l.devicePlansCalendar,
-                      ].join(' · '),
-                      onTap: () => showDevicePlanEditor(
-                        context,
-                        DevicePlanDraft(
-                          source: plan.source,
-                          title: plan.title,
-                          at: plan.at,
-                          link: plan.link,
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-    );
-  }
+String devicePlanErrorLabel(BuildContext context, Object error) {
+  final code = switch (error) {
+    DevicePlanException(:final code) || PlatformException(:final code) => code,
+    _ => '',
+  };
+  final l = context.l10n;
+  return switch (code) {
+    'title' => l.devicePlansTitleRequired,
+    'end' => l.devicePlansEndAfterStart,
+    'past' => l.devicePlansFutureRequired,
+    'calendar_permission' => l.devicePlansCalendarPermission,
+    'calendar_unavailable' => l.devicePlansCalendarUnavailable,
+    'notification_unavailable' => l.devicePlansNotificationUnavailable,
+    _ => l.devicePlansError,
+  };
 }
 
 class _DevicePlanEditor extends ConsumerStatefulWidget {
@@ -76,6 +46,7 @@ class _DevicePlanEditor extends ConsumerStatefulWidget {
 
 class _DevicePlanEditorState extends ConsumerState<_DevicePlanEditor> {
   late final _title = TextEditingController(text: widget.draft.title);
+  late final _body = TextEditingController(text: widget.draft.body);
   late DateTime _at = widget.draft.at?.toLocal() ?? _nextHour();
   bool _notify = false;
   bool _calendar = false;
@@ -90,6 +61,7 @@ class _DevicePlanEditorState extends ConsumerState<_DevicePlanEditor> {
   @override
   void dispose() {
     _title.dispose();
+    _body.dispose();
     super.dispose();
   }
 
@@ -149,22 +121,7 @@ class _DevicePlanEditorState extends ConsumerState<_DevicePlanEditor> {
       if (close && mounted) Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;
-      final code = switch (error) {
-        DevicePlanException(:final code) ||
-        PlatformException(:final code) => code,
-        _ => '',
-      };
-      final l = context.l10n;
-      setState(
-        () => _error = switch (code) {
-          'title' => l.devicePlansTitleRequired,
-          'past' => l.devicePlansFutureRequired,
-          'calendar_permission' => l.devicePlansCalendarPermission,
-          'calendar_unavailable' => l.devicePlansCalendarUnavailable,
-          'notification_unavailable' => l.devicePlansNotificationUnavailable,
-          _ => l.devicePlansError,
-        },
-      );
+      setState(() => _error = devicePlanErrorLabel(context, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -175,7 +132,12 @@ class _DevicePlanEditorState extends ConsumerState<_DevicePlanEditor> {
       throw const DevicePlanException('past');
     }
     final store = ref.read(devicePlansProvider.notifier);
-    final plan = await store.add(widget.draft, title: _title.text, at: _at);
+    final plan = await store.add(
+      widget.draft,
+      title: _title.text,
+      at: _at,
+      body: _body.text,
+    );
     (Object, StackTrace)? failure;
     if (_notify) {
       try {
@@ -221,6 +183,13 @@ class _DevicePlanEditorState extends ConsumerState<_DevicePlanEditor> {
                       enabled: !_busy,
                       maxLength: 100,
                       decoration: InputDecoration(labelText: l.devicePlansName),
+                    ),
+                    TextField(
+                      controller: _body,
+                      enabled: !_busy,
+                      minLines: 1,
+                      maxLines: 3,
+                      decoration: InputDecoration(labelText: l.devicePlansBody),
                     ),
                     if (widget.draft.at != null) Text(l.devicePlansCheckDate),
                     Wrap(

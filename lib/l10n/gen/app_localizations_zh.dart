@@ -4059,7 +4059,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicePlansCalendar => '设备日历';
 
   @override
-  String get devicePlansCalendarHint => '作为一小时的日程添加到默认日历。';
+  String get devicePlansCalendarHint => '将日程添加到默认日历。';
 
   @override
   String get devicePlansCheckDate => '保存前请确认建议的日期和时间。';
@@ -4090,6 +4090,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get devicePlansNotificationUnavailable => '无法设置提醒。请检查设备的通知设置。';
+
+  @override
+  String get devicePlansToday => '今天';
+
+  @override
+  String get devicePlansMonths => '多月日历';
+
+  @override
+  String get devicePlansPreviousWeek => '上一周';
+
+  @override
+  String get devicePlansNextWeek => '下一周';
+
+  @override
+  String get devicePlansPreviousDay => '前一天';
+
+  @override
+  String get devicePlansNextDay => '后一天';
+
+  @override
+  String get devicePlansPreviousMonths => '前六个月';
+
+  @override
+  String get devicePlansNextMonths => '后六个月';
+
+  @override
+  String get devicePlansAdjust => '调整日程';
+
+  @override
+  String get devicePlansStart => '开始';
+
+  @override
+  String get devicePlansEnd => '结束';
+
+  @override
+  String get devicePlansBody => '内容';
+
+  @override
+  String get devicePlansEndAfterStart => '请选择晚于开始的结束时间。';
 
   @override
   String get dmRoomSettings => '此私信的设置';
@@ -27355,7 +27394,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get devicePlansCalendar => '裝置行事曆';
 
   @override
-  String get devicePlansCalendarHint => '以一小時的行程新增至預設行事曆。';
+  String get devicePlansCalendarHint => '將行程新增至預設行事曆。';
 
   @override
   String get devicePlansCheckDate => '儲存前請確認建議的日期和時間。';
@@ -27386,6 +27425,45 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get devicePlansNotificationUnavailable => '無法設定提醒。請檢查裝置的通知設定。';
+
+  @override
+  String get devicePlansToday => '今天';
+
+  @override
+  String get devicePlansMonths => '多月行事曆';
+
+  @override
+  String get devicePlansPreviousWeek => '上一週';
+
+  @override
+  String get devicePlansNextWeek => '下一週';
+
+  @override
+  String get devicePlansPreviousDay => '前一天';
+
+  @override
+  String get devicePlansNextDay => '後一天';
+
+  @override
+  String get devicePlansPreviousMonths => '前六個月';
+
+  @override
+  String get devicePlansNextMonths => '後六個月';
+
+  @override
+  String get devicePlansAdjust => '調整行程';
+
+  @override
+  String get devicePlansStart => '開始';
+
+  @override
+  String get devicePlansEnd => '結束';
+
+  @override
+  String get devicePlansBody => '內容';
+
+  @override
+  String get devicePlansEndAfterStart => '請選擇晚於開始的結束時間。';
 
   @override
   String get dmRoomSettings => '此私訊的設定';

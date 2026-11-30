@@ -9,7 +9,7 @@
   "devicePlansAstell": "ASTell の開催予定",
   "devicePlansNotification": "端末の時刻通知",
   "devicePlansCalendar": "端末のカレンダー",
-  "devicePlansCalendarHint": "既定のカレンダーに1時間の予定として追加します",
+  "devicePlansCalendarHint": "端末の既定カレンダーに登録します",
   "devicePlansCheckDate": "候補の日時を確認してから保存してください",
   "devicePlansClose": "閉じる",
   "devicePlansSave": "保存",
@@ -19,5 +19,18 @@
   "devicePlansFutureRequired": "時刻通知には未来の日時を選んでください",
   "devicePlansCalendarPermission": "端末の設定でカレンダーへのアクセスを許可してください",
   "devicePlansCalendarUnavailable": "カレンダーを更新できませんでした。予定を書き込めるカレンダーを確認してください",
-  "devicePlansNotificationUnavailable": "時刻通知を登録できませんでした。端末の通知設定を確認してください"
+  "devicePlansNotificationUnavailable": "時刻通知を登録できませんでした。端末の通知設定を確認してください",
+  "devicePlansToday": "今日",
+  "devicePlansMonths": "複数月カレンダー",
+  "devicePlansPreviousWeek": "前の週",
+  "devicePlansNextWeek": "次の週",
+  "devicePlansPreviousDay": "前の日",
+  "devicePlansNextDay": "次の日",
+  "devicePlansPreviousMonths": "前の6か月",
+  "devicePlansNextMonths": "次の6か月",
+  "devicePlansAdjust": "予定を調節",
+  "devicePlansStart": "開始",
+  "devicePlansEnd": "終了",
+  "devicePlansBody": "本文",
+  "devicePlansEndAfterStart": "終了は開始より後の日時を選んでください"
 }

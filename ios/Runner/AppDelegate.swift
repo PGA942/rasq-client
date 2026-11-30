@@ -121,7 +121,7 @@ private final class RasqDeviceCalendar {
   private lazy var store = EKEventStore()
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-    guard call.method == "add" || call.method == "remove" else {
+    guard ["add", "update", "remove"].contains(call.method) else {
       result(FlutterMethodNotImplemented)
       return
     }
@@ -147,12 +147,22 @@ private final class RasqDeviceCalendar {
             let predicate = eventStore.predicateForEvents(withStart: startDate, end: endDate, calendars: nil)
             return eventStore.events(matching: predicate).first { $0.notes == marker }
           }
+          let stored = (args["eventId"] as? String).flatMap(eventStore.event(withIdentifier:))
           if call.method == "remove" {
-            let stored = (args["eventId"] as? String).flatMap(eventStore.event(withIdentifier:))
             if let event = stored?.notes == marker ? stored : lookup() {
               try eventStore.remove(event, span: .thisEvent, commit: true)
             }
             result(nil)
+          } else if call.method == "update" {
+            guard let event = stored, event.notes == marker, endDate > startDate else {
+              result(FlutterError(code: "calendar_unavailable", message: nil, details: nil))
+              return
+            }
+            event.title = args["title"] as? String
+            event.startDate = startDate
+            event.endDate = endDate
+            try eventStore.save(event, span: .thisEvent, commit: true)
+            result(event.eventIdentifier)
           } else if let existing = lookup() {
             result(existing.eventIdentifier)
           } else if let calendar = eventStore.defaultCalendarForNewEvents, calendar.allowsContentModifications {

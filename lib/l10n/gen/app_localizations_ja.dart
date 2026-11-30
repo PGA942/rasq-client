@@ -4088,7 +4088,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get devicePlansCalendar => '端末のカレンダー';
 
   @override
-  String get devicePlansCalendarHint => '既定のカレンダーに1時間の予定として追加します';
+  String get devicePlansCalendarHint => '端末の既定カレンダーに登録します';
 
   @override
   String get devicePlansCheckDate => '候補の日時を確認してから保存してください';
@@ -4121,6 +4121,45 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get devicePlansNotificationUnavailable =>
       '時刻通知を登録できませんでした。端末の通知設定を確認してください';
+
+  @override
+  String get devicePlansToday => '今日';
+
+  @override
+  String get devicePlansMonths => '複数月カレンダー';
+
+  @override
+  String get devicePlansPreviousWeek => '前の週';
+
+  @override
+  String get devicePlansNextWeek => '次の週';
+
+  @override
+  String get devicePlansPreviousDay => '前の日';
+
+  @override
+  String get devicePlansNextDay => '次の日';
+
+  @override
+  String get devicePlansPreviousMonths => '前の6か月';
+
+  @override
+  String get devicePlansNextMonths => '次の6か月';
+
+  @override
+  String get devicePlansAdjust => '予定を調節';
+
+  @override
+  String get devicePlansStart => '開始';
+
+  @override
+  String get devicePlansEnd => '終了';
+
+  @override
+  String get devicePlansBody => '本文';
+
+  @override
+  String get devicePlansEndAfterStart => '終了は開始より後の日時を選んでください';
 
   @override
   String get dmRoomSettings => 'このDMの設定';
