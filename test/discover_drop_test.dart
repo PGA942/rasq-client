@@ -1,6 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,12 +29,16 @@ Future<void> _channel(WidgetTester tester, String method, [Object? args]) async 
   await tester.pump();
 }
 
-Future<void> _drop(WidgetTester tester, Offset at, List<(String, String, Uint8List)> items) async {
+Future<void> _sendDrop(WidgetTester tester, Offset at, List<(String, String, Uint8List)> items) async {
   await _channel(tester, 'entered', [at.dx, at.dy]);
   await _channel(tester, 'updated', [at.dx, at.dy]);
   await _channel(tester, 'performOperation_web', [
     for (final (name, type, data) in items) {'uri': name, 'name': name, 'type': type, 'size': data.length, 'data': data, 'relativePath': null, 'lastModified': 0},
   ]);
+}
+
+Future<void> _drop(WidgetTester tester, Offset at, List<(String, String, Uint8List)> items) async {
+  await _sendDrop(tester, at, items);
   await tester.pumpAndSettle();
 }
 
@@ -77,13 +81,12 @@ void main() {
     tester.view.physicalSize = const Size(420, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    List<XFile>? got;
-    Uint8List? gotBytes;
+    late Completer<(String, Uint8List)> read;
     await tester.pumpWidget(ProviderScope(
       overrides: [
         exportArchiveReaderProvider.overrideWithValue((files) async {
-          gotBytes = await files.single.readAsBytes();
-          got = files;
+          final file = files.single;
+          read.complete((file.name, await file.readAsBytes()));
           return parseExportBytes(const []);
         }),
       ],
@@ -91,14 +94,16 @@ void main() {
     ));
     await tester.pumpAndSettle();
     final zip = Uint8List.fromList([0x50, 0x4b, 3, 4]);
-    await _drop(tester, tester.getCenter(find.byType(Scaffold)), [('twitter-2026.zip', 'application/zip', zip)]);
-    // 一時のファイルに書くのは本物の入出力。
-    for (var i = 0; i < 20 && got == null; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-      await tester.pump();
-    }
-    expect(got?.single.name, 'twitter-2026.zip');
-    expect(gotBytes, zip);
+    final at = tester.getCenter(find.byType(Scaffold));
+    // Both the temporary-file write and the reader run outside FakeAsync.
+    final result = await tester.runAsync(() async {
+      read = Completer<(String, Uint8List)>();
+      await _sendDrop(tester, at, [('twitter-2026.zip', 'application/zip', zip)]);
+      return read.future.timeout(const Duration(seconds: 30));
+    });
+    await tester.pumpAndSettle();
+    expect(result?.$1, 'twitter-2026.zip');
+    expect(result?.$2, zip);
   });
 
   testWidgets('「SNS サービスを探す」の QR のボタンに落とすと、そのページを開いて読む', (tester) async {
