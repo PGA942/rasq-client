@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "settingsLearningTitle": "Contributing to algorithms and the community",
+  "settingsLearningTitle": "Timeline algorithm improvement",
   "settingsLearningError": "Couldn't complete — {error}",
   "settingsLearningGrantConfirmButton": "Agree and join",
   "settingsLearningGrantPointOptional": "This is optional. Whether you decline or stop later, you can keep using all RASQ features, including paid ones",
@@ -27,7 +27,7 @@
   "settingsLearningReasonAgeRequired": "You need to declare your age",
   "settingsLearningReasonUnder16": "You must be 16 or older to join",
   "settingsLearningReasonGuardianRequired": "If you're 16 or 17, you need your guardian's consent",
-  "settingsLearningIntroNotice": "You can help improve how conversations are grouped by sending the public posts you wrote. It's optional and you can stop anytime.",
+  "settingsLearningIntroNotice": "You can share your own public posts as improvement data to help the Relational Timeline group conversations. Sharing is optional and you can stop at any time.",
   "settingsLearningIntroNoticeDetail": "D-243 / D-363 / D-370. Consent is recorded in Central's account_consents (kind = learning). With the default scope (own), only your own public posts within Related TL conversations are sent to POST /me/learning/contributions. Submissions are closed in production (CENTRAL_LEARNING_OPEN=false).",
   "settingsLearningReadAboutTitle": "Read the explanation",
   "settingsLearningReadAboutSubtitle": "What's sent, how it's used, and how long it's kept",
@@ -45,7 +45,7 @@
   "settingsLearningOpenYes": "Open",
   "settingsLearningOpenNo": "Not started yet",
   "settingsLearningAgeUndeclared": "Not declared",
-  "settingsLearningSentTitle": "Data sent",
+  "settingsLearningSentTitle": "Improvement data shared",
   "settingsLearningSentValue": "Conversations: {relational, plural, other{{relational}}} · RAi: {rai, plural, other{{rai}}}",
   "settingsLearningExamplesTitle": "Cloud judgment examples",
   "settingsLearningExamplesValue": "{examples, plural, other{{examples}}} ({hardNegative, plural, other{{hardNegative}}} suspicious but different)",
@@ -107,7 +107,7 @@
   "settingsLearningDebugLogSection": "Log",
   "settingsLearningItemFromSns": "Off because your social settings or profile opt out",
   "settingsLearningItemUnknown": "Off because your settings could not be read",
-  "settingsLearningItemNotConsent": "Turning an item on or marking this as read is not consent. Providing data needs separate consent under data for training in Settings. Data provided before you turn an item off is deleted when you withdraw there.",
+  "settingsLearningItemNotConsent": "Sharing improvement data requires separate consent under Timeline algorithm improvement in Settings. You can withdraw your consent there to delete the data already shared.",
   "settingsLearningItemAllowFailed": "It stays off because it could not be saved to RASQ",
   "settingsLearningItemRefuseFailed": "Turned off on this device, but not yet saved to RASQ"
 }

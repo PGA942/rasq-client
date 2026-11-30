@@ -4,10 +4,10 @@
 元絵はブランドのマーク(`packages/rasq_design/assets/brand/rasq_icon.png`、透過 PNG)。ユーザーが渡した
 アイコン画像(`source.jpg`: 白地の中央にマークが 6 割)と同じ構図で、各プラットフォームのランチャー用に書き出す:
 
-- iOS   `ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png`(Contents.json の一覧どおり、白地・不透明)
+- iOS   `ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png`(白地・不透明)と起動画面の透過 PNG
 - Android 従来の `mipmap-*/ic_launcher.png`(白地)+ アダプティブ(`mipmap-anydpi-v26/ic_launcher.xml`:
           背景 = 白、前景 = `ic_launcher_foreground.png` にマークを 108dp 中の 44% で(D-596 で 52% → 44%。ランチャーで
-          ほかのアプリより大きく見えたため)。従来のアイコンはマーク 5 割(ほかのプラットフォームは 6 割のまま))
+          ほかのアプリより大きく見えたため)。従来のアイコンはマーク 5 割。起動画面は 96dp の透過 PNG
 - macOS `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_*.png`(Big Sur 風: 1 割の余白 + 角丸の白い板)
 - Web   `web/icons/Icon-*.png`(maskable は円の安全域に収まるようマークを 50% に)、`web/favicon.png`
 - Windows `windows/runner/resources/app_icon.ico`(16〜256)
@@ -85,6 +85,12 @@ def ios(master: Image.Image) -> None:
         px = round(pt * int(img['scale'].rstrip('x')))
         save_png(master, d / name, size=px, opaque=True)
 
+    launch = ROOT / 'ios/Runner/Assets.xcassets/LaunchImage.imageset'
+    for scale in (1, 2, 3):
+        suffix = '' if scale == 1 else f'@{scale}x'
+        size = 96 * scale
+        save_png(compose(size, 1, background=None), launch / f'LaunchImage{suffix}.png', size=size, opaque=False)
+
 
 ANDROID_FOREGROUND = 0.44
 ANDROID_LEGACY = 0.5
@@ -96,6 +102,9 @@ def android(mark: Image.Image, *, foreground: float = ANDROID_FOREGROUND, legacy
     master = compose(1024, legacy, mark=mark)
     for name, k in dpi.items():
         save_png(master, res / f'mipmap-{name}/ic_launcher.png', size=round(48 * k), opaque=True)
+        splash_size = round(96 * k)
+        save_png(compose(splash_size, 1, background=None, mark=mark),
+                 res / f'drawable-{name}/launch_mark.png', size=splash_size, opaque=False)
         fg = compose(round(108 * k), foreground, background=None, mark=mark)
         save_png(fg, res / f'mipmap-{name}/ic_launcher_foreground.png', size=round(108 * k), opaque=False)
     (res / 'mipmap-anydpi-v26').mkdir(exist_ok=True)

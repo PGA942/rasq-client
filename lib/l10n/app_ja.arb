@@ -3016,7 +3016,7 @@
   "@composeToolReorder": {
     "description": "コンポーザーのツールバーの最後のボタン: 道具の並びを変える FOW を開く(D-779)"
   },
-  "composeToolReorderHint": "つまんで動かすと、ツールバーの並びが変わります",
+  "composeToolReorderHint": "道具を長押しして、並べたい位置の隙間に移動します",
   "@composeToolReorderHint": {
     "description": "道具の並び替えの FOW の説明(D-779)"
   },
@@ -10431,7 +10431,7 @@
   "@notificationsAnnouncementSampleDataHead": {
     "description": "見本の節の見出し"
   },
-  "notificationsAnnouncementSampleData": "学習へのデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。",
+  "notificationsAnnouncementSampleData": "タイムラインのアルゴリズム改良のためにデータ提供に同意した人が書いた公開の投稿と、その投稿どうしが同じ会話かどうかのラベルです。DM・限定公開の投稿・ASTell の会話は使いません。本文の @メンションと URL は伏せて送ります。",
   "@notificationsAnnouncementSampleData": {
     "description": "見本の本文"
   },
@@ -10544,7 +10544,7 @@
   },
   "onboardingBundleKeep": "置き換えない",
   "onboardingBundleKeepSubtitle": "SNS アカウントはこの端末だけに残します",
-  "onboardingTermsContributionNote": "「アルゴリズムとコミュニティへの貢献」は、この登録には含まれません(別の任意の同意で、既定は「提供しない」です)。RASQ アカウントはいつでも削除できます。",
+  "onboardingTermsContributionNote": "「タイムラインのアルゴリズム改良」は、この登録には含まれません(別の任意の同意で、既定は「提供しない」です)。RASQ アカウントはいつでも削除できます。",
   "onboardingRegister": "同意して登録する",
   "onboardingSnsTitle": "SNS アカウントでログイン",
   "onboardingSnsDescription": "RASQ アカウントを作成しました。お使いの SNS にログインしてください。未登録なら「SNS サービスを探す」から探せます。",
@@ -16493,7 +16493,7 @@
       }
     }
   },
-  "settingsLearningTitle": "アルゴリズムとコミュニティへの貢献",
+  "settingsLearningTitle": "タイムラインのアルゴリズム改良",
   "settingsLearningError": "できませんでした — {error}",
   "@settingsLearningError": {
     "placeholders": {
@@ -16534,7 +16534,7 @@
   "settingsLearningReasonAgeRequired": "年齢の申告が必要です",
   "settingsLearningReasonUnder16": "16 歳以上から参加できます",
   "settingsLearningReasonGuardianRequired": "16〜17 歳の人は、保護者の同意が必要です",
-  "settingsLearningIntroNotice": "あなたが書いた公開の投稿を送って、会話のまとめ方の改善に協力できます。任意で、いつでもやめられます。",
+  "settingsLearningIntroNotice": "あなたが書いた公開投稿を改善データとして提供し、リレーショナルタイムラインの会話のまとめ方の改良に協力できます。提供は任意で、いつでもやめられます。",
   "settingsLearningIntroNoticeDetail": "D-243 / D-363 / D-370。同意は Central の account_consents(kind = learning)に記録。既定の範囲(own)では、関連 TL の会話の中の自分の公開投稿だけを POST /me/learning/contributions へ送る。正式な環境では受付を閉じる(CENTRAL_LEARNING_OPEN=false)。",
   "settingsLearningReadAboutTitle": "説明を読む",
   "settingsLearningReadAboutSubtitle": "送るもの、使いみち、保存する期間",
@@ -16559,7 +16559,7 @@
   "settingsLearningOpenYes": "受付中",
   "settingsLearningOpenNo": "まだ始まっていません",
   "settingsLearningAgeUndeclared": "未申告",
-  "settingsLearningSentTitle": "送ったデータ",
+  "settingsLearningSentTitle": "提供した改善データ",
   "settingsLearningSentValue": "会話 {relational, plural, other{{relational} 件}} ・ RAi {rai, plural, other{{rai} 件}}",
   "@settingsLearningSentValue": {
     "description": "送ったデータの件数。{relational} = 会話の件数、{rai} = RAi の件数。",
@@ -16697,7 +16697,7 @@
   "@settingsLearningItemUnknown": {
     "description": "学習の項目: 保存値か SNS の設定を読めなかった"
   },
-  "settingsLearningItemNotConsent": "ON にしても、既読にしても、学習へのデータ提供への同意にはなりません。提供するには設定の「学習へのデータ提供」で別に同意が要ります。OFF にする前に提供した分は、そこから撤回すると消えます。",
+  "settingsLearningItemNotConsent": "この項目を ON にする操作や既読にする操作とは別に、改善データの提供には設定の「タイムラインのアルゴリズム改良」で同意が必要です。提供済みのデータは、そこで同意を撤回すると削除されます。",
   "@settingsLearningItemNotConsent": {
     "description": "お知らせのページの学習の枠の注意 (D-656)"
   },
@@ -18392,8 +18392,8 @@
   "settingsSectionsAboutCookiesTitle": "クッキーについて",
   "settingsSectionsAboutPrivacyTitle": "プライバシーポリシー",
   "settingsSectionsAboutTermsTitle": "利用規約",
-  "settingsSectionsAboutLearningTitle": "アルゴリズムとコミュニティへの貢献",
-  "settingsSectionsAboutLearningSubtitle": "任意。既定は「提供しない」",
+  "settingsSectionsAboutLearningTitle": "タイムラインのアルゴリズム改良",
+  "settingsSectionsAboutLearningSubtitle": "改善データの提供は任意です。既定では提供しません。",
   "settingsSectionsAboutAstellTermsTitle": "ASTell の利用条件",
   "settingsSectionsAboutRaiTermsTitle": "RAi の利用条件",
   "settingsSectionsAboutStoreTermsTitle": "プラグインストアの利用条件",
@@ -19060,7 +19060,7 @@
   "shellAccountDeleteReloginRequiredError": "このアカウントに、もう一度ログインしてから削除してください",
   "shellAccountDeleteNeedsEmailCodeSnack": "削除には、メールの確認コードが要ります。「アカウントの削除」から進めてください",
   "shellAccountDeleteTitle": "RASQ アカウントを削除",
-  "shellAccountDeleteMessage": "サーバー上のプロフィール、アカウントバンドル、同期設定、レビュー・ブックマーク、ASTell のルームと共有、通知トークン、同意記録を削除します(学習データの提供に同意していた場合は提供停止と削除も同時に開始)。\n元に戻せません。各 SNS 上のアカウントと投稿は残ります。",
+  "shellAccountDeleteMessage": "サーバー上のプロフィール、アカウントバンドル、同期設定、レビュー・ブックマーク、ASTell のルームと共有、通知トークン、同意記録を削除します(改善データの提供に同意していた場合は提供停止と削除も同時に開始)。\n元に戻せません。各 SNS 上のアカウントと投稿は残ります。",
   "shellAccountDeleteConfirmButton": "削除する",
   "shellAccountDeletedSnack": "RASQ アカウントを削除しました",
   "shellAccountDeleteFailedError": "削除できませんでした: {error}",

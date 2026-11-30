@@ -213,7 +213,7 @@
   "composeToolEmoji": "絵文字",
   "composeToolReorder": "道具の並び替え",
   "@composeToolReorder": {"description": "コンポーザーのツールバーの最後のボタン: 道具の並びを変える FOW を開く(D-779)"},
-  "composeToolReorderHint": "つまんで動かすと、ツールバーの並びが変わります",
+  "composeToolReorderHint": "道具を長押しして、並べたい位置の隙間に移動します",
   "@composeToolReorderHint": {"description": "道具の並び替えの FOW の説明(D-779)"},
   "composeToolReorderReset": "元の並びに戻す",
   "@composeToolReorderReset": {"description": "道具の並び替えの FOW のボタン(D-779)"},

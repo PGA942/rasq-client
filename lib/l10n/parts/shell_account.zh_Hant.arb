@@ -33,7 +33,7 @@
   "shellAccountDeleteReloginRequiredError": "請重新登入此帳號後再刪除",
   "shellAccountDeleteNeedsEmailCodeSnack": "刪除需要電子郵件驗證碼。請從「刪除帳號」繼續操作",
   "shellAccountDeleteTitle": "刪除 RASQ 帳號",
-  "shellAccountDeleteMessage": "將刪除伺服器上的個人檔案、帳號組合、已同步的設定、評論與書籤、ASTell 的房間與分享、通知權杖，以及同意紀錄。若你曾同意「為演算法和社群做出貢獻」，也將同時停止提供並開始刪除已提供的資料。\n此操作無法復原。各 SNS 上的帳號與貼文不會被刪除。",
+  "shellAccountDeleteMessage": "將刪除伺服器上的個人檔案、帳號組合、已同步的設定、評論與書籤、ASTell 的房間與分享、通知權杖，以及同意紀錄。若你曾同意「改進時間軸演算法」，也將同時停止提供並開始刪除已提供的資料。\n此操作無法復原。各 SNS 上的帳號與貼文不會被刪除。",
   "shellAccountDeleteConfirmButton": "刪除",
   "shellAccountDeletedSnack": "已刪除 RASQ 帳號",
   "shellAccountDeleteFailedError": "無法刪除：{error}",

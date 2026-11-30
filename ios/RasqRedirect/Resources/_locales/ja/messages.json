@@ -113,6 +113,15 @@
   "optBannerPermission": {
     "message": "帯をページの上に出すには、サイトに表示を差し込む許可が要ります。許可しない場合は、ツールバーのアイコンに「R」を出し、クリックすると「RASQ で開く」が出ます。"
   },
+  "optSafariPermission": {
+    "message": "RASQ アプリでログイン中の SNS だけが表示されます。使うサイトを選んで許可してください。"
+  },
+  "optSafariGrant": {
+    "message": "このサイトを許可"
+  },
+  "optSafariNoHosts": {
+    "message": "RASQ アプリで対応する SNS にログインすると、ここに表示されます。"
+  },
   "optGrant": {
     "message": "サイトへの表示を許可する"
   },

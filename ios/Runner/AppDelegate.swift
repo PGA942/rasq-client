@@ -1,5 +1,6 @@
 import CryptoKit
 import Flutter
+import Security
 import UIKit
 import Vision
 import WebKit
@@ -50,6 +51,17 @@ import WebKit
         }
       }
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "RasqSafariRedirect") {
+      let channel = FlutterMethodChannel(name: "rasq/safari_redirect", binaryMessenger: registrar.messenger())
+      channel.setMethodCallHandler { call, result in
+        guard call.method == "setHosts", let hosts = call.arguments as? [String] else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        let status = Self.storeSafariHosts(hosts)
+        result(status == errSecSuccess ? nil : FlutterError(code: "safari_hosts", message: "Keychain status \(status)", details: nil))
+      }
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenGlimpseBridge") {
       screenGlimpse = ScreenGlimpseBridge(messenger: registrar.messenger())
     }
@@ -79,6 +91,23 @@ import WebKit
       }
       ocr = channel
     }
+  }
+
+  private static func storeSafariHosts(_ hosts: [String]) -> OSStatus {
+    guard let group = Bundle.main.object(forInfoDictionaryKey: "RASQSafariKeychainGroup") as? String,
+          let data = try? JSONEncoder().encode(hosts) else { return errSecParam }
+    let query: [String: Any] = [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrAccessGroup as String: group,
+      kSecAttrService as String: "rasq.safari_redirect",
+      kSecAttrAccount as String: "hosts",
+    ]
+    let values = [kSecValueData as String: data]
+    let status = SecItemUpdate(query as CFDictionary, values as CFDictionary)
+    if status != errSecItemNotFound { return status }
+    var item = query.merging(values) { _, updated in updated }
+    item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    return SecItemAdd(item as CFDictionary, nil)
   }
 }
 

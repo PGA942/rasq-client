@@ -1,3 +1,4 @@
 // RASQ オートリダイレクトの Safari 拡張 (D-606)。ScreenGlimpseBroadcast と同じく、Flutter の xcconfig(Pods を include する)は使わない。
 // バージョン(FLUTTER_BUILD_NAME / NUMBER)だけ Generated.xcconfig から取る。
 #include? "../Flutter/Generated.xcconfig"
+CODE_SIGN_ENTITLEMENTS = RasqRedirect/RasqRedirect.entitlements

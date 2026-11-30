@@ -1,5 +1,5 @@
 {
-  "settingsLearningTitle": "アルゴリズムとコミュニティへの貢献",
+  "settingsLearningTitle": "タイムラインのアルゴリズム改良",
   "settingsLearningError": "できませんでした — {error}",
   "@settingsLearningError": {
     "placeholders": {
@@ -40,7 +40,7 @@
   "settingsLearningReasonAgeRequired": "年齢の申告が必要です",
   "settingsLearningReasonUnder16": "16 歳以上から参加できます",
   "settingsLearningReasonGuardianRequired": "16〜17 歳の人は、保護者の同意が必要です",
-  "settingsLearningIntroNotice": "あなたが書いた公開の投稿を送って、会話のまとめ方の改善に協力できます。任意で、いつでもやめられます。",
+  "settingsLearningIntroNotice": "あなたが書いた公開投稿を改善データとして提供し、リレーショナルタイムラインの会話のまとめ方の改良に協力できます。提供は任意で、いつでもやめられます。",
   "settingsLearningIntroNoticeDetail": "D-243 / D-363 / D-370。同意は Central の account_consents(kind = learning)に記録。既定の範囲(own)では、関連 TL の会話の中の自分の公開投稿だけを POST /me/learning/contributions へ送る。正式な環境では受付を閉じる(CENTRAL_LEARNING_OPEN=false)。",
   "settingsLearningReadAboutTitle": "説明を読む",
   "settingsLearningReadAboutSubtitle": "送るもの、使いみち、保存する期間",
@@ -65,7 +65,7 @@
   "settingsLearningOpenYes": "受付中",
   "settingsLearningOpenNo": "まだ始まっていません",
   "settingsLearningAgeUndeclared": "未申告",
-  "settingsLearningSentTitle": "送ったデータ",
+  "settingsLearningSentTitle": "提供した改善データ",
   "settingsLearningSentValue": "会話 {relational, plural, other{{relational} 件}} ・ RAi {rai, plural, other{{rai} 件}}",
   "@settingsLearningSentValue": {
     "description": "送ったデータの件数。{relational} = 会話の件数、{rai} = RAi の件数。",
@@ -199,7 +199,7 @@
   "@settingsLearningItemFromSns": {"description": "学習の項目の初期値の出どころ (D-656)"},
   "settingsLearningItemUnknown": "設定を読めなかったので、OFF にしています",
   "@settingsLearningItemUnknown": {"description": "学習の項目: 保存値か SNS の設定を読めなかった"},
-  "settingsLearningItemNotConsent": "ON にしても、既読にしても、学習へのデータ提供への同意にはなりません。提供するには設定の「学習へのデータ提供」で別に同意が要ります。OFF にする前に提供した分は、そこから撤回すると消えます。",
+  "settingsLearningItemNotConsent": "この項目を ON にする操作や既読にする操作とは別に、改善データの提供には設定の「タイムラインのアルゴリズム改良」で同意が必要です。提供済みのデータは、そこで同意を撤回すると削除されます。",
   "@settingsLearningItemNotConsent": {"description": "お知らせのページの学習の枠の注意 (D-656)"},
   "settingsLearningItemAllowFailed": "RASQ のサーバーに保存できなかったので、OFF のままです",
   "@settingsLearningItemAllowFailed": {"description": "学習の項目を ON にする保存に失敗"},

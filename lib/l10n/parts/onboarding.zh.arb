@@ -36,7 +36,7 @@
   "onboardingBundleReplaceSubtitle": "{count, plural, other{将已登录的 {count} 个账号汇集到此 RASQ 账号}}",
   "onboardingBundleKeep": "不替换",
   "onboardingBundleKeepSubtitle": "SNS 账号只保留在此设备上",
-  "onboardingTermsContributionNote": "“为算法和社区做贡献”不包含在本次注册中（这是另外的可选同意，默认为“不提供”）。你可以随时删除 RASQ 账号。",
+  "onboardingTermsContributionNote": "“改进时间线算法”不包含在本次注册中（这是另外的可选同意，默认为“不提供”）。你可以随时删除 RASQ 账号。",
   "onboardingRegister": "同意并注册",
   "onboardingSnsTitle": "使用 SNS 账号登录",
   "onboardingSnsDescription": "RASQ 账号已创建。请使用你正在用的社交媒体账号登录。如果还没有使用任何社交媒体，可以通过“寻找 SNS 服务”找到合适的服务器或列表。",

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>RASQSafariKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.example.rasqClient.safari</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>自分で録画した画面を「写真」から取り出し、投稿の下書きに添付します。</string>
 	<key>RASQKeychainGroup</key>

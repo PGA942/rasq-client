@@ -2990,7 +2990,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composeToolReorderHint =>
-      'Drag to change the order of the toolbar';
+      'Press and hold a tool, then drag it into a gap.';
 
   @override
   String get composeToolReorderReset => 'Reset order';
@@ -9155,7 +9155,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsAnnouncementSampleData =>
-      'Public posts written by people who consented to provide training data, and labels saying whether those posts share a conversation. DMs, limited posts and ASTell conversations are not used. Mentions and URLs are masked.';
+      'Public posts written by people who consented to share improvement data for the timeline algorithm, and labels saying whether those posts share a conversation. DMs, limited posts and ASTell conversations are not used. Mentions and URLs are masked.';
 
   @override
   String get notificationsAnnouncementSampleScopeHead =>
@@ -9329,7 +9329,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTermsContributionNote =>
-      '\"Contributing to algorithms and the community\" is not part of this registration (it\'s a separate optional consent, and the default is \"Don\'t share\"). You can delete your RASQ account at any time.';
+      '\"Timeline algorithm improvement\" is not part of this registration (it\'s a separate optional consent, and the default is \"Don\'t share\"). You can delete your RASQ account at any time.';
 
   @override
   String get onboardingRegister => 'Agree and register';
@@ -16025,8 +16025,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsLearningTitle =>
-      'Contributing to algorithms and the community';
+  String get settingsLearningTitle => 'Timeline algorithm improvement';
 
   @override
   String settingsLearningError(String error) {
@@ -16127,7 +16126,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLearningIntroNotice =>
-      'You can help improve how conversations are grouped by sending the public posts you wrote. It\'s optional and you can stop anytime.';
+      'You can share your own public posts as improvement data to help the Relational Timeline group conversations. Sharing is optional and you can stop at any time.';
 
   @override
   String get settingsLearningIntroNoticeDetail =>
@@ -16188,7 +16187,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLearningAgeUndeclared => 'Not declared';
 
   @override
-  String get settingsLearningSentTitle => 'Data sent';
+  String get settingsLearningSentTitle => 'Improvement data shared';
 
   @override
   String settingsLearningSentValue(int relational, int rai) {
@@ -16438,7 +16437,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLearningItemNotConsent =>
-      'Turning an item on or marking this as read is not consent. Providing data needs separate consent under data for training in Settings. Data provided before you turn an item off is deleted when you withdraw there.';
+      'Sharing improvement data requires separate consent under Timeline algorithm improvement in Settings. You can withdraw your consent there to delete the data already shared.';
 
   @override
   String get settingsLearningItemAllowFailed =>
@@ -18357,11 +18356,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionsAboutLearningTitle =>
-      'Contributing to algorithms and the community';
+      'Timeline algorithm improvement';
 
   @override
   String get settingsSectionsAboutLearningSubtitle =>
-      'Optional. Default is \"Don\'t provide\"';
+      'Sharing improvement data is optional and off by default';
 
   @override
   String get settingsSectionsAboutAstellTermsTitle => 'ASTell terms of use';
@@ -19506,7 +19505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellAccountDeleteMessage =>
-      'This deletes your profile on the server, account bundles, synced settings, reviews and bookmarks, ASTell rooms and shares, notification tokens, and consent records. If you agreed to \"Contributing to algorithms and the community\", we will also stop collecting and start deleting the data already provided.\nThis can\'t be undone. Your accounts and posts on each SNS will not be deleted.';
+      'This deletes your profile on the server, account bundles, synced settings, reviews and bookmarks, ASTell rooms and shares, notification tokens, and consent records. If you agreed to \"Timeline algorithm improvement\", we will also stop collecting and start deleting the data already provided.\nThis can\'t be undone. Your accounts and posts on each SNS will not be deleted.';
 
   @override
   String get shellAccountDeleteConfirmButton => 'Delete';

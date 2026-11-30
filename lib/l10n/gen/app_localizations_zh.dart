@@ -2815,7 +2815,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeToolReorder => '调整工具顺序';
 
   @override
-  String get composeToolReorderHint => '拖动即可改变工具栏的顺序';
+  String get composeToolReorderHint => '长按工具，然后拖到所需位置的空隙。';
 
   @override
   String get composeToolReorderReset => '恢复默认顺序';
@@ -8712,7 +8712,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notificationsAnnouncementSampleData =>
-      '同意提供学习数据的用户所写的公开帖子，以及这些帖子是否属于同一对话的标签。不使用私信、限定公开的帖子和 ASTell 对话。提及和网址会被隐去。';
+      '同意为改进时间线算法提供数据的用户所写的公开帖子，以及这些帖子是否属于同一对话的标签。不使用私信、限定公开的帖子和 ASTell 对话。提及和网址会被隐去。';
 
   @override
   String get notificationsAnnouncementSampleScopeHead => '成果的使用范围';
@@ -8875,7 +8875,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingTermsContributionNote =>
-      '“为算法和社区做贡献”不包含在本次注册中（这是另外的可选同意，默认为“不提供”）。你可以随时删除 RASQ 账号。';
+      '“改进时间线算法”不包含在本次注册中（这是另外的可选同意，默认为“不提供”）。你可以随时删除 RASQ 账号。';
 
   @override
   String get onboardingRegister => '同意并注册';
@@ -15256,7 +15256,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsLearningTitle => '为算法和社区做贡献';
+  String get settingsLearningTitle => '改进时间线算法';
 
   @override
   String settingsLearningError(String error) {
@@ -15348,7 +15348,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLearningIntroNotice =>
-      '你可以发送自己发布的公开帖子，协助改进对话的归纳方式。此项为自愿，可随时退出。';
+      '你可以将自己发布的公开帖子作为改进数据，帮助改进关系时间线归类对话的方式。是否提供由你决定，也可以随时停止。';
 
   @override
   String get settingsLearningIntroNoticeDetail =>
@@ -15405,7 +15405,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLearningAgeUndeclared => '未申报';
 
   @override
-  String get settingsLearningSentTitle => '已发送的数据';
+  String get settingsLearningSentTitle => '已提供的改进数据';
 
   @override
   String settingsLearningSentValue(int relational, int rai) {
@@ -15641,7 +15641,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLearningItemNotConsent =>
-      '开启或标为已读均不代表同意提供学习数据。提供数据需要在设置中另行同意。关闭之前已提供的数据，可在该处撤回后删除。';
+      '提供改进数据需要在设置的「改进时间线算法」中单独同意。在该处撤回同意后，已提供的数据会被删除。';
 
   @override
   String get settingsLearningItemAllowFailed => '无法保存到 RASQ 服务器，因此保持关闭';
@@ -17403,10 +17403,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsAboutTermsTitle => '使用条款';
 
   @override
-  String get settingsSectionsAboutLearningTitle => '为算法和社区做贡献';
+  String get settingsSectionsAboutLearningTitle => '改进时间线算法';
 
   @override
-  String get settingsSectionsAboutLearningSubtitle => '可选。默认为“不提供”';
+  String get settingsSectionsAboutLearningSubtitle => '可自愿提供改进数据，默认不提供';
 
   @override
   String get settingsSectionsAboutAstellTermsTitle => 'ASTell 使用条款';
@@ -18476,7 +18476,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shellAccountDeleteMessage =>
-      '将删除服务器上的个人资料、账号组合、已同步的设置、评价和书签、ASTell 的房间和共享、通知令牌以及同意记录。如果你曾同意“为算法和社区做贡献”，还将同时停止提供并开始删除已提供的数据。\n此操作无法撤销。各 SNS 上的账号和帖子不会被删除。';
+      '将删除服务器上的个人资料、账号组合、已同步的设置、评价和书签、ASTell 的房间和共享、通知令牌以及同意记录。如果你曾同意“改进时间线算法”，还将同时停止提供并开始删除已提供的数据。\n此操作无法撤销。各 SNS 上的账号和帖子不会被删除。';
 
   @override
   String get shellAccountDeleteConfirmButton => '删除';
@@ -26048,7 +26048,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get composeToolReorder => '調整工具順序';
 
   @override
-  String get composeToolReorderHint => '拖曳即可改變工具列的順序';
+  String get composeToolReorderHint => '長按工具，然後拖到所需位置的空隙。';
 
   @override
   String get composeToolReorderReset => '恢復預設順序';
@@ -31362,7 +31362,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get notificationsAnnouncementSampleData =>
-      '同意提供學習資料的使用者所寫的公開貼文，以及這些貼文是否屬於同一對話的標籤。不使用私訊、限定公開的貼文與 ASTell 對話。提及與網址會被隱去。';
+      '同意為改進時間軸演算法提供資料的使用者所寫的公開貼文，以及這些貼文是否屬於同一對話的標籤。不使用私訊、限定公開的貼文與 ASTell 對話。提及與網址會被隱去。';
 
   @override
   String get notificationsAnnouncementSampleScopeHead => '成果的使用範圍';
@@ -31525,7 +31525,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingTermsContributionNote =>
-      '「為演算法和社群做出貢獻」不包含在本次註冊中（這是另外的選擇性同意，預設為「不提供」）。你可以隨時刪除 RASQ 帳號。';
+      '「改進時間軸演算法」不包含在本次註冊中（這是另外的選擇性同意，預設為「不提供」）。你可以隨時刪除 RASQ 帳號。';
 
   @override
   String get onboardingRegister => '同意並註冊';
@@ -37874,7 +37874,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsLearningTitle => '為演算法和社群做出貢獻';
+  String get settingsLearningTitle => '改進時間軸演算法';
 
   @override
   String settingsLearningError(String error) {
@@ -37966,7 +37966,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsLearningIntroNotice =>
-      '你可以傳送自己發布的公開貼文，協助改善對話的彙整方式。此項為自願，可隨時退出。';
+      '你可以將自己發布的公開貼文作為改進資料，協助改進關聯時間軸歸類對話的方式。是否提供由你決定，也可以隨時停止。';
 
   @override
   String get settingsLearningIntroNoticeDetail =>
@@ -38023,7 +38023,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsLearningAgeUndeclared => '未申報';
 
   @override
-  String get settingsLearningSentTitle => '已傳送的資料';
+  String get settingsLearningSentTitle => '已提供的改進資料';
 
   @override
   String settingsLearningSentValue(int relational, int rai) {
@@ -38259,7 +38259,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsLearningItemNotConsent =>
-      '開啟或標為已讀均不代表同意提供學習資料。提供資料需要在設定中另行同意。關閉之前已提供的資料，可在該處撤回後刪除。';
+      '提供改進資料需要在設定的「改進時間軸演算法」中另行同意。在該處撤回同意後，已提供的資料會被刪除。';
 
   @override
   String get settingsLearningItemAllowFailed => '無法儲存到 RASQ 伺服器，因此維持關閉';
@@ -40010,10 +40010,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsSectionsAboutTermsTitle => '使用條款';
 
   @override
-  String get settingsSectionsAboutLearningTitle => '為演算法和社群做出貢獻';
+  String get settingsSectionsAboutLearningTitle => '改進時間軸演算法';
 
   @override
-  String get settingsSectionsAboutLearningSubtitle => '選擇性。預設為「不提供」';
+  String get settingsSectionsAboutLearningSubtitle => '可自願提供改進資料，預設不提供';
 
   @override
   String get settingsSectionsAboutAstellTermsTitle => 'ASTell 使用條款';
@@ -41086,7 +41086,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shellAccountDeleteMessage =>
-      '將刪除伺服器上的個人檔案、帳號組合、已同步的設定、評論與書籤、ASTell 的房間與分享、通知權杖，以及同意紀錄。若你曾同意「為演算法和社群做出貢獻」，也將同時停止提供並開始刪除已提供的資料。\n此操作無法復原。各 SNS 上的帳號與貼文不會被刪除。';
+      '將刪除伺服器上的個人檔案、帳號組合、已同步的設定、評論與書籤、ASTell 的房間與分享、通知權杖，以及同意紀錄。若你曾同意「改進時間軸演算法」，也將同時停止提供並開始刪除已提供的資料。\n此操作無法復原。各 SNS 上的帳號與貼文不會被刪除。';
 
   @override
   String get shellAccountDeleteConfirmButton => '刪除';

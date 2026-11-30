@@ -72,7 +72,7 @@
   "notificationsAnnouncementSampleHowHead": "關聯時間軸的原理",
   "notificationsAnnouncementSampleHow": "將回覆關係與相近時間發布的同話題貼文歸為一個對話顯示。哪些貼文屬於同一對話由裝置內的演算法決定。訓練用於提高該判斷的準確度。",
   "notificationsAnnouncementSampleDataHead": "使用的資料",
-  "notificationsAnnouncementSampleData": "同意提供學習資料的使用者所寫的公開貼文，以及這些貼文是否屬於同一對話的標籤。不使用私訊、限定公開的貼文與 ASTell 對話。提及與網址會被隱去。",
+  "notificationsAnnouncementSampleData": "同意為改進時間軸演算法提供資料的使用者所寫的公開貼文，以及這些貼文是否屬於同一對話的標籤。不使用私訊、限定公開的貼文與 ASTell 對話。提及與網址會被隱去。",
   "notificationsAnnouncementSampleScopeHead": "成果的使用範圍",
   "notificationsAnnouncementSampleScope": "僅用於改善關聯時間軸的關聯判斷、分類與排序。不用於評價情緒或人物。模型會分發到裝置，但不會分發原始貼文。",
   "notificationsAnnouncementSampleRefuseHead": "如何拒絕",

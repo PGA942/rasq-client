@@ -142,7 +142,7 @@
   "composeToolPoll": "투표",
   "composeToolEmoji": "이모지",
   "composeToolReorder": "도구 순서 바꾸기",
-  "composeToolReorderHint": "끌어서 툴바 순서를 바꿉니다",
+  "composeToolReorderHint": "도구를 길게 누른 다음 원하는 위치의 틈으로 끌어다 놓으세요.",
   "composeToolReorderReset": "원래 순서로",
   "composeToolTextPlugins": "텍스트 가공 플러그인",
   "composeToolDecoration": "MFM / Markdown",

@@ -113,6 +113,15 @@
   "optBannerPermission": {
     "message": "Showing the bar on top of pages needs permission to add content to sites. Without it, the toolbar icon shows \"R\" and clicking it offers \"Open in RASQ\"."
   },
+  "optSafariPermission": {
+    "message": "Only SNS sites you are signed in to in the RASQ app are listed. Allow access to each site you want to use."
+  },
+  "optSafariGrant": {
+    "message": "Allow this site"
+  },
+  "optSafariNoHosts": {
+    "message": "Sign in to a supported SNS in the RASQ app to see it here."
+  },
   "optGrant": {
     "message": "Allow showing on sites"
   },

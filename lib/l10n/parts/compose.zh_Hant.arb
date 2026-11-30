@@ -142,7 +142,7 @@
   "composeToolPoll": "投票",
   "composeToolEmoji": "表情符號",
   "composeToolReorder": "調整工具順序",
-  "composeToolReorderHint": "拖曳即可改變工具列的順序",
+  "composeToolReorderHint": "長按工具，然後拖到所需位置的空隙。",
   "composeToolReorderReset": "恢復預設順序",
   "composeToolTextPlugins": "文字處理外掛",
   "composeToolDecoration": "MFM / Markdown",

@@ -39,7 +39,7 @@
   "@onboardingBundleReplaceSubtitle": {"placeholders": {"count": {"type": "int"}}},
   "onboardingBundleKeep": "置き換えない",
   "onboardingBundleKeepSubtitle": "SNS アカウントはこの端末だけに残します",
-  "onboardingTermsContributionNote": "「アルゴリズムとコミュニティへの貢献」は、この登録には含まれません(別の任意の同意で、既定は「提供しない」です)。RASQ アカウントはいつでも削除できます。",
+  "onboardingTermsContributionNote": "「タイムラインのアルゴリズム改良」は、この登録には含まれません(別の任意の同意で、既定は「提供しない」です)。RASQ アカウントはいつでも削除できます。",
   "onboardingRegister": "同意して登録する",
   "onboardingSnsTitle": "SNS アカウントでログイン",
   "onboardingSnsDescription": "RASQ アカウントを作成しました。お使いの SNS にログインしてください。未登録なら「SNS サービスを探す」から探せます。",

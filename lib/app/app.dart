@@ -29,15 +29,29 @@ import 'app_shortcuts.dart';
 import 'share_in.dart' show shareInProvider;
 import 'providers.dart';
 import 'router.dart';
+import 'safari_redirect_hosts.dart';
 
 /// 同意待ちの案内を起動後に 1 度だけ (D-371)。
 final _termsPrompt = RasqTermsAutoPrompt();
 
-class RasqApp extends ConsumerWidget {
+class RasqApp extends ConsumerStatefulWidget {
   const RasqApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RasqApp> createState() => _RasqAppState();
+}
+
+class _RasqAppState extends ConsumerState<RasqApp> {
+  bool _startupComplete = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_startupComplete) {
+      final sessions = ref.watch(sessionsProvider);
+      final accounts = ref.watch(rasqAccountsProvider);
+      _startupComplete = !sessions.isLoading && !accounts.isLoading;
+    }
+    ref.watch(safariRedirectHostsSyncProvider);
     final router = ref.watch(routerProvider);
     // Central の受信箱 (D-309): 起動 / アプリへ戻ったとき / ログインの変化で 1 回ずつ読み、`child_safe` などを受け手へ。
     ref.watch(centralInboxProvider);
@@ -53,7 +67,7 @@ class RasqApp extends ConsumerWidget {
     ref.watch(appShortcutsProvider);
     // ほかのアプリからの共有 (D-698)。
     ref.watch(shareInProvider);
-    // アルゴリズムとコミュニティへの貢献 (D-363): 同意しているあいだ束 / RAi のやりとりを集めて送る(状態の変化でアプリは建て直さない)。
+    // タイムラインのアルゴリズム改良 (D-363): 同意しているあいだ束 / RAi のやりとりを集めて送る(状態の変化でアプリは建て直さない)。
     ref.listen(contributionProvider, (_, _) {});
     // RASQ の機能の紹介 (D-471): 起動したときに「入れて最初の起動か」を見て、端末の印を立てておく(ログインより前に)。
     ref.listen(featureTourProvider, (_, _) {});
@@ -110,7 +124,7 @@ class RasqApp extends ConsumerWidget {
       },
       builder: (context, child) {
         final mq = MediaQuery.of(context);
-        return MediaQuery(
+        final app = MediaQuery(
           data: mq.copyWith(
             textScaler: TextScaler.linear(mq.textScaler.scale(1.0) * textScale),
             disableAnimations: mq.disableAnimations || reduceMotion,
@@ -126,6 +140,25 @@ class RasqApp extends ConsumerWidget {
             ),
           ),
         );
+        return Stack(fit: StackFit.expand, children: [
+          Offstage(offstage: !_startupComplete, child: app),
+          if (!_startupComplete)
+            const AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle.dark,
+              child: ColoredBox(
+                key: ValueKey('app.startupSplash'),
+                color: Color(0xFFFFF4DE),
+                child: Center(
+                  child: Image(
+                    image: AssetImage(RasqBrandAssets.icon, package: RasqBrandAssets.package),
+                    width: 96,
+                    height: 96,
+                    semanticLabel: 'RASQ',
+                  ),
+                ),
+              ),
+            ),
+        ]);
       },
       routerConfig: router,
     );

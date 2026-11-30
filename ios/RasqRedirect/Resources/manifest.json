@@ -30,7 +30,7 @@
     "webNavigation",
     "scripting",
     "alarms",
-    "activeTab"
+    "nativeMessaging"
   ],
   "optional_host_permissions": [
     "https://*/*"

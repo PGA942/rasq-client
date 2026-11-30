@@ -1,6 +1,6 @@
 {
   "@@locale": "ko",
-  "settingsLearningTitle": "알고리즘과 커뮤니티에 기여",
+  "settingsLearningTitle": "타임라인 알고리즘 개선",
   "settingsLearningError": "실패했습니다 — {error}",
   "settingsLearningGrantConfirmButton": "동의하고 참여하기",
   "settingsLearningGrantPointOptional": "선택 사항입니다. 거절하거나 그만두어도 RASQ의 기능과 유료 기능은 그대로 사용할 수 있습니다",
@@ -27,7 +27,7 @@
   "settingsLearningReasonAgeRequired": "나이를 신고해야 합니다",
   "settingsLearningReasonUnder16": "16세 이상부터 참여할 수 있습니다",
   "settingsLearningReasonGuardianRequired": "16~17세는 보호자의 동의가 필요합니다",
-  "settingsLearningIntroNotice": "직접 작성한 공개 게시물을 보내 대화를 묶는 방식의 개선에 협력할 수 있습니다. 선택 사항이며 언제든지 그만둘 수 있습니다.",
+  "settingsLearningIntroNotice": "직접 작성한 공개 게시물을 개선 데이터로 제공하여 관계형 타임라인의 대화 분류를 개선할 수 있습니다. 제공은 선택 사항이며 언제든 중단할 수 있습니다.",
   "settingsLearningIntroNoticeDetail": "D-243 / D-363 / D-370. 동의는 Central의 account_consents(kind = learning)에 기록. 기본 범위(own)에서는 관련 TL 대화 안의 자신의 공개 게시물만 POST /me/learning/contributions로 보냄. 정식 환경에서는 접수를 닫음(CENTRAL_LEARNING_OPEN=false).",
   "settingsLearningReadAboutTitle": "설명 읽기",
   "settingsLearningReadAboutSubtitle": "보내는 것, 용도, 보관 기간",
@@ -45,7 +45,7 @@
   "settingsLearningOpenYes": "접수 중",
   "settingsLearningOpenNo": "아직 시작되지 않았습니다",
   "settingsLearningAgeUndeclared": "미신고",
-  "settingsLearningSentTitle": "보낸 데이터",
+  "settingsLearningSentTitle": "제공한 개선 데이터",
   "settingsLearningSentValue": "대화 {relational, plural, other{{relational}건}} · RAi {rai, plural, other{{rai}건}}",
   "settingsLearningExamplesTitle": "클라우드 판정 예시",
   "settingsLearningExamplesValue": "{examples, plural, other{{examples}건}}(의심스럽지만 다름 {hardNegative, plural, other{{hardNegative}건}})",
@@ -107,7 +107,7 @@
   "settingsLearningDebugLogSection": "기록",
   "settingsLearningItemFromSns": "SNS 설정이나 자기소개에 거부 의사가 있어 꺼 두었습니다",
   "settingsLearningItemUnknown": "설정을 읽지 못해 꺼 두었습니다",
-  "settingsLearningItemNotConsent": "켜거나 읽음으로 표시해도 학습 데이터 제공에 동의한 것이 아닙니다. 제공하려면 설정에서 별도의 동의가 필요합니다. 끄기 전에 제공한 데이터는 그곳에서 철회하면 삭제됩니다.",
+  "settingsLearningItemNotConsent": "개선 데이터를 제공하려면 설정의 ‘타임라인 알고리즘 개선’에서 별도로 동의해야 합니다. 해당 설정에서 동의를 철회하면 이미 제공한 데이터가 삭제됩니다.",
   "settingsLearningItemAllowFailed": "RASQ 서버에 저장하지 못해 꺼진 상태로 둡니다",
   "settingsLearningItemRefuseFailed": "이 기기에서는 껐지만 RASQ 서버에는 아직 저장되지 않았습니다"
 }

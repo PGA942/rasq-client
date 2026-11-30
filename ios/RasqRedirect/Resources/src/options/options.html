@@ -61,12 +61,13 @@
 
     <section class="card depends">
       <h2 data-i18n="optSectionBanner"></h2>
-      <p class="hint" data-i18n="optBannerPermission"></p>
-      <div class="row">
+      <p class="hint" id="permissionHint" data-i18n="optBannerPermission"></p>
+      <div class="row" id="allSitesPermission" hidden>
         <button type="button" id="grant" class="primary" data-i18n="optGrant"></button>
         <span id="granted" class="ok" hidden data-i18n="optGranted"></span>
         <button type="button" id="revoke" hidden data-i18n="optRevoke"></button>
       </div>
+      <ul id="safariSitePermissions" class="chips" hidden></ul>
     </section>
 
     <section class="card depends">

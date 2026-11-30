@@ -33,7 +33,7 @@
   "shellAccountDeleteReloginRequiredError": "이 계정에 다시 로그인한 후 삭제하세요",
   "shellAccountDeleteNeedsEmailCodeSnack": "삭제하려면 이메일 인증 코드가 필요합니다. '계정 삭제'에서 진행하세요",
   "shellAccountDeleteTitle": "RASQ 계정 삭제",
-  "shellAccountDeleteMessage": "서버의 프로필, 계정 번들, 동기화된 설정, 리뷰와 북마크, ASTell 룸과 공유, 알림 토큰, 동의 기록을 삭제합니다. '알고리즘과 커뮤니티에 기여'에 동의한 경우 제공 중지와 이미 제공된 데이터 삭제도 함께 시작됩니다.\n되돌릴 수 없습니다. 각 SNS의 계정과 게시물은 삭제되지 않습니다.",
+  "shellAccountDeleteMessage": "서버의 프로필, 계정 번들, 동기화된 설정, 리뷰와 북마크, ASTell 룸과 공유, 알림 토큰, 동의 기록을 삭제합니다. '타임라인 알고리즘 개선'에 동의한 경우 제공 중지와 이미 제공된 데이터 삭제도 함께 시작됩니다.\n되돌릴 수 없습니다. 각 SNS의 계정과 게시물은 삭제되지 않습니다.",
   "shellAccountDeleteConfirmButton": "삭제",
   "shellAccountDeletedSnack": "RASQ 계정을 삭제했습니다",
   "shellAccountDeleteFailedError": "삭제하지 못했습니다: {error}",
