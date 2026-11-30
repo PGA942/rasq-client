@@ -9,7 +9,7 @@
   "devicePlansAstell": "ASTell 방 일정",
   "devicePlansNotification": "기기 알림",
   "devicePlansCalendar": "기기 캘린더",
-  "devicePlansCalendarHint": "기본 캘린더에 한 시간 일정으로 추가합니다.",
+  "devicePlansCalendarHint": "기본 캘린더에 일정을 추가합니다.",
   "devicePlansCheckDate": "저장하기 전에 제안된 날짜와 시간을 확인하세요.",
   "devicePlansClose": "닫기",
   "devicePlansSave": "저장",
@@ -19,5 +19,18 @@
   "devicePlansFutureRequired": "알림을 받으려면 미래의 날짜와 시간을 선택하세요.",
   "devicePlansCalendarPermission": "기기 설정에서 캘린더 접근을 허용하세요.",
   "devicePlansCalendarUnavailable": "캘린더를 업데이트할 수 없습니다. 쓰기 가능한 캘린더를 확인하세요.",
-  "devicePlansNotificationUnavailable": "알림을 예약할 수 없습니다. 기기의 알림 설정을 확인하세요."
+  "devicePlansNotificationUnavailable": "알림을 예약할 수 없습니다. 기기의 알림 설정을 확인하세요.",
+  "devicePlansToday": "오늘",
+  "devicePlansMonths": "여러 달 달력",
+  "devicePlansPreviousWeek": "이전 주",
+  "devicePlansNextWeek": "다음 주",
+  "devicePlansPreviousDay": "이전 날",
+  "devicePlansNextDay": "다음 날",
+  "devicePlansPreviousMonths": "이전 6개월",
+  "devicePlansNextMonths": "다음 6개월",
+  "devicePlansAdjust": "일정 조정",
+  "devicePlansStart": "시작",
+  "devicePlansEnd": "종료",
+  "devicePlansBody": "내용",
+  "devicePlansEndAfterStart": "시작 이후의 종료 일시를 선택하세요."
 }

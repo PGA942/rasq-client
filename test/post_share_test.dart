@@ -78,7 +78,9 @@ void main() {
   }
 
   testWidgets('共有 FOW から本文の日付を使って端末の予定に登録できる', (tester) async {
-    final (container, _) = await pump(tester, postOf: (a) => post(a, body: '勉強会 2027年2月10日 18:30'));
+    final now = DateTime.now();
+    final at = DateTime(now.year, now.month, now.day + 3, 18, 30);
+    final (container, _) = await pump(tester, postOf: (a) => post(a, body: '勉強会 ${at.year}年${at.month}月${at.day}日 18:30'));
     await openShare(tester);
     final entry = find.byKey(const ValueKey('post.share.devicePlan'));
     await tester.ensureVisible(entry);
@@ -89,7 +91,8 @@ void main() {
     await tester.tap(find.text('保存'));
     await tester.pumpAndSettle();
     final plan = (await container.read(devicePlansProvider.future)).single;
-    expect(plan.at, DateTime(2027, 2, 10, 18, 30));
+    expect(plan.at, at);
+    expect(plan.body, contains('勉強会'));
     expect(plan.link, 'https://example.test/notes/p1');
 
     await tester.tap(find.widgetWithText(TextButton, '閉じる'));
@@ -97,6 +100,13 @@ void main() {
     container.read(routerProvider).push(Routes.bookmarks);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('bookmarks.devicePlans')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('devicePlans.months')));
+    await tester.pumpAndSettle();
+    final date = find.byKey(ValueKey('devicePlans.month.day.${at.year}-${at.month}-${at.day}'));
+    await tester.ensureVisible(date);
+    await tester.pumpAndSettle();
+    await tester.tap(date);
     await tester.pumpAndSettle();
     expect(find.byKey(ValueKey('devicePlans.entry.${plan.id}')), findsOneWidget);
   });

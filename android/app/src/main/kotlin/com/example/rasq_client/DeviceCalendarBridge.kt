@@ -37,7 +37,7 @@ internal class DeviceCalendarBridge(private val activity: Activity, messenger: B
     }
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method != "add" && call.method != "remove") {
+        if (call.method !in setOf("add", "update", "remove")) {
             result.notImplemented()
             return
         }
@@ -68,12 +68,20 @@ internal class DeviceCalendarBridge(private val activity: Activity, messenger: B
         }
         try {
             val marker = "RASQ plan: $planId"
-            if (call.method == "remove") {
-                val id = call.argument<String>("eventId")?.toLongOrNull()
-                if (id != null) remove(id, marker)
-                result.success(null)
-            } else {
-                result.success(add(call, marker))
+            val id = call.argument<String>("eventId")?.toLongOrNull()
+            val resolver = activity.contentResolver
+            val owned = id?.let { ownedEvent(it, marker) }
+            when (call.method) {
+                "remove" -> {
+                    if (owned != null) resolver.delete(owned, null, null)
+                    result.success(null)
+                }
+                "update" -> {
+                    val uri = checkNotNull(owned)
+                    check(resolver.update(uri, eventValues(call), null, null) == 1)
+                    result.success(id.toString())
+                }
+                else -> result.success(add(call, marker))
             }
         } catch (_: SecurityException) {
             result.error("calendar_permission", null, null)
@@ -82,13 +90,12 @@ internal class DeviceCalendarBridge(private val activity: Activity, messenger: B
         }
     }
 
-    private fun remove(id: Long, marker: String) {
-        val resolver = activity.contentResolver
+    private fun ownedEvent(id: Long, marker: String): android.net.Uri? {
         val uri = ContentUris.withAppendedId(Events.CONTENT_URI, id)
-        val owned = resolver.query(uri, arrayOf(Events.DESCRIPTION), null, null, null)?.use { cursor ->
+        val owned = activity.contentResolver.query(uri, arrayOf(Events.DESCRIPTION), null, null, null)?.use { cursor ->
             cursor.moveToFirst() && cursor.getString(0)?.lineSequence()?.lastOrNull() == marker
         } ?: false
-        if (owned) resolver.delete(uri, null, null)
+        return uri.takeIf { owned }
     }
 
     private fun writableCalendar(): Long? {
@@ -117,17 +124,21 @@ internal class DeviceCalendarBridge(private val activity: Activity, messenger: B
             if (cursor.moveToFirst()) return cursor.getLong(0).toString()
         }
         val calendar = checkNotNull(writableCalendar())
-        val start = checkNotNull(call.argument<Number>("start")).toLong()
-        val end = checkNotNull(call.argument<Number>("end")).toLong()
-        val values = ContentValues().apply {
+        val values = eventValues(call).apply {
             put(Events.CALENDAR_ID, calendar)
-            put(Events.TITLE, call.argument<String>("title"))
             put(Events.DESCRIPTION, listOfNotNull(call.argument<String>("link"), marker).joinToString("\n"))
-            put(Events.DTSTART, start)
-            put(Events.DTEND, end)
-            put(Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
         }
         val event = checkNotNull(resolver.insert(Events.CONTENT_URI, values))
         return ContentUris.parseId(event).toString()
+    }
+
+    private fun eventValues(call: MethodCall) = ContentValues().apply {
+        val start = checkNotNull(call.argument<Number>("start")).toLong()
+        val end = checkNotNull(call.argument<Number>("end")).toLong()
+        check(end > start)
+        put(Events.TITLE, call.argument<String>("title"))
+        put(Events.DTSTART, start)
+        put(Events.DTEND, end)
+        put(Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
     }
 }

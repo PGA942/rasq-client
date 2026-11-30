@@ -4303,7 +4303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicePlansCalendarHint =>
-      'Adds a one-hour event to the default calendar.';
+      'Adds the event to the default calendar.';
 
   @override
   String get devicePlansCheckDate =>
@@ -4339,6 +4339,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get devicePlansNotificationUnavailable =>
       'Could not schedule a reminder. Check your device notification settings.';
+
+  @override
+  String get devicePlansToday => 'Today';
+
+  @override
+  String get devicePlansMonths => 'Multi-month calendar';
+
+  @override
+  String get devicePlansPreviousWeek => 'Previous week';
+
+  @override
+  String get devicePlansNextWeek => 'Next week';
+
+  @override
+  String get devicePlansPreviousDay => 'Previous day';
+
+  @override
+  String get devicePlansNextDay => 'Next day';
+
+  @override
+  String get devicePlansPreviousMonths => 'Previous six months';
+
+  @override
+  String get devicePlansNextMonths => 'Next six months';
+
+  @override
+  String get devicePlansAdjust => 'Adjust plan';
+
+  @override
+  String get devicePlansStart => 'Starts';
+
+  @override
+  String get devicePlansEnd => 'Ends';
+
+  @override
+  String get devicePlansBody => 'Description';
+
+  @override
+  String get devicePlansEndAfterStart => 'Choose an end time after the start.';
 
   @override
   String get dmRoomSettings => 'Settings for this DM';

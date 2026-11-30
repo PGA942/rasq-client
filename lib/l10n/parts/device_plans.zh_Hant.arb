@@ -9,7 +9,7 @@
   "devicePlansAstell": "ASTell 房間行程",
   "devicePlansNotification": "裝置定時提醒",
   "devicePlansCalendar": "裝置行事曆",
-  "devicePlansCalendarHint": "以一小時的行程新增至預設行事曆。",
+  "devicePlansCalendarHint": "將行程新增至預設行事曆。",
   "devicePlansCheckDate": "儲存前請確認建議的日期和時間。",
   "devicePlansClose": "關閉",
   "devicePlansSave": "儲存",
@@ -19,5 +19,18 @@
   "devicePlansFutureRequired": "請為提醒選擇未來的日期和時間。",
   "devicePlansCalendarPermission": "請在裝置設定中允許存取行事曆。",
   "devicePlansCalendarUnavailable": "無法更新行事曆。請確認有可寫入的行事曆。",
-  "devicePlansNotificationUnavailable": "無法設定提醒。請檢查裝置的通知設定。"
+  "devicePlansNotificationUnavailable": "無法設定提醒。請檢查裝置的通知設定。",
+  "devicePlansToday": "今天",
+  "devicePlansMonths": "多月行事曆",
+  "devicePlansPreviousWeek": "上一週",
+  "devicePlansNextWeek": "下一週",
+  "devicePlansPreviousDay": "前一天",
+  "devicePlansNextDay": "後一天",
+  "devicePlansPreviousMonths": "前六個月",
+  "devicePlansNextMonths": "後六個月",
+  "devicePlansAdjust": "調整行程",
+  "devicePlansStart": "開始",
+  "devicePlansEnd": "結束",
+  "devicePlansBody": "內容",
+  "devicePlansEndAfterStart": "請選擇晚於開始的結束時間。"
 }

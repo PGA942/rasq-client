@@ -9,7 +9,7 @@
   "devicePlansAstell": "ASTell room plan",
   "devicePlansNotification": "Device reminder",
   "devicePlansCalendar": "Device calendar",
-  "devicePlansCalendarHint": "Adds a one-hour event to the default calendar.",
+  "devicePlansCalendarHint": "Adds the event to the default calendar.",
   "devicePlansCheckDate": "Review the suggested date and time before saving.",
   "devicePlansClose": "Close",
   "devicePlansSave": "Save",
@@ -19,5 +19,18 @@
   "devicePlansFutureRequired": "Choose a future date and time for the reminder.",
   "devicePlansCalendarPermission": "Allow calendar access in device settings.",
   "devicePlansCalendarUnavailable": "Could not update the calendar. Check that a writable calendar is available.",
-  "devicePlansNotificationUnavailable": "Could not schedule a reminder. Check your device notification settings."
+  "devicePlansNotificationUnavailable": "Could not schedule a reminder. Check your device notification settings.",
+  "devicePlansToday": "Today",
+  "devicePlansMonths": "Multi-month calendar",
+  "devicePlansPreviousWeek": "Previous week",
+  "devicePlansNextWeek": "Next week",
+  "devicePlansPreviousDay": "Previous day",
+  "devicePlansNextDay": "Next day",
+  "devicePlansPreviousMonths": "Previous six months",
+  "devicePlansNextMonths": "Next six months",
+  "devicePlansAdjust": "Adjust plan",
+  "devicePlansStart": "Starts",
+  "devicePlansEnd": "Ends",
+  "devicePlansBody": "Description",
+  "devicePlansEndAfterStart": "Choose an end time after the start."
 }

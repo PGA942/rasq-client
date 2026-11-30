@@ -70,7 +70,7 @@ import '../features/relational/relational_event_screen.dart';
 import '../features/web/web_column.dart';
 import '../features/web/web_login_settings_screen.dart';
 import '../features/bookmarks/bookmarks_screen.dart';
-import '../features/device_plans/device_plan_widgets.dart';
+import '../features/device_plans/device_plan_calendar.dart';
 import '../features/users/follow_requests_screen.dart';
 import '../features/users/follows_screen.dart';
 import '../features/users/user_page_screen.dart';

@@ -22,11 +22,13 @@ class DevicePlanDraft {
     required this.title,
     this.at,
     this.link,
+    this.body = '',
   });
 
   final String source;
   final String title;
   final DateTime? at;
+  final String body;
 
   /// Only a link that may be shared outside RASQ.
   final String? link;
@@ -42,18 +44,22 @@ class DevicePlan {
     this.link,
     this.notification = false,
     this.calendarId,
+    this.body = '',
+    this.endAt,
   });
 
   final String source;
   final String id;
   final String title;
   final DateTime at;
+  final DateTime? endAt;
+  final String body;
   final int notificationId;
   final String? link;
   final bool notification;
   final String? calendarId;
 
-  DateTime get end => at.add(const Duration(hours: 1));
+  DateTime get end => endAt ?? at.add(const Duration(hours: 1));
 
   DevicePlan withDestinations({
     required bool notification,
@@ -63,6 +69,8 @@ class DevicePlan {
     id: id,
     title: title,
     at: at,
+    endAt: endAt,
+    body: body,
     notificationId: notificationId,
     link: link,
     notification: notification,
@@ -74,6 +82,8 @@ class DevicePlan {
     'id': id,
     'title': title,
     'at': at.toUtc().toIso8601String(),
+    if (endAt != null) 'end': end.toUtc().toIso8601String(),
+    if (body.isNotEmpty) 'body': body,
     'notificationId': notificationId,
     'link': link,
     'notification': notification,
@@ -91,6 +101,11 @@ class DevicePlan {
     }) {
       final at = DateTime.tryParse(date)?.toLocal();
       if (at == null) return null;
+      final body = raw['body'];
+      final rawEnd = raw['end'];
+      final end = rawEnd is String
+          ? DateTime.tryParse(rawEnd)?.toLocal()
+          : null;
       final link = raw['link'];
       final calendarId = raw['calendarId'];
       return DevicePlan(
@@ -98,6 +113,8 @@ class DevicePlan {
         id: id,
         title: title,
         at: at,
+        endAt: end != null && end.isAfter(at) ? end : null,
+        body: body is String ? body : '',
         notificationId: notificationId,
         link: link is String ? link : null,
         notification: raw['notification'] == true,
@@ -110,6 +127,7 @@ class DevicePlan {
 
 abstract class DeviceCalendar {
   Future<String> add(DevicePlan plan);
+  Future<String> update(DevicePlan plan);
   Future<void> remove(DevicePlan plan);
 }
 
@@ -117,9 +135,15 @@ class _NativeCalendar implements DeviceCalendar {
   static const _channel = MethodChannel('rasq/device_calendar');
 
   @override
-  Future<String> add(DevicePlan plan) async {
-    final id = await _channel.invokeMethod<String>('add', {
+  Future<String> add(DevicePlan plan) => _write('add', plan);
+
+  @override
+  Future<String> update(DevicePlan plan) => _write('update', plan);
+
+  Future<String> _write(String method, DevicePlan plan) async {
+    final id = await _channel.invokeMethod<String>(method, {
       'id': plan.id,
+      'eventId': plan.calendarId,
       'title': plan.title,
       'link': plan.link,
       'start': plan.at.millisecondsSinceEpoch,
@@ -194,6 +218,7 @@ class DevicePlans extends AsyncNotifier<List<DevicePlan>> {
     DevicePlanDraft draft, {
     required String title,
     required DateTime at,
+    String? body,
   }) => _serial(() async {
     final current = await future;
     final existing = current
@@ -217,6 +242,7 @@ class DevicePlans extends AsyncNotifier<List<DevicePlan>> {
       id: id,
       title: newTitle,
       at: at.toLocal(),
+      body: body ?? draft.body,
       notificationId: notificationId,
       link: draft.link,
     );
@@ -224,25 +250,118 @@ class DevicePlans extends AsyncNotifier<List<DevicePlan>> {
     return plan;
   });
 
+  Future<void> edit(
+    String id, {
+    required String title,
+    required String body,
+    required DateTime at,
+    required DateTime end,
+  }) => _serial(() async {
+    final current = await future;
+    final previous = current.where((plan) => plan.id == id).firstOrNull;
+    if (previous == null) return;
+    final newTitle = title.trim();
+    if (newTitle.isEmpty) throw const DevicePlanException('title');
+    if (!end.isAfter(at)) throw const DevicePlanException('end');
+    final timingChanged = at != previous.at || end != previous.end;
+    final titleChanged = newTitle != previous.title;
+    if (!timingChanged && !titleChanged && body == previous.body) return;
+    final updateAlarm =
+        previous.notification &&
+        (at != previous.at || (titleChanged && at.isAfter(DateTime.now())));
+    if (updateAlarm && !at.isAfter(DateTime.now())) {
+      throw const DevicePlanException('past');
+    }
+
+    var next = DevicePlan(
+      source: previous.source,
+      id: id,
+      title: newTitle,
+      body: body,
+      at: at.toLocal(),
+      endAt: end.toLocal(),
+      notificationId: previous.notificationId,
+      link: previous.link,
+      notification: previous.notification,
+      calendarId: previous.calendarId,
+    );
+    final calendar = ref.read(deviceCalendarProvider);
+    final notifier = ref.read(localNotifierProvider);
+    var calendarChanged = false;
+    var alarmChanged = false;
+    try {
+      if (previous.calendarId != null && (timingChanged || titleChanged)) {
+        final newCalendarId = await calendar.update(next);
+        calendarChanged = true;
+        next = next.withDestinations(
+          notification: next.notification,
+          calendarId: newCalendarId,
+        );
+      }
+      if (updateAlarm) {
+        await _schedule(notifier, next);
+        alarmChanged = true;
+      }
+      await _replace(current, next);
+    } catch (_) {
+      if (calendarChanged) {
+        try {
+          final rollback = previous.withDestinations(
+            notification: previous.notification,
+            calendarId: next.calendarId,
+          );
+          final recoveredId = await calendar.update(rollback);
+          if (recoveredId != previous.calendarId) {
+            await _replace(
+              current,
+              previous.withDestinations(
+                notification: previous.notification,
+                calendarId: recoveredId,
+              ),
+            );
+          }
+        } catch (error) {
+          debugPrint('Device calendar rollback failed: ${error.runtimeType}');
+        }
+      }
+      if (alarmChanged) {
+        try {
+          if (previous.at.isAfter(DateTime.now())) {
+            await _schedule(notifier, previous);
+          } else {
+            await notifier.cancel(previous.notificationId);
+          }
+        } catch (error) {
+          debugPrint('Device reminder rollback failed: ${error.runtimeType}');
+        }
+      }
+      rethrow;
+    }
+  });
+
+  Future<void> _schedule(LocalNotifier notifier, DevicePlan plan) async {
+    if (!plan.at.isAfter(DateTime.now())) {
+      throw const DevicePlanException('past');
+    }
+    if (!await notifier.schedule(
+      id: plan.notificationId,
+      title: plan.title,
+      body: '',
+      at: plan.at,
+      payload: devicePlanNotificationPayload,
+      useAstellSound: plan.source.startsWith('astell:'),
+    )) {
+      throw const DevicePlanException('notification_unavailable');
+    }
+  }
+
   Future<void> setNotification(String id, bool enabled) => _serial(() async {
     final current = await future;
     final plan = current.where((record) => record.id == id).firstOrNull;
     if (plan == null || plan.notification == enabled) return;
     final notifier = ref.read(localNotifierProvider);
     if (enabled) {
-      if (!plan.at.isAfter(DateTime.now())) {
-        throw const DevicePlanException('past');
-      }
-      if (!await notifier.schedule(
-        id: plan.notificationId,
-        title: plan.title,
-        body: '',
-        at: plan.at,
-        payload: devicePlanNotificationPayload,
-        useAstellSound: plan.source.startsWith('astell:'),
-      )) {
-        throw const DevicePlanException('notification_unavailable');
-      }
+      await _schedule(notifier, plan);
     } else {
       await notifier.cancel(plan.notificationId, strict: true);
     }

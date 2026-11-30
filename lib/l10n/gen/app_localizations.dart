@@ -6753,7 +6753,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicePlansCalendarHint.
   ///
   /// In ja, this message translates to:
-  /// **'既定のカレンダーに1時間の予定として追加します'**
+  /// **'端末の既定カレンダーに登録します'**
   String get devicePlansCalendarHint;
 
   /// No description provided for @devicePlansCheckDate.
@@ -6815,6 +6815,84 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'時刻通知を登録できませんでした。端末の通知設定を確認してください'**
   String get devicePlansNotificationUnavailable;
+
+  /// No description provided for @devicePlansToday.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日'**
+  String get devicePlansToday;
+
+  /// No description provided for @devicePlansMonths.
+  ///
+  /// In ja, this message translates to:
+  /// **'複数月カレンダー'**
+  String get devicePlansMonths;
+
+  /// No description provided for @devicePlansPreviousWeek.
+  ///
+  /// In ja, this message translates to:
+  /// **'前の週'**
+  String get devicePlansPreviousWeek;
+
+  /// No description provided for @devicePlansNextWeek.
+  ///
+  /// In ja, this message translates to:
+  /// **'次の週'**
+  String get devicePlansNextWeek;
+
+  /// No description provided for @devicePlansPreviousDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'前の日'**
+  String get devicePlansPreviousDay;
+
+  /// No description provided for @devicePlansNextDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'次の日'**
+  String get devicePlansNextDay;
+
+  /// No description provided for @devicePlansPreviousMonths.
+  ///
+  /// In ja, this message translates to:
+  /// **'前の6か月'**
+  String get devicePlansPreviousMonths;
+
+  /// No description provided for @devicePlansNextMonths.
+  ///
+  /// In ja, this message translates to:
+  /// **'次の6か月'**
+  String get devicePlansNextMonths;
+
+  /// No description provided for @devicePlansAdjust.
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を調節'**
+  String get devicePlansAdjust;
+
+  /// No description provided for @devicePlansStart.
+  ///
+  /// In ja, this message translates to:
+  /// **'開始'**
+  String get devicePlansStart;
+
+  /// No description provided for @devicePlansEnd.
+  ///
+  /// In ja, this message translates to:
+  /// **'終了'**
+  String get devicePlansEnd;
+
+  /// No description provided for @devicePlansBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'本文'**
+  String get devicePlansBody;
+
+  /// No description provided for @devicePlansEndAfterStart.
+  ///
+  /// In ja, this message translates to:
+  /// **'終了は開始より後の日時を選んでください'**
+  String get devicePlansEndAfterStart;
 
   /// DM のルームの画面の歯車のボタンのツールチップ(このルームだけの表示の設定)
   ///

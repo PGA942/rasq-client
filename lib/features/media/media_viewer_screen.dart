@@ -18,6 +18,7 @@ import '../../backend/rasq_account_page_api.dart';
 import '../home/action_bar_config.dart';
 import '../home/action_bundle_fow.dart';
 import 'fow_avoid.dart';
+import 'viewer_action_panel.dart';
 import 'media_reveal.dart';
 import '../settings/safety.dart';
 import '../home/plugin_actions.dart';
@@ -29,6 +30,8 @@ import 'video_player.dart';
 import 'native_video_pip.dart';
 import 'viewer_plugin_overlay.dart';
 import 'viewer_sequence.dart';
+
+export 'viewer_action_panel.dart' show viewerFowCollapsedFactor, viewerFowExpandedFactor, viewerFowMaxWidth;
 
 /// 全画面表示(画像/動画/音声): 黒背景、PageView、戻る/…。
 /// 下側はダークモードの FOW (D-202、D-326 で下側**中央**・最大 600px): 動画の操作(左にシークバー、右にボタン類)/
@@ -56,12 +59,7 @@ class MediaViewerScreen extends ConsumerStatefulWidget {
 }
 
 const viewerFowId = 'fow.viewer';
-const viewerFowCollapsedFactor = 0.2;
-const viewerFowExpandedFactor = 0.7;
 const viewerPanelKey = ValueKey('viewer.panel');
-
-/// 下側の FOW の最大幅 (D-326): 幅の広い画面では下側**中央**に置く(狭い画面はカラムいっぱい)。
-const viewerFowMaxWidth = 600.0;
 
 /// FOW の逆サイドに必ず残すメディアの空き (D-326)。これを切るぶんは FOW と重なる(消えるよりまし)。
 const viewerMinFreeSpace = 120.0;
@@ -191,15 +189,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
     final screenH = MediaQuery.sizeOf(context).height;
     final max = screenH > 0 ? ((screenH - viewerHeaderBottom(context) - RasqSpacing.sm) / screenH).clamp(0.3, 0.92) : 0.92;
     final expanded = math.min(viewerFowExpandedFactor, max);
-    final spec = FowSpec(
-      initialHeightFactor: viewerFowCollapsedFactor,
-      minHeightFactor: 0.08,
-      maxHeightFactor: max,
-      heightStops: [viewerFowCollapsedFactor, expanded],
-      freeAboveStops: true,
-      theme: (_) => RasqTheme.dark(),
-      maxWidth: viewerFowMaxWidth, // 下側中央 (D-326)
-    );
+    final spec = viewerActionPanelSpec(expanded: expanded, maximum: max, theme: (_) => RasqTheme.dark());
     spec.heightFactor.addListener(_syncBarrier);
     // FOW の伸び縮み / 移動に追従 (D-326)。
     for (final l in _geometryOf(spec)) {
@@ -980,12 +970,11 @@ class _ViewerPanelState extends ConsumerState<_ViewerPanel> {
         onAction: (a, {args = const {}}) => notifier.perform(post, a, args: args),
         onTap: () => context.pushPost(post),
         hideMedia: true,
-        actionBarAbove: (bar) => Column(key: _topKey, mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (bar != null) KeyedSubtree(key: viewerPanelBarKey, child: bar),
-          // 動画 / 音声の操作 (D-201 → D-202、音声は D-326): 左にシークバー、右にボタン類(小画面では下の行)。
-          if (controls) Padding(padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.sm), child: VideoControls(session: widget.sessionOf(i))),
-          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
-        ]),
+        actionBarAbove: (bar) => ViewerActionPanelTop(
+          key: _topKey,
+          actionBar: bar == null ? null : KeyedSubtree(key: viewerPanelBarKey, child: bar),
+          controls: controls ? VideoControls(session: widget.sessionOf(i)) : null,
+        ),
       ),
     ]);
   }
