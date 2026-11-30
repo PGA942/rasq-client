@@ -381,10 +381,16 @@ void main() {
     await tester.dragUntilVisible(find.text('連動投稿の届け方'), page, const Offset(0, -200));
     await tester.pumpAndSettle();
     expect(find.text('連動投稿の届け方'), findsOneWidget);
-    await tester.dragUntilVisible(find.textContaining('連動の絞り込み').first, page, const Offset(0, -200));
+    await tester.dragUntilVisible(find.textContaining('連動元のアカウント'), page, const Offset(0, -200));
     await tester.pumpAndSettle();
     expect(find.textContaining('連動元のアカウント'), findsOneWidget); // D-131
+    await tester.dragUntilVisible(find.textContaining('連動の絞り込み').first, page, const Offset(0, -200));
+    await tester.pumpAndSettle();
     expect(find.textContaining('連動の絞り込み'), findsWidgets); // D-131
+    // いちばん下に道具の並び替え (D-780)。
+    await tester.dragUntilVisible(find.byKey(const ValueKey('composer.toolReorder.list')), page, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('composer.toolReorder.camera')), findsOneWidget);
     // 戻るで 1 ページ前へ帰れる(最初のタップはコンポーザー FOW の
     // スクリムを閉じる)。
     await tester.tap(find.byTooltip('戻る'), warnIfMissed: false);
