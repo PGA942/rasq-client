@@ -924,9 +924,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeTextPluginTooltip': ['label', 'state'],
     'composeToolCamera': [],
     'composeToolCw': [],
+    'composeToolDecoration': [],
     'composeToolEmoji': [],
     'composeToolImage': [],
+    'composeToolOptions': [],
     'composeToolPoll': [],
+    'composeToolReorder': [],
+    'composeToolReorderHint': [],
+    'composeToolReorderReset': [],
+    'composeToolTextPlugins': [],
     'composeToolVideo': [],
     'composeUploading': ['index', 'total'],
     'composeVisibilityFollowers': [],
@@ -9236,13 +9242,31 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get composeToolCw => RasqLangOverride.text(localeName, domain, 'composeToolCw') ?? base.composeToolCw;
 
   @override
+  String get composeToolDecoration => RasqLangOverride.text(localeName, domain, 'composeToolDecoration') ?? base.composeToolDecoration;
+
+  @override
   String get composeToolEmoji => RasqLangOverride.text(localeName, domain, 'composeToolEmoji') ?? base.composeToolEmoji;
 
   @override
   String get composeToolImage => RasqLangOverride.text(localeName, domain, 'composeToolImage') ?? base.composeToolImage;
 
   @override
+  String get composeToolOptions => RasqLangOverride.text(localeName, domain, 'composeToolOptions') ?? base.composeToolOptions;
+
+  @override
   String get composeToolPoll => RasqLangOverride.text(localeName, domain, 'composeToolPoll') ?? base.composeToolPoll;
+
+  @override
+  String get composeToolReorder => RasqLangOverride.text(localeName, domain, 'composeToolReorder') ?? base.composeToolReorder;
+
+  @override
+  String get composeToolReorderHint => RasqLangOverride.text(localeName, domain, 'composeToolReorderHint') ?? base.composeToolReorderHint;
+
+  @override
+  String get composeToolReorderReset => RasqLangOverride.text(localeName, domain, 'composeToolReorderReset') ?? base.composeToolReorderReset;
+
+  @override
+  String get composeToolTextPlugins => RasqLangOverride.text(localeName, domain, 'composeToolTextPlugins') ?? base.composeToolTextPlugins;
 
   @override
   String get composeToolVideo => RasqLangOverride.text(localeName, domain, 'composeToolVideo') ?? base.composeToolVideo;

@@ -3012,6 +3012,30 @@
   "composeToolCw": "隠す(注釈)",
   "composeToolPoll": "投票",
   "composeToolEmoji": "絵文字",
+  "composeToolReorder": "道具の並び替え",
+  "@composeToolReorder": {
+    "description": "コンポーザーのツールバーの最後のボタン: 道具の並びを変える FOW を開く(D-779)"
+  },
+  "composeToolReorderHint": "つまんで動かすと、ツールバーの並びが変わります",
+  "@composeToolReorderHint": {
+    "description": "道具の並び替えの FOW の説明(D-779)"
+  },
+  "composeToolReorderReset": "元の並びに戻す",
+  "@composeToolReorderReset": {
+    "description": "道具の並び替えの FOW のボタン(D-779)"
+  },
+  "composeToolTextPlugins": "テキスト加工プラグイン",
+  "@composeToolTextPlugins": {
+    "description": "道具の並び替えの項目: テキスト加工プラグインのボタンの並び(D-779)"
+  },
+  "composeToolDecoration": "MFM / Markdown",
+  "@composeToolDecoration": {
+    "description": "道具の並び替えの項目: 装飾のピッカー(D-779)"
+  },
+  "composeToolOptions": "投稿のオプション(公開範囲など)",
+  "@composeToolOptions": {
+    "description": "道具の並び替えの項目: 公開範囲などのオプション(D-779)"
+  },
   "composeSendReply": "返信",
   "@composeSendReply": {
     "description": "送信ボタン(返信のとき)"

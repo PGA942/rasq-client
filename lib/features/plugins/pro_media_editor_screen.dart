@@ -41,7 +41,8 @@ import '../../l10n/l10n.dart';
 import 'media_filter.dart';
 import 'media_filter_fow.dart';
 import 'media_object_fow.dart';
-import '../media/exedit/exedit_export.dart' show exEditCompositeSequence;
+import '../media/exedit/exedit_export.dart' show exEditCompositeSequence, exEditLog, exEditLogFile;
+import '../media/foreground_retry.dart';
 import 'media_plugin_panel.dart';
 import 'pro_video_export.dart';
 import 'slot_plugins.dart';
@@ -785,6 +786,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       // 下の FOW(コンポーザー等)は退避 (D-174): エディターの前に出ないように。State は保持される。
       _overlay.setFowSuspend(_suspendAll);
     });
+    // 書き出しの記録 (D-765 / D-778): 音声の変換も ExEdit と同じ exedit_export.log へ。
+    unawaited(getTemporaryDirectory().then((d) => exEditLogFile ??= File('${d.path}/exedit_export.log'), onError: (_) => null));
     if (_isVideo) _initVideo();
   }
 
@@ -802,7 +805,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         _audioFile = f;
         _vizConfig = AudioVisualizerConfig.decode(await ref.read(sessionStorageProvider).read(audioVisualizerStorageKey));
         final video = await (_vizBuild = _buildVisualizer());
-        if (video == null) return;
+        // 渡したあと (D-746 / D-778) はコンポーザーが受け取る: 閉じた画面で再生器を開かない(受け取った側がファイルを消す)。
+        if (video == null || !mounted) return;
         f = video;
       }
       _videoFile = f;
@@ -1131,7 +1135,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
             try {
               sub = data.progressStream.listen((e) => onProgress(e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
             } catch (_) {}
-            var bytes = await pve.ProVideoEditor.instance.renderVideo(data);
+            var bytes = await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: exEditLog);
             if (cancel.cancelled) throw const MediaExportCancelled();
             if (useOverlay) {
               await sub?.cancel();
@@ -1158,7 +1162,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         } catch (_) {
           progress = null; // 進み具合が取れない端末でも書き出しは続ける
         }
-        bytes = await pve.ProVideoEditor.instance.renderVideo(data);
+        bytes = await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: exEditLog);
       } finally {
         await progress?.cancel();
       }
@@ -1274,7 +1278,15 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     if (f != null) _deleteQuietly(f);
     final a = _audioFile;
     if (a != null) _deleteQuietly(a);
-    _avatar?.dispose();
+    // 渡した変換 (D-746) が左の絵にアイコンを使っている間は、終わるまで残す (D-778: 閉じたあとの仕上げで、捨てた絵を描いて
+    // 失敗していた)。
+    final avatar = _avatar;
+    final build = _vizBuild;
+    if (_handedOff && build != null) {
+      unawaited(build.then((_) => avatar?.dispose(), onError: (_) => avatar?.dispose()));
+    } else {
+      avatar?.dispose();
+    }
     for (final id in _objectPlayerHolders.keys.toList()) {
       _disposeObjectPlayer(id);
     }

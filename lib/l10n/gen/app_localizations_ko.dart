@@ -2853,6 +2853,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeToolEmoji => '이모지';
 
   @override
+  String get composeToolReorder => '도구 순서 바꾸기';
+
+  @override
+  String get composeToolReorderHint => '끌어서 툴바 순서를 바꿉니다';
+
+  @override
+  String get composeToolReorderReset => '원래 순서로';
+
+  @override
+  String get composeToolTextPlugins => '텍스트 가공 플러그인';
+
+  @override
+  String get composeToolDecoration => 'MFM / Markdown';
+
+  @override
+  String get composeToolOptions => '게시 옵션(공개 범위 등)';
+
+  @override
   String get composeSendReply => '답글';
 
   @override
