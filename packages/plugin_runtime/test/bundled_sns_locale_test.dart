@@ -28,6 +28,12 @@ void main() {
 
   const bundled = ['misskey_wasm_sample.wasm', 'mastodon_wasm.wasm', 'bluesky_wasm.wasm', 'mixi2_wasm.wasm'];
 
+  test('同梱の Bluesky がギャラリーの上限を知らせる', () {
+    final c = load('bluesky_wasm.wasm');
+    addTearDown(c.dispose);
+    expect(value(c.invoke('sns.capabilities'))['maxPostAttachments'], 10);
+  });
+
   for (final asset in bundled) {
     test('$asset: 表の無い言語は ja と同じ宣言、en は訳(設定ページ / アクション / TL)', () {
       final c = load(asset);

@@ -46,6 +46,8 @@ class DevicePlan {
     this.calendarId,
     this.body = '',
     this.endAt,
+    this.calendarPending = false,
+    this.notificationPending = false,
   });
 
   final String source;
@@ -58,12 +60,16 @@ class DevicePlan {
   final String? link;
   final bool notification;
   final String? calendarId;
+  final bool calendarPending;
+  final bool notificationPending;
 
   DateTime get end => endAt ?? at.add(const Duration(hours: 1));
 
   DevicePlan withDestinations({
     required bool notification,
     required String? calendarId,
+    bool? calendarPending,
+    bool? notificationPending,
   }) => DevicePlan(
     source: source,
     id: id,
@@ -75,6 +81,10 @@ class DevicePlan {
     link: link,
     notification: notification,
     calendarId: calendarId,
+    calendarPending:
+        calendarId != null && (calendarPending ?? this.calendarPending),
+    notificationPending:
+        notification && (notificationPending ?? this.notificationPending),
   );
 
   Map<String, Object?> toJson() => {
@@ -88,6 +98,8 @@ class DevicePlan {
     'link': link,
     'notification': notification,
     'calendarId': calendarId,
+    if (calendarPending) 'calendarPending': true,
+    if (notificationPending) 'notificationPending': true,
   };
 
   static DevicePlan? fromJson(Object? raw) {
@@ -119,6 +131,9 @@ class DevicePlan {
         link: link is String ? link : null,
         notification: raw['notification'] == true,
         calendarId: calendarId is String ? calendarId : null,
+        calendarPending: calendarId is String && raw['calendarPending'] == true,
+        notificationPending:
+            raw['notification'] == true && raw['notificationPending'] == true,
       );
     }
     return null;
@@ -250,7 +265,9 @@ class DevicePlans extends AsyncNotifier<List<DevicePlan>> {
     return plan;
   });
 
-  Future<void> edit(
+  /// Save the RASQ copy before asking the OS to update its registrations.
+  /// Failed registrations remain marked for retry, independently of each other.
+  Future<List<Object>> edit(
     String id, {
     required String title,
     required String body,
@@ -259,20 +276,14 @@ class DevicePlans extends AsyncNotifier<List<DevicePlan>> {
   }) => _serial(() async {
     final current = await future;
     final previous = current.where((plan) => plan.id == id).firstOrNull;
-    if (previous == null) return;
+    if (previous == null) return const [];
     final newTitle = title.trim();
     if (newTitle.isEmpty) throw const DevicePlanException('title');
     if (!end.isAfter(at)) throw const DevicePlanException('end');
-    final timingChanged = at != previous.at || end != previous.end;
+    final startChanged = at != previous.at;
+    final timingChanged = startChanged || end != previous.end;
     final titleChanged = newTitle != previous.title;
-    if (!timingChanged && !titleChanged && body == previous.body) return;
-    final updateAlarm =
-        previous.notification &&
-        (at != previous.at || (titleChanged && at.isAfter(DateTime.now())));
-    if (updateAlarm && !at.isAfter(DateTime.now())) {
-      throw const DevicePlanException('past');
-    }
-
+    final edited = timingChanged || titleChanged || body != previous.body;
     var next = DevicePlan(
       source: previous.source,
       id: id,
@@ -284,59 +295,50 @@ class DevicePlans extends AsyncNotifier<List<DevicePlan>> {
       link: previous.link,
       notification: previous.notification,
       calendarId: previous.calendarId,
+      calendarPending:
+          previous.calendarPending ||
+          (previous.calendarId != null && (timingChanged || titleChanged)),
+      notificationPending:
+          previous.notificationPending ||
+          (previous.notification &&
+              (startChanged || (titleChanged && at.isAfter(DateTime.now())))),
     );
-    final calendar = ref.read(deviceCalendarProvider);
-    final notifier = ref.read(localNotifierProvider);
-    var calendarChanged = false;
-    var alarmChanged = false;
-    try {
-      if (previous.calendarId != null && (timingChanged || titleChanged)) {
-        final newCalendarId = await calendar.update(next);
-        calendarChanged = true;
+    if (edited) await _replace(current, next);
+    if (!next.calendarPending && !next.notificationPending) return const [];
+
+    final errors = <Object>[];
+    if (next.calendarPending) {
+      try {
+        final calendarId = await ref.read(deviceCalendarProvider).update(next);
         next = next.withDestinations(
           notification: next.notification,
-          calendarId: newCalendarId,
+          calendarId: calendarId,
+          calendarPending: false,
         );
+      } catch (error) {
+        errors.add(error);
       }
-      if (updateAlarm) {
-        await _schedule(notifier, next);
-        alarmChanged = true;
-      }
-      await _replace(current, next);
-    } catch (_) {
-      if (calendarChanged) {
-        try {
-          final rollback = previous.withDestinations(
-            notification: previous.notification,
-            calendarId: next.calendarId,
-          );
-          final recoveredId = await calendar.update(rollback);
-          if (recoveredId != previous.calendarId) {
-            await _replace(
-              current,
-              previous.withDestinations(
-                notification: previous.notification,
-                calendarId: recoveredId,
-              ),
-            );
-          }
-        } catch (error) {
-          debugPrint('Device calendar rollback failed: ${error.runtimeType}');
-        }
-      }
-      if (alarmChanged) {
-        try {
-          if (previous.at.isAfter(DateTime.now())) {
-            await _schedule(notifier, previous);
-          } else {
-            await notifier.cancel(previous.notificationId);
-          }
-        } catch (error) {
-          debugPrint('Device reminder rollback failed: ${error.runtimeType}');
-        }
-      }
-      rethrow;
     }
+    if (next.notificationPending) {
+      try {
+        final notifier = ref.read(localNotifierProvider);
+        final future = at.isAfter(DateTime.now());
+        if (future) {
+          await _schedule(notifier, next);
+        } else {
+          await notifier.cancel(next.notificationId, strict: true);
+        }
+        next = next.withDestinations(
+          notification: future,
+          calendarId: next.calendarId,
+          notificationPending: false,
+        );
+      } catch (error) {
+        errors.add(error);
+      }
+    }
+    await _replace(current, next);
+    return errors;
   });
 
   Future<void> _schedule(LocalNotifier notifier, DevicePlan plan) async {

@@ -69,9 +69,22 @@ class WasmSnsSession extends SnsSessionBase implements AchievementSession {
   /// `sns.capabilities` から受け取る。取れるまで(未実装プラグイン含む)は
   /// ホスト既定の 500 のまま。
   int? _maxPostLength;
+  int? _maxPostAttachments;
+  Future<void>? _postCapabilities;
 
   @override
   int get maxPostLength => _maxPostLength ?? super.maxPostLength;
+
+  @override
+  int get maxPostAttachments =>
+      _maxPostAttachments ?? super.maxPostAttachments;
+
+  @override
+  Future<void> ensurePostCapabilities() =>
+      _postCapabilities ??= loadCapabilities().catchError((Object _) {
+        // The existing fallback applies if the instance is temporarily unavailable.
+        _postCapabilities = null;
+      });
 
   /// `call("sns.capabilities")` → セッション単位の能力値。
   Future<void> loadCapabilities() async {
@@ -79,6 +92,10 @@ class WasmSnsSession extends SnsSessionBase implements AchievementSession {
       final value = await _call('sns.capabilities', const {});
       final max = (value['maxPostLength'] as num?)?.toInt();
       if (max != null && max > 0) _maxPostLength = max;
+      final attachments = value['maxPostAttachments'];
+      if (attachments is int && attachments >= 0) {
+        _maxPostAttachments = attachments;
+      }
     } on SnsApiException catch (e) {
       if (e.code.code != 'C01') rethrow; // 未実装は既定のまま
     }
@@ -178,9 +195,7 @@ class WasmSnsSession extends SnsSessionBase implements AchievementSession {
       try {
         await loadTimelines();
       } catch (_) {}
-      try {
-        await loadCapabilities();
-      } catch (_) {}
+      await ensurePostCapabilities();
     }
     final value = await _call('sns.timeline', {'kind': kind.id, 'limit': limit, 'cursor': ?cursor});
     final page = (value['page'] as Map? ?? const {}).cast<String, Object?>();

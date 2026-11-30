@@ -634,6 +634,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'communityTagWithdrawConfirmMessage': [],
     'communityTagWithdrawConfirmTitle': ['tag'],
     'composeAttachmentEdit': [],
+    'composeAttachmentLimit': ['max'],
     'composeAttachmentRemove': [],
     'composeAttachmentSensitive': [],
     'composeAttachmentUnsensitive': [],
@@ -1126,6 +1127,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'devicePlansCalendarUnavailable': [],
     'devicePlansCheckDate': [],
     'devicePlansClose': [],
+    'devicePlansDayOnly': [],
     'devicePlansDelete': [],
     'devicePlansEmpty': [],
     'devicePlansEnd': [],
@@ -1133,6 +1135,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'devicePlansError': [],
     'devicePlansFutureRequired': [],
     'devicePlansManage': [],
+    'devicePlansMarkdownHint': [],
     'devicePlansMonths': [],
     'devicePlansName': [],
     'devicePlansNextDay': [],
@@ -1141,14 +1144,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'devicePlansNotification': [],
     'devicePlansNotificationUnavailable': [],
     'devicePlansPost': [],
+    'devicePlansPreview': [],
     'devicePlansPreviousDay': [],
     'devicePlansPreviousMonths': [],
     'devicePlansPreviousWeek': [],
     'devicePlansSave': [],
+    'devicePlansSavedLocally': [],
     'devicePlansStart': [],
     'devicePlansTitle': [],
     'devicePlansTitleRequired': [],
     'devicePlansToday': [],
+    'devicePlansWeekAndDay': [],
     'dmEmptyHint': [],
     'dmEmptyTitle': [],
     'dmFollowingEmpty': [],
@@ -8434,6 +8440,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get composeAttachmentEdit => RasqLangOverride.text(localeName, domain, 'composeAttachmentEdit') ?? base.composeAttachmentEdit;
 
   @override
+  String composeAttachmentLimit(int max) => RasqLangOverride.text(localeName, domain, 'composeAttachmentLimit', {'max': max}) ?? base.composeAttachmentLimit(max);
+
+  @override
   String get composeAttachmentRemove => RasqLangOverride.text(localeName, domain, 'composeAttachmentRemove') ?? base.composeAttachmentRemove;
 
   @override
@@ -9910,6 +9919,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get devicePlansClose => RasqLangOverride.text(localeName, domain, 'devicePlansClose') ?? base.devicePlansClose;
 
   @override
+  String get devicePlansDayOnly => RasqLangOverride.text(localeName, domain, 'devicePlansDayOnly') ?? base.devicePlansDayOnly;
+
+  @override
   String get devicePlansDelete => RasqLangOverride.text(localeName, domain, 'devicePlansDelete') ?? base.devicePlansDelete;
 
   @override
@@ -9929,6 +9941,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get devicePlansManage => RasqLangOverride.text(localeName, domain, 'devicePlansManage') ?? base.devicePlansManage;
+
+  @override
+  String get devicePlansMarkdownHint => RasqLangOverride.text(localeName, domain, 'devicePlansMarkdownHint') ?? base.devicePlansMarkdownHint;
 
   @override
   String get devicePlansMonths => RasqLangOverride.text(localeName, domain, 'devicePlansMonths') ?? base.devicePlansMonths;
@@ -9955,6 +9970,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get devicePlansPost => RasqLangOverride.text(localeName, domain, 'devicePlansPost') ?? base.devicePlansPost;
 
   @override
+  String get devicePlansPreview => RasqLangOverride.text(localeName, domain, 'devicePlansPreview') ?? base.devicePlansPreview;
+
+  @override
   String get devicePlansPreviousDay => RasqLangOverride.text(localeName, domain, 'devicePlansPreviousDay') ?? base.devicePlansPreviousDay;
 
   @override
@@ -9967,6 +9985,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get devicePlansSave => RasqLangOverride.text(localeName, domain, 'devicePlansSave') ?? base.devicePlansSave;
 
   @override
+  String get devicePlansSavedLocally => RasqLangOverride.text(localeName, domain, 'devicePlansSavedLocally') ?? base.devicePlansSavedLocally;
+
+  @override
   String get devicePlansStart => RasqLangOverride.text(localeName, domain, 'devicePlansStart') ?? base.devicePlansStart;
 
   @override
@@ -9977,6 +9998,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get devicePlansToday => RasqLangOverride.text(localeName, domain, 'devicePlansToday') ?? base.devicePlansToday;
+
+  @override
+  String get devicePlansWeekAndDay => RasqLangOverride.text(localeName, domain, 'devicePlansWeekAndDay') ?? base.devicePlansWeekAndDay;
 
   @override
   String get dmEmptyHint => RasqLangOverride.text(localeName, domain, 'dmEmptyHint') ?? base.dmEmptyHint;

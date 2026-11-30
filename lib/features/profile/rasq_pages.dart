@@ -253,17 +253,26 @@ void scheduleRasqPageImageCleanup(WidgetRef ref) {
 /// ほか(続く行)は段落で、行内は [InlineSpans.parse](太字 / 斜体 / 打ち消し / コード / リンク / 引用 / メンション / ハッシュタグ /
 /// カスタム絵文字 / URL / HTML 風の MFM)。
 class RasqMarkdownView extends ConsumerWidget {
-  const RasqMarkdownView(this.markdown, {super.key, this.selectable = false});
+  const RasqMarkdownView(this.markdown, {super.key, this.selectable = false, this.linkBanners = false});
   final String markdown;
   final bool selectable;
+  final bool linkBanners;
 
   static final _heading = RegExp(r'^(#{1,3})\s+(.*)$');
   static final _bullet = RegExp(r'^\s*([-*+]|\d+\.)\s+(.*)$');
   static final _image = RegExp(r'^!\[([^\]]*)\]\((https?://[^\s)]+)\)\s*$');
   static final _rule = RegExp(r'^\s*(---+|\*\*\*+|___+)\s*$');
+  static final _banner = RegExp(r'^\[([^\]]+)\]\((https?://[^\s)]+)\)$');
+
+  static (String, Uri)? linkBanner(String line) {
+    final match = _banner.firstMatch(line.trim());
+    if (match == null) return null;
+    final uri = Uri.tryParse(match.group(2)!);
+    return uri == null || uri.host.isEmpty ? null : (match.group(1)!, uri);
+  }
 
   /// 段落 / 見出し / 箇条書きなどのブロックに分ける(テストでも使う)。
-  static List<({String kind, String text, String? extra})> blocks(String md) {
+  static List<({String kind, String text, String? extra})> blocks(String md, {bool linkBanners = false}) {
     final out = <({String kind, String text, String? extra})>[];
     final lines = const LineSplitter().convert(md);
     final para = <String>[];
@@ -294,7 +303,11 @@ class RasqMarkdownView extends ConsumerWidget {
       final h = _heading.firstMatch(l);
       final img = _image.firstMatch(l.trim());
       final b = _bullet.firstMatch(l);
-      if (h != null) {
+      final banner = linkBanners ? linkBanner(l) : null;
+      if (banner != null) {
+        flush();
+        out.add((kind: 'banner', text: banner.$1, extra: banner.$2.toString()));
+      } else if (h != null) {
         flush();
         out.add((kind: 'h${h.group(1)!.length}', text: h.group(2)!, extra: null));
       } else if (_rule.hasMatch(l)) {
@@ -327,7 +340,7 @@ class RasqMarkdownView extends ConsumerWidget {
           onHashtag: (tag) => context.pushTrend(tag),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (final b in blocks(markdown))
+      for (final b in blocks(markdown, linkBanners: linkBanners))
         Padding(
           padding: const EdgeInsets.symmetric(vertical: RasqSpacing.xs),
           child: switch (b.kind) {
@@ -335,6 +348,11 @@ class RasqMarkdownView extends ConsumerWidget {
             'h2' => RasqRichText(spans(b.text), style: RasqTypography.title.copyWith(fontSize: 19)),
             'h3' => RasqRichText(spans(b.text), style: RasqTypography.title),
             'hr' => const Divider(),
+            'banner' => RasqLinkBanner(
+                url: Uri.parse(b.extra!),
+                title: b.text,
+                onTap: () => launchUrl(Uri.parse(b.extra!), mode: LaunchMode.externalApplication),
+              ),
             'code' => Container(
                 padding: const EdgeInsets.all(RasqSpacing.sm),
                 decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(RasqSizes.radiusSm)),

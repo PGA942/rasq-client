@@ -32,5 +32,10 @@
   "devicePlansStart": "開始",
   "devicePlansEnd": "結束",
   "devicePlansBody": "內容",
-  "devicePlansEndAfterStart": "請選擇晚於開始的結束時間。"
+  "devicePlansEndAfterStart": "請選擇晚於開始的結束時間。",
+  "devicePlansWeekAndDay": "週檢視和日檢視",
+  "devicePlansDayOnly": "僅日檢視",
+  "devicePlansPreview": "預覽內文",
+  "devicePlansMarkdownHint": "單獨一行輸入 [標題](https://example.com) 可嵌入連結橫幅。",
+  "devicePlansSavedLocally": "已儲存至 RASQ。點選儲存可重試裝置同步。"
 }

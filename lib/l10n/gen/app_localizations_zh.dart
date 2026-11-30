@@ -2862,6 +2862,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeVisibilityPublicOnlySend => '公开发送';
 
   @override
+  String composeAttachmentLimit(int max) {
+    return '此发布目标最多允许 $max 个附件。';
+  }
+
+  @override
   String composeDropHint(int count) {
     return '松开即可添加(还可添加 $count 个)';
   }
@@ -4129,6 +4134,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get devicePlansEndAfterStart => '请选择晚于开始的结束时间。';
+
+  @override
+  String get devicePlansWeekAndDay => '周视图和日视图';
+
+  @override
+  String get devicePlansDayOnly => '仅日视图';
+
+  @override
+  String get devicePlansPreview => '预览正文';
+
+  @override
+  String get devicePlansMarkdownHint =>
+      '单独一行输入 [标题](https://example.com) 可嵌入链接横幅。';
+
+  @override
+  String get devicePlansSavedLocally => '已保存到 RASQ。点击保存可重试设备同步。';
 
   @override
   String get dmRoomSettings => '此私信的设置';
@@ -26197,6 +26218,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get composeVisibilityPublicOnlySend => '公開傳送';
 
   @override
+  String composeAttachmentLimit(int max) {
+    return '此發佈目的地最多允許 $max 個附件。';
+  }
+
+  @override
   String composeDropHint(int count) {
     return '放開即可加入(還可加入 $count 個)';
   }
@@ -27464,6 +27490,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get devicePlansEndAfterStart => '請選擇晚於開始的結束時間。';
+
+  @override
+  String get devicePlansWeekAndDay => '週檢視和日檢視';
+
+  @override
+  String get devicePlansDayOnly => '僅日檢視';
+
+  @override
+  String get devicePlansPreview => '預覽內文';
+
+  @override
+  String get devicePlansMarkdownHint =>
+      '單獨一行輸入 [標題](https://example.com) 可嵌入連結橫幅。';
+
+  @override
+  String get devicePlansSavedLocally => '已儲存至 RASQ。點選儲存可重試裝置同步。';
 
   @override
   String get dmRoomSettings => '此私訊的設定';

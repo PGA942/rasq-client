@@ -156,5 +156,6 @@
   "composeTargetUnavailable": "目前无法使用此账号（已被监护人禁用）",
   "composeVisibilityPublicOnlyTitle": "{sns} 无法选择公开范围",
   "composeVisibilityPublicOnlyBody": "此帖子将公开，任何人都能看到。要公开发送吗？",
-  "composeVisibilityPublicOnlySend": "公开发送"
+  "composeVisibilityPublicOnlySend": "公开发送",
+  "composeAttachmentLimit": "此发布目标最多允许 {max} 个附件。"
 }

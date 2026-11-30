@@ -180,6 +180,8 @@ abstract class SnsSession {
 
   // --- コンポーザー ---
   int get maxPostLength;
+  int get maxPostAttachments;
+  Future<void> ensurePostCapabilities();
   Future<MediaItem> uploadMedia(Uint8List bytes, String filename, {String? mimeType, bool sensitive = false, String? alt});
   Future<List<EmojiInfo>> customEmojis();
 
@@ -400,6 +402,10 @@ abstract class SnsSessionBase implements SnsSession {
   Future<Map<String, Object?>> settingsWrite(String area, String key, Object? value) => _unsupported('settingsWrite');
   @override
   int get maxPostLength => 500;
+  @override
+  int get maxPostAttachments => account.kind == SnsKind.misskey ? 16 : 4;
+  @override
+  Future<void> ensurePostCapabilities() async {}
   @override
   Future<MediaItem> uploadMedia(Uint8List bytes, String filename, {String? mimeType, bool sensitive = false, String? alt}) => _unsupported('uploadMedia');
   @override

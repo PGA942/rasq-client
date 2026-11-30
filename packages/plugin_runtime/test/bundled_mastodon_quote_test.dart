@@ -15,14 +15,20 @@ void main() {
   final author = {'id': 'u1', 'acct': 'author@remote.example', 'username': 'author', 'display_name': '書いた人'};
   final quoted = {'id': 'q1', 'url': quotedUrl, 'created_at': '2026-10-19T00:00:00Z', 'content': '<p>元の投稿</p>', 'account': author, 'media_attachments': []};
 
-  ({WasmSnsSession session, List<Map<String, Object?>> sent}) sessionOf({required int? apiVersion}) {
+  ({WasmSnsSession session, List<Map<String, Object?>> sent}) sessionOf({required int? apiVersion, int? attachments}) {
     final sent = <Map<String, Object?>>[];
     SyncFetchResponse ok(Object body) => SyncFetchResponse(status: 200, bodyText: jsonEncode(body));
     final env = RasqHostEnvironment(permissions: const {RasqPermissions.network, RasqPermissions.storageSafe}, fetchHosts: {host}, fetch: (req) {
       final path = req.url.path;
       if (req.method == 'GET') {
         if (path == '/api/v2/instance') {
-          return ok({'domain': host, 'version': apiVersion == null ? '4.4.3' : '4.5.0', 'api_versions': ?(apiVersion == null ? null : {'mastodon': apiVersion})});
+          return ok({
+            'domain': host,
+            'version': apiVersion == null ? '4.4.3' : '4.5.0',
+            'api_versions': ?(apiVersion == null ? null : {'mastodon': apiVersion}),
+            if (attachments != null)
+              'configuration': {'statuses': {'max_media_attachments': attachments}},
+          });
         }
         if (path == '/api/v1/statuses/q1') return ok(quoted);
         if (path == '/api/v1/timelines/home') {
@@ -51,6 +57,13 @@ void main() {
       sent: sent,
     );
   }
+
+  test('同梱の Mastodon が接続先の添付上限を知らせる', () async {
+    final s = sessionOf(apiVersion: 7, attachments: 8).session;
+    expect(s.maxPostAttachments, 4);
+    await s.ensurePostCapabilities();
+    expect(s.maxPostAttachments, 8);
+  });
 
   test('4.5+: quoted_status_id で引用し、戻りの投稿も引用を持つ', () async {
     final s = sessionOf(apiVersion: 7);

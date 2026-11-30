@@ -7,6 +7,7 @@ import '../../app/providers.dart' show overlayManagerProvider;
 import '../../l10n/l10n.dart';
 import '../../shell/third_column.dart' show fowColumnOf;
 import '../media/viewer_action_panel.dart';
+import '../profile/rasq_pages.dart' show RasqMarkdownView;
 import 'device_plan_widgets.dart' show devicePlanErrorLabel;
 import 'device_plans.dart';
 
@@ -52,6 +53,7 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
   late DateTime _start = widget.plan.at.toLocal();
   late DateTime _end = widget.plan.end.toLocal();
   bool _busy = false;
+  bool _preview = false;
   String? _error;
 
   @override
@@ -108,7 +110,6 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
   Future<void> _run(
     Future<void> Function() action, {
     bool close = false,
-    DateTime? revealDay,
   }) async {
     setState(() {
       _busy = true;
@@ -116,7 +117,7 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
     });
     try {
       await action();
-      if (mounted && close) widget.onClose(revealDay);
+      if (mounted && close) widget.onClose(null);
     } catch (error) {
       if (mounted) {
         setState(() => _error = devicePlanErrorLabel(context, error));
@@ -142,6 +143,7 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
         _body.text != stored.body ||
         _start != stored.at ||
         _end != stored.end;
+    final pending = stored.calendarPending || stored.notificationPending;
     final scheme = Theme.of(context).colorScheme;
     final material = MaterialLocalizations.of(context);
 
@@ -197,19 +199,32 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
                 IconButton(
                   key: const ValueKey('devicePlans.adjust.save'),
                   tooltip: l.devicePlansSave,
-                  onPressed: _busy || !dirty
+                  onPressed: _busy || !(dirty || pending)
                       ? null
-                      : () => _run(
-                          () => store.edit(
+                      : () => _run(() async {
+                          final errors = await store.edit(
                             stored.id,
                             title: _title.text,
                             body: _body.text,
                             at: _start,
                             end: _end,
-                          ),
-                          close: true,
-                          revealDay: _start,
-                        ),
+                          );
+                          if (!mounted) return;
+                          if (errors.isEmpty) {
+                            widget.onClose(_start);
+                          } else {
+                            setState(
+                              () => _error = [
+                                l.devicePlansSavedLocally,
+                                ...errors
+                                    .map(
+                                      (e) => devicePlanErrorLabel(context, e),
+                                    )
+                                    .toSet(),
+                              ].join('\n'),
+                            );
+                          }
+                        }),
                   icon: const Icon(Icons.save_outlined),
                 ),
                 if (devicePlanExportsSupported) ...[
@@ -259,6 +274,14 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
           ),
         ),
         if (_busy) const LinearProgressIndicator(),
+        if (_error != null || pending)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
+            child: Text(
+              _error ?? l.devicePlansSavedLocally,
+              style: TextStyle(color: scheme.error),
+            ),
+          ),
         Expanded(
           child: ListView(
             key: const ValueKey('devicePlans.adjust.fields'),
@@ -276,20 +299,34 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
               const SizedBox(height: RasqSpacing.sm),
               timeFields(label: l.devicePlansEnd, start: false, value: _end),
               const SizedBox(height: RasqSpacing.sm),
-              TextField(
-                key: const ValueKey('devicePlans.adjust.body'),
-                controller: _body,
-                enabled: !_busy,
-                minLines: 2,
-                maxLines: 5,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(labelText: l.devicePlansBody),
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: RasqSpacing.sm),
-                  child: Text(_error!, style: TextStyle(color: scheme.error)),
+              if (_preview)
+                RasqMarkdownView(_body.text, linkBanners: true)
+              else
+                TextField(
+                  key: const ValueKey('devicePlans.adjust.body'),
+                  controller: _body,
+                  enabled: !_busy,
+                  minLines: 2,
+                  maxLines: 5,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: l.devicePlansBody,
+                    helperText: l.devicePlansMarkdownHint,
+                    helperMaxLines: 3,
+                  ),
                 ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _preview = !_preview),
+                  icon: Icon(
+                    _preview ? Icons.edit_outlined : Icons.preview_outlined,
+                  ),
+                  label: Text(
+                    _preview ? l.devicePlansBody : l.devicePlansPreview,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

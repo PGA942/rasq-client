@@ -4729,6 +4729,12 @@ abstract class AppLocalizations {
   /// **'公開で送る'**
   String get composeVisibilityPublicOnlySend;
 
+  /// No description provided for @composeAttachmentLimit.
+  ///
+  /// In ja, this message translates to:
+  /// **'この投稿先の添付は {max} 件までです'**
+  String composeAttachmentLimit(int max);
+
   /// コンポーザーの上にメディアをドラッグしている間に出す案内。{count} = あと何件付けられるか。
   ///
   /// In ja, this message translates to:
@@ -6893,6 +6899,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'終了は開始より後の日時を選んでください'**
   String get devicePlansEndAfterStart;
+
+  /// No description provided for @devicePlansWeekAndDay.
+  ///
+  /// In ja, this message translates to:
+  /// **'週と日'**
+  String get devicePlansWeekAndDay;
+
+  /// No description provided for @devicePlansDayOnly.
+  ///
+  /// In ja, this message translates to:
+  /// **'日だけ'**
+  String get devicePlansDayOnly;
+
+  /// No description provided for @devicePlansPreview.
+  ///
+  /// In ja, this message translates to:
+  /// **'本文をプレビュー'**
+  String get devicePlansPreview;
+
+  /// No description provided for @devicePlansMarkdownHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'[タイトル](https://example.com) を1行に書くとリンクバナーになります'**
+  String get devicePlansMarkdownHint;
+
+  /// No description provided for @devicePlansSavedLocally.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ には保存しました。端末との同期は保存ボタンで再試行できます。'**
+  String get devicePlansSavedLocally;
 
   /// DM のルームの画面の歯車のボタンのツールチップ(このルームだけの表示の設定)
   ///
