@@ -346,5 +346,7 @@
   "vcTtsNotConfigured": "読み上げバックエンドが未設定です(CENTRAL_TTS_URL)",
   "@vcTtsNotConfigured": {"description": "読み上げを使えないとき(モック)"},
   "vcLoginRequired": "RASQ アカウントにログインしてください",
-  "@vcLoginRequired": {"description": "ログインせずにルームへ繋ごうとしたとき"}
+  "@vcLoginRequired": {"description": "ログインせずにルームへ繋ごうとしたとき"},
+  "vcMenuShareOutsidePost": "投稿以外で共有",
+  "vcMenuShareOutsidePostFailed": "共有画面を開けませんでした"
 }

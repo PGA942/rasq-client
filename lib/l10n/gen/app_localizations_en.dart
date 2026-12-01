@@ -4395,11 +4395,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicePlansMarkdownHint =>
-      'Put [Title](https://example.com) on its own line to embed a link banner.';
+      'Put a URL or [Title](https://example.com) on its own line to embed a preview.';
 
   @override
   String get devicePlansSavedLocally =>
       'Saved in RASQ. Use Save to retry device sync.';
+
+  @override
+  String get devicePlansSaved => 'The plan was saved in RASQ.';
 
   @override
   String get dmRoomSettings => 'Settings for this DM';
@@ -23885,6 +23888,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vcLoginRequired => 'Please log in to your RASQ account';
+
+  @override
+  String get vcMenuShareOutsidePost => 'Share outside a post';
+
+  @override
+  String get vcMenuShareOutsidePostFailed => 'Could not open the share sheet.';
 
   @override
   String vcCreateUninvite(String name) {

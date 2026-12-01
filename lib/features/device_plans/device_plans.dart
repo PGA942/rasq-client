@@ -18,14 +18,15 @@ const devicePlanNotificationPayload = 'rasq://device-plans';
 
 class DevicePlanDraft {
   const DevicePlanDraft({
-    required this.source,
+    this.source,
     required this.title,
     this.at,
     this.link,
     this.body = '',
   });
 
-  final String source;
+  /// A stable reference when adding from a post or room. Manual plans get their own ID.
+  final String? source;
   final String title;
   final DateTime? at;
   final String body;
@@ -233,6 +234,7 @@ class DevicePlans extends AsyncNotifier<List<DevicePlan>> {
     DevicePlanDraft draft, {
     required String title,
     required DateTime at,
+    DateTime? end,
     String? body,
   }) => _serial(() async {
     final current = await future;
@@ -242,6 +244,9 @@ class DevicePlans extends AsyncNotifier<List<DevicePlan>> {
     if (existing != null) return existing;
     final newTitle = title.trim();
     if (newTitle.isEmpty) throw const DevicePlanException('title');
+    if (end != null && !end.isAfter(at)) {
+      throw const DevicePlanException('end');
+    }
     final usedIds = {for (final plan in current) plan.notificationId};
     int notificationId;
     do {
@@ -253,10 +258,11 @@ class DevicePlans extends AsyncNotifier<List<DevicePlan>> {
       (_) => _random.nextInt(1 << 24).toRadixString(36).padLeft(5, '0'),
     ).join();
     final plan = DevicePlan(
-      source: draft.source,
+      source: draft.source ?? 'manual:$id',
       id: id,
       title: newTitle,
       at: at.toLocal(),
+      endAt: end?.toLocal(),
       body: body ?? draft.body,
       notificationId: notificationId,
       link: draft.link,

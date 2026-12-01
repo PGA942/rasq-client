@@ -10,8 +10,8 @@ import '../../app/fow_menu.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
 import '../../text/inline_spans.dart';
-import '../profile/rasq_pages.dart' show RasqMarkdownView;
 import 'device_plan_adjustment.dart';
+import 'device_plan_body.dart';
 import 'device_plan_widgets.dart' show devicePlanErrorLabel;
 import 'device_plans.dart';
 
@@ -24,6 +24,18 @@ DateTime _dayAsUtc(DateTime value) =>
 String _dayKey(DateTime value) => '${value.year}-${value.month}-${value.day}';
 
 bool _sameDay(DateTime a, DateTime b) => _day(a) == _day(b);
+
+DateTime _newPlanStart(DateTime day) {
+  final now = DateTime.now();
+  if (!_sameDay(day, now)) return DateTime(day.year, day.month, day.day, 9);
+  return DateTime(
+    now.year,
+    now.month,
+    now.day,
+    now.hour,
+    (now.minute ~/ 15 + 1) * 15,
+  );
+}
 
 bool _overlapsDay(DevicePlan plan, DateTime day) =>
     plan.at.isBefore(_day(day, 1)) && plan.end.isAfter(_day(day));
@@ -63,6 +75,7 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
   static const _initialPage = 200000;
   late final _anchor = _day(DateTime.now());
   late DateTime _selected = _anchor;
+  DateTime? _revealAt;
   final _pager = PageController(initialPage: _initialPage);
   bool _showWeek = true;
 
@@ -92,7 +105,10 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
   Future<void> _openMonths() async {
     final choice = await Navigator.of(context)
         .push<(_CalendarView?, DateTime?)>(
-          MaterialPageRoute(builder: (_) => _MonthsScreen(selected: _selected)),
+          MaterialPageRoute(
+            builder: (_) =>
+                _MonthsScreen(selected: _selected, onCreated: _reveal),
+          ),
         );
     if (!mounted || choice == null) return;
     final (view, day) = choice;
@@ -103,6 +119,20 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
   Future<void> _openPlan(DevicePlan plan) async {
     final day = await showDevicePlanAdjustment(context, ref, plan);
     if (mounted && day != null && _day(day) != _day(plan.at)) _select(day);
+  }
+
+  Future<void> _createPlan() async {
+    final date = await showDevicePlanCreation(
+      context,
+      ref,
+      initialStart: _newPlanStart(_selected),
+    );
+    if (mounted && date != null) _reveal(date);
+  }
+
+  void _reveal(DateTime date) {
+    _select(date);
+    setState(() => _revealAt = date);
   }
 
   Future<void> _resizePlan(
@@ -158,6 +188,9 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
     final l = context.l10n;
     final plans = ref.watch(devicePlansProvider);
     return Scaffold(
+      floatingActionButton: plans.hasValue
+          ? _AddPlanButton(onPressed: _createPlan)
+          : null,
       appBar: RasqPageHeader(
         title: l.devicePlansTitle,
         actions: [
@@ -212,6 +245,7 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
                       return _DayTimeline(
                         key: ValueKey('devicePlans.day.${_dayKey(day)}'),
                         day: day,
+                        revealAt: _revealAt,
                         plans: [
                           for (final plan in items)
                             if (_overlapsDay(plan, day)) plan,
@@ -246,6 +280,20 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
       ),
     );
   }
+}
+
+class _AddPlanButton extends StatelessWidget {
+  const _AddPlanButton({required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => FloatingActionButton(
+    key: const ValueKey('devicePlans.add'),
+    heroTag: null,
+    tooltip: context.l10n.devicePlansAdd,
+    onPressed: onPressed,
+    child: const Icon(Icons.add),
+  );
 }
 
 class _CalendarHeading extends StatelessWidget {
@@ -537,12 +585,14 @@ class _DayTimeline extends StatefulWidget {
   const _DayTimeline({
     super.key,
     required this.day,
+    this.revealAt,
     required this.plans,
     required this.onOpen,
     required this.onResize,
   });
 
   final DateTime day;
+  final DateTime? revealAt;
   final List<DevicePlan> plans;
   final ValueChanged<DevicePlan> onOpen;
   final Future<void> Function(DevicePlan, DateTime, DateTime) onResize;
@@ -620,8 +670,30 @@ class _DayTimelineState extends State<_DayTimeline> {
     final starts = widget.plans.map(
       (p) => p.at.difference(widget.day).inMinutes,
     );
-    final first = starts.isEmpty ? 8 * 60 : starts.reduce(math.min) - 30;
+    final reveal = widget.revealAt;
+    final first = reveal != null && _sameDay(reveal, widget.day)
+        ? reveal.difference(widget.day).inMinutes - 30
+        : starts.isEmpty
+        ? 8 * 60
+        : starts.reduce(math.min) - 30;
     return (first.clamp(0, 24 * 60) * _hourHeight / 60).toDouble();
+  }
+
+  @override
+  void didUpdateWidget(covariant _DayTimeline oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final reveal = widget.revealAt;
+    if (reveal == null ||
+        reveal == oldWidget.revealAt ||
+        !_sameDay(reveal, widget.day)) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.revealAt != reveal || !_scroll.hasClients) return;
+      _scroll.jumpTo(
+        _initialOffset().clamp(0.0, _scroll.position.maxScrollExtent),
+      );
+    });
   }
 
   @override
@@ -646,7 +718,7 @@ class _DayTimelineState extends State<_DayTimeline> {
       key: ValueKey('devicePlans.timeline.${_dayKey(day)}'),
       controller: _scroll,
       child: Padding(
-        padding: const EdgeInsets.only(top: 6, bottom: 8, right: 8),
+        padding: const EdgeInsets.only(top: 6, bottom: 80, right: 8),
         child: SizedBox(
           height: height,
           child: LayoutBuilder(
@@ -862,7 +934,7 @@ class _PlanTile extends StatelessWidget {
     final bodyStyle = RasqTypography.caption.copyWith(
       color: scheme.onSurfaceVariant,
     );
-    final blocks = RasqMarkdownView.blocks(plan.body, linkBanners: true);
+    final blocks = devicePlanBodyBlocks(plan.body);
     final preview = blocks.where((b) => b.kind != 'hr').firstOrNull;
     final banner = blocks.where((b) => b.kind == 'banner').firstOrNull;
     final times = '${_time(context, plan.at)} – ${_time(context, plan.end)}';
@@ -966,7 +1038,9 @@ class _PlanTile extends StatelessWidget {
                                 if (showBanner)
                                   RasqLinkBanner(
                                     url: Uri.parse(banner.extra!),
-                                    title: banner.text,
+                                    title: banner.text.isEmpty
+                                        ? null
+                                        : banner.text,
                                     compact: true,
                                   ),
                               ],
@@ -987,9 +1061,10 @@ class _PlanTile extends StatelessWidget {
 }
 
 class _MonthsScreen extends ConsumerStatefulWidget {
-  const _MonthsScreen({required this.selected});
+  const _MonthsScreen({required this.selected, required this.onCreated});
 
   final DateTime selected;
+  final ValueChanged<DateTime> onCreated;
 
   @override
   ConsumerState<_MonthsScreen> createState() => _MonthsScreenState();
@@ -1020,6 +1095,23 @@ class _MonthsScreenState extends ConsumerState<_MonthsScreen> {
     }
   }
 
+  Future<void> _createPlan() async {
+    final last = DateTime(_first.year, _first.month + _months);
+    final selected = widget.selected;
+    final day = selected.isBefore(_first) || !selected.isBefore(last)
+        ? _first
+        : selected;
+    final date = await showDevicePlanCreation(
+      context,
+      ref,
+      initialStart: _newPlanStart(day),
+    );
+    if (mounted && date != null) {
+      Navigator.of(context).pop();
+      widget.onCreated(date);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -1027,6 +1119,7 @@ class _MonthsScreenState extends ConsumerState<_MonthsScreen> {
     final plans = ref.watch(devicePlansProvider).value ?? const <DevicePlan>[];
     final last = DateTime(_first.year, _first.month + _months - 1);
     return Scaffold(
+      floatingActionButton: _AddPlanButton(onPressed: _createPlan),
       appBar: RasqPageHeader(
         title: l.devicePlansMonths,
         onBack: () => Navigator.of(context).pop(),
@@ -1051,7 +1144,7 @@ class _MonthsScreenState extends ConsumerState<_MonthsScreen> {
                 return SingleChildScrollView(
                   key: const ValueKey('devicePlans.monthRange'),
                   controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
                   child: Wrap(
                     spacing: 16,
                     runSpacing: 18,

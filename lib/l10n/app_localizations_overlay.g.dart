@@ -1149,6 +1149,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'devicePlansPreviousMonths': [],
     'devicePlansPreviousWeek': [],
     'devicePlansSave': [],
+    'devicePlansSaved': [],
     'devicePlansSavedLocally': [],
     'devicePlansStart': [],
     'devicePlansTitle': [],
@@ -6271,6 +6272,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'vcMenuNotYet': ['title', 'action'],
     'vcMenuReport': [],
     'vcMenuShareAsPost': [],
+    'vcMenuShareOutsidePost': [],
+    'vcMenuShareOutsidePostFailed': [],
     'vcMenuStartNow': [],
     'vcMenuTooltip': [],
     'vcMenuUnfollowHost': [],
@@ -9983,6 +9986,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get devicePlansSave => RasqLangOverride.text(localeName, domain, 'devicePlansSave') ?? base.devicePlansSave;
+
+  @override
+  String get devicePlansSaved => RasqLangOverride.text(localeName, domain, 'devicePlansSaved') ?? base.devicePlansSaved;
 
   @override
   String get devicePlansSavedLocally => RasqLangOverride.text(localeName, domain, 'devicePlansSavedLocally') ?? base.devicePlansSavedLocally;
@@ -25349,6 +25355,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get vcMenuShareAsPost => RasqLangOverride.text(localeName, domain, 'vcMenuShareAsPost') ?? base.vcMenuShareAsPost;
+
+  @override
+  String get vcMenuShareOutsidePost => RasqLangOverride.text(localeName, domain, 'vcMenuShareOutsidePost') ?? base.vcMenuShareOutsidePost;
+
+  @override
+  String get vcMenuShareOutsidePostFailed => RasqLangOverride.text(localeName, domain, 'vcMenuShareOutsidePostFailed') ?? base.vcMenuShareOutsidePostFailed;
 
   @override
   String get vcMenuStartNow => RasqLangOverride.text(localeName, domain, 'vcMenuStartNow') ?? base.vcMenuStartNow;

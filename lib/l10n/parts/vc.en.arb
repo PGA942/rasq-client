@@ -173,5 +173,7 @@
   "vcStreamUnavailable": "Streaming isn't available yet (no streaming server configured)",
   "vcStreamForbidden": "Not allowed ({message})",
   "vcTtsNotConfigured": "No text-to-speech backend is configured (CENTRAL_TTS_URL)",
-  "vcLoginRequired": "Please log in to your RASQ account"
+  "vcLoginRequired": "Please log in to your RASQ account",
+  "vcMenuShareOutsidePost": "Share outside a post",
+  "vcMenuShareOutsidePostFailed": "Could not open the share sheet."
 }

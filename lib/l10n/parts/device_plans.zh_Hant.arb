@@ -36,6 +36,7 @@
   "devicePlansWeekAndDay": "週檢視和日檢視",
   "devicePlansDayOnly": "僅日檢視",
   "devicePlansPreview": "預覽內文",
-  "devicePlansMarkdownHint": "單獨一行輸入 [標題](https://example.com) 可嵌入連結橫幅。",
-  "devicePlansSavedLocally": "已儲存至 RASQ。點選儲存可重試裝置同步。"
+  "devicePlansMarkdownHint": "單獨一行輸入網址或 [標題](https://example.com) 即可嵌入預覽。",
+  "devicePlansSavedLocally": "已儲存至 RASQ。點選儲存可重試裝置同步。",
+  "devicePlansSaved": "行程已儲存至 RASQ。"
 }

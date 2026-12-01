@@ -10,7 +10,9 @@ import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/compose/compose_providers.dart';
 import 'package:rasq_client/features/compose/account_select.dart';
+import 'package:rasq_client/features/device_plans/device_plan_body.dart';
 import 'package:rasq_client/features/device_plans/device_plans.dart';
+import 'package:rasq_client/features/home/post_row.dart' show InlinePostFrame;
 import 'package:rasq_client/features/plugins/slot_plugins.dart';
 import 'package:rasq_client/features/post/share_fow.dart';
 import 'package:rasq_client/session/session_storage.dart';
@@ -92,7 +94,7 @@ void main() {
     await tester.pumpAndSettle();
     final plan = (await container.read(devicePlansProvider.future)).single;
     expect(plan.at, at);
-    expect(plan.body, contains('勉強会'));
+    expect(plan.body, 'https://example.test/notes/p1');
     expect(plan.link, 'https://example.test/notes/p1');
 
     await tester.tap(find.widgetWithText(TextButton, '閉じる'));
@@ -108,7 +110,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(date);
     await tester.pumpAndSettle();
-    expect(find.byKey(ValueKey('devicePlans.entry.${plan.id}')), findsOneWidget);
+    final tile = find.byKey(ValueKey('devicePlans.entry.${plan.id}'));
+    expect(tile, findsOneWidget);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    final preview = find.descendant(of: find.byType(DevicePlanBody), matching: find.byType(InlinePostFrame));
+    expect(tester.widget<InlinePostFrame>(preview).post.id, 'p1');
   });
 
   testWidgets('共有 FOW / 他のアプリで共有 (D-607): 見出しの左にキャンセル、外を押すと閉じる。アカウントのドロップダウンを押しても閉じない', (tester) async {

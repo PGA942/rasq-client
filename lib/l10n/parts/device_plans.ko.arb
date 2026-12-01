@@ -36,6 +36,7 @@
   "devicePlansWeekAndDay": "주간 및 일간",
   "devicePlansDayOnly": "일간만",
   "devicePlansPreview": "본문 미리보기",
-  "devicePlansMarkdownHint": "[제목](https://example.com)을 한 줄에 쓰면 링크 배너가 표시됩니다.",
-  "devicePlansSavedLocally": "RASQ에 저장했습니다. 저장 버튼으로 기기 동기화를 다시 시도할 수 있습니다."
+  "devicePlansMarkdownHint": "URL 또는 [제목](https://example.com)을 한 줄에 쓰면 미리보기가 표시됩니다.",
+  "devicePlansSavedLocally": "RASQ에 저장했습니다. 저장 버튼으로 기기 동기화를 다시 시도할 수 있습니다.",
+  "devicePlansSaved": "일정을 RASQ에 저장했습니다."
 }

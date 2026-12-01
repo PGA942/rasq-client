@@ -4202,11 +4202,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get devicePlansMarkdownHint =>
-      '[제목](https://example.com)을 한 줄에 쓰면 링크 배너가 표시됩니다.';
+      'URL 또는 [제목](https://example.com)을 한 줄에 쓰면 미리보기가 표시됩니다.';
 
   @override
   String get devicePlansSavedLocally =>
       'RASQ에 저장했습니다. 저장 버튼으로 기기 동기화를 다시 시도할 수 있습니다.';
+
+  @override
+  String get devicePlansSaved => '일정을 RASQ에 저장했습니다.';
 
   @override
   String get dmRoomSettings => '이 DM 설정';
@@ -22991,6 +22994,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vcLoginRequired => 'RASQ 계정에 로그인해 주세요';
+
+  @override
+  String get vcMenuShareOutsidePost => '게시물 외부로 공유';
+
+  @override
+  String get vcMenuShareOutsidePostFailed => '공유 화면을 열 수 없습니다.';
 
   @override
   String vcCreateUninvite(String name) {

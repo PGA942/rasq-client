@@ -173,5 +173,7 @@
   "vcStreamUnavailable": "방송은 아직 사용할 수 없습니다(방송 서버 미설정)",
   "vcStreamForbidden": "허용되지 않았습니다({message})",
   "vcTtsNotConfigured": "읽어 주기 백엔드가 설정되지 않았습니다(CENTRAL_TTS_URL)",
-  "vcLoginRequired": "RASQ 계정에 로그인해 주세요"
+  "vcLoginRequired": "RASQ 계정에 로그인해 주세요",
+  "vcMenuShareOutsidePost": "게시물 외부로 공유",
+  "vcMenuShareOutsidePostFailed": "공유 화면을 열 수 없습니다."
 }

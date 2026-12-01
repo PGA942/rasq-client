@@ -225,7 +225,7 @@ void main() {
         sessionStorageProvider.overrideWithValue(storage),
         pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(plugin)),
         centralBaseUrlProvider.overrideWithValue(Uri.parse('https://rasq.example/api/v1')),
-        if (sent != null) externalSharerProvider.overrideWithValue(({required String text, Uint8List? png}) async => sent.add((text: text, png: png))),
+        if (sent != null) externalSharerProvider.overrideWithValue(({required String text, Uint8List? png, Rect? origin}) async => sent.add((text: text, png: png))),
       ],
       child: const RasqApp(),
     ));

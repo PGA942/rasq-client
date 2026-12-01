@@ -7,40 +7,62 @@ import '../../app/providers.dart' show overlayManagerProvider;
 import '../../l10n/l10n.dart';
 import '../../shell/third_column.dart' show fowColumnOf;
 import '../media/viewer_action_panel.dart';
-import '../profile/rasq_pages.dart' show RasqMarkdownView;
+import 'device_plan_body.dart';
 import 'device_plan_widgets.dart' show devicePlanErrorLabel;
 import 'device_plans.dart';
 
 const devicePlanAdjustmentFowId = 'devicePlans.adjustment';
+const devicePlanCreateFowId = 'devicePlans.create';
 
 Future<DateTime?> showDevicePlanAdjustment(
   BuildContext context,
   WidgetRef ref,
   DevicePlan plan,
-) {
+) => _showPlanFow(context, ref, initialStart: plan.at, plan: plan);
+
+Future<DateTime?> showDevicePlanCreation(
+  BuildContext context,
+  WidgetRef ref, {
+  required DateTime initialStart,
+}) => _showPlanFow(context, ref, initialStart: initialStart);
+
+Future<DateTime?> _showPlanFow(
+  BuildContext context,
+  WidgetRef ref, {
+  required DateTime initialStart,
+  DevicePlan? plan,
+}) {
   final manager = ref.read(overlayManagerProvider);
-  if (manager.contains(devicePlanAdjustmentFowId)) return Future.value();
+  final id = plan == null ? devicePlanCreateFowId : devicePlanAdjustmentFowId;
+  if (manager.contains(id)) return Future.value();
   final l = context.l10n;
+  final title = plan == null ? l.devicePlansAdd : l.devicePlansAdjust;
   return manager.showFow<DateTime>(
-    id: devicePlanAdjustmentFowId,
+    id: id,
     spec: viewerActionPanelSpec(
       initial: viewerFowExpandedFactor,
       column: fowColumnOf(context),
-      title: l.devicePlansAdjust,
+      title: title,
       cancelText: l.devicePlansClose,
     ),
-    semanticsLabel: l.devicePlansAdjust,
+    semanticsLabel: title,
     builder: (_, handle) => _Adjustment(
       plan: plan,
+      initialStart: initialStart,
       onClose: (day) => handle.close(result: day),
     ),
   );
 }
 
 class _Adjustment extends ConsumerStatefulWidget {
-  const _Adjustment({required this.plan, required this.onClose});
+  const _Adjustment({
+    this.plan,
+    required this.initialStart,
+    required this.onClose,
+  });
 
-  final DevicePlan plan;
+  final DevicePlan? plan;
+  final DateTime initialStart;
   final ValueChanged<DateTime?> onClose;
 
   @override
@@ -48,12 +70,17 @@ class _Adjustment extends ConsumerStatefulWidget {
 }
 
 class _AdjustmentState extends ConsumerState<_Adjustment> {
-  late final _title = TextEditingController(text: widget.plan.title);
-  late final _body = TextEditingController(text: widget.plan.body);
-  late DateTime _start = widget.plan.at.toLocal();
-  late DateTime _end = widget.plan.end.toLocal();
+  late final _title = TextEditingController(text: widget.plan?.title);
+  late final _body = TextEditingController(text: widget.plan?.body);
+  late DateTime _start = widget.initialStart.toLocal();
+  late DateTime _end =
+      widget.plan?.end.toLocal() ?? _start.add(const Duration(hours: 1));
+  DevicePlan? _createdPlan;
+  bool _createNotification = false;
+  bool _createCalendar = false;
   bool _busy = false;
-  bool _preview = false;
+  late bool _preview =
+      devicePlanBodyLink(widget.plan?.body.trim() ?? '') != null;
   String? _error;
 
   @override
@@ -127,23 +154,81 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
     }
   }
 
+  Future<void> _save(DevicePlans store, DevicePlan? stored) => _run(() async {
+    final errors = <Object>[];
+    if (stored == null) {
+      final plan = await store.add(
+        const DevicePlanDraft(title: ''),
+        title: _title.text,
+        body: _body.text,
+        at: _start,
+        end: _end,
+      );
+      if (mounted) setState(() => _createdPlan = plan);
+      if (_createNotification) {
+        try {
+          await store.setNotification(plan.id, true);
+        } catch (error) {
+          errors.add(error);
+        }
+      }
+      if (_createCalendar) {
+        try {
+          await store.setCalendar(plan.id, true);
+        } catch (error) {
+          errors.add(error);
+        }
+      }
+    } else {
+      errors.addAll(
+        await store.edit(
+          stored.id,
+          title: _title.text,
+          body: _body.text,
+          at: _start,
+          end: _end,
+        ),
+      );
+    }
+    if (!mounted) return;
+    if (errors.isEmpty) {
+      widget.onClose(_start);
+    } else {
+      final message = errors
+          .map((e) => devicePlanErrorLabel(context, e))
+          .toSet()
+          .join('\n');
+      final localNote = stored == null
+          ? context.l10n.devicePlansSaved
+          : context.l10n.devicePlansSavedLocally;
+      setState(() => _error = '$localNote\n$message');
+    }
+  });
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final initialPlan = widget.plan ?? _createdPlan;
     final stored =
         ref
             .watch(devicePlansProvider)
             .value
-            ?.where((item) => item.id == widget.plan.id)
+            ?.where((item) => item.id == initialPlan?.id)
             .firstOrNull ??
-        widget.plan;
+        initialPlan;
     final store = ref.read(devicePlansProvider.notifier);
     final dirty =
-        _title.text.trim() != stored.title ||
-        _body.text != stored.body ||
-        _start != stored.at ||
-        _end != stored.end;
-    final pending = stored.calendarPending || stored.notificationPending;
+        stored != null &&
+        (_title.text.trim() != stored.title ||
+            _body.text != stored.body ||
+            _start != stored.at ||
+            _end != stored.end);
+    final pending =
+        stored != null &&
+        (stored.calendarPending || stored.notificationPending);
+    final canSave = stored == null
+        ? _title.text.trim().isNotEmpty
+        : dirty || pending;
     final scheme = Theme.of(context).colorScheme;
     final material = MaterialLocalizations.of(context);
 
@@ -199,42 +284,23 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
                 IconButton(
                   key: const ValueKey('devicePlans.adjust.save'),
                   tooltip: l.devicePlansSave,
-                  onPressed: _busy || !(dirty || pending)
+                  onPressed: _busy || !canSave
                       ? null
-                      : () => _run(() async {
-                          final errors = await store.edit(
-                            stored.id,
-                            title: _title.text,
-                            body: _body.text,
-                            at: _start,
-                            end: _end,
-                          );
-                          if (!mounted) return;
-                          if (errors.isEmpty) {
-                            widget.onClose(_start);
-                          } else {
-                            setState(
-                              () => _error = [
-                                l.devicePlansSavedLocally,
-                                ...errors
-                                    .map(
-                                      (e) => devicePlanErrorLabel(context, e),
-                                    )
-                                    .toSet(),
-                              ].join('\n'),
-                            );
-                          }
-                        }),
+                      : () => _save(store, stored),
                   icon: const Icon(Icons.save_outlined),
                 ),
                 if (devicePlanExportsSupported) ...[
                   IconButton(
                     key: const ValueKey('devicePlans.adjust.notification'),
                     tooltip: l.devicePlansNotification,
-                    isSelected: stored.notification,
+                    isSelected: stored?.notification ?? _createNotification,
                     selectedIcon: const Icon(Icons.notifications_active),
                     onPressed: _busy || dirty
                         ? null
+                        : stored == null
+                        ? () => setState(
+                            () => _createNotification = !_createNotification,
+                          )
                         : () => _run(
                             () => store.setNotification(
                               stored.id,
@@ -246,10 +312,15 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
                   IconButton(
                     key: const ValueKey('devicePlans.adjust.calendar'),
                     tooltip: l.devicePlansCalendar,
-                    isSelected: stored.calendarId != null,
+                    isSelected: stored == null
+                        ? _createCalendar
+                        : stored.calendarId != null,
                     selectedIcon: const Icon(Icons.event_available),
                     onPressed: _busy || dirty
                         ? null
+                        : stored == null
+                        ? () =>
+                              setState(() => _createCalendar = !_createCalendar)
                         : () => _run(
                             () => store.setCalendar(
                               stored.id,
@@ -260,15 +331,17 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
                   ),
                 ],
                 const Spacer(),
-                IconButton(
-                  key: const ValueKey('devicePlans.adjust.delete'),
-                  tooltip: l.devicePlansDelete,
-                  color: scheme.error,
-                  onPressed: _busy
-                      ? null
-                      : () => _run(() => store.remove(stored.id), close: true),
-                  icon: const Icon(Icons.delete_outline),
-                ),
+                if (stored != null)
+                  IconButton(
+                    key: const ValueKey('devicePlans.adjust.delete'),
+                    tooltip: l.devicePlansDelete,
+                    color: scheme.error,
+                    onPressed: _busy
+                        ? null
+                        : () =>
+                              _run(() => store.remove(stored.id), close: true),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
               ],
             ),
           ),
@@ -300,7 +373,7 @@ class _AdjustmentState extends ConsumerState<_Adjustment> {
               timeFields(label: l.devicePlansEnd, start: false, value: _end),
               const SizedBox(height: RasqSpacing.sm),
               if (_preview)
-                RasqMarkdownView(_body.text, linkBanners: true)
+                DevicePlanBody(_body.text)
               else
                 TextField(
                   key: const ValueKey('devicePlans.adjust.body'),

@@ -4146,10 +4146,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get devicePlansMarkdownHint =>
-      '单独一行输入 [标题](https://example.com) 可嵌入链接横幅。';
+      '单独一行输入网址或 [标题](https://example.com) 即可嵌入预览。';
 
   @override
   String get devicePlansSavedLocally => '已保存到 RASQ。点击保存可重试设备同步。';
+
+  @override
+  String get devicePlansSaved => '计划已保存到 RASQ。';
 
   @override
   String get dmRoomSettings => '此私信的设置';
@@ -22654,6 +22657,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vcLoginRequired => '请登录 RASQ 账号';
 
   @override
+  String get vcMenuShareOutsidePost => '分享到帖子以外';
+
+  @override
+  String get vcMenuShareOutsidePostFailed => '无法打开分享面板。';
+
+  @override
   String vcCreateUninvite(String name) {
     return '取消邀请 $name';
   }
@@ -27502,10 +27511,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get devicePlansMarkdownHint =>
-      '單獨一行輸入 [標題](https://example.com) 可嵌入連結橫幅。';
+      '單獨一行輸入網址或 [標題](https://example.com) 即可嵌入預覽。';
 
   @override
   String get devicePlansSavedLocally => '已儲存至 RASQ。點選儲存可重試裝置同步。';
+
+  @override
+  String get devicePlansSaved => '行程已儲存至 RASQ。';
 
   @override
   String get dmRoomSettings => '此私訊的設定';
@@ -45330,6 +45342,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get vcLoginRequired => '請登入 RASQ 帳號';
+
+  @override
+  String get vcMenuShareOutsidePost => '分享到貼文以外';
+
+  @override
+  String get vcMenuShareOutsidePostFailed => '無法開啟分享面板。';
 
   @override
   String vcCreateUninvite(String name) {

@@ -70,7 +70,7 @@ void main() {
         overrides: [
           sessionStorageProvider.overrideWithValue(MemorySessionStorage()),
           centralBaseUrlProvider.overrideWithValue(central),
-          externalSharerProvider.overrideWithValue(({required String text, Uint8List? png}) async => sent.add((text: text, png: png))),
+          externalSharerProvider.overrideWithValue(({required String text, Uint8List? png, Rect? origin}) async => sent.add((text: text, png: png))),
         ],
         child: MaterialApp(
           theme: RasqTheme.light(),

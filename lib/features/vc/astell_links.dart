@@ -26,6 +26,9 @@ String? astellRoomIdIn(String text) {
 /// ルームの共有リンク: サーバーの `shareUrl`、無ければ `rasq://astell/<id>`。
 String astellRoomLink(AstellRoom room) => room.shareUrl ?? 'rasq://astell/${Uri.encodeComponent(room.id)}';
 
+bool canShareAstellRoomExternally(AstellRoom room) =>
+    room.visibility == 'public' && room.sharePolicy == 'everyone';
+
 /// 共有の投稿本文 (D-159): タイトル + 開催予定(あれば)+ リンク。
 String astellShareText(AstellRoom room, String link) {
   final when = room.scheduledAt;
