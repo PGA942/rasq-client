@@ -78,7 +78,7 @@ async function renderPermission() {
     label.textContent = host;
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = t(has ? 'optRevoke' : 'optSafariGrant');
+    button.textContent = has ? t('optRevoke') : t('optSafariGrant');
     button.setAttribute('aria-label', `${button.textContent} ${host}`);
     button.addEventListener('click', async () => {
       try {

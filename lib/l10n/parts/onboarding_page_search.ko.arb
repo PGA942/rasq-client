@@ -1,8 +1,8 @@
 {
   "@@locale": "ko",
-  "onboardingPageSearchBrowseButton": "이 화면 찾기",
+  "onboardingPageSearchBrowseButton": "화면 영역을 선택해 검색",
   "onboardingPageSearchCaptureFailed": "이 페이지를 캡처하지 못했습니다",
-  "onboardingPageSearchTitle": "이 화면 찾기",
+  "onboardingPageSearchTitle": "화면 영역을 선택해 검색",
   "onboardingPageSearchLengthLabel": "길이",
   "onboardingPageSearchModeDraw": "선택",
   "onboardingPageSearchModeScroll": "스크롤",

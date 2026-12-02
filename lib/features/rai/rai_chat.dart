@@ -253,7 +253,7 @@ class _RaiRow extends ConsumerWidget {
       for (final (k, u) in links.indexed) RaiLinkCard(key: ValueKey('rai.chat.link.$rowIndex.$k'), url: u),
       if (op != null) _ProposalTile(op: op, steps: proposalSteps, onGuide: () => n.guide(op.id), onSkip: () => n.skip(op.id)),
       // 承認タイル (D-226): 「スキップ」の説明の下。最新の行だけ押せる。
-      if (approval != null) _ApprovalTile(opId: approval!, enabled: latest, onApprove: () => n.approve(approval!), onDecline: () => n.decline(approval!)),
+      if (approval != null) RaiApprovalTile(opId: approval!, enabled: latest, onApprove: () => n.approve(approval!), onDecline: () => n.decline(approval!)),
       // 工程タイル (D-229): 自動化の各手順の状態(関数で済 / 畳んだ / 案内へ / 失敗)。視覚的なデバッグ用。
       if (trace.isNotEmpty) _TraceTile(key: ValueKey('rai.chat.trace.$rowIndex'), steps: trace),
       // インラインのノード表示 (D-234): 自動化が書いたグラフを 80% で。拡大で全画面のエディタへ。
@@ -472,32 +472,6 @@ class _TraceTileState extends ConsumerState<_TraceTile> {
               label: Text(context.l10n.raiChatShowGraph, style: RasqTypography.caption),
             ),
           ),
-      ]),
-    );
-  }
-}
-
-/// 承認タイル (D-226): 「スキップ」の説明の下。「実行する」で RAi が手順を自動で進める、「やめる」で何もしない。
-class _ApprovalTile extends StatelessWidget {
-  const _ApprovalTile({required this.opId, required this.enabled, required this.onApprove, required this.onDecline});
-  final String opId;
-  final bool enabled;
-  final VoidCallback onApprove;
-  final VoidCallback onDecline;
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      key: ValueKey('rai.chat.approval.$opId'),
-      margin: const EdgeInsets.only(top: RasqSpacing.xs),
-      padding: const EdgeInsets.all(RasqSpacing.sm),
-      decoration: BoxDecoration(color: RasqColors.link.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(RasqSizes.radiusMd), border: Border.all(color: RasqColors.link.withValues(alpha: 0.5))),
-      child: Row(children: [
-        const Icon(Icons.auto_awesome, size: 20),
-        const SizedBox(width: RasqSpacing.xs),
-        Expanded(child: Text(opId.startsWith(raiHeldCallsPrefix) ? context.l10n.raiChatApproveHeld : context.l10n.raiChatApprove, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: scheme.onSurface))),
-        TextButton(key: ValueKey('rai.chat.decline.$opId'), onPressed: enabled ? onDecline : null, style: TextButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 8)), child: Text(context.l10n.raiChatDecline)),
-        FilledButton(key: ValueKey('rai.chat.approve.$opId'), onPressed: enabled ? onApprove : null, style: FilledButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 12)), child: Text(context.l10n.raiChatRun)),
       ]),
     );
   }

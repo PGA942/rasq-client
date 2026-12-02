@@ -10172,7 +10172,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingDiscoverBrowseAddressHint => 'Search terms / URL';
 
   @override
-  String get onboardingDiscoverBrowseCapture => 'Find from this page';
+  String get onboardingDiscoverBrowseCapture => 'Search by screenshot';
 
   @override
   String get onboardingDiscoverManualIntro =>
@@ -10334,6 +10334,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingDiscoverApiEmpty => 'An image, text or URL is required';
+
+  @override
+  String get onboardingDiscoverInputOptions => 'Add a search input';
+
+  @override
+  String get onboardingDiscoverChooseFile => 'Choose a file';
+
+  @override
+  String get onboardingDiscoverSearchWeb => 'Search the web';
+
+  @override
+  String get onboardingDiscoverFileUnsupported =>
+      'This file format is unavailable for search';
+
+  @override
+  String get onboardingDiscoverImageRegionTitle =>
+      'Select image regions to search';
+
+  @override
+  String get onboardingDiscoverImageRegionWhole => 'Use the whole image';
+
+  @override
+  String onboardingDiscoverImageRegionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regions',
+      one: '1 region',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboardingDiscoverListTimeline => 'RASQ list timeline';
+
+  @override
+  String get onboardingDiscoverCdnTimeline => 'Posts from the search CDN';
 
   @override
   String get onboardingExportFileTypeLabel => 'Social network exports';
@@ -10536,13 +10573,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get onboardingPageSearchBrowseButton => 'Search this page';
+  String get onboardingPageSearchBrowseButton =>
+      'Select screen regions to search';
 
   @override
   String get onboardingPageSearchCaptureFailed => 'Couldn\'t capture this page';
 
   @override
-  String get onboardingPageSearchTitle => 'Search this page';
+  String get onboardingPageSearchTitle => 'Select screen regions to search';
 
   @override
   String get onboardingPageSearchLengthLabel => 'Length';
@@ -14325,6 +14363,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiFunctionsHeadActions => 'Actions';
 
   @override
+  String get raiFunctionsExEditUnavailable => 'Open the ExEdit editor first';
+
+  @override
+  String get raiFunctionsExEditInvalid =>
+      'The object, time or layer is invalid for this operation';
+
+  @override
   String get raiModelsTitle => 'Models';
 
   @override
@@ -16074,6 +16119,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settingsHomeMissingSnsPage(String area) {
     return 'The SNS plugin doesn\'t provide the settings page \"$area\"';
+  }
+
+  @override
+  String get settingsHomeColumnWidthLabel => 'Settings list column width';
+
+  @override
+  String settingsHomeColumnWidth(int width) {
+    return 'Settings list column width $width';
   }
 
   @override
@@ -19480,6 +19533,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellSidebarBookmarks => 'Bookmarks';
+
+  @override
+  String get shellSidebarCalendar => 'Calendar';
 
   @override
   String get shellSidebarLists => 'Lists';

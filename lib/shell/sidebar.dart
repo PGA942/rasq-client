@@ -171,6 +171,7 @@ class RasqSidebar extends ConsumerWidget {
                 ],
                 const Divider(),
                 RasqListTile(title: context.l10n.shellSidebarBookmarks, leading: const Icon(Icons.bookmark_border), chevron: false, onTap: () => go(Routes.bookmarks)),
+                RasqListTile(title: context.l10n.shellSidebarCalendar, leading: const Icon(Icons.calendar_month_outlined), chevron: false, onTap: () => go(Routes.devicePlans)),
                 RasqListTile(title: context.l10n.shellSidebarLists, leading: const Icon(Icons.list_alt_outlined), chevron: false, onTap: () => go(Routes.lists)),
                 // プラグインストア (M4 / D-120)。
                 RasqListTile(title: context.l10n.shellSidebarPlugins, leading: const Icon(Icons.extension_outlined), chevron: false, onTap: () => go(Routes.store)),

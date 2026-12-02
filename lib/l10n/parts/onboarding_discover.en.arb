@@ -82,7 +82,7 @@
   "onboardingDiscoverGlimpseDummyNote": "This is a prototype, so it sends a dummy capture without reading the screen",
   "onboardingDiscoverCaptureFailed": "Couldn't read this screen",
   "onboardingDiscoverBrowseAddressHint": "Search terms / URL",
-  "onboardingDiscoverBrowseCapture": "Find from this page",
+  "onboardingDiscoverBrowseCapture": "Search by screenshot",
   "onboardingDiscoverManualIntro": "The in-app browser isn't available on this device. Browse in your usual browser, then paste the page URL and any text that caught your eye.",
   "onboardingDiscoverManualOpenBrowser": "Open browser",
   "onboardingDiscoverManualUrl": "Page URL",
@@ -125,5 +125,15 @@
   "onboardingDiscoverApiFrameFormat": "Only jpeg / png / webp frames can be sent",
   "onboardingDiscoverApiFrameSize": "Each frame must be 10 MiB or smaller",
   "onboardingDiscoverApiFramesTotal": "Frames must be 24 MiB or smaller in total",
-  "onboardingDiscoverApiEmpty": "An image, text or URL is required"
+  "onboardingDiscoverApiEmpty": "An image, text or URL is required",
+  "onboardingDiscoverInputOptions": "Add a search input",
+  "onboardingDiscoverChooseFile": "Choose a file",
+  "onboardingDiscoverSearchWeb": "Search the web",
+  "onboardingDiscoverFileUnsupported": "This file format is unavailable for search",
+  "onboardingDiscoverImageRegionTitle": "Select image regions to search",
+  "onboardingDiscoverImageRegionWhole": "Use the whole image",
+  "onboardingDiscoverImageRegionCount": "{count, plural, one{1 region} other{{count} regions}}",
+  "@onboardingDiscoverImageRegionCount": {"placeholders": {"count": {"type": "int"}}},
+  "onboardingDiscoverListTimeline": "RASQ list timeline",
+  "onboardingDiscoverCdnTimeline": "Posts from the search CDN"
 }

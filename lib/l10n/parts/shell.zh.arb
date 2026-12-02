@@ -38,6 +38,7 @@
   "shellSidebarShowAccountsTooltip": "显示账号列表",
   "shellSidebarAccountSettingsButton": "账号设置",
   "shellSidebarBookmarks": "书签",
+  "shellSidebarCalendar": "日历",
   "shellSidebarLists": "列表",
   "shellSidebarPlugins": "插件",
   "shellSidebarCustomPlugins": "自定义插件",

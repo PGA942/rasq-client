@@ -38,6 +38,7 @@
   "shellSidebarShowAccountsTooltip": "顯示帳號清單",
   "shellSidebarAccountSettingsButton": "帳號設定",
   "shellSidebarBookmarks": "書籤",
+  "shellSidebarCalendar": "行事曆",
   "shellSidebarLists": "清單",
   "shellSidebarPlugins": "外掛",
   "shellSidebarCustomPlugins": "自訂外掛",

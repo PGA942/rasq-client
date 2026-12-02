@@ -1,24 +1,27 @@
 :root {
-  --bg: #faf7f3;
+  --bg: #f2fbff;
   --card: #ffffff;
-  --text: #2b2118;
-  --muted: #76675a;
-  --line: #eadfd2;
-  --accent: #F09937;
-  --accent-strong: #d9812a;
+  --text: #153652;
+  --muted: #476680;
+  --line: #bbd6e7;
+  --accent: #02effd;
+  --accent-strong: #adc5fa;
+  --on-accent: #002b40;
+  --link: #1e4c7c;
   --ok: #2f7d4f;
   --error: #b3261e;
-  --note: #fff4e6;
+  --note: #e7f6ff;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1b1713;
-    --card: #26201a;
-    --text: #f2e8dd;
-    --muted: #b6a593;
-    --line: #3b3128;
-    --note: #2f2418;
+    --bg: #0c2036;
+    --card: #132c46;
+    --text: #e2f4ff;
+    --muted: #a9c2d9;
+    --line: #31516e;
+    --note: #193750;
+    --link: #adc5fa;
     --ok: #7fd09c;
     --error: #f2938c;
   }
@@ -53,7 +56,7 @@ button {
   font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer;
 }
 button:hover { border-color: var(--accent); }
-button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
 button.primary:hover { background: var(--accent-strong); }
 button:disabled { opacity: .5; cursor: default; }
 .ok { color: var(--ok); }
@@ -68,9 +71,9 @@ button:disabled { opacity: .5; cursor: default; }
 body.popup { width: 300px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 body.popup .match { margin: 0; }
 body.popup button { width: 100%; }
-body.popup .link { color: var(--accent-strong); font-size: 13px; text-align: right; }
+body.popup .link { color: var(--link); font-size: 13px; text-align: right; }
 .card .row { margin-top: 8px; }
 
-body.popup a.primary:not([hidden]) { display: block; box-sizing: border-box; text-align: center; text-decoration: none; padding: 8px 12px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
+body.popup a.primary:not([hidden]) { display: block; box-sizing: border-box; text-align: center; text-decoration: none; padding: 8px 12px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
 
 #allSitesPermission[hidden] { display: none; }

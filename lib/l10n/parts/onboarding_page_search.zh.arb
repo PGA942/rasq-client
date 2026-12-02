@@ -1,8 +1,8 @@
 {
   "@@locale": "zh",
-  "onboardingPageSearchBrowseButton": "搜索此页面",
+  "onboardingPageSearchBrowseButton": "圈选屏幕区域进行搜索",
   "onboardingPageSearchCaptureFailed": "无法截取此页面",
-  "onboardingPageSearchTitle": "搜索此页面",
+  "onboardingPageSearchTitle": "圈选屏幕区域进行搜索",
   "onboardingPageSearchLengthLabel": "长度",
   "onboardingPageSearchModeDraw": "框选",
   "onboardingPageSearchModeScroll": "滚动",

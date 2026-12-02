@@ -38,6 +38,7 @@
   "shellSidebarShowAccountsTooltip": "계정 목록 표시",
   "shellSidebarAccountSettingsButton": "계정 설정",
   "shellSidebarBookmarks": "북마크",
+  "shellSidebarCalendar": "캘린더",
   "shellSidebarLists": "리스트",
   "shellSidebarPlugins": "플러그인",
   "shellSidebarCustomPlugins": "커스텀 플러그인",

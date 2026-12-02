@@ -82,7 +82,7 @@
   "onboardingDiscoverGlimpseDummyNote": "目前为试用版，不读取屏幕，而是发送虚拟画面",
   "onboardingDiscoverCaptureFailed": "无法读取此页面",
   "onboardingDiscoverBrowseAddressHint": "搜索内容 / URL",
-  "onboardingDiscoverBrowseCapture": "从此页面寻找",
+  "onboardingDiscoverBrowseCapture": "用截图搜索",
   "onboardingDiscoverManualIntro": "此设备无法在应用内打开浏览器。请在常用浏览器中浏览，然后粘贴页面 URL 和你在意的文字。",
   "onboardingDiscoverManualOpenBrowser": "打开浏览器",
   "onboardingDiscoverManualUrl": "页面 URL",
@@ -125,5 +125,14 @@
   "onboardingDiscoverApiFrameFormat": "只能发送 jpeg / png / webp 帧",
   "onboardingDiscoverApiFrameSize": "每帧不能超过 10 MiB",
   "onboardingDiscoverApiFramesTotal": "帧合计不能超过 24 MiB",
-  "onboardingDiscoverApiEmpty": "需要图片、正文或 URL 中的任意一项"
+  "onboardingDiscoverApiEmpty": "需要图片、正文或 URL 中的任意一项",
+  "onboardingDiscoverInputOptions": "添加搜索内容",
+  "onboardingDiscoverChooseFile": "选择文件",
+  "onboardingDiscoverSearchWeb": "在网页上搜索",
+  "onboardingDiscoverFileUnsupported": "此文件格式无法用于搜索",
+  "onboardingDiscoverImageRegionTitle": "圈选图片区域进行搜索",
+  "onboardingDiscoverImageRegionWhole": "使用整张图片",
+  "onboardingDiscoverImageRegionCount": "{count} 个区域",
+  "onboardingDiscoverListTimeline": "RASQ 列表时间线",
+  "onboardingDiscoverCdnTimeline": "搜索 CDN 的帖子"
 }

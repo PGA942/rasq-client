@@ -110,7 +110,7 @@
   "onboardingDiscoverGlimpseDummyNote": "いまは試作のため、画面は読まずにダミーの写しを送ります",
   "onboardingDiscoverCaptureFailed": "この画面を読み取れませんでした",
   "onboardingDiscoverBrowseAddressHint": "調べたい言葉 / URL",
-  "onboardingDiscoverBrowseCapture": "この画面から探す",
+  "onboardingDiscoverBrowseCapture": "スクリーンショットで検索",
   "onboardingDiscoverManualIntro": "この端末では、アプリの中でブラウザを開けません。いつものブラウザで見て、ページの URL と気になった文を貼り付けてください。",
   "onboardingDiscoverManualOpenBrowser": "ブラウザを開く",
   "onboardingDiscoverManualUrl": "ページの URL",
@@ -157,5 +157,15 @@
   "onboardingDiscoverApiFrameFormat": "jpeg / png / webp のコマだけ送れます",
   "onboardingDiscoverApiFrameSize": "コマは 1 枚 10 MiB までです",
   "onboardingDiscoverApiFramesTotal": "コマは合計 24 MiB までです",
-  "onboardingDiscoverApiEmpty": "画像・本文・URL のどれかが要ります"
+  "onboardingDiscoverApiEmpty": "画像・本文・URL のどれかが要ります",
+  "onboardingDiscoverInputOptions": "検索するものを追加",
+  "onboardingDiscoverChooseFile": "ファイルを選ぶ",
+  "onboardingDiscoverSearchWeb": "Webで検索",
+  "onboardingDiscoverFileUnsupported": "このファイル形式は検索に使えません",
+  "onboardingDiscoverImageRegionTitle": "画像を囲って検索",
+  "onboardingDiscoverImageRegionWhole": "決定(画像全体)",
+  "onboardingDiscoverImageRegionCount": "{count} か所",
+  "onboardingDiscoverListTimeline": "RASQリストのタイムライン",
+  "onboardingDiscoverCdnTimeline": "検索CDNの投稿",
+  "@onboardingDiscoverImageRegionCount": {"placeholders": {"count": {"type": "int"}}}
 }

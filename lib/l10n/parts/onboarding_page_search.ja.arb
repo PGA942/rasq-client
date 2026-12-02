@@ -1,8 +1,8 @@
 {
   "@@locale": "ja",
-  "onboardingPageSearchBrowseButton": "この画面を探す",
+  "onboardingPageSearchBrowseButton": "画面を囲って検索",
   "onboardingPageSearchCaptureFailed": "このページを写せませんでした",
-  "onboardingPageSearchTitle": "この画面を探す",
+  "onboardingPageSearchTitle": "画面を囲って検索",
   "onboardingPageSearchLengthLabel": "長さ",
   "onboardingPageSearchModeDraw": "囲む",
   "onboardingPageSearchModeScroll": "スクロール",

@@ -21,11 +21,20 @@ void main() {
   Future<ProviderContainer> open(
     WidgetTester tester, {
     required double width,
+    bool midnight = false,
   }) async {
     tester.view.physicalSize = Size(width, 850);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final plans = [
+      if (midnight)
+        DevicePlan(
+          source: 'night',
+          id: 'night',
+          title: '深夜の予定',
+          at: today,
+          notificationId: -4,
+        ),
       DevicePlan(
         source: 'p1',
         id: 'meeting',
@@ -100,6 +109,56 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('明日の予定'), findsOneWidget);
+  });
+
+  testWidgets('今日だけ現在時刻バーが出て、午前0時のハンドルは正しい位置から動く', (tester) async {
+    final container = await open(tester, width: 440, midnight: true);
+    const nowKey = ValueKey('devicePlans.now');
+    expect(find.byKey(nowKey), findsOneWidget);
+    final event = find.byKey(const ValueKey('devicePlans.entry.night'));
+    final start = find.byKey(const ValueKey('devicePlans.handle.night.start'));
+    expect(
+      tester.getCenter(start).dy,
+      closeTo(tester.getTopLeft(event).dy, 0.1),
+    );
+    await tester.drag(start, const Offset(0, 36));
+    await tester.pumpAndSettle();
+    final plan = container
+        .read(devicePlansProvider)
+        .requireValue
+        .singleWhere((event) => event.id == 'night');
+    expect(plan.at, today.add(const Duration(minutes: 30)));
+    await tester.tap(find.byTooltip('前の日'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(nowKey), findsNothing);
+  });
+
+  testWidgets('3本指は当たったタイルに関係なく選択した予定の開始と終了を動かす', (tester) async {
+    final container = await open(tester, width: 440);
+    final event = find.byKey(const ValueKey('devicePlans.entry.meeting'));
+    await tester.tap(event);
+    await tester.pumpAndSettle();
+    container.read(overlayManagerProvider).close(devicePlanAdjustmentFowId);
+    await tester.pumpAndSettle();
+    final timeline = find.byKey(ValueKey('devicePlans.timeline.${keyFor(today)}'));
+    final origin = tester.getCenter(timeline) + const Offset(0, 55);
+    final fingers = [
+      for (final dx in [-100.0, 0.0, 100.0])
+        await tester.startGesture(origin + Offset(dx, 0)),
+    ];
+    for (final finger in fingers) {
+      await finger.moveBy(const Offset(0, 36));
+    }
+    for (final finger in fingers.reversed) {
+      await finger.up();
+    }
+    await tester.pumpAndSettle();
+    final plans = container.read(devicePlansProvider).requireValue;
+    final moved = plans.singleWhere((plan) => plan.id == 'meeting');
+    final untouched = plans.singleWhere((plan) => plan.id == 'overlap');
+    expect(moved.at, today.add(const Duration(hours: 9, minutes: 30)));
+    expect(moved.end.difference(moved.at), const Duration(hours: 1));
+    expect(untouched.at, today.add(const Duration(hours: 9, minutes: 15)));
   });
 
   testWidgets('＋から選択中の日に予定を作成できる', (tester) async {
