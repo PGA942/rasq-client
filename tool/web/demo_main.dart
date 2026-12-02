@@ -112,8 +112,9 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
   bool _onKey(KeyEvent event) {
     if (_stopped ||
         event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape)
+        event.logicalKey != LogicalKeyboardKey.escape) {
       return false;
+    }
     _stop();
     return true;
   }
