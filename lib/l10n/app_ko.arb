@@ -4161,8 +4161,6 @@
   "settingsHomeChildLocked": "보호 중이므로 여기는 변경할 수 없습니다(민감한 미디어는 항상 숨깁니다).",
   "settingsHomeTargetAccount": "설정할 계정",
   "settingsHomeMissingSnsPage": "SNS 플러그인이 설정 페이지 \"{area}\"를 제공하지 않습니다",
-  "settingsHomeColumnWidthLabel": "설정 목록 열 너비",
-  "settingsHomeColumnWidth": "설정 목록 열 너비 {width}",
   "settingsInvitesTitle": "초대 코드",
   "settingsInvitesEntrySubtitle": "RASQ에 사람을 초대하는 코드를 발급합니다",
   "settingsInvitesCaption": "코드를 받은 사람은 RASQ 계정을 만들 때 입력하면 심사로 넘어갈 수 있습니다. 코드는 발급할 때만 표시되므로 그 자리에서 복사해 전달해 주세요",

@@ -15560,14 +15560,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get settingsHomeColumnWidthLabel => '설정 목록 열 너비';
-
-  @override
-  String settingsHomeColumnWidth(int width) {
-    return '설정 목록 열 너비 $width';
-  }
-
-  @override
   String get settingsInvitesTitle => '초대 코드';
 
   @override

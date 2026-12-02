@@ -39,8 +39,5 @@
   "settingsHomeChildLocked": "見守り中のため、ここは変えられません(閲覧注意のメディアは必ず隠します)。",
   "settingsHomeTargetAccount": "設定するアカウント",
   "settingsHomeMissingSnsPage": "SNS プラグインが設定ページ \"{area}\" を提供していません",
-  "@settingsHomeMissingSnsPage": {"placeholders": {"area": {"type": "String"}}},
-  "settingsHomeColumnWidthLabel": "設定一覧のカラム幅",
-  "settingsHomeColumnWidth": "設定一覧のカラム幅 {width}",
-  "@settingsHomeColumnWidth": {"placeholders": {"width": {"type": "int"}}}
+  "@settingsHomeMissingSnsPage": {"placeholders": {"area": {"type": "String"}}}
 }

@@ -25740,18 +25740,6 @@ abstract class AppLocalizations {
   /// **'SNS プラグインが設定ページ \"{area}\" を提供していません'**
   String settingsHomeMissingSnsPage(String area);
 
-  /// No description provided for @settingsHomeColumnWidthLabel.
-  ///
-  /// In ja, this message translates to:
-  /// **'設定一覧のカラム幅'**
-  String get settingsHomeColumnWidthLabel;
-
-  /// No description provided for @settingsHomeColumnWidth.
-  ///
-  /// In ja, this message translates to:
-  /// **'設定一覧のカラム幅 {width}'**
-  String settingsHomeColumnWidth(int width);
-
   /// 招待コードの画面の見出し / 設定の入口
   ///
   /// In ja, this message translates to:

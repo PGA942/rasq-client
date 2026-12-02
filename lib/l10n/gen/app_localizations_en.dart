@@ -16140,14 +16140,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsHomeColumnWidthLabel => 'Settings list column width';
-
-  @override
-  String settingsHomeColumnWidth(int width) {
-    return 'Settings list column width $width';
-  }
-
-  @override
   String get settingsInvitesTitle => 'Invite codes';
 
   @override

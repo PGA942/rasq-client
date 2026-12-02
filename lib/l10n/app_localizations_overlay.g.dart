@@ -4253,8 +4253,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsHomeAccountImportantSubtitle': [],
     'settingsHomeCancel': [],
     'settingsHomeChildLocked': [],
-    'settingsHomeColumnWidth': ['width'],
-    'settingsHomeColumnWidthLabel': [],
     'settingsHomeComposer': [],
     'settingsHomeComposerKeywords': [],
     'settingsHomeGenericTitle': [],
@@ -19323,12 +19321,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsHomeChildLocked => RasqLangOverride.text(localeName, domain, 'settingsHomeChildLocked') ?? base.settingsHomeChildLocked;
-
-  @override
-  String settingsHomeColumnWidth(int width) => RasqLangOverride.text(localeName, domain, 'settingsHomeColumnWidth', {'width': width}) ?? base.settingsHomeColumnWidth(width);
-
-  @override
-  String get settingsHomeColumnWidthLabel => RasqLangOverride.text(localeName, domain, 'settingsHomeColumnWidthLabel') ?? base.settingsHomeColumnWidthLabel;
 
   @override
   String get settingsHomeComposer => RasqLangOverride.text(localeName, domain, 'settingsHomeComposer') ?? base.settingsHomeComposer;

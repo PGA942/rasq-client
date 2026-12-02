@@ -15505,14 +15505,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsHomeColumnWidthLabel => '設定一覧のカラム幅';
-
-  @override
-  String settingsHomeColumnWidth(int width) {
-    return '設定一覧のカラム幅 $width';
-  }
-
-  @override
   String get settingsInvitesTitle => '招待コード';
 
   @override

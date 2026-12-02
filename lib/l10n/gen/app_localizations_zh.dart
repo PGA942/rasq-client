@@ -15356,14 +15356,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsHomeColumnWidthLabel => '设置列表栏宽';
-
-  @override
-  String settingsHomeColumnWidth(int width) {
-    return '设置列表栏宽 $width';
-  }
-
-  @override
   String get settingsInvitesTitle => '邀请码';
 
   @override
@@ -38182,14 +38174,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String settingsHomeMissingSnsPage(String area) {
     return 'SNS 外掛未提供設定頁面「$area」';
-  }
-
-  @override
-  String get settingsHomeColumnWidthLabel => '設定清單欄寬';
-
-  @override
-  String settingsHomeColumnWidth(int width) {
-    return '設定清單欄寬 $width';
   }
 
   @override

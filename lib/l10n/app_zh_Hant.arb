@@ -4161,8 +4161,6 @@
   "settingsHomeChildLocked": "由於處於監護中，此處無法變更（敏感媒體一律隱藏）。",
   "settingsHomeTargetAccount": "要設定的帳號",
   "settingsHomeMissingSnsPage": "SNS 外掛未提供設定頁面「{area}」",
-  "settingsHomeColumnWidthLabel": "設定清單欄寬",
-  "settingsHomeColumnWidth": "設定清單欄寬 {width}",
   "settingsInvitesTitle": "邀請碼",
   "settingsInvitesEntrySubtitle": "產生邀請他人加入 RASQ 的邀請碼",
   "settingsInvitesCaption": "收到邀請碼的人在建立 RASQ 帳號時輸入即可進入審核。邀請碼只在產生時顯示，請當場複製並轉交",

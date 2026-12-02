@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 
+import '../app/navigation.dart' show visibleLocationOf;
 import '../app/providers.dart';
 import '../app/router.dart';
 import 'column_layout.dart';
+import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../features/theme/theme_display.dart' show columnThemesProvider;
 import '../features/onboarding/screen_share_chooser.dart' show ScreenShareChooserHost;
 import 'third_column.dart';
@@ -31,15 +33,15 @@ double fowTopInsetOf(BuildContext ctx) => MediaQuery.paddingOf(ctx).top + RasqSi
 
 /// FOW の列スロット (D-062): タブレット幅では第2 / 第3カラムの幾何。840px 未満は空(単一スロット = 中央)。
 /// RAi の入力タイルのカラム移動 (D-233) も同じスロットを使う。幅はシェルと同じ [splitColumns] (D-320)。
-List<FowColumnSlot> fowColumnSlotsOf(BuildContext ctx, {required bool thirdColumnOccupied, required ColumnLayout layout}) {
+List<FowColumnSlot> fowColumnSlotsOf(BuildContext ctx, {required bool thirdColumnOccupied, required ColumnLayout layout, double railWidth = 72}) {
   final total = MediaQuery.sizeOf(ctx).width;
-  if (total < 840) return const <FowColumnSlot>[];
-  final content = total - 72;
+  if (total < RasqSizes.tabletBreakpoint) return const <FowColumnSlot>[];
+  final content = total - railWidth;
   final split = splitColumns(content, layout);
   final col2W = thirdColumnOccupied ? split.small : split.large;
   return [
-    FowColumnSlot(x: 72, width: col2W),
-    FowColumnSlot(x: 72 + col2W, width: content - col2W),
+    FowColumnSlot(x: railWidth, width: col2W),
+    FowColumnSlot(x: railWidth + col2W, width: content - col2W),
   ];
 }
 
@@ -76,7 +78,18 @@ class AppOverlayRoot extends ConsumerWidget {
       fowPinnedWidth: _pinnedWidth(context, ref.watch(columnLayoutProvider)),
       // FOW の列スロット (D-062): タブレット幅では第2/第3カラムの幾何を
       // 供給し、FOW はカラム中心に揃いカラム幅に収まる。
-      fowColumns: (ctx) => fowColumnSlotsOf(ctx, thirdColumnOccupied: ref.read(thirdColumnProvider) != null, layout: ref.read(columnLayoutProvider)),
+      fowColumns: (ctx) {
+        final config = ref.read(routerProvider).routerDelegate.currentConfiguration;
+        final path = visibleLocationOf(config);
+        final inSettings = path == Routes.settings || path.startsWith('${Routes.settings}/');
+        if (inSettings && ref.read(childGateProvider).locked) return [];
+        return fowColumnSlotsOf(
+          ctx,
+          thirdColumnOccupied: inSettings ? path != Routes.settings : ref.read(thirdColumnProvider) != null,
+          layout: ref.read(columnLayoutProvider),
+          railWidth: inSettings ? 0 : 72,
+        );
+      },
       child: child,
     );
     // カラムのページが着ているテーマ(スレッドの Atmos など)を、そのカラムから出した FOW にも (ColumnThemes)。

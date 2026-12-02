@@ -326,36 +326,32 @@ class _TabletLayout extends ConsumerWidget {
               ),
             ),
           ),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
+          PagePaneWidth(
             width: col2Width,
             // 左カラムも右へスワイプで戻る (D-388): タブの中のページは router のルートだが、幅の広い画面では端末の
             // 「スワイプで戻る」が効かなかった(デスクトップ / タブレットの横)。戻れるページがあるときだけ。
-            child: ClipRect(
-              child: Column(children: [
-                const ChildSafeWindowBanner(),
-                Expanded(
-                  // 畳まれた stick FOW がこのカラムにあれば、そのぶん中身を縮める (D-397)。
-                  child: FowStickPadding(
-                    manager: ref.watch(overlayManagerProvider),
-                    // カラムを置き換えて開く画面 (D-413: Swing を作る画面) は、このカラムの上に重ねる。
-                    child: ColumnTakeoverHost(
-                      column: 0,
-                      child: PaneSwipeBack(
-                        key: const ValueKey('pane.swipe.left'),
-                        canBack: () => GoRouter.of(context).canPop(),
-                        onBack: () {
-                          final router = GoRouter.of(context);
-                          if (router.canPop()) router.pop();
-                        },
-                        child: shell,
-                      ),
+            child: Column(children: [
+              const ChildSafeWindowBanner(),
+              Expanded(
+                // 畳まれた stick FOW がこのカラムにあれば、そのぶん中身を縮める (D-397)。
+                child: FowStickPadding(
+                  manager: ref.watch(overlayManagerProvider),
+                  // カラムを置き換えて開く画面 (D-413: Swing を作る画面) は、このカラムの上に重ねる。
+                  child: ColumnTakeoverHost(
+                    column: 0,
+                    child: PaneSwipeBack(
+                      key: const ValueKey('pane.swipe.left'),
+                      canBack: () => GoRouter.of(context).canPop(),
+                      onBack: () {
+                        final router = GoRouter.of(context);
+                        if (router.canPop()) router.pop();
+                      },
+                      child: shell,
                     ),
                   ),
                 ),
-              ]),
-            ),
+              ),
+            ]),
           ),
           if (extra != null && extra.afterColumn == 0) extraPane(extra),
           // 第3カラム (D-056/D-057): 空のときは検索(設定で変更可)。ページが
