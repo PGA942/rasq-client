@@ -835,3 +835,29 @@ bool raiDroppableText(String name, String? mime) {
   if (dot < 0) return false;
   return const {'txt', 'md', 'markdown', 'csv', 'tsv', 'json', 'log', 'yaml', 'yml', 'xml', 'html', 'htm', 'srt', 'vtt'}.contains(name.substring(dot + 1).toLowerCase());
 }
+
+/// 承認タイル (D-226): 「スキップ」の説明の下。「実行する」で RAi が手順を自動で進める、「やめる」で何もしない。
+class RaiApprovalTile extends StatelessWidget {
+  const RaiApprovalTile({super.key, required this.opId, required this.enabled, required this.onApprove, required this.onDecline});
+  final String opId;
+  final bool enabled;
+  final VoidCallback onApprove;
+  final VoidCallback onDecline;
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: ValueKey('rai.chat.approval.$opId'),
+      margin: const EdgeInsets.only(top: RasqSpacing.xs),
+      padding: const EdgeInsets.all(RasqSpacing.sm),
+      decoration: BoxDecoration(color: RasqColors.link.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(RasqSizes.radiusMd), border: Border.all(color: RasqColors.link.withValues(alpha: 0.5))),
+      child: Row(children: [
+        const Icon(Icons.auto_awesome, size: 20),
+        const SizedBox(width: RasqSpacing.xs),
+        Expanded(child: Text(opId.startsWith(raiHeldCallsPrefix) ? context.l10n.raiChatApproveHeld : context.l10n.raiChatApprove, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w600, color: scheme.onSurface))),
+        TextButton(key: ValueKey('rai.chat.decline.$opId'), onPressed: enabled ? onDecline : null, style: TextButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 8)), child: Text(context.l10n.raiChatDecline)),
+        FilledButton(key: ValueKey('rai.chat.approve.$opId'), onPressed: enabled ? onApprove : null, style: FilledButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 12)), child: Text(context.l10n.raiChatRun)),
+      ]),
+    );
+  }
+}

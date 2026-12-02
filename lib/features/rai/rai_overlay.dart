@@ -104,6 +104,7 @@ class _RaiBarHostState extends ConsumerState<_RaiBarHost> {
     if (s.sidebarOpen) return const SizedBox.shrink(key: ValueKey('rai.bar.hidden'));
     // チャット (D-218): RAi ホームのアシスタントでは発言 / 選択肢はチャットの行に出る(バーの上には出さない)。
     final chat = ref.watch(raiChatActiveProvider);
+    final approval = s.log.firstOrNull?.approval;
     final llm = ref.watch(raiLlmStatusProvider).value ?? ref.read(raiLlmProvider).current;
     // フッター(タブ)の上に置く。キーボードが出ていればその上。
     final insets = MediaQuery.viewInsetsOf(context).bottom;
@@ -152,6 +153,25 @@ class _RaiBarHostState extends ConsumerState<_RaiBarHost> {
           ),
         // RAi の発言は入力ウィジェットの上に 1 行ずつ (D-182)。
         if (speech != null) Padding(padding: const EdgeInsets.only(bottom: RasqSpacing.sm), child: speech),
+        if (!chat &&
+            s.mode == RaiMode.assistant &&
+            !s.busy &&
+            s.bubble != null &&
+            approval != null &&
+            approval.startsWith(raiHeldCallsPrefix))
+          Padding(
+            padding: const EdgeInsets.only(bottom: RasqSpacing.xs),
+            child: Material(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(RasqSizes.radiusMd),
+              child: RaiApprovalTile(
+                opId: approval,
+                enabled: true,
+                onApprove: () => n.approve(approval),
+                onDecline: () => n.decline(approval),
+              ),
+            ),
+          ),
         RaiBar(
         inputController: ref.watch(raiInputProvider),
         state: s,

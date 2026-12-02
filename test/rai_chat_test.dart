@@ -34,6 +34,7 @@ import 'package:rasq_client/features/rai/rai_widgets.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/features/settings/settings_sections.dart';
 import 'package:rasq_client/features/trend/tendency_profile.dart';
+import 'package:rasq_client/l10n/l10n.dart' show appL10n;
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_client/shell/sidebar.dart';
 import 'package:rasq_models/rasq_models.dart';
@@ -532,7 +533,7 @@ void main() {
     expect(raiEntrusted('フィードを取り込む'), isFalse);
     final none = RaiAutoPlan.build(op, const [RaiStep('a', tooltip: 'x')], 'q');
     expect(none.hasBound, isFalse);
-    expect(none.describe(), contains('案内(指差し)で進めます'));
+    expect(none.describe(), appL10n.raiAutoDescribeNoBound(op.index));
   });
 
   testWidgets('RaiLinkCard はタップで開く(差し替え可)', (tester) async {

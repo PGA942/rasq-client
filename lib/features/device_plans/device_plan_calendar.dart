@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -7,6 +8,7 @@ import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart' show RasqDropdownItem;
 
 import '../../app/fow_menu.dart';
+import '../../shell/timeline_touch_gestures.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
 import '../../text/inline_spans.dart';
@@ -74,13 +76,34 @@ class DevicePlansScreen extends ConsumerStatefulWidget {
 class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
   static const _initialPage = 200000;
   late final _anchor = _day(DateTime.now());
+  DateTime _now = DateTime.now();
+  Timer? _clock;
   late DateTime _selected = _anchor;
   DateTime? _revealAt;
   final _pager = PageController(initialPage: _initialPage);
   bool _showWeek = true;
+  bool _movingWithTouch = false;
+  String? _focusedPlan;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleClock();
+  }
+
+  void _scheduleClock() {
+    final now = DateTime.now();
+    const minute = Duration.millisecondsPerMinute;
+    final remaining = minute - now.millisecondsSinceEpoch % minute;
+    _clock = Timer(Duration(milliseconds: remaining), () {
+      setState(() => _now = DateTime.now());
+      _scheduleClock();
+    });
+  }
 
   @override
   void dispose() {
+    _clock?.cancel();
     _pager.dispose();
     super.dispose();
   }
@@ -236,6 +259,9 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
                   child: PageView.builder(
                     key: const ValueKey('devicePlans.days'),
                     controller: _pager,
+                    physics: _movingWithTouch
+                        ? const NeverScrollableScrollPhysics()
+                        : null,
                     onPageChanged: (i) {
                       final day = _day(_anchor, i - _initialPage);
                       if (day != _selected) setState(() => _selected = day);
@@ -245,11 +271,19 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
                       return _DayTimeline(
                         key: ValueKey('devicePlans.day.${_dayKey(day)}'),
                         day: day,
+                        now: _now,
                         revealAt: _revealAt,
                         plans: [
                           for (final plan in items)
                             if (_overlapsDay(plan, day)) plan,
                         ],
+                        focusedPlan: _focusedPlan,
+                        onFocus: (id) => setState(() => _focusedPlan = id),
+                        onTouchActivity: (active) {
+                          if (mounted) {
+                            setState(() => _movingWithTouch = active);
+                          }
+                        },
                         onOpen: _openPlan,
                         onResize: _resizePlan,
                       );
@@ -519,6 +553,9 @@ class _DayButton extends StatelessWidget {
 }
 
 const _hourHeight = 70.0;
+const _timelineEndPadding = 30.0;
+const _handleHeight = 26.0;
+const _nowMarkerHeight = 20.0;
 const _timeGutter = 62.0;
 const _minTileHeight = 58.0;
 
@@ -585,17 +622,25 @@ class _DayTimeline extends StatefulWidget {
   const _DayTimeline({
     super.key,
     required this.day,
+    required this.now,
     this.revealAt,
     required this.plans,
     required this.onOpen,
     required this.onResize,
+    required this.focusedPlan,
+    required this.onFocus,
+    required this.onTouchActivity,
   });
 
   final DateTime day;
+  final DateTime now;
   final DateTime? revealAt;
   final List<DevicePlan> plans;
   final ValueChanged<DevicePlan> onOpen;
   final Future<void> Function(DevicePlan, DateTime, DateTime) onResize;
+  final String? focusedPlan;
+  final ValueChanged<String> onFocus;
+  final ValueChanged<bool> onTouchActivity;
 
   @override
   State<_DayTimeline> createState() => _DayTimelineState();
@@ -610,6 +655,68 @@ class _DayTimelineState extends State<_DayTimeline> {
   double _dragDistance = 0;
   DateTime? _draftTime;
   bool _saving = false;
+  bool _chord = false;
+  DevicePlan? _movePlan;
+  DateTime? _moveTime;
+
+  void _touchActivity(bool active) {
+    setState(() {
+      _chord = active;
+      if (active && !_saving) {
+        _dragPlan = null;
+        _draftTime = null;
+      }
+    });
+    widget.onTouchActivity(active);
+  }
+
+  void _startMove() {
+    if (_saving) return;
+    _movePlan = widget.plans
+        .where((plan) => plan.id == widget.focusedPlan)
+        .firstOrNull;
+  }
+
+  void _updateMove(Offset delta) {
+    final plan = _movePlan;
+    if (plan == null) return;
+    const step = 15;
+    final minutes = delta.dy * 60 / _hourHeight;
+    final minutesFromDay = plan.at.difference(widget.day).inSeconds / 60;
+    final nextSlot = ((minutesFromDay + minutes) / step).round();
+    final firstSlot = math.min(0, (minutesFromDay / step).floor());
+    final lastSlot =
+        _day(widget.day, 1).difference(widget.day).inMinutes ~/ step - 1;
+    setState(() {
+      _moveTime = minutes.abs() < step / 2
+          ? plan.at
+          : widget.day.add(
+              Duration(minutes: nextSlot.clamp(firstSlot, lastSlot) * step),
+            );
+    });
+  }
+
+  Future<void> _finishMove(bool canceled) async {
+    final plan = _movePlan;
+    final at = _moveTime;
+    if (plan == null) return;
+    if (!canceled && at != null && at != plan.at) {
+      setState(() => _saving = true);
+      try {
+        await widget.onResize(plan, at, at.add(plan.end.difference(plan.at)));
+      } finally {
+        if (mounted) _clearMove();
+      }
+    } else {
+      _clearMove();
+    }
+  }
+
+  void _clearMove() => setState(() {
+    _movePlan = null;
+    _moveTime = null;
+    _saving = false;
+  });
 
   DateTime? _snapped(DevicePlan plan, bool start, double minutes) {
     const step = 15;
@@ -653,15 +760,18 @@ class _DayTimelineState extends State<_DayTimeline> {
   }
 
   DevicePlan _preview(DevicePlan plan) {
-    final time = _draftTime;
-    if (time == null || _dragPlan?.id != plan.id) return plan;
+    final moved = _movePlan?.id == plan.id ? _moveTime : null;
+    final time = _dragPlan?.id == plan.id ? _draftTime : null;
+    if (moved == null && time == null) return plan;
     return DevicePlan(
       source: plan.source,
       id: plan.id,
       title: plan.title,
       body: plan.body,
-      at: _dragStart ? time : plan.at,
-      endAt: _dragStart ? plan.end : time,
+      at: moved ?? (_dragStart ? time! : plan.at),
+      endAt: moved == null
+          ? (_dragStart ? plan.end : time!)
+          : moved.add(plan.end.difference(plan.at)),
       notificationId: plan.notificationId,
     );
   }
@@ -707,6 +817,7 @@ class _DayTimelineState extends State<_DayTimeline> {
     final day = widget.day;
     final hours = _day(day, 1).difference(day).inMinutes / 60;
     final height = hours * _hourHeight;
+    final now = widget.now;
     final groups = _placePlans(
       day,
       height,
@@ -714,73 +825,96 @@ class _DayTimelineState extends State<_DayTimeline> {
     );
     final originalPlans = {for (final plan in widget.plans) plan.id: plan};
     final scheme = Theme.of(context).colorScheme;
-    return SingleChildScrollView(
-      key: ValueKey('devicePlans.timeline.${_dayKey(day)}'),
-      controller: _scroll,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 6, bottom: 80, right: 8),
-        child: SizedBox(
-          height: height,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final available = math.max(
-                0.0,
-                constraints.maxWidth - _timeGutter,
-              );
-              return Stack(
-                children: [
-                  for (var hour = 0; hour < hours; hour++)
-                    Positioned(
-                      top: hour * _hourHeight,
-                      left: 0,
-                      right: 0,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: _timeGutter,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: Text(
-                                _time(context, day.add(Duration(hours: hour))),
-                                maxLines: 1,
-                                textAlign: TextAlign.right,
-                                style: RasqTypography.caption.copyWith(
-                                  color: scheme.onSurfaceVariant,
+    return TimelineTouchGestures(
+      onActivityChanged: _touchActivity,
+      onMoveStart: _startMove,
+      onMoveUpdate: _updateMove,
+      onMoveEnd: _finishMove,
+      child: SingleChildScrollView(
+        physics: _chord ? const NeverScrollableScrollPhysics() : null,
+        key: ValueKey('devicePlans.timeline.${_dayKey(day)}'),
+        controller: _scroll,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 80, right: 8),
+          child: SizedBox(
+            height: height + _timelineEndPadding * 2,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final available = math.max(
+                  0.0,
+                  constraints.maxWidth - _timeGutter,
+                );
+                return Stack(
+                  children: [
+                    for (var hour = 0; hour < hours; hour++)
+                      Positioned(
+                        top: _timelineEndPadding + hour * _hourHeight,
+                        left: 0,
+                        right: 0,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: _timeGutter,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: Text(
+                                  _time(
+                                    context,
+                                    day.add(Duration(hours: hour)),
+                                  ),
+                                  maxLines: 1,
+                                  textAlign: TextAlign.right,
+                                  style: RasqTypography.caption.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          Expanded(
-                            child: Divider(
-                              height: 1,
-                              color: scheme.outlineVariant,
+                            Expanded(
+                              child: Divider(
+                                height: 1,
+                                color: scheme.outlineVariant,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  for (final group in groups)
-                    for (final placement in group)
-                      _position(placement, available, group),
-                  for (final group in groups)
-                    for (final placement in group)
-                      for (final start in [true, false])
-                        if (_hasHandle(
-                          originalPlans[placement.plan.id]!,
-                          start,
-                        ))
-                          _handle(
+                    for (final group in groups)
+                      for (final placement in group)
+                        _position(placement, available, group),
+                    if (_sameDay(now, day))
+                      Positioned(
+                        top:
+                            _timelineEndPadding +
+                            now.difference(day).inMilliseconds *
+                                _hourHeight /
+                                Duration.millisecondsPerHour -
+                            _nowMarkerHeight / 2,
+                        left: 0,
+                        right: 0,
+                        child: IgnorePointer(
+                          child: _NowLine(time: _time(context, now)),
+                        ),
+                      ),
+                    for (final group in groups)
+                      for (final placement in group)
+                        for (final start in [true, false])
+                          if (_hasHandle(
                             originalPlans[placement.plan.id]!,
-                            placement,
                             start,
-                            available,
-                            group,
-                            height,
-                          ),
-                ],
-              );
-            },
+                          ))
+                            _handle(
+                              originalPlans[placement.plan.id]!,
+                              placement,
+                              start,
+                              available,
+                              group,
+                            ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -798,14 +932,19 @@ class _DayTimelineState extends State<_DayTimeline> {
     final width = _laneWidth(available, group);
     return Positioned(
       key: ValueKey('devicePlans.position.${place.plan.id}'),
-      top: place.top,
+      top: _timelineEndPadding + place.top,
       left: _timeGutter + place.lane * width,
       width: width,
       height: place.height,
       child: _PlanTile(
         key: ValueKey('devicePlans.entry.${place.plan.id}'),
         placement: place,
-        onTap: () => widget.onOpen(place.plan),
+        focused: widget.focusedPlan == place.plan.id,
+        onTap: () {
+          if (_chord) return;
+          widget.onFocus(place.plan.id);
+          widget.onOpen(place.plan);
+        },
       ),
     );
   }
@@ -816,7 +955,6 @@ class _DayTimelineState extends State<_DayTimeline> {
     bool start,
     double available,
     List<_Placement> group,
-    double height,
   ) {
     final renderedTime = start ? placement.plan.at : placement.plan.end;
     final elapsed = renderedTime.difference(widget.day).inMilliseconds;
@@ -843,9 +981,9 @@ class _DayTimelineState extends State<_DayTimeline> {
     return Positioned(
       key: ValueKey('devicePlans.handle.${plan.id}.${start ? 'start' : 'end'}'),
       left: left - 5,
-      top: (y - 13).clamp(0.0, height - 26),
+      top: _timelineEndPadding + y - _handleHeight / 2,
       width: 24,
-      height: 26,
+      height: _handleHeight,
       child: Semantics(
         label: label,
         value: _time(context, renderedTime),
@@ -858,17 +996,23 @@ class _DayTimelineState extends State<_DayTimeline> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             dragStartBehavior: DragStartBehavior.down,
-            onVerticalDragStart: _saving
+            onVerticalDragStart: _saving || _chord
                 ? null
                 : (_) {
+                    if (_chord) return;
+                    widget.onFocus(plan.id);
                     _dragPlan = plan;
                     _dragStart = start;
                     _dragDistance = 0;
                   },
-            onVerticalDragUpdate: _saving
+            onVerticalDragUpdate: _saving || _chord
                 ? null
                 : (details) {
-                    if (_dragPlan?.id != plan.id || _dragStart != start) return;
+                    if (_chord ||
+                        _dragPlan?.id != plan.id ||
+                        _dragStart != start) {
+                      return;
+                    }
                     _dragDistance += details.primaryDelta ?? 0;
                     setState(
                       () => _draftTime = _snapped(
@@ -878,9 +1022,10 @@ class _DayTimelineState extends State<_DayTimeline> {
                       ),
                     );
                   },
-            onVerticalDragEnd: _saving
+            onVerticalDragEnd: _saving || _chord
                 ? null
                 : (_) {
+                    if (_chord) return;
                     final time = _draftTime;
                     setState(() {
                       _dragPlan = null;
@@ -888,7 +1033,7 @@ class _DayTimelineState extends State<_DayTimeline> {
                     });
                     _commit(plan, start, time);
                   },
-            onVerticalDragCancel: _saving
+            onVerticalDragCancel: _saving || _chord
                 ? null
                 : () {
                     setState(() {
@@ -915,11 +1060,59 @@ class _DayTimelineState extends State<_DayTimeline> {
   }
 }
 
+class _NowLine extends StatelessWidget {
+  const _NowLine({required this.time});
+  final String time;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      key: const ValueKey('devicePlans.now'),
+      height: _nowMarkerHeight,
+      child: Row(
+        children: [
+          SizedBox(
+            width: _timeGutter,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(
+                  color: scheme.primary,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  time,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: RasqTypography.caption.copyWith(
+                    color: scheme.onPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Divider(height: 1, thickness: 2, color: scheme.primary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _PlanTile extends StatelessWidget {
-  const _PlanTile({super.key, required this.placement, required this.onTap});
+  const _PlanTile({
+    super.key,
+    required this.placement,
+    required this.onTap,
+    required this.focused,
+  });
 
   final _Placement placement;
   final VoidCallback onTap;
+  final bool focused;
 
   @override
   Widget build(BuildContext context) {
@@ -940,6 +1133,7 @@ class _PlanTile extends StatelessWidget {
     final times = '${_time(context, plan.at)} – ${_time(context, plan.end)}';
     return Semantics(
       button: true,
+      selected: focused,
       label: '${plan.title}, $times',
       child: Padding(
         padding: const EdgeInsets.only(left: 2, right: 3, bottom: 2),
@@ -968,7 +1162,7 @@ class _PlanTile extends StatelessWidget {
             Expanded(
               child: Material(
                 color: Color.alphaBlend(
-                  color.withValues(alpha: 0.13),
+                  color.withValues(alpha: focused ? 0.24 : 0.13),
                   scheme.surface,
                 ),
                 borderRadius: BorderRadius.circular(RasqSizes.radiusMd),

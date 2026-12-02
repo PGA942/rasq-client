@@ -35,5 +35,7 @@
   "settingsHomeSaveFailed": "저장하지 못했습니다",
   "settingsHomeChildLocked": "보호 중이므로 여기는 변경할 수 없습니다(민감한 미디어는 항상 숨깁니다).",
   "settingsHomeTargetAccount": "설정할 계정",
-  "settingsHomeMissingSnsPage": "SNS 플러그인이 설정 페이지 \"{area}\"를 제공하지 않습니다"
+  "settingsHomeMissingSnsPage": "SNS 플러그인이 설정 페이지 \"{area}\"를 제공하지 않습니다",
+  "settingsHomeColumnWidthLabel": "설정 목록 열 너비",
+  "settingsHomeColumnWidth": "설정 목록 열 너비 {width}"
 }

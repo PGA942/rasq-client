@@ -3,7 +3,9 @@
 
 export function showRasqBanner(opts) {
   const ID = 'rasq-redirect-banner-host';
-  document.getElementById(ID)?.remove();
+  const previous = document.getElementById(ID);
+  previous?.dispatchEvent(new Event('rasq-banner-dispose'));
+  previous?.remove();
   if (opts.remove) return;
   const host = document.createElement('div');
   host.id = ID;
@@ -11,14 +13,14 @@ export function showRasqBanner(opts) {
   const root = host.attachShadow({ mode: 'closed' });
   const style = document.createElement('style');
   style.textContent = `
-    .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;font:14px/1.4 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
-      background:#fff7ee;color:#3a2a17;border-bottom:1px solid #f0c48f;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+    .bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 12px;font:14px/1.4 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+      background:#f2fbff;color:#1e4c7c;border-bottom:1px solid #adc5fa;box-shadow:0 2px 6px rgba(0,0,0,.12)}
     .msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    a.open{background:#F09937;color:#fff;text-decoration:none;border-radius:999px;padding:6px 14px;font-weight:600;white-space:nowrap}
-    a.open:hover{background:#d9812a}
-    button{background:none;border:0;color:#7a5a37;cursor:pointer;font:inherit;padding:6px 8px;border-radius:6px;white-space:nowrap}
+    a.open{display:inline-flex;align-items:center;gap:5px;background:#02effd;color:#002b40;text-decoration:none;border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+    a.open:hover{background:#adc5fa}
+    button{background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:6px 8px;border-radius:6px;white-space:nowrap}
     button:hover{background:rgba(0,0,0,.06)}
-    @media (prefers-color-scheme: dark){.bar{background:#2b2116;color:#f4e6d6;border-color:#6b4a26}button{color:#e0c5a4}button:hover{background:rgba(255,255,255,.08)}}
+    @media (prefers-color-scheme: dark){.bar{background:#0c2036;color:#e2f4ff;border-color:#3274b5}button:hover{background:rgba(255,255,255,.08)}}
   `;
   const bar = document.createElement('div');
   bar.className = 'bar';
@@ -32,20 +34,91 @@ export function showRasqBanner(opts) {
   open.href = opts.target;
   open.rel = 'noopener noreferrer';
   open.referrerPolicy = 'no-referrer';
-  open.textContent = opts.text.open;
+  const icon = document.createElement('span');
+  icon.textContent = '↗';
+  icon.setAttribute('aria-hidden', 'true');
+  open.append(icon, document.createTextNode(opts.text.open));
   const never = document.createElement('button');
   never.type = 'button';
   never.textContent = opts.text.neverHere;
   never.addEventListener('click', () => {
     try { chrome.runtime.sendMessage({ type: 'excludeHost' }); } catch { /* 拡張が更新された直後など */ }
-    host.remove();
+    dispose();
   });
   const close = document.createElement('button');
   close.type = 'button';
   close.textContent = '×';
   close.setAttribute('aria-label', opts.text.close);
-  close.addEventListener('click', () => host.remove());
+  close.addEventListener('click', dispose);
   bar.append(msg, open, never, close);
   root.append(style, bar);
-  (document.body ?? document.documentElement).appendChild(host);
+  const page = document.documentElement;
+  const reservedProperties = [];
+  function reserveProperty(element, name, value) {
+    reservedProperties.push({
+      element,
+      name,
+      original: element.style.getPropertyValue(name),
+      priority: element.style.getPropertyPriority(name),
+      value,
+      applied: '',
+    });
+  }
+  function addInset(element, name, original) {
+    const base = !original || original === 'auto' ? '0px' : original;
+    reserveProperty(element, name, (height) => `calc(${base} + ${height}px)`);
+  }
+  const computed = getComputedStyle(page);
+  for (const name of ['padding-top', 'scroll-padding-top']) {
+    addInset(page, name, computed.getPropertyValue(name));
+  }
+  // App shells and headers fixed against the top of the viewport do not move with page padding.
+  const viewportHeight = CSS.supports('height', '100dvh') ? '100dvh' : '100vh';
+  const pinned = new Set();
+  for (const ratio of [0.15, 0.5, 0.85]) {
+    for (const element of document.elementsFromPoint(innerWidth * ratio, 1)) {
+      for (let node = element; node && node !== page && !pinned.has(node); node = node.parentElement) {
+        const css = getComputedStyle(node);
+        if (css.position !== 'fixed' || css.top === 'auto' || node.offsetParent != null) continue;
+        const rect = node.getBoundingClientRect();
+        if (Math.abs(rect.top) > 1) continue;
+        pinned.add(node);
+        addInset(node, 'top', css.top);
+        if (rect.bottom >= innerHeight - 1) {
+          const max = css.maxHeight;
+          reserveProperty(node, 'max-height', (height) => {
+            const remaining = `calc(${viewportHeight} - ${height}px)`;
+            return max === 'none' ? remaining : `min(${max}, ${remaining})`;
+          });
+        }
+      }
+    }
+  }
+  function reserveSpace() {
+    const height = Math.ceil(bar.getBoundingClientRect().height);
+    for (const entry of reservedProperties) {
+      if (entry.applied && entry.element.style.getPropertyValue(entry.name) !== entry.applied) continue;
+      entry.element.style.setProperty(entry.name, entry.value(height), 'important');
+      entry.applied = entry.element.style.getPropertyValue(entry.name);
+    }
+  }
+  const size = new ResizeObserver(reserveSpace);
+  const removal = new MutationObserver(() => {
+    if (!host.isConnected) dispose();
+  });
+  function dispose() {
+    size.disconnect();
+    removal.disconnect();
+    for (const { element, name, original, priority, applied } of reservedProperties) {
+      if (element.style.getPropertyValue(name) !== applied) continue;
+      if (original) element.style.setProperty(name, original, priority);
+      else element.style.removeProperty(name);
+    }
+    host.remove();
+  }
+  host.addEventListener('rasq-banner-dispose', dispose, { once: true });
+  page.append(host);
+  reserveSpace();
+  size.observe(bar);
+  removal.observe(page, { childList: true });
 }

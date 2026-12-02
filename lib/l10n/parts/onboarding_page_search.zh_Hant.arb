@@ -1,8 +1,8 @@
 {
   "@@locale": "zh_Hant",
-  "onboardingPageSearchBrowseButton": "搜尋此頁面",
+  "onboardingPageSearchBrowseButton": "框選螢幕範圍進行搜尋",
   "onboardingPageSearchCaptureFailed": "無法擷取此頁面",
-  "onboardingPageSearchTitle": "搜尋此頁面",
+  "onboardingPageSearchTitle": "框選螢幕範圍進行搜尋",
   "onboardingPageSearchLengthLabel": "長度",
   "onboardingPageSearchModeDraw": "框選",
   "onboardingPageSearchModeScroll": "捲動",

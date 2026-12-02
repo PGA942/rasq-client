@@ -3,19 +3,23 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:file_selector/file_selector.dart' as fs;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_overlay/rasq_overlay.dart' show RasqDropdownItem;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../app/fow_menu.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../backend/onboarding_discover_api.dart';
 import '../../backend/server_info_api.dart';
+import '../../backend/rasq_collections_api.dart' show RasqListTimelinePage, rasqCollectionsApiProvider;
 import '../../l10n/l10n.dart';
 import '../../notify/local_notifier.dart';
 import '../../shell/headers.dart';
@@ -28,7 +32,11 @@ import '../rai/rai_chat.dart' show RaiChatEmptyView, RaiChatFrame, RaiChatUserRo
 import '../rai/rai_widgets.dart' show RaiIcon, RaiMascot, RaiPromptBar;
 import '../settings/developer_mode.dart';
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
-import 'discover_circle_editor.dart';
+import '../search/media_search.dart' show MediaSearchHitTile;
+import '../search/search_cdn.dart';
+import 'onboarding_feed.dart' show OnboardingFeedCard;
+import 'showcase_genres.dart' show showcaseEligible;
+import 'page_search.dart' show PageRegion;
 import 'discover_history.dart';
 import 'discover_image_crop.dart';
 import 'onboarding_previews.dart' show signupFromList;
@@ -106,18 +114,13 @@ int discoverInitialFrame(List<DiscoverCrop> crops, int pictureCount, {bool prefe
   return best;
 }
 
-/// 選んだ画像 1 枚 (D-418)。[selection] は「囲って検索」の囲み(null = 画像全体)、[prepared] はその囲みで切り抜いた送る画像。
+/// An uploaded image and the regions selected on the shared search canvas.
 @immutable
 class DiscoverPick {
-  const DiscoverPick({required this.id, required this.original, required this.size, this.selection, this.prepared});
+  const DiscoverPick({required this.id, required this.original, this.regions = const []});
   final int id;
   final Uint8List original;
-  final ui.Size size;
-  final DiscoverSelection? selection;
-  final Uint8List? prepared;
-
-  DiscoverPick withSelection(DiscoverSelection? s) => DiscoverPick(id: id, original: original, size: size, selection: s);
-  DiscoverPick withPrepared(Uint8List? b) => DiscoverPick(id: id, original: original, size: size, selection: selection, prepared: b);
+  final List<PageRegion> regions;
 }
 
 /// 選んだ画像のコマを契約(§2 の追記)に収める。順番は保ち、送れないもの(形式 / 10 MiB 超)を外し、
@@ -438,6 +441,19 @@ class DiscoverContentScreen extends ConsumerStatefulWidget {
   ConsumerState<DiscoverContentScreen> createState() => _DiscoverContentScreenState();
 }
 
+enum _DiscoverInput { gallery, file, camera, web }
+
+final discoverFilePickerProvider = Provider<Future<fs.XFile?> Function()>((ref) => fs.openFile);
+
+final _discoverListTimelineProvider = FutureProvider.autoDispose.family<RasqListTimelinePage?, String>((ref, id) async {
+  try {
+    return await ref.watch(rasqCollectionsApiProvider)?.timeline(id, limit: 6);
+  } catch (error) {
+    debugPrint('discover list timeline: $error');
+    return null;
+  }
+});
+
 class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
   DiscoverCapture? _capture;
   ui.Size? _imageSize;
@@ -447,6 +463,10 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
   bool _busy = false;
   String? _error;
   ContentDiscoverResult? _result;
+  final _query = TextEditingController();
+  SearchAttachment? _fileAttachment;
+  AsyncValue<List<MediaSearchHit>>? _cdnTimeline;
+  int _cdnSearchId = 0;
 
   /// 画面の読み取り (D-415): 通知を出して待っている / 読み取っている(経過)/ 送ったコマの数。
   bool _glimpseArmed = false;
@@ -489,6 +509,7 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
 
   @override
   void dispose() {
+    _query.dispose();
     _glimpseRequests.removeListener(_onGlimpseTap);
     if (_glimpseEvents != null) glimpseListeners.value--;
     unawaited(_glimpseEvents?.cancel());
@@ -649,6 +670,97 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
     await _addPicked(got);
   }
 
+  Future<void> _openInputs(BuildContext anchor) async {
+    final l = context.l10n;
+    final room = _picks.length < discoverFramesMax;
+    final choice = await showFowMenu<_DiscoverInput>(
+      anchor,
+      id: 'discover.content.inputs',
+      tetherIcon: const Icon(Icons.add),
+      items: [
+        RasqDropdownItem(l.onboardingDiscoverPickImages, _DiscoverInput.gallery, enabled: room),
+        RasqDropdownItem(l.onboardingDiscoverChooseFile, _DiscoverInput.file),
+        RasqDropdownItem(l.onboardingDiscoverTakePhoto, _DiscoverInput.camera, enabled: room && discoverCameraSupported),
+        RasqDropdownItem(l.onboardingDiscoverSearchWeb, _DiscoverInput.web),
+      ],
+    );
+    if (!mounted || _busy) return;
+    switch (choice) {
+      case _DiscoverInput.gallery:
+        await _addImages(camera: false);
+      case _DiscoverInput.file:
+        await _chooseFile();
+      case _DiscoverInput.camera:
+        await _addImages(camera: true);
+      case _DiscoverInput.web:
+        await _browse();
+      case null:
+        break;
+    }
+  }
+
+  Future<void> _chooseFile() async {
+    try {
+      final file = await ref.read(discoverFilePickerProvider)();
+      if (file == null || !mounted) return;
+      final mime = droppedMediaMime(file.name, reported: file.mimeType);
+      final kind = mime?.split('/').first;
+      final image = kind == 'image';
+      if (!image && !ref.read(childGateProvider).searchAllowed('posts')) {
+        setState(() => _pickNotice = context.l10n.searchChildSafePostsBlocked);
+        return;
+      }
+      if (!image && ref.read(searchCdnUrlProvider) != null) {
+        await ref.read(searchCdnInfoProvider.future);
+      }
+      if (!mounted) return;
+      final type = image ? null : ref.read(searchMediaTypesProvider).where((t) => t.type == kind).firstOrNull;
+      if (!image && type == null) {
+        setState(() => _pickNotice = context.l10n.onboardingDiscoverFileUnsupported);
+        return;
+      }
+      final size = await file.length();
+      if (!mounted) return;
+      if (size > (type?.maxBytes ?? discoverFramesMaxTotalBytes)) {
+        setState(() => _pickNotice = context.l10n.searchMediaTooLarge);
+        return;
+      }
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      if (image) {
+        await _addPicked([bytes]);
+      } else {
+        setState(() {
+          _fileAttachment = SearchAttachment(type: type!, name: file.name, bytes: bytes, mime: mime);
+          _pickNotice = null;
+        });
+      }
+    } catch (e) {
+      debugPrint('discover file: $e');
+      if (mounted) setState(() => _pickNotice = context.l10n.onboardingDiscoverPickFailed);
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_busy || _glimpseElapsed != null) return;
+    FocusScope.of(context).unfocus();
+    final text = _query.text.trim();
+    final file = _fileAttachment;
+    if (file != null) {
+      if (!ref.read(childGateProvider).searchAllowed('posts')) return;
+      setState(() {
+        _capture = null;
+        _result = null;
+        _error = null;
+        _setCdnTimeline(runMediaSearch(ref, file, text: text));
+      });
+    } else if (_picks.isNotEmpty) {
+      await _searchPicks();
+    } else if (text.isNotEmpty) {
+      await _search(discoverCaptureOfText(text));
+    }
+  }
+
   /// 落としたもの (D-752): 画像は選んだときと同じく並べて囲む、文字 / URL はそのまま探す。
   Future<void> _receiveDrop(DiscoverDrop d) async {
     final images = [for (final (name, bytes) in d.files) if ((droppedMediaMime(name) ?? '').startsWith('image/') || discoverImageMime(bytes) != null) bytes];
@@ -674,12 +786,13 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
         unreadable++;
         continue;
       }
-      added.add(DiscoverPick(id: _pickSeq++, original: b, size: size));
+      added.add(DiscoverPick(id: _pickSeq++, original: b));
     }
     if (!mounted) return;
     final over = got.length - math.min(got.length, room);
     setState(() {
       _picks.addAll(added);
+      if (added.isNotEmpty) _fileAttachment = null;
       final notes = [
         if (over > 0) context.l10n.onboardingDiscoverPicksOver(over.toInt(), discoverFramesMax),
         if (unreadable > 0) context.l10n.onboardingDiscoverPicksUnreadable(unreadable),
@@ -693,32 +806,47 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
     }
   }
 
-  /// 「囲って検索」を開く。決定したら囲みを入れ替えて、切り抜きを作り始める。閉じたら false。
   Future<bool> _edit(int id, {String? step}) async {
     final pick = _picks.where((p) => p.id == id).firstOrNull;
-    if (pick == null) return true;
-    final r = await openDiscoverCircleEditor(context, image: pick.original, imageSize: pick.size, initial: pick.selection, step: step);
-    if (r == null || !mounted) return false;
-    final i = _picks.indexWhere((p) => p.id == id);
-    if (i < 0) return true;
-    final next = _picks[i].withSelection(r.selection);
-    setState(() => _picks[i] = next);
-    unawaited(_prepare(next));
-    return true;
-  }
-
-  /// 送る画像を作って、まだ同じ囲みなら持たせる。
-  Future<Uint8List?> _prepare(DiscoverPick pick) async {
-    Uint8List? out;
+    if (pick == null) return false;
+    ui.Image? decoded;
     try {
-      out = await ref.read(discoverImageToolsProvider).prepare(pick.original, pick.selection);
+      final codec = await ui.instantiateImageCodec(pick.original);
+      final ui.Image image;
+      try {
+        image = (await codec.getNextFrame()).image;
+        decoded = image;
+      } finally {
+        codec.dispose();
+      }
+      if (!mounted) return false;
+      final route = MaterialPageRoute<List<PageRegion>>(
+        builder: (_) => DiscoverPageSelectScreen(
+          snapshot: PageSnapshot(
+            width: image.width.toDouble(),
+            height: image.height.toDouble(),
+            viewportHeight: image.height.toDouble(),
+            image: image,
+          ),
+          imageRegions: pick.regions,
+          step: step,
+        ),
+      );
+      final result = Navigator.of(context).push(route);
+      unawaited(route.completed.whenComplete(image.dispose));
+      decoded = null;
+      final next = await result;
+      if (!mounted || next == null) return false;
+      final i = _picks.indexWhere((p) => p.id == id);
+      if (i >= 0) setState(() => _picks[i] = DiscoverPick(id: id, original: pick.original, regions: next));
+      return true;
     } catch (e) {
-      debugPrint('discover prepare: $e');
+      debugPrint('discover image regions: $e');
+      if (mounted) setState(() => _pickNotice = context.l10n.onboardingDiscoverPickFailed);
+      return false;
+    } finally {
+      decoded?.dispose();
     }
-    if (!mounted || out == null) return out;
-    final i = _picks.indexWhere((p) => p.id == pick.id);
-    if (i >= 0 && identical(_picks[i].selection, pick.selection) && _picks[i].prepared == null) setState(() => _picks[i] = _picks[i].withPrepared(out));
-    return out;
   }
 
   void _removePick(int id) => setState(() {
@@ -736,16 +864,33 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
       _busy = true;
       _error = null;
     });
+    final tools = ref.read(discoverImageToolsProvider);
     final out = <Uint8List>[];
-    for (final p in List.of(_picks)) {
-      var b = p.prepared ?? await _prepare(p);
-      // 端末で作れなければ、そのまま送れる形式ならそのまま。
-      b ??= discoverImageMime(p.original) != null ? p.original : null;
-      if (b != null) out.add(b);
+    var skipped = 0;
+    for (final pick in List.of(_picks)) {
+      final regions = pick.regions.isEmpty ? [null] : pick.regions;
+      for (final region in regions) {
+        try {
+          final bytes = region?.edited ?? pick.original;
+          final rect = region?.edited == null ? region?.rect : null;
+          final selection = rect == null ? null : DiscoverSelection.rect(rect.topLeft, rect.bottomRight);
+          final prepared = await tools.prepare(bytes, selection);
+          if (prepared != null) {
+            out.add(prepared);
+          } else if (selection == null && discoverImageMime(bytes) != null) {
+            out.add(bytes);
+          } else {
+            skipped++;
+          }
+        } catch (e) {
+          debugPrint('discover prepare: $e');
+          skipped++;
+        }
+      }
     }
     if (!mounted) return;
     final fit = fitDiscoverPickerFrames(out);
-    final skipped = _picks.length - fit.frames.length;
+    skipped += fit.dropped;
     setState(() {
       _busy = false;
       _glimpseFrames = null;
@@ -755,11 +900,16 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
       setState(() => _error = context.l10n.onboardingDiscoverImageFormat);
       return;
     }
-    await _search(DiscoverCapture(frames: fit.frames, source: 'picker'));
+    final query = discoverCaptureOfText(_query.text);
+    await _search(DiscoverCapture(frames: fit.frames, source: 'picker', text: query.text, url: query.url));
   }
 
   Future<void> _browse() async {
-    final cap = await context.push<DiscoverCapture>(Routes.snsDiscoverBrowse);
+    final query = _query.text.trim();
+    final cap = await context.push<DiscoverCapture>(Uri(
+      path: Routes.snsDiscoverBrowse,
+      queryParameters: query.isEmpty ? null : {'q': query},
+    ).toString());
     if (cap != null && !cap.isEmpty && mounted) {
       _glimpseFrames = null;
       await _search(cap);
@@ -767,6 +917,7 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
   }
 
   Future<void> _search(DiscoverCapture cap) async {
+    if (!mounted || _busy) return;
     final api = ref.read(onboardingDiscoverApiProvider);
     var c = cap;
     if (c.frames.isNotEmpty) {
@@ -801,6 +952,11 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
       _busy = true;
       _error = null;
       _result = null;
+      final frames = c.image == null ? c.frames : [c.image!];
+      _setCdnTimeline(frames.isEmpty || ref.read(searchCdnUrlProvider) == null ||
+              !ref.read(childGateProvider).searchAllowed('posts')
+          ? null
+          : _searchCdnImages(frames, c.text ?? ''));
     });
     final shown = c.picture(_frame);
     if (shown != null) unawaited(_measure(shown));
@@ -819,6 +975,39 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _setCdnTimeline(Future<List<MediaSearchHit>>? search) {
+    final id = ++_cdnSearchId;
+    _cdnTimeline = search == null ? null : const AsyncLoading();
+    if (search == null) return;
+    unawaited(AsyncValue.guard(() => search).then((result) {
+      if (mounted && id == _cdnSearchId) setState(() => _cdnTimeline = result);
+    }));
+  }
+
+  Future<List<MediaSearchHit>> _searchCdnImages(List<Uint8List> frames, String text) async {
+    await ref.read(searchCdnInfoProvider.future);
+    if (!mounted) return const [];
+    final type = ref.read(searchMediaTypesProvider).where((type) => type.type == 'image').firstOrNull;
+    if (type == null) return const [];
+
+    final pages = await Future.wait([
+      for (final bytes in frames)
+        if (type.maxBytes == null || bytes.length <= type.maxBytes!)
+          runMediaSearch(ref, SearchAttachment(
+            type: type,
+            name: 'image',
+            bytes: bytes,
+            mime: discoverImageMime(bytes),
+          ), text: text),
+    ]);
+    final hits = <(String, String, String), MediaSearchHit>{};
+    for (final hit in pages.expand((page) => page)) {
+      final key = (hit.kind, hit.host, hit.id);
+      if ((hits[key]?.score ?? double.negativeInfinity) < hit.score) hits[key] = hit;
+    }
+    return hits.values.toList()..sort((a, b) => b.score.compareTo(a.score));
   }
 
   /// 画素で返った切り抜きを重ねるために、画像の大きさを知る(割合なら要らない)。
@@ -843,6 +1032,37 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
     unawaited(_measure(bytes));
   }
 
+  Widget _queryHeader(bool idle) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Builder(builder: (anchor) => IconButton.filledTonal(
+        key: const ValueKey('discover.content.inputs'),
+        tooltip: context.l10n.onboardingDiscoverInputOptions,
+        icon: const Icon(Icons.add),
+        onPressed: idle ? () => _openInputs(anchor) : null,
+      )),
+      const SizedBox(width: RasqSpacing.xs),
+      Expanded(child: TextField(
+        key: const ValueKey('discover.content.queryInput'),
+        controller: _query,
+        minLines: 2,
+        maxLines: 3,
+        textInputAction: TextInputAction.search,
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          hintText: context.l10n.onboardingDiscoverBrowseAddressHint,
+          suffixIcon: IconButton(
+            key: const ValueKey('discover.content.submit'),
+            tooltip: MaterialLocalizations.of(context).searchFieldLabel,
+            icon: const Icon(Icons.search),
+            onPressed: idle ? _submit : null,
+          ),
+        ),
+      )),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -854,7 +1074,6 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
     final glimpseDummy = ref.watch(screenGlimpseProvider).isDummy;
     final glimpseEntry = ref.watch(discoverScreenGlimpseEntryProvider);
     final picks = _picks;
-    final full = picks.length >= discoverFramesMax;
     return ComposerMediaDropTarget(
       key: const ValueKey('discover.content.drop'),
       hint: context.l10n.onboardingDiscoverDropHint,
@@ -862,116 +1081,173 @@ class _DiscoverContentScreenState extends ConsumerState<DiscoverContentScreen> {
       onDrop: (files) async => _receiveDrop(await readDiscoverDrop(files)),
       onDropText: (t) => _receiveDrop(DiscoverDrop(text: t)),
       child: Scaffold(
-      appBar: RasqPageHeader(title: context.l10n.onboardingDiscoverContentTitle, showMore: false),
-      body: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(key: const ValueKey('discover.content.list'), padding: const EdgeInsets.all(RasqSpacing.page), children: [
-              Text(context.l10n.onboardingDiscoverContentIntro, style: caption),
-              const SizedBox(height: RasqSpacing.sm),
-              if (picks.isNotEmpty) ...[
-                _PickStrip(picks: picks, enabled: idle, onEdit: (id) => _edit(id), onRemove: _removePick, onReorder: _reorderPicks),
+        appBar: RasqPageHeader(title: context.l10n.onboardingDiscoverContentTitle, showMore: false),
+        body: SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: RasqSpacing.xs),
-                  child: Text(context.l10n.onboardingDiscoverPicksCount(picks.length, discoverFramesMax), key: const ValueKey('discover.content.picks.count'), style: caption),
+                  padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.page, RasqSpacing.page, RasqSpacing.xs),
+                  child: _queryHeader(idle),
                 ),
-                const SizedBox(height: RasqSpacing.xs),
-              ],
-              Wrap(spacing: RasqSpacing.xs, runSpacing: RasqSpacing.xs, children: [
-                if (picks.isEmpty)
-                  FilledButton.icon(key: const ValueKey('discover.content.pick'), onPressed: idle ? () => _addImages(camera: false) : null, icon: const Icon(Icons.photo_library_outlined, size: 18), label: Text(context.l10n.onboardingDiscoverPickImages))
-                else
-                  OutlinedButton.icon(key: const ValueKey('discover.content.pick'), onPressed: idle && !full ? () => _addImages(camera: false) : null, icon: const Icon(Icons.add_photo_alternate_outlined, size: 18), label: Text(context.l10n.onboardingDiscoverAddImages)),
-                if (discoverCameraSupported)
-                  OutlinedButton.icon(key: const ValueKey('discover.content.camera'), onPressed: idle && !full ? () => _addImages(camera: true) : null, icon: const Icon(Icons.photo_camera_outlined, size: 18), label: Text(context.l10n.onboardingDiscoverTakePhoto)),
-              ]),
-              if (picks.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: RasqSpacing.sm),
-                  child: FilledButton.icon(
-                    key: const ValueKey('discover.content.search'),
-                    onPressed: idle ? _searchPicks : null,
-                    icon: const Icon(Icons.image_search, size: 18),
-                    label: Text(picks.length == 1 ? context.l10n.onboardingDiscoverSearchOne : context.l10n.onboardingDiscoverSearchMany(picks.length)),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-                  ),
-                ),
-              if (_pickNotice != null) Padding(padding: const EdgeInsets.only(top: RasqSpacing.xs), child: Text(_pickNotice!, key: const ValueKey('discover.content.picks.notice'), style: caption)),
-              const SizedBox(height: RasqSpacing.md),
-              Text(context.l10n.onboardingDiscoverOtherWays, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: RasqSpacing.xs),
-              Wrap(spacing: RasqSpacing.xs, runSpacing: RasqSpacing.xs, children: [
-                if (glimpseEntry)
-                  OutlinedButton.icon(key: const ValueKey('discover.content.glimpse'), onPressed: idle ? _armGlimpse : null, icon: const Icon(Icons.open_in_browser, size: 18), label: Text(context.l10n.onboardingDiscoverGlimpseButton)),
-                TextButton.icon(key: const ValueKey('discover.content.browse'), onPressed: idle ? _browse : null, icon: const Icon(Icons.public, size: 18), label: Text(context.l10n.onboardingDiscoverBrowseButton)),
-              ]),
-              if (_glimpseArmed)
-                _GlimpseCard(
-                  key: const ValueKey('discover.content.glimpse.armed'),
-                  icon: Icons.notifications_active_outlined,
-                  text: glimpseArmedHint(_glimpser),
-                  dummy: glimpseDummy,
-                  action: TextButton(key: const ValueKey('discover.content.glimpse.cancel'), onPressed: _disarmGlimpse, child: Text(context.l10n.onboardingDiscoverGlimpseCancel)),
-                ),
-              if (elapsed != null)
-                _GlimpseCard(
-                  key: const ValueKey('discover.content.glimpse.capturing'),
-                  icon: Icons.center_focus_strong,
-                  text: context.l10n.onboardingDiscoverGlimpseCapturing(elapsed.inSeconds, discoverGlimpseDuration.inSeconds),
-                  dummy: glimpseDummy,
-                  progress: elapsed.inMilliseconds / discoverGlimpseDuration.inMilliseconds,
-                ),
-              if (_glimpseFrames != null && elapsed == null)
-                Padding(
-                  padding: const EdgeInsets.only(top: RasqSpacing.sm),
-                  child: Text(glimpseDummy ? context.l10n.onboardingDiscoverGlimpseDoneDummy(discoverGlimpseDuration.inSeconds, _glimpseFrames!) : context.l10n.onboardingDiscoverGlimpseDone(discoverGlimpseDuration.inSeconds, _glimpseFrames!), key: const ValueKey('discover.content.glimpse.done'), style: caption),
-                ),
-              if (cap != null) ...[
-                const SizedBox(height: RasqSpacing.md),
-                if (cap.picture(_frame) != null)
-                  _CropPreview(
-                    image: cap.picture(_frame)!,
-                    crops: [for (final c in r?.query.crops ?? const <DiscoverCrop>[]) if (discoverCropFrame(c, cap.pictureCount) == _frame) c],
-                    imageSize: _imageSize,
-                  ),
-                if (cap.pictureCount > 1)
-                  Padding(
-                    padding: const EdgeInsets.only(top: RasqSpacing.xs),
-                    child: Wrap(spacing: RasqSpacing.xs, children: [
-                      for (var i = 0; i < cap.pictureCount; i++)
-                        ChoiceChip(
-                          key: ValueKey('discover.content.frame.$i'),
-                          label: Text(cap.source == 'picker' ? context.l10n.onboardingDiscoverPictureIndex(i + 1) : context.l10n.onboardingDiscoverFrameIndex(i + 1)),
-                          selected: i == _frame,
-                          visualDensity: VisualDensity.compact,
-                          onSelected: (_) => _showFrame(i),
+                Expanded(
+                  child: ListView(
+                    key: const ValueKey('discover.content.list'),
+                    padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.page),
+                    children: [
+                      if (_fileAttachment case final file?)
+                        InputChip(
+                          avatar: Icon(file.type.icon),
+                          label: Text(file.name),
+                          onDeleted: () => setState(() => _fileAttachment = null),
                         ),
-                    ]),
+                      if (picks.isNotEmpty) ...[
+                        _PickStrip(picks: picks, enabled: idle, onEdit: (id) => _edit(id), onRemove: _removePick, onReorder: _reorderPicks),
+                        Padding(
+                          padding: const EdgeInsets.only(top: RasqSpacing.xs),
+                          child: Text(context.l10n.onboardingDiscoverPicksCount(picks.length, discoverFramesMax), key: const ValueKey('discover.content.picks.count'), style: caption),
+                        ),
+                        const SizedBox(height: RasqSpacing.xs),
+                      ],
+                      if (picks.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: RasqSpacing.sm),
+                          child: FilledButton.icon(
+                            key: const ValueKey('discover.content.search'),
+                            onPressed: idle && _fileAttachment == null ? _submit : null,
+                            icon: const Icon(Icons.image_search, size: 18),
+                            label: Text(picks.length == 1 ? context.l10n.onboardingDiscoverSearchOne : context.l10n.onboardingDiscoverSearchMany(picks.length)),
+                            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                          ),
+                        ),
+                      if (_pickNotice != null) Padding(padding: const EdgeInsets.only(top: RasqSpacing.xs), child: Text(_pickNotice!, key: const ValueKey('discover.content.picks.notice'), style: caption)),
+                      if (glimpseEntry)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(key: const ValueKey('discover.content.glimpse'), onPressed: idle ? _armGlimpse : null, icon: const Icon(Icons.open_in_browser, size: 18), label: Text(context.l10n.onboardingDiscoverGlimpseButton)),
+                        ),
+                      if (r != null && r.lists.isNotEmpty)
+                        _DiscoverListTimeline(lists: r.lists.take(3).toList()),
+                      if (_cdnTimeline case final timeline?)
+                        timeline.when(
+                          loading: () => const RasqLoading(),
+                          error: (_, _) => Text(context.l10n.searchMediaErrorTitle, style: caption),
+                          data: (hits) => hits.isEmpty
+                              ? const SizedBox.shrink()
+                              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                  RasqSectionHeader(title: context.l10n.onboardingDiscoverCdnTimeline),
+                                  for (final hit in hits)
+                                    MediaSearchHitTile(hit: hit, fallbackIcon: Icons.perm_media_outlined),
+                                ]),
+                        ),
+                      if (_glimpseArmed)
+                        _GlimpseCard(
+                          key: const ValueKey('discover.content.glimpse.armed'),
+                          icon: Icons.notifications_active_outlined,
+                          text: glimpseArmedHint(_glimpser),
+                          dummy: glimpseDummy,
+                          action: TextButton(key: const ValueKey('discover.content.glimpse.cancel'), onPressed: _disarmGlimpse, child: Text(context.l10n.onboardingDiscoverGlimpseCancel)),
+                        ),
+                      if (elapsed != null)
+                        _GlimpseCard(
+                          key: const ValueKey('discover.content.glimpse.capturing'),
+                          icon: Icons.center_focus_strong,
+                          text: context.l10n.onboardingDiscoverGlimpseCapturing(elapsed.inSeconds, discoverGlimpseDuration.inSeconds),
+                          dummy: glimpseDummy,
+                          progress: elapsed.inMilliseconds / discoverGlimpseDuration.inMilliseconds,
+                        ),
+                      if (_glimpseFrames != null && elapsed == null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: RasqSpacing.sm),
+                          child: Text(glimpseDummy ? context.l10n.onboardingDiscoverGlimpseDoneDummy(discoverGlimpseDuration.inSeconds, _glimpseFrames!) : context.l10n.onboardingDiscoverGlimpseDone(discoverGlimpseDuration.inSeconds, _glimpseFrames!), key: const ValueKey('discover.content.glimpse.done'), style: caption),
+                        ),
+                      if (cap != null) ...[
+                        const SizedBox(height: RasqSpacing.md),
+                        if (cap.picture(_frame) != null)
+                          _CropPreview(
+                            image: cap.picture(_frame)!,
+                            crops: [for (final c in r?.query.crops ?? const <DiscoverCrop>[]) if (discoverCropFrame(c, cap.pictureCount) == _frame) c],
+                            imageSize: _imageSize,
+                          ),
+                        if (cap.pictureCount > 1)
+                          Padding(
+                            padding: const EdgeInsets.only(top: RasqSpacing.xs),
+                            child: Wrap(spacing: RasqSpacing.xs, children: [
+                              for (var i = 0; i < cap.pictureCount; i++)
+                                ChoiceChip(
+                                  key: ValueKey('discover.content.frame.$i'),
+                                  label: Text(cap.source == 'picker' ? context.l10n.onboardingDiscoverPictureIndex(i + 1) : context.l10n.onboardingDiscoverFrameIndex(i + 1)),
+                                  selected: i == _frame,
+                                  visualDensity: VisualDensity.compact,
+                                  onSelected: (_) => _showFrame(i),
+                                ),
+                            ]),
+                          ),
+                        if (cap.url != null) Text(cap.url.toString(), key: const ValueKey('discover.content.url'), style: caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ],
+                      if (_busy) const Padding(padding: EdgeInsets.all(RasqSpacing.md), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+                      if (_error != null) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: Text(_error!, key: const ValueKey('discover.content.error'), style: RasqTypography.bodySmall.copyWith(color: scheme.error))),
+                      if (r != null) ...[
+                        const SizedBox(height: RasqSpacing.md),
+                        Text(context.l10n.onboardingDiscoverQueryHeading, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+                        if (r.query.text.isNotEmpty) Text(r.query.text, key: const ValueKey('discover.content.query'), style: RasqTypography.bodySmall),
+                        const SizedBox(height: RasqSpacing.xs),
+                        Wrap(spacing: RasqSpacing.xs, runSpacing: RasqSpacing.xs, children: [
+                          for (final k in r.query.keywords) Chip(key: ValueKey('discover.keyword.$k'), label: Text(k), visualDensity: VisualDensity.compact),
+                          for (final c in r.query.crops)
+                            if (c.label.isNotEmpty) Chip(avatar: const Icon(Icons.crop, size: 14), label: Text(c.label), visualDensity: VisualDensity.compact),
+                        ]),
+                        const SizedBox(height: RasqSpacing.sm),
+                        if (r.isEmpty) Text(context.l10n.onboardingDiscoverNoResults, key: const ValueKey('discover.content.empty'), style: caption) else DiscoverResultsView(result: r),
+                      ],
+                    ],
                   ),
-                if (cap.url != null) Text(cap.url.toString(), key: const ValueKey('discover.content.url'), style: caption, maxLines: 1, overflow: TextOverflow.ellipsis),
-              ],
-              if (_busy) const Padding(padding: EdgeInsets.all(RasqSpacing.md), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
-              if (_error != null) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: Text(_error!, key: const ValueKey('discover.content.error'), style: RasqTypography.bodySmall.copyWith(color: scheme.error))),
-              if (r != null) ...[
-                const SizedBox(height: RasqSpacing.md),
-                Text(context.l10n.onboardingDiscoverQueryHeading, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
-                if (r.query.text.isNotEmpty) Text(r.query.text, key: const ValueKey('discover.content.query'), style: RasqTypography.bodySmall),
-                const SizedBox(height: RasqSpacing.xs),
-                Wrap(spacing: RasqSpacing.xs, runSpacing: RasqSpacing.xs, children: [
-                  for (final k in r.query.keywords) Chip(key: ValueKey('discover.keyword.$k'), label: Text(k), visualDensity: VisualDensity.compact),
-                  for (final c in r.query.crops)
-                    if (c.label.isNotEmpty) Chip(avatar: const Icon(Icons.crop, size: 14), label: Text(c.label), visualDensity: VisualDensity.compact),
-                ]),
-                const SizedBox(height: RasqSpacing.sm),
-                if (r.isEmpty) Text(context.l10n.onboardingDiscoverNoResults, key: const ValueKey('discover.content.empty'), style: caption) else DiscoverResultsView(result: r),
-              ],
-            ]),
+                ),
+              ]),
+            ),
           ),
         ),
       ),
-    ));
+    );
+  }
+}
+
+class _DiscoverListTimeline extends ConsumerWidget {
+  const _DiscoverListTimeline({required this.lists});
+
+  final List<ListHit> lists;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gate = ref.watch(childGateProvider);
+    if (!gate.searchAllowed('posts')) return const SizedBox.shrink();
+    final seen = <String>{};
+    final posts = <OnboardingFeedItem>[];
+    for (final list in lists) {
+      final page = ref.watch(_discoverListTimelineProvider(list.id)).value;
+      if (page == null) continue;
+      for (final item in page.posts) {
+        final post = item.toPost(page.memberOf(item.memberKey));
+        if (showcaseEligible(post, gate: gate) && seen.add(item.key)) {
+          posts.add(OnboardingFeedItem(post: post, listId: list.id, listName: list.name));
+        }
+      }
+    }
+    posts.sort((a, b) => b.post.createdAt.compareTo(a.post.createdAt));
+    if (posts.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      RasqSectionHeader(title: context.l10n.onboardingDiscoverListTimeline),
+      for (final item in posts)
+        Padding(
+          padding: const EdgeInsets.only(bottom: RasqSpacing.xs),
+          child: InkWell(
+            onTap: item.post.url == null ? null : () => launchUrl(item.post.url!, mode: LaunchMode.externalApplication),
+            child: OnboardingFeedCard(item: item),
+          ),
+        ),
+    ]);
   }
 }
 
@@ -1001,8 +1277,8 @@ class _PickStrip extends StatelessWidget {
         onReorderItem: enabled ? onReorder : (_, _) {},
         itemBuilder: (context, i) {
           final p = picks[i];
-          final sel = p.selection;
-          final badge = sel == null ? context.l10n.onboardingDiscoverPickWhole : (sel.kind == DiscoverSelectionKind.rect ? context.l10n.onboardingDiscoverPickRect : context.l10n.onboardingDiscoverPickLasso);
+          final whole = p.regions.isEmpty;
+          final badge = whole ? context.l10n.onboardingDiscoverPickWhole : context.l10n.onboardingDiscoverImageRegionCount(p.regions.length);
           return Padding(
             key: ValueKey('discover.pick.${p.id}'),
             padding: const EdgeInsets.only(right: RasqSpacing.xs),
@@ -1015,7 +1291,7 @@ class _PickStrip extends StatelessWidget {
                   borderRadius: BorderRadius.circular(RasqSizes.radiusMd),
                   child: Stack(fit: StackFit.expand, children: [
                     ColoredBox(color: scheme.surfaceContainerHighest),
-                    Image.memory(p.prepared ?? p.original, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => Icon(Icons.image_outlined, color: scheme.onSurfaceVariant)),
+                    Image.memory(p.original, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => Icon(Icons.image_outlined, color: scheme.onSurfaceVariant)),
                     Material(
                       type: MaterialType.transparency,
                       child: InkWell(key: ValueKey('discover.pick.${p.id}.edit'), onTap: enabled ? () => onEdit(p.id) : null),
@@ -1036,7 +1312,7 @@ class _PickStrip extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(sel == null ? Icons.crop_free : Icons.crop, size: 12, color: scheme.onSurface),
+                            Icon(whole ? Icons.crop_free : Icons.crop, size: 12, color: scheme.onSurface),
                             const SizedBox(width: 2),
                             Text(badge, key: ValueKey('discover.pick.${p.id}.badge'), style: caption),
                           ]),
@@ -1168,7 +1444,7 @@ abstract interface class DiscoverPageSnapshotter {
 typedef DiscoverBrowserBuilder = Widget Function(BuildContext context, Uri initial, ValueChanged<DiscoverPageCapturer> attach);
 
 final discoverBrowserProvider = Provider<DiscoverBrowserBuilder>(
-  (ref) => (context, initial, attach) => inAppSignupWebViewSupported ? _InAppDiscoverBrowser(initial: initial, attach: attach, shot: ref.watch(webViewShotProvider)) : const _ManualCapturePanel(),
+  (ref) => (context, initial, attach) => inAppSignupWebViewSupported ? _InAppDiscoverBrowser(initial: initial, attach: attach, shot: ref.watch(webViewShotProvider)) : _ManualCapturePanel(initial: initial),
 );
 
 /// 最初に開くページ(検索)。
@@ -1198,13 +1474,15 @@ String webJsString(Object? r) {
 const discoverPageTextScript = "(function(){var t=(document.title||'')+'\\n'+((document.body&&document.body.innerText)||'');return t.slice(0,4000);})()";
 
 class DiscoverBrowseScreen extends ConsumerStatefulWidget {
-  const DiscoverBrowseScreen({super.key});
+  const DiscoverBrowseScreen({super.key, this.query = ''});
+  final String query;
+
   @override
   ConsumerState<DiscoverBrowseScreen> createState() => _DiscoverBrowseScreenState();
 }
 
 class _DiscoverBrowseScreenState extends ConsumerState<DiscoverBrowseScreen> {
-  final _address = TextEditingController();
+  late final _address = TextEditingController(text: widget.query);
   DiscoverPageCapturer? _capturer;
   bool _busy = false;
 
@@ -1251,7 +1529,8 @@ class _DiscoverBrowseScreenState extends ConsumerState<DiscoverBrowseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final area = ref.watch(discoverBrowserProvider)(context, discoverBrowserHome, (c) {
+    final initial = widget.query.trim().isEmpty ? discoverBrowserHome : discoverAddressToUrl(widget.query);
+    final area = ref.watch(discoverBrowserProvider)(context, initial, (c) {
       if (!identical(_capturer, c)) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? setState(() => _capturer = c) : null);
     });
     return Scaffold(
@@ -1316,8 +1595,7 @@ class _DiscoverBrowseScreenState extends ConsumerState<DiscoverBrowseScreen> {
   }
 }
 
-/// アプリの中のブラウザ(Android / iOS / macOS)。「この画面から探す」= **本文 + URL だけ**(CONTRACT §2 の text / url)。
-/// 「この画面を探す」(D-552、D-415 の「画面の写しは送らない」を改めた)= ページの写しを端末で撮り、囲んだ部分だけを文字 / 画像で探す。
+/// アプリの中のブラウザ(Android / iOS / macOS)。表示範囲のスクリーンショットか、ページの囲みで検索する。
 class _InAppDiscoverBrowser extends StatefulWidget {
   const _InAppDiscoverBrowser({required this.initial, required this.attach, required this.shot});
   final Uri initial;
@@ -1357,7 +1635,8 @@ class _InAppDiscoverBrowserState extends State<_InAppDiscoverBrowser> implements
     try {
       text = webJsString(await _controller.runJavaScriptReturningResult(discoverPageTextScript)).trim();
     } catch (_) {}
-    return DiscoverCapture(text: text, url: url);
+    final image = await widget.shot(_controller);
+    return DiscoverCapture(image: image, text: text, url: url);
   }
 
   /// ページの上から数画面ぶんの写し (D-552)。写しは端末の中だけで使い、送るのは囲んで「探す」を押した部分だけ。
@@ -1370,7 +1649,8 @@ class _InAppDiscoverBrowserState extends State<_InAppDiscoverBrowser> implements
 
 /// アプリの中でブラウザを開けない端末(Linux / Windows / Web): 外のブラウザで見て、URL と気になった文を貼ってもらう。
 class _ManualCapturePanel extends StatefulWidget {
-  const _ManualCapturePanel();
+  const _ManualCapturePanel({required this.initial});
+  final Uri initial;
   @override
   State<_ManualCapturePanel> createState() => _ManualCapturePanelState();
 }
@@ -1397,7 +1677,7 @@ class _ManualCapturePanelState extends State<_ManualCapturePanel> {
           style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
       const SizedBox(height: RasqSpacing.sm),
       OutlinedButton.icon(
-        onPressed: () => launchUrl(discoverBrowserHome, mode: LaunchMode.externalApplication),
+        onPressed: () => launchUrl(widget.initial, mode: LaunchMode.externalApplication),
         icon: const Icon(Icons.open_in_new, size: 18),
         label: Text(context.l10n.onboardingDiscoverManualOpenBrowser),
       ),

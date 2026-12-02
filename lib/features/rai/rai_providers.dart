@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../media/exedit/exedit_rai.dart';
 import '../learning/contribution.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
@@ -863,7 +864,9 @@ class RaiController extends Notifier<RaiState> {
   String _assistantSystemWithTools({List<String> plan = const []}) {
     final ctx = referenceContext(withIds: true, max: raiPlanMax + 2);
     final planText = plan.isEmpty ? '' : raiPrompts.planLine(plan);
-    if (ctx.isEmpty) return '$_assistantSystem$planText';
+    if (ctx.isEmpty) {
+      return '$_assistantSystem$planText${_exEditAvailable ? _functionsHint() : ""}';
+    }
     return '$_assistantSystem$planText${raiPrompts.operationsBlock(ctx)}${_functionsHint()}';
   }
 
@@ -872,8 +875,19 @@ class RaiController extends Notifier<RaiState> {
   String _functionsHint() {
     final web = ref.read(raiWebSearchProvider).available;
     // チャイルドセーフ (D-307): 保護者が許したまとまりの関数だけを並べる。
-    return raiPrompts.functionsBlock([...raiFunctionUsageFor(ref.read(childGateProvider)), if (web) raiWebSearchUsage]);
+    return raiPrompts.functionsBlock([
+      ...raiFunctionUsageFor(ref.read(childGateProvider)),
+      if (web) raiWebSearchUsage,
+      if (_exEditAvailable) raiPrompts.exEditUsage,
+    ]);
   }
+  bool get _exEditAvailable {
+    final gate = ref.read(childGateProvider);
+    const functions = ['exedit.get', 'exedit.seek', 'exedit.select', 'exedit.move', 'exedit.trim'];
+    return functions.every((name) => gate.raiBlockReason(name) == null) &&
+        ref.read(exEditRaiEditorsProvider).current != null;
+  }
+
   static String get _instructionSystem => raiPrompts.instructionSystem;
 
   /// 二段の回答 (D-220): ①短い箇条書きの計画(失敗しても無視)→ ②各項目でリファレンスを絞る → ③計画と候補を

@@ -9659,7 +9659,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingDiscoverBrowseAddressHint => '搜索内容 / URL';
 
   @override
-  String get onboardingDiscoverBrowseCapture => '从此页面寻找';
+  String get onboardingDiscoverBrowseCapture => '用截图搜索';
 
   @override
   String get onboardingDiscoverManualIntro =>
@@ -9804,6 +9804,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingDiscoverApiEmpty => '需要图片、正文或 URL 中的任意一项';
+
+  @override
+  String get onboardingDiscoverInputOptions => '添加搜索内容';
+
+  @override
+  String get onboardingDiscoverChooseFile => '选择文件';
+
+  @override
+  String get onboardingDiscoverSearchWeb => '在网页上搜索';
+
+  @override
+  String get onboardingDiscoverFileUnsupported => '此文件格式无法用于搜索';
+
+  @override
+  String get onboardingDiscoverImageRegionTitle => '圈选图片区域进行搜索';
+
+  @override
+  String get onboardingDiscoverImageRegionWhole => '使用整张图片';
+
+  @override
+  String onboardingDiscoverImageRegionCount(int count) {
+    return '$count 个区域';
+  }
+
+  @override
+  String get onboardingDiscoverListTimeline => 'RASQ 列表时间线';
+
+  @override
+  String get onboardingDiscoverCdnTimeline => '搜索 CDN 的帖子';
 
   @override
   String get onboardingExportFileTypeLabel => '社交网络的导出数据';
@@ -9997,13 +10026,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get onboardingPageSearchBrowseButton => '搜索此页面';
+  String get onboardingPageSearchBrowseButton => '圈选屏幕区域进行搜索';
 
   @override
   String get onboardingPageSearchCaptureFailed => '无法截取此页面';
 
   @override
-  String get onboardingPageSearchTitle => '搜索此页面';
+  String get onboardingPageSearchTitle => '圈选屏幕区域进行搜索';
 
   @override
   String get onboardingPageSearchLengthLabel => '长度';
@@ -13644,6 +13673,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiFunctionsHeadActions => '操作';
 
   @override
+  String get raiFunctionsExEditUnavailable => '请先打开 ExEdit 编辑器';
+
+  @override
+  String get raiFunctionsExEditInvalid => '指定的对象、时间或图层无法用于此操作';
+
+  @override
   String get raiModelsTitle => '模型';
 
   @override
@@ -15300,6 +15335,14 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String settingsHomeMissingSnsPage(String area) {
     return 'SNS 插件未提供设置页面“$area”';
+  }
+
+  @override
+  String get settingsHomeColumnWidthLabel => '设置列表栏宽';
+
+  @override
+  String settingsHomeColumnWidth(int width) {
+    return '设置列表栏宽 $width';
   }
 
   @override
@@ -18452,6 +18495,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shellSidebarBookmarks => '书签';
+
+  @override
+  String get shellSidebarCalendar => '日历';
 
   @override
   String get shellSidebarLists => '列表';
@@ -32441,7 +32487,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingDiscoverBrowseAddressHint => '搜尋內容 / URL';
 
   @override
-  String get onboardingDiscoverBrowseCapture => '從此頁面尋找';
+  String get onboardingDiscoverBrowseCapture => '以截圖搜尋';
 
   @override
   String get onboardingDiscoverManualIntro =>
@@ -32586,6 +32632,35 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingDiscoverApiEmpty => '需要圖片、內文或 URL 中的任一項';
+
+  @override
+  String get onboardingDiscoverInputOptions => '新增搜尋內容';
+
+  @override
+  String get onboardingDiscoverChooseFile => '選擇檔案';
+
+  @override
+  String get onboardingDiscoverSearchWeb => '在網頁上搜尋';
+
+  @override
+  String get onboardingDiscoverFileUnsupported => '此檔案格式無法用於搜尋';
+
+  @override
+  String get onboardingDiscoverImageRegionTitle => '框選圖片範圍進行搜尋';
+
+  @override
+  String get onboardingDiscoverImageRegionWhole => '使用整張圖片';
+
+  @override
+  String onboardingDiscoverImageRegionCount(int count) {
+    return '$count 個範圍';
+  }
+
+  @override
+  String get onboardingDiscoverListTimeline => 'RASQ 清單時間軸';
+
+  @override
+  String get onboardingDiscoverCdnTimeline => '搜尋 CDN 的貼文';
 
   @override
   String get onboardingExportFileTypeLabel => '社群網路的匯出資料';
@@ -32779,13 +32854,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get onboardingPageSearchBrowseButton => '搜尋此頁面';
+  String get onboardingPageSearchBrowseButton => '框選螢幕範圍進行搜尋';
 
   @override
   String get onboardingPageSearchCaptureFailed => '無法擷取此頁面';
 
   @override
-  String get onboardingPageSearchTitle => '搜尋此頁面';
+  String get onboardingPageSearchTitle => '框選螢幕範圍進行搜尋';
 
   @override
   String get onboardingPageSearchLengthLabel => '長度';
@@ -36416,6 +36491,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get raiFunctionsHeadActions => '動作';
 
   @override
+  String get raiFunctionsExEditUnavailable => '請先開啟 ExEdit 編輯器';
+
+  @override
+  String get raiFunctionsExEditInvalid => '指定的物件、時間或圖層無法用於此操作';
+
+  @override
   String get raiModelsTitle => '模型';
 
   @override
@@ -38050,6 +38131,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String settingsHomeMissingSnsPage(String area) {
     return 'SNS 外掛未提供設定頁面「$area」';
+  }
+
+  @override
+  String get settingsHomeColumnWidthLabel => '設定清單欄寬';
+
+  @override
+  String settingsHomeColumnWidth(int width) {
+    return '設定清單欄寬 $width';
   }
 
   @override
@@ -41193,6 +41282,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shellSidebarBookmarks => '書籤';
+
+  @override
+  String get shellSidebarCalendar => '行事曆';
 
   @override
   String get shellSidebarLists => '清單';

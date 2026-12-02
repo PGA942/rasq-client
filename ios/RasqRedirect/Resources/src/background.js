@@ -11,7 +11,7 @@ import { parseSnsUrl } from './lib/sns-url.js';
 
 const SETTINGS_KEY = 'settings';
 const ALARM = 'redirect-index-sync';
-const BADGE_COLOR = '#F09937';
+const BADGE_COLOR = '#3274B5';
 const safari = chrome.runtime.getManifest().permissions.includes('nativeMessaging');
 
 async function getSafariHosts() {

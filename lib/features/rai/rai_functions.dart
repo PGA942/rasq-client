@@ -12,6 +12,7 @@ import '../../app/router.dart';
 import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../backend/rasq_collections_api.dart';
 import '../collections/rasq_list_picker.dart' show importRasqListToHomeWith;
+import '../media/exedit/exedit_rai.dart';
 import '../lists/lists_screens.dart' show listsProvider, savedFeedsProvider;
 import '../trend/genre_topics.dart';
 import '../trend/tendency_profile.dart';
@@ -79,6 +80,10 @@ const raiMutatingFunctions = <String>{
   'clip.edit',
   'clip.create',
   'settings.set',
+  'exedit.seek',
+  'exedit.select',
+  'exedit.move',
+  'exedit.trim',
   'feed.save',
   'timeline.addFeed',
   'timeline.addRasqList',
@@ -339,6 +344,12 @@ class RaiFunctionRunner {
           return await _clipEdit(c);
         case 'clip.create':
           return await _clipCreate(c);
+        case 'exedit.get':
+        case 'exedit.seek':
+        case 'exedit.select':
+        case 'exedit.move':
+        case 'exedit.trim':
+          return _exEdit(c);
         case 'settings.get':
           return await _settingsGet(c);
         case 'settings.set':
@@ -399,6 +410,64 @@ class RaiFunctionRunner {
 
   /// ソート / 絞り込み (D-221): kind=home(既定)| search(keyword で検索)、keyword で本文を絞る、
   /// sort=new(既定)| reactions、limit(既定 5)。KV の 4% ぶんで打ち切る。
+  RaiFunctionResult _exEdit(RaiFunctionCall call) {
+    RaiFunctionResult result(String text, {bool ok = true, bool fetched = false}) =>
+        RaiFunctionResult(name: call.name, text: text, ok: ok, fetched: fetched);
+
+    final editor = ref.read(exEditRaiEditorsProvider).current;
+    if (editor == null) return result(appL10n.raiFunctionsExEditUnavailable, ok: false);
+    final project = editor.project;
+    if (call.name == 'exedit.get') {
+      final lines = [
+        for (final o in project.objects)
+          'id=${o.id} kind=${o.kind.name} layer=${o.layer + 1} start_ms=${o.start.inMilliseconds} end_ms=${o.end.inMilliseconds}',
+      ];
+      return result(
+        raiFoldLines(lines, budget, head: 'playhead_ms=${editor.at.inMilliseconds} selected=${editor.selected ?? ""} layer_count=${project.layerCount}'),
+        fetched: true,
+      );
+    }
+    Duration? position(String key) {
+      final ms = int.tryParse(call.arg(key));
+      return ms == null || ms < 0 || ms > const Duration(days: 1).inMilliseconds
+          ? null
+          : Duration(milliseconds: ms);
+    }
+
+    if (call.name == 'exedit.seek') {
+      final at = position('at_ms');
+      if (at == null || at > project.duration) return result(appL10n.raiFunctionsExEditInvalid, ok: false);
+      editor.seek(at);
+      return result(appL10n.exEditOk);
+    }
+
+    final obj = project.byId(call.arg('id'));
+    if (obj == null) return result(appL10n.raiFunctionsExEditInvalid, ok: false);
+    if (call.name == 'exedit.select') {
+      editor.select(obj.id);
+      return result(appL10n.exEditOk);
+    }
+
+    final edge = call.arg('edge');
+    final at = position('at_ms');
+    if (at == null) return result(appL10n.raiFunctionsExEditInvalid, ok: false);
+    final layer = int.tryParse(call.arg('layer'));
+    final next = switch (call.name) {
+      'exedit.move' when layer != null && layer > 0 && layer <= project.layerCount =>
+        project.move(obj.id, start: at, layer: layer - 1),
+      'exedit.trim' when edge == 'start' => project.trimStart(obj.id, at - obj.start),
+      'exedit.trim' when edge == 'end' => project.trimEnd(obj.id, at - obj.end),
+      _ => project,
+    };
+    final changed = next.byId(obj.id);
+    final exact = call.name == 'exedit.move' || edge == 'start'
+        ? changed?.start == at
+        : changed?.end == at;
+    if (identical(next, project) || !exact) return result(appL10n.raiFunctionsExEditInvalid, ok: false);
+    editor.update(next);
+    return result(appL10n.exEditOk);
+  }
+
   Future<RaiFunctionResult> _postsFetch(RaiFunctionCall c) async {
     final s = _session();
     final keyword = c.arg('keyword').trim();

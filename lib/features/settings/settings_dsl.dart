@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
-import 'package:rasq_models/rasq_models.dart' show RasqUiLocale;
+import 'package:rasq_models/rasq_models.dart' show RasqUiLocale, SnsKind;
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart' show AccountSession, SnsSession;
 import 'package:rrl_core/rrl_core.dart';
@@ -90,7 +90,7 @@ final pluginSettingsPagesProvider = Provider<Map<String, SettingsPageSpec>>((ref
 /// 設定する SNS アカウント(D-131 の切替を含む)のプラグインが提供する設定ページ (D-482)。
 /// 設定の「SNSプラグイン」の行はこれに無いページを出さず、ページはこれから開く。
 final settingsTargetPagesProvider = FutureProvider<Map<String, SettingsPageSpec>>((ref) async {
-  final session = settingsTargetSession(ref);
+  final session = ref.watch(settingsTargetSessionProvider);
   if (session == null) return const {};
   return ref.watch(snsPluginSettingsPagesProvider(session.pluginId).future);
 });
@@ -161,38 +161,40 @@ class SettingsAccountOverride extends Notifier<AccountSession?> {
 
 final settingsAccountOverrideProvider = NotifierProvider<SettingsAccountOverride, AccountSession?>(SettingsAccountOverride.new);
 
-/// 設定対象の SNS セッション (D-131): オーバーライド → 現在の順。
-SnsSession? settingsTargetSession(Ref ref) {
+bool _sameSettingsService(AccountSession account, SnsSession current) =>
+    account.account.kind == current.account.kind &&
+    (current.account.kind != SnsKind.other || account.pluginId == current.pluginId);
+
+/// 設定対象は現在の SNS に属し、いまも利用できるアカウントに限る。
+final settingsTargetSessionProvider = Provider<SnsSession?>((ref) {
+  final current = ref.watch(currentSnsSessionProvider);
   final override = ref.watch(settingsAccountOverrideProvider);
-  if (override != null) {
-    try {
-      return ref.watch(pluginRegistryProvider).session(override);
-    } catch (_) {
-      return null;
-    }
-  }
-  return ref.watch(currentSnsSessionProvider);
-}
+  if (current == null || override == null || !_sameSettingsService(override, current)) return current;
+  final live = ref.watch(usableSessionsProvider)
+      .where((session) => session.account.key == override.account.key && _sameSettingsService(session, current))
+      .firstOrNull;
+  if (live == null) return current;
+  final registry = ref.watch(pluginRegistryProvider);
+  return registry.plugin(live.pluginId) == null ? current : registry.session(live);
+});
 
 class SettingsAreaStore extends AsyncNotifier<Map<String, Object?>> {
-  SettingsAreaStore(this.area);
+  SettingsAreaStore(this.area, {this.target});
   final String area;
+  final SnsSession? target;
 
   bool get _isPlugin => area.startsWith('sns.');
   String get _short => area.substring(4);
 
   String get storageKey {
     if (!_isPlugin) return '$area.v1';
-    final pid = ref.read(currentSnsSessionProvider)?.pluginId ?? '-';
+    final pid = (target ?? ref.read(currentSnsSessionProvider))?.pluginId ?? '-';
     return 'sns.$pid.$_short.v1';
   }
 
   @override
   Future<Map<String, Object?>> build() async {
-    if (_isPlugin) {
-      ref.watch(currentSnsSessionProvider); // キーがプラグインに依存
-      ref.watch(settingsAccountOverrideProvider); // 設定対象の切替 (D-131)
-    }
+    if (_isPlugin && target == null) ref.watch(currentSnsSessionProvider);
     try {
       final raw = await ref.watch(sessionStorageProvider).read(storageKey);
       if (raw != null) return (jsonDecode(raw) as Map).cast<String, Object?>();
@@ -201,6 +203,8 @@ class SettingsAreaStore extends AsyncNotifier<Map<String, Object?>> {
   }
 
   Future<void> set(String key, Object? value) async {
+    final session = _isPlugin ? target ?? ref.read(currentSnsSessionProvider) : null;
+    final destination = storageKey;
     // 読み込みが終わってから書く (D-238): 読み込み中に書くと、後から届いた読み込み結果(保存前の値)で上書きされる。
     Map<String, Object?> base = state.value ?? const <String, Object?>{};
     if (!state.hasValue) {
@@ -208,15 +212,21 @@ class SettingsAreaStore extends AsyncNotifier<Map<String, Object?>> {
         base = await future;
       } catch (_) {}
     }
+    if (_isPlugin && !identical(session, ref.read(target == null ? currentSnsSessionProvider : settingsTargetSessionProvider))) return;
     final next = {...base, ...state.value ?? const <String, Object?>{}, key: value};
     state = AsyncData(next);
-    await ref.read(sessionStorageProvider).write(storageKey, jsonEncode(next));
+    await ref.read(sessionStorageProvider).write(destination, jsonEncode(next));
     if (!_isPlugin) return;
     // プラグインへ即時反映 (D-044)。失敗しても KV は書けているので落とさない。
-    final session = ref.read(currentSnsSessionProvider);
-    final defaults = ref.read(pluginSettingsPagesProvider)[_short]?.defaults ?? const {};
+    if (session == null) return;
+    if (target != null && ref.read(currentSnsSessionProvider)?.pluginId == session.pluginId) {
+      ref.invalidate(settingsAreaProvider(area));
+    }
+    final defaults = ref.read(snsPluginSettingsPagesProvider(session.pluginId)).value?[_short]?.defaults ?? const {};
     try {
-      await session?.applySettings(_short, {...defaults, ...next});
+      if (target == null || identical(session, ref.read(settingsTargetSessionProvider))) {
+        await session.applySettings(_short, {...defaults, ...next});
+      }
     } catch (e) {
       debugPrint('applySettings($_short): $e');
     }
@@ -238,6 +248,10 @@ class SettingsAreaStore extends AsyncNotifier<Map<String, Object?>> {
 
 final settingsAreaProvider = AsyncNotifierProvider.family<SettingsAreaStore, Map<String, Object?>, String>(SettingsAreaStore.new);
 
+final _scopedSnsSettingsProvider = AsyncNotifierProvider.family<SettingsAreaStore, Map<String, Object?>, (String, SnsSession)>(
+  (scope) => SettingsAreaStore(scope.$1, target: scope.$2),
+);
+
 /// remote ページ(source: "remote")の値。サーバーが真実で、書き込みは
 /// 楽観反映 → 失敗時に巻き戻す。
 class RemoteSettingsStore extends AsyncNotifier<Map<String, Object?>> {
@@ -247,21 +261,21 @@ class RemoteSettingsStore extends AsyncNotifier<Map<String, Object?>> {
   @override
   Future<Map<String, Object?>> build() async {
     // 設定するアカウントの切替 (D-131): オーバーライドがあればそのセッション。
-    final session = settingsTargetSession(ref);
+    final session = ref.watch(settingsTargetSessionProvider);
     if (session == null) return const {};
     return session.settingsRead(shortArea);
   }
 
-  Future<void> set(String key, Object? value) async {
-    final override = ref.read(settingsAccountOverrideProvider);
-    final session = override != null ? ref.read(pluginRegistryProvider).session(override) : ref.read(currentSnsSessionProvider);
-    if (session == null) return;
+  Future<void> set(String key, Object? value, {SnsSession? expected}) async {
+    final session = ref.read(settingsTargetSessionProvider);
+    if (session == null || (expected != null && !identical(expected, session))) return;
     final before = state.value ?? const <String, Object?>{};
     state = AsyncData({...before, key: value});
     try {
-      state = AsyncData(await session.settingsWrite(shortArea, key, value));
+      final confirmed = await session.settingsWrite(shortArea, key, value);
+      if (identical(session, ref.read(settingsTargetSessionProvider))) state = AsyncData(confirmed);
     } catch (e) {
-      state = AsyncData(before);
+      if (identical(session, ref.read(settingsTargetSessionProvider))) state = AsyncData(before);
       rethrow;
     }
   }
@@ -311,6 +325,10 @@ class SettingsDslScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final target = area.startsWith('sns.') ? ref.watch(settingsTargetSessionProvider) : null;
+    final local = target != null && !identical(target, ref.watch(currentSnsSessionProvider))
+        ? _scopedSnsSettingsProvider((area, target))
+        : settingsAreaProvider(area);
     final spec = ref.watch(settingsPageSpecProvider(area));
     return spec.when(
       loading: () => Scaffold(appBar: RasqPageHeader(title: l.settingsHomeGenericTitle), body: const RasqLoading()),
@@ -321,18 +339,18 @@ class SettingsDslScreen extends ConsumerWidget {
             : RasqEmptyView(title: l.settingsHomePageLoadError, hint: '$e'),
       ),
       data: (s) {
-        if (!s.isRemote) return _page(context, ref, s, ref.watch(settingsAreaProvider(area)).value ?? const {});
+        if (!s.isRemote) return _page(context, ref, s, ref.watch(local).value ?? const {}, target, ref.read(local.notifier));
         final remote = ref.watch(remoteSettingsProvider(s.area));
         return remote.when(
           loading: () => Scaffold(appBar: RasqPageHeader(title: s.title), body: const RasqLoading()),
           error: (e, _) => Scaffold(appBar: RasqPageHeader(title: s.title), body: RasqEmptyView(title: l.settingsHomeRemoteLoadError, hint: '$e')),
-          data: (values) => _page(context, ref, s, values),
+          data: (values) => _page(context, ref, s, values, target, null),
         );
       },
     );
   }
 
-  Widget _page(BuildContext context, WidgetRef ref, SettingsPageSpec s, Map<String, Object?> values) {
+  Widget _page(BuildContext context, WidgetRef ref, SettingsPageSpec s, Map<String, Object?> values, SnsSession? target, SettingsAreaStore? local) {
     // チャイルドセーフ (D-307): 見守り中の「プライバシーとセーフモード」は読むだけ(閲覧注意のメディアは必ず隠す)。
     final childLocked = area == 'sns.safety' && ref.watch(childGateProvider).supervised;
     if (childLocked) values = {...values, 'sensitiveMedia': 'hide'};
@@ -344,6 +362,10 @@ class SettingsDslScreen extends ConsumerWidget {
         'settings': {...s.defaults, if (!s.isRemote && !area.startsWith('sns.')) ...ref.watch(hostSettingDefaultsProvider(area)), ...values},
       }),
       onEvent: (nodeId, kind, {String? fn, Map<String, Object?> payload = const {}}) {
+        if (area.startsWith('sns.') &&
+            (target == null || !identical(target, ref.read(settingsTargetSessionProvider)))) {
+          return;
+        }
         // nodeId = `<instanceScope>:<node.k>`、設定キー/パス = ノードの k。k には `:` も入りうる(web.open の URL、D-482)。
         final key = nodeId.startsWith('$instanceScope:') ? nodeId.substring(instanceScope.length + 1) : nodeId.split(':').last;
         // 値: 設定タイルの change は payload.value、文字の欄(Input)の submit は payload.text (D-482)。
@@ -351,7 +373,7 @@ class SettingsDslScreen extends ConsumerWidget {
         if (childLocked && fn == 'settings.set') return;
         switch (fn) {
           case 'settings.set' when s.isRemote:
-            ref.read(remoteSettingsProvider(s.area).notifier).set(key, value).catchError((Object e) {
+            ref.read(remoteSettingsProvider(s.area).notifier).set(key, value, expected: target).catchError((Object e) {
               // 権限不足 (D-045): スコープの増加は既存トークンに反映されない
               // ため、再ログインの誘導を添える。
               final permission = '$e'.contains('PERMISSION_DENIED') || '$e'.contains('403');
@@ -359,7 +381,7 @@ class SettingsDslScreen extends ConsumerWidget {
               ref.read(overlayManagerProvider).showAlert(id: 'settings.remote.error', title: appL10n.settingsHomeSaveFailed, message: '$e$hint', confirmText: appL10n.settingsHomeOk);
             });
           case 'settings.set':
-            ref.read(settingsAreaProvider(area).notifier).set(key, value);
+            local?.set(key, value);
           case 'web.open':
             // `https://` の URL はそのまま(Bluesky の bsky.app のように、設定の web がアカウントの接続先と別、D-482)。
             // ほかは設定するアカウントのインスタンス上のパス。
@@ -368,7 +390,7 @@ class SettingsDslScreen extends ConsumerWidget {
               if (uri != null) launchUrl(uri, mode: LaunchMode.externalApplication);
               break;
             }
-            final instance = (ref.read(settingsAccountOverrideProvider) ?? ref.read(currentAccountSessionProvider))?.account.instance;
+            final instance = (target ?? ref.read(currentSnsSessionProvider))?.account.instance;
             if (instance != null) launchUrl(Uri.https(instance, '/$key'), mode: LaunchMode.externalApplication);
           case 'route.push':
             // アプリ内の画面へ (D-238): `k` = ルート(`/store` など。`:` は含められない)。
@@ -395,9 +417,13 @@ class SettingsDslScreen extends ConsumerWidget {
   Widget _accountTile(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final tokens = RasqTokens.of(context);
-    final sessions = ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[];
+    final current = ref.watch(currentSnsSessionProvider);
+    if (current == null) return const SizedBox.shrink();
+    final sessions = ref.watch(usableSessionsProvider)
+        .where((session) => _sameSettingsService(session, current))
+        .toList();
     if (sessions.length < 2) return const SizedBox.shrink();
-    final selectedKey = (ref.watch(settingsAccountOverrideProvider) ?? ref.watch(currentAccountSessionProvider))?.account.key;
+    final selectedKey = ref.watch(settingsTargetSessionProvider)?.account.key;
     return Container(
       margin: const EdgeInsets.fromLTRB(RasqSpacing.md, RasqSpacing.sm, RasqSpacing.md, RasqSpacing.xs),
       decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(12)),

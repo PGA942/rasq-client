@@ -10,13 +10,16 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../../shell/headers.dart';
+import '../../shell/pane_swipe_back.dart';
+import '../../shell/sidebar.dart';
+import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../rai/rai_overlay.dart' show showRai;
 import '../rai/rai_providers.dart';
 import '../rai/rai_reference.dart' show RaiHit, RaiOperation;
 import '../rai/rai_reference_providers.dart';
 import 'settings_dsl.dart' show settingsRowVisible;
 import 'settings_search.dart';
-import 'settings_section_screen.dart' show openSettingsRow, SettingsDetailPane, settingsPanePageFor;
+import 'settings_section_screen.dart';
 import 'settings_sections.dart';
 import '../../l10n/l10n.dart';
 import '../../app/feature_flags.dart';
@@ -28,7 +31,10 @@ import '../../app/feature_flags.dart';
 /// ([searchSettings]、ページの中の項目まで)と、RAi の操作リファレンスの当たり(押すと RAi が手順を案内)を出す。
 /// 欄を押すと下に伸び、節のチップで絞れる。
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.detail, this.detailLocation});
+
+  final Widget? detail;
+  final String? detailLocation;
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -43,21 +49,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _toggled = false;
   final Set<String> _sections = {};
 
-  /// カラム表示 (D-709) の右側に出している画面。最初は「RASQについて」。
-  String _paneRoute = '/settings/section/about';
   List<RaiHit<RaiOperation>> _ops = const [];
 
-  /// 幅の広い画面(≥840dp)では、設定を左の一覧と右の中身の 2 つのカラムで出す (D-709)。
-  bool get _wide => MediaQuery.sizeOf(context).width >= 840;
-
-  /// 節を開く: カラム表示なら右側に、狭ければ今までどおり。
   void _openRoute(String route) {
-    if (_wide && settingsPanePageFor(route) != null) {
-      setState(() => _paneRoute = route);
-      return;
-    }
-    context.push(route);
+    if (widget.detailLocation != route) context.push(route);
   }
+
   Timer? _opsTimer;
   int _opsSeq = 0;
 
@@ -101,20 +98,67 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   bool get _searching => _query.text.trim().isNotEmpty || _sections.isNotEmpty;
 
-  @override
-  Widget build(BuildContext context) {
-    if (!_wide) return _home(context);
-    return Row(key: const ValueKey('settings.columns'), children: [
-      SizedBox(width: 360, child: _home(context)),
-      const VerticalDivider(width: 1),
-      Expanded(child: SettingsDetailPane(key: ValueKey('settings.pane.$_paneRoute'), route: _paneRoute)),
-    ]);
+  void _openSidebar() {
+    unawaited(RasqSidebar.open(ref.read(overlayManagerProvider)));
   }
 
-  Widget _home(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(childGateProvider).locked && widget.detail != null) {
+      return widget.detail!;
+    }
+    return LayoutBuilder(builder: (context, constraints) {
+      if (constraints.maxWidth < 840) {
+        return PageSidebarScope(onOpen: _openSidebar, child: widget.detail ?? _home(context));
+      }
+      final maxWidth = (constraints.maxWidth * 0.54).clamp(360.0, 560.0);
+      const minWidth = 280.0;
+      final width = ref.watch(_settingsWidthProvider).clamp(minWidth, maxWidth);
+      final router = GoRouter.maybeOf(context);
+      Widget swipeBack(Widget child) => PaneSwipeBack(
+        canBack: () => router?.canPop() ?? false,
+        onBack: () {
+          if (router?.canPop() ?? false) router!.pop();
+        },
+        child: child,
+      );
+      return Row(key: const ValueKey('settings.columns'), children: [
+        SizedBox(
+          width: width,
+          child: swipeBack(PageSidebarScope(
+            onOpen: _openSidebar,
+            child: _home(context, widthSlider: Slider(
+              key: const ValueKey('settings.columnWidth'),
+              value: width,
+              min: minWidth,
+              max: maxWidth,
+              semanticFormatterCallback: (value) => context.l10n.settingsHomeColumnWidth(value.round()),
+              onChanged: ref.read(_settingsWidthProvider.notifier).resize,
+            )),
+          )),
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: ClipRect(
+            key: const ValueKey('settings.detail'),
+            child: swipeBack(widget.detail ?? const SettingsSectionScreen(sectionId: 'about', showBack: false)),
+          ),
+        ),
+      ]);
+    });
+  }
+
+  Widget _home(BuildContext context, {Widget? widthSlider}) {
     final l = context.l10n;
     return Scaffold(
       appBar: RasqPageHeader(title: l.settingsHomeTitle),
+      bottomNavigationBar: widthSlider == null ? null : SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 32,
+          child: Tooltip(message: l.settingsHomeColumnWidthLabel, child: widthSlider),
+        ),
+      ),
       body: Column(
         children: [
           Padding(
@@ -166,8 +210,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   final row = h.entry.row;
                   if (row == null) {
                     _openRoute(h.entry.route);
-                  } else if (_wide && row.route != null && settingsPanePageFor(row.route!) != null) {
-                    _openRoute(row.route!);
                   } else {
                     openSettingsRow(context, ref, row);
                   }
@@ -220,7 +262,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         RasqListTile(title: l.settingsSectionsSnsMuteBlockTitle, onTap: () => context.pushMuteBlock()),
         // その他の設定 (D-131)。
         RasqSectionHeader(title: l.settingsHomeOtherHeader),
-        RasqListTile(title: l.settingsHomeComposer, onTap: () => context.push('/settings/composer')),
+        RasqListTile(title: l.settingsHomeComposer, onTap: () => _openRoute('/settings/composer')),
         RasqListTile(
           title: l.settingsHomeAccountImportant,
           subtitle: l.settingsHomeAccountImportantSubtitle,
@@ -240,4 +282,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ],
     );
   }
+}
+
+final _settingsWidthProvider = NotifierProvider<_SettingsWidth, double>(_SettingsWidth.new);
+
+class _SettingsWidth extends Notifier<double> {
+  @override
+  double build() => 360;
+
+  void resize(double width) => state = width;
 }

@@ -423,6 +423,15 @@ class _RouterRefresh extends ChangeNotifier {
   void refresh() => notifyListeners();
 }
 
+GoRoute _settingsPage(String path, GoRouterWidgetBuilder builder) => GoRoute(
+  path: path,
+  parentNavigatorKey: _appNavigatorKey,
+  builder: (context, state) => SettingsScreen(
+    detailLocation: state.uri.toString(),
+    detail: builder(context, state),
+  ),
+);
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh();
   ref.listen(sessionsProvider, (_, _) => refresh.refresh());
@@ -522,43 +531,43 @@ final routerProvider = Provider<GoRouter>((ref) {
           // Full-screen pages above the tab shell (ページヘッダー: 戻る＋タイトル＋…),
           // still below the OverlayHost.
           GoRoute(path: Routes.settings, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const SettingsScreen(), routes: [
-            GoRoute(path: 'mute-block', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => MuteBlockScreen(notifications: s.uri.queryParameters['mute'] == 'notifications')),
-            GoRoute(path: 'dsl/:area', parentNavigatorKey: _appNavigatorKey, builder: (_, state) => SettingsDslScreen(area: state.pathParameters['area']!)),
-            GoRoute(path: 'section/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => SettingsSectionScreen(sectionId: s.pathParameters['id']!)),
+            _settingsPage('mute-block', (_, s) => MuteBlockScreen(notifications: s.uri.queryParameters['mute'] == 'notifications')),
+            _settingsPage('dsl/:area', (_, state) => SettingsDslScreen(area: state.pathParameters['area']!)),
+            _settingsPage('section/:id', (_, s) => SettingsSectionScreen(sectionId: s.pathParameters['id']!)),
             // その他の設定 → 投稿コンポーザー (D-131)。
-            GoRoute(path: 'composer', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ComposerSettingsScreen()),
-            GoRoute(path: 'server', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const BackendSettingsScreen()),
-            GoRoute(path: 'legal', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const LegalScreen()),
-            GoRoute(path: 'bug-report', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const BugReportScreen()),
-            GoRoute(path: 'community-tags', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const CommunityTagScreen()),
-            GoRoute(path: 'notify-token', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const NotifyTokenScreen()),
+            _settingsPage('composer', (_, _) => const ComposerSettingsScreen()),
+            _settingsPage('server', (_, _) => const BackendSettingsScreen()),
+            _settingsPage('legal', (_, _) => const LegalScreen()),
+            _settingsPage('bug-report', (_, _) => const BugReportScreen()),
+            _settingsPage('community-tags', (_, _) => const CommunityTagScreen()),
+            _settingsPage('notify-token', (_, _) => const NotifyTokenScreen()),
             // アクセストークンの管理 (D-617) と、RASQ 向けの別の鍵を取る画面 (D-618)。
-            GoRoute(path: 'tokens', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const TokensScreen()),
-            GoRoute(path: 'web-login', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const WebLoginSettingsScreen()),
+            _settingsPage('tokens', (_, _) => const TokensScreen()),
+            _settingsPage('web-login', (_, _) => const WebLoginSettingsScreen()),
             // 検索 / トレンドの CDN (D-620)。
-            GoRoute(path: 'search-cdn', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const SearchCdnScreen()),
-            GoRoute(path: 'rasq-key/:key', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqKeyScreen(accountKey: s.pathParameters['key']!)),
-            GoRoute(path: 'rasq-profile', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const RasqProfileEditScreen()),
-            GoRoute(path: 'rasq-verify/:key', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqSnsVerifyScreen(accountKey: s.pathParameters['key']!)),
-            GoRoute(path: 'rasq-keybase', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const RasqKeybaseScreen()),
-            GoRoute(path: 'security', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const AccountSecurityScreen()),
+            _settingsPage('search-cdn', (_, _) => const SearchCdnScreen()),
+            _settingsPage('rasq-key/:key', (_, s) => RasqKeyScreen(accountKey: s.pathParameters['key']!)),
+            _settingsPage('rasq-profile', (_, _) => const RasqProfileEditScreen()),
+            _settingsPage('rasq-verify/:key', (_, s) => RasqSnsVerifyScreen(accountKey: s.pathParameters['key']!)),
+            _settingsPage('rasq-keybase', (_, _) => const RasqKeybaseScreen()),
+            _settingsPage('security', (_, _) => const AccountSecurityScreen()),
             // 招待コード (D-548): 通った利用者が出す。
-            GoRoute(path: 'invites', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const RasqInvitesScreen()),
-            GoRoute(path: 'account-login', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const AccountLoginScreen()),
+            _settingsPage('invites', (_, _) => const RasqInvitesScreen()),
+            _settingsPage('account-login', (_, _) => const AccountLoginScreen()),
             // パスワードの再設定 (D-419)。`?email=` = ログインの画面で入れていたメール。閉じるとメールを返す。
-            GoRoute(path: 'account-reset', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => AccountResetScreen(initialEmail: s.uri.queryParameters['email'])),
-            GoRoute(path: 'learning', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const LearningScreen()),
-            GoRoute(path: 'emom', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const EmomThresholdScreen()),
-            GoRoute(path: 'columns', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ColumnLayoutScreen()),
-            GoRoute(path: 'language', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const LanguageSettingsScreen()),
-            GoRoute(path: 'launcher-icon', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const LauncherIconScreen()),
+            _settingsPage('account-reset', (_, s) => AccountResetScreen(initialEmail: s.uri.queryParameters['email'])),
+            _settingsPage('learning', (_, _) => const LearningScreen()),
+            _settingsPage('emom', (_, _) => const EmomThresholdScreen()),
+            _settingsPage('columns', (_, _) => const ColumnLayoutScreen()),
+            _settingsPage('language', (_, _) => const LanguageSettingsScreen()),
+            _settingsPage('launcher-icon', (_, _) => const LauncherIconScreen()),
             for (final guide in SystemVideoGuide.values)
-              GoRoute(path: 'system-guide/${guide.asset}', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => SystemVideoGuideScreen(guide: guide)),
-            GoRoute(path: 'quick-emoji', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const QuickEmojiSettingsScreen()),
-            GoRoute(path: 'theme', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ThemeSettingsScreen()),
-            GoRoute(path: 'theme-muted', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const MutedThemesScreen()),
+              _settingsPage('system-guide/${guide.asset}', (_, _) => SystemVideoGuideScreen(guide: guide)),
+            _settingsPage('quick-emoji', (_, _) => const QuickEmojiSettingsScreen()),
+            _settingsPage('theme', (_, _) => const ThemeSettingsScreen()),
+            _settingsPage('theme-muted', (_, _) => const MutedThemesScreen()),
             // プラグインボタン (D-210): 宣言されたボタン / 束ねる閾値。
-            GoRoute(path: 'actionbar-plugins', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ActionBarPluginsScreen()),
+            _settingsPage('actionbar-plugins', (_, _) => const ActionBarPluginsScreen()),
           ]),
           GoRoute(path: '/rasq-post/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqPostScreen(postId: s.pathParameters['id']!)),
           GoRoute(path: '/rasq-post/:id/reactions', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqReactionsScreen(postId: s.pathParameters['id']!)),
@@ -697,7 +706,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     drop: s.extra is DiscoverDrop ? s.extra as DiscoverDrop : null,
                     startGlimpse: s.uri.queryParameters['glimpse'] == '1',
                     glimpseResultId: s.uri.queryParameters['glimpse'] == 'done' && isValidGlimpseId(s.uri.queryParameters['id']) ? s.uri.queryParameters['id'] : null)),
-            GoRoute(path: 'browse', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DiscoverBrowseScreen()),
+            GoRoute(path: 'browse', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverBrowseScreen(query: s.uri.queryParameters['q'] ?? '')),
             GoRoute(path: 'people', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverPeopleScreen(initialQuery: s.uri.queryParameters['q'])),
             GoRoute(path: 'export', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverExportScreen(drop: s.extra is DiscoverDrop ? s.extra as DiscoverDrop : null)),
             GoRoute(path: 'qr', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverQrScreen(drop: s.extra is DiscoverDrop ? s.extra as DiscoverDrop : null)),

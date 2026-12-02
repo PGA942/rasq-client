@@ -61,6 +61,7 @@
   "shellSidebarShowAccountsTooltip": "アカウントリストを表示",
   "shellSidebarAccountSettingsButton": "アカウントの設定",
   "shellSidebarBookmarks": "ブックマーク",
+  "shellSidebarCalendar": "カレンダー",
   "shellSidebarLists": "リスト",
   "shellSidebarPlugins": "プラグイン",
   "shellSidebarCustomPlugins": "カスタムプラグイン",

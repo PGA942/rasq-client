@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -47,20 +48,32 @@ Future<void> openDiscoverPageSearch(BuildContext context, PageSnapshot snapshot)
 enum _Mode { draw, scroll }
 
 class DiscoverPageSelectScreen extends ConsumerStatefulWidget {
-  const DiscoverPageSelectScreen({super.key, required this.snapshot});
+  const DiscoverPageSelectScreen({
+    super.key,
+    required this.snapshot,
+    this.imageRegions,
+    this.step,
+  });
   final PageSnapshot snapshot;
+
+  /// When provided, use the same canvas to pick image crops and return them
+  /// to the calling search screen.
+  final List<PageRegion>? imageRegions;
+  final String? step;
+
   @override
   ConsumerState<DiscoverPageSelectScreen> createState() => _DiscoverPageSelectScreenState();
 }
 
 class _DiscoverPageSelectScreenState extends ConsumerState<DiscoverPageSelectScreen> {
   final _scroll = ScrollController();
-  final _regions = <PageRegion>[];
-  int _seq = 0;
+  late final _regions = [...?widget.imageRegions];
+  late int _seq = _regions.fold(0, (latest, region) => math.max(latest, region.id + 1));
+  bool get _pickingImage => widget.imageRegions != null;
   _Mode _mode = _Mode.draw;
 
   /// 見せる長さ(ページの座標)。
-  late double _length = math.min(widget.snapshot.height, widget.snapshot.viewportHeight * 2);
+  late double _length = _pickingImage ? _snap.height : math.min(_snap.height, _snap.viewportHeight * 2);
 
   /// いま引いている囲み(ページの座標)。
   Offset? _dragFrom;
@@ -82,9 +95,11 @@ class _DiscoverPageSelectScreenState extends ConsumerState<DiscoverPageSelectScr
     setState(() {
       _dragFrom = null;
       _dragging = null;
-      if (r == null || r.width < 16 || r.height < 16) return;
-      if (_regions.length >= pageSearchMaxRegions) {
-        _notice = context.l10n.onboardingPageSearchRegionsFull(pageSearchMaxRegions);
+      final limit = _pickingImage ? pageSearchMaxImages : pageSearchMaxRegions;
+      final minSize = _pickingImage ? 8 : 16;
+      if (r == null || r.width < minSize || r.height < minSize) return;
+      if (_regions.length >= limit) {
+        _notice = context.l10n.onboardingPageSearchRegionsFull(limit);
         return;
       }
       final text = pageRegionText(_snap.texts, r);
@@ -118,6 +133,7 @@ class _DiscoverPageSelectScreenState extends ConsumerState<DiscoverPageSelectScr
           barrierBehavior: OverlayBarrierBehavior.dismissDiscard,
           builder: (ctx, handle) => _RegionPanel(
             region: before,
+            imageOnly: _pickingImage,
             canImage: _snap.hasImage,
             imageRoom: before.byImage || _imageCount < pageSearchMaxImages,
             onChanged: apply,
@@ -201,24 +217,28 @@ class _DiscoverPageSelectScreenState extends ConsumerState<DiscoverPageSelectScr
     final snap = _snap;
     final minLength = math.min(snap.height, snap.viewportHeight / 2);
     final searchable = _regions.where((r) => r.searchable).length;
+    final title = _pickingImage ? l10n.onboardingDiscoverImageRegionTitle : l10n.onboardingPageSearchTitle;
     return Scaffold(
-      appBar: RasqPageHeader(title: l10n.onboardingPageSearchTitle, showMore: false, onBack: () => Navigator.of(context).pop()),
+      key: _pickingImage ? const ValueKey('discover.imageRegion') : null,
+      appBar: RasqPageHeader(title: widget.step == null ? title : '$title (${widget.step})', showMore: false, onBack: () => Navigator.of(context).pop()),
       body: SafeArea(
         top: false,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(RasqSpacing.sm, RasqSpacing.xs, RasqSpacing.sm, 0),
             child: Row(children: [
-              Text(l10n.onboardingPageSearchLengthLabel, style: caption),
-              Expanded(
-                child: Slider(
-                  key: const ValueKey('discover.page.length'),
-                  value: _length.clamp(minLength, snap.height),
-                  min: minLength,
-                  max: math.max(snap.height, minLength + 1),
-                  onChanged: snap.height > minLength && !_busy ? _setLength : null,
+              if (!_pickingImage) ...[
+                Text(l10n.onboardingPageSearchLengthLabel, style: caption),
+                Expanded(
+                  child: Slider(
+                    key: const ValueKey('discover.page.length'),
+                    value: _length.clamp(minLength, snap.height),
+                    min: minLength,
+                    max: math.max(snap.height, minLength + 1),
+                    onChanged: snap.height > minLength && !_busy ? _setLength : null,
+                  ),
                 ),
-              ),
+              ],
               SegmentedButton<_Mode>(
                 key: const ValueKey('discover.page.mode'),
                 showSelectedIcon: false,
@@ -257,6 +277,7 @@ class _DiscoverPageSelectScreenState extends ConsumerState<DiscoverPageSelectScr
                       child: GestureDetector(
                         key: const ValueKey('discover.page.canvas'),
                         behavior: HitTestBehavior.opaque,
+                        dragStartBehavior: DragStartBehavior.down,
                         onPanStart: _mode == _Mode.draw && !_busy ? (d) => setState(() => _dragFrom = toPage(d.localPosition)) : null,
                         onPanUpdate: _mode == _Mode.draw && !_busy
                             ? (d) {
@@ -299,13 +320,20 @@ class _DiscoverPageSelectScreenState extends ConsumerState<DiscoverPageSelectScr
             padding: const EdgeInsets.all(RasqSpacing.sm),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               if (_notice != null) Padding(padding: const EdgeInsets.only(bottom: RasqSpacing.xs), child: Text(_notice!, key: const ValueKey('discover.page.notice'), style: caption)),
-              FilledButton.icon(
-                key: const ValueKey('discover.page.search'),
-                onPressed: searchable == 0 || _busy ? null : _search,
-                icon: _busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.search, size: 18),
-                label: Text(l10n.onboardingPageSearchButton(searchable)),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-              ),
+              if (_pickingImage)
+                FilledButton(
+                  key: const ValueKey('discover.imageRegion.done'),
+                  onPressed: () => Navigator.of(context).pop(List<PageRegion>.unmodifiable(_regions)),
+                  child: Text(_regions.isEmpty ? l10n.onboardingDiscoverImageRegionWhole : l10n.onboardingPageSearchRegionConfirm),
+                )
+              else
+                FilledButton.icon(
+                  key: const ValueKey('discover.page.search'),
+                  onPressed: searchable == 0 || _busy ? null : _search,
+                  icon: _busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.search, size: 18),
+                  label: Text(l10n.onboardingPageSearchButton(searchable)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                ),
             ]),
           ),
         ]),
@@ -381,11 +409,12 @@ class _RegionBox extends StatelessWidget {
 
 /// 囲みの FOW の中身。直すたびに [onChanged] で画面へ反映する(キャンセルなら呼んだ側が巻き戻す)。
 class _RegionPanel extends StatefulWidget {
-  const _RegionPanel({required this.region, required this.canImage, required this.imageRoom, required this.onChanged, required this.onOpenEditor, required this.onDelete});
+  const _RegionPanel({required this.region, required this.canImage, required this.imageRoom, required this.onChanged, required this.onOpenEditor, required this.onDelete, required this.imageOnly});
   final PageRegion region;
 
   /// ページの写しがある(画像で探せる / 画像エディターを開ける)。
   final bool canImage;
+  final bool imageOnly;
 
   /// 画像で探す枠が残っている。
   final bool imageRoom;
@@ -417,28 +446,30 @@ class _RegionPanelState extends State<_RegionPanel> {
     final scheme = Theme.of(context).colorScheme;
     final caption = RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant);
     return ListView(padding: const EdgeInsets.all(RasqSpacing.page), children: [
-      SegmentedButton<bool>(
-        key: const ValueKey('discover.page.region.kind'),
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(value: false, icon: const Icon(Icons.text_fields, size: 16), label: Text(l10n.onboardingPageSearchByText)),
-          ButtonSegment(value: true, icon: const Icon(Icons.image_outlined, size: 16), label: Text(l10n.onboardingPageSearchByImage), enabled: widget.canImage && widget.imageRoom),
-        ],
-        selected: {_region.byImage},
-        onSelectionChanged: (s) => _set(_region.copyWith(byImage: s.first)),
-      ),
-      if (widget.canImage && !widget.imageRoom) Padding(padding: const EdgeInsets.only(top: RasqSpacing.xs), child: Text(l10n.onboardingPageSearchTooManyImages(pageSearchMaxImages), style: caption)),
-      const SizedBox(height: RasqSpacing.sm),
-      TextField(
-        key: const ValueKey('discover.page.region.query'),
-        controller: _query,
-        enabled: !_region.byImage,
-        minLines: 1,
-        maxLines: 3,
-        maxLength: 200,
-        decoration: InputDecoration(isDense: true, labelText: l10n.onboardingPageSearchQueryLabel, hintText: l10n.onboardingPageSearchQueryHint),
-        onChanged: (v) => _set(_region.copyWith(query: v)),
-      ),
+      if (!widget.imageOnly) ...[
+        SegmentedButton<bool>(
+          key: const ValueKey('discover.page.region.kind'),
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: false, icon: const Icon(Icons.text_fields, size: 16), label: Text(l10n.onboardingPageSearchByText)),
+            ButtonSegment(value: true, icon: const Icon(Icons.image_outlined, size: 16), label: Text(l10n.onboardingPageSearchByImage), enabled: widget.canImage && widget.imageRoom),
+          ],
+          selected: {_region.byImage},
+          onSelectionChanged: (s) => _set(_region.copyWith(byImage: s.first)),
+        ),
+        if (widget.canImage && !widget.imageRoom) Padding(padding: const EdgeInsets.only(top: RasqSpacing.xs), child: Text(l10n.onboardingPageSearchTooManyImages(pageSearchMaxImages), style: caption)),
+        const SizedBox(height: RasqSpacing.sm),
+        TextField(
+          key: const ValueKey('discover.page.region.query'),
+          controller: _query,
+          enabled: !_region.byImage,
+          minLines: 1,
+          maxLines: 3,
+          maxLength: 200,
+          decoration: InputDecoration(isDense: true, labelText: l10n.onboardingPageSearchQueryLabel, hintText: l10n.onboardingPageSearchQueryHint),
+          onChanged: (v) => _set(_region.copyWith(query: v)),
+        ),
+      ],
       if (_region.edited != null) Text(l10n.onboardingPageSearchEdited, key: const ValueKey('discover.page.region.edited'), style: caption),
       const SizedBox(height: RasqSpacing.xs),
       Wrap(spacing: RasqSpacing.xs, runSpacing: RasqSpacing.xs, children: [

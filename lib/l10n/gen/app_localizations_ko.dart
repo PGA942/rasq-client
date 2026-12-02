@@ -9794,7 +9794,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingDiscoverBrowseAddressHint => '검색할 말 / URL';
 
   @override
-  String get onboardingDiscoverBrowseCapture => '이 화면으로 찾기';
+  String get onboardingDiscoverBrowseCapture => '스크린샷으로 검색';
 
   @override
   String get onboardingDiscoverManualIntro =>
@@ -9944,6 +9944,35 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onboardingDiscoverApiEmpty => '이미지, 본문, URL 중 하나가 필요합니다';
+
+  @override
+  String get onboardingDiscoverInputOptions => '검색할 항목 추가';
+
+  @override
+  String get onboardingDiscoverChooseFile => '파일 선택';
+
+  @override
+  String get onboardingDiscoverSearchWeb => '웹에서 검색';
+
+  @override
+  String get onboardingDiscoverFileUnsupported => '이 파일 형식은 검색에 사용할 수 없습니다';
+
+  @override
+  String get onboardingDiscoverImageRegionTitle => '이미지 영역을 선택해 검색';
+
+  @override
+  String get onboardingDiscoverImageRegionWhole => '전체 이미지 사용';
+
+  @override
+  String onboardingDiscoverImageRegionCount(int count) {
+    return '영역 $count개';
+  }
+
+  @override
+  String get onboardingDiscoverListTimeline => 'RASQ 리스트 타임라인';
+
+  @override
+  String get onboardingDiscoverCdnTimeline => '검색 CDN의 게시물';
 
   @override
   String get onboardingExportFileTypeLabel => 'SNS 내보내기 데이터';
@@ -10141,13 +10170,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get onboardingPageSearchBrowseButton => '이 화면 찾기';
+  String get onboardingPageSearchBrowseButton => '화면 영역을 선택해 검색';
 
   @override
   String get onboardingPageSearchCaptureFailed => '이 페이지를 캡처하지 못했습니다';
 
   @override
-  String get onboardingPageSearchTitle => '이 화면 찾기';
+  String get onboardingPageSearchTitle => '화면 영역을 선택해 검색';
 
   @override
   String get onboardingPageSearchLengthLabel => '길이';
@@ -13827,6 +13856,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiFunctionsHeadActions => '액션';
 
   @override
+  String get raiFunctionsExEditUnavailable => '먼저 ExEdit 편집 화면을 여세요';
+
+  @override
+  String get raiFunctionsExEditInvalid => '지정한 오브젝트, 시간 또는 레이어로는 작업할 수 없습니다';
+
+  @override
   String get raiModelsTitle => '모델';
 
   @override
@@ -15504,6 +15539,14 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String settingsHomeMissingSnsPage(String area) {
     return 'SNS 플러그인이 설정 페이지 \"$area\"를 제공하지 않습니다';
+  }
+
+  @override
+  String get settingsHomeColumnWidthLabel => '설정 목록 열 너비';
+
+  @override
+  String settingsHomeColumnWidth(int width) {
+    return '설정 목록 열 너비 $width';
   }
 
   @override
@@ -18742,6 +18785,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shellSidebarBookmarks => '북마크';
+
+  @override
+  String get shellSidebarCalendar => '캘린더';
 
   @override
   String get shellSidebarLists => '리스트';

@@ -2800,7 +2800,7 @@
   "onboardingDiscoverGlimpseDummyNote": "This is a prototype, so it sends a dummy capture without reading the screen",
   "onboardingDiscoverCaptureFailed": "Couldn't read this screen",
   "onboardingDiscoverBrowseAddressHint": "Search terms / URL",
-  "onboardingDiscoverBrowseCapture": "Find from this page",
+  "onboardingDiscoverBrowseCapture": "Search by screenshot",
   "onboardingDiscoverManualIntro": "The in-app browser isn't available on this device. Browse in your usual browser, then paste the page URL and any text that caught your eye.",
   "onboardingDiscoverManualOpenBrowser": "Open browser",
   "onboardingDiscoverManualUrl": "Page URL",
@@ -2844,6 +2844,22 @@
   "onboardingDiscoverApiFrameSize": "Each frame must be 10 MiB or smaller",
   "onboardingDiscoverApiFramesTotal": "Frames must be 24 MiB or smaller in total",
   "onboardingDiscoverApiEmpty": "An image, text or URL is required",
+  "onboardingDiscoverInputOptions": "Add a search input",
+  "onboardingDiscoverChooseFile": "Choose a file",
+  "onboardingDiscoverSearchWeb": "Search the web",
+  "onboardingDiscoverFileUnsupported": "This file format is unavailable for search",
+  "onboardingDiscoverImageRegionTitle": "Select image regions to search",
+  "onboardingDiscoverImageRegionWhole": "Use the whole image",
+  "onboardingDiscoverImageRegionCount": "{count, plural, one{1 region} other{{count} regions}}",
+  "@onboardingDiscoverImageRegionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingDiscoverListTimeline": "RASQ list timeline",
+  "onboardingDiscoverCdnTimeline": "Posts from the search CDN",
   "onboardingExportFileTypeLabel": "Social network exports",
   "onboardingExportIntro": "Reads data you exported from another social network and looks for the people you follow, or who follow you, who are on RASQ. The export is read on this device and is never sent to the server.",
   "onboardingExportFormats": "Supported: the X (Twitter) zip, Mastodon / Misskey follow CSVs, the Instagram / Threads zip, and Bluesky's repo.car. You can also pick just the files from inside a zip.",
@@ -2896,9 +2912,9 @@
   "onboardingHistoryClear": "Clear history",
   "onboardingHistorySearch": "Search with the {count} selected word(s)",
   "onboardingHistoryTooMany": "You can select up to {max} at a time",
-  "onboardingPageSearchBrowseButton": "Search this page",
+  "onboardingPageSearchBrowseButton": "Select screen regions to search",
   "onboardingPageSearchCaptureFailed": "Couldn't capture this page",
-  "onboardingPageSearchTitle": "Search this page",
+  "onboardingPageSearchTitle": "Select screen regions to search",
   "onboardingPageSearchLengthLabel": "Length",
   "onboardingPageSearchModeDraw": "Select",
   "onboardingPageSearchModeScroll": "Scroll",
@@ -3934,6 +3950,8 @@
   "raiFunctionsHeadWeb": "Web \"{query}\"",
   "raiFunctionsNotAutomatableMark": "(can't be automated)",
   "raiFunctionsHeadActions": "Actions",
+  "raiFunctionsExEditUnavailable": "Open the ExEdit editor first",
+  "raiFunctionsExEditInvalid": "The object, time or layer is invalid for this operation",
   "raiModelsTitle": "Models",
   "raiModelsClose": "Close",
   "raiModelsRamUnknown": "RAM: unknown",
@@ -4383,6 +4401,15 @@
   "settingsHomeChildLocked": "This can't be changed while supervised (sensitive media is always hidden).",
   "settingsHomeTargetAccount": "Account to configure",
   "settingsHomeMissingSnsPage": "The SNS plugin doesn't provide the settings page \"{area}\"",
+  "settingsHomeColumnWidthLabel": "Settings list column width",
+  "settingsHomeColumnWidth": "Settings list column width {width}",
+  "@settingsHomeColumnWidth": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
+  },
   "settingsInvitesTitle": "Invite codes",
   "settingsInvitesEntrySubtitle": "Issue codes that invite people to RASQ",
   "settingsInvitesCaption": "People you give a code to can enter it when creating their RASQ account to move on to review. A code is shown only when you issue it, so copy it and pass it on right away",
@@ -5327,6 +5354,7 @@
   "shellSidebarShowAccountsTooltip": "Show account list",
   "shellSidebarAccountSettingsButton": "Account settings",
   "shellSidebarBookmarks": "Bookmarks",
+  "shellSidebarCalendar": "Calendar",
   "shellSidebarLists": "Lists",
   "shellSidebarPlugins": "Plugins",
   "shellSidebarCustomPlugins": "Custom plugins",

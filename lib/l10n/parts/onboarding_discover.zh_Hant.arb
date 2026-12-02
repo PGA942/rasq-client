@@ -82,7 +82,7 @@
   "onboardingDiscoverGlimpseDummyNote": "目前為試用版，不讀取螢幕，而是傳送虛擬畫面",
   "onboardingDiscoverCaptureFailed": "無法讀取此頁面",
   "onboardingDiscoverBrowseAddressHint": "搜尋內容 / URL",
-  "onboardingDiscoverBrowseCapture": "從此頁面尋找",
+  "onboardingDiscoverBrowseCapture": "以截圖搜尋",
   "onboardingDiscoverManualIntro": "此裝置無法在 App 內開啟瀏覽器。請在常用瀏覽器中瀏覽，然後貼上頁面 URL 和你在意的文字。",
   "onboardingDiscoverManualOpenBrowser": "開啟瀏覽器",
   "onboardingDiscoverManualUrl": "頁面 URL",
@@ -125,5 +125,14 @@
   "onboardingDiscoverApiFrameFormat": "只能傳送 jpeg / png / webp 畫格",
   "onboardingDiscoverApiFrameSize": "每個畫格不能超過 10 MiB",
   "onboardingDiscoverApiFramesTotal": "畫格合計不能超過 24 MiB",
-  "onboardingDiscoverApiEmpty": "需要圖片、內文或 URL 中的任一項"
+  "onboardingDiscoverApiEmpty": "需要圖片、內文或 URL 中的任一項",
+  "onboardingDiscoverInputOptions": "新增搜尋內容",
+  "onboardingDiscoverChooseFile": "選擇檔案",
+  "onboardingDiscoverSearchWeb": "在網頁上搜尋",
+  "onboardingDiscoverFileUnsupported": "此檔案格式無法用於搜尋",
+  "onboardingDiscoverImageRegionTitle": "框選圖片範圍進行搜尋",
+  "onboardingDiscoverImageRegionWhole": "使用整張圖片",
+  "onboardingDiscoverImageRegionCount": "{count} 個範圍",
+  "onboardingDiscoverListTimeline": "RASQ 清單時間軸",
+  "onboardingDiscoverCdnTimeline": "搜尋 CDN 的貼文"
 }

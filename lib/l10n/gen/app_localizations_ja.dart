@@ -9756,7 +9756,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingDiscoverBrowseAddressHint => '調べたい言葉 / URL';
 
   @override
-  String get onboardingDiscoverBrowseCapture => 'この画面から探す';
+  String get onboardingDiscoverBrowseCapture => 'スクリーンショットで検索';
 
   @override
   String get onboardingDiscoverManualIntro =>
@@ -9906,6 +9906,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onboardingDiscoverApiEmpty => '画像・本文・URL のどれかが要ります';
+
+  @override
+  String get onboardingDiscoverInputOptions => '検索するものを追加';
+
+  @override
+  String get onboardingDiscoverChooseFile => 'ファイルを選ぶ';
+
+  @override
+  String get onboardingDiscoverSearchWeb => 'Webで検索';
+
+  @override
+  String get onboardingDiscoverFileUnsupported => 'このファイル形式は検索に使えません';
+
+  @override
+  String get onboardingDiscoverImageRegionTitle => '画像を囲って検索';
+
+  @override
+  String get onboardingDiscoverImageRegionWhole => '決定(画像全体)';
+
+  @override
+  String onboardingDiscoverImageRegionCount(int count) {
+    return '$count か所';
+  }
+
+  @override
+  String get onboardingDiscoverListTimeline => 'RASQリストのタイムライン';
+
+  @override
+  String get onboardingDiscoverCdnTimeline => '検索CDNの投稿';
 
   @override
   String get onboardingExportFileTypeLabel => 'SNS の書き出し';
@@ -10103,13 +10132,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get onboardingPageSearchBrowseButton => 'この画面を探す';
+  String get onboardingPageSearchBrowseButton => '画面を囲って検索';
 
   @override
   String get onboardingPageSearchCaptureFailed => 'このページを写せませんでした';
 
   @override
-  String get onboardingPageSearchTitle => 'この画面を探す';
+  String get onboardingPageSearchTitle => '画面を囲って検索';
 
   @override
   String get onboardingPageSearchLengthLabel => '長さ';
@@ -13782,6 +13811,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raiFunctionsHeadActions => 'アクション';
 
   @override
+  String get raiFunctionsExEditUnavailable => '先に ExEdit の編集画面を開いてください';
+
+  @override
+  String get raiFunctionsExEditInvalid => '指定したオブジェクト、時刻、レイヤーでは操作できません';
+
+  @override
   String get raiModelsTitle => 'モデル';
 
   @override
@@ -15449,6 +15484,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String settingsHomeMissingSnsPage(String area) {
     return 'SNS プラグインが設定ページ \"$area\" を提供していません';
+  }
+
+  @override
+  String get settingsHomeColumnWidthLabel => '設定一覧のカラム幅';
+
+  @override
+  String settingsHomeColumnWidth(int width) {
+    return '設定一覧のカラム幅 $width';
   }
 
   @override
@@ -18679,6 +18722,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shellSidebarBookmarks => 'ブックマーク';
+
+  @override
+  String get shellSidebarCalendar => 'カレンダー';
 
   @override
   String get shellSidebarLists => 'リスト';

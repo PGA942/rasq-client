@@ -2552,6 +2552,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingDiscoverCannotLogin': ['host'],
     'onboardingDiscoverCannotSignup': ['host'],
     'onboardingDiscoverCaptureFailed': [],
+    'onboardingDiscoverCdnTimeline': [],
+    'onboardingDiscoverChooseFile': [],
     'onboardingDiscoverContentIntro': [],
     'onboardingDiscoverContentSubtitle': [],
     'onboardingDiscoverContentTitle': [],
@@ -2569,6 +2571,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingDiscoverEditorToolRect': [],
     'onboardingDiscoverExportSubtitle': [],
     'onboardingDiscoverExportTitle': [],
+    'onboardingDiscoverFileUnsupported': [],
     'onboardingDiscoverFrameIndex': ['index'],
     'onboardingDiscoverGlimpseArmedBroadcast': [],
     'onboardingDiscoverGlimpseArmedNotification': [],
@@ -2593,6 +2596,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingDiscoverGlimpseUnavailable': [],
     'onboardingDiscoverImageFormat': [],
     'onboardingDiscoverImageFormatSize': [],
+    'onboardingDiscoverImageRegionCount': ['count'],
+    'onboardingDiscoverImageRegionTitle': [],
+    'onboardingDiscoverImageRegionWhole': [],
+    'onboardingDiscoverInputOptions': [],
     'onboardingDiscoverIntro': [],
     'onboardingDiscoverListHosts': ['hosts'],
     'onboardingDiscoverListMembers': ['count'],
@@ -2600,6 +2607,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingDiscoverListOwner': ['handle'],
     'onboardingDiscoverListSeparator': [],
     'onboardingDiscoverListSignup': [],
+    'onboardingDiscoverListTimeline': [],
     'onboardingDiscoverListsHeading': [],
     'onboardingDiscoverLoginButton': [],
     'onboardingDiscoverManualIntro': [],
@@ -2643,6 +2651,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'onboardingDiscoverSearchFailed': [],
     'onboardingDiscoverSearchMany': ['count'],
     'onboardingDiscoverSearchOne': [],
+    'onboardingDiscoverSearchWeb': [],
     'onboardingDiscoverServersHeading': [],
     'onboardingDiscoverShareChooserAstell': [],
     'onboardingDiscoverShareChooserFind': [],
@@ -3640,6 +3649,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiFunctionsComposeFilled': ['target'],
     'raiFunctionsDmRoomMissing': ['id'],
     'raiFunctionsDmUnread': ['count'],
+    'raiFunctionsExEditInvalid': [],
+    'raiFunctionsExEditUnavailable': [],
     'raiFunctionsFailed': ['name', 'error'],
     'raiFunctionsFeedAddedHome': ['name', 'account'],
     'raiFunctionsFeedAlreadyHome': ['name'],
@@ -4236,6 +4247,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsHomeAccountImportantSubtitle': [],
     'settingsHomeCancel': [],
     'settingsHomeChildLocked': [],
+    'settingsHomeColumnWidth': ['width'],
+    'settingsHomeColumnWidthLabel': [],
     'settingsHomeComposer': [],
     'settingsHomeComposerKeywords': [],
     'settingsHomeGenericTitle': [],
@@ -5266,6 +5279,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellSidebarAccountSettingsButton': [],
     'shellSidebarAllSettings': [],
     'shellSidebarBookmarks': [],
+    'shellSidebarCalendar': [],
     'shellSidebarCustomPlugins': [],
     'shellSidebarDevCatalog': [],
     'shellSidebarDevWasmPlugin': [],
@@ -14197,6 +14211,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get onboardingDiscoverCaptureFailed => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverCaptureFailed') ?? base.onboardingDiscoverCaptureFailed;
 
   @override
+  String get onboardingDiscoverCdnTimeline => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverCdnTimeline') ?? base.onboardingDiscoverCdnTimeline;
+
+  @override
+  String get onboardingDiscoverChooseFile => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverChooseFile') ?? base.onboardingDiscoverChooseFile;
+
+  @override
   String get onboardingDiscoverContentIntro => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverContentIntro') ?? base.onboardingDiscoverContentIntro;
 
   @override
@@ -14246,6 +14266,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get onboardingDiscoverExportTitle => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverExportTitle') ?? base.onboardingDiscoverExportTitle;
+
+  @override
+  String get onboardingDiscoverFileUnsupported => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverFileUnsupported') ?? base.onboardingDiscoverFileUnsupported;
 
   @override
   String onboardingDiscoverFrameIndex(int index) => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverFrameIndex', {'index': index}) ?? base.onboardingDiscoverFrameIndex(index);
@@ -14320,6 +14343,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get onboardingDiscoverImageFormatSize => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverImageFormatSize') ?? base.onboardingDiscoverImageFormatSize;
 
   @override
+  String onboardingDiscoverImageRegionCount(int count) => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverImageRegionCount', {'count': count}) ?? base.onboardingDiscoverImageRegionCount(count);
+
+  @override
+  String get onboardingDiscoverImageRegionTitle => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverImageRegionTitle') ?? base.onboardingDiscoverImageRegionTitle;
+
+  @override
+  String get onboardingDiscoverImageRegionWhole => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverImageRegionWhole') ?? base.onboardingDiscoverImageRegionWhole;
+
+  @override
+  String get onboardingDiscoverInputOptions => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverInputOptions') ?? base.onboardingDiscoverInputOptions;
+
+  @override
   String get onboardingDiscoverIntro => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverIntro') ?? base.onboardingDiscoverIntro;
 
   @override
@@ -14339,6 +14374,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get onboardingDiscoverListSignup => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverListSignup') ?? base.onboardingDiscoverListSignup;
+
+  @override
+  String get onboardingDiscoverListTimeline => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverListTimeline') ?? base.onboardingDiscoverListTimeline;
 
   @override
   String get onboardingDiscoverListsHeading => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverListsHeading') ?? base.onboardingDiscoverListsHeading;
@@ -14468,6 +14506,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get onboardingDiscoverSearchOne => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverSearchOne') ?? base.onboardingDiscoverSearchOne;
+
+  @override
+  String get onboardingDiscoverSearchWeb => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverSearchWeb') ?? base.onboardingDiscoverSearchWeb;
 
   @override
   String get onboardingDiscoverServersHeading => RasqLangOverride.text(localeName, domain, 'onboardingDiscoverServersHeading') ?? base.onboardingDiscoverServersHeading;
@@ -17461,6 +17502,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String raiFunctionsDmUnread(int count) => RasqLangOverride.text(localeName, domain, 'raiFunctionsDmUnread', {'count': count}) ?? base.raiFunctionsDmUnread(count);
 
   @override
+  String get raiFunctionsExEditInvalid => RasqLangOverride.text(localeName, domain, 'raiFunctionsExEditInvalid') ?? base.raiFunctionsExEditInvalid;
+
+  @override
+  String get raiFunctionsExEditUnavailable => RasqLangOverride.text(localeName, domain, 'raiFunctionsExEditUnavailable') ?? base.raiFunctionsExEditUnavailable;
+
+  @override
   String raiFunctionsFailed(String name, String error) => RasqLangOverride.text(localeName, domain, 'raiFunctionsFailed', {'name': name, 'error': error}) ?? base.raiFunctionsFailed(name, error);
 
   @override
@@ -19247,6 +19294,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsHomeChildLocked => RasqLangOverride.text(localeName, domain, 'settingsHomeChildLocked') ?? base.settingsHomeChildLocked;
+
+  @override
+  String settingsHomeColumnWidth(int width) => RasqLangOverride.text(localeName, domain, 'settingsHomeColumnWidth', {'width': width}) ?? base.settingsHomeColumnWidth(width);
+
+  @override
+  String get settingsHomeColumnWidthLabel => RasqLangOverride.text(localeName, domain, 'settingsHomeColumnWidthLabel') ?? base.settingsHomeColumnWidthLabel;
 
   @override
   String get settingsHomeComposer => RasqLangOverride.text(localeName, domain, 'settingsHomeComposer') ?? base.settingsHomeComposer;
@@ -22337,6 +22390,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get shellSidebarBookmarks => RasqLangOverride.text(localeName, domain, 'shellSidebarBookmarks') ?? base.shellSidebarBookmarks;
+
+  @override
+  String get shellSidebarCalendar => RasqLangOverride.text(localeName, domain, 'shellSidebarCalendar') ?? base.shellSidebarCalendar;
 
   @override
   String get shellSidebarCustomPlugins => RasqLangOverride.text(localeName, domain, 'shellSidebarCustomPlugins') ?? base.shellSidebarCustomPlugins;

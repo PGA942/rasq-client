@@ -1,8 +1,8 @@
 {
   "@@locale": "en",
-  "onboardingPageSearchBrowseButton": "Search this page",
+  "onboardingPageSearchBrowseButton": "Select screen regions to search",
   "onboardingPageSearchCaptureFailed": "Couldn't capture this page",
-  "onboardingPageSearchTitle": "Search this page",
+  "onboardingPageSearchTitle": "Select screen regions to search",
   "onboardingPageSearchLengthLabel": "Length",
   "onboardingPageSearchModeDraw": "Select",
   "onboardingPageSearchModeScroll": "Scroll",

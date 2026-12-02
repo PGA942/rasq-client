@@ -1,22 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_client/features/media/exedit/exedit_model.dart';
 import 'package:rasq_client/features/media/exedit/exedit_screen.dart';
+import 'package:rasq_client/features/rai/rai_embedding_model.dart';
+import 'package:rasq_client/features/rai/rai_functions.dart';
+import 'package:rasq_client/features/rai/rai_llm.dart';
+import 'package:rasq_client/features/rai/rai_providers.dart';
+import 'package:rasq_client/features/rai/rai_reference_providers.dart';
 import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_design/rasq_design.dart';
 
+import 'support/fake_rai_embedding_model.dart';
+import 'support/fake_rai_llm.dart';
+
 // D-713: ExEdit モードの画面(タイムライン・選ぶ・音声の分離・長押しで動かす・効果)。
 void main() {
-  Future<void> pump(WidgetTester tester, ExEditProject p, List<String> shown) async {
+  Future<void> pump(WidgetTester tester, ExEditProject p, List<String> shown, {FakeRaiLlm? llm}) async {
     tester.view.physicalSize = const Size(1200, 2000);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final manager = OverlayManager();
     await tester.pumpWidget(ProviderScope(
-      overrides: [overlayManagerProvider.overrideWithValue(manager)],
+      overrides: [
+        overlayManagerProvider.overrideWithValue(manager),
+        if (llm != null) ...[
+          raiLlmProvider.overrideWithValue(llm),
+          raiEmbeddingModelProvider.overrideWithValue(FakeRaiEmbeddingModel()),
+          deviceRamReaderProvider.overrideWithValue(() async => (totalMb: 8192, availableMb: 4096)),
+        ],
+      ],
       child: MaterialApp(
         theme: RasqTheme.light(),
         locale: const Locale('ja'),
@@ -69,6 +85,94 @@ void main() {
     await tester.tapAt(tl + const Offset(90, 4));
     await tester.pumpAndSettle();
     expect(shown.last, 'v2');
+  });
+
+  testWidgets('2本指で拡大し、3本指で指の下とは別の選択済みオブジェクトを動かす', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1, v2]), []);
+    final timeline = find.byKey(const ValueKey('exedit.timeline'));
+    final bar = find.byKey(const ValueKey('exedit.object.v1'));
+    final preview = tester.getTopLeft(timeline) + const Offset(0, -140);
+    final before = tester.getSize(bar).width;
+    final a = await tester.startGesture(preview + const Offset(80, 0));
+    final b = await tester.startGesture(preview + const Offset(180, 0));
+    await b.moveBy(const Offset(50, 0));
+    await b.up();
+    await a.up();
+    await tester.pumpAndSettle();
+    expect(tester.getSize(bar).width, closeTo(before * 1.5, 1));
+
+    await tester.tap(bar);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    final from = tester.getTopLeft(bar);
+    final fingers = [
+      for (final dx in [80.0, 120.0, 160.0])
+        await tester.startGesture(preview + Offset(dx, 0)),
+    ];
+    for (final finger in fingers) {
+      await finger.moveBy(const Offset(90, 88));
+    }
+    for (final finger in fingers.reversed) {
+      await finger.up();
+    }
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(bar) - from, const Offset(90, 88));
+  });
+
+  testWidgets('RAi は編集中のプロジェクトを読み、検証済みの編集をタイムラインに反映する', (tester) async {
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1, v2]), []);
+    final editor = find.byType(ExEditScreen);
+    final container = ProviderScope.containerOf(tester.element(editor));
+    final runner = container.read(Provider(RaiFunctionRunner.new));
+    final timeline = await runner.run(const RaiFunctionCall(name: 'exedit.get'));
+    expect(timeline.fetched, isTrue);
+    expect(timeline.text, contains('id=v2'));
+    final bar = find.byKey(const ValueKey('exedit.object.v2'));
+    final from = tester.getTopLeft(bar);
+    final result = await runner.run(const RaiFunctionCall(
+      name: 'exedit.move',
+      args: {'id': 'v2', 'at_ms': '2000', 'layer': '3'},
+    ));
+    expect(result.ok, isTrue);
+    expect(raiIsMutating('exedit.move'), isTrue);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(bar) - from, const Offset(60, 44));
+
+    final invalid = await runner.run(const RaiFunctionCall(
+      name: 'exedit.move',
+      args: {'id': 'v2', 'at_ms': '2000', 'layer': '1'},
+    ));
+    expect(invalid.ok, isFalse, reason: 'レイヤー1にあるオブジェクトと重なる');
+  });
+
+  testWidgets('ExEdit 上の RAi でオブジェクトを読んだあと、承認ボタンで移動する', (tester) async {
+    rootBundle.clear();
+    final llm = FakeRaiLlm(phase: RaiLlmPhase.ready);
+    await pump(tester, const ExEditProject(canvas: Size(1280, 720), objects: [v1, v2]), [], llm: llm);
+    final container = ProviderScope.containerOf(tester.element(find.byType(ExEditScreen)));
+    await tester.runAsync(() => container.read(raiReferenceProvider.future));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('exedit.rai')));
+    await tester.pumpAndSettle();
+    llm.replies.addAll([
+      'ExEditで編集中の動画を移動する',
+      '',
+      'タイムラインを確認します [[call:exedit.get]]',
+      '2秒の位置へ移動します [[call:exedit.move|id=v2|at_ms=2000|layer=3]]',
+    ]);
+    final bar = find.byKey(const ValueKey('exedit.object.v2'));
+    final from = tester.getTopLeft(bar);
+    await tester.enterText(find.byKey(const ValueKey('rai.input')), 'zzzz qqqq');
+    await tester.tap(find.byKey(const ValueKey('rai.ask')));
+    await tester.pumpAndSettle();
+    expect(llm.systems.last, contains('exedit.move'));
+    expect(tester.getTopLeft(bar), from);
+    final held = container.read(raiProvider).log.first.approval;
+    expect(held, isNotNull);
+    await tester.tap(find.byKey(ValueKey('rai.chat.approve.$held')));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(bar) - from, const Offset(60, 44));
   });
 
   testWidgets('選ぶと帯から効果の FOW、音声を分離すると音声のオブジェクトができて閉じる', (tester) async {

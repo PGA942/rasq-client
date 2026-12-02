@@ -11101,7 +11101,7 @@
   "onboardingDiscoverGlimpseDummyNote": "いまは試作のため、画面は読まずにダミーの写しを送ります",
   "onboardingDiscoverCaptureFailed": "この画面を読み取れませんでした",
   "onboardingDiscoverBrowseAddressHint": "調べたい言葉 / URL",
-  "onboardingDiscoverBrowseCapture": "この画面から探す",
+  "onboardingDiscoverBrowseCapture": "スクリーンショットで検索",
   "onboardingDiscoverManualIntro": "この端末では、アプリの中でブラウザを開けません。いつものブラウザで見て、ページの URL と気になった文を貼り付けてください。",
   "onboardingDiscoverManualOpenBrowser": "ブラウザを開く",
   "onboardingDiscoverManualUrl": "ページの URL",
@@ -11166,6 +11166,22 @@
   "onboardingDiscoverApiFrameSize": "コマは 1 枚 10 MiB までです",
   "onboardingDiscoverApiFramesTotal": "コマは合計 24 MiB までです",
   "onboardingDiscoverApiEmpty": "画像・本文・URL のどれかが要ります",
+  "onboardingDiscoverInputOptions": "検索するものを追加",
+  "onboardingDiscoverChooseFile": "ファイルを選ぶ",
+  "onboardingDiscoverSearchWeb": "Webで検索",
+  "onboardingDiscoverFileUnsupported": "このファイル形式は検索に使えません",
+  "onboardingDiscoverImageRegionTitle": "画像を囲って検索",
+  "onboardingDiscoverImageRegionWhole": "決定(画像全体)",
+  "onboardingDiscoverImageRegionCount": "{count} か所",
+  "onboardingDiscoverListTimeline": "RASQリストのタイムライン",
+  "onboardingDiscoverCdnTimeline": "検索CDNの投稿",
+  "@onboardingDiscoverImageRegionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingExportFileTypeLabel": "SNS の書き出し",
   "onboardingExportIntro": "ほかの SNS から書き出した(エクスポートした)データを読み、そこに出てくるフォロー / フォロワーの中から、RASQ にいる人を探します。書き出しはこの端末の中で読み、サーバーへは送りません。",
   "onboardingExportFormats": "読める形: X(Twitter)の zip / Mastodon・Misskey のフォローの CSV / Instagram・Threads の zip / Bluesky の repo.car。zip の中のファイルだけを選んでもかまいません。",
@@ -11313,9 +11329,9 @@
       }
     }
   },
-  "onboardingPageSearchBrowseButton": "この画面を探す",
+  "onboardingPageSearchBrowseButton": "画面を囲って検索",
   "onboardingPageSearchCaptureFailed": "このページを写せませんでした",
-  "onboardingPageSearchTitle": "この画面を探す",
+  "onboardingPageSearchTitle": "画面を囲って検索",
   "onboardingPageSearchLengthLabel": "長さ",
   "onboardingPageSearchModeDraw": "囲む",
   "onboardingPageSearchModeScroll": "スクロール",
@@ -14740,6 +14756,8 @@
   },
   "raiFunctionsNotAutomatableMark": "(自動化不可)",
   "raiFunctionsHeadActions": "アクション",
+  "raiFunctionsExEditUnavailable": "先に ExEdit の編集画面を開いてください",
+  "raiFunctionsExEditInvalid": "指定したオブジェクト、時刻、レイヤーでは操作できません",
   "raiModelsTitle": "モデル",
   "@raiModelsTitle": {
     "description": "RAi のモデルを選ぶ FOW の題"
@@ -16407,6 +16425,15 @@
     "placeholders": {
       "area": {
         "type": "String"
+      }
+    }
+  },
+  "settingsHomeColumnWidthLabel": "設定一覧のカラム幅",
+  "settingsHomeColumnWidth": "設定一覧のカラム幅 {width}",
+  "@settingsHomeColumnWidth": {
+    "placeholders": {
+      "width": {
+        "type": "int"
       }
     }
   },
@@ -19034,6 +19061,7 @@
   "shellSidebarShowAccountsTooltip": "アカウントリストを表示",
   "shellSidebarAccountSettingsButton": "アカウントの設定",
   "shellSidebarBookmarks": "ブックマーク",
+  "shellSidebarCalendar": "カレンダー",
   "shellSidebarLists": "リスト",
   "shellSidebarPlugins": "プラグイン",
   "shellSidebarCustomPlugins": "カスタムプラグイン",

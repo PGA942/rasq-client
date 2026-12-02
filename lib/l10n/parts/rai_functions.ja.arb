@@ -212,5 +212,7 @@
   "raiFunctionsHeadWeb": "web「{query}」",
   "@raiFunctionsHeadWeb": {"placeholders": {"query": {"type": "String"}}},
   "raiFunctionsNotAutomatableMark": "(自動化不可)",
-  "raiFunctionsHeadActions": "アクション"
+  "raiFunctionsHeadActions": "アクション",
+  "raiFunctionsExEditUnavailable": "先に ExEdit の編集画面を開いてください",
+  "raiFunctionsExEditInvalid": "指定したオブジェクト、時刻、レイヤーでは操作できません"
 }

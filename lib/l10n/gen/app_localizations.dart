@@ -16332,7 +16332,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingDiscoverBrowseCapture.
   ///
   /// In ja, this message translates to:
-  /// **'この画面から探す'**
+  /// **'スクリーンショットで検索'**
   String get onboardingDiscoverBrowseCapture;
 
   /// No description provided for @onboardingDiscoverManualIntro.
@@ -16592,6 +16592,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'画像・本文・URL のどれかが要ります'**
   String get onboardingDiscoverApiEmpty;
+
+  /// No description provided for @onboardingDiscoverInputOptions.
+  ///
+  /// In ja, this message translates to:
+  /// **'検索するものを追加'**
+  String get onboardingDiscoverInputOptions;
+
+  /// No description provided for @onboardingDiscoverChooseFile.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを選ぶ'**
+  String get onboardingDiscoverChooseFile;
+
+  /// No description provided for @onboardingDiscoverSearchWeb.
+  ///
+  /// In ja, this message translates to:
+  /// **'Webで検索'**
+  String get onboardingDiscoverSearchWeb;
+
+  /// No description provided for @onboardingDiscoverFileUnsupported.
+  ///
+  /// In ja, this message translates to:
+  /// **'このファイル形式は検索に使えません'**
+  String get onboardingDiscoverFileUnsupported;
+
+  /// No description provided for @onboardingDiscoverImageRegionTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を囲って検索'**
+  String get onboardingDiscoverImageRegionTitle;
+
+  /// No description provided for @onboardingDiscoverImageRegionWhole.
+  ///
+  /// In ja, this message translates to:
+  /// **'決定(画像全体)'**
+  String get onboardingDiscoverImageRegionWhole;
+
+  /// No description provided for @onboardingDiscoverImageRegionCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} か所'**
+  String onboardingDiscoverImageRegionCount(int count);
+
+  /// No description provided for @onboardingDiscoverListTimeline.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQリストのタイムライン'**
+  String get onboardingDiscoverListTimeline;
+
+  /// No description provided for @onboardingDiscoverCdnTimeline.
+  ///
+  /// In ja, this message translates to:
+  /// **'検索CDNの投稿'**
+  String get onboardingDiscoverCdnTimeline;
 
   /// No description provided for @onboardingExportFileTypeLabel.
   ///
@@ -16913,7 +16967,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPageSearchBrowseButton.
   ///
   /// In ja, this message translates to:
-  /// **'この画面を探す'**
+  /// **'画面を囲って検索'**
   String get onboardingPageSearchBrowseButton;
 
   /// No description provided for @onboardingPageSearchCaptureFailed.
@@ -16925,7 +16979,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPageSearchTitle.
   ///
   /// In ja, this message translates to:
-  /// **'この画面を探す'**
+  /// **'画面を囲って検索'**
   String get onboardingPageSearchTitle;
 
   /// No description provided for @onboardingPageSearchLengthLabel.
@@ -22934,6 +22988,18 @@ abstract class AppLocalizations {
   /// **'アクション'**
   String get raiFunctionsHeadActions;
 
+  /// No description provided for @raiFunctionsExEditUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'先に ExEdit の編集画面を開いてください'**
+  String get raiFunctionsExEditUnavailable;
+
+  /// No description provided for @raiFunctionsExEditInvalid.
+  ///
+  /// In ja, this message translates to:
+  /// **'指定したオブジェクト、時刻、レイヤーでは操作できません'**
+  String get raiFunctionsExEditInvalid;
+
   /// RAi のモデルを選ぶ FOW の題
   ///
   /// In ja, this message translates to:
@@ -25637,6 +25703,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'SNS プラグインが設定ページ \"{area}\" を提供していません'**
   String settingsHomeMissingSnsPage(String area);
+
+  /// No description provided for @settingsHomeColumnWidthLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'設定一覧のカラム幅'**
+  String get settingsHomeColumnWidthLabel;
+
+  /// No description provided for @settingsHomeColumnWidth.
+  ///
+  /// In ja, this message translates to:
+  /// **'設定一覧のカラム幅 {width}'**
+  String settingsHomeColumnWidth(int width);
 
   /// 招待コードの画面の見出し / 設定の入口
   ///
@@ -31252,6 +31330,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ブックマーク'**
   String get shellSidebarBookmarks;
+
+  /// No description provided for @shellSidebarCalendar.
+  ///
+  /// In ja, this message translates to:
+  /// **'カレンダー'**
+  String get shellSidebarCalendar;
 
   /// No description provided for @shellSidebarLists.
   ///

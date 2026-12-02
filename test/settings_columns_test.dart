@@ -34,29 +34,40 @@ void main() {
     return c;
   }
 
-  Finder inPane(Finder f) => find.descendant(of: find.byType(SettingsDetailPane), matching: f);
+  Finder inPane(Finder f) => find.descendant(of: find.byKey(const ValueKey('settings.detail')), matching: f);
 
   testWidgets('幅の広い画面: 右に「RASQについて」、節を押すと右が替わり、設定のページは右の中で開いて戻る', (tester) async {
     await pump(tester, const Size(2400, 1600));
+    final slider = find.byKey(const ValueKey('settings.columnWidth'));
+    final oldWidth = tester.widget<Slider>(slider).value;
+    await tester.tapAt(tester.getTopRight(slider) - const Offset(28, -16));
+    await tester.pumpAndSettle();
+    final newWidth = tester.widget<Slider>(slider).value;
+    expect(newWidth, greaterThan(oldWidth));
     expect(find.byKey(const ValueKey('settings.columns')), findsOneWidget);
     expect(tester.widget<SettingsSectionScreen>(inPane(find.byType(SettingsSectionScreen))).sectionId, 'about');
     await tester.tap(find.text('アプリの外観').first);
     await tester.pumpAndSettle();
     expect(tester.widget<SettingsSectionScreen>(inPane(find.byType(SettingsSectionScreen))).sectionId, 'appearance');
-    // 右側のいちばん上の画面には戻るを出さない。
-    expect(inPane(find.byIcon(Icons.arrow_back_ios_new)), findsNothing);
+    expect(tester.widget<Slider>(slider).value, newWidth);
+    expect(inPane(find.byIcon(Icons.arrow_back_ios_new)), findsOneWidget);
+    expect(find.byIcon(Icons.menu), findsOneWidget);
     await tester.tap(inPane(find.text('第3カラム')).first);
     await tester.pumpAndSettle();
     expect(inPane(find.byType(SettingsDslScreen)), findsOneWidget);
-    await tester.tap(inPane(find.byIcon(Icons.arrow_back_ios_new)).last);
+    await tester.drag(find.byKey(const ValueKey('settings.detail')), const Offset(150, 0));
     await tester.pumpAndSettle();
     expect(inPane(find.byType(SettingsDslScreen)), findsNothing);
     expect(find.byKey(const ValueKey('settings.columns')), findsOneWidget, reason: '設定は閉じない');
+    await tester.tap(inPane(find.byKey(const ValueKey('settings.appearance.theme'))));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('settings.columns')), findsOneWidget);
+    expect(inPane(find.byType(SettingsSectionScreen)), findsNothing);
   });
 
   testWidgets('狭い画面は今までどおり 1 つのカラム', (tester) async {
     await pump(tester, const Size(800, 1600));
     expect(find.byKey(const ValueKey('settings.columns')), findsNothing);
-    expect(find.byType(SettingsDetailPane), findsNothing);
+    expect(find.byKey(const ValueKey('settings.detail')), findsNothing);
   });
 }

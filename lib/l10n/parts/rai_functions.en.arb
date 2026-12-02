@@ -144,5 +144,7 @@
   "raiFunctionsMissingQuery": "Missing search query (q=)",
   "raiFunctionsHeadWeb": "Web \"{query}\"",
   "raiFunctionsNotAutomatableMark": "(can't be automated)",
-  "raiFunctionsHeadActions": "Actions"
+  "raiFunctionsHeadActions": "Actions",
+  "raiFunctionsExEditUnavailable": "Open the ExEdit editor first",
+  "raiFunctionsExEditInvalid": "The object, time or layer is invalid for this operation"
 }

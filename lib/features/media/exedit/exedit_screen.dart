@@ -22,14 +22,20 @@ import '../../../shell/app_overlay_root.dart' show fowColumnSlotsOf;
 import '../../../shell/column_layout.dart' show columnLayoutProvider;
 import '../../../shell/headers.dart' show RasqPageHeader;
 import '../../../shell/third_column.dart' show thirdColumnProvider;
+import '../../../shell/timeline_touch_gestures.dart';
+import '../../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../../plugins/media_plugin_panel.dart' show MediaEditResult, MediaEditorOverlay, MediaExportCancel, MediaExportCancelled, MediaExportJob;
 import '../../plugins/slot_plugins.dart' show SlotPlugin, slotPluginsProvider;
+import '../../rai/rai_models_fow.dart' show raiModelsFowId;
+import '../../rai/rai_overlay.dart' show showRai;
+import '../../rai/rai_providers.dart' show RaiMode;
 import '../foreground_retry.dart';
 import '../../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorLayerExport, videoEditTempFile;
 import 'exedit_effects.dart';
 import 'exedit_export.dart';
 import 'exedit_model.dart';
 import 'exedit_plugins.dart';
+import 'exedit_rai.dart';
 import 'exedit_render.dart';
 import 'exedit_shapes.dart';
 import 'exedit_vector.dart';
@@ -92,6 +98,13 @@ class _ExEditScreenState extends State<ExEditScreen> {
   String? _selected;
   Duration _at = Duration.zero;
   double _pxPerSec = 60;
+  final _timelineScroll = ScrollController();
+  ScrollHoldController? _timelineHold;
+  double? _pinchScrollTarget;
+  bool _touchChord = false;
+  ExEditProject? _moveBase;
+  ExEditRaiEditors? _raiEditors;
+  ModalRoute<dynamic>? _route;
   bool _playing = false;
   Timer? _tick;
   String? _error;
@@ -195,6 +208,82 @@ class _ExEditScreenState extends State<ExEditScreen> {
   void _set(ExEditProject p) {
     setState(() => _p = p);
     _rev.value++;
+  }
+
+  void _touchActivity(bool active) {
+    setState(() => _touchChord = active);
+    if (active && _timelineScroll.hasClients) {
+      _timelineHold = _timelineScroll.position.hold(() => _timelineHold = null);
+    } else if (!active) {
+      _timelineHold?.cancel();
+    }
+  }
+
+  void _pinch(double scale, Offset focal) {
+    final old = _pxPerSec;
+    final next = (old * scale).clamp(15.0, 400.0);
+    if (old == next) return;
+    final scroll = _timelineScroll;
+    final focalX = math.max(0.0, focal.dx - _labelW);
+    final target = scroll.hasClients
+        ? ((_pinchScrollTarget ?? scroll.offset) + focalX) * next / old - focalX
+        : null;
+    _pinchScrollTarget = target;
+    setState(() => _pxPerSec = next);
+    if (target != null) {
+      // The scroll extent still belongs to the old scale.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _pinchScrollTarget != target) return;
+        _pinchScrollTarget = null;
+        if (scroll.hasClients) scroll.jumpTo(target.clamp(0.0, scroll.position.maxScrollExtent));
+      });
+    }
+  }
+
+  void _moveWithThreeFingers(Offset delta) {
+    final base = _moveBase;
+    final obj = base?.byId(_selected ?? '');
+    if (base == null || obj == null) return;
+    final moved = base.move(
+      obj.id,
+      start: obj.start + _time(delta.dx),
+      layer: (obj.layer + (delta.dy / _rowH).round()).clamp(0, base.layerCount - 1),
+    );
+    _set(moved);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+    final ProviderContainer container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } on StateError {
+      return;
+    }
+    final editors = container.read(exEditRaiEditorsProvider);
+    if (!identical(editors, _raiEditors)) {
+      _raiEditors?.unregister(this);
+      _raiEditors = editors;
+      editors.register(this, () {
+        final project = _p;
+        final objectPanelOpen =
+            _overlay?.entries.any((entry) => entry.id.startsWith('exedit.')) ?? false;
+        if (project == null || _route?.isCurrent == false || _progress != null ||
+            _touchChord || objectPanelOpen) {
+          return null;
+        }
+        return ExEditRaiEditor(
+          project: project,
+          selected: _selected,
+          at: _at,
+          seek: (at) => setState(() => _at = at),
+          select: (id) => setState(() => _selected = id),
+          update: _set,
+        );
+      });
+    }
   }
 
   static const _rowH = 44.0;
@@ -362,10 +451,14 @@ class _ExEditScreenState extends State<ExEditScreen> {
     }
   }
 
-  static bool _suspendOthers(RasqOverlayEntry e) => !e.id.startsWith('exedit.');
+  static bool _suspendOthers(RasqOverlayEntry e) =>
+      !e.id.startsWith('exedit.') && e.id != raiModelsFowId;
 
   @override
   void dispose() {
+    _raiEditors?.unregister(this);
+    _timelineHold?.cancel();
+    _timelineScroll.dispose();
     _overlay?.releaseFowSuspend(_suspendOthers);
     _tick?.cancel();
     _rev.dispose();
@@ -748,6 +841,18 @@ class _ExEditScreenState extends State<ExEditScreen> {
         // 閉じると編集をやめる (D-772、ユーザー指定 2026-11-30「ExEdit の < ボタンは × ボタンに」)。
         closeIcon: true,
         actions: [
+          if (_raiEditors != null)
+            Consumer(builder: (context, ref, _) {
+              if (ref.watch(childGateProvider).raiBlockReason('exedit.get') != null) {
+                return const SizedBox.shrink();
+              }
+              return IconButton(
+                key: const ValueKey('exedit.rai'),
+                icon: const Icon(Icons.assistant_navigation),
+                tooltip: 'RAi',
+                onPressed: p == null || _progress != null ? null : () => showRai(ref, mode: RaiMode.assistant, asking: true),
+              );
+            }),
           if (widget.backToEditor)
             IconButton(key: const ValueKey('exedit.backToEditor'), icon: const Icon(Icons.auto_fix_high), tooltip: l.exEditBackToEditor, onPressed: p == null || _progress != null ? null : _backToEditor),
           TextButton(key: const ValueKey('exedit.export'), onPressed: p == null || _progress != null ? null : _export, child: Text(l.exEditExport)),
@@ -757,13 +862,24 @@ class _ExEditScreenState extends State<ExEditScreen> {
           ? RasqEmptyView(title: l.exEditOpenFailed, hint: _error)
           : p == null
               ? const RasqLoading()
-              : Column(children: [
-                  SizedBox(height: MediaQuery.sizeOf(context).height * 0.3, width: double.infinity, child: _previewArea(context, p)),
-                  if (_progress != null) LinearProgressIndicator(value: _progress),
-                  _toolbar(context, p),
-                  const Divider(height: 1),
-                  Expanded(child: _timeline(context, p)),
-                ]),
+              : TimelineTouchGestures(
+                  onActivityChanged: _touchActivity,
+                  onPinch: _pinch,
+                  onMoveStart: () => _moveBase = _progress == null ? _p : null,
+                  onMoveUpdate: _moveWithThreeFingers,
+                  onMoveEnd: (canceled) {
+                    final base = _moveBase;
+                    _moveBase = null;
+                    if (canceled && base != null) _set(base);
+                  },
+                  child: Column(children: [
+                    SizedBox(height: MediaQuery.sizeOf(context).height * 0.3, width: double.infinity, child: _previewArea(context, p)),
+                    if (_progress != null) LinearProgressIndicator(value: _progress),
+                    _toolbar(context, p),
+                    const Divider(height: 1),
+                    Expanded(child: _timeline(context, p)),
+                  ]),
+                ),
     );
   }
 
@@ -997,6 +1113,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
     final width = math.max(_px(p.duration) + 240, MediaQuery.sizeOf(context).width);
     final rows = p.layerCount;
     return SingleChildScrollView(
+      physics: _touchChord ? const NeverScrollableScrollPhysics() : null,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // レイヤーの番号(AviUtl と同じく 1 から)。
         SizedBox(
@@ -1016,16 +1133,23 @@ class _ExEditScreenState extends State<ExEditScreen> {
         Expanded(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
+            controller: _timelineScroll,
+            physics: _touchChord ? const NeverScrollableScrollPhysics() : null,
             child: Builder(builder: (tlContext) => GestureDetector(
               key: const ValueKey('exedit.timeline'),
               behavior: HitTestBehavior.opaque,
               // 空いた所を押すと再生位置 (D-728): 指を離したときだけ(帯の長押し・ハンドルのドラッグでは動かさない)。
-              onTapUp: (d) => setState(() {
-                _at = _seekTo(d.localPosition.dx);
-                _selected = null;
-              }),
+              onTapUp: (d) {
+                if (_touchChord) return;
+                setState(() {
+                  _at = _seekTo(d.localPosition.dx);
+                  _selected = null;
+                });
+              },
               // 空いた所の長押し: 貼り付け・グループ制御など (D-737)。
-              onLongPressStart: (d) => unawaited(_emptyMenu(tlContext, d.localPosition)),
+              onLongPressStart: (d) {
+                if (!_touchChord) unawaited(_emptyMenu(tlContext, d.localPosition));
+              },
               child: SizedBox(
                 width: width,
                 height: 24 + rows * _rowH,
@@ -1045,8 +1169,12 @@ class _ExEditScreenState extends State<ExEditScreen> {
                       key: const ValueKey('exedit.ruler'),
                       behavior: HitTestBehavior.opaque,
                       dragStartBehavior: DragStartBehavior.down,
-                      onTapDown: (d) => setState(() => _at = _seekTo(d.localPosition.dx)),
-                      onHorizontalDragUpdate: (d) => setState(() => _at = _seekTo(d.localPosition.dx)),
+                      onTapUp: (d) {
+                        if (!_touchChord) setState(() => _at = _seekTo(d.localPosition.dx));
+                      },
+                      onHorizontalDragUpdate: (d) {
+                        if (!_touchChord) setState(() => _at = _seekTo(d.localPosition.dx));
+                      },
                     ),
                   ),
                   // グループ制御の配下 (D-750、ユーザー指定 2026-11-28「帯の配下に灰色の領域」): グループの時間 × 配下のレイヤー。
@@ -1119,18 +1247,23 @@ class _ExEditScreenState extends State<ExEditScreen> {
         key: ValueKey('exedit.object.${o.id}'),
         // 押すと選び、効果の FOW をこの帯から出す (D-714)。
         onTap: () {
+          if (_touchChord) return;
           setState(() => _selected = o.id);
           unawaited(_openPanel(o.id));
         },
         // 長押しして動かす: 横 = 時間、縦 = レイヤー。
         // 動かさずに離すと、帯のメニュー(制御点・コピー・複製・削除、D-737)。
-        onLongPressStart: (d) => setState(() {
-          _selected = o.id;
-          _dragFrom = d.globalPosition;
-          _dragObject = o;
-          _dragMoved = false;
-        }),
+        onLongPressStart: (d) {
+          if (_touchChord) return;
+          setState(() {
+            _selected = o.id;
+            _dragFrom = d.globalPosition;
+            _dragObject = o;
+            _dragMoved = false;
+          });
+        },
         onLongPressMoveUpdate: (d) {
+          if (_touchChord) return;
           final from = _dragFrom, base = _dragObject;
           if (from == null || base == null) return;
           final delta = d.globalPosition - from;
@@ -1145,7 +1278,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
             _dragObject = null;
             _dragMoved = false;
           });
-          if (!moved) unawaited(_barMenu(barContext, o.id));
+          if (!moved && !_touchChord) unawaited(_barMenu(barContext, o.id));
         },
         child: Container(
           alignment: Alignment.centerLeft,
@@ -1167,6 +1300,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
                   onHorizontalDragUpdate: !selected
                       ? null
                       : (d) {
+                          if (_touchChord) return;
                           final cur = _p?.byId(o.id);
                           if (cur == null || i >= cur.points.length) return;
                           final w = math.max(12, _px(cur.length));
@@ -1201,7 +1335,9 @@ class _ExEditScreenState extends State<ExEditScreen> {
         behavior: HitTestBehavior.opaque,
         // 指を置いた所から数える(動き出しの遊びのぶんも帯の端が付いてくる)。
         dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragUpdate: (d) => onDx(d.delta.dx),
+        onHorizontalDragUpdate: (d) {
+          if (!_touchChord) onDx(d.delta.dx);
+        },
         // 当たりは 24(見た目は 12 のまま、帯の端に寄せる。D-784 で広げた)。
         child: SizedBox(
           width: 24,

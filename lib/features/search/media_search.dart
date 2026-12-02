@@ -100,7 +100,6 @@ class _MediaSearchScreenState extends ConsumerState<MediaSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: RasqPageHeader(title: l.searchMediaResultsTitle),
       body: FutureBuilder<List<MediaSearchHit>>(
@@ -121,44 +120,59 @@ class _MediaSearchScreenState extends ConsumerState<MediaSearchScreen> {
             itemCount: hits.length,
             separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (context, i) {
-              final h = hits[i];
-              final thumb = h.thumbnailUrl ?? h.mediaUrl;
-              return InkWell(
-                key: ValueKey('search.media.hit.${h.kind}:${h.host}:${h.id}'),
-                onTap: h.url == null ? null : () => launchUrl(h.url!, mode: LaunchMode.externalApplication),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.sm),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
-                      child: SizedBox(
-                        width: 72,
-                        height: 72,
-                        child: thumb == null
-                            ? ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(widget.attachment.type.icon))
-                            : Image.network(thumb.toString(), fit: BoxFit.cover, errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(widget.attachment.type.icon))),
-                      ),
-                    ),
-                    const SizedBox(width: RasqSpacing.md),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(h.text ?? '', maxLines: 3, overflow: TextOverflow.ellipsis, style: RasqTypography.body),
-                        const SizedBox(height: 2),
-                        Text(
-                          [if (h.authorName != null) h.authorName!, if (h.authorHandle != null) '@${h.authorHandle}', h.host].join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                      ]),
-                    ),
-                    Text(l.searchMediaScore((h.score * 100).round()), style: RasqTypography.caption.copyWith(color: scheme.primary)),
-                  ]),
-                ),
-              );
+              return MediaSearchHitTile(hit: hits[i], fallbackIcon: widget.attachment.type.icon);
             },
           );
         },
+      ),
+    );
+  }
+}
+
+/// A single result from a configured search CDN.
+class MediaSearchHitTile extends StatelessWidget {
+  const MediaSearchHitTile({super.key, required this.hit, required this.fallbackIcon});
+
+  final MediaSearchHit hit;
+  final IconData fallbackIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = hit;
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final thumb = h.thumbnailUrl ?? h.mediaUrl;
+    return InkWell(
+      key: ValueKey('search.media.hit.${h.kind}:${h.host}:${h.id}'),
+      onTap: h.url == null ? null : () => launchUrl(h.url!, mode: LaunchMode.externalApplication),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.sm),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
+            child: SizedBox(
+              width: 72,
+              height: 72,
+              child: thumb == null
+                  ? ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(fallbackIcon))
+                  : Image.network(thumb.toString(), fit: BoxFit.cover, errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(fallbackIcon))),
+            ),
+          ),
+          const SizedBox(width: RasqSpacing.md),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(h.text ?? '', maxLines: 3, overflow: TextOverflow.ellipsis, style: RasqTypography.body),
+              const SizedBox(height: 2),
+              Text(
+                [if (h.authorName != null) h.authorName!, if (h.authorHandle != null) '@${h.authorHandle}', h.host].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ]),
+          ),
+          Text(l.searchMediaScore((h.score * 100).round()), style: RasqTypography.caption.copyWith(color: scheme.primary)),
+        ]),
       ),
     );
   }

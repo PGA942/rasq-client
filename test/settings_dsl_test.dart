@@ -182,11 +182,12 @@ void main() {
 
   // ── D-482: プラグインが宣言したページだけ行に出す / 宣言は非同期でもよい / 設定するアカウントのプラグインから ──
 
-  Widget wrapRegistry(PluginRegistry registry, SnsSession? session, Widget child) => ProviderScope(
+  Widget wrapRegistry(PluginRegistry registry, SnsSession? session, Widget child, {List<AccountSession> usable = const []}) => ProviderScope(
         overrides: [
           sessionStorageProvider.overrideWithValue(MemorySessionStorage()),
           pluginRegistryProvider.overrideWithValue(registry),
           currentSnsSessionProvider.overrideWithValue(session),
+          usableSessionsProvider.overrideWithValue(usable),
         ],
         child: MaterialApp(theme: RasqTheme.light(), home: child),
       );
@@ -239,17 +240,50 @@ void main() {
       ..register(_AsyncPagesPlugin('test.bare', const []))
       ..register(_AsyncPagesPlugin('test.misskey', [_remotePage], session: other));
     final current = _SettingsSession(pluginId: 'test.bare');
-    await tester.pumpWidget(wrapRegistry(registry, current, const SettingsDslScreen(area: 'sns.account')));
+    final otherLogin = AccountSession(account: otherAccount, pluginId: 'test.misskey', token: 't', createdAt: DateTime(2026));
+    await tester.pumpWidget(wrapRegistry(registry, current, const SettingsDslScreen(area: 'sns.account'), usable: [otherLogin]));
     await tester.pumpAndSettle();
     expect(find.text('このページはありません'), findsOneWidget);
 
     final container = ProviderScope.containerOf(tester.element(find.byType(SettingsDslScreen)));
-    container.read(settingsAccountOverrideProvider.notifier).set(AccountSession(account: otherAccount, pluginId: 'test.misskey', token: 't', createdAt: DateTime(2026)));
+    container.read(settingsAccountOverrideProvider.notifier).set(otherLogin);
     await tester.pumpAndSettle();
     expect(find.text('Catにする'), findsOneWidget);
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(other.wrote.single, ('account', 'isCat', false));
+  });
+
+  testWidgets('SNS 設定は同じサービスの利用可能なアカウントにだけ表示・書き込みする', (tester) async {
+    final current = _SettingsSession(pluginId: 'test.misskey');
+    final alternate = _SettingsSession(pluginId: 'test.alternate', account: const AccountId(kind: SnsKind.misskey, instance: 'alt.test', handle: 'another'));
+    final mastodon = _SettingsSession(pluginId: 'test.mastodon', account: const AccountId(kind: SnsKind.mastodon, instance: 'm.test', handle: 'foreign'));
+    AccountSession login(_SettingsSession s) => AccountSession(account: s.account, pluginId: s.pluginId, token: 't', createdAt: DateTime(2026));
+    final alternateLogin = login(alternate);
+    final foreignLogin = login(mastodon);
+    final registry = PluginRegistry()
+      ..register(_AsyncPagesPlugin(current.pluginId, [_remotePage], session: current))
+      ..register(_AsyncPagesPlugin(alternate.pluginId, [_remotePage], session: alternate))
+      ..register(_AsyncPagesPlugin(mastodon.pluginId, [_remotePage], session: mastodon));
+    await tester.pumpWidget(wrapRegistry(
+      registry, current, const SettingsDslScreen(area: 'sns.account'),
+      usable: [login(current), alternateLogin, foreignLogin],
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('${mastodon.account}'), findsNothing);
+    expect(find.text('${alternate.account}'), findsOneWidget);
+    final container = ProviderScope.containerOf(tester.element(find.byType(SettingsDslScreen)));
+    container.read(settingsAccountOverrideProvider.notifier).set(foreignLogin);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(mastodon.wrote, isEmpty);
+    expect(current.wrote.single, ('account', 'isCat', false));
+    await tester.tap(find.text('${alternate.account}'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(alternate.wrote.single, ('account', 'isCat', false));
   });
 
   testWidgets('文字の欄 (D-482): Input の「保存」で settingsWrite(payload.text)、空でも送れる', (tester) async {
