@@ -1,0 +1,182 @@
+import 'dart:convert';
+
+import 'package:rasq_client/features/device_plans/device_plans.dart';
+import 'package:rasq_client/features/onboarding/feature_tour.dart';
+import 'package:rasq_client/features/vc/astell_client.dart';
+import 'package:rasq_client/features/vc/astell_models.dart';
+import 'package:rasq_client/mock/mock_data.dart';
+import 'package:rasq_client/session/session_providers.dart' show SessionsNotifier;
+import 'package:rasq_client/session/session_storage.dart';
+import 'package:rasq_models/rasq_models.dart';
+import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+
+const _pluginId = 'rasq.demo.sns';
+const _account = AccountId(
+  kind: SnsKind.misskey,
+  instance: 'misskey.rasq.test',
+  handle: 'demo',
+);
+
+/// Seed the same mock conversation, ASTell rooms and calendar for each recording.
+class DemoData {
+  DemoData(this.now);
+
+  final DateTime now;
+
+  late final session = AccountSession(
+    account: _account,
+    pluginId: _pluginId,
+    token: 'local-demo',
+    createdAt: now,
+    displayName: 'デモユーザー',
+  );
+
+  late final posts = [
+    for (final post in MockData.timeline(_account))
+      Post(
+        id: post.id,
+        account: post.account,
+        author: UserSummary(
+          id: post.author.id,
+          account: post.author.account,
+          displayName: post.author.displayName,
+        ),
+        createdAt: now.subtract(
+          Duration(
+            minutes: switch (post.id) {
+              'p1' => 3,
+              'p2' => 120,
+              _ => 1440,
+            },
+          ),
+        ),
+        body: post.body,
+        visibility: post.visibility,
+        poll: post.poll,
+        counts: post.counts,
+        reactions: post.reactions,
+      ),
+  ];
+
+  late final _liveRoom = MockAstellClient.seededRooms().firstWhere(
+    (room) => room.id == 'r-launch',
+  );
+  late final _scheduledRoom = MockAstellClient.seededRooms()
+      .firstWhere((room) => room.id == 'r-planned')
+      .copyWith(scheduledAt: DateTime(now.year, now.month, now.day, 19, 30));
+
+  AstellHome get astell =>
+      AstellHome(recommended: [_liveRoom], upcoming: [_scheduledRoom]);
+
+  late final plans = [
+    DevicePlan(
+      source: 'manual:demo-observation',
+      id: 'demo-observation',
+      title: '観測写真を整理',
+      body: '撮影メモと写真をまとめる。',
+      at: DateTime(now.year, now.month, now.day, 10),
+      notificationId: -1,
+    ),
+    DevicePlan(
+      source: 'manual:demo-astell',
+      id: 'demo-astell',
+      title: _scheduledRoom.title,
+      body: _scheduledRoom.description,
+      at: _scheduledRoom.scheduledAt!,
+      notificationId: -2,
+    ),
+  ];
+
+  MemorySessionStorage storage() => MemorySessionStorage({
+    SessionsNotifier.storageKey: jsonEncode({
+      'sessions': [session.toJson()],
+      'current': session.account.key,
+    }),
+    DevicePlans.storageKey: jsonEncode([
+      for (final plan in plans) plan.toJson(),
+    ]),
+  });
+}
+
+class DemoSnsPlugin extends SnsPlugin {
+  DemoSnsPlugin(this.data);
+
+  final DemoData data;
+
+  @override
+  SnsKind get kind => _account.kind;
+
+  @override
+  PluginManifest get manifest => PluginManifest(
+    id: _pluginId,
+    name: 'Demo SNS',
+    version: '1.0.0',
+    kind: PluginKind.sns,
+    supportedSns: [kind],
+  );
+
+  @override
+  SnsSession open(AccountSession session) => _DemoSession(data);
+
+  @override
+  Future<AuthFlow> beginAuth(String host, {Uri? callback}) async =>
+      throw UnsupportedError('The recording session is already signed in.');
+
+  @override
+  Future<ServerInfo> inspectServer(String host) async => ServerInfo(
+    host: _account.instance,
+    name: manifest.name,
+    software: 'misskey',
+  );
+}
+
+class _DemoSession extends SnsSessionBase {
+  _DemoSession(this.data);
+
+  final DemoData data;
+
+  @override
+  AccountId get account => _account;
+
+  @override
+  String get pluginId => _pluginId;
+
+  @override
+  Future<UserSummary> me() async => UserSummary(
+    id: 'demo',
+    account: account,
+    displayName: data.session.displayName ?? account.handle,
+  );
+
+  @override
+  Future<Page<Post>> timeline(
+    TimelineKind kind, {
+    String? cursor,
+    int limit = 20,
+  }) async =>
+      Page(items: cursor == null ? data.posts.take(limit).toList() : const []);
+
+  @override
+  Future<Post> post(String id) async =>
+      data.posts.firstWhere((post) => post.id == id);
+
+  @override
+  Future<Thread> thread(String id) async => Thread(post: await post(id));
+
+  @override
+  Future<Page<Post>> favorites({String? cursor, int limit = 20}) async =>
+      Page(items: cursor == null && limit > 0 ? [data.posts.first] : const []);
+
+  @override
+  Future<Page<NotificationItem>> notifications({
+    String? cursor,
+    int limit = 20,
+  }) async => const Page(items: []);
+}
+
+class DemoInstallMarker implements FeatureTourInstallMarker {
+  const DemoInstallMarker();
+
+  @override
+  Future<bool?> checkAndMark(SessionStorage storage) async => false;
+}
