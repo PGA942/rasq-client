@@ -14,13 +14,14 @@ export function showRasqBanner(opts) {
   const style = document.createElement('style');
   style.textContent = `
     .bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 12px;font:14px/1.4 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
-      background:#f2fbff;color:#1e4c7c;border-bottom:1px solid #adc5fa;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+      background:#fff;color:#1e4c7c;border-bottom:1px solid #adc5fa;box-shadow:0 2px 6px rgba(0,0,0,.12)}
     .msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    a.open{display:inline-flex;align-items:center;gap:5px;background:#02effd;color:#002b40;text-decoration:none;border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
-    a.open:hover{background:#adc5fa}
+    a.open{display:inline-flex;align-items:center;gap:6px;background:#3274b5;color:#fff;text-decoration:none;border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+    a.open:hover{background:#1e4c7c}
+    .brand-icon{width:20px;height:20px;flex:none}
     button{background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:6px 8px;border-radius:6px;white-space:nowrap}
     button:hover{background:rgba(0,0,0,.06)}
-    @media (prefers-color-scheme: dark){.bar{background:#0c2036;color:#e2f4ff;border-color:#3274b5}button:hover{background:rgba(255,255,255,.08)}}
+    @media (prefers-color-scheme: dark){.bar{background:#0e0e10;color:#f2f2f7;border-color:#3274b5}a.open{background:#02effd;color:#1e4c7c}a.open:hover{background:#adc5fa}button:hover{background:rgba(255,255,255,.08)}}
   `;
   const bar = document.createElement('div');
   bar.className = 'bar';
@@ -34,9 +35,18 @@ export function showRasqBanner(opts) {
   open.href = opts.target;
   open.rel = 'noopener noreferrer';
   open.referrerPolicy = 'no-referrer';
-  const icon = document.createElement('span');
-  icon.textContent = '↗';
+  const icon = document.createElement('canvas');
+  icon.className = 'brand-icon';
+  icon.width = icon.height = 32;
   icon.setAttribute('aria-hidden', 'true');
+  // packages/rasq_design/assets/brand/rasq_icon.png resized to 32 px.
+  const iconPng = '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';
+  const iconBytes = Uint8Array.from(atob(iconPng), (byte) => byte.charCodeAt(0));
+  // Decode the packaged brand mark without loading an image from the page.
+  createImageBitmap(new Blob([iconBytes], { type: 'image/png' })).then((bitmap) => {
+    icon.getContext('2d')?.drawImage(bitmap, 0, 0, 32, 32);
+    bitmap.close();
+  }).catch(() => { icon.hidden = true; });
   open.append(icon, document.createTextNode(opts.text.open));
   const never = document.createElement('button');
   never.type = 'button';
