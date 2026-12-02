@@ -78,5 +78,10 @@
   "@profilePageAccountPreview": {"placeholders": {"name": {"type": "String"}}},
   "profilePageAccountPreviewEmpty": "No other accounts found",
   "profilePageViewingVerified": "This account's owner is verified ({method})",
-  "profilePageVerifiedSemantics": "Owner verified"
+  "profilePageVerifiedSemantics": "Owner verified",
+  "profilePageLinkDestination": "Open link with",
+  "profilePageLinkInAppBrowser": "Open in the in-app browser",
+  "profilePageLinkAccounts": "Open with an account",
+  "profilePageLinkUnavailable": "Unavailable for this link",
+  "profilePageLinkExternalBrowser": "Open in the web browser"
 }

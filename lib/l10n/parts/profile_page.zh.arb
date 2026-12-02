@@ -78,5 +78,10 @@
   "@profilePageAccountPreview": {"placeholders": {"name": {"type": "String"}}},
   "profilePageAccountPreviewEmpty": "没有找到其他账号",
   "profilePageViewingVerified": "此账号的所有者已验证（{method}）",
-  "profilePageVerifiedSemantics": "所有者已验证"
+  "profilePageVerifiedSemantics": "所有者已验证",
+  "profilePageLinkDestination": "打开链接方式",
+  "profilePageLinkInAppBrowser": "在应用内浏览器中打开",
+  "profilePageLinkAccounts": "选择账号后打开",
+  "profilePageLinkUnavailable": "无法用此方式打开",
+  "profilePageLinkExternalBrowser": "在网页浏览器中打开"
 }

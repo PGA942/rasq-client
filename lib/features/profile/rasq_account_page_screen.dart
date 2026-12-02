@@ -31,6 +31,7 @@ import '../custom/custom_profile.dart';
 import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
 import '../theme/theme_display.dart' show ThemeOrigin, ThemedSurface, watchThemeVisible, themeFollowBrightnessProvider;
 import 'rasq_post_tile.dart';
+import '../web/tile_link.dart';
 
 /// RASQ アカウントページ (D-270 / S-021)。
 ///
@@ -57,8 +58,6 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(m)));
   }
-
-  Future<void> _openTile(RasqSnsTile t) => openRasqSnsTile(context, ref, t);
 
   /// 「RASQ に投稿」= いつものコンポーザーを RASQ 指定で開く (D-275。SNS の投稿と同じ作り方: 注釈 / 公開範囲 / 投票 / 画像)。
   Future<void> _compose(RasqPostList posts) async {
@@ -110,7 +109,7 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
                     text: l10n.headerHintUnlinkedText(_snsLabel(widget.fromSns!)),
                   ),
                 ),
-              SliverToBoxAdapter(child: _Header(profile: d.profile, onTile: _openTile)),
+              SliverToBoxAdapter(child: _Header(profile: d.profile)),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _TabBarDelegate(
@@ -150,37 +149,6 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
 String _snsLabel(String key) {
   final p = key.split(':');
   return p.length < 3 ? key : '@${p.sublist(2).join(':')}@${p[1]}';
-}
-
-/// SNS アカウントのタイルのタップ: その SNS にログイン中ならアプリ内のユーザーページ、そうでなければブラウザ。
-/// アカウントページと、SNS のプロフィールの「RASQ アカウント」欄 (D-312) で使う。
-Future<void> openRasqSnsTile(BuildContext context, WidgetRef ref, RasqSnsTile t) async {
-  void toast(String m) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.maybeOf(context)
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(m)));
-  }
-
-  final l10n = context.l10n;
-  // 今使ってよいセッションだけ (#10): 端末の全保存から選ぶと、ほかの RASQ アカウントのものや、見守りで止めた SNS のセッションで
-  // 人を引いて(フォローなども)できてしまう。無ければブラウザへ。
-  final sessions = ref.read(usableSessionsProvider);
-  // Bluesky はサーバー(PDS)に関係なく、どの Bluesky のアカウントからでも引ける (D-423)。
-  final mine = sessionServing(sessions, t.kind, t.instance, preferKey: t.key);
-  if (mine != null) {
-    try {
-      final session = ref.read(pluginRegistryProvider).session(mine);
-      final user = await session.userByHandle(t.handle, host: t.instance);
-      // 引いたアカウントで開く (D-469)。人の AccountId のままだと、現在のアカウントが別のサーバーのとき別のサーバーで引いていた。
-      if (user != null && context.mounted) return context.pushUser(user.summary, account: mine.account.key);
-    } catch (_) {
-      // 取れなければブラウザへ。
-    }
-  }
-  final url = t.profileUrl;
-  if (url == null) return toast(l10n.profilePageTileNoDestination);
-  if (!await launchUrl(url, mode: LaunchMode.externalApplication)) toast(l10n.profilePageOpenFailed('$url'));
 }
 
 /// 公開した RASQ リスト / RASQ クリップ (D-343/D-344、S-042)。タイルを縦に並べて、「見てみる」でそのページへ。
@@ -234,9 +202,8 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
 }
 
 class _Header extends ConsumerWidget {
-  const _Header({required this.profile, required this.onTile});
+  const _Header({required this.profile});
   final RasqPublicProfile profile;
-  final ValueChanged<RasqSnsTile> onTile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -322,7 +289,15 @@ class _Header extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.sm),
             itemCount: p.snsAccounts.length,
             separatorBuilder: (_, _) => const SizedBox(width: RasqSpacing.sm),
-            itemBuilder: (_, i) => RasqSnsTileChip(tile: p.snsAccounts[i], onTap: () => onTile(p.snsAccounts[i])),
+            itemBuilder: (_, i) {
+              final tile = p.snsAccounts[i];
+              final link = TileLink.account(tile);
+              return RasqSnsTileChip(
+                tile: tile,
+                onTap: () => link.open(context),
+                onLongPress: (anchor) => link.choose(anchor),
+              );
+            },
           ),
         )
       else
@@ -345,9 +320,10 @@ class _Meta extends StatelessWidget {
 
 /// SNS アカウントのタイル: 角丸の中に アカウント名 → サーバーのアイコン → サーバー名。
 class RasqSnsTileChip extends StatelessWidget {
-  const RasqSnsTileChip({super.key, required this.tile, this.onTap, this.dimmed = false});
+  const RasqSnsTileChip({super.key, required this.tile, this.onTap, this.onLongPress, this.dimmed = false});
   final RasqSnsTile tile;
   final VoidCallback? onTap;
+  final ValueChanged<BuildContext>? onLongPress;
 
   /// 編集画面で「いまは出ていない」ことを示す。
   final bool dimmed;
@@ -361,9 +337,10 @@ class RasqSnsTileChip extends StatelessWidget {
         color: scheme.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: scheme.outlineVariant)),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: Builder(builder: (anchor) => InkWell(
           key: ValueKey('rasqPage.tile.${tile.kind}:${tile.instance}:${tile.handle}'),
           onTap: onTap,
+          onLongPress: onLongPress == null ? null : () => onLongPress!(anchor),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -385,7 +362,7 @@ class RasqSnsTileChip extends StatelessWidget {
               ],
             ]),
           ),
-        ),
+        )),
       ),
     );
   }

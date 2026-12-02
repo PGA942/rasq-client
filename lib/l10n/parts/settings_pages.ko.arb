@@ -295,5 +295,10 @@
   "settingsPagesAppearanceTimelineTabHideTitle": "탭을 잠시 숨겼을 때",
   "settingsPagesAppearanceTimelineTabHideHour": "1시간 뒤 되돌리기",
   "settingsPagesAppearanceTimelineTabHideSession": "앱을 닫을 때까지",
-  "settingsPagesAppearanceTimelineTabHideForever": "계속('탭 다시 표시'로 되돌리기)"
+  "settingsPagesAppearanceTimelineTabHideForever": "계속('탭 다시 표시'로 되돌리기)",
+  "settingsPagesTileLinksTitle": "링크 열기 방식",
+  "settingsPagesTileLinksAccount": "프로필 계정 타일을 탭할 때",
+  "settingsPagesTileLinksPreview": "링크 미리보기(OGP)를 탭할 때",
+  "settingsPagesTileLinksAppFirst": "앱 우선",
+  "settingsPagesTileLinksWebFirst": "웹 브라우저 우선"
 }

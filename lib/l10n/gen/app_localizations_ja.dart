@@ -11417,7 +11417,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postShareDmSubtitle => '選んだアカウントの DM にリンクを送る';
 
   @override
-  String get postShareOpenBrowser => 'ブラウザで開く';
+  String get postShareAddCalendar => 'カレンダーに追加';
+
+  @override
+  String get postShareOpenBrowser => '外部ブラウザー';
 
   @override
   String get postMenuCopyLink => 'リンクをコピー';
@@ -12398,6 +12401,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profilePageVerifiedSemantics => '持ち主を確認済み';
+
+  @override
+  String get profilePageLinkDestination => 'リンクの開き方';
+
+  @override
+  String get profilePageLinkInAppBrowser => 'アプリ内ブラウザで開く';
+
+  @override
+  String get profilePageLinkAccounts => 'アカウントを選んでアクセス';
+
+  @override
+  String get profilePageLinkUnavailable => 'この方法では開けません';
+
+  @override
+  String get profilePageLinkExternalBrowser => 'Webブラウザで開く';
 
   @override
   String get profilePostLoginToUse => 'RASQ アカウントにログインすると使えます';
@@ -17319,6 +17337,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineTabHideForever =>
       'ずっと(「タブを再表示」で戻す)';
+
+  @override
+  String get settingsPagesTileLinksTitle => 'リンクの開き方';
+
+  @override
+  String get settingsPagesTileLinksAccount => 'プロフィールのアカウントタイルを短押し';
+
+  @override
+  String get settingsPagesTileLinksPreview => 'リンクプレビュー（OGP）を短押し';
+
+  @override
+  String get settingsPagesTileLinksAppFirst => 'アプリ内を優先';
+
+  @override
+  String get settingsPagesTileLinksWebFirst => 'Webブラウザを優先';
 
   @override
   String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';

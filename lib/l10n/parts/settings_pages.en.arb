@@ -298,5 +298,10 @@
   "settingsPagesAppearanceTimelineTabHideTitle": "When hiding a tab for now",
   "settingsPagesAppearanceTimelineTabHideHour": "Bring it back after 1 hour",
   "settingsPagesAppearanceTimelineTabHideSession": "Until the app is closed",
-  "settingsPagesAppearanceTimelineTabHideForever": "Until you show it again"
+  "settingsPagesAppearanceTimelineTabHideForever": "Until you show it again",
+  "settingsPagesTileLinksTitle": "Opening links",
+  "settingsPagesTileLinksAccount": "Tap a profile account tile",
+  "settingsPagesTileLinksPreview": "Tap a link preview (OGP)",
+  "settingsPagesTileLinksAppFirst": "Prefer the app",
+  "settingsPagesTileLinksWebFirst": "Prefer the web browser"
 }

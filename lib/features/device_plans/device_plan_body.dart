@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 
 import '../../app/providers.dart';
@@ -12,7 +11,7 @@ import '../../app/rasq_open_link.dart';
 import '../../backend/orgate_client.dart' show centralBaseUrlProvider;
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../home/post_row.dart' show InlinePostFrame;
-import '../post/open_link.dart' show openLinkFromPost;
+import '../web/tile_link.dart';
 import '../post/share_out.dart' show canShareExternally;
 import '../profile/rasq_pages.dart' show RasqMarkdownView;
 import '../vc/astell_actions.dart' show AstellRoomTile;
@@ -115,17 +114,11 @@ class _PlanLinkPreview extends ConsumerWidget {
       final post = ref.watch(_planPostProvider(url)).asData?.value;
       if (post != null) return InlinePostFrame(post: post);
     }
-    return RasqLinkBanner(
+    final location = url.isScheme('rasq') ? rasqDeepLinkLocation(url) : null;
+    return NavigableLinkBanner(
       url: url,
       title: label.isEmpty ? null : label,
-      onTap: () {
-        if (url.isScheme('rasq')) {
-          final location = rasqDeepLinkLocation(url);
-          if (location != null) unawaited(context.push<void>(location));
-        } else if (url.userInfo.isEmpty) {
-          unawaited(openLinkFromPost(context, url));
-        }
-      },
+      link: TileLink.preview(url, direct: location == null ? null : (context) => unawaited(context.push<void>(location))),
     );
   }
 }

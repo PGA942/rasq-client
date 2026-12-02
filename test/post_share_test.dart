@@ -24,6 +24,18 @@ import 'support/fakes.dart';
 
 /// 投稿の共有 FOW (D-170): ヘッダーのアカウント選択、コピー、他のアカウントで共有、
 /// プラグイン(`post.share` の自動登録 → インライン FOW → `composer.open`)、DM へ共有。
+Future<void> openExternalShare(WidgetTester tester) async {
+  final shortcut = find.byKey(const ValueKey('post.share.external'));
+  final shortcuts = find.descendant(
+    of: find.byKey(const ValueKey('post.share.quickActions')),
+    matching: find.byType(Scrollable),
+  );
+  await tester.scrollUntilVisible(shortcut, 140, scrollable: shortcuts);
+  await tester.pumpAndSettle();
+  await tester.tap(shortcut);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   const acc1 = AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'tester');
   const acc2 = AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'second');
@@ -97,7 +109,7 @@ void main() {
     expect(plan.body, 'https://example.test/notes/p1');
     expect(plan.link, 'https://example.test/notes/p1');
 
-    await tester.tap(find.widgetWithText(TextButton, '閉じる'));
+    await tester.tap(find.widgetWithText(TextButton, 'キャンセル'));
     await tester.pumpAndSettle();
     container.read(routerProvider).push(Routes.bookmarks);
     await tester.pumpAndSettle();
@@ -138,8 +150,7 @@ void main() {
     expect(find.byKey(postShareAccountKey), findsNothing);
     // 他のアプリで共有も同じ。
     await openShare(tester);
-    await tester.tap(find.byKey(const ValueKey('post.share.external')));
-    await tester.pumpAndSettle();
+    await openExternalShare(tester);
     expect(find.byKey(const ValueKey('share.external.text')), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'キャンセル'), findsOneWidget);
     // 背の高い FOW(8 割)なので、画面のいちばん上を押す。
@@ -155,9 +166,13 @@ void main() {
     final pill = tester.widget<AccountSelectPill>(find.byKey(postShareAccountKey));
     expect(pill.account, acc1);
     expect(pill.onTap, isNotNull);
+    await tester.ensureVisible(find.byKey(const ValueKey('post.share.copyContent')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('post.share.copyContent')));
     await tester.pumpAndSettle();
     expect(clipboard.last, 'コピーされる本文');
+    await tester.ensureVisible(find.byKey(const ValueKey('post.share.copyLink')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('post.share.copyLink')));
     await tester.pumpAndSettle();
     expect(clipboard.last, 'https://example.test/notes/p1');
@@ -170,6 +185,8 @@ void main() {
     await tester.tap(find.text('@second@example.test'));
     await tester.pumpAndSettle();
     expect(tester.widget<AccountSelectPill>(find.byKey(postShareAccountKey)).account, acc2);
+    await tester.ensureVisible(find.byKey(const ValueKey('post.share.otherAccount')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('post.share.otherAccount')));
     await tester.pumpAndSettle();
     expect(find.byKey(postShareAccountKey), findsNothing); // 共有 FOW は閉じた
@@ -192,15 +209,19 @@ void main() {
     expect(pill.account, acc1);
     expect(pill.onTap, isNull);
     expect(pill.tooltip, '受け取ったアカウントだけで共有できます');
-    // 限定公開の投稿は、他のアプリ(OS の共有シート)へは出さない (D-603、§5 Q10)。
+    // 末尾までスクロールして、限定公開の投稿は OS の共有シートへ出せないことを確認する。
+    await tester.drag(
+      find.byKey(const ValueKey('post.share.quickActions')),
+      const Offset(-600, 0),
+    );
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('post.share.external')), findsNothing);
   });
 
   testWidgets('他のアプリで共有 (D-603 / D-604): 共有 FOW のチップ → 文面(URL・表示名とサービス名・本文)と、投稿タイルの見本 + 帯', (tester) async {
     await pump(tester, postOf: (a) => post(a, body: '外へ共有する本文'));
     await openShare(tester);
-    await tester.tap(find.byKey(const ValueKey('post.share.external')));
-    await tester.pumpAndSettle();
+    await openExternalShare(tester);
     expect(find.byKey(postShareAccountKey), findsNothing, reason: '共有 FOW は閉じて、他のアプリの FOW へ');
     expect(tester.widget<Text>(find.byKey(const ValueKey('share.external.text'))).data,
         'https://example.test/notes/p1\n作者 p1 さんはMisskeyを利用しています。\n「外へ共有する本文」');

@@ -3208,6 +3208,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postSelectionShare': [],
     'postShareAccountFixedTooltip': [],
     'postShareAccountTooltip': [],
+    'postShareAddCalendar': [],
     'postShareAstellShared': ['room'],
     'postShareAstellSubtitle': ['room'],
     'postShareAstellTitle': [],
@@ -3406,6 +3407,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePageImageAlt': ['alt'],
     'profilePageImageUploadFailed': ['error'],
     'profilePageImageUrlMissing': [],
+    'profilePageLinkAccounts': [],
+    'profilePageLinkDestination': [],
+    'profilePageLinkExternalBrowser': [],
+    'profilePageLinkInAppBrowser': [],
+    'profilePageLinkUnavailable': [],
     'profilePageListsEmpty': [],
     'profilePageListsEmptyMine': [],
     'profilePageLoadFailed': ['message'],
@@ -4794,6 +4800,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesThreadRepliesRasqReplies': [],
     'settingsPagesThreadRepliesRasqSection': [],
     'settingsPagesThreadRepliesTitle': [],
+    'settingsPagesTileLinksAccount': [],
+    'settingsPagesTileLinksAppFirst': [],
+    'settingsPagesTileLinksPreview': [],
+    'settingsPagesTileLinksTitle': [],
+    'settingsPagesTileLinksWebFirst': [],
     'settingsPagesTrendCdnSection1Title': [],
     'settingsPagesTrendCdnText1': [],
     'settingsPagesTrendCdnText1Detail': [],
@@ -16179,6 +16190,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postShareAccountTooltip => RasqLangOverride.text(localeName, domain, 'postShareAccountTooltip') ?? base.postShareAccountTooltip;
 
   @override
+  String get postShareAddCalendar => RasqLangOverride.text(localeName, domain, 'postShareAddCalendar') ?? base.postShareAddCalendar;
+
+  @override
   String postShareAstellShared(String room) => RasqLangOverride.text(localeName, domain, 'postShareAstellShared', {'room': room}) ?? base.postShareAstellShared(room);
 
   @override
@@ -16771,6 +16785,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get profilePageImageUrlMissing => RasqLangOverride.text(localeName, domain, 'profilePageImageUrlMissing') ?? base.profilePageImageUrlMissing;
+
+  @override
+  String get profilePageLinkAccounts => RasqLangOverride.text(localeName, domain, 'profilePageLinkAccounts') ?? base.profilePageLinkAccounts;
+
+  @override
+  String get profilePageLinkDestination => RasqLangOverride.text(localeName, domain, 'profilePageLinkDestination') ?? base.profilePageLinkDestination;
+
+  @override
+  String get profilePageLinkExternalBrowser => RasqLangOverride.text(localeName, domain, 'profilePageLinkExternalBrowser') ?? base.profilePageLinkExternalBrowser;
+
+  @override
+  String get profilePageLinkInAppBrowser => RasqLangOverride.text(localeName, domain, 'profilePageLinkInAppBrowser') ?? base.profilePageLinkInAppBrowser;
+
+  @override
+  String get profilePageLinkUnavailable => RasqLangOverride.text(localeName, domain, 'profilePageLinkUnavailable') ?? base.profilePageLinkUnavailable;
 
   @override
   String get profilePageListsEmpty => RasqLangOverride.text(localeName, domain, 'profilePageListsEmpty') ?? base.profilePageListsEmpty;
@@ -20935,6 +20964,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesThreadRepliesTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesThreadRepliesTitle') ?? base.settingsPagesThreadRepliesTitle;
+
+  @override
+  String get settingsPagesTileLinksAccount => RasqLangOverride.text(localeName, domain, 'settingsPagesTileLinksAccount') ?? base.settingsPagesTileLinksAccount;
+
+  @override
+  String get settingsPagesTileLinksAppFirst => RasqLangOverride.text(localeName, domain, 'settingsPagesTileLinksAppFirst') ?? base.settingsPagesTileLinksAppFirst;
+
+  @override
+  String get settingsPagesTileLinksPreview => RasqLangOverride.text(localeName, domain, 'settingsPagesTileLinksPreview') ?? base.settingsPagesTileLinksPreview;
+
+  @override
+  String get settingsPagesTileLinksTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesTileLinksTitle') ?? base.settingsPagesTileLinksTitle;
+
+  @override
+  String get settingsPagesTileLinksWebFirst => RasqLangOverride.text(localeName, domain, 'settingsPagesTileLinksWebFirst') ?? base.settingsPagesTileLinksWebFirst;
 
   @override
   String get settingsPagesTrendCdnSection1Title => RasqLangOverride.text(localeName, domain, 'settingsPagesTrendCdnSection1Title') ?? base.settingsPagesTrendCdnSection1Title;

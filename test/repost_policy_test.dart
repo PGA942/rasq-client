@@ -18,6 +18,18 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'support/fakes.dart';
 
 /// 使用・転載禁止の表記 (D-646): プロフィールか固定投稿にあれば、画像選択の候補に出さず、他のアプリへ画像付きで共有しない。
+Future<void> openExternalShare(WidgetTester tester) async {
+  final shortcut = find.byKey(const ValueKey('post.share.external'));
+  final shortcuts = find.descendant(
+    of: find.byKey(const ValueKey('post.share.quickActions')),
+    matching: find.byType(Scrollable),
+  );
+  await tester.scrollUntilVisible(shortcut, 140, scrollable: shortcuts);
+  await tester.pumpAndSettle();
+  await tester.tap(shortcut);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('表記', () {
     for (final s in [
@@ -275,8 +287,7 @@ void main() {
     await pump(tester, [post('abc123', bio)], sent: sent);
     await tester.tap(find.byTooltip('共有').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('post.share.external')));
-    await tester.pumpAndSettle();
+    await openExternalShare(tester);
     expect(find.byKey(const ValueKey('share.external.card')), findsNothing, reason: '画像の見本も作らない');
     expect(find.byKey(const ValueKey('share.external.blocked')), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('share.external.share'))).onPressed, isNull);
@@ -292,8 +303,7 @@ void main() {
     await pump(tester, [post('abc124', free)], sent: sent);
     await tester.tap(find.byTooltip('共有').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('post.share.external')));
-    await tester.pumpAndSettle();
+    await openExternalShare(tester);
     expect(find.byKey(const ValueKey('share.external.card')), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('share.external.share'))).onPressed, isNotNull);
     await tester.ensureVisible(find.byKey(const ValueKey('share.external.textOnly')));
@@ -306,8 +316,7 @@ void main() {
     final (_, plugin) = await pump(tester, [post('abc125', down)]);
     await tester.tap(find.byTooltip('共有').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('post.share.external')));
-    await tester.pumpAndSettle();
+    await openExternalShare(tester);
     expect(find.byKey(const ValueKey('share.external.card')), findsNothing);
     plugin.failingUsers.clear();
     plugin.profiles['down'] = UserProfile(summary: down);

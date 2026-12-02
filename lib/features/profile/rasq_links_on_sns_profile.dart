@@ -4,13 +4,13 @@ import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart' show AccountSession;
 
-import '../../app/navigation.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../../l10n/l10n.dart';
 import '../../session/session_providers.dart' show usableSessionsProvider;
 import 'header_hint/header_hint_codec.dart' show HeaderHint;
 import 'header_hint/header_hint_reader.dart' show headerHintProvider;
-import 'rasq_account_page_screen.dart' show RasqSnsTileChip, openRasqSnsTile;
+import '../web/tile_link.dart';
+import 'rasq_account_page_screen.dart' show RasqSnsTileChip;
 
 /// SNS のプロフィールに出す「アカウント」欄 (D-312 → D-775)。
 ///
@@ -55,7 +55,7 @@ class RasqLinksOnSnsProfile extends ConsumerWidget {
       }
       if (hint != null) {
         fromHeader = true;
-        rasq = _RasqChip(key: const ValueKey('snsProfile.rasq.header.open'), label: '@${hint.handle}', subtitle: context.l10n.headerHintFromHeader, onTap: () => context.pushRasqAccount(hint!.handle, fromSns: key));
+        rasq = _RasqChip(key: const ValueKey('snsProfile.rasq.header.open'), label: '@${hint.handle}', subtitle: context.l10n.headerHintFromHeader, link: TileLink.rasqAccount(ref, hint.handle, fromSns: key));
       } else if (!waiting) {
         final owner = ref.watch(rasqSnsOwnerProvider(key)).value;
         if (owner != null) {
@@ -68,7 +68,7 @@ class RasqLinksOnSnsProfile extends ConsumerWidget {
             label: a.label,
             handle: a.handle,
             verifiedLabel: viewing != null && viewing.verified ? context.l10n.profilePageViewingVerified(viewing.verifiedLabel) : null,
-            onTap: () => context.pushRasqAccount(a.handle),
+            link: TileLink.rasqAccount(ref, a.handle),
           );
           // 自己紹介に書いてあるものは省く(追加情報のものは、下で同じ並びに出す)。
           others = snsProfileOtherAccounts(owner, viewing: viewingAccount, bio: profile.description);
@@ -94,7 +94,8 @@ class RasqLinksOnSnsProfile extends ConsumerWidget {
             itemBuilder: (_, i) {
               if (rasq != null && i == 0) return rasq;
               final t = tiles[i - (rasq == null ? 0 : 1)];
-              return RasqSnsTileChip(tile: t, onTap: () => openRasqSnsTile(context, ref, t));
+              final link = TileLink.account(t);
+              return RasqSnsTileChip(tile: t, onTap: () => link.open(context), onLongPress: (anchor) => link.choose(anchor));
             },
           ),
         ),
@@ -116,12 +117,12 @@ List<RasqSnsTile> mergeSnsTiles(List<RasqSnsTile> linked, List<RasqSnsTile> writ
 
 /// RASQ アカウントのチップ (D-775): ほかの SNS のアカウントのチップ([RasqSnsTileChip])と同じ形(名前 + 印 + 「RASQ」)。
 class _RasqChip extends StatelessWidget {
-  const _RasqChip({super.key, required this.label, this.handle, this.subtitle, this.verifiedLabel, required this.onTap});
+  const _RasqChip({super.key, required this.label, this.handle, this.subtitle, this.verifiedLabel, required this.link});
   final String label;
   final String? handle;
   final String? subtitle;
   final String? verifiedLabel;
-  final VoidCallback onTap;
+  final TileLink link;
 
   @override
   Widget build(BuildContext context) {
@@ -130,8 +131,9 @@ class _RasqChip extends StatelessWidget {
       color: scheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: scheme.outlineVariant)),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
+      child: Builder(builder: (anchor) => InkWell(
+        onTap: () => link.open(context),
+        onLongPress: () => link.choose(anchor),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -146,7 +148,7 @@ class _RasqChip extends StatelessWidget {
             ],
           ]),
         ),
-      ),
+      )),
     );
     return handle == null ? chip : Tooltip(message: '@$handle', child: chip);
   }

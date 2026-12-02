@@ -11892,7 +11892,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Send the link via DM from the selected account';
 
   @override
-  String get postShareOpenBrowser => 'Open in browser';
+  String get postShareAddCalendar => 'Add to calendar';
+
+  @override
+  String get postShareOpenBrowser => 'External browser';
 
   @override
   String get postMenuCopyLink => 'Copy link';
@@ -12911,6 +12914,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePageVerifiedSemantics => 'Owner verified';
+
+  @override
+  String get profilePageLinkDestination => 'Open link with';
+
+  @override
+  String get profilePageLinkInAppBrowser => 'Open in the in-app browser';
+
+  @override
+  String get profilePageLinkAccounts => 'Open with an account';
+
+  @override
+  String get profilePageLinkUnavailable => 'Unavailable for this link';
+
+  @override
+  String get profilePageLinkExternalBrowser => 'Open in the web browser';
 
   @override
   String get profilePostLoginToUse => 'Log in to your RASQ account to use this';
@@ -18042,6 +18060,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineTabHideForever =>
       'Until you show it again';
+
+  @override
+  String get settingsPagesTileLinksTitle => 'Opening links';
+
+  @override
+  String get settingsPagesTileLinksAccount => 'Tap a profile account tile';
+
+  @override
+  String get settingsPagesTileLinksPreview => 'Tap a link preview (OGP)';
+
+  @override
+  String get settingsPagesTileLinksAppFirst => 'Prefer the app';
+
+  @override
+  String get settingsPagesTileLinksWebFirst => 'Prefer the web browser';
 
   @override
   String get settingsSearchCdnTitle => 'Cache network';

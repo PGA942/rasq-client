@@ -12502,9 +12502,13 @@
   "@postShareDmSubtitle": {
     "description": "共有の画面の「DM へ共有」の行の補足"
   },
-  "postShareOpenBrowser": "ブラウザで開く",
+  "postShareAddCalendar": "カレンダーに追加",
+  "@postShareAddCalendar": {
+    "description": "共有メニュー上段のボタン: 投稿から予定をカレンダーに追加"
+  },
+  "postShareOpenBrowser": "外部ブラウザー",
   "@postShareOpenBrowser": {
-    "description": "共有の画面の下のボタン: 投稿のリンクをブラウザで開く"
+    "description": "共有メニュー上段のボタン: 投稿のリンクを外部ブラウザーで開く"
   },
   "postMenuCopyLink": "リンクをコピー",
   "@postMenuCopyLink": {
@@ -13267,6 +13271,11 @@
     }
   },
   "profilePageVerifiedSemantics": "持ち主を確認済み",
+  "profilePageLinkDestination": "リンクの開き方",
+  "profilePageLinkInAppBrowser": "アプリ内ブラウザで開く",
+  "profilePageLinkAccounts": "アカウントを選んでアクセス",
+  "profilePageLinkUnavailable": "この方法では開けません",
+  "profilePageLinkExternalBrowser": "Webブラウザで開く",
   "profilePostLoginToUse": "RASQ アカウントにログインすると使えます",
   "profilePostLoginToReply": "RASQ アカウントにログインすると返信できます",
   "profilePostLoginToRebroad": "RASQ アカウントにログインするとリブロードできます",
@@ -18235,6 +18244,11 @@
   "@settingsPagesAppearanceTimelineTabHideForever": {
     "description": "しまった TL を、再表示するまでずっとしまう"
   },
+  "settingsPagesTileLinksTitle": "リンクの開き方",
+  "settingsPagesTileLinksAccount": "プロフィールのアカウントタイルを短押し",
+  "settingsPagesTileLinksPreview": "リンクプレビュー（OGP）を短押し",
+  "settingsPagesTileLinksAppFirst": "アプリ内を優先",
+  "settingsPagesTileLinksWebFirst": "Webブラウザを優先",
   "settingsSearchCdnTitle": "キャッシュネットワークの設定",
   "@settingsSearchCdnTitle": {
     "description": "設定: 検索 / トレンドの CDN (D-620)"

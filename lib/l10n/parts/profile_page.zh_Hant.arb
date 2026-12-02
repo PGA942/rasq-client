@@ -78,5 +78,10 @@
   "@profilePageAccountPreview": {"placeholders": {"name": {"type": "String"}}},
   "profilePageAccountPreviewEmpty": "沒有找到其他帳號",
   "profilePageViewingVerified": "此帳號的擁有者已驗證（{method}）",
-  "profilePageVerifiedSemantics": "擁有者已驗證"
+  "profilePageVerifiedSemantics": "擁有者已驗證",
+  "profilePageLinkDestination": "開啟連結方式",
+  "profilePageLinkInAppBrowser": "在應用程式內瀏覽器開啟",
+  "profilePageLinkAccounts": "選擇帳號後開啟",
+  "profilePageLinkUnavailable": "無法以此方式開啟",
+  "profilePageLinkExternalBrowser": "在網頁瀏覽器開啟"
 }
