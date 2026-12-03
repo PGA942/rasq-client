@@ -16,7 +16,8 @@
         "p": {
           "kind": "warning",
           "text": "公開前の草案です。【要確定】や［　］の箇所は、正式版の公開までに決まります。",
-          "detail": "rasq.learning / 版 1.0.0-draft.20261007。草案の利用者向け本文だけを切り出したもの(tool/legal/build_legal.py)。"
+          "detail": "rasq.learning / 版 1.0.0-draft.20261007。草案の利用者向け本文だけを切り出したもの(tool/legal/build_legal.py)。",
+          "dev": true
         }
       },
       {

@@ -143,14 +143,13 @@ class AccountPreviewBody extends ConsumerWidget {
       for (final t in tiles)
         Consumer(builder: (context, tileRef, _) {
           final server = t.serverIconUrl == null || (t.serverName?.trim().isEmpty ?? true) ? watchSnsTileServer(tileRef, t) : null;
-          final avatar = t.avatarUrl ?? tileRef.watch(snsTileAvatarProvider(
-            (kind: t.kind, host: t.instance, handle: t.handle),
-          )).value;
+          final avatar = watchSnsTileAvatar(tileRef, t);
           return _Card(
             key: ValueKey('accountPreview.tile.${t.key}'),
             avatar: avatar,
             label: t.label,
             handle: t.handle,
+            server: snsTileServiceIcon(t),
             serverIcon: t.serverIconUrl ?? server?.iconUrl,
             serverName: snsTileServerName(t, server),
             onTap: () {

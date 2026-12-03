@@ -21,7 +21,8 @@
         "p": {
           "kind": "warning",
           "text": "This is a pre-release draft. Items marked 【TBD】 or ［　］ will be decided before the official version is published.",
-          "detail": "rasq.rai / version 1.0.0-draft.20261007. Reference translation of the user-facing text of the Japanese draft (tool/legal/build_legal.py)."
+          "detail": "rasq.rai / version 1.0.0-draft.20261007. Reference translation of the user-facing text of the Japanese draft (tool/legal/build_legal.py).",
+          "dev": true
         }
       },
       {

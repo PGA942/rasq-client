@@ -18,6 +18,9 @@ import 'package:rasq_client/features/custom/custom_page.dart';
 import 'package:rasq_client/features/custom/custom_profile.dart';
 import 'package:rasq_client/features/plugins/slot_plugins.dart';
 import 'package:rasq_client/features/plugins/svg_paint_editor.dart' show SvgPaintResult;
+import 'package:rasq_client/features/settings/developer_mode.dart';
+import 'package:rasq_client/features/settings/plugin_demo_screen.dart';
+import 'package:rasq_client/features/settings/settings_dsl.dart' show settingsAreaProvider;
 import 'package:rasq_client/features/store/store_client.dart';
 import 'package:rasq_client/features/store/store_models.dart';
 import 'package:rasq_client/features/store/store_providers.dart';
@@ -179,6 +182,54 @@ void main() {
     addTearDown(c.dispose);
     return c;
   }
+
+  testWidgets('開発者向けのデモは画面を表示してから1.5秒ずつ巡る', (tester) async {
+    const first = 'sample.first';
+    const second = 'sample.second';
+    FakeSlotRuntime make(String id) => FakeSlotRuntime(
+      manifest: {..._manifest(mode: 'solo'), 'id': id},
+      handler: (_, fn, _) => fn == 'page.open'
+          ? {'root': {'t': 'Text', 'p': {'text': id}}, 'title': id}
+          : null,
+    );
+    final c = container(plugins: {
+      'store:$first@1.0.0': () => make(first),
+      'store:$second@1.0.0': () => make(second),
+    });
+    for (final id in [first, second]) {
+      await c.read(slotPluginsProvider.notifier).register('store:$id@1.0.0', bytes: Uint8List(1), persist: false);
+    }
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: c,
+      child: const MaterialApp(
+        locale: Locale('ja'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PluginDemoScreen(),
+      ),
+    ));
+    expect(find.byType(FilledButton), findsNothing);
+    await c.read(settingsAreaProvider(developerModeArea).notifier).set('enabled', true);
+    await tester.pumpAndSettle();
+    try {
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle(const Duration(milliseconds: 1));
+
+      String current() => tester.widget<CustomPageScreen>(find.byType(CustomPageScreen)).args.pluginId;
+      final firstShown = current();
+      await tester.pump(const Duration(milliseconds: 1400));
+      expect(current(), firstShown);
+      await tester.pump(const Duration(milliseconds: 101));
+      await tester.pumpAndSettle(const Duration(milliseconds: 1));
+      expect({firstShown, current()}, {first, second});
+      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pumpAndSettle();
+      expect(find.byType(CustomPageScreen), findsNothing);
+      expect(find.byType(FilledButton), findsOneWidget);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
 
   test('共有セッション: 入る → page.open に値 → ボタンで incr → 全員の値が変わり描き直す / 他の人の書き込み・参加・閉じる', () async {
     final custom = MockCustomSessionClient();

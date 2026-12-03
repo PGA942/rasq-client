@@ -27167,6 +27167,24 @@ abstract class AppLocalizations {
   /// **'表示だけが変わります。設定や送るデータは変わりません。'**
   String get settingsPagesAboutDeveloperNotice1;
 
+  /// No description provided for @settingsPagesAboutDeveloperDemoTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグインの自動遷移デモ'**
+  String get settingsPagesAboutDeveloperDemoTitle;
+
+  /// No description provided for @settingsPagesAboutDeveloperDemoSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'インストール済みの全画面プラグインを順番に表示します'**
+  String get settingsPagesAboutDeveloperDemoSubtitle;
+
+  /// No description provided for @settingsPagesAboutDeveloperDemoStart.
+  ///
+  /// In ja, this message translates to:
+  /// **'デモを開始'**
+  String get settingsPagesAboutDeveloperDemoStart;
+
   /// 設定のページ「開発者モード」のスイッチの名前
   ///
   /// In ja, this message translates to:

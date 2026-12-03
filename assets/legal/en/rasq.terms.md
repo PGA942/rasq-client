@@ -76,4 +76,4 @@ The Operator may change these terms to the extent permitted by law. The content 
 
 These terms are governed by the laws of Japan. If a dispute arises, the parties will first seek to resolve it through the inquiry contact, and if it is not resolved, it will be resolved in a court having jurisdiction under law. Protections afforded to users by applicable mandatory laws are not excluded.
 
-Effective date: 【TBD】 / Operator: Mikihisa Goho / Inquiries: 【TBD: URL, email, and how inquiries are accepted】
+Effective date: December 15, 2026 / Operator: Mikihisa Goho / Inquiries: rasq.beta@gmail.com

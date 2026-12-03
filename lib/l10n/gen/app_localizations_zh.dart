@@ -16207,6 +16207,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPagesAboutDeveloperNotice1 => '只改变显示。设置和发送的数据不会改变。';
 
   @override
+  String get settingsPagesAboutDeveloperDemoTitle => '插件自动切换演示';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoSubtitle => '依次显示已安装的全屏插件';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoStart => '开始演示';
+
+  @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle => '试用屏幕读取（iOS）';
 
   @override
@@ -39043,6 +39052,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesAboutDeveloperNotice1 => '只改變顯示。設定與傳送的資料不會改變。';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoTitle => '外掛自動切換示範';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoSubtitle => '依序顯示已安裝的全螢幕外掛';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoStart => '開始示範';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle => '試用螢幕讀取（iOS）';

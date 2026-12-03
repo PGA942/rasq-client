@@ -4516,6 +4516,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAboutCookiesText3': [],
     'settingsPagesAboutCookiesText4': [],
     'settingsPagesAboutCookiesTitle': [],
+    'settingsPagesAboutDeveloperDemoStart': [],
+    'settingsPagesAboutDeveloperDemoSubtitle': [],
+    'settingsPagesAboutDeveloperDemoTitle': [],
     'settingsPagesAboutDeveloperEnabledDetail': [],
     'settingsPagesAboutDeveloperEnabledSubtitle': [],
     'settingsPagesAboutDeveloperIosScreenGlimpseDetail': [],
@@ -20115,6 +20118,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAboutCookiesTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutCookiesTitle') ?? base.settingsPagesAboutCookiesTitle;
+
+  @override
+  String get settingsPagesAboutDeveloperDemoStart => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperDemoStart') ?? base.settingsPagesAboutDeveloperDemoStart;
+
+  @override
+  String get settingsPagesAboutDeveloperDemoSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperDemoSubtitle') ?? base.settingsPagesAboutDeveloperDemoSubtitle;
+
+  @override
+  String get settingsPagesAboutDeveloperDemoTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperDemoTitle') ?? base.settingsPagesAboutDeveloperDemoTitle;
 
   @override
   String get settingsPagesAboutDeveloperEnabledDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperEnabledDetail') ?? base.settingsPagesAboutDeveloperEnabledDetail;

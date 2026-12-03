@@ -14,21 +14,21 @@ import '../../shell/column_layout.dart';
 import '../../shell/headers.dart';
 import '../../shell/pane_swipe_back.dart';
 import '../../shell/nav.dart';
+import '../../shell/rasq_account_fow.dart' show openRasqAccountFow;
 import '../../shell/rasq_shell.dart' show RasqNavFooter, RasqNavRail;
 import '../../shell/third_column.dart' show PaneScope;
 import '../rai/rai_overlay.dart' show showRai;
 import '../rai/rai_providers.dart';
 import '../rai/rai_reference.dart' show RaiHit, RaiOperation;
 import '../rai/rai_reference_providers.dart';
-import 'settings_dsl.dart' show settingsRowVisible;
+import 'settings_dsl.dart' show settingsAccountOverrideProvider, settingsRowVisible;
 import 'settings_search.dart';
 import 'settings_section_screen.dart';
 import 'settings_sections.dart';
 import '../../l10n/l10n.dart';
 import '../../app/feature_flags.dart';
 
-/// 設定(ホーム) — 全ての設定 (ワイヤーフレーム P7). SNS plugin sections appear per
-/// installed SNS plugin; 第一階層は `settings/:section`.
+/// 設定(ホーム) — 全ての設定 (ワイヤーフレーム P7). 第一階層は `settings/:section`.
 ///
 /// 上の検索欄 (D-385): トレンドの検索と同じ角丸の欄([RasqExpandableSearchBox])。入れると一覧の代わりに当たった設定
 /// ([searchSettings]、ページの中の項目まで)と、RAi の操作リファレンスの当たり(押すと RAi が手順を案内)を出す。
@@ -103,8 +103,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final account = ref.watch(rasqAccountProvider);
     return Scaffold(
-      appBar: RasqPageHeader(title: l.settingsHomeTitle),
+      appBar: RasqPageHeader(title: l.settingsHomeTitle, actions: [
+        Tooltip(
+          message: l.shellAccountFowTitle,
+          child: InkWell(
+            key: const ValueKey('settings.accountPicker'),
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => openRasqAccountFow(ref),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                RasqAvatar(imageUrl: account.avatarUrl, size: 26, fallbackLabel: account.displayName),
+                const Icon(Icons.expand_more, size: 18),
+              ]),
+            ),
+          ),
+        ),
+      ]),
       body: Column(
         children: [
           Padding(
@@ -186,17 +203,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final me = ref.watch(currentUserProvider);
     final manager = ref.watch(overlayManagerProvider);
     final registry = ref.watch(pluginRegistryProvider);
+    final sessions = ref.watch(usableSessionsProvider);
     return ListView(
       children: [
         RasqListTile(title: l.settingsSectionsPluginsTitle, onTap: () => _openRoute('/settings/section/plugins')),
-        for (final p in registry.plugins)
+        for (final p in registry.plugins.where((p) => sessions.any((s) => s.pluginId == p.manifest.id)))
           RasqListTile(
+            key: ValueKey('settings.plugin.${p.manifest.id}'),
             title: p.manifest.name,
             // RASQ Official → brand mark; other store-verified plugins → verified glyph.
             trailing: p.manifest.official
                 ? const RasqBrandIcon(size: 18, semanticsLabel: 'RASQ Official')
                 : (p.manifest.verified ? const Icon(Icons.verified, color: Color(0xFF1E88E5), size: 18) : null),
-            onTap: () => _openRoute('/settings/section/sns'),
+            onTap: () async {
+              final current = ref.read(currentAccountSessionProvider);
+              final matching = ref.read(usableSessionsProvider).where((s) => s.pluginId == p.manifest.id);
+              final target = matching.where((s) => s.account == current?.account).firstOrNull ?? matching.firstOrNull;
+              if (target == null) return;
+              final owner = ref.read(currentRasqAccountProvider)?.id;
+              ref.read(settingsAccountOverrideProvider.notifier).set(null);
+              if (current?.account != target.account) {
+                await ref.read(sessionsProvider.notifier).setCurrent(target.account);
+              }
+              if (mounted && ref.read(currentRasqAccountProvider)?.id == owner) {
+                _openRoute('/settings/section/sns');
+              }
+            },
           ),
         RasqListTile(title: l.settingsSectionsAppearanceTitle, onTap: () => _openRoute('/settings/section/appearance')),
         RasqListTile(title: l.settingsSectionsAstellTitle, onTap: () => _openRoute('/settings/section/astell')),

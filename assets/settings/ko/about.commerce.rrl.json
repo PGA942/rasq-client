@@ -21,7 +21,8 @@
         "p": {
           "kind": "warning",
           "text": "공개 전 초안입니다. 【미정】이나 ［　］로 표시된 부분은 정식판 공개 전까지 정해집니다.",
-          "detail": "rasq.commerce / 버전 1.0.0-draft.20261007. 일본어 초안 중 이용자용 본문의 참고 번역(tool/legal/build_legal.py)."
+          "detail": "rasq.commerce / 버전 1.0.0-draft.20261007. 일본어 초안 중 이용자용 본문의 참고 번역(tool/legal/build_legal.py).",
+          "dev": true
         }
       },
       {

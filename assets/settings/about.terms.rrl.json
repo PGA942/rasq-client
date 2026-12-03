@@ -5,7 +5,7 @@
   "doc": {
     "id": "rasq.terms",
     "version": "1.0.0-draft.20261007",
-    "bodySha256": "0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58"
+    "bodySha256": "72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8"
   },
   "defaults": {},
   "root": {
@@ -16,7 +16,8 @@
         "p": {
           "kind": "warning",
           "text": "公開前の草案です。【要確定】や［　］の箇所は、正式版の公開までに決まります。",
-          "detail": "rasq.terms / 版 1.0.0-draft.20261007。草案の利用者向け本文だけを切り出したもの(tool/legal/build_legal.py)。"
+          "detail": "rasq.terms / 版 1.0.0-draft.20261007。草案の利用者向け本文だけを切り出したもの(tool/legal/build_legal.py)。",
+          "dev": true
         }
       },
       {
@@ -570,23 +571,7 @@
           "source": [
             {
               "s": "text",
-              "text": "施行日: "
-            },
-            {
-              "s": "text",
-              "text": "【要確定】",
-              "bold": true,
-              "code": true
-            },
-            {
-              "s": "text",
-              "text": " / 運営者: 五寳　幹久 / 問い合わせ: "
-            },
-            {
-              "s": "text",
-              "text": "【要確定: URL・メール・受付方法】",
-              "bold": true,
-              "code": true
+              "text": "施行日: 2026年12月15日 / 運営者: 五寳　幹久 / 問い合わせ: rasq.beta@gmail.com"
             }
           ],
           "pad": 16
@@ -603,7 +588,7 @@
       {
         "t": "Text",
         "p": {
-          "text": "本文の SHA-256: 0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58",
+          "text": "本文の SHA-256: 72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8",
           "pad": 16,
           "size": 11,
           "dev": true

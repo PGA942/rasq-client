@@ -653,8 +653,9 @@ class CustomPageController extends ChangeNotifier implements PluginPageSink {
 
 /// カスタムプラグインのページ (D-357)。ヘッダー(名前・参加者・…)と戻るはホスト、中身はプラグインの RRL。
 class CustomPageScreen extends ConsumerStatefulWidget {
-  const CustomPageScreen({super.key, required this.args});
+  const CustomPageScreen({super.key, required this.args, this.onPreviewSettled});
   final CustomPageArgs args;
+  final VoidCallback? onPreviewSettled;
 
   @override
   ConsumerState<CustomPageScreen> createState() => _CustomPageScreenState();
@@ -665,6 +666,7 @@ class _CustomPageScreenState extends ConsumerState<CustomPageScreen> {
 
   /// このページの画面がいちばん上にある(戻ってきたかを見る、D-468)。
   bool _routeCurrent = true;
+  bool _previewSettled = false;
 
   @override
   void didChangeDependencies() {
@@ -683,10 +685,24 @@ class _CustomPageScreenState extends ConsumerState<CustomPageScreen> {
       // 落書き (D-465): 広い画面は隣のカラム、狭い画面は全画面で開く。
       ..editorOpener = ({required aspect, svg, title}) => openSvgPaintEditor(context, aspect: aspect, svg: svg, title: title);
     unawaited(_c!.start());
+    _reportPreview();
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {});
+      _reportPreview();
+    }
+  }
+
+  void _reportPreview() {
+    final callback = widget.onPreviewSettled;
+    final phase = _c!.phase;
+    if (callback == null || _previewSettled || phase == CustomPagePhase.loading || phase == CustomPagePhase.resolving) return;
+    _previewSettled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) callback();
+    });
   }
 
   @override
@@ -777,7 +793,8 @@ class _CustomPageScreenState extends ConsumerState<CustomPageScreen> {
                 visualDensity: VisualDensity.compact,
               ),
             ),
-          Builder(builder: (bctx) => RasqIconButton(key: const ValueKey('custom.page.more'), icon: Icons.more_horiz, tooltip: context.l10n.customMenu, onPressed: () => _menu(bctx))),
+          if (widget.onPreviewSettled == null)
+            Builder(builder: (bctx) => RasqIconButton(key: const ValueKey('custom.page.more'), icon: Icons.more_horiz, tooltip: context.l10n.customMenu, onPressed: () => _menu(bctx))),
         ],
       ),
       body: LayoutBuilder(builder: (ctx, box) {
@@ -786,7 +803,9 @@ class _CustomPageScreenState extends ConsumerState<CustomPageScreen> {
           if (c.closedReason != null)
             _Banner(key: const ValueKey('custom.page.closed'), icon: Icons.stop_circle_outlined, text: context.l10n.customPageClosedBanner, color: scheme.errorContainer),
           if (c.notice != null) _Banner(icon: Icons.info_outline, text: c.notice!, color: scheme.secondaryContainer, onClose: c.dismissNotice),
-          Expanded(child: _body(c, scheme)),
+          Expanded(child: widget.onPreviewSettled == null
+              ? _body(c, scheme)
+              : ExcludeFocus(child: IgnorePointer(child: _body(c, scheme)))),
         ]);
       }),
     );

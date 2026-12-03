@@ -14,6 +14,7 @@ import 'package:rasq_client/backend/rasq_account_page_api.dart';
 import 'package:rasq_client/features/profile/rasq_account_page_screen.dart';
 import 'package:rasq_client/features/profile/rasq_links_on_sns_profile.dart';
 import 'package:rasq_client/features/profile/rasq_profile_edit_screen.dart';
+import 'package:rasq_client/features/profile/sns_tile_metadata.dart';
 import 'package:rasq_client/features/users/user_page_screen.dart';
 import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_client/mock/mock_data.dart';
@@ -79,6 +80,42 @@ void main() {
       ]);
       expect(tiles.last.profileUrl, Uri.parse('https://x.com/alice_x'));
       expect(snsTilesInText(['mail@example.com'], viewing: bob), isEmpty, reason: 'メールの宛先は @ の前に文字があるので拾わない');
+    });
+
+    test('YouTube と Reddit のプロフィール URL を正規化し、投稿へのリンクは除く', () {
+      final tiles = snsTilesInText([
+        'https://youtube.com/@%E9%9D%92%E5%A4%A9',
+        'https://m.youtube.com/@青天/',
+        'https://www.youtube.com/channel/UCUZHFZ9jIKrLroW8LcyJEQQ',
+        'https://www.reddit.com/u/Some-User/?share=1',
+        'https://reddit.com/user/some-user/',
+        'https://reddit.com/user/other/comments/example/',
+        'https://www.youtube.com/watch?v=example',
+        'https://www.youtube.com/@%FF',
+      ], viewing: bob);
+      expect(tiles.map((t) => t.key), [
+        'youtube:youtube.com:青天',
+        'youtube:youtube.com:UCUZHFZ9jIKrLroW8LcyJEQQ',
+        'reddit:reddit.com:Some-User',
+      ]);
+      expect(tiles.last.profileUrl, Uri.parse('https://www.reddit.com/user/Some-User'));
+    });
+
+    test('外部アカウント画像は公開ページと対応サービスの画像ホストから読む', () async {
+      final profile = externalSnsAccount(Uri.parse('https://www.youtube.com/@youtubecreators'))!;
+      final client = MockClient((request) async {
+        expect(request.url, profile.profileUrl);
+        expect(request.followRedirects, isFalse);
+        expect(request.headers.containsKey('authorization'), isFalse);
+        return http.Response('''
+          <html><head>
+          <meta property="og:image" content="https://unrelated.example/avatar.png">
+          <meta content='https://yt3.googleusercontent.com/avatar.png?x=1&amp;y=2' property='og:image'>
+          </head></html>
+        ''', 200);
+      });
+      expect(await fetchExternalProfileAvatar(client, profile),
+          Uri.parse('https://yt3.googleusercontent.com/avatar.png?x=1&y=2'));
     });
 
     test('モデル: account が無ければ null、http(s) でない URL は捨てる', () {

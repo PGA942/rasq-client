@@ -694,7 +694,8 @@ List<RasqSnsTile> snsProfileOtherAccounts(RasqSnsOwner owner, {required AccountI
 /// 自己紹介・追加情報に書いてある SNS のアカウント (D-775、ユーザー指定 2026-11-30「SNS アカウントが追加情報に書かれている場合に
 /// RASQ アカウントと同じ欄に表示」「概要欄に書いてある場合はアイコンのプレビューにも」): `@user@host`・`https://host/@user`
 /// (Misskey / Mastodon など)・`bsky.app/profile/<handle>`(Bluesky)・`x.com/<id>` / `twitter.com/<id>`(X)。見ている本人と、
-/// 同じものは 1 つだけ。[kindOf] = ホストの SNS の種類(分からなければ `fediverse`)。名前・アイコンは無い(サーバーの名前はホスト)。
+/// YouTube と Reddit の公開プロフィールも読む。同じものは 1 つだけ。
+/// [kindOf] = ホストの SNS の種類(分からなければ `fediverse`)。
 List<RasqSnsTile> snsTilesInText(Iterable<String> texts, {required AccountId viewing, String Function(String host)? kindOf}) {
   final out = <RasqSnsTile>[];
   final seen = <String>{};
@@ -711,6 +712,7 @@ List<RasqSnsTile> snsTilesInText(Iterable<String> texts, {required AccountId vie
   final fediUrl = RegExp(r'https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/@([A-Za-z0-9_][A-Za-z0-9_.-]*)(?![A-Za-z0-9_@])');
   final bsky = RegExp(r'https?://bsky\.app/profile/([A-Za-z0-9.:-]+)');
   final x = RegExp(r'https?://(?:www\.)?(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_/])');
+  final externalUrl = RegExp(r'''https?://(?:(?:www|m)\.)?(?:youtube|reddit)\.com/[^\s<>"')\]]+''', caseSensitive: false);
   const notX = {'home', 'search', 'explore', 'i', 'intent', 'share', 'settings', 'hashtag'};
   for (final text in texts) {
     for (final m in bsky.allMatches(text)) {
@@ -721,16 +723,67 @@ List<RasqSnsTile> snsTilesInText(Iterable<String> texts, {required AccountId vie
       if (notX.contains(m.group(1)!.toLowerCase())) continue;
       add('x', 'x.com', m.group(1)!, Uri.parse('https://x.com/${m.group(1)}'));
     }
+    for (final m in externalUrl.allMatches(text)) {
+      final uri = Uri.tryParse(m.group(0)!.replaceFirst(RegExp(r'[.,、。]+$'), ''));
+      final tile = externalSnsAccount(uri);
+      if (tile != null) add(tile.kind, tile.instance, tile.handle, tile.profileUrl!);
+    }
     for (final m in fediUrl.allMatches(text)) {
       final host = m.group(1)!.toLowerCase(), h = m.group(2)!.replaceFirst(RegExp(r'[.-]+$'), '');
+      if (_externalSnsKind(host) != null) continue;
       add(kindOf?.call(host) ?? 'fediverse', host, h, Uri.parse('https://$host/@$h'));
     }
     for (final m in fedi.allMatches(text)) {
       final host = m.group(2)!.toLowerCase().replaceFirst(RegExp(r'[.-]+$'), ''), h = m.group(1)!;
+      if (_externalSnsKind(host) != null) continue;
       add(kindOf?.call(host) ?? 'fediverse', host, h, Uri.parse('https://$host/@$h'));
     }
   }
   return out;
+}
+
+String? _externalSnsKind(String host) =>
+    switch (host.replaceFirst(RegExp(r'^(www|m)\.'), '')) {
+      'youtube.com' => 'youtube',
+      'reddit.com' => 'reddit',
+      _ => null,
+    };
+
+/// Recognize public account pages with no RASQ plugin and normalize host aliases.
+RasqSnsTile? externalSnsAccount(Uri? url) {
+  if (url == null || !(url.isScheme('http') || url.isScheme('https')) ||
+      url.userInfo.isNotEmpty || url.hasPort) {
+    return null;
+  }
+  final kind = _externalSnsKind(url.host);
+  if (kind == null) return null;
+  final List<String> segments;
+  try {
+    segments = url.pathSegments.toList();
+  } on FormatException {
+    return null;
+  }
+  if (segments.lastOrNull == '') segments.removeLast();
+  final validYoutubeName = RegExp(r'^[\p{L}\p{M}\p{N}_.·-]{1,100}$', unicode: true);
+  final (handle, path) = switch ((kind, segments)) {
+    ('youtube', [final name]) when name.startsWith('@') &&
+        validYoutubeName.hasMatch(name.substring(1)) => (name.substring(1), [name]),
+    ('youtube', ['channel', final id]) when RegExp(r'^UC[A-Za-z0-9_-]{22}$').hasMatch(id) =>
+      (id, ['channel', id]),
+    ('youtube', [final type, final name]) when (type == 'c' || type == 'user') &&
+        validYoutubeName.hasMatch(name) => (name, [type, name]),
+    ('reddit', ['u' || 'user', final name]) when RegExp(r'^[A-Za-z0-9_-]{1,40}$').hasMatch(name) =>
+      (name, ['user', name]),
+    _ => (null, null),
+  };
+  if (handle == null || path == null) return null;
+  final instance = '$kind.com';
+  return RasqSnsTile(
+    kind: kind,
+    instance: instance,
+    handle: handle,
+    profileUrl: Uri(scheme: 'https', host: 'www.$instance', pathSegments: path),
+  );
 }
 
 bool _isSameAccount(RasqSnsTile t, AccountId a) =>

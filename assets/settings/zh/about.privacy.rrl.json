@@ -21,7 +21,8 @@
         "p": {
           "kind": "warning",
           "text": "这是公开前的草案。标有【待定】或［　］的部分将在正式版公开前确定。",
-          "detail": "rasq.privacy / 版本 1.0.0-draft.20261007。日文草案中面向用户的正文的参考译文(tool/legal/build_legal.py)。"
+          "detail": "rasq.privacy / 版本 1.0.0-draft.20261007。日文草案中面向用户的正文的参考译文(tool/legal/build_legal.py)。",
+          "dev": true
         }
       },
       {

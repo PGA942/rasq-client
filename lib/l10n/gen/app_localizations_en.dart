@@ -17042,6 +17042,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only the display changes. Settings and data sent do not change.';
 
   @override
+  String get settingsPagesAboutDeveloperDemoTitle => 'Automatic plugin demo';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoSubtitle =>
+      'Show installed full-screen plugins in sequence';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoStart => 'Start demo';
+
+  @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>
       'Try screen reading (iOS)';
 

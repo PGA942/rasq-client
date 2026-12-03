@@ -16370,6 +16370,16 @@ class AppLocalizationsJa extends AppLocalizations {
       '表示だけが変わります。設定や送るデータは変わりません。';
 
   @override
+  String get settingsPagesAboutDeveloperDemoTitle => 'プラグインの自動遷移デモ';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoSubtitle =>
+      'インストール済みの全画面プラグインを順番に表示します';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoStart => 'デモを開始';
+
+  @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>
       '画面の読み取りを試す(iOS)';
 
