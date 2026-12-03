@@ -1008,6 +1008,8 @@
   "customProfileChangeFailed": "Couldn't change: {error}",
   "customSearchStore": "Search the Store",
   "customPluginDemoPlay": "Play demo",
+  "customPluginDemoReturnSettings": "Back to settings",
+  "customPluginDemoConnectionFailed": "Could not start the demo. Check the dummy SNS endpoint.",
   "customPluginDemoStart": "Start demo",
   "customPluginDemoNoSns": "No SNS plugins available",
   "customPluginsTitle": "Custom plugins",

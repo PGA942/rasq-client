@@ -3941,6 +3941,8 @@
   },
   "customSearchStore": "ストアで探す",
   "customPluginDemoPlay": "デモを再生",
+  "customPluginDemoReturnSettings": "設定へ戻る",
+  "customPluginDemoConnectionFailed": "デモを開始できません。ダミーSNSの接続先を確認してください。",
   "customPluginDemoStart": "デモを開始",
   "customPluginDemoNoSns": "利用できるSNSプラグインがありません",
   "customPluginsTitle": "カスタムプラグイン",

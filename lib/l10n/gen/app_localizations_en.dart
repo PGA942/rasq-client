@@ -3865,6 +3865,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customPluginDemoPlay => 'Play demo';
 
   @override
+  String get customPluginDemoReturnSettings => 'Back to settings';
+
+  @override
+  String get customPluginDemoConnectionFailed =>
+      'Could not start the demo. Check the dummy SNS endpoint.';
+
+  @override
   String get customPluginDemoStart => 'Start demo';
 
   @override

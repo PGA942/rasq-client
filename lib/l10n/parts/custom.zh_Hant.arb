@@ -69,6 +69,8 @@
   "customProfileChangeFailed": "無法變更：{error}",
   "customSearchStore": "在商店中尋找",
   "customPluginDemoPlay": "播放示範",
+  "customPluginDemoReturnSettings": "返回設定",
+  "customPluginDemoConnectionFailed": "無法開始示範。請檢查示範 SNS 的連線位址。",
   "customPluginDemoStart": "開始示範",
   "customPluginDemoNoSns": "沒有可用的 SNS 外掛",
   "customPluginsTitle": "自訂外掛",

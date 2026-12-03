@@ -954,6 +954,8 @@
   "customProfileChangeFailed": "변경하지 못했습니다: {error}",
   "customSearchStore": "스토어에서 찾기",
   "customPluginDemoPlay": "데모 재생",
+  "customPluginDemoReturnSettings": "설정으로 돌아가기",
+  "customPluginDemoConnectionFailed": "데모를 시작할 수 없습니다. 데모 SNS의 접속 주소를 확인하세요.",
   "customPluginDemoStart": "데모 시작",
   "customPluginDemoNoSns": "사용할 수 있는 SNS 플러그인이 없습니다",
   "customPluginsTitle": "커스텀 플러그인",

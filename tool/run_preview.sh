@@ -10,7 +10,7 @@
 # 写真・アバターも出す場合は --asset-base http://<ダミー環境>:9101/files/ を付ける。
 # 実際のSNSプラグインで録画: --autoplay --dummy-api --address <ダミー環境>
 # 同じ機械でダミーSNSを一緒に起動: --autoplay --start-dummy <rasq-preview-assetsのチェックアウト>
-# 自動巡回は Esc または別画面への手動移動で止める。各場面の滞在秒数と操作時刻は tool/web/demo_script.dart で調整できる。
+# 自動巡回は Esc または別画面への手動移動で止める。各場面の滞在秒数と操作時刻は lib/features/demo/demo_script.dart で調整できる。
 # アプリの設定 → RASQ サーバー →「テスト用の接続先」でも同じことができる(ビルドし直さずに切り替えたいとき)。
 set -euo pipefail
 ADDR="127.0.0.1"

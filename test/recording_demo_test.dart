@@ -14,9 +14,9 @@ import 'package:rasq_client/features/device_plans/device_plan_calendar.dart'
 import 'package:rasq_client/shell/third_column.dart' show thirdColumnProvider;
 import 'package:rasq_design/rasq_design.dart' show RasqActionButton;
 
-import '../tool/web/demo_data.dart';
-import '../tool/web/demo_main.dart';
-import '../tool/web/demo_script.dart';
+import 'package:rasq_client/features/demo/demo_data.dart';
+import 'package:rasq_client/features/demo/recording_demo.dart';
+import 'package:rasq_client/features/demo/demo_script.dart';
 
 void main() {
   Future<void> verifyTour(WidgetTester tester, {required bool wide}) async {
