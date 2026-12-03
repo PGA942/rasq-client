@@ -7,6 +7,8 @@ import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/server_info_api.dart';
 import 'package:rasq_client/backend/rasq_account_page_api.dart';
 import 'package:rasq_client/features/profile/account_preview_fow.dart';
+import 'package:rasq_client/features/profile/rasq_account_page_screen.dart';
+import 'package:rasq_client/features/profile/sns_tile_metadata.dart';
 import 'package:rasq_client/features/users/user_providers.dart';
 import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -50,6 +52,34 @@ void main() {
     expect(find.text('マストドン'), findsOneWidget, reason: 'サーバーの名前');
     expect(find.byKey(const ValueKey('accountPreview.tile.bluesky:bsky.social:bob.bsky.social')), findsOneWidget);
     expect(find.byKey(const ValueKey('accountPreview.tile.misskey:example.test:bob')), findsNothing, reason: '本人');
+  });
+
+  testWidgets('外部SNSのタイルにメタデータで補ったユーザーとサーバーのアイコンが出る', (tester) async {
+    final serverIcon = Uri.parse('https://masto.example/server.png');
+    final avatar = Uri.parse('https://masto.example/bob.png');
+    final overrides = <Override>[
+      serverInfoProvider.overrideWith((_, host) async =>
+          host == 'masto.example' ? RasqServerInfo(host: host, name: 'Masto', iconUrl: serverIcon) : null),
+      snsTileAvatarProvider.overrideWith((_, target) async =>
+          target.host == 'masto.example' && target.handle == 'bob' ? avatar : null),
+      userProfileProvider.overrideWith((_, _) async =>
+          const UserProfile(summary: user, description: '@bob@masto.example')),
+      rasqAccountPageApiProvider.overrideWithValue(null),
+    ];
+    await pump(tester, overrides);
+    expect(find.byKey(const ValueKey('accountPreview.image.user.bob')), findsOneWidget);
+    expect(find.byKey(const ValueKey('accountPreview.image.server.Masto')), findsOneWidget);
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: overrides,
+      child: const MaterialApp(home: Scaffold(body: RasqSnsTileChip(
+        tile: RasqSnsTile(kind: 'mastodon', instance: 'masto.example', handle: 'bob'),
+      ))),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Masto'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Image && w.image is NetworkImage &&
+        (w.image as NetworkImage).url == serverIcon.toString()), findsOneWidget);
   });
 
   testWidgets('何も無ければ、その旨', (tester) async {

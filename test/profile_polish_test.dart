@@ -64,7 +64,7 @@ void main() {
       }
     });
 
-    Future<void> pumpTile(WidgetTester tester, UserProfile p, {List<RasqSpan>? nameSpans, List<Uri>? links, List<(String, String?)>? mentions}) async {
+    Future<void> pumpTile(WidgetTester tester, UserProfile p, {List<RasqSpan>? nameSpans, List<Uri>? links, List<(String, String?)>? mentions, void Function(BuildContext, String, String)? onHidden}) async {
       tester.view.physicalSize = const Size(420, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -72,7 +72,7 @@ void main() {
         theme: RasqTheme.light(),
         home: Scaffold(
           body: SingleChildScrollView(
-            child: RasqUserTileLarge(profile: p, nameSpans: nameSpans, onLinkTap: links?.add, onMentionTap: mentions == null ? null : (h, host) => mentions.add((h, host))),
+            child: RasqUserTileLarge(profile: p, nameSpans: nameSpans, onHiddenCountLongPress: onHidden, onLinkTap: links?.add, onMentionTap: mentions == null ? null : (h, host) => mentions.add((h, host))),
           ),
         ),
       ));
@@ -105,19 +105,28 @@ void main() {
       expect(find.descendant(of: info, matching: find.text('Web')), findsNothing);
     });
 
-    testWidgets('フォロー数: 本人だけなら 🔒、フォロワーにだけなら ?、見えていれば数', (tester) async {
+    testWidgets('フォロー数: 非公開の 0 は鍵と長押しの説明、公開の 0 は人数', (tester) async {
+      final explanations = <String>[];
       await pumpTile(
         tester,
         UserProfile(
           summary: _user('はな'),
-          followingCount: null,
-          followersCount: null,
+          followingCount: 0,
+          followersCount: 0,
           followingVisibility: FollowListVisibility.private,
           followersVisibility: FollowListVisibility.followers,
         ),
+        onHidden: (_, label, reason) => explanations.add('$label: $reason'),
       );
       expect(find.descendant(of: find.byKey(const ValueKey('profile.count.following.hidden')), matching: find.text('🔒')), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const ValueKey('profile.count.followers.hidden')), matching: find.text('?')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('profile.count.followers.hidden')), matching: find.text('🔒')), findsOneWidget);
+
+      expect(find.text('0'), findsNothing);
+      await tester.longPress(find.byKey(const ValueKey('profile.count.following.hidden')));
+      expect(explanations.single, contains('フォロー中'));
+
+      await pumpTile(tester, UserProfile(summary: _user('はな'), followingCount: 0, followingVisibility: FollowListVisibility.public));
+      expect(find.text('0'), findsOneWidget);
 
       await pumpTile(tester, UserProfile(summary: _user('はな'), followingCount: 12, followersCount: 34, followingVisibility: FollowListVisibility.followers));
       expect(find.text('12'), findsOneWidget, reason: 'フォローしていて見えるなら数');

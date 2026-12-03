@@ -32,6 +32,7 @@ import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
 import '../theme/theme_display.dart' show ThemeOrigin, ThemedSurface, watchThemeVisible, themeFollowBrightnessProvider;
 import 'rasq_post_tile.dart';
 import '../web/tile_link.dart';
+import 'sns_tile_metadata.dart';
 
 /// RASQ アカウントページ (D-270 / S-021)。
 ///
@@ -319,7 +320,7 @@ class _Meta extends StatelessWidget {
 }
 
 /// SNS アカウントのタイル: 角丸の中に アカウント名 → サーバーのアイコン → サーバー名。
-class RasqSnsTileChip extends StatelessWidget {
+class RasqSnsTileChip extends ConsumerWidget {
   const RasqSnsTileChip({super.key, required this.tile, this.onTap, this.onLongPress, this.dimmed = false});
   final RasqSnsTile tile;
   final VoidCallback? onTap;
@@ -329,8 +330,10 @@ class RasqSnsTileChip extends StatelessWidget {
   final bool dimmed;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final server = tile.serverIconUrl == null || (tile.serverName?.trim().isEmpty ?? true) ? watchSnsTileServer(ref, tile) : null;
+    final serverIcon = tile.serverIconUrl ?? server?.iconUrl;
     return Opacity(
       opacity: dimmed ? 0.45 : 1,
       child: Material(
@@ -346,12 +349,12 @@ class RasqSnsTileChip extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(tile.label, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(width: 8),
-              if (tile.serverIconUrl != null)
-                ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.network(webHtmlElementStrategy: rasqWebImageStrategy, tile.serverIconUrl.toString(), width: 18, height: 18, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.dns_outlined, size: 16, color: scheme.onSurfaceVariant)))
+              if (serverIcon != null)
+                ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.network(webHtmlElementStrategy: rasqWebImageStrategy, serverIcon.toString(), width: 18, height: 18, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.dns_outlined, size: 16, color: scheme.onSurfaceVariant)))
               else
                 Icon(Icons.dns_outlined, size: 16, color: scheme.onSurfaceVariant),
               const SizedBox(width: 4),
-              Text(tile.serverLabel, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+              Text(snsTileServerName(tile, server), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
               // 持ち主の確認が済んだアカウント (D-313)。
               if (tile.verified) ...[
                 const SizedBox(width: 4),

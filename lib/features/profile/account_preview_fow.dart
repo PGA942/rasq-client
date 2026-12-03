@@ -12,6 +12,7 @@ import '../../session/session_providers.dart' show usableSessionsProvider;
 import '../users/user_providers.dart' show userProfileProvider;
 import '../web/tile_link.dart';
 import 'rasq_links_on_sns_profile.dart' show mergeSnsTiles, snsKindOfHost;
+import 'sns_tile_metadata.dart';
 
 /// アイコンの長押しのアカウントのプレビュー (D-776、ユーザー指定 2026-11-30「投稿など(右に表示名やアカウント ID などがついている
 /// 系)のアイコン画像長押しで RASQ アカウント / 他の SNS アカウントのアイコンプレビュー(RASQ で表示設定した / ユーザーの概要欄に
@@ -140,24 +141,30 @@ class AccountPreviewBody extends ConsumerWidget {
               ),
         ),
       for (final t in tiles)
-        _Card(
-          key: ValueKey('accountPreview.tile.${t.key}'),
-          avatar: t.avatarUrl,
-          label: t.label,
-          handle: t.handle,
-          serverIcon: t.serverIconUrl,
-          serverName: t.serverLabel,
-          onTap: () {
-            closePreview();
-            if (origin.mounted) TileLink.account(t).open(origin);
-          },
-          onLongPress: (anchor) => TileLink.account(t).choose(
-            anchor,
-            navigationContext: origin,
-            ownerId: navigationContext == null ? null : 'accountPreview',
-            beforeOpen: closePreview,
-          ),
-        ),
+        Consumer(builder: (context, tileRef, _) {
+          final server = t.serverIconUrl == null || (t.serverName?.trim().isEmpty ?? true) ? watchSnsTileServer(tileRef, t) : null;
+          final avatar = t.avatarUrl ?? tileRef.watch(snsTileAvatarProvider(
+            (kind: t.kind, host: t.instance, handle: t.handle),
+          )).value;
+          return _Card(
+            key: ValueKey('accountPreview.tile.${t.key}'),
+            avatar: avatar,
+            label: t.label,
+            handle: t.handle,
+            serverIcon: t.serverIconUrl ?? server?.iconUrl,
+            serverName: snsTileServerName(t, server),
+            onTap: () {
+              closePreview();
+              if (origin.mounted) TileLink.account(t).open(origin);
+            },
+            onLongPress: (anchor) => TileLink.account(t).choose(
+              anchor,
+              navigationContext: origin,
+              ownerId: navigationContext == null ? null : 'accountPreview',
+              beforeOpen: closePreview,
+            ),
+          );
+        }),
     ];
     return Material(
       type: MaterialType.transparency,

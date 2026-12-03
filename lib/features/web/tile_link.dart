@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:plugin_runtime/plugin_runtime.dart' show WasmSnsPlugin;
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
@@ -19,10 +17,6 @@ import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../vc/astell_post_share.dart' show parseSnsPostUrl;
 
 const tileLinkSettingsArea = 'appearance.tileLinks';
-
-final inAppBrowserLauncherProvider = Provider<Future<bool> Function(Uri)>((ref) {
-  return (url) => launchUrl(url, mode: LaunchMode.inAppBrowserView);
-});
 
 enum TileLinkKind {
   account('accountTap'),
@@ -208,20 +202,6 @@ class TileLink {
     }
   }
 
-  bool _canBrowse(ProviderContainer container) =>
-      url != null && container.read(childGateProvider).searchAllowed('web');
-
-  Future<void> _browse(ProviderContainer container) async {
-    final launch = container.read(inAppBrowserLauncherProvider);
-    final external = container.read(externalUrlLauncherProvider);
-    try {
-      if (await launch(url!)) return;
-    } on PlatformException {
-      // アプリ内ブラウザーを開けなければ外部ブラウザーへ。
-    }
-    await external(url!);
-  }
-
   Future<void> open(BuildContext context) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final external = container.read(externalUrlLauncherProvider);
@@ -239,7 +219,6 @@ class TileLink {
         direct ?? (account == null ? null : await _lookup(container, account));
     if (!context.mounted) return;
     if (native != null) return native(context);
-    if (preference != 'web' && _canBrowse(container)) return _browse(container);
     if (url != null) return external(url!);
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(content: Text(context.l10n.profilePageTileNoDestination)),
@@ -275,7 +254,6 @@ class TileLink {
             accounts: _accounts(container),
             check: (account) => _lookup(container, account),
             onPick: (open) => handle.close(result: open),
-            browse: _canBrowse(container) ? (_) => _browse(container) : null,
             external: url == null
                 ? null
                 : (_) {
@@ -296,7 +274,6 @@ class _TileLinkMenu extends StatefulWidget {
     required this.accounts,
     required this.check,
     required this.onPick,
-    this.browse,
     this.external,
   });
 
@@ -304,7 +281,6 @@ class _TileLinkMenu extends StatefulWidget {
   final List<AccountSession> accounts;
   final Future<TileLinkOpen?> Function(AccountSession) check;
   final ValueChanged<TileLinkOpen> onPick;
-  final TileLinkOpen? browse;
   final TileLinkOpen? external;
 
   @override
@@ -323,14 +299,6 @@ class _TileLinkMenuState extends State<_TileLinkMenu> {
       type: MaterialType.transparency,
       child: ListView(
         children: [
-          ListTile(
-            leading: const Icon(Icons.web_asset_outlined),
-            title: Text(l.profilePageLinkInAppBrowser),
-            enabled: widget.browse != null,
-            onTap: widget.browse == null
-                ? null
-                : () => widget.onPick(widget.browse!),
-          ),
           if (widget.link.direct case final direct?)
             ListTile(
               leading: const Icon(Icons.open_in_new),

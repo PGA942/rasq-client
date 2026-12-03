@@ -41,7 +41,6 @@ void main() {
     SnsPlugin plugin,
     List<Uri> opened, {
     Uri? previewUrl,
-    Future<bool> Function(Uri)? inApp,
   }) async {
     final manager = OverlayManager();
     await tester.pumpWidget(
@@ -56,7 +55,6 @@ void main() {
           pluginRegistryProvider.overrideWithValue(
             PluginRegistry()..register(plugin),
           ),
-          inAppBrowserLauncherProvider.overrideWithValue(inApp ?? (_) async => false),
         ],
         child: MaterialApp(
           locale: const Locale('ja'),
@@ -147,26 +145,6 @@ void main() {
     expect(row.enabled, isFalse);
   });
 
-  testWidgets('アプリ内ブラウザを選ぶとランチャーを使い、開けなければ外部で開く', (tester) async {
-    final external = <Uri>[];
-    final launched = <Uri>[];
-    var supported = true;
-    await pump(tester, _RecordingPlugin(), external, inApp: (uri) async {
-      launched.add(uri);
-      return supported;
-    });
-    final banner = find.byKey(const ValueKey('test.ogp'));
-    for (var i = 0; i < 2; i++) {
-      await tester.longPress(banner);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('アプリ内ブラウザで開く'));
-      await tester.pumpAndSettle();
-      supported = false;
-    }
-    expect(launched, [url, url]);
-    expect(external, [url]);
-  });
-
   testWidgets('短押しのWeb優先は読み取り不要で、OGPにも同じ長押し選択がある', (tester) async {
     final opened = <Uri>[];
     final plugin = _RecordingPlugin();
@@ -182,6 +160,7 @@ void main() {
     await tester.longPress(find.byKey(const ValueKey('test.ogp')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tileLink.accounts')), findsOneWidget);
+    expect(find.text('アプリ内ブラウザで開く'), findsNothing);
     expect(plugin.lookups, isEmpty);
     await tester.tap(find.text('Webブラウザで開く'));
     await tester.pumpAndSettle();

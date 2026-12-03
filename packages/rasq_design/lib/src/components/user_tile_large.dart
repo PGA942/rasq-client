@@ -50,6 +50,7 @@ class RasqUserTileLarge extends StatelessWidget {
     this.onNotifyTap,
     this.onFollowingTap,
     this.onFollowersTap,
+    this.onHiddenCountLongPress,
     this.onLinkTap,
     this.bio,
     this.restricted = false,
@@ -75,6 +76,7 @@ class RasqUserTileLarge extends StatelessWidget {
   final VoidCallback? onNotifyTap;
   final VoidCallback? onFollowingTap;
   final VoidCallback? onFollowersTap;
+  final void Function(BuildContext anchor, String label, String reason)? onHiddenCountLongPress;
   final ValueChanged<Uri>? onLinkTap;
 
   /// Rich bio (RSL spans rendered by the host); falls back to plain description.
@@ -235,23 +237,29 @@ class RasqUserTileLarge extends StatelessWidget {
   }
 
   Widget _meta(IconData i, String t, ColorScheme s) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 16, color: s.onSurfaceVariant), const SizedBox(width: 4), Text(t, style: RasqTypography.bodySmall)]);
-  /// 人数 (D-560)。人数が来ないとき: 本人だけに公開なら 🔒、フォロワーにだけ公開なら ?(押せない)。どちらでもなければ出さない。
+  /// 公開範囲を先に確認する。非公開を 0 と返すサーバーもある。
   Widget? _countOrHidden(BuildContext context, String key, String label, int? n, FollowListVisibility? visibility, VoidCallback? onTap) {
-    if (n != null) return _count(label, n, onTap);
-    final hidden = switch (visibility) { FollowListVisibility.private => '🔒', FollowListVisibility.followers => '?', _ => null };
-    if (hidden == null) return null;
-    final reason = visibility == FollowListVisibility.private ? context.designL10n.designProfileCountPrivate : context.designL10n.designProfileCountFollowersOnly;
-    return Tooltip(
-      message: reason,
-      child: Semantics(
-        label: '$label $reason',
-        child: Row(key: ValueKey('profile.count.$key.hidden'), mainAxisSize: MainAxisSize.min, children: [
-          ExcludeSemantics(child: Text(hidden, style: RasqTypography.displayName)),
-          const SizedBox(width: 4),
-          ExcludeSemantics(child: Text(label, style: RasqTypography.bodySmall)),
-        ]),
-      ),
+    final reason = switch (visibility) {
+      FollowListVisibility.private => context.designL10n.designProfileCountPrivate,
+      FollowListVisibility.followers when n == null || n == 0 => context.designL10n.designProfileCountFollowersOnly,
+      _ => null,
+    };
+    if (reason == null) return n == null ? null : _count(label, n, onTap);
+    final content = Semantics(
+      label: '$label $reason',
+      child: Row(key: ValueKey('profile.count.$key.hidden'), mainAxisSize: MainAxisSize.min, children: [
+        const ExcludeSemantics(child: Text('🔒', style: RasqTypography.displayName)),
+        const SizedBox(width: 4),
+        ExcludeSemantics(child: Text(label, style: RasqTypography.bodySmall)),
+      ]),
     );
+    final onLongPress = onHiddenCountLongPress;
+    return onLongPress == null
+        ? Tooltip(message: reason, child: content)
+        : Builder(builder: (anchor) => InkWell(
+            onLongPress: () => onLongPress(anchor, label, reason),
+            child: content,
+          ));
   }
 
   Widget _count(String label, int n, VoidCallback? onTap) => InkWell(
