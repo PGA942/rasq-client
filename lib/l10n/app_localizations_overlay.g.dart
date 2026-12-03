@@ -3001,8 +3001,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsMediaClose': [],
     'pluginsMediaCropWithMovingObject': [],
     'pluginsMediaCropWithMovingPost': [],
+    'pluginsMediaExportCompression': [],
     'pluginsMediaExportFailed': ['error'],
+    'pluginsMediaExportFormat': [],
+    'pluginsMediaExportGifSilent': [],
     'pluginsMediaExportOnDone': [],
+    'pluginsMediaExportSettings': [],
     'pluginsMediaFilterAdjustSemantics': ['title'],
     'pluginsMediaFilterDropped': ['label', 'count'],
     'pluginsMediaFilterNotReceived': ['label'],
@@ -3010,6 +3014,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsMediaFilterRemove': [],
     'pluginsMediaFiltersFailed': ['names'],
     'pluginsMediaFirstFrameFailed': [],
+    'pluginsMediaImageExportFailed': ['error'],
     'pluginsMediaImageUnreadable': [],
     'pluginsMediaLayerEmoji': [],
     'pluginsMediaLayerFilter': [],
@@ -15567,10 +15572,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get pluginsMediaCropWithMovingPost => RasqLangOverride.text(localeName, domain, 'pluginsMediaCropWithMovingPost') ?? base.pluginsMediaCropWithMovingPost;
 
   @override
+  String get pluginsMediaExportCompression => RasqLangOverride.text(localeName, domain, 'pluginsMediaExportCompression') ?? base.pluginsMediaExportCompression;
+
+  @override
   String pluginsMediaExportFailed(String error) => RasqLangOverride.text(localeName, domain, 'pluginsMediaExportFailed', {'error': error}) ?? base.pluginsMediaExportFailed(error);
 
   @override
+  String get pluginsMediaExportFormat => RasqLangOverride.text(localeName, domain, 'pluginsMediaExportFormat') ?? base.pluginsMediaExportFormat;
+
+  @override
+  String get pluginsMediaExportGifSilent => RasqLangOverride.text(localeName, domain, 'pluginsMediaExportGifSilent') ?? base.pluginsMediaExportGifSilent;
+
+  @override
   String get pluginsMediaExportOnDone => RasqLangOverride.text(localeName, domain, 'pluginsMediaExportOnDone') ?? base.pluginsMediaExportOnDone;
+
+  @override
+  String get pluginsMediaExportSettings => RasqLangOverride.text(localeName, domain, 'pluginsMediaExportSettings') ?? base.pluginsMediaExportSettings;
 
   @override
   String pluginsMediaFilterAdjustSemantics(String title) => RasqLangOverride.text(localeName, domain, 'pluginsMediaFilterAdjustSemantics', {'title': title}) ?? base.pluginsMediaFilterAdjustSemantics(title);
@@ -15592,6 +15609,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get pluginsMediaFirstFrameFailed => RasqLangOverride.text(localeName, domain, 'pluginsMediaFirstFrameFailed') ?? base.pluginsMediaFirstFrameFailed;
+
+  @override
+  String pluginsMediaImageExportFailed(String error) => RasqLangOverride.text(localeName, domain, 'pluginsMediaImageExportFailed', {'error': error}) ?? base.pluginsMediaImageExportFailed(error);
 
   @override
   String get pluginsMediaImageUnreadable => RasqLangOverride.text(localeName, domain, 'pluginsMediaImageUnreadable') ?? base.pluginsMediaImageUnreadable;

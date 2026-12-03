@@ -18080,6 +18080,30 @@ abstract class AppLocalizations {
   /// **'旗'**
   String get pluginsEditorEmojiFlags;
 
+  /// No description provided for @pluginsMediaExportSettings.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出し設定'**
+  String get pluginsMediaExportSettings;
+
+  /// No description provided for @pluginsMediaExportFormat.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出し形式'**
+  String get pluginsMediaExportFormat;
+
+  /// No description provided for @pluginsMediaExportCompression.
+  ///
+  /// In ja, this message translates to:
+  /// **'圧縮率'**
+  String get pluginsMediaExportCompression;
+
+  /// No description provided for @pluginsMediaExportGifSilent.
+  ///
+  /// In ja, this message translates to:
+  /// **'動画をGIFにすると音声は含まれません。'**
+  String get pluginsMediaExportGifSilent;
+
   /// No description provided for @pluginsMediaCancel.
   ///
   /// In ja, this message translates to:
@@ -18313,6 +18337,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'濃さ'**
   String get pluginsMediaWatermarkOpacity;
+
+  /// No description provided for @pluginsMediaImageExportFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を書き出せませんでした: {error}'**
+  String pluginsMediaImageExportFailed(String error);
 
   /// No description provided for @pluginsMediaExportFailed.
   ///

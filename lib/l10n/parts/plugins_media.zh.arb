@@ -1,4 +1,8 @@
 {
+  "pluginsMediaExportSettings": "导出设置",
+  "pluginsMediaExportFormat": "导出格式",
+  "pluginsMediaExportCompression": "压缩率",
+  "pluginsMediaExportGifSilent": "将视频导出为 GIF 时不会保留音频。",
   "@@locale": "zh",
   "pluginsMediaCancel": "取消",
   "pluginsMediaClose": "关闭",
@@ -39,6 +43,7 @@
   "pluginsMediaWatermarkText": "平铺的文字",
   "pluginsMediaWatermarkSymbols": "重复的符号（签名等）",
   "pluginsMediaWatermarkOpacity": "浓度",
+  "pluginsMediaImageExportFailed": "无法导出图片：{error}",
   "pluginsMediaExportFailed": "无法导出视频：{error}",
   "pluginsMediaOverlayFailed": "无法叠加动态对象，已以静态图片添加：{error}",
   "pluginsMediaFilterNotReceived": "{label}：未能接收滤镜",

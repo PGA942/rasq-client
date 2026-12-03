@@ -1,4 +1,8 @@
 {
+  "pluginsMediaExportSettings": "書き出し設定",
+  "pluginsMediaExportFormat": "書き出し形式",
+  "pluginsMediaExportCompression": "圧縮率",
+  "pluginsMediaExportGifSilent": "動画をGIFにすると音声は含まれません。",
   "pluginsMediaCancel": "キャンセル",
   "pluginsMediaClose": "閉じる",
   "pluginsMediaApply": "適用",
@@ -71,6 +75,8 @@
   "@pluginsMediaWatermarkSymbols": {"description": "透かしの FOW の入力欄(D-786)"},
   "pluginsMediaWatermarkOpacity": "濃さ",
   "@pluginsMediaWatermarkOpacity": {"description": "透かしの FOW のスライダー(D-786)"},
+  "pluginsMediaImageExportFailed": "画像を書き出せませんでした: {error}",
+  "@pluginsMediaImageExportFailed": {"placeholders": {"error": {"type": "String"}}},
   "pluginsMediaExportFailed": "動画を書き出せませんでした: {error}",
   "@pluginsMediaExportFailed": {"placeholders": {"error": {"type": "String"}}},
   "pluginsMediaOverlayFailed": "動くオブジェクトを重ねられなかったので、静止画で入れました: {error}",

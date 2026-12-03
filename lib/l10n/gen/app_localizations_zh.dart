@@ -10646,6 +10646,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginsEditorEmojiFlags => '旗帜';
 
   @override
+  String get pluginsMediaExportSettings => '导出设置';
+
+  @override
+  String get pluginsMediaExportFormat => '导出格式';
+
+  @override
+  String get pluginsMediaExportCompression => '压缩率';
+
+  @override
+  String get pluginsMediaExportGifSilent => '将视频导出为 GIF 时不会保留音频。';
+
+  @override
   String get pluginsMediaCancel => '取消';
 
   @override
@@ -10771,6 +10783,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginsMediaWatermarkOpacity => '浓度';
+
+  @override
+  String pluginsMediaImageExportFailed(String error) {
+    return '无法导出图片：$error';
+  }
 
   @override
   String pluginsMediaExportFailed(String error) {
@@ -33499,6 +33516,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginsEditorEmojiFlags => '旗幟';
 
   @override
+  String get pluginsMediaExportSettings => '匯出設定';
+
+  @override
+  String get pluginsMediaExportFormat => '匯出格式';
+
+  @override
+  String get pluginsMediaExportCompression => '壓縮率';
+
+  @override
+  String get pluginsMediaExportGifSilent => '將影片匯出為 GIF 時不會保留音訊。';
+
+  @override
   String get pluginsMediaCancel => '取消';
 
   @override
@@ -33624,6 +33653,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginsMediaWatermarkOpacity => '濃度';
+
+  @override
+  String pluginsMediaImageExportFailed(String error) {
+    return '無法匯出影像：$error';
+  }
 
   @override
   String pluginsMediaExportFailed(String error) {

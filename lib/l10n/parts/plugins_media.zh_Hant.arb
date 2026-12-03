@@ -1,4 +1,8 @@
 {
+  "pluginsMediaExportSettings": "匯出設定",
+  "pluginsMediaExportFormat": "匯出格式",
+  "pluginsMediaExportCompression": "壓縮率",
+  "pluginsMediaExportGifSilent": "將影片匯出為 GIF 時不會保留音訊。",
   "@@locale": "zh_Hant",
   "pluginsMediaCancel": "取消",
   "pluginsMediaClose": "關閉",
@@ -39,6 +43,7 @@
   "pluginsMediaWatermarkText": "平鋪的文字",
   "pluginsMediaWatermarkSymbols": "重複的符號（簽名等）",
   "pluginsMediaWatermarkOpacity": "濃度",
+  "pluginsMediaImageExportFailed": "無法匯出影像：{error}",
   "pluginsMediaExportFailed": "無法匯出影片：{error}",
   "pluginsMediaOverlayFailed": "無法疊加動態物件，已以靜態圖片加入：{error}",
   "pluginsMediaFilterNotReceived": "{label}：未能接收濾鏡",

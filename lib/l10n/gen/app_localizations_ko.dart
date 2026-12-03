@@ -10795,6 +10795,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginsEditorEmojiFlags => '깃발';
 
   @override
+  String get pluginsMediaExportSettings => '내보내기 설정';
+
+  @override
+  String get pluginsMediaExportFormat => '내보내기 형식';
+
+  @override
+  String get pluginsMediaExportCompression => '압축률';
+
+  @override
+  String get pluginsMediaExportGifSilent => '동영상을 GIF로 내보내면 오디오가 포함되지 않습니다.';
+
+  @override
   String get pluginsMediaCancel => '취소';
 
   @override
@@ -10922,6 +10934,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pluginsMediaWatermarkOpacity => '농도';
+
+  @override
+  String pluginsMediaImageExportFailed(String error) {
+    return '이미지를 내보낼 수 없습니다: $error';
+  }
 
   @override
   String pluginsMediaExportFailed(String error) {

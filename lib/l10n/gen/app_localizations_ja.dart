@@ -10755,6 +10755,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginsEditorEmojiFlags => '旗';
 
   @override
+  String get pluginsMediaExportSettings => '書き出し設定';
+
+  @override
+  String get pluginsMediaExportFormat => '書き出し形式';
+
+  @override
+  String get pluginsMediaExportCompression => '圧縮率';
+
+  @override
+  String get pluginsMediaExportGifSilent => '動画をGIFにすると音声は含まれません。';
+
+  @override
   String get pluginsMediaCancel => 'キャンセル';
 
   @override
@@ -10881,6 +10893,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pluginsMediaWatermarkOpacity => '濃さ';
+
+  @override
+  String pluginsMediaImageExportFailed(String error) {
+    return '画像を書き出せませんでした: $error';
+  }
 
   @override
   String pluginsMediaExportFailed(String error) {

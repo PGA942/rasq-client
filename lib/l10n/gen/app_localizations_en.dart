@@ -11211,6 +11211,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginsEditorEmojiFlags => 'Flags';
 
   @override
+  String get pluginsMediaExportSettings => 'Export settings';
+
+  @override
+  String get pluginsMediaExportFormat => 'Export format';
+
+  @override
+  String get pluginsMediaExportCompression => 'Compression';
+
+  @override
+  String get pluginsMediaExportGifSilent =>
+      'GIF exports from video omit audio.';
+
+  @override
   String get pluginsMediaCancel => 'Cancel';
 
   @override
@@ -11339,6 +11352,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pluginsMediaWatermarkOpacity => 'Opacity';
+
+  @override
+  String pluginsMediaImageExportFailed(String error) {
+    return 'Could not export image: $error';
+  }
 
   @override
   String pluginsMediaExportFailed(String error) {
