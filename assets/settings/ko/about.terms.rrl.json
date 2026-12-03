@@ -5,11 +5,11 @@
   "doc": {
     "id": "rasq.terms",
     "version": "1.0.0-draft.20261007",
-    "bodySha256": "0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58"
+    "bodySha256": "72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8"
   },
   "translation": {
     "locale": "ko",
-    "bodySha256": "316f2436739c65787ec43815fc11782a7f48789af71678da5802db83bc8326c4",
+    "bodySha256": "97f02614da8027f465c0d0de2537f57780ba363d57f4b12adced95ed3a6719e9",
     "governing": "ja"
   },
   "defaults": {},
@@ -21,7 +21,8 @@
         "p": {
           "kind": "warning",
           "text": "공개 전 초안입니다. 【미정】이나 ［　］로 표시된 부분은 정식판 공개 전까지 정해집니다.",
-          "detail": "rasq.terms / 버전 1.0.0-draft.20261007. 일본어 초안 중 이용자용 본문의 참고 번역(tool/legal/build_legal.py)."
+          "detail": "rasq.terms / 버전 1.0.0-draft.20261007. 일본어 초안 중 이용자용 본문의 참고 번역(tool/legal/build_legal.py).",
+          "dev": true
         }
       },
       {
@@ -582,23 +583,7 @@
           "source": [
             {
               "s": "text",
-              "text": "시행일: "
-            },
-            {
-              "s": "text",
-              "text": "【미정】",
-              "bold": true,
-              "code": true
-            },
-            {
-              "s": "text",
-              "text": " / 운영자: 고호 미키히사 / 문의: "
-            },
-            {
-              "s": "text",
-              "text": "【미정: URL·이메일·접수 방법】",
-              "bold": true,
-              "code": true
+              "text": "시행일: 2026년 12월 15일 / 운영자: 고호 미키히사 / 문의: rasq.beta@gmail.com"
             }
           ],
           "pad": 16
@@ -615,7 +600,7 @@
       {
         "t": "Text",
         "p": {
-          "text": "일본어 원문의 SHA-256: 0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58 · 이 번역의 SHA-256: 316f2436739c65787ec43815fc11782a7f48789af71678da5802db83bc8326c4",
+          "text": "일본어 원문의 SHA-256: 72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8 · 이 번역의 SHA-256: 97f02614da8027f465c0d0de2537f57780ba363d57f4b12adced95ed3a6719e9",
           "pad": 16,
           "size": 11,
           "dev": true

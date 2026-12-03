@@ -5,11 +5,11 @@
   "doc": {
     "id": "rasq.terms",
     "version": "1.0.0-draft.20261007",
-    "bodySha256": "0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58"
+    "bodySha256": "72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8"
   },
   "translation": {
     "locale": "zh",
-    "bodySha256": "c4709b5c2994e0d9d12767dd9840dcc3d662f8123b2d128bb8ffa957cb273954",
+    "bodySha256": "a97ee71f721c00fea3159d63917bba01ac430b06a96d94463129f2c4063f90c7",
     "governing": "ja"
   },
   "defaults": {},
@@ -21,7 +21,8 @@
         "p": {
           "kind": "warning",
           "text": "这是公开前的草案。标有【待定】或［　］的部分将在正式版公开前确定。",
-          "detail": "rasq.terms / 版本 1.0.0-draft.20261007。日文草案中面向用户的正文的参考译文(tool/legal/build_legal.py)。"
+          "detail": "rasq.terms / 版本 1.0.0-draft.20261007。日文草案中面向用户的正文的参考译文(tool/legal/build_legal.py)。",
+          "dev": true
         }
       },
       {
@@ -582,23 +583,7 @@
           "source": [
             {
               "s": "text",
-              "text": "施行日期："
-            },
-            {
-              "s": "text",
-              "text": "【待定】",
-              "bold": true,
-              "code": true
-            },
-            {
-              "s": "text",
-              "text": " / 运营者：五寳幹久 / 咨询："
-            },
-            {
-              "s": "text",
-              "text": "【待定：URL、电子邮件、受理方式】",
-              "bold": true,
-              "code": true
+              "text": "施行日期：2026年12月15日 / 运营者：五寳幹久 / 咨询：rasq.beta@gmail.com"
             }
           ],
           "pad": 16
@@ -615,7 +600,7 @@
       {
         "t": "Text",
         "p": {
-          "text": "日文原文的 SHA-256: 0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58 · 本译文的 SHA-256: c4709b5c2994e0d9d12767dd9840dcc3d662f8123b2d128bb8ffa957cb273954",
+          "text": "日文原文的 SHA-256: 72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8 · 本译文的 SHA-256: a97ee71f721c00fea3159d63917bba01ac430b06a96d94463129f2c4063f90c7",
           "pad": 16,
           "size": 11,
           "dev": true

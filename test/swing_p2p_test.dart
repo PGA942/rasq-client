@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -199,9 +200,11 @@ void main() {
       await p2p.answerEvidenceRequest('ee-55', manifestSha256: 'm');
       expect(api.uploads, [('ee-55', 'm', 'image/webp', 3)]);
       // `/me/events` の求めからも。
+      final uploaded = Completer<void>();
+      api.onUpload = uploaded.complete;
       p2p.onLiveEvent({'type': 'swing.evidence_request', 'swingId': 'ee-55', 'manifestSha256': 'm2'});
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(api.uploads.length, 2);
+      await uploaded.future;
+      expect(api.uploads, [('ee-55', 'm', 'image/webp', 3), ('ee-55', 'm2', 'image/webp', 3)]);
       await p2p.dispose();
     });
 
@@ -230,10 +233,14 @@ void main() {
 
 class _FakeApi extends Fake implements SwingApi {
   final uploads = <(String, String, String, int)>[];
+  void Function()? onUpload;
   var sourceCalls = 0;
 
   @override
-  Future<void> uploadEvidence(String id, Uint8List bytes, {required String manifestSha256, required String contentType}) async => uploads.add((id, manifestSha256, contentType, bytes.length));
+  Future<void> uploadEvidence(String id, Uint8List bytes, {required String manifestSha256, required String contentType}) async {
+    uploads.add((id, manifestSha256, contentType, bytes.length));
+    onUpload?.call();
+  }
 
   @override
   Future<List<({String source, String role})>> sources(String id) async {

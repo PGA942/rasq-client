@@ -80,7 +80,7 @@ void main() {
           ),
         ));
         expect(tester.takeException(), isNull, reason: e.key);
-        expect(find.textContaining('公開前の草案です'), findsOneWidget);
+        expect(find.textContaining('公開前の草案です'), dev ? findsOneWidget : findsNothing);
         expect(find.textContaining('本文の SHA-256'), dev ? findsOneWidget : findsNothing);
       }
     }

@@ -3660,6 +3660,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get customSearchStore => 'ストアで探す';
 
   @override
+  String get customPluginDemoStart => 'デモを開始';
+
+  @override
   String get customPluginsTitle => 'カスタムプラグイン';
 
   @override
@@ -16368,6 +16371,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperNotice1 =>
       '表示だけが変わります。設定や送るデータは変わりません。';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoTitle => 'プラグインの自動遷移デモ';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoSubtitle =>
+      'インストール済みの全画面プラグインを順番に表示します';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

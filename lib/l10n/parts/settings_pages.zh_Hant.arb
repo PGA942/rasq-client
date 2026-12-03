@@ -10,6 +10,8 @@
   "settingsPagesAboutDeveloperEnabledSubtitle": "詳細顯示畫面說明，包括運作原理與傳送資料的格式",
   "settingsPagesAboutDeveloperEnabledDetail": "開啟期間，設定與同意畫面會顯示原始的詳細說明（儲存位置的 KV、傳送的 JSON 格式等），取代簡短的說明。只改變顯示，不改變行為。",
   "settingsPagesAboutDeveloperNotice1": "只改變顯示。設定與傳送的資料不會改變。",
+  "settingsPagesAboutDeveloperDemoTitle": "外掛自動切換示範",
+  "settingsPagesAboutDeveloperDemoSubtitle": "依序顯示已安裝的全螢幕外掛",
   "settingsPagesAboutDeveloperIosScreenGlimpseTitle": "試用螢幕讀取（iOS）",
   "settingsPagesAboutDeveloperIosScreenGlimpseSubtitle": "在 iPhone / iPad 的「尋找 SNS 服務」中顯示「在常用瀏覽器中瀏覽並尋找」",
   "settingsPagesAboutDeveloperIosScreenGlimpseDetail": "由於在部分裝置上，螢幕讀取的 Broadcast Upload Extension（ScreenGlimpseBroadcast）不會出現在螢幕錄影的選項中（尚未解決），iOS 上預設隱藏。開啟後會顯示入口。Android 上一律顯示。",

@@ -75,7 +75,9 @@ class RasqLinksOnSnsProfile extends ConsumerWidget {
         }
       }
     }
-    final tiles = mergeSnsTiles(others, fieldTiles);
+    final externalBioTiles = snsTilesInText([?profile.description], viewing: viewingAccount)
+        .where((t) => externalSnsAccount(t.profileUrl) != null).toList();
+    final tiles = mergeSnsTiles(others, mergeSnsTiles(fieldTiles, externalBioTiles));
     if (rasq == null && tiles.isEmpty) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     return Padding(

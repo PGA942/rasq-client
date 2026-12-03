@@ -15,6 +15,7 @@ abstract final class RasqBrandAssets {
   static const package = 'rasq_design';
   static const icon = 'assets/brand/rasq_icon.png';
   static const search = 'assets/brand/rasq_search.png';
+  static const searchOutline = 'assets/brand/rasq_search_outline.png';
   static const fullLogo = 'assets/brand/rasq_full_logo.png';
   static const verifiedPerson = 'assets/brand/verified_person.png';
   static const verifiedCompany = 'assets/brand/verified_company.png';
@@ -25,6 +26,7 @@ abstract final class RasqBrandAssets {
 
   /// Pastel AsTell mark — for dark surfaces.
   static const asTellLight = 'assets/brand/astell_light.png';
+  static const asTellOutline = 'assets/brand/astell_outline.png';
 
   /// RAi ボタン(Assets2/rai_button — コマ型ロボットの丸バッジ)。
   static const raiButton = 'assets/brand/rai_button.png';
@@ -153,19 +155,21 @@ class RasqBrandIcon extends StatelessWidget {
 
 /// 検索タブのブランドアイコン。
 class RasqSearchIcon extends StatelessWidget {
-  const RasqSearchIcon({super.key, this.size = 26});
+  const RasqSearchIcon({super.key, this.size = 26, this.selected = true});
 
   final double size;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) => Image.asset(
-    RasqBrandAssets.search,
+    selected ? RasqBrandAssets.search : RasqBrandAssets.searchOutline,
     package: RasqBrandAssets.package,
     width: size,
     height: size,
     fit: BoxFit.contain,
     excludeFromSemantics: true,
     filterQuality: FilterQuality.medium,
+    color: selected ? null : Theme.of(context).colorScheme.onSurfaceVariant,
   );
 }
 
@@ -234,7 +238,7 @@ class RasqVerifiedBadge extends StatelessWidget {
 
 /// AsTell (VC) mark used for the global-nav tab and VC surfaces. Picks the
 /// deep-colour variant on light surfaces and the pastel one on dark surfaces;
-/// an unselected tab is shown slightly faded like the Material nav icons.
+/// an unselected tab uses the outlined mark.
 class RasqAsTellIcon extends StatelessWidget {
   const RasqAsTellIcon({super.key, this.size = 24, this.selected = true, this.semanticsLabel = 'ASTell'});
   final double size;
@@ -244,17 +248,15 @@ class RasqAsTellIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Opacity(
-      opacity: selected ? 1 : 0.6,
-      child: Image.asset(
-        dark ? RasqBrandAssets.asTellLight : RasqBrandAssets.asTellDark,
-        package: RasqBrandAssets.package,
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-        semanticLabel: semanticsLabel,
-        filterQuality: FilterQuality.medium,
-      ),
+    return Image.asset(
+      selected ? (dark ? RasqBrandAssets.asTellLight : RasqBrandAssets.asTellDark) : RasqBrandAssets.asTellOutline,
+      package: RasqBrandAssets.package,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      semanticLabel: semanticsLabel,
+      filterQuality: FilterQuality.medium,
+      color: selected ? null : Theme.of(context).colorScheme.onSurfaceVariant,
     );
   }
 }

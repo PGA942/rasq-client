@@ -5,7 +5,7 @@ const rasqLegalVersion = '1.0.0-draft.20261007';
 
 /// 文書 ID → (設定ページ, 題, 版, 本文の SHA-256)。
 const rasqLegalDocs = <String, ({String area, String title, String version, String sha256})>{
-  'rasq.terms': (area: 'about.terms', title: '利用規約', version: rasqLegalVersion, sha256: '0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58'),
+  'rasq.terms': (area: 'about.terms', title: '利用規約', version: rasqLegalVersion, sha256: '72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8'),
   'rasq.privacy': (area: 'about.privacy', title: 'プライバシーポリシー', version: rasqLegalVersion, sha256: '746824911fca56d4fa0667ae5b429917a9200fb1712032c6b70a61065ed0da6a'),
   'rasq.learning': (area: 'about.learning', title: 'アルゴリズムとコミュニティへの貢献について', version: rasqLegalVersion, sha256: '528897f3018cd2f75cbfe483b62ff4279daefef563b7387a008b95ddf828c42f'),
   'rasq.astell': (area: 'about.astell', title: 'ASTell の利用条件', version: rasqLegalVersion, sha256: 'aa2c45e503aea41696c9db33b0219869c58c024ab986cf6edba19dc0527d5f03'),
@@ -19,10 +19,10 @@ const rasqLegalDocs = <String, ({String area, String title, String version, Stri
 /// 参考訳 (D-535): 文書 ID → 言語 → (題, 訳の本文の SHA-256)。正本は日本語で、承諾は [rasqLegalDocs] の版 / sha256 に対して記録する。
 const rasqLegalTranslations = <String, Map<String, ({String title, String sha256})>>{
   'rasq.terms': {
-    'en': (title: 'Terms of Service', sha256: 'b64b22ffe587287a2088d6d5823d7a77cc61360672251b7cdda81c5ef9f191b3'),
-    'zh': (title: '使用条款', sha256: 'c4709b5c2994e0d9d12767dd9840dcc3d662f8123b2d128bb8ffa957cb273954'),
-    'zh-Hant': (title: '使用條款', sha256: '20c044a377bf28a09541ebb3427a0145325d619690df06f14f20076b8e01a29f'),
-    'ko': (title: '이용약관', sha256: '316f2436739c65787ec43815fc11782a7f48789af71678da5802db83bc8326c4'),
+    'en': (title: 'Terms of Service', sha256: 'f76cd0d5f66af915498b5e69e053db1544ce54b56fdc8847c008c638600c39e3'),
+    'zh': (title: '使用条款', sha256: 'a97ee71f721c00fea3159d63917bba01ac430b06a96d94463129f2c4063f90c7'),
+    'zh-Hant': (title: '使用條款', sha256: '6696fd413a9d2921aea960b4bc3da7f0d701075bbd96f4fe6797628c77e50461'),
+    'ko': (title: '이용약관', sha256: '97f02614da8027f465c0d0de2537f57780ba363d57f4b12adced95ed3a6719e9'),
   },
   'rasq.privacy': {
     'en': (title: 'Privacy Policy', sha256: '80bc24a42368d12562ef332b6d194b5261d9860e8aa6f37061d183da401a7679'),

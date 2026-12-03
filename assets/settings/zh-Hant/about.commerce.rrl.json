@@ -21,7 +21,8 @@
         "p": {
           "kind": "warning",
           "text": "這是公開前的草案。標有【待定】或［　］的部分將在正式版公開前確定。",
-          "detail": "rasq.commerce / 版本 1.0.0-draft.20261007。日文草案中面向使用者的內文的參考譯文(tool/legal/build_legal.py)。"
+          "detail": "rasq.commerce / 版本 1.0.0-draft.20261007。日文草案中面向使用者的內文的參考譯文(tool/legal/build_legal.py)。",
+          "dev": true
         }
       },
       {

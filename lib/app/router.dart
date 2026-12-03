@@ -78,6 +78,7 @@ import '../features/users/profile_image_viewer.dart';
 import '../features/search/search_screen.dart';
 import '../features/settings/action_bar_plugins_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/settings/plugin_demo_screen.dart';
 import '../features/settings/backend_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/onboarding_steps.dart';
@@ -670,6 +671,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: Routes.storeUpdateLog, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const PluginUpdateLogScreen()),
           GoRoute(path: '/store/manage/versions/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => PluginVersionsScreen(pluginId: s.pathParameters['id']!)),
           GoRoute(path: Routes.customPlugins, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const CustomPluginsScreen()),
+          GoRoute(path: pluginDemoLocation, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const PluginDemoScreen()),
           GoRoute(
               path: '/custom/page/:id',
               parentNavigatorKey: _appNavigatorKey,

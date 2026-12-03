@@ -334,6 +334,8 @@ class RasqSnsTileChip extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final server = tile.serverIconUrl == null || (tile.serverName?.trim().isEmpty ?? true) ? watchSnsTileServer(ref, tile) : null;
     final serverIcon = tile.serverIconUrl ?? server?.iconUrl;
+    final serviceIcon = snsTileServiceIcon(tile);
+    final avatar = serviceIcon == null ? null : watchSnsTileAvatar(ref, tile);
     return Opacity(
       opacity: dimmed ? 0.45 : 1,
       child: Material(
@@ -347,12 +349,16 @@ class RasqSnsTileChip extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (avatar != null) ...[
+                RasqAvatar(imageUrl: avatar, size: 22, fallbackLabel: tile.label),
+                const SizedBox(width: 6),
+              ],
               Text(tile.label, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(width: 8),
               if (serverIcon != null)
                 ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.network(webHtmlElementStrategy: rasqWebImageStrategy, serverIcon.toString(), width: 18, height: 18, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.dns_outlined, size: 16, color: scheme.onSurfaceVariant)))
               else
-                Icon(Icons.dns_outlined, size: 16, color: scheme.onSurfaceVariant),
+                serviceIcon ?? Icon(Icons.dns_outlined, size: 16, color: scheme.onSurfaceVariant),
               const SizedBox(width: 4),
               Text(snsTileServerName(tile, server), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
               // 持ち主の確認が済んだアカウント (D-313)。

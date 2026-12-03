@@ -10,6 +10,8 @@
   "settingsPagesAboutDeveloperEnabledSubtitle": "Shows detailed explanations on screens, down to how things work and the shape of data sent",
   "settingsPagesAboutDeveloperEnabledDetail": "While on, settings and consent screens show the original detailed explanations (storage KV, shape of the JSON sent, etc.) instead of the shortened ones. Only the display changes; behavior does not.",
   "settingsPagesAboutDeveloperNotice1": "Only the display changes. Settings and data sent do not change.",
+  "settingsPagesAboutDeveloperDemoTitle": "Automatic plugin demo",
+  "settingsPagesAboutDeveloperDemoSubtitle": "Show installed full-screen plugins in sequence",
   "settingsPagesAboutDeveloperIosScreenGlimpseTitle": "Try screen reading (iOS)",
   "settingsPagesAboutDeveloperIosScreenGlimpseSubtitle": "Shows \"Browse in your usual browser\" under \"Find SNS services\" on iPhone / iPad",
   "settingsPagesAboutDeveloperIosScreenGlimpseDetail": "Hidden by default on iOS because on some devices the screen reading Broadcast Upload Extension (ScreenGlimpseBroadcast) does not appear in the screen recording picker (unresolved). Turn on to show the entry point. Always shown on Android.",

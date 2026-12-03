@@ -68,6 +68,7 @@
   "customListSeparator": " · ",
   "customProfileChangeFailed": "Couldn't change: {error}",
   "customSearchStore": "Search the Store",
+  "customPluginDemoStart": "Start demo",
   "customPluginsTitle": "Custom plugins",
   "customPluginsJoinByCode": "Join with an invite code",
   "customPluginsInviteCode": "Invite code",

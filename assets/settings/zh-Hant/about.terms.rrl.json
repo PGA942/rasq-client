@@ -5,11 +5,11 @@
   "doc": {
     "id": "rasq.terms",
     "version": "1.0.0-draft.20261007",
-    "bodySha256": "0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58"
+    "bodySha256": "72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8"
   },
   "translation": {
     "locale": "zh-Hant",
-    "bodySha256": "20c044a377bf28a09541ebb3427a0145325d619690df06f14f20076b8e01a29f",
+    "bodySha256": "6696fd413a9d2921aea960b4bc3da7f0d701075bbd96f4fe6797628c77e50461",
     "governing": "ja"
   },
   "defaults": {},
@@ -21,7 +21,8 @@
         "p": {
           "kind": "warning",
           "text": "這是公開前的草案。標有【待定】或［　］的部分將在正式版公開前確定。",
-          "detail": "rasq.terms / 版本 1.0.0-draft.20261007。日文草案中面向使用者的內文的參考譯文(tool/legal/build_legal.py)。"
+          "detail": "rasq.terms / 版本 1.0.0-draft.20261007。日文草案中面向使用者的內文的參考譯文(tool/legal/build_legal.py)。",
+          "dev": true
         }
       },
       {
@@ -586,23 +587,7 @@
           "source": [
             {
               "s": "text",
-              "text": "施行日："
-            },
-            {
-              "s": "text",
-              "text": "【待定】",
-              "bold": true,
-              "code": true
-            },
-            {
-              "s": "text",
-              "text": " / 營運者：五寳幹久 / 聯絡方式："
-            },
-            {
-              "s": "text",
-              "text": "【待定：URL、電子郵件、受理方式】",
-              "bold": true,
-              "code": true
+              "text": "施行日：2026年12月15日 / 營運者：五寳幹久 / 聯絡方式：rasq.beta@gmail.com"
             }
           ],
           "pad": 16
@@ -619,7 +604,7 @@
       {
         "t": "Text",
         "p": {
-          "text": "日文原文的 SHA-256: 0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58 · 本譯文的 SHA-256: 20c044a377bf28a09541ebb3427a0145325d619690df06f14f20076b8e01a29f",
+          "text": "日文原文的 SHA-256: 72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8 · 本譯文的 SHA-256: 6696fd413a9d2921aea960b4bc3da7f0d701075bbd96f4fe6797628c77e50461",
           "pad": 16,
           "size": 11,
           "dev": true

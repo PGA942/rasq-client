@@ -168,8 +168,10 @@ bool _sameSettingsService(AccountSession account, SnsSession current) =>
 /// 設定対象は現在の SNS に属し、いまも利用できるアカウントに限る。
 final settingsTargetSessionProvider = Provider<SnsSession?>((ref) {
   final current = ref.watch(currentSnsSessionProvider);
+  final account = ref.watch(currentRasqAccountProvider);
+  if (current == null || (account != null && !account.sessionKeys.contains(current.account.key))) return null;
   final override = ref.watch(settingsAccountOverrideProvider);
-  if (current == null || override == null || !_sameSettingsService(override, current)) return current;
+  if (override == null || !_sameSettingsService(override, current)) return current;
   final live = ref.watch(usableSessionsProvider)
       .where((session) => session.account.key == override.account.key && _sameSettingsService(session, current))
       .firstOrNull;

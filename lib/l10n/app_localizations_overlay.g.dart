@@ -1018,6 +1018,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'customPageViewInStore': [],
     'customPageWrongSession': ['name'],
     'customPlaceFailed': ['error'],
+    'customPluginDemoStart': [],
     'customPluginsEmpty': [],
     'customPluginsInstalled': [],
     'customPluginsInviteCode': [],
@@ -4516,6 +4517,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAboutCookiesText3': [],
     'settingsPagesAboutCookiesText4': [],
     'settingsPagesAboutCookiesTitle': [],
+    'settingsPagesAboutDeveloperDemoSubtitle': [],
+    'settingsPagesAboutDeveloperDemoTitle': [],
     'settingsPagesAboutDeveloperEnabledDetail': [],
     'settingsPagesAboutDeveloperEnabledSubtitle': [],
     'settingsPagesAboutDeveloperIosScreenGlimpseDetail': [],
@@ -9621,6 +9624,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String customPlaceFailed(String error) => RasqLangOverride.text(localeName, domain, 'customPlaceFailed', {'error': error}) ?? base.customPlaceFailed(error);
+
+  @override
+  String get customPluginDemoStart => RasqLangOverride.text(localeName, domain, 'customPluginDemoStart') ?? base.customPluginDemoStart;
 
   @override
   String get customPluginsEmpty => RasqLangOverride.text(localeName, domain, 'customPluginsEmpty') ?? base.customPluginsEmpty;
@@ -20115,6 +20121,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAboutCookiesTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutCookiesTitle') ?? base.settingsPagesAboutCookiesTitle;
+
+  @override
+  String get settingsPagesAboutDeveloperDemoSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperDemoSubtitle') ?? base.settingsPagesAboutDeveloperDemoSubtitle;
+
+  @override
+  String get settingsPagesAboutDeveloperDemoTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperDemoTitle') ?? base.settingsPagesAboutDeveloperDemoTitle;
 
   @override
   String get settingsPagesAboutDeveloperEnabledDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperEnabledDetail') ?? base.settingsPagesAboutDeveloperEnabledDetail;

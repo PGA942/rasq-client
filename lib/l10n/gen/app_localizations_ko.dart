@@ -3685,6 +3685,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get customSearchStore => '스토어에서 찾기';
 
   @override
+  String get customPluginDemoStart => '데모 시작';
+
+  @override
   String get customPluginsTitle => '커스텀 플러그인';
 
   @override
@@ -16428,6 +16431,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperNotice1 =>
       '표시만 바뀝니다. 설정과 보내는 데이터는 바뀌지 않습니다.';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoTitle => '플러그인 자동 전환 데모';
+
+  @override
+  String get settingsPagesAboutDeveloperDemoSubtitle =>
+      '설치된 전체 화면 플러그인을 순서대로 표시합니다';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

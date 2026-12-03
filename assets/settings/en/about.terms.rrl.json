@@ -5,11 +5,11 @@
   "doc": {
     "id": "rasq.terms",
     "version": "1.0.0-draft.20261007",
-    "bodySha256": "0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58"
+    "bodySha256": "72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8"
   },
   "translation": {
     "locale": "en",
-    "bodySha256": "b64b22ffe587287a2088d6d5823d7a77cc61360672251b7cdda81c5ef9f191b3",
+    "bodySha256": "f76cd0d5f66af915498b5e69e053db1544ce54b56fdc8847c008c638600c39e3",
     "governing": "ja"
   },
   "defaults": {},
@@ -21,7 +21,8 @@
         "p": {
           "kind": "warning",
           "text": "This is a pre-release draft. Items marked 【TBD】 or ［　］ will be decided before the official version is published.",
-          "detail": "rasq.terms / version 1.0.0-draft.20261007. Reference translation of the user-facing text of the Japanese draft (tool/legal/build_legal.py)."
+          "detail": "rasq.terms / version 1.0.0-draft.20261007. Reference translation of the user-facing text of the Japanese draft (tool/legal/build_legal.py).",
+          "dev": true
         }
       },
       {
@@ -582,23 +583,7 @@
           "source": [
             {
               "s": "text",
-              "text": "Effective date: "
-            },
-            {
-              "s": "text",
-              "text": "【TBD】",
-              "bold": true,
-              "code": true
-            },
-            {
-              "s": "text",
-              "text": " / Operator: Mikihisa Goho / Inquiries: "
-            },
-            {
-              "s": "text",
-              "text": "【TBD: URL, email, and how inquiries are accepted】",
-              "bold": true,
-              "code": true
+              "text": "Effective date: December 15, 2026 / Operator: Mikihisa Goho / Inquiries: rasq.beta@gmail.com"
             }
           ],
           "pad": 16
@@ -615,7 +600,7 @@
       {
         "t": "Text",
         "p": {
-          "text": "SHA-256 of the Japanese original: 0158d647e2a07904d2a3506da2012616a7ee5a60f68c5309b141491415f46d58 · SHA-256 of this translation: b64b22ffe587287a2088d6d5823d7a77cc61360672251b7cdda81c5ef9f191b3",
+          "text": "SHA-256 of the Japanese original: 72f6ebc237e08ca94e13272b785a9cfe7fb6751fe44061124c5960c0122832a8 · SHA-256 of this translation: f76cd0d5f66af915498b5e69e053db1544ce54b56fdc8847c008c638600c39e3",
           "pad": 16,
           "size": 11,
           "dev": true

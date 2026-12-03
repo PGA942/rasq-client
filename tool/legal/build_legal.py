@@ -284,7 +284,7 @@ def page(doc_id: str, area: str, title: str, md: str, sha: str, lang: str = 'ja'
         'root': {
             't': 'Column',
             'c': [
-                {'t': 'Notice', 'p': {'kind': 'warning', 'text': t['draft'], 'detail': t['draftDetail']}},
+                {'t': 'Notice', 'p': {'kind': 'warning', 'text': t['draft'], 'detail': t['draftDetail'], 'dev': True}},
                 *content,
                 {'t': 'Text', 'p': {'text': t['footer'], 'pad': 16, 'size': 11}},
                 {'t': 'Text', 'p': {'text': t['sha'], 'pad': 16, 'size': 11, 'dev': True}},

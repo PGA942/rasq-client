@@ -7,12 +7,14 @@ import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/navigation.dart' show visibleLocationOf;
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/features/settings/plugin_demo_screen.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart' show SettingsDslScreen, settingsAreaProvider;
 import 'package:rasq_client/features/settings/settings_screen.dart';
 import 'package:rasq_client/shell/column_layout.dart';
 import 'package:rasq_client/shell/nav.dart' show rasqNavRailWidth;
 import 'package:rasq_client/features/settings/settings_section_screen.dart';
 import 'package:rasq_client/session/session_storage.dart';
+import 'package:rasq_models/rasq_models.dart' show AccountId, SnsKind;
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:rasq_design/rasq_design.dart' show RasqSearchIcon;
 
@@ -20,15 +22,25 @@ import 'support/fakes.dart';
 
 // 幅の広い画面では通常ページと同じ幅の配分で、設定一覧を残したまま詳細を辿る。
 void main() {
-  Future<ProviderContainer> pump(WidgetTester tester, Size size) async {
+  Future<ProviderContainer> pump(WidgetTester tester, Size size, {
+    AccountSession? otherSession,
+    List<RasqAccountRecord> accounts = const [],
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    final storage = MemorySessionStorage({SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key})});
+    final primary = fakeSession();
+    final storage = MemorySessionStorage({
+      SessionsNotifier.storageKey: jsonEncode({'sessions': [primary.toJson(), ?otherSession?.toJson()], 'current': primary.account.key}),
+      if (accounts.isNotEmpty)
+        RasqAccountsNotifier.storageKey: jsonEncode({'accounts': accounts.map((a) => a.toJson()).toList(), 'current': accounts.first.id, 'onboardingDone': true}),
+    });
     await tester.pumpWidget(ProviderScope(
       overrides: [
         sessionStorageProvider.overrideWithValue(storage),
-        pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => const []))),
+        pluginRegistryProvider.overrideWithValue(PluginRegistry()
+          ..register(FakeSnsPlugin(posts: (_) => const []))
+          ..register(FakeSnsPlugin(id: 'test.other', posts: (_) => const []))),
       ],
       child: const RasqApp(),
     ));
@@ -40,6 +52,36 @@ void main() {
   }
 
   Finder inPane(Finder f) => find.descendant(of: find.byKey(const ValueKey('settings.detail')), matching: f);
+
+  testWidgets('設定ヘッダーで RASQ アカウントを切り替えると対応する SNS プラグインだけに変わる', (tester) async {
+    final primary = fakeSession();
+    final other = AccountSession(
+      account: const AccountId(kind: SnsKind.misskey, instance: 'another.test', handle: 'other'),
+      pluginId: 'test.other',
+      token: 'token',
+      createdAt: primary.createdAt,
+    );
+    final container = await pump(tester, const Size(800, 1600), otherSession: other, accounts: [
+      RasqAccountRecord(id: 'primary', kind: RasqAccountKind.local, displayName: '最初のバンドル', sessionKeys: [primary.account.key], createdAt: primary.createdAt),
+      RasqAccountRecord(id: 'other', kind: RasqAccountKind.local, displayName: '別のバンドル', sessionKeys: [other.account.key], createdAt: primary.createdAt),
+    ]);
+    final firstPlugin = find.byKey(const ValueKey('settings.plugin.test.fake'));
+    final secondPlugin = find.byKey(const ValueKey('settings.plugin.test.other'));
+    expect(firstPlugin, findsOneWidget);
+    expect(secondPlugin, findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('settings.accountPicker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('別のバンドル'));
+    await tester.pumpAndSettle();
+    expect(container.read(currentRasqAccountProvider)?.id, 'other');
+    expect(firstPlugin, findsNothing);
+    expect(secondPlugin, findsOneWidget);
+    await tester.tap(secondPlugin);
+    await tester.pumpAndSettle();
+    expect(container.read(currentSnsSessionProvider)?.pluginId, 'test.other');
+    expect(find.byType(SettingsSectionScreen), findsOneWidget);
+  });
 
   testWidgets('通常カラムの幅を使い、設定一覧を作り直さず右で進んで戻る', (tester) async {
     final container = await pump(tester, const Size(2400, 1600));
@@ -106,5 +148,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsNothing);
     expect(visibleLocationOf(container.read(routerProvider).routerDelegate.currentConfiguration), Routes.notifications);
+  });
+
+  testWidgets('自動遷移デモの入口は開発者モードが有効なときだけ出る', (tester) async {
+    final container = await pump(tester, const Size(800, 1600));
+    container.read(routerProvider).push('/settings/dsl/about.developer');
+    await tester.pumpAndSettle();
+    final demo = find.text('プラグインの自動遷移デモ');
+    expect(demo, findsNothing);
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(demo, findsOneWidget);
+    await tester.tap(demo);
+    await tester.pumpAndSettle();
+    expect(find.byType(PluginDemoScreen), findsOneWidget);
   });
 }

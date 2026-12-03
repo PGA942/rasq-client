@@ -30,6 +30,18 @@
         }
       },
       {
+        "t": "ListTile",
+        "k": "/developer/plugin-demo",
+        "p": {
+          "title": "@l10n:settingsPagesAboutDeveloperDemoTitle",
+          "subtitle": "@l10n:settingsPagesAboutDeveloperDemoSubtitle",
+          "dev": true
+        },
+        "on": {
+          "tap": "route.push"
+        }
+      },
+      {
         "t": "SwitchListTile",
         "k": "iosScreenGlimpse",
         "p": {
