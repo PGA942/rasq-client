@@ -187,7 +187,6 @@ class _RaiHomeScreenState extends ConsumerState<RaiHomeScreen> {
   @override
   Widget build(BuildContext context) {
     ref.watch(raiInputProvider);
-    final scheme = Theme.of(context).colorScheme;
     final s = ref.watch(raiProvider);
     final screen = MediaQuery.sizeOf(context);
     final sidebarWidth = math.min(320.0, screen.width * 0.85);
@@ -208,13 +207,7 @@ class _RaiHomeScreenState extends ConsumerState<RaiHomeScreen> {
               width: RasqSizes.minTap,
               height: RasqSizes.minTap,
               child: Center(
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(color: s.sidebarOpen ? RasqColors.accent.withValues(alpha: 0.25) : scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(8)),
-                  child: Image.asset('assets/images/rai_icon.png', semanticLabel: 'RAi'),
-                ),
+                child: RaiHeaderIcon(selected: s.sidebarOpen),
               ),
             ),
           ),

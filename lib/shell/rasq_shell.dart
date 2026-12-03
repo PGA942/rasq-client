@@ -75,20 +75,22 @@ class RasqShell extends ConsumerWidget {
   }
 }
 
-/// タブのルート(チャイルドセーフの関所に問い合わせる)。
-String _tabPath(RasqNavTab t) => switch (t) { RasqNavTab.home => '/home', RasqNavTab.search => '/search', RasqNavTab.vc => '/vc', RasqNavTab.notifications => '/notifications', RasqNavTab.dm => '/dm' };
+/// チャイルドセーフで止めているタブは薄く出す。
+String? _tabBlocked(WidgetRef ref, RasqNavTab tab) =>
+    ref.watch(childGateProvider).routeBlockReason(tab.path);
 
-/// チャイルドセーフ (D-307): 止めているタブは薄く出し、押したら理由を出す(ルーターも止める)。
-String? _tabBlocked(WidgetRef ref, RasqNavTab t) => ref.watch(childGateProvider).routeBlockReason(_tabPath(t));
-
-void _goTab(WidgetRef ref, StatefulNavigationShell shell, int i) {
-  final reason = ref.read(childGateProvider).routeBlockReason(_tabPath(RasqNavTab.values[i]));
-  if (reason != null) {
+void _selectTab(WidgetRef ref, RasqNavTab tab, ValueChanged<int> onSelected) {
+  final reason = ref.read(childGateProvider).routeBlockReason(tab.path);
+  if (reason == null) {
+    onSelected(tab.index);
+  } else {
     ref.read(rootMessengerKeyProvider).currentState
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(reason)));
-    return;
   }
+}
+
+void _goTab(WidgetRef ref, StatefulNavigationShell shell, int i) {
   // 開いているタブをもう一度押した (D-505): タブの中で別のページを開いていれば一番上の画面へ戻り(今までどおり)、
   // 一番上の画面ならその画面をいちばん上へ送る。
   if (i == shell.currentIndex && !(shell.route.branches[i].navigatorKey.currentState?.canPop() ?? false)) {
@@ -119,12 +121,41 @@ class _MobileLayout extends ConsumerWidget {
     final extra = ref.watch(extraColumnProvider);
     // ヘッダーをしまっている間は下のタブの行もしまう (D-625、狭い画面だけ)。戻すのはヘッダーと同じ、左上に浮かべたアイコン。
     final footerHidden = extra == null && headerCollapsedOn(ref, RasqNavTab.values[shell.currentIndex]);
-    final footer = Container(
+    return Scaffold(
+      // 見守りの時間の帯 (D-307)。
+      // 畳まれた stick FOW があれば、そのぶん中身を縮める (D-397)。
+      body: Stack(fit: StackFit.expand, children: [
+        Column(children: [const ChildSafeWindowBanner(), Expanded(child: FowStickPadding(manager: ref.watch(overlayManagerProvider), child: shell))]),
+        if (extra != null) Positioned.fill(child: ColoredBox(color: scheme.surface, child: ExtraColumnView(column: extra))),
+      ]),
+      bottomNavigationBar: AnimatedSize(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: footerHidden
+            ? const SizedBox(width: double.infinity)
+            : RasqNavFooter(selectedIndex: shell.currentIndex, onSelected: (i) => _goTab(ref, shell, i)),
+      ),
+    );
+  }
+}
+
+/// 狭い画面で使うアプリ共通のフッター。
+class RasqNavFooter extends ConsumerWidget {
+  const RasqNavFooter({super.key, required this.selectedIndex, required this.onSelected});
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
         key: const ValueKey('shell.footer'),
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: scheme.onSurface, width: 1.2))),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: scheme.onSurface, width: rasqNavFooterBorder))),
         child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: (i) => _goTab(ref, shell, i),
+          selectedIndex: selectedIndex,
+          onDestinationSelected: (i) => _selectTab(ref, RasqNavTab.values[i], onSelected),
           destinations: [
             for (final t in RasqNavTab.values)
               NavigationDestination(
@@ -137,26 +168,14 @@ class _MobileLayout extends ConsumerWidget {
           ],
         ),
       );
-    return Scaffold(
-      // 見守りの時間の帯 (D-307)。
-      // 畳まれた stick FOW があれば、そのぶん中身を縮める (D-397)。
-      body: Stack(fit: StackFit.expand, children: [
-        Column(children: [const ChildSafeWindowBanner(), Expanded(child: FowStickPadding(manager: ref.watch(overlayManagerProvider), child: shell))]),
-        if (extra != null) Positioned.fill(child: ColoredBox(color: scheme.surface, child: ExtraColumnView(column: extra))),
-      ]),
-      bottomNavigationBar: AnimatedSize(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-        alignment: Alignment.topCenter,
-        child: footerHidden ? const SizedBox(width: double.infinity) : footer,
-      ),
-    );
   }
 }
 
-/// Nav glyphs: AsTell uses the brand mark (特殊なコンポーネント置き場), the rest
-/// Material icons until the RASQ icon font lands.
-Widget _navIcon(RasqNavTab t, {required bool selected}) => t == RasqNavTab.vc ? RasqAsTellIcon(size: 26, selected: selected) : Icon(selected ? t.selectedIcon : t.icon);
+Widget _navIcon(RasqNavTab tab, {required bool selected}) => switch (tab) {
+      RasqNavTab.search => const RasqSearchIcon(),
+      RasqNavTab.vc => RasqAsTellIcon(size: 26, selected: selected),
+      _ => Icon(selected ? tab.selectedIcon : tab.icon),
+    };
 
 /// 下のタブの長押し (ユーザー指定 2026-11-23「フッターメニューを長押しした時に FOW メニュー(ヘッダーなしのボタン付き FOW)」):
 /// ボタンにつながった、見出しの無い FOW の選択肢。
@@ -261,8 +280,8 @@ class _TabletLayout extends ConsumerWidget {
     final extra = ref.watch(extraColumnProvider);
     return Scaffold(
       body: LayoutBuilder(builder: (context, constraints) {
-        final extraWidth = extra == null ? 0.0 : extraColumnWidth(constraints.maxWidth - 72);
-        final split = splitColumns(constraints.maxWidth - 72 - extraWidth, layout);
+        final extraWidth = extra == null ? 0.0 : extraColumnWidth(constraints.maxWidth - rasqNavRailWidth);
+        final split = splitColumns(constraints.maxWidth - rasqNavRailWidth - extraWidth, layout);
         final col2Width = occupied ? split.small : split.large;
         // 0 から広げる(第2カラムが縮むのと同じ速さ。合わせて広がるので、途中で並びがはみ出さない)。
         Widget extraPane(ExtraColumn e) => TweenAnimationBuilder<double>(
@@ -278,53 +297,20 @@ class _TabletLayout extends ConsumerWidget {
               ),
             );
         return RasqRailScope(child: Row(children: [
-          // Sidebar rail (何も開いてない時はサイドバー).
-          Container(
-            width: 72,
-            // 中身(送れるレール)の背が低くても、レールは上から下まで(枠線)、中身は上に寄せる。
-            alignment: Alignment.topCenter,
-            decoration: BoxDecoration(border: Border(right: BorderSide(color: scheme.outlineVariant))),
-            child: SafeArea(
-              // 背の低い画面(横向きのスマホなど)では、レールの中を送る。
-              child: SingleChildScrollView(
-                child: Column(children: [
-                  // ホーム / 通知のヘッダーの左のアイコンは、幅の広い画面ではレールの一番上へ (D-429 → D-435)。
-                  // 下端だと誤って押しにくいが、狭い画面(ヘッダーの左上)から急に離れた所へ移って見失うので、左上のまま。
-                  const SizedBox(height: RasqSpacing.md),
-                  RasqHeaderAvatarButton(
-                    key: const ValueKey('rail.avatar'),
-                    me: ref.watch(bundleViewProvider) ? ref.watch(rasqAccountProvider) : ref.watch(currentUserProvider),
-                    // ホームのヘッダーをしまっている間(ホームを見ているとき)は、押すとヘッダーを戻す (D-437。浮かべたアイコンの代わり)。
-                    // 通知 / DM のヘッダーも同じ (D-609 / D-610)。
-                    onTap: () {
-                      final tab = RasqNavTab.values[shell.currentIndex];
-                      final area = switch (tab) { RasqNavTab.notifications => notificationsHeaderArea, RasqNavTab.dm => dmHeaderArea, _ => null };
-                      if (tab == RasqNavTab.home && ref.read(homeHeaderCollapsedProvider)) {
-                        setHomeHeaderCollapsed(ref, false);
-                      } else if (area != null && ref.read(headerCollapsedProvider(area))) {
-                        setHeaderCollapsed(ref, area, false);
-                      } else {
-                        RasqShell.openSidebar(context, ref);
-                      }
-                    },
-                  ),
-                  // アイコンとタブの間、タブどうしの間を広く取って、押し間違えにくくする。
-                  const SizedBox(height: RasqSpacing.xl),
-                  for (final t in RasqNavTab.values)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: RasqSpacing.sm),
-                      child: IconButton(
-                        tooltip: _tabBlocked(ref, t) ?? t.label,
-                        isSelected: shell.currentIndex == t.index,
-                        onPressed: () => _goTab(ref, shell, t.index),
-                        // 横付き(レール)でも長押しのメニュー (2026-11-23)。
-                        icon: _greyed(_tabBlocked(ref, t) != null, _LongPressable(tab: t, child: RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: false)))),
-                        selectedIcon: _LongPressable(tab: t, child: RasqNavBadge(tab: t, blocked: _tabBlocked(ref, t) != null, child: _navIcon(t, selected: true))),
-                      ),
-                    ),
-                ]),
-              ),
-            ),
+          RasqNavRail(
+            selectedIndex: shell.currentIndex,
+            onSelected: (i) => _goTab(ref, shell, i),
+            onAvatarPressed: () {
+              final tab = RasqNavTab.values[shell.currentIndex];
+              final area = switch (tab) { RasqNavTab.notifications => notificationsHeaderArea, RasqNavTab.dm => dmHeaderArea, _ => null };
+              if (tab == RasqNavTab.home && ref.read(homeHeaderCollapsedProvider)) {
+                setHomeHeaderCollapsed(ref, false);
+              } else if (area != null && ref.read(headerCollapsedProvider(area))) {
+                setHeaderCollapsed(ref, area, false);
+              } else {
+                RasqShell.openSidebar(context, ref);
+              }
+            },
           ),
           PagePaneWidth(
             width: col2Width,
@@ -366,6 +352,51 @@ class _TabletLayout extends ConsumerWidget {
           if (extra != null && extra.afterColumn != 0) extraPane(extra),
         ]));
       }),
+    );
+  }
+}
+
+
+/// 幅の広い画面に置くアプリ共通のナビゲーション。
+class RasqNavRail extends ConsumerWidget {
+  const RasqNavRail({super.key, required this.selectedIndex, required this.onSelected, this.onAvatarPressed});
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final VoidCallback? onAvatarPressed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const ValueKey('shell.rail'),
+      width: rasqNavRailWidth,
+      alignment: Alignment.topCenter,
+      decoration: BoxDecoration(border: Border(right: BorderSide(color: scheme.outlineVariant))),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(children: [
+            const SizedBox(height: RasqSpacing.md),
+            RasqHeaderAvatarButton(
+              key: const ValueKey('rail.avatar'),
+              me: ref.watch(bundleViewProvider) ? ref.watch(rasqAccountProvider) : ref.watch(currentUserProvider),
+              onTap: onAvatarPressed ?? () => RasqShell.openSidebar(context, ref),
+            ),
+            const SizedBox(height: RasqSpacing.xl),
+            for (final tab in RasqNavTab.values)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: RasqSpacing.sm),
+                child: IconButton(
+                  tooltip: _tabBlocked(ref, tab) ?? tab.label,
+                  isSelected: selectedIndex == tab.index,
+                  onPressed: () => _selectTab(ref, tab, onSelected),
+                  icon: _greyed(_tabBlocked(ref, tab) != null, _LongPressable(tab: tab, child: RasqNavBadge(tab: tab, blocked: _tabBlocked(ref, tab) != null, child: _navIcon(tab, selected: false)))),
+                  selectedIcon: _LongPressable(tab: tab, child: RasqNavBadge(tab: tab, blocked: _tabBlocked(ref, tab) != null, child: _navIcon(tab, selected: true))),
+                ),
+              ),
+          ]),
+        ),
+      ),
     );
   }
 }

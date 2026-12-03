@@ -13,9 +13,9 @@ import '../../app/router.dart' show Routes;
 import '../../shell/column_layout.dart';
 import '../../shell/headers.dart';
 import '../../shell/pane_swipe_back.dart';
-import '../../shell/sidebar.dart';
+import '../../shell/nav.dart';
+import '../../shell/rasq_shell.dart' show RasqNavFooter, RasqNavRail;
 import '../../shell/third_column.dart' show PaneScope;
-import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../rai/rai_overlay.dart' show showRai;
 import '../rai/rai_providers.dart';
 import '../rai/rai_reference.dart' show RaiHit, RaiOperation;
@@ -233,16 +233,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 /// 設定の URL と戻り履歴は通常の Navigator に任せる。横幅が足りるときだけ
 /// 同じ Navigator の左に設定一覧を置くので、一覧の検索とスクロールが保たれる。
 class SettingsNavigationShell extends ConsumerWidget {
-  const SettingsNavigationShell({super.key, required this.location, required this.child});
+  const SettingsNavigationShell({
+    super.key,
+    required this.location,
+    required this.tabIndex,
+    required this.onTabSelected,
+    required this.child,
+  });
 
   final Uri location;
+  final int tabIndex;
+  final ValueChanged<int> onTabSelected;
   final Widget child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(settingsNavigationVisibleProvider)) return child;
     final manager = ref.watch(overlayManagerProvider);
-    if (ref.watch(childGateProvider).locked) return child;
-    void openSidebar() => unawaited(RasqSidebar.open(manager));
 
     final hasDetail = location.path != Routes.settings;
     final router = GoRouter.of(context);
@@ -256,22 +263,25 @@ class SettingsNavigationShell extends ConsumerWidget {
       child: LayoutBuilder(builder: (context, constraints) {
         final wide = constraints.maxWidth >= RasqSizes.tabletBreakpoint;
         final navigation = _SettingsPaneLayout(wide: wide, child: child);
-        if (!wide) return PageSidebarScope(onOpen: openSidebar, child: navigation);
-        final split = splitColumns(constraints.maxWidth, ref.watch(columnLayoutProvider));
+        if (!wide) {
+          return Scaffold(
+            body: FowStickPadding(manager: manager, child: navigation),
+            bottomNavigationBar: RasqNavFooter(selectedIndex: tabIndex, onSelected: onTabSelected),
+          );
+        }
+        final split = splitColumns(constraints.maxWidth - rasqNavRailWidth, ref.watch(columnLayoutProvider));
         return Scaffold(
           body: Row(key: const ValueKey('settings.columns'), children: [
+            RasqNavRail(selectedIndex: tabIndex, onSelected: onTabSelected),
             PagePaneWidth(
               key: const ValueKey('settings.listPane'),
-              width: hasDetail ? split.small : split.large,
+              width: split.small,
               child: FowStickPadding(
                 manager: manager,
                 child: PaneSwipeBack(
                   canBack: () => !hasDetail && canBack(),
                   onBack: goBack,
-                  child: PageSidebarScope(
-                    onOpen: openSidebar,
-                    child: SettingsScreen(activeLocation: location.toString()),
-                  ),
+                  child: SettingsScreen(activeLocation: location.toString()),
                 ),
               ),
             ),

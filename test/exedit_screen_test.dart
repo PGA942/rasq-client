@@ -153,7 +153,15 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(ExEditScreen)));
     await tester.runAsync(() => container.read(raiReferenceProvider.future));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('exedit.rai')));
+    final raiButton = find.byKey(const ValueKey('exedit.rai'));
+    expect(
+      find.descendant(of: raiButton, matching: find.byWidgetPredicate(
+        (widget) => widget is Image && widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName == 'assets/images/rai_icon.png',
+      )),
+      findsOneWidget,
+    );
+    await tester.tap(raiButton);
     await tester.pumpAndSettle();
     llm.replies.addAll([
       'ExEditで編集中の動画を移動する',

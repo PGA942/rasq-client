@@ -343,6 +343,7 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 /// Navigator under [AppOverlayRoot]; full-screen pages push here.
 final _appNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'app');
 final _settingsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'settings');
+final _tabsKey = GlobalKey<StatefulNavigationShellState>(debugLabel: 'tabs');
 
 /// `post/:id` — thread screen, nested under each tab so the global nav stays.
 GoRoute get _postRoute => GoRoute(
@@ -483,6 +484,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) => AppOverlayRoot(child: child),
         routes: [
           StatefulShellRoute.indexedStack(
+            key: _tabsKey,
             builder: (context, state, navigationShell) => RasqShell(navigationShell: navigationShell),
             branches: [
               StatefulShellBranch(routes: [
@@ -524,7 +526,19 @@ final routerProvider = Provider<GoRouter>((ref) {
           // still below the OverlayHost.
           ShellRoute(
             navigatorKey: _settingsNavigatorKey,
-            builder: (_, state, child) => SettingsNavigationShell(location: state.uri, child: child),
+            builder: (context, state, child) => SettingsNavigationShell(
+              location: state.uri,
+              tabIndex: _tabsKey.currentState?.currentIndex ?? RasqNavTab.home.index,
+              onTabSelected: (index) {
+                final tabs = _tabsKey.currentState;
+                if (tabs == null) {
+                  context.go(RasqNavTab.values[index].path);
+                } else {
+                  tabs.goBranch(index);
+                }
+              },
+              child: child,
+            ),
             routes: [
               GoRoute(path: Routes.settings, builder: (_, _) => const SettingsLandingScreen(), routes: [
                 GoRoute(path: 'mute-block', builder: (_, s) => MuteBlockScreen(notifications: s.uri.queryParameters['mute'] == 'notifications')),

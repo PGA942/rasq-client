@@ -2001,7 +2001,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
         ];
       // 投稿のプレビュー (2026-11-26)。
       case 'preview':
-        return [Builder(builder: (bctx) => RasqActionButton.icon(key: const ValueKey('composer.preview'), icon: Icons.visibility_outlined, tooltip: context.l10n.composePreview, onTap: () => _openPreview(bctx)))];
+        return [Builder(builder: (bctx) => RasqActionButton.icon(key: const ValueKey('composer.preview'), icon: Icons.branding_watermark_outlined, tooltip: context.l10n.composePreview, onTap: () => _openPreview(bctx)))];
       // 投稿オプション (D-052: ヘッダーからツールバーへ移動)。RASQ の返信は公開範囲 / 受け入れを送らないので出さない
       // (D-421。Swing のスレッドへの返信は、Swing を見られる人だけに決まっている)。
       // 選べる公開範囲は投稿先の SNS に合わせる (#8。Bluesky は公開だけ)。
@@ -2066,7 +2066,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
         cancelText: context.l10n.composePreviewClose,
         columnIndex: _column,
         anchor: anchor,
-        tether: anchor == null ? null : const FowTether(anchorChild: Icon(Icons.visibility_outlined, size: 20), preferredSide: TetherSide.above, width: 420, fitContent: true),
+        tether: anchor == null ? null : const FowTether(anchorChild: Icon(Icons.branding_watermark_outlined, size: 20), preferredSide: TetherSide.above, width: 420, fitContent: true),
         initialHeightFactor: 0.5,
       ),
       builder: (ctx, _) => SingleChildScrollView(

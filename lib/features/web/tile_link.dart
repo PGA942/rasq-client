@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:plugin_runtime/plugin_runtime.dart' show WasmSnsPlugin;
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
@@ -15,10 +17,12 @@ import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../post/open_link.dart' show externalUrlLauncherProvider;
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../vc/astell_post_share.dart' show parseSnsPostUrl;
-import 'web_column.dart';
-import 'web_login_store.dart';
 
 const tileLinkSettingsArea = 'appearance.tileLinks';
+
+final inAppBrowserLauncherProvider = Provider<Future<bool> Function(Uri)>((ref) {
+  return (url) => launchUrl(url, mode: LaunchMode.inAppBrowserView);
+});
 
 enum TileLinkKind {
   account('accountTap'),
@@ -205,22 +209,17 @@ class TileLink {
   }
 
   bool _canBrowse(ProviderContainer container) =>
-      url?.isScheme('https') == true &&
-      container.read(webColumnWebViewSupportedProvider) &&
-      container.read(childGateProvider).searchAllowed('web');
+      url != null && container.read(childGateProvider).searchAllowed('web');
 
-  void _browse(BuildContext context) {
-    final web = url!;
-    context.pushWebColumn(
-      WebColumnSession(
-        pluginId: 'rasq.tileLink:${web.host}',
-        pluginName: 'RASQ',
-        surface: 'tileLink',
-        hosts: {web.host},
-        initialUrl: web,
-        store: WebLoginStore.app,
-      ),
-    );
+  Future<void> _browse(ProviderContainer container) async {
+    final launch = container.read(inAppBrowserLauncherProvider);
+    final external = container.read(externalUrlLauncherProvider);
+    try {
+      if (await launch(url!)) return;
+    } on PlatformException {
+      // アプリ内ブラウザーを開けなければ外部ブラウザーへ。
+    }
+    await external(url!);
   }
 
   Future<void> open(BuildContext context) async {
@@ -240,7 +239,7 @@ class TileLink {
         direct ?? (account == null ? null : await _lookup(container, account));
     if (!context.mounted) return;
     if (native != null) return native(context);
-    if (preference != 'web' && _canBrowse(container)) return _browse(context);
+    if (preference != 'web' && _canBrowse(container)) return _browse(container);
     if (url != null) return external(url!);
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(content: Text(context.l10n.profilePageTileNoDestination)),
@@ -276,7 +275,7 @@ class TileLink {
             accounts: _accounts(container),
             check: (account) => _lookup(container, account),
             onPick: (open) => handle.close(result: open),
-            browse: _canBrowse(container) ? _browse : null,
+            browse: _canBrowse(container) ? (_) => _browse(container) : null,
             external: url == null
                 ? null
                 : (_) {
