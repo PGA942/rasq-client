@@ -6067,6 +6067,18 @@ abstract class AppLocalizations {
   /// **'デモを再生'**
   String get customPluginDemoPlay;
 
+  /// No description provided for @customPluginDemoReturnSettings.
+  ///
+  /// In ja, this message translates to:
+  /// **'設定へ戻る'**
+  String get customPluginDemoReturnSettings;
+
+  /// No description provided for @customPluginDemoConnectionFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'デモを開始できません。ダミーSNSの接続先を確認してください。'**
+  String get customPluginDemoConnectionFailed;
+
   /// No description provided for @customPluginDemoStart.
   ///
   /// In ja, this message translates to:

@@ -5,7 +5,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:rasq_design/rasq_design.dart' show registerRasqBrandLicenses;
 import 'package:sns_misskey/sns_misskey.dart';
 
-import 'app/app.dart';
+import 'app/app_host.dart';
 import 'app/error_journal.dart';
 import 'app/share_in.dart' show installShareInListener;
 import 'backend/oauth_return.dart' show installOAuthReturnListener;
@@ -44,7 +44,7 @@ Future<void> main() async {
   runApp(ProviderScope(
     // 端末だけの実装(端末内モデルなど)。Web 版では空 (D-295)。
     overrides: deviceOverrides(),
-    child: const RasqApp(),
+    child: const RasqAppHost(),
   ));
 }
 

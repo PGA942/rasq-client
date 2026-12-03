@@ -954,6 +954,8 @@
   "customProfileChangeFailed": "无法更改：{error}",
   "customSearchStore": "在商店中查找",
   "customPluginDemoPlay": "播放演示",
+  "customPluginDemoReturnSettings": "返回设置",
+  "customPluginDemoConnectionFailed": "无法启动演示。请检查演示 SNS 的连接地址。",
   "customPluginDemoStart": "开始演示",
   "customPluginDemoNoSns": "没有可用的 SNS 插件",
   "customPluginsTitle": "自定义插件",

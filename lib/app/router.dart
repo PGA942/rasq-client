@@ -107,6 +107,7 @@ import '../shell/nav.dart' show RasqNavTab;
 import '../shell/rasq_shell.dart';
 import '../shell/scroll_to_top.dart' show ScrollToTopScope;
 import 'providers.dart';
+import 'recording_mode.dart';
 import 'rasq_links.dart';
 import '../features/theme/tag_themes/community_tag_screen.dart';
 import '../features/settings/rasq_key_screen.dart';
@@ -339,13 +340,6 @@ abstract final class Routes {
   static String storePluginReviews(String id) => '/store/plugin/${Uri.encodeComponent(id)}/reviews';
 }
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
-
-/// Navigator under [AppOverlayRoot]; full-screen pages push here.
-final _appNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'app');
-final _settingsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'settings');
-final _tabsKey = GlobalKey<StatefulNavigationShellState>(debugLabel: 'tabs');
-
 /// `post/:id` — thread screen, nested under each tab so the global nav stays.
 GoRoute get _postRoute => GoRoute(
       path: 'post/:id',
@@ -427,6 +421,12 @@ class _RouterRefresh extends ChangeNotifier {
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+  // Navigator under [AppOverlayRoot]; full-screen pages push here.
+  final appNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'app');
+  final settingsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'settings');
+  final tabsKey = GlobalKey<StatefulNavigationShellState>(debugLabel: 'tabs');
   final refresh = _RouterRefresh();
   ref.listen(sessionsProvider, (_, _) => refresh.refresh());
   ref.listen(rasqAccountsProvider, (_, _) => refresh.refresh());
@@ -436,9 +436,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(childGateProvider, (_, _) => refresh.refresh());
   ref.onDispose(refresh.dispose);
 
-  return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: Routes.home,
+    overridePlatformDefaultLocation: ref.watch(recordingModeProvider),
     refreshListenable: refresh,
     redirect: (context, state) {
       // 外から来たリンク (D-309): Android / iOS はリンクの全体(`rasq://child-safe/pair?code=…`)を場所として渡してくる。
@@ -481,11 +482,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       ShellRoute(
-        navigatorKey: _appNavigatorKey,
+        navigatorKey: appNavigatorKey,
         builder: (context, state, child) => AppOverlayRoot(child: child),
         routes: [
           StatefulShellRoute.indexedStack(
-            key: _tabsKey,
+            key: tabsKey,
             builder: (context, state, navigationShell) => RasqShell(navigationShell: navigationShell),
             branches: [
               StatefulShellBranch(routes: [
@@ -526,12 +527,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           // Full-screen pages above the tab shell (ページヘッダー: 戻る＋タイトル＋…),
           // still below the OverlayHost.
           ShellRoute(
-            navigatorKey: _settingsNavigatorKey,
+            navigatorKey: settingsNavigatorKey,
             builder: (context, state, child) => SettingsNavigationShell(
               location: state.uri,
-              tabIndex: _tabsKey.currentState?.currentIndex ?? RasqNavTab.home.index,
+              tabIndex: tabsKey.currentState?.currentIndex ?? RasqNavTab.home.index,
               onTabSelected: (index) {
-                final tabs = _tabsKey.currentState;
+                final tabs = tabsKey.currentState;
                 if (tabs == null) {
                   context.go(RasqNavTab.values[index].path);
                 } else {
@@ -582,58 +583,58 @@ final routerProvider = Provider<GoRouter>((ref) {
               ]),
             ],
           ),
-          GoRoute(path: '/rasq-post/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqPostScreen(postId: s.pathParameters['id']!)),
-          GoRoute(path: '/rasq-post/:id/reactions', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqReactionsScreen(postId: s.pathParameters['id']!)),
-          GoRoute(path: '/rasq/:handle', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!, fromSns: s.uri.queryParameters['from'])),
-          GoRoute(path: '/rasq-collections/:ref', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqCollectionScreen(idOrCode: s.pathParameters['ref']!)),
-          GoRoute(path: Routes.profileEdit, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ProfileEditScreen()),
-          GoRoute(path: Routes.rai, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RaiHomeScreen(ask: s.uri.queryParameters['ask'] == '1',
+          GoRoute(path: '/rasq-post/:id', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqPostScreen(postId: s.pathParameters['id']!)),
+          GoRoute(path: '/rasq-post/:id/reactions', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqReactionsScreen(postId: s.pathParameters['id']!)),
+          GoRoute(path: '/rasq/:handle', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!, fromSns: s.uri.queryParameters['from'])),
+          GoRoute(path: '/rasq-collections/:ref', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqCollectionScreen(idOrCode: s.pathParameters['ref']!)),
+          GoRoute(path: Routes.profileEdit, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ProfileEditScreen()),
+          GoRoute(path: Routes.rai, parentNavigatorKey: appNavigatorKey, builder: (_, s) => RaiHomeScreen(ask: s.uri.queryParameters['ask'] == '1',
             mode: s.uri.queryParameters['mode'] == 'instruction' ? RaiMode.instruction : RaiMode.assistant,
             launch: s.extra is RaiLaunch ? s.extra as RaiLaunch : switch (s.uri.queryParameters['text']) {
               final String t when t.isNotEmpty && t.length <= raiRedirectLimit => RaiLaunch(t), _ => null,
             }), routes: [
-            GoRoute(path: 'achievements', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const RaiAchievementsScreen()),
+            GoRoute(path: 'achievements', parentNavigatorKey: appNavigatorKey, builder: (_, _) => const RaiAchievementsScreen()),
           ]),
-          GoRoute(path: Routes.bookmarks, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const BookmarksScreen()),
-          GoRoute(path: Routes.devicePlans, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DevicePlansScreen()),
+          GoRoute(path: Routes.bookmarks, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const BookmarksScreen()),
+          GoRoute(path: Routes.devicePlans, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const DevicePlansScreen()),
           // タブ外(リスト/クリップ/設定などアプリ直下のページ)から開く
           // 投稿/ユーザー/トレンドの複製ルート (D-038)。タブ配下の同ルートを
           // タブ外から push すると StatefulShellRoute のページキーが二重に
           // なって `!keyReservation.contains(key)` で落ちるため、こちらへ。
-          GoRoute(path: '/post/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => PostDetailScreen(postId: s.pathParameters['id']!, initial: s.extra is Post ? s.extra as Post : null), routes: [
-            GoRoute(path: 'reactions', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => ReactionsScreen(postId: s.pathParameters['id']!, initial: s.extra is Post ? s.extra as Post : null)),
+          GoRoute(path: '/post/:id', parentNavigatorKey: appNavigatorKey, builder: (_, s) => PostDetailScreen(postId: s.pathParameters['id']!, initial: s.extra is Post ? s.extra as Post : null), routes: [
+            GoRoute(path: 'reactions', parentNavigatorKey: appNavigatorKey, builder: (_, s) => ReactionsScreen(postId: s.pathParameters['id']!, initial: s.extra is Post ? s.extra as Post : null)),
           ]),
-          GoRoute(path: '/user/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => UserPageScreen(userId: s.pathParameters['id']!, initial: s.extra is UserSummary ? s.extra as UserSummary : null, account: s.uri.queryParameters['account']), routes: [
+          GoRoute(path: '/user/:id', parentNavigatorKey: appNavigatorKey, builder: (_, s) => UserPageScreen(userId: s.pathParameters['id']!, initial: s.extra is UserSummary ? s.extra as UserSummary : null, account: s.uri.queryParameters['account']), routes: [
             GoRoute(
               path: 'follows',
-              parentNavigatorKey: _appNavigatorKey,
+              parentNavigatorKey: appNavigatorKey,
               builder: (_, s) => FollowsScreen(userId: s.pathParameters['id']!, initialFollowers: s.uri.queryParameters['tab'] == 'followers', user: s.extra is UserSummary ? s.extra as UserSummary : null, account: s.uri.queryParameters['account']),
             ),
           ]),
           GoRoute(
             path: Routes.openLink,
-            parentNavigatorKey: _appNavigatorKey,
+            parentNavigatorKey: appNavigatorKey,
             builder: (_, s) => OpenLinkScreen(key: ValueKey(s.uri.fragment), fragment: s.uri.fragment),
           ),
-          GoRoute(path: '/trend/:tag', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => TrendScreen(tag: s.pathParameters['tag']!, account: s.uri.queryParameters['account'])),
+          GoRoute(path: '/trend/:tag', parentNavigatorKey: appNavigatorKey, builder: (_, s) => TrendScreen(tag: s.pathParameters['tag']!, account: s.uri.queryParameters['account'])),
           // ノードプログラミング (D-090): TL/トレンド/投稿先のカスタマイズ。
-          GoRoute(path: '/nodes/:scope', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => NodeEditorScreen(scope: Uri.decodeComponent(s.pathParameters['scope']!))),
+          GoRoute(path: '/nodes/:scope', parentNavigatorKey: appNavigatorKey, builder: (_, s) => NodeEditorScreen(scope: Uri.decodeComponent(s.pathParameters['scope']!))),
           // TL カスタマイズの簡略版 (D-121): コンポーネント積み → グラフに
           // コンパイル。TL の歯車はこちらへ(キャンバスは一旦無効化)。
-          GoRoute(path: '/tlconfig/:scope', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => TimelineConfigScreen(scope: Uri.decodeComponent(s.pathParameters['scope']!))),
+          GoRoute(path: '/tlconfig/:scope', parentNavigatorKey: appNavigatorKey, builder: (_, s) => TimelineConfigScreen(scope: Uri.decodeComponent(s.pathParameters['scope']!))),
           // 投稿先のカスタマイズ (D-126): 完全に別ページ(戻るで 1 つ前へ)。
-          GoRoute(path: Routes.composerConfig, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ComposerConfigScreen()),
-          GoRoute(path: '/clips/detail', parentNavigatorKey: _appNavigatorKey, builder: (_, state) => ClipTimelineScreen(clip: state.extra! as ClipInfo)),
-          GoRoute(path: Routes.relationalEvent, parentNavigatorKey: _appNavigatorKey, builder: (_, state) => RelationalEventScreen(event: state.extra! as ConversationEvent)),
-          GoRoute(path: Routes.webColumn, parentNavigatorKey: _appNavigatorKey, builder: (_, state) => WebColumnScreen(session: state.extra! as WebColumnSession)),
-          GoRoute(path: '/feeds/:uri', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => FeedTimelineScreen(uri: Uri.decodeComponent(s.pathParameters['uri']!), info: s.extra is FeedInfo ? s.extra as FeedInfo : null)),
-          GoRoute(path: Routes.lists, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ListsScreen(), routes: [
-            GoRoute(path: 'import', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ListImportScreen()),
-            GoRoute(path: ':id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => ListDetailScreen(listId: s.pathParameters['id']!, info: s.extra is UserListInfo ? s.extra as UserListInfo : null)),
+          GoRoute(path: Routes.composerConfig, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ComposerConfigScreen()),
+          GoRoute(path: '/clips/detail', parentNavigatorKey: appNavigatorKey, builder: (_, state) => ClipTimelineScreen(clip: state.extra! as ClipInfo)),
+          GoRoute(path: Routes.relationalEvent, parentNavigatorKey: appNavigatorKey, builder: (_, state) => RelationalEventScreen(event: state.extra! as ConversationEvent)),
+          GoRoute(path: Routes.webColumn, parentNavigatorKey: appNavigatorKey, builder: (_, state) => WebColumnScreen(session: state.extra! as WebColumnSession)),
+          GoRoute(path: '/feeds/:uri', parentNavigatorKey: appNavigatorKey, builder: (_, s) => FeedTimelineScreen(uri: Uri.decodeComponent(s.pathParameters['uri']!), info: s.extra is FeedInfo ? s.extra as FeedInfo : null)),
+          GoRoute(path: Routes.lists, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ListsScreen(), routes: [
+            GoRoute(path: 'import', parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ListImportScreen()),
+            GoRoute(path: ':id', parentNavigatorKey: appNavigatorKey, builder: (_, s) => ListDetailScreen(listId: s.pathParameters['id']!, info: s.extra is UserListInfo ? s.extra as UserListInfo : null)),
           ]),
           GoRoute(
             path: Routes.viewer,
-            parentNavigatorKey: _appNavigatorKey,
+            parentNavigatorKey: appNavigatorKey,
             pageBuilder: (_, s) {
               // 並び付き (D-565: 投稿をまたいでスワイプ) / 投稿と番号だけ(これまでの形)。
               final x = switch (s.extra) {
@@ -646,7 +647,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.imageViewer,
-            parentNavigatorKey: _appNavigatorKey,
+            parentNavigatorKey: appNavigatorKey,
             pageBuilder: (_, s) {
               final x = s.extra as ({Uri url, String? title});
               return CustomTransitionPage(child: ProfileImageViewerScreen(url: x.url, title: x.title), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child));
@@ -655,115 +656,117 @@ final routerProvider = Provider<GoRouter>((ref) {
           // 添付の加工 (D-173): pro_image_editor(基本)→ プラグインへバイパス。
           GoRoute(
             path: Routes.mediaEditorPro,
-            parentNavigatorKey: _appNavigatorKey,
+            parentNavigatorKey: appNavigatorKey,
             pageBuilder: (_, s) => CustomTransitionPage(child: ProMediaEditorScreen(args: s.extra! as ProMediaEditorArgs), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child)),
           ),
-          GoRoute(path: Routes.exEdit, parentNavigatorKey: _appNavigatorKey, builder: (_, s) {
+          GoRoute(path: Routes.exEdit, parentNavigatorKey: appNavigatorKey, builder: (_, s) {
             final a = s.extra as ExEditArgs?;
             return ExEditScreen(bytes: a?.bytes, name: a?.name ?? 'video.mp4', project: a?.project, deferExport: a?.defer ?? false, importLayers: a?.layers ?? const [], importReference: a?.reference, importOverlay: a?.overlay, backToEditor: a?.backToEditor ?? false);
           }),
-          GoRoute(path: Routes.catalog, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const CatalogScreen()),
+          GoRoute(path: Routes.catalog, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const CatalogScreen()),
           // プラグインストア (M4 / D-120)。
-          GoRoute(path: Routes.store, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const StoreHomeScreen()),
-          GoRoute(path: Routes.storeInstalled, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const InstalledPluginsScreen()),
-          GoRoute(path: Routes.storeManage, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const StoreManageScreen()),
-          GoRoute(path: Routes.storeUpdateSettings, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const PluginUpdateSettingsScreen()),
-          GoRoute(path: Routes.storeUpdateLog, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const PluginUpdateLogScreen()),
-          GoRoute(path: '/store/manage/versions/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => PluginVersionsScreen(pluginId: s.pathParameters['id']!)),
-          GoRoute(path: Routes.customPlugins, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const CustomPluginsScreen()),
-          GoRoute(path: pluginDemoLocation, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const PluginDemoScreen()),
-          GoRoute(path: snsPluginDemoLocation, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => PluginDemoScreen(sns: true, snsPluginId: s.uri.queryParameters['plugin'])),
+          GoRoute(path: Routes.store, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const StoreHomeScreen()),
+          GoRoute(path: Routes.storeInstalled, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const InstalledPluginsScreen()),
+          GoRoute(path: Routes.storeManage, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const StoreManageScreen()),
+          GoRoute(path: Routes.storeUpdateSettings, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const PluginUpdateSettingsScreen()),
+          GoRoute(path: Routes.storeUpdateLog, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const PluginUpdateLogScreen()),
+          GoRoute(path: '/store/manage/versions/:id', parentNavigatorKey: appNavigatorKey, builder: (_, s) => PluginVersionsScreen(pluginId: s.pathParameters['id']!)),
+          GoRoute(path: Routes.customPlugins, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const CustomPluginsScreen()),
+          GoRoute(path: pluginDemoLocation, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const PluginDemoScreen()),
+          GoRoute(path: snsPluginDemoLocation, parentNavigatorKey: appNavigatorKey, builder: (_, s) => PluginDemoScreen(sns: true, snsPluginId: s.uri.queryParameters['plugin'])),
           GoRoute(
               path: '/custom/page/:id',
-              parentNavigatorKey: _appNavigatorKey,
+              parentNavigatorKey: appNavigatorKey,
               // 入れ物を取る関数などを持つ引数は extra で(RASQ のページの自作プラグイン、D-446)。
               builder: (_, s) => CustomPageScreen(key: ValueKey(s.uri.toString()), args: s.extra is CustomPageArgs ? s.extra as CustomPageArgs : CustomPageArgs.fromState(Uri.decodeComponent(s.pathParameters['id']!), s.uri.queryParameters))),
-          GoRoute(path: '/swing', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => SwingViewerScreen(startAuthor: s.uri.queryParameters['author'], mine: s.uri.queryParameters['mine'] == '1')),
-          GoRoute(path: Routes.swingNew, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => SwingComposerScreen(draft: s.extra is SwingDraft ? s.extra as SwingDraft : null)),
-          GoRoute(path: '/custom/invite/:code', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => CustomInviteScreen(code: Uri.decodeComponent(s.pathParameters['code']!))),
-          GoRoute(path: '/astell/:ref', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => AstellOpenScreen(roomRef: s.pathParameters['ref']!)),
+          GoRoute(path: '/swing', parentNavigatorKey: appNavigatorKey, builder: (_, s) => SwingViewerScreen(startAuthor: s.uri.queryParameters['author'], mine: s.uri.queryParameters['mine'] == '1')),
+          GoRoute(path: Routes.swingNew, parentNavigatorKey: appNavigatorKey, builder: (_, s) => SwingComposerScreen(draft: s.extra is SwingDraft ? s.extra as SwingDraft : null)),
+          GoRoute(path: '/custom/invite/:code', parentNavigatorKey: appNavigatorKey, builder: (_, s) => CustomInviteScreen(code: Uri.decodeComponent(s.pathParameters['code']!))),
+          GoRoute(path: '/astell/:ref', parentNavigatorKey: appNavigatorKey, builder: (_, s) => AstellOpenScreen(roomRef: s.pathParameters['ref']!)),
           GoRoute(
               path: '/rasq-page/:handle/:id',
-              parentNavigatorKey: _appNavigatorKey,
+              parentNavigatorKey: appNavigatorKey,
               builder: (_, s) => RasqMdPageScreen(handle: Uri.decodeComponent(s.pathParameters['handle']!), id: Uri.decodeComponent(s.pathParameters['id']!), isMine: s.uri.queryParameters['mine'] == '1')),
           GoRoute(
               path: '/rasq-page-edit/:id',
-              parentNavigatorKey: _appNavigatorKey,
+              parentNavigatorKey: appNavigatorKey,
               builder: (_, s) => RasqMdPageEditorScreen(id: Uri.decodeComponent(s.pathParameters['id']!), published: s.extra is RasqMdPage ? s.extra as RasqMdPage : null)),
-          GoRoute(path: '/store/search', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => StoreSearchScreen(initialQuery: s.uri.queryParameters['q'] ?? '')),
+          GoRoute(path: '/store/search', parentNavigatorKey: appNavigatorKey, builder: (_, s) => StoreSearchScreen(initialQuery: s.uri.queryParameters['q'] ?? '')),
           GoRoute(
               path: '/store/installed/:id',
-              parentNavigatorKey: _appNavigatorKey,
+              parentNavigatorKey: appNavigatorKey,
               builder: (_, s) => InstalledPluginScreen(pluginId: Uri.decodeComponent(s.pathParameters['id']!))),
           GoRoute(
               path: '/store/plugin/:id',
-              parentNavigatorKey: _appNavigatorKey,
+              parentNavigatorKey: appNavigatorKey,
               builder: (_, s) => PluginPageScreen(pluginId: Uri.decodeComponent(s.pathParameters['id']!))),
           GoRoute(
               path: '/store/plugin/:id/reviews',
-              parentNavigatorKey: _appNavigatorKey,
+              parentNavigatorKey: appNavigatorKey,
               builder: (_, s) => ReviewTimelineScreen(pluginId: Uri.decodeComponent(s.pathParameters['id']!))),
-          GoRoute(path: Routes.wasmDev, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => WasmPluginScreen(initialUrl: s.uri.queryParameters['url'])),
-          GoRoute(path: Routes.onboarding, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const OnboardingScreen(), routes: [
+          GoRoute(path: Routes.wasmDev, parentNavigatorKey: appNavigatorKey, builder: (_, s) => WasmPluginScreen(initialUrl: s.uri.queryParameters['url'])),
+          GoRoute(path: Routes.onboarding, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const OnboardingScreen(), routes: [
             // `?return=1` = オンボーディングの外から作る (D-419): 作れたら台帳の行を返して元の画面へ。
-            GoRoute(path: 'account', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => OnboardingAccountScreen(standalone: s.uri.queryParameters['return'] == '1')),
-            GoRoute(path: 'terms', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => OnboardingTermsScreen(draft: s.extra is OnboardingDraft ? s.extra as OnboardingDraft : null)),
-            GoRoute(path: 'sns', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const OnboardingSnsScreen()),
+            GoRoute(path: 'account', parentNavigatorKey: appNavigatorKey, builder: (_, s) => OnboardingAccountScreen(standalone: s.uri.queryParameters['return'] == '1')),
+            GoRoute(path: 'terms', parentNavigatorKey: appNavigatorKey, builder: (_, s) => OnboardingTermsScreen(draft: s.extra is OnboardingDraft ? s.extra as OnboardingDraft : null)),
+            GoRoute(path: 'sns', parentNavigatorKey: appNavigatorKey, builder: (_, _) => const OnboardingSnsScreen()),
           ]),
-          GoRoute(path: Routes.snsDiscover, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const SnsDiscoverScreen(), routes: [
+          GoRoute(path: Routes.snsDiscover, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const SnsDiscoverScreen(), routes: [
             // `?glimpse=1` = 画面の読み取りの通知をタップして開いた (D-415): 開いたらすぐ 3 秒読み取る(ダミー)。
             // `?glimpse=done&id=…` = Android で読み取り終えた (D-416): そのコマを送る。
             GoRoute(
                 path: 'content',
-                parentNavigatorKey: _appNavigatorKey,
+                parentNavigatorKey: appNavigatorKey,
                 builder: (_, s) => DiscoverContentScreen(
                     initial: s.extra is DiscoverCapture ? s.extra as DiscoverCapture : null,
                     drop: s.extra is DiscoverDrop ? s.extra as DiscoverDrop : null,
                     startGlimpse: s.uri.queryParameters['glimpse'] == '1',
                     glimpseResultId: s.uri.queryParameters['glimpse'] == 'done' && isValidGlimpseId(s.uri.queryParameters['id']) ? s.uri.queryParameters['id'] : null)),
-            GoRoute(path: 'browse', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverBrowseScreen(query: s.uri.queryParameters['q'] ?? '')),
-            GoRoute(path: 'people', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverPeopleScreen(initialQuery: s.uri.queryParameters['q'])),
-            GoRoute(path: 'export', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverExportScreen(drop: s.extra is DiscoverDrop ? s.extra as DiscoverDrop : null)),
-            GoRoute(path: 'qr', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverQrScreen(drop: s.extra is DiscoverDrop ? s.extra as DiscoverDrop : null)),
-            GoRoute(path: 'history', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const DiscoverHistoryScreen()),
-            GoRoute(path: 'account/:handle', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!)),
-            GoRoute(path: 'ask', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => DiscoverAskScreen(initialText: s.uri.queryParameters['q'])),
+            GoRoute(path: 'browse', parentNavigatorKey: appNavigatorKey, builder: (_, s) => DiscoverBrowseScreen(query: s.uri.queryParameters['q'] ?? '')),
+            GoRoute(path: 'people', parentNavigatorKey: appNavigatorKey, builder: (_, s) => DiscoverPeopleScreen(initialQuery: s.uri.queryParameters['q'])),
+            GoRoute(path: 'export', parentNavigatorKey: appNavigatorKey, builder: (_, s) => DiscoverExportScreen(drop: s.extra is DiscoverDrop ? s.extra as DiscoverDrop : null)),
+            GoRoute(path: 'qr', parentNavigatorKey: appNavigatorKey, builder: (_, s) => DiscoverQrScreen(drop: s.extra is DiscoverDrop ? s.extra as DiscoverDrop : null)),
+            GoRoute(path: 'history', parentNavigatorKey: appNavigatorKey, builder: (_, _) => const DiscoverHistoryScreen()),
+            GoRoute(path: 'account/:handle', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!)),
+            GoRoute(path: 'ask', parentNavigatorKey: appNavigatorKey, builder: (_, s) => DiscoverAskScreen(initialText: s.uri.queryParameters['q'])),
           ]),
           // RASQ の機能の紹介 (D-471)。
           GoRoute(
               path: Routes.featureTour,
-              parentNavigatorKey: _appNavigatorKey,
+              parentNavigatorKey: appNavigatorKey,
               builder: (_, s) => FeatureTourScreen(canSkip: s.uri.queryParameters['skip'] == '1', again: s.uri.queryParameters['again'] == '1')),
           // オンボーディングからも、サイドバーの RASQ アカウント FOW からも開く (D-405)。
-          GoRoute(path: Routes.onboardingShowcase, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const OnboardingShowcaseScreen()),
-          GoRoute(path: Routes.serverSignup, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ServerSignupScreen()),
+          GoRoute(path: Routes.onboardingShowcase, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const OnboardingShowcaseScreen()),
+          GoRoute(path: Routes.serverSignup, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ServerSignupScreen()),
           // 前の登録ページ (D-405) は D-419 で外した: オンボーディング v2 の ① のページ(元へ戻る形)へ回す。
-          GoRoute(path: Routes.rasqRegister, parentNavigatorKey: _appNavigatorKey, redirect: (_, _) => rasqCreateAccountLocation),
+          GoRoute(path: Routes.rasqRegister, parentNavigatorKey: appNavigatorKey, redirect: (_, _) => rasqCreateAccountLocation),
           // チャイルドセーフ (D-307)。
-          GoRoute(path: Routes.childSafe, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ChildSafeHubScreen(), routes: [
-            GoRoute(path: 'guardian', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const GuardianScreen(), routes: [
-              GoRoute(path: ':handle', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => GuardianChildScreen(handle: Uri.decodeComponent(s.pathParameters['handle']!))),
+          GoRoute(path: Routes.childSafe, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ChildSafeHubScreen(), routes: [
+            GoRoute(path: 'guardian', parentNavigatorKey: appNavigatorKey, builder: (_, _) => const GuardianScreen(), routes: [
+              GoRoute(path: ':handle', parentNavigatorKey: appNavigatorKey, builder: (_, s) => GuardianChildScreen(handle: Uri.decodeComponent(s.pathParameters['handle']!))),
             ]),
             // `?code=` = リンク(QR)から開いたとき (D-309)。
-            GoRoute(path: 'pair', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => ChildPairScreen(initialCode: s.uri.queryParameters['code'])),
-            GoRoute(path: 'login', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => ChildLoginScreen(initialCode: s.uri.queryParameters['code'])),
-            GoRoute(path: 'pending', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const ChildSafePendingScreen()),
+            GoRoute(path: 'pair', parentNavigatorKey: appNavigatorKey, builder: (_, s) => ChildPairScreen(initialCode: s.uri.queryParameters['code'])),
+            GoRoute(path: 'login', parentNavigatorKey: appNavigatorKey, builder: (_, s) => ChildLoginScreen(initialCode: s.uri.queryParameters['code'])),
+            GoRoute(path: 'pending', parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ChildSafePendingScreen()),
           ]),
           GoRoute(
             path: Routes.login,
-            parentNavigatorKey: _appNavigatorKey,
+            parentNavigatorKey: appNavigatorKey,
             builder: (_, _) => const LoginScreen(),
             routes: [
-              GoRoute(path: 'misskey', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => MisskeyLoginScreen(host: s.uri.queryParameters['host'])),
-              GoRoute(path: 'mastodon', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => MastodonLoginScreen(host: s.uri.queryParameters['host'])),
-              GoRoute(path: 'bluesky', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const BlueskyLoginScreen(), routes: [
-                GoRoute(path: 'handle', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => BlueskyHandleScreen(host: s.uri.queryParameters['host'] ?? '')),
+              GoRoute(path: 'misskey', parentNavigatorKey: appNavigatorKey, builder: (_, s) => MisskeyLoginScreen(host: s.uri.queryParameters['host'])),
+              GoRoute(path: 'mastodon', parentNavigatorKey: appNavigatorKey, builder: (_, s) => MastodonLoginScreen(host: s.uri.queryParameters['host'])),
+              GoRoute(path: 'bluesky', parentNavigatorKey: appNavigatorKey, builder: (_, _) => const BlueskyLoginScreen(), routes: [
+                GoRoute(path: 'handle', parentNavigatorKey: appNavigatorKey, builder: (_, s) => BlueskyHandleScreen(host: s.uri.queryParameters['host'] ?? '')),
               ]),
-              GoRoute(path: 'mixi2', parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const Mixi2LoginScreen()),
+              GoRoute(path: 'mixi2', parentNavigatorKey: appNavigatorKey, builder: (_, _) => const Mixi2LoginScreen()),
             ],
           ),
         ],
       ),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });

@@ -3663,6 +3663,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get customPluginDemoPlay => 'デモを再生';
 
   @override
+  String get customPluginDemoReturnSettings => '設定へ戻る';
+
+  @override
+  String get customPluginDemoConnectionFailed =>
+      'デモを開始できません。ダミーSNSの接続先を確認してください。';
+
+  @override
   String get customPluginDemoStart => 'デモを開始';
 
   @override

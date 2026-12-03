@@ -3688,6 +3688,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get customPluginDemoPlay => '데모 재생';
 
   @override
+  String get customPluginDemoReturnSettings => '설정으로 돌아가기';
+
+  @override
+  String get customPluginDemoConnectionFailed =>
+      '데모를 시작할 수 없습니다. 데모 SNS의 접속 주소를 확인하세요.';
+
+  @override
   String get customPluginDemoStart => '데모 시작';
 
   @override

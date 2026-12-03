@@ -1018,8 +1018,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'customPageViewInStore': [],
     'customPageWrongSession': ['name'],
     'customPlaceFailed': ['error'],
+    'customPluginDemoConnectionFailed': [],
     'customPluginDemoNoSns': [],
     'customPluginDemoPlay': [],
+    'customPluginDemoReturnSettings': [],
     'customPluginDemoStart': [],
     'customPluginsEmpty': [],
     'customPluginsInstalled': [],
@@ -9630,10 +9632,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String customPlaceFailed(String error) => RasqLangOverride.text(localeName, domain, 'customPlaceFailed', {'error': error}) ?? base.customPlaceFailed(error);
 
   @override
+  String get customPluginDemoConnectionFailed => RasqLangOverride.text(localeName, domain, 'customPluginDemoConnectionFailed') ?? base.customPluginDemoConnectionFailed;
+
+  @override
   String get customPluginDemoNoSns => RasqLangOverride.text(localeName, domain, 'customPluginDemoNoSns') ?? base.customPluginDemoNoSns;
 
   @override
   String get customPluginDemoPlay => RasqLangOverride.text(localeName, domain, 'customPluginDemoPlay') ?? base.customPluginDemoPlay;
+
+  @override
+  String get customPluginDemoReturnSettings => RasqLangOverride.text(localeName, domain, 'customPluginDemoReturnSettings') ?? base.customPluginDemoReturnSettings;
 
   @override
   String get customPluginDemoStart => RasqLangOverride.text(localeName, domain, 'customPluginDemoStart') ?? base.customPluginDemoStart;

@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
+import 'package:rasq_client/app/app_host.dart';
 import 'package:rasq_client/app/navigation.dart' show visibleLocationOf;
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/features/demo/recording_demo.dart';
 import 'package:rasq_client/features/settings/plugin_demo_screen.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart' show SettingsDslScreen, settingsAreaProvider;
 import 'package:rasq_client/features/settings/settings_screen.dart';
@@ -43,7 +45,7 @@ void main() {
           ..register(FakeSnsPlugin(posts: (_) => const [], settingsPages: pluginSettingsPages))
           ..register(FakeSnsPlugin(id: 'test.other', posts: (_) => const []))),
       ],
-      child: const RasqApp(),
+      child: const RasqAppHost(),
     ));
     await tester.pumpAndSettle();
     final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
@@ -218,27 +220,48 @@ void main() {
     expect(container.read(currentAccountProvider), fakeSession().account);
   });
 
-  testWidgets('SNS設定のデモを再生すると、選択中のプラグインだけを2カラムで巡る', (tester) async {
-    final container = await pump(tester, const Size(2400, 1600), pluginSettingsPages: [
-      pluginPage('account', 'サンプル設定'),
-    ]);
-    container.read(routerProvider).push('/settings/section/sns');
-    await tester.pumpAndSettle();
-    final play = find.byKey(const ValueKey('settings.sns.playDemo'));
-    expect(play, findsNothing);
-    await container.read(settingsAreaProvider('about.developer').notifier).set('enabled', true);
-    await tester.pumpAndSettle();
-    await tester.tap(play);
-    await tester.pumpAndSettle(const Duration(milliseconds: 1));
-    expect(scene('test.fake.root'), findsOneWidget);
-    for (final page in ['test.fake.settings.account', 'test.fake.timeline', 'test.fake.profile']) {
-      await tester.pump(sceneDuration);
-      expect(scene('test.fake.index'), findsOneWidget);
-      expect(scene(page), findsOneWidget);
-      expect(tester.getRect(scene('test.fake.index')).right, lessThan(tester.getRect(scene(page)).left));
-    }
-    await tester.pump(sceneDuration);
-    expect(scene('test.other.root'), findsNothing);
-    expect(find.text('デモを開始'), findsOneWidget);
-  });
+  for (final size in [const Size(800, 1600), const Size(2400, 1600)]) {
+    testWidgets('SNS設定から録画デモを再生し、元の設定に戻る (${size.width})', (tester) async {
+      final original = await pump(tester, size, pluginSettingsPages: [
+        pluginPage('account', 'サンプル設定'),
+      ]);
+      final router = original.read(routerProvider);
+      router.push('/settings/section/sns');
+      await tester.pumpAndSettle();
+
+      final play = find.byKey(const ValueKey('settings.sns.playDemo'));
+      expect(play, findsNothing);
+      await original.read(settingsAreaProvider('about.developer').notifier).set('enabled', true);
+      await tester.pumpAndSettle();
+      await tester.tap(play);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SettingsScreen), findsNothing);
+      expect(play, findsNothing);
+      final demo = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+      expect(demo, isNot(same(original)));
+      expect(demo.read(currentAccountProvider)?.handle, 'demo');
+      expect(original.read(currentAccountProvider), fakeSession().account);
+      expect(demo.read(overlayManagerProvider).byId(demoProgressFowId)?.fow?.isStick, isTrue);
+      expect(find.text('アカウントを表示'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('アカウントを開く'), findsOneWidget);
+      if (size.width == 800) {
+        tester.view.viewInsets = const FakeViewPadding(bottom: 670);
+        await tester.pumpAndSettle();
+        expect(find.text('アカウントを開く'), findsOneWidget);
+      }
+      await tester.tap(find.text('設定へ戻る'));
+      await tester.pumpAndSettle();
+
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(play, findsOneWidget);
+      expect(find.text('設定へ戻る'), findsNothing);
+      expect(original.read(currentAccountProvider), fakeSession().account);
+      expect(visibleLocationOf(router.routerDelegate.currentConfiguration), '/settings/section/sns');
+    });
+  }
 }

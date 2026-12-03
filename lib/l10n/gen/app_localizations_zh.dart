@@ -3639,6 +3639,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customPluginDemoPlay => '播放演示';
 
   @override
+  String get customPluginDemoReturnSettings => '返回设置';
+
+  @override
+  String get customPluginDemoConnectionFailed => '无法启动演示。请检查演示 SNS 的连接地址。';
+
+  @override
   String get customPluginDemoStart => '开始演示';
 
   @override
@@ -27112,6 +27118,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get customPluginDemoPlay => '播放示範';
+
+  @override
+  String get customPluginDemoReturnSettings => '返回設定';
+
+  @override
+  String get customPluginDemoConnectionFailed => '無法開始示範。請檢查示範 SNS 的連線位址。';
 
   @override
   String get customPluginDemoStart => '開始示範';
