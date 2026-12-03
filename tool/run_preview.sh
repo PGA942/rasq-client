@@ -5,7 +5,9 @@
 #
 # ダミー環境は rasq-preview-assets の `dummy/run_all.sh`(録画開始の予約は `--start-at 19:00`)。
 # ローカルデータで録画: tool/run_preview.sh --offline --autoplay -d <device>
-# --offline だけなら手動操作。--autoplay はホーム、投稿、ASTell、ブックマーク、カレンダー、検索、設定を順に巡る。
+# --offline だけなら手動操作。--autoplay はページを巡り、コンポーザー・共有・ASTell プレビュー・予定の FOW を操作する。
+# --assets <rasq-preview-assets のローカルチェックアウト> で公開台本の投稿を使用。
+# 写真・アバターも出す場合は --asset-base http://<ダミー環境>:9101/files/ を付ける。
 # 自動巡回は Esc または別画面への手動移動で止める。ページの滞在時間は tool/web/demo_main.dart で調整できる。
 # アプリの設定 → RASQ サーバー →「テスト用の接続先」でも同じことができる(ビルドし直さずに切り替えたいとき)。
 set -euo pipefail
@@ -13,17 +15,37 @@ ADDR="127.0.0.1"
 ARGS=()
 OFFLINE=0
 AUTOPLAY=false
+ASSET_ROOT=""
+ASSET_BASE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --offline) OFFLINE=1 ;;
     --autoplay) OFFLINE=1; AUTOPLAY=true ;;
     --address) ADDR="$2"; shift ;;
+    --assets) ASSET_ROOT="$2"; OFFLINE=1; shift ;;
+    --asset-base) ASSET_BASE="$2"; shift ;;
     *) ARGS+=("$1") ;;
   esac
   shift
 done
+if [ -n "$ASSET_ROOT" ]; then
+  ASSET_ROOT="$(cd -- "$ASSET_ROOT" && pwd)"
+fi
 cd "$(dirname "$0")/.."
 if [ "$OFFLINE" -eq 1 ]; then
+  if [ -n "$ASSET_ROOT" ]; then
+    DEMO_DIR="$(mktemp -d)"
+    DEMO_FIXTURE="$DEMO_DIR/fixture.json"
+    trap 'rm -f -- "$DEMO_FIXTURE"; rmdir -- "$DEMO_DIR"' EXIT
+    ASSET_ARGS=()
+    if [ -n "$ASSET_BASE" ]; then
+      ASSET_ARGS=(--asset-base "$ASSET_BASE")
+    fi
+    python3 tool/web/demo_assets.py "$ASSET_ROOT" "$DEMO_FIXTURE" ${ASSET_ARGS[@]+"${ASSET_ARGS[@]}"}
+    flutter run ${ARGS[@]+"${ARGS[@]}"} -t tool/web/demo_main.dart \
+      --dart-define=RASQ_DEMO_AUTOPLAY="$AUTOPLAY" --dart-define-from-file="$DEMO_FIXTURE"
+    exit
+  fi
   exec flutter run ${ARGS[@]+"${ARGS[@]}"} -t tool/web/demo_main.dart \
     --dart-define=RASQ_DEMO_AUTOPLAY="$AUTOPLAY"
 fi

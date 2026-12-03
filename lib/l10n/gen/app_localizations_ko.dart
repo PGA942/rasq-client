@@ -3685,6 +3685,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get customSearchStore => '스토어에서 찾기';
 
   @override
+  String get customPluginDemoPlay => '데모 재생';
+
+  @override
   String get customPluginDemoStart => '데모 시작';
 
   @override
@@ -16447,7 +16450,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
-      '샘플 게시물로 타임라인, 프로필, 플러그인 설정을 순서대로 표시합니다';
+      '각 SNS 플러그인의 설정 목록에서 모든 설정 페이지를 둘러본 뒤 샘플 타임라인과 프로필을 표시합니다';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

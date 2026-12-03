@@ -13,7 +13,7 @@
   "settingsPagesAboutDeveloperDemoTitle": "플러그인 자동 전환 데모",
   "settingsPagesAboutDeveloperDemoSubtitle": "설치된 전체 화면 플러그인을 순서대로 표시합니다",
   "settingsPagesAboutDeveloperSnsDemoTitle": "SNS 플러그인 자동 전환 데모",
-  "settingsPagesAboutDeveloperSnsDemoSubtitle": "샘플 게시물로 타임라인, 프로필, 플러그인 설정을 순서대로 표시합니다",
+  "settingsPagesAboutDeveloperSnsDemoSubtitle": "각 SNS 플러그인의 설정 목록에서 모든 설정 페이지를 둘러본 뒤 샘플 타임라인과 프로필을 표시합니다",
   "settingsPagesAboutDeveloperIosScreenGlimpseTitle": "화면 읽기 사용해 보기(iOS)",
   "settingsPagesAboutDeveloperIosScreenGlimpseSubtitle": "iPhone / iPad의 'SNS 서비스 찾기'에 '평소 브라우저로 보면서 찾기'를 표시합니다",
   "settingsPagesAboutDeveloperIosScreenGlimpseDetail": "일부 기기에서 화면 읽기의 Broadcast Upload Extension(ScreenGlimpseBroadcast)이 화면 녹화 선택에 나타나지 않아(미해결) iOS에서는 기본적으로 숨깁니다. 켜면 진입점을 표시합니다. Android에서는 항상 표시합니다.",

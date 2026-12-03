@@ -3940,6 +3940,7 @@
     }
   },
   "customSearchStore": "ストアで探す",
+  "customPluginDemoPlay": "デモを再生",
   "customPluginDemoStart": "デモを開始",
   "customPluginDemoNoSns": "利用できるSNSプラグインがありません",
   "customPluginsTitle": "カスタムプラグイン",
@@ -17097,7 +17098,7 @@
   "settingsPagesAboutDeveloperDemoTitle": "プラグインの自動遷移デモ",
   "settingsPagesAboutDeveloperDemoSubtitle": "インストール済みの全画面プラグインを順番に表示します",
   "settingsPagesAboutDeveloperSnsDemoTitle": "SNSプラグインの自動遷移デモ",
-  "settingsPagesAboutDeveloperSnsDemoSubtitle": "サンプル投稿でタイムライン、プロフィール、各プラグインの設定画面を順番に表示します",
+  "settingsPagesAboutDeveloperSnsDemoSubtitle": "各SNSプラグインの設定一覧から全設定ページを巡り、サンプルのタイムラインとプロフィールを表示します",
   "settingsPagesAboutDeveloperIosScreenGlimpseTitle": "画面の読み取りを試す(iOS)",
   "@settingsPagesAboutDeveloperIosScreenGlimpseTitle": {
     "description": "設定のページ「開発者モード」のスイッチの名前"

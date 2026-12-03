@@ -3660,6 +3660,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get customSearchStore => 'ストアで探す';
 
   @override
+  String get customPluginDemoPlay => 'デモを再生';
+
+  @override
   String get customPluginDemoStart => 'デモを開始';
 
   @override
@@ -16387,7 +16390,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
-      'サンプル投稿でタイムライン、プロフィール、各プラグインの設定画面を順番に表示します';
+      '各SNSプラグインの設定一覧から全設定ページを巡り、サンプルのタイムラインとプロフィールを表示します';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

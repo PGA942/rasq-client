@@ -17,7 +17,9 @@ import '../users/user_tab_view.dart' show resetUserTabViews;
 import '../theme/theme_packs.dart';
 import '../trend/tendency_fows.dart';
 import 'launcher_icon.dart';
-import 'settings_dsl.dart' show settingsRowVisible;
+import 'developer_mode.dart';
+import 'plugin_demo_screen.dart' show snsPluginDemoLocationFor;
+import 'settings_dsl.dart' show settingsRowVisible, settingsTargetSessionProvider;
 import 'settings_profile.dart';
 import 'settings_sections.dart';
 import '../../l10n/l10n.dart';
@@ -36,9 +38,19 @@ class SettingsSectionScreen extends ConsumerWidget {
     final section = settingsSectionsOf(l, flags: ref.watch(featureFlagsProvider))[sectionId];
     if (section == null) return Scaffold(appBar: RasqPageHeader(title: l.settingsHomeGenericTitle), body: RasqEmptyView(title: l.settingsHomeUnknownSection));
     final mode = ref.watch(themeModeProvider);
+    final snsPluginId = sectionId == 'sns' && ref.watch(developerModeProvider)
+        ? ref.watch(settingsTargetSessionProvider)?.pluginId
+        : null;
     return Scaffold(
       appBar: RasqPageHeader(title: section.title, showBack: showBack),
       body: ListView(children: [
+        if (snsPluginId != null)
+          RasqListTile(
+            key: const ValueKey('settings.sns.playDemo'),
+            title: l.customPluginDemoPlay,
+            leading: const Icon(Icons.play_arrow),
+            onTap: () => context.push(snsPluginDemoLocationFor(snsPluginId)),
+          ),
         // 「RASQについて」の最上部 (D-291): RASQ アカウントのタイル(サイドバーのバンドルタイルと同じ見た目)。
         // 押すとアカウントの FOW。これまでの「アカウント >」の行は、これに置き換えた。
         if (sectionId == 'notifications') const MisskeyAchievementSettings(),

@@ -53,6 +53,21 @@ void main() {
   }
 
   Finder inPane(Finder f) => find.descendant(of: find.byKey(const ValueKey('settings.detail')), matching: f);
+  Finder scene(String name) => find.byKey(ValueKey('snsPluginDemo.$name'));
+  const sceneDuration = Duration(milliseconds: 1500);
+  String pluginPage(String area, String title) => jsonEncode({
+    'schema': 'rasq.settings-page/1',
+    'area': area,
+    'title': title,
+    'source': 'remote',
+    'defaults': {'enabled': true},
+    'root': {
+      't': 'SwitchListTile',
+      'k': 'enabled',
+      'p': {'title': 'サンプルスイッチ', 'value': r'$.settings.enabled'},
+      'on': {'change': 'settings.set'},
+    },
+  });
 
   testWidgets('設定ヘッダーで RASQ アカウントを切り替えると対応する SNS プラグインだけに変わる', (tester) async {
     final primary = fakeSession();
@@ -168,19 +183,8 @@ void main() {
 
   testWidgets('SNSデモはログイン先を切り替えずに全プラグインの画面を巡回する', (tester) async {
     final container = await pump(tester, const Size(800, 1600), pluginSettingsPages: [
-      jsonEncode({
-        'schema': 'rasq.settings-page/1',
-        'area': 'account',
-        'title': 'サンプル設定',
-        'source': 'remote',
-        'defaults': {'enabled': true},
-        'root': {
-          't': 'SwitchListTile',
-          'k': 'enabled',
-          'p': {'title': 'サンプルスイッチ', 'value': r'$.settings.enabled'},
-          'on': {'change': 'settings.set'},
-        },
-      }),
+      pluginPage('extra', '追加の設定'),
+      pluginPage('account', 'サンプル設定'),
     ]);
     final router = container.read(routerProvider);
     router.push('/settings/dsl/about.developer');
@@ -194,22 +198,47 @@ void main() {
     final start = find.text('デモを開始');
     await tester.tap(start);
     await tester.pump();
-    expect(find.byKey(const ValueKey('snsPluginDemo.test.fake.timeline')), findsOneWidget);
+    expect(scene('test.fake.root'), findsOneWidget);
+    expect(scene('columns'), findsOneWidget);
+    expect(scene('test.fake.index'), findsOneWidget);
+    expect(find.text('追加の設定'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1499));
-    expect(find.byKey(const ValueKey('snsPluginDemo.test.fake.timeline')), findsOneWidget);
+    expect(scene('test.fake.root'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1));
-    expect(find.byKey(const ValueKey('snsPluginDemo.test.fake.profile')), findsOneWidget);
-
-    await tester.pump(const Duration(milliseconds: 1500));
-    expect(find.byKey(const ValueKey('snsPluginDemo.test.fake.account')), findsOneWidget);
+    expect(scene('test.fake.settings.account'), findsOneWidget);
+    expect(scene('test.fake.index'), findsOneWidget);
     expect(find.text('サンプル設定'), findsOneWidget);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    await tester.pump(const Duration(milliseconds: 1500));
-    expect(find.byKey(const ValueKey('snsPluginDemo.test.other.timeline')), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1500));
-    expect(find.byKey(const ValueKey('snsPluginDemo.test.other.profile')), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1500));
+    for (final page in ['test.fake.settings.extra', 'test.fake.timeline', 'test.fake.profile', 'test.other.root', 'test.other.timeline', 'test.other.profile']) {
+      await tester.pump(sceneDuration);
+      expect(scene(page), findsOneWidget);
+    }
+    await tester.pump(sceneDuration);
     expect(start, findsOneWidget);
     expect(container.read(currentAccountProvider), fakeSession().account);
+  });
+
+  testWidgets('SNS設定のデモを再生すると、選択中のプラグインだけを2カラムで巡る', (tester) async {
+    final container = await pump(tester, const Size(2400, 1600), pluginSettingsPages: [
+      pluginPage('account', 'サンプル設定'),
+    ]);
+    container.read(routerProvider).push('/settings/section/sns');
+    await tester.pumpAndSettle();
+    final play = find.byKey(const ValueKey('settings.sns.playDemo'));
+    expect(play, findsNothing);
+    await container.read(settingsAreaProvider('about.developer').notifier).set('enabled', true);
+    await tester.pumpAndSettle();
+    await tester.tap(play);
+    await tester.pumpAndSettle(const Duration(milliseconds: 1));
+    expect(scene('test.fake.root'), findsOneWidget);
+    for (final page in ['test.fake.settings.account', 'test.fake.timeline', 'test.fake.profile']) {
+      await tester.pump(sceneDuration);
+      expect(scene('test.fake.index'), findsOneWidget);
+      expect(scene(page), findsOneWidget);
+      expect(tester.getRect(scene('test.fake.index')).right, lessThan(tester.getRect(scene(page)).left));
+    }
+    await tester.pump(sceneDuration);
+    expect(scene('test.other.root'), findsNothing);
+    expect(find.text('デモを開始'), findsOneWidget);
   });
 }
