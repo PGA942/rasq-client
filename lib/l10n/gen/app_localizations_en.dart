@@ -3862,6 +3862,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customSearchStore => 'Search the Store';
 
   @override
+  String get customPluginDemoPlay => 'Play demo';
+
+  @override
   String get customPluginDemoStart => 'Start demo';
 
   @override
@@ -17060,7 +17063,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
-      'Preview timelines, profiles, and plugin settings in sequence with sample posts';
+      'Tour every settings page from each SNS plugin’s settings index, followed by a sample timeline and profile';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

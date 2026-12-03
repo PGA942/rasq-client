@@ -85,6 +85,7 @@
   "customProfileChangeFailed": "変えられませんでした: {error}",
   "@customProfileChangeFailed": {"placeholders": {"error": {"type": "String"}}},
   "customSearchStore": "ストアで探す",
+  "customPluginDemoPlay": "デモを再生",
   "customPluginDemoStart": "デモを開始",
   "customPluginDemoNoSns": "利用できるSNSプラグインがありません",
   "customPluginsTitle": "カスタムプラグイン",

@@ -1019,6 +1019,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'customPageWrongSession': ['name'],
     'customPlaceFailed': ['error'],
     'customPluginDemoNoSns': [],
+    'customPluginDemoPlay': [],
     'customPluginDemoStart': [],
     'customPluginsEmpty': [],
     'customPluginsInstalled': [],
@@ -9630,6 +9631,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get customPluginDemoNoSns => RasqLangOverride.text(localeName, domain, 'customPluginDemoNoSns') ?? base.customPluginDemoNoSns;
+
+  @override
+  String get customPluginDemoPlay => RasqLangOverride.text(localeName, domain, 'customPluginDemoPlay') ?? base.customPluginDemoPlay;
 
   @override
   String get customPluginDemoStart => RasqLangOverride.text(localeName, domain, 'customPluginDemoStart') ?? base.customPluginDemoStart;

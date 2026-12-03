@@ -3636,6 +3636,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customSearchStore => '在商店中查找';
 
   @override
+  String get customPluginDemoPlay => '播放演示';
+
+  @override
   String get customPluginDemoStart => '开始演示';
 
   @override
@@ -16223,7 +16226,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
-      '使用示例帖子依次预览时间线、个人资料和插件设置';
+      '从每个 SNS 插件的设置列表依次浏览全部设置页面，然后显示示例时间线和个人资料';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle => '试用屏幕读取（iOS）';
@@ -27106,6 +27109,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get customSearchStore => '在商店中尋找';
+
+  @override
+  String get customPluginDemoPlay => '播放示範';
 
   @override
   String get customPluginDemoStart => '開始示範';
@@ -39080,7 +39086,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
-      '使用範例貼文依序預覽時間軸、個人檔案與外掛設定';
+      '從每個 SNS 外掛的設定列表依序瀏覽所有設定頁面，再顯示範例時間軸與個人檔案';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle => '試用螢幕讀取（iOS）';

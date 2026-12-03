@@ -15,13 +15,19 @@ import 'sns_plugin_demo.dart';
 const pluginDemoLocation = '/developer/plugin-demo';
 const snsPluginDemoLocation = '/developer/sns-plugin-demo';
 
+String snsPluginDemoLocationFor(String pluginId) => Uri(
+  path: snsPluginDemoLocation,
+  queryParameters: {'plugin': pluginId},
+).toString();
+
 typedef _DemoPage = Widget Function(Key key, VoidCallback onShown);
 const _sceneDuration = Duration(milliseconds: 1500);
 
 class PluginDemoScreen extends ConsumerStatefulWidget {
-  const PluginDemoScreen({super.key, this.sns = false});
+  const PluginDemoScreen({super.key, this.sns = false, this.snsPluginId});
 
   final bool sns;
+  final String? snsPluginId;
 
   @override
   ConsumerState<PluginDemoScreen> createState() => _PluginDemoScreenState();
@@ -31,6 +37,7 @@ class _PluginDemoScreenState extends ConsumerState<PluginDemoScreen> {
   List<_DemoPage> _pages = const [];
   Timer? _timer;
   int _index = 0;
+  late bool _autoplay = widget.snsPluginId != null;
 
   void _start(List<_DemoPage> pages) {
     setState(() {
@@ -73,7 +80,7 @@ class _PluginDemoScreenState extends ConsumerState<PluginDemoScreen> {
     final l = context.l10n;
     final enabled = ref.watch(developerModeProvider);
     final snsPages = enabled && widget.sns
-        ? ref.watch(snsPluginDemoPreviewsProvider)
+        ? ref.watch(snsPluginDemoPreviewsProvider(widget.snsPluginId))
         : null;
     if (enabled && _index < _pages.length) {
       final index = _index;
@@ -99,13 +106,21 @@ class _PluginDemoScreenState extends ConsumerState<PluginDemoScreen> {
       for (final preview in snsPages?.value ?? const <SnsPluginDemoPreview>[])
         (key, _) => KeyedSubtree(key: key, child: preview),
     ];
+    if (_autoplay && pages.isNotEmpty && snsPages?.isLoading != true) {
+      _autoplay = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ref.read(developerModeProvider)) _start(pages);
+      });
+    }
     return Scaffold(
       appBar: RasqPageHeader(title: title),
       body: snsPages?.isLoading == true
           ? const RasqLoading()
           : RasqEmptyView(
               title: enabled
-                  ? (pages.isEmpty
+                  ? (snsPages?.hasError == true
+                        ? l.settingsHomePageLoadError
+                        : pages.isEmpty
                         ? (widget.sns
                               ? l.customPluginDemoNoSns
                               : l.customPluginsEmpty)

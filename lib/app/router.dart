@@ -672,7 +672,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/store/manage/versions/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => PluginVersionsScreen(pluginId: s.pathParameters['id']!)),
           GoRoute(path: Routes.customPlugins, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const CustomPluginsScreen()),
           GoRoute(path: pluginDemoLocation, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const PluginDemoScreen()),
-          GoRoute(path: snsPluginDemoLocation, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const PluginDemoScreen(sns: true)),
+          GoRoute(path: snsPluginDemoLocation, parentNavigatorKey: _appNavigatorKey, builder: (_, s) => PluginDemoScreen(sns: true, snsPluginId: s.uri.queryParameters['plugin'])),
           GoRoute(
               path: '/custom/page/:id',
               parentNavigatorKey: _appNavigatorKey,

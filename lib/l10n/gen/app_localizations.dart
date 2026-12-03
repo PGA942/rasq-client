@@ -6061,6 +6061,12 @@ abstract class AppLocalizations {
   /// **'ストアで探す'**
   String get customSearchStore;
 
+  /// No description provided for @customPluginDemoPlay.
+  ///
+  /// In ja, this message translates to:
+  /// **'デモを再生'**
+  String get customPluginDemoPlay;
+
   /// No description provided for @customPluginDemoStart.
   ///
   /// In ja, this message translates to:
@@ -27200,7 +27206,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPagesAboutDeveloperSnsDemoSubtitle.
   ///
   /// In ja, this message translates to:
-  /// **'サンプル投稿でタイムライン、プロフィール、各プラグインの設定画面を順番に表示します'**
+  /// **'各SNSプラグインの設定一覧から全設定ページを巡り、サンプルのタイムラインとプロフィールを表示します'**
   String get settingsPagesAboutDeveloperSnsDemoSubtitle;
 
   /// 設定のページ「開発者モード」のスイッチの名前
