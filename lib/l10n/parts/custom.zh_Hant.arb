@@ -69,6 +69,7 @@
   "customProfileChangeFailed": "無法變更：{error}",
   "customSearchStore": "在商店中尋找",
   "customPluginDemoStart": "開始示範",
+  "customPluginDemoNoSns": "沒有可用的 SNS 外掛",
   "customPluginsTitle": "自訂外掛",
   "customPluginsJoinByCode": "使用邀請碼加入",
   "customPluginsInviteCode": "邀請碼",

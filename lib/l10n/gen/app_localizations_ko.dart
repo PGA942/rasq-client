@@ -3688,6 +3688,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get customPluginDemoStart => '데모 시작';
 
   @override
+  String get customPluginDemoNoSns => '사용할 수 있는 SNS 플러그인이 없습니다';
+
+  @override
   String get customPluginsTitle => '커스텀 플러그인';
 
   @override
@@ -16438,6 +16441,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperDemoSubtitle =>
       '설치된 전체 화면 플러그인을 순서대로 표시합니다';
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoTitle => 'SNS 플러그인 자동 전환 데모';
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
+      '샘플 게시물로 타임라인, 프로필, 플러그인 설정을 순서대로 표시합니다';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

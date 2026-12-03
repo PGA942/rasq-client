@@ -6067,6 +6067,12 @@ abstract class AppLocalizations {
   /// **'デモを開始'**
   String get customPluginDemoStart;
 
+  /// No description provided for @customPluginDemoNoSns.
+  ///
+  /// In ja, this message translates to:
+  /// **'利用できるSNSプラグインがありません'**
+  String get customPluginDemoNoSns;
+
   /// No description provided for @customPluginsTitle.
   ///
   /// In ja, this message translates to:
@@ -27184,6 +27190,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'インストール済みの全画面プラグインを順番に表示します'**
   String get settingsPagesAboutDeveloperDemoSubtitle;
+
+  /// No description provided for @settingsPagesAboutDeveloperSnsDemoTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'SNSプラグインの自動遷移デモ'**
+  String get settingsPagesAboutDeveloperSnsDemoTitle;
+
+  /// No description provided for @settingsPagesAboutDeveloperSnsDemoSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'サンプル投稿でタイムライン、プロフィール、各プラグインの設定画面を順番に表示します'**
+  String get settingsPagesAboutDeveloperSnsDemoSubtitle;
 
   /// 設定のページ「開発者モード」のスイッチの名前
   ///

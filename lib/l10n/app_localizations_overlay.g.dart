@@ -1018,6 +1018,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'customPageViewInStore': [],
     'customPageWrongSession': ['name'],
     'customPlaceFailed': ['error'],
+    'customPluginDemoNoSns': [],
     'customPluginDemoStart': [],
     'customPluginsEmpty': [],
     'customPluginsInstalled': [],
@@ -4525,6 +4526,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAboutDeveloperIosScreenGlimpseSubtitle': [],
     'settingsPagesAboutDeveloperIosScreenGlimpseTitle': [],
     'settingsPagesAboutDeveloperNotice1': [],
+    'settingsPagesAboutDeveloperSnsDemoSubtitle': [],
+    'settingsPagesAboutDeveloperSnsDemoTitle': [],
     'settingsPagesAboutDeveloperTitle': [],
     'settingsPagesAboutHelpRaiTitle': [],
     'settingsPagesAboutHelpSection1Title': [],
@@ -9624,6 +9627,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String customPlaceFailed(String error) => RasqLangOverride.text(localeName, domain, 'customPlaceFailed', {'error': error}) ?? base.customPlaceFailed(error);
+
+  @override
+  String get customPluginDemoNoSns => RasqLangOverride.text(localeName, domain, 'customPluginDemoNoSns') ?? base.customPluginDemoNoSns;
 
   @override
   String get customPluginDemoStart => RasqLangOverride.text(localeName, domain, 'customPluginDemoStart') ?? base.customPluginDemoStart;
@@ -20145,6 +20151,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAboutDeveloperNotice1 => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperNotice1') ?? base.settingsPagesAboutDeveloperNotice1;
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperSnsDemoSubtitle') ?? base.settingsPagesAboutDeveloperSnsDemoSubtitle;
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperSnsDemoTitle') ?? base.settingsPagesAboutDeveloperSnsDemoTitle;
 
   @override
   String get settingsPagesAboutDeveloperTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperTitle') ?? base.settingsPagesAboutDeveloperTitle;

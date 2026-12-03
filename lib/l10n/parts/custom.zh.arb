@@ -69,6 +69,7 @@
   "customProfileChangeFailed": "无法更改：{error}",
   "customSearchStore": "在商店中查找",
   "customPluginDemoStart": "开始演示",
+  "customPluginDemoNoSns": "没有可用的 SNS 插件",
   "customPluginsTitle": "自定义插件",
   "customPluginsJoinByCode": "使用邀请码加入",
   "customPluginsInviteCode": "邀请码",

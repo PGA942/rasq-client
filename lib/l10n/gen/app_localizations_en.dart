@@ -3865,6 +3865,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customPluginDemoStart => 'Start demo';
 
   @override
+  String get customPluginDemoNoSns => 'No SNS plugins available';
+
+  @override
   String get customPluginsTitle => 'Custom plugins';
 
   @override
@@ -17050,6 +17053,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperDemoSubtitle =>
       'Show installed full-screen plugins in sequence';
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoTitle =>
+      'Automatic SNS plugin demo';
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
+      'Preview timelines, profiles, and plugin settings in sequence with sample posts';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

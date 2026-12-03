@@ -69,6 +69,7 @@
   "customProfileChangeFailed": "Couldn't change: {error}",
   "customSearchStore": "Search the Store",
   "customPluginDemoStart": "Start demo",
+  "customPluginDemoNoSns": "No SNS plugins available",
   "customPluginsTitle": "Custom plugins",
   "customPluginsJoinByCode": "Join with an invite code",
   "customPluginsInviteCode": "Invite code",

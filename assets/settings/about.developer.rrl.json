@@ -42,6 +42,18 @@
         }
       },
       {
+        "t": "ListTile",
+        "k": "/developer/sns-plugin-demo",
+        "p": {
+          "title": "@l10n:settingsPagesAboutDeveloperSnsDemoTitle",
+          "subtitle": "@l10n:settingsPagesAboutDeveloperSnsDemoSubtitle",
+          "dev": true
+        },
+        "on": {
+          "tap": "route.push"
+        }
+      },
+      {
         "t": "SwitchListTile",
         "k": "iosScreenGlimpse",
         "p": {

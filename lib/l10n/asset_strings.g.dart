@@ -20,6 +20,8 @@ String? appAssetString(AppLocalizations l, String key, [Map<String, Object?> arg
       'settingsPagesAboutDeveloperIosScreenGlimpseSubtitle' => l.settingsPagesAboutDeveloperIosScreenGlimpseSubtitle,
       'settingsPagesAboutDeveloperIosScreenGlimpseTitle' => l.settingsPagesAboutDeveloperIosScreenGlimpseTitle,
       'settingsPagesAboutDeveloperNotice1' => l.settingsPagesAboutDeveloperNotice1,
+      'settingsPagesAboutDeveloperSnsDemoSubtitle' => l.settingsPagesAboutDeveloperSnsDemoSubtitle,
+      'settingsPagesAboutDeveloperSnsDemoTitle' => l.settingsPagesAboutDeveloperSnsDemoTitle,
       'settingsPagesAboutDeveloperTitle' => l.settingsPagesAboutDeveloperTitle,
       'settingsPagesAboutHelpRaiTitle' => l.settingsPagesAboutHelpRaiTitle,
       'settingsPagesAboutHelpSection1Title' => l.settingsPagesAboutHelpSection1Title,
