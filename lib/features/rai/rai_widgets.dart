@@ -134,6 +134,25 @@ class RaiIcon extends StatelessWidget {
       );
 }
 
+/// RAi ページとエディターのヘッダーで使うアイコン。
+class RaiHeaderIcon extends StatelessWidget {
+  const RaiHeaderIcon({super.key, this.selected = false});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(2),
+    decoration: BoxDecoration(
+      color: selected
+          ? RasqColors.accent.withValues(alpha: 0.25)
+          : Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: const RaiIcon(size: 26),
+  );
+}
+
 /// モード切替トグル (D-179): 緑 = インストラクション(ノブは指差しのピン)、
 /// 紺 = アシスタント(ノブは吹き出し)。ノブ内のアイコンはフェードで入れ替わる。
 class RaiModeToggle extends StatelessWidget {

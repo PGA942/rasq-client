@@ -10,13 +10,14 @@ import '../platform/media_image.dart';
 /// VC links are *not* rendered here — the host swaps in the VC component
 /// (原典: 「VCリンク時はVCコンポーネントに置き換え」).
 class RasqLinkBanner extends StatelessWidget {
-  const RasqLinkBanner({super.key, required this.url, this.title, this.description, this.imageUrl, this.onTap, this.compact = false});
+  const RasqLinkBanner({super.key, required this.url, this.title, this.description, this.imageUrl, this.onTap, this.onLongPress, this.compact = false});
 
   final Uri url;
   final String? title;
   final String? description;
   final Uri? imageUrl;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final bool compact;
 
   @override
@@ -43,6 +44,7 @@ class RasqLinkBanner extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           borderRadius: BorderRadius.circular(RasqSizes.radiusMd),
           child: Container(
             decoration: BoxDecoration(border: Border.all(color: scheme.outline), borderRadius: BorderRadius.circular(RasqSizes.radiusMd)),

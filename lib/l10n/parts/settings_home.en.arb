@@ -35,8 +35,5 @@
   "settingsHomeSaveFailed": "Couldn't save",
   "settingsHomeChildLocked": "This can't be changed while supervised (sensitive media is always hidden).",
   "settingsHomeTargetAccount": "Account to configure",
-  "settingsHomeMissingSnsPage": "The SNS plugin doesn't provide the settings page \"{area}\"",
-  "settingsHomeColumnWidthLabel": "Settings list column width",
-  "settingsHomeColumnWidth": "Settings list column width {width}",
-  "@settingsHomeColumnWidth": {"placeholders": {"width": {"type": "int"}}}
+  "settingsHomeMissingSnsPage": "The SNS plugin doesn't provide the settings page \"{area}\""
 }

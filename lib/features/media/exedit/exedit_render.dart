@@ -39,17 +39,38 @@ class ExEditShaders {
 }
 
 /// シェーダーの uniform を入れる(大きさのあと、宣言の順)。
-void exEditSetUniforms(ui.FragmentShader sh, ExEditShader kind, Size size, Map<String, double> p, {double time = 0}) {
+void exEditSetUniforms(ui.FragmentShader sh, ExEditShader kind, Size size, Map<String, double> p, {double time = 0, Rect? region, bool imageFilter = false}) {
   sh
     ..setFloat(0, size.width)
     ..setFloat(1, size.height);
+  final bounds = region ?? (Offset.zero & size);
+  final area = size.isEmpty
+      ? const [0.0, 0.0, 1.0, 1.0]
+      : [bounds.left / size.width, bounds.top / size.height, bounds.width / size.width, bounds.height / size.height];
   final values = switch (kind) {
     ExEditShader.edge => [p['strength'] ?? 1, p['threshold'] ?? 0.1, p['mix'] ?? 0],
     ExEditShader.noise => [p['amount'] ?? 0.3, p['size'] ?? 2, p['mono'] ?? 1, time],
+    ExEditShader.chromatic => [...area, ..._chromaticOffsets(p), imageFilter ? 1.0 : 0.0],
+    ExEditShader.vignette => [...area, p['strength'] ?? 0.55, p['radius'] ?? 0.55, p['softness'] ?? 0.4, imageFilter ? 1.0 : 0.0],
   };
   for (var i = 0; i < values.length; i++) {
     sh.setFloat(2 + i, values[i]);
   }
+}
+
+List<double> _chromaticOffsets(Map<String, double> params) {
+  if ((params['simple'] ?? 1) >= 0.5) {
+    final angle = (params['angle'] ?? 0) * math.pi / 180;
+    final distance = params['distance'] ?? 0.012;
+    final x = math.cos(angle) * distance;
+    final y = math.sin(angle) * distance;
+    return [x, y, 0, 0, -x, -y];
+  }
+  return [
+    params['rx'] ?? 0.012, params['ry'] ?? 0,
+    params['gx'] ?? 0, params['gy'] ?? 0,
+    params['bx'] ?? -0.012, params['by'] ?? 0,
+  ];
 }
 
 /// 効果の宣言を引く(組み込み + プラグイン)。
@@ -94,11 +115,12 @@ class ExEditEffectsPreview extends StatelessWidget {
           }
         case ExEditEffectKind.pixel:
           if (spec.id == 'colorOverride') w = ColorFiltered(colorFilter: ColorFilter.matrix(exEditColorOverrideMatrix(p)), child: w);
+          if (!ui.ImageFilter.isShaderFilterSupported) continue;
           for (final sh in spec.shaders) {
             final program = shaders?.programs[sh];
             if (program == null) continue;
             final s = program.fragmentShader();
-            exEditSetUniforms(s, sh, size, p, time: at.inMilliseconds / 1000);
+            exEditSetUniforms(s, sh, size, p, time: at.inMilliseconds / 1000, imageFilter: true);
             w = ImageFiltered(imageFilter: ui.ImageFilter.shader(s), child: w);
           }
         case ExEditEffectKind.shape:
@@ -255,6 +277,7 @@ Future<ui.Image> renderExEditFrame({
     }
     var layer = await _layerImage(o, at, out, frames[o.id], specOf, curves, ops);
     if (layer == null) continue;
+    final rect = o.rectAt(out, o.progressAt(at), curves: curves);
     final transforms = <Matrix4>[];
     // 色域オーバーライド (D-750): 重ねるときの色の行列(対角だけなので、掛け合わせる)。
     var tint = const [1.0, 1.0, 1.0, 1.0];
@@ -280,7 +303,7 @@ Future<ui.Image> renderExEditFrame({
           for (final sh in spec.shaders) {
             final program = shaders?.programs[sh];
             if (program == null) continue;
-            layer = await _throughShader(layer!, program, sh, out, p, at.inMilliseconds / 1000);
+            layer = await _throughShader(layer!, program, sh, out, p, at.inMilliseconds / 1000, rect);
           }
           if (spec.wasmPixels && hooks != null) layer = await _throughPlugin(layer!, hooks, spec, p, at.inMilliseconds / 1000) ?? layer;
         case ExEditEffectKind.shape:
@@ -355,9 +378,9 @@ Future<ui.Image?> _layerImage(ExEditObject o, Duration at, Size out, ui.Image? f
   return rec.endRecording().toImage(out.width.round(), out.height.round());
 }
 
-Future<ui.Image> _throughShader(ui.Image src, ui.FragmentProgram program, ExEditShader kind, Size out, Map<String, double> p, double time) async {
+Future<ui.Image> _throughShader(ui.Image src, ui.FragmentProgram program, ExEditShader kind, Size out, Map<String, double> p, double time, Rect region) async {
   final sh = program.fragmentShader();
-  exEditSetUniforms(sh, kind, out, p, time: time);
+  exEditSetUniforms(sh, kind, out, p, time: time, region: region);
   sh.setImageSampler(0, src);
   final rec = ui.PictureRecorder();
   Canvas(rec, Offset.zero & out).drawRect(Offset.zero & out, Paint()..shader = sh);

@@ -1,0 +1,53 @@
+{
+  "schema": "rasq.settings-page/1",
+  "area": "appearance.tileLinks",
+  "title": "@l10n:settingsPagesTileLinksTitle",
+  "defaults": { "accountTap": "app", "previewTap": "web" },
+  "root": {
+    "t": "Column",
+    "c": [
+      { "t": "SectionHeader", "p": { "title": "@l10n:settingsPagesTileLinksAccount" } },
+      {
+        "t": "RadioListTile",
+        "k": "accountTap",
+        "p": {
+          "title": "@l10n:settingsPagesTileLinksAppFirst",
+          "value": "app",
+          "group": "$.settings.accountTap"
+        },
+        "on": { "change": "settings.set" }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "accountTap",
+        "p": {
+          "title": "@l10n:settingsPagesTileLinksWebFirst",
+          "value": "web",
+          "group": "$.settings.accountTap"
+        },
+        "on": { "change": "settings.set" }
+      },
+      { "t": "SectionHeader", "p": { "title": "@l10n:settingsPagesTileLinksPreview" } },
+      {
+        "t": "RadioListTile",
+        "k": "previewTap",
+        "p": {
+          "title": "@l10n:settingsPagesTileLinksAppFirst",
+          "value": "app",
+          "group": "$.settings.previewTap"
+        },
+        "on": { "change": "settings.set" }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "previewTap",
+        "p": {
+          "title": "@l10n:settingsPagesTileLinksWebFirst",
+          "value": "web",
+          "group": "$.settings.previewTap"
+        },
+        "on": { "change": "settings.set" }
+      }
+    ]
+  }
+}

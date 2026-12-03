@@ -35,7 +35,5 @@
   "settingsHomeSaveFailed": "无法保存",
   "settingsHomeChildLocked": "由于处于监护中，此处无法更改（敏感媒体始终隐藏）。",
   "settingsHomeTargetAccount": "要设置的账号",
-  "settingsHomeMissingSnsPage": "SNS 插件未提供设置页面“{area}”",
-  "settingsHomeColumnWidthLabel": "设置列表栏宽",
-  "settingsHomeColumnWidth": "设置列表栏宽 {width}"
+  "settingsHomeMissingSnsPage": "SNS 插件未提供设置页面“{area}”"
 }

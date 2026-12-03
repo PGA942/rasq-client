@@ -9,6 +9,7 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
+import '../web/tile_link.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
@@ -1275,7 +1276,7 @@ class _AstellRoomBodyState extends ConsumerState<AstellRoomBody> {
           _notYet(context, context.l10n.vcRoomPostViewNotYet);
         }
       case 'link':
-        if (share.url != null) await launchUrl(share.url!, mode: LaunchMode.externalApplication);
+        if (share.url != null) await TileLink.preview(share.url!).open(context);
       // カスタムプラグインの提案 (D-357): デプロイ済みなら開く、ホストなら承認。
       case 'plugin':
         final s = ref.read(astellSessionProvider);
@@ -1778,7 +1779,7 @@ class _StickPager extends StatelessWidget {
       // メディア / 投稿 / リンクはタップで開く (D-145)。テキストと文字起こしはバーのタップ = 展開に任せる。
       for (final it in items.reversed)
         if (it.share case final sh?)
-          (sh.kind == 'text' ? _ShareTile(share: sh) : GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => onOpenShare(sh), child: _ShareTile(share: sh)))
+          (sh.kind == 'text' ? _ShareTile(share: sh) : GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => onOpenShare(sh), onLongPress: sh.kind == 'link' && sh.url != null ? () => TileLink.preview(sh.url!).choose(context) : null, child: _ShareTile(share: sh)))
         else
           _ShareTile(share: _transcriptAsShare(it.transcript!)),
       if (host == null && items.isEmpty)

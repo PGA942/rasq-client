@@ -613,13 +613,14 @@ function showRasqBanner(opts) {
   const style = document.createElement('style');
   style.textContent = `
     .bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 12px;font:14px/1.4 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
-      background:#f2fbff;color:#1e4c7c;border-bottom:1px solid #adc5fa;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+      background:#fff;color:#1e4c7c;border-bottom:1px solid #adc5fa;box-shadow:0 2px 6px rgba(0,0,0,.12)}
     .msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    a.open{display:inline-flex;align-items:center;gap:5px;background:#02effd;color:#002b40;text-decoration:none;border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
-    a.open:hover{background:#adc5fa}
+    a.open{display:inline-flex;align-items:center;gap:6px;background:#3274b5;color:#fff;text-decoration:none;border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+    a.open:hover{background:#1e4c7c}
+    .brand-icon{width:20px;height:20px;flex:none;border-radius:5px;background:#fff}
     button{background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:6px 8px;border-radius:6px;white-space:nowrap}
     button:hover{background:rgba(0,0,0,.06)}
-    @media (prefers-color-scheme: dark){.bar{background:#0c2036;color:#e2f4ff;border-color:#3274b5}button:hover{background:rgba(255,255,255,.08)}}
+    @media (prefers-color-scheme: dark){.bar{background:#0e0e10;color:#f2f2f7;border-color:#3274b5}a.open{background:#02effd;color:#1e4c7c}a.open:hover{background:#adc5fa}button:hover{background:rgba(255,255,255,.08)}}
   `;
   const bar = document.createElement('div');
   bar.className = 'bar';
@@ -633,9 +634,18 @@ function showRasqBanner(opts) {
   open.href = opts.target;
   open.rel = 'noopener noreferrer';
   open.referrerPolicy = 'no-referrer';
-  const icon = document.createElement('span');
-  icon.textContent = '↗';
+  const icon = document.createElement('canvas');
+  icon.className = 'brand-icon';
+  icon.width = icon.height = 32;
   icon.setAttribute('aria-hidden', 'true');
+  // assets/brand/launcher/default.png resized to 32 px.
+  const iconPng = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAADEUlEQVR42u2WT2hcVRTGv3Pfm5n8Ay0VwmzSOGjcBOKiS3FVBFNEBNsSocGJ1EUWQgnVlQvdBCaxFATFKFnVQkDECqGtC8WAC0lgSArpGCWEKSlpppMSZ+Zl5t137+fithLSmUmTNAjFs7iLdw7nd8933z33CEkcpikcsj3dgCdyPM0AInKIAK11oVAgecA6VCNlstlsJpMRkScPMMYAyOVyk5OTpVKpHoOgBQBagPuUaGtra2NjY2pqSkSstTtOB6JAC1GA7BPQ1tYmImNjY5VKZVsRBMCoUrt5qfLrUG3hM+qSk3UPAKUUgFQqJSJLS0vj4+NKKaebA4R/TFZvfWU2/6zmvglvTfz7/XEB7u/s6+tLJpMikslkstms7/vWRC5e35uXxBHx2yVx1BQXHmq1F4AxpqOjo7+/n2QQBOl0ulwuQ5Q1EYmO5MsS3qeusFb0jvZBFGCbXddHzRhDcm5uzvM83/cBDAwMkIy0Js23v5cWrl/Svw1tzV+0YYkkadnA0MjhGIODgwASiQSACxc+JDkxW33nYi0ISdsw6eMCrLWrq6udnZ0APD8G4O0PPn7lE87nQjIylrSmyd53AZCMoojk9PS0iBL1QKsTb55/4NX6QBVsZ0x8+YUIfF/F4zEBTp06XSwWnddaeyCAsaSNrm3ypbOfu0vrxxIAent7Z2ZmXIzWugkGu2Qnv1/TJy6XX3yPr5798YXUMQCe57l1ZGRkbW3NBVtr62KwS/Y7+vWrQe+5yvNnNrMrXL97+930kAM46+rqGh0dzefze6vAZf/utn7jp+D4+SD5Vvmjr2tk5Lyzs7PDw8Pd3d3xeNxhWlpa0ul0Pp9/tI6G7f6H1ejKSnTnBtf/4jPP4uqnrcnnxBqK0DWrIAgWFxeXl5fDMGxvb+/p6UmlUq2trTv7wg4AAW1xeUVfWY7u/sLCTVYFY+/Hz52MWQulAMDtcbtQzd7d7QACAqxX+XPB8G/cy5EKLTEZfM1PxFybqt9jREQpVfcNl8Oe7Pw67Q+wfPggAgA8D/ueL+T/2fQ/B/wDtpeyLMeemwIAAAAASUVORK5CYII=';
+  const iconBytes = Uint8Array.from(atob(iconPng), (byte) => byte.charCodeAt(0));
+  // Decode the packaged brand mark without loading an image from the page.
+  createImageBitmap(new Blob([iconBytes], { type: 'image/png' })).then((bitmap) => {
+    icon.getContext('2d')?.drawImage(bitmap, 0, 0, 32, 32);
+    bitmap.close();
+  }).catch(() => { icon.hidden = true; });
   open.append(icon, document.createTextNode(opts.text.open));
   const never = document.createElement('button');
   never.type = 'button';

@@ -10,6 +10,7 @@ import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/features/settings/developer_mode.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/features/settings/backend_screen.dart' show BackendSettingsScreen;
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/rasq_account.dart';
 import 'package:rasq_client/mock/mock_data.dart';
@@ -17,6 +18,7 @@ import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
+import 'support/settings_scroll.dart';
 
 /// RASQ サーバーの接続先 (D-239): 入力を正す、接続テストは入力中の値で試す(保存前でも「未設定」にならない)。
 void main() {
@@ -167,9 +169,12 @@ void main() {
     c.read(routerProvider).push('/settings/server');
     await tester.pumpAndSettle();
     expect(devSnsBaseFor('misskey.rasq.test'), isNull);
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('backend.testAddress')), 200, scrollable: find.byType(Scrollable).first);
-    await tester.enterText(find.byKey(const ValueKey('backend.testAddress')), '100.64.1.2');
-    await tester.tap(find.byKey(const ValueKey('backend.testEndpoints')));
+    final address = find.byKey(const ValueKey('backend.testAddress'));
+    final toggle = find.byKey(const ValueKey('backend.testEndpoints'));
+    await revealSettingsControl(tester, BackendSettingsScreen, address);
+    await tester.enterText(address, '100.64.1.2');
+    await revealSettingsControl(tester, BackendSettingsScreen, toggle, delta: -180);
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(devSnsBaseFor('misskey.rasq.test').toString(), 'http://100.64.1.2:9101');
     expect(devSnsBaseFor('bsky.rasq.test').toString(), 'http://100.64.1.2:9103');
@@ -177,7 +182,8 @@ void main() {
     expect(c.read(centralBaseUrlProvider).toString(), 'http://100.64.1.2:8080');
     // ログインは ORGATE (D-398): デモの ORGATE は 8081。
     expect(c.read(orgateBaseUrlProvider).toString(), 'http://100.64.1.2:8081');
-    await tester.tap(find.byKey(const ValueKey('backend.testEndpoints')));
+    await revealSettingsControl(tester, BackendSettingsScreen, toggle, delta: -180);
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(devSnsBaseFor('misskey.rasq.test'), isNull);
     expect(c.read(centralBaseUrlProvider).toString(), 'https://central.example');

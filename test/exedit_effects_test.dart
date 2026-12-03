@@ -73,6 +73,56 @@ void main() {
     expect((tracks[1].startTime, tracks[1].endTime), (s, s * 2));
   });
 
+  testWidgets('色収差は RGB の位置をずらし、ビネットは中心を保って端を暗くする', (tester) async {
+    const size = Size(40, 40);
+    final shaders = (await tester.runAsync(ExEditShaders.load))!;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawColor(const Color(0xFF808080), BlendMode.src)
+      ..drawRect(const Rect.fromLTWH(17, 17, 6, 6), Paint()..color = Colors.white);
+    final picture = recorder.endRecording();
+    final source = (await tester.runAsync(() => picture.toImage(40, 40)))!;
+    picture.dispose();
+    addTearDown(source.dispose);
+
+    Future<List<int>> pixel(List<ExEditEffect> effects, int x, int y) async {
+      final image = ExEditObject(id: 'img', kind: ExEditKind.image, layer: 0,
+          start: Duration.zero, length: s, effects: effects);
+      final rendered = (await tester.runAsync(() => renderExEditFrame(
+        project: ExEditProject(canvas: size, objects: [image]),
+        at: Duration.zero,
+        out: size,
+        frames: {'img': source},
+        specOf: exEditBuiltinSpec,
+        shaders: shaders,
+      )))!;
+      try {
+        final data = (await tester.runAsync(() => rendered.toByteData(format: ui.ImageByteFormat.rawRgba)))!;
+        final offset = (y * 40 + x) * 4;
+        return [for (var i = 0; i < 3; i++) data.getUint8(offset + i)];
+      } finally {
+        rendered.dispose();
+      }
+    }
+
+    const rgb = ExEditEffect(id: 'r', spec: 'chromatic', params: {
+      'simple': ExEditParam(0), 'rx': ExEditParam(0.125),
+      'gy': ExEditParam(-0.125), 'bx': ExEditParam(-0.125),
+    });
+    expect(await pixel([rgb], 25, 20), [255, 128, 128]);
+    expect(await pixel([rgb], 20, 15), [128, 255, 128]);
+    expect(await pixel([rgb], 15, 20), [128, 128, 255]);
+
+    const simple = ExEditEffect(id: 's', spec: 'chromatic', params: {
+      'angle': ExEditParam(90), 'distance': ExEditParam(0.125),
+    });
+    expect(await pixel([simple], 20, 25), [255, 128, 128]);
+
+    const vignette = ExEditEffect(id: 'v', spec: 'vignette');
+    expect(await pixel([vignette], 20, 20), [255, 255, 255]);
+    expect((await pixel([vignette], 0, 0)).first, lessThan(80));
+  });
+
   testWidgets('1 フレームを描く: 扇形の図形 + ノイズ + 3D 回転、外は黒', (tester) async {
     const fan = ExEditObject(id: 'f', kind: ExEditKind.shape, layer: 0, start: Duration.zero, length: Duration(seconds: 2), effects: [
       ExEditEffect(id: 'e1', spec: 'fan', params: {'radius': ExEditParam(0.4), 'angle': ExEditParam(360)}),
@@ -86,6 +136,6 @@ void main() {
     int px(int x, int y, int c) => data.getUint8((y * 64 + x) * 4 + c);
     expect(px(32, 32, 0) + px(32, 32, 1) + px(32, 32, 2), greaterThan(150), reason: '扇形の真ん中は色');
     expect(px(1, 1, 0) + px(1, 1, 1) + px(1, 1, 2), lessThan(10), reason: '外は黒');
-    expect(shaders!.programs.keys.toSet(), {ExEditShader.edge, ExEditShader.noise}, reason: 'シェーダーが読める');
+    expect(shaders!.programs.keys.toSet(), ExEditShader.values.toSet(), reason: 'シェーダーが読める');
   });
 }

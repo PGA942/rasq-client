@@ -1,7 +1,24 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/settings/settings_dsl.dart';
 import '../l10n/l10n.dart';
+
+/// 左のページの幅が変わる間、ページ全体を同じ速度で伸縮させる。
+class PagePaneWidth extends StatelessWidget {
+  const PagePaneWidth({super.key, required this.width, required this.child});
+
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 200),
+    curve: Curves.easeOutCubic,
+    width: width,
+    child: ClipRect(child: child),
+  );
+}
 
 /// 小型 / 大型カラムのサイズ比 (D-320)。幅の広い画面(≥840dp)の第2 / 第3カラムに使う。
 ///

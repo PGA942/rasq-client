@@ -176,7 +176,9 @@ void main() {
     // プレビュー。
     await tester.ensureVisible(find.byKey(const ValueKey('composer.preview')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('composer.preview')));
+    final preview = find.byKey(const ValueKey('composer.preview'));
+    expect(find.descendant(of: preview, matching: find.byIcon(Icons.branding_watermark_outlined)), findsOneWidget);
+    await tester.tap(preview);
     await tester.pumpAndSettle();
     expect(find.byType(TetheredPanel), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('composer.preview.body')), matching: find.byType(PostRow)), findsOneWidget);

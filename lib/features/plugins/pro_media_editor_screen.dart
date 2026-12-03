@@ -5,7 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -27,6 +27,7 @@ import '../compose/media_drop.dart';
 import '../../app/providers.dart';
 import '../../shell/column_takeover.dart';
 import '../../shell/extra_column.dart';
+import '../../shell/third_column.dart' show fowColumnOf;
 import '../ads/export_ad.dart';
 import '../compose/post_image_fow.dart';
 import '../compose/post_video.dart';
@@ -38,6 +39,7 @@ import '../home/action_bundle_fow.dart';
 import '../home/plugin_actions.dart';
 import '../home/post_row.dart';
 import '../../l10n/l10n.dart';
+import 'media_export_options.dart';
 import 'media_filter.dart';
 import 'media_filter_fow.dart';
 import 'media_object_fow.dart';
@@ -770,6 +772,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
 
   /// 「完了」で動画を書き出している間の進み具合(0..1、書き出し中だけ。書き出し中の表示と広告の枠 D-327)。
   final ValueNotifier<double?> _renderProgress = ValueNotifier(null);
+  MediaExportOptions? _exportOptions;
 
   /// 音声 (D-251): 元の音声(一時ファイル)/ 標本 / Visualizer の設定。設定を変えたら動画を書き出し直す。
   File? _audioFile;
@@ -1076,6 +1079,10 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     final f = _videoFile;
     final m = _meta;
     if (f == null || m == null) return;
+    final options = _exportOptions ?? const MediaExportOptions(MediaExportFormat.mp4, 0);
+    final asGif = options.format == MediaExportFormat.gif;
+    final outName = options.format.nameFor(widget.args.name);
+    final mime = options.format.mimeType;
     // D-420: 何も変えていなければ書き出し直さず、元のファイルを返す(向きの印 = tkhd の行列をそのまま残す)。
     final overlay = widget.args.overlay;
     // 透明なコマ (D-770 → D-773): 動かせるオブジェクトとして置いたもの。消していれば重ねない。切り抜き・回転していると位置が
@@ -1084,7 +1091,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     final shownSize = _imageEditor?.sizesManager.decodedImageSize ?? ui.Size.zero;
     final useOverlay = overlay != null && seqLayer != null && !p.isTransformed && !shownSize.isEmpty;
     if (overlay != null && seqLayer != null && p.isTransformed) _notify(appL10n.pluginsMediaCropWithMovingObject);
-    if (!_isAudio && !useOverlay && !proVideoNeedsRender(p, mimeType: widget.args.mimeType, duration: m.duration, audioEnabled: _video?.isAudioEnabled ?? true)) {
+    if (!asGif && options.compression == 0 && (_exportOptions == null || widget.args.mimeType == mime) && !_isAudio && !useOverlay && !proVideoNeedsRender(p, mimeType: widget.args.mimeType, duration: m.duration, audioEnabled: _video?.isAudioEnabled ?? true)) {
       _finish(MediaEditResult(bytes: widget.args.bytes, mimeType: widget.args.mimeType, name: widget.args.name));
       return;
     }
@@ -1125,15 +1132,49 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           startTime: p.startTime,
           endTime: p.endTime,
           transform: proVideoExportTransform(p),
-          enableAudio: _video?.isAudioEnabled ?? true,
+          enableAudio: !asGif && (_video?.isAudioEnabled ?? true),
           outputFormat: pve.VideoOutputFormat.mp4,
-          bitrate: m.bitrate,
+          bitrate: asGif ? (m.bitrate > 0 ? m.bitrate : null) : options.videoBitrate(m.bitrate),
         );
-    final outName = () {
-      final n = widget.args.name;
-      final dot = n.lastIndexOf('.');
-      return '${dot > 0 ? n.substring(0, dot) : n}.mp4';
-    }();
+    Future<Uint8List> finalize(Uint8List bytes, {required bool composited, MediaExportCancel? cancel}) async {
+      if (!asGif && (!composited || options.compression == 0)) return bytes;
+      final dir = await getTemporaryDirectory();
+      final file = await videoEditTempFile(dir, 'final-export.mp4');
+      try {
+        await file.writeAsBytes(bytes, flush: true);
+        if (cancel?.cancelled == true) throw const MediaExportCancelled();
+        final video = pve.EditorVideo.file(file.path);
+        if (!asGif) {
+          final data = pve.VideoRenderData(
+            id: 'rasq-export-final-${DateTime.now().microsecondsSinceEpoch}',
+            videoSegments: [pve.VideoSegment(video: video)],
+            outputFormat: pve.VideoOutputFormat.mp4,
+            bitrate: options.videoBitrate(m.bitrate),
+          );
+          cancel?.onCancel(() => unawaited(pve.ProVideoEditor.instance.cancel(data.id).then((_) {}, onError: (_) {})));
+          return await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: exEditLog);
+        }
+        final duration = (await pve.ProVideoEditor.instance.getMetadata(video)).duration;
+        final delay = (duration.inMilliseconds / 1200).ceil().clamp(10, 65535);
+        final frameCount = (duration.inMilliseconds / (delay * 10)).ceil().clamp(1, 120);
+        final side = (480 - options.compression * 3).toDouble();
+        final frames = await pve.ProVideoEditor.instance.getThumbnails(pve.ThumbnailConfigs(
+          video: video,
+          outputSize: Size.square(side),
+          timestamps: [for (var i = 0; i < frameCount; i++) Duration(milliseconds: i * delay * 10)],
+          boxFit: pve.ThumbnailBoxFit.contain,
+          outputFormat: pve.ThumbnailFormat.png,
+        ));
+        if (frames.length != frameCount) throw const FormatException('GIF export could not read all frames');
+        if (cancel?.cancelled == true) throw const MediaExportCancelled();
+        return await compute(
+          (input) => encodeMediaGif(input.$1, input.$2, input.$3),
+          (frames, delay, options.compression),
+        );
+      } finally {
+        _deleteQuietly(file);
+      }
+    }
     // コンポーザーから開いたとき (D-742): 書き出しを待たずに閉じ、コンポーザーが裏で書き出す(stick にして、ほかの画面を見られる)。
     // 音声を動画にしたものも同じ (D-746)。動くオブジェクト(加工の画面が要る)は、今まで通りここで。
     final hasMoving = p.layers.any((l) => l is WidgetLayer && _motionPosts.containsKey(l.meta?['rasqPostVideo']));
@@ -1141,7 +1182,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       final data = buildData();
       _videoFile = null; // 元のファイルは書き出しが使い終えてから消す(画面を閉じても消さない)
       _finish(MediaEditResult.deferred(
-        mimeType: 'video/mp4',
+        mimeType: mime,
         name: outName,
         job: (onProgress, cancel) async {
           StreamSubscription<pve.ProgressModel>? sub;
@@ -1158,7 +1199,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
               sub = null;
               bytes = await withOverlay(bytes, (v) => onProgress(v), () => cancel.cancelled);
             }
-            return MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName);
+            bytes = await finalize(bytes, composited: useOverlay, cancel: cancel);
+            if (cancel.cancelled) throw const MediaExportCancelled();
+            return MediaEditResult(bytes: bytes, mimeType: mime, name: outName);
           } finally {
             await sub?.cancel();
             _deleteQuietly(f);
@@ -1185,11 +1228,16 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       if (!mounted) return;
       // 動くオブジェクト (D-262): 書き出した動画の上へ、置いた位置でもう一度重ねる(静止画は 1 回目で焼き込み済み)。
       final moving = [for (final l in p.layers) if (l is WidgetLayer && _motionPosts.containsKey(l.meta?['rasqPostVideo'])) l];
+      var composited = useOverlay;
       if (moving.isNotEmpty) {
         if (p.isTransformed) {
           _notify(appL10n.pluginsMediaCropWithMovingObject);
         } else {
-          bytes = await _overlayOnVideo(bytes, moving) ?? bytes;
+          final overlaid = await _overlayOnVideo(bytes, moving);
+          if (overlaid != null) {
+            bytes = overlaid;
+            composited = true;
+          }
           if (!mounted) return;
         }
       }
@@ -1198,7 +1246,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         bytes = await withOverlay(bytes, (v) => _renderProgress.value = v, null);
         if (!mounted) return;
       }
-      _finish(MediaEditResult(bytes: bytes, mimeType: 'video/mp4', name: outName));
+      bytes = await finalize(bytes, composited: composited);
+      if (mounted) _finish(MediaEditResult(bytes: bytes, mimeType: mime, name: outName));
     } catch (e) {
       // 失敗を黙って閉じない(変更が入らないまま戻ってしまう): 伝えて、加工画面に留まる。
       _renderFailed = true;
@@ -1508,6 +1557,20 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         if (failed.isNotEmpty) _notify(appL10n.pluginsMediaFiltersFailed(failed.join(' / ')));
       }
       // 動く投稿 (D-261) が置いてあれば、画像を土台にした動画にする。できなければ静止画のまま(投稿の静止画は焼き込み済み)。
+      final options = _exportOptions;
+      if (options != null) {
+        try {
+          final encoded = await compute((input) => encodeMediaImage(input.$1, input.$2), (out, options));
+          if (mounted) _finish(MediaEditResult(bytes: encoded, mimeType: options.format.mimeType, name: options.format.nameFor(widget.args.name)));
+          return;
+        } catch (e) {
+          if (mounted) {
+            _renderFailed = true;
+            _notify(appL10n.pluginsMediaImageExportFailed('$e'));
+          }
+          return;
+        }
+      }
       if (editor != null && _motionPosts.isNotEmpty) {
         final video = await _renderWithPostVideos(editor, out);
         if (!mounted) return;
@@ -1878,13 +1941,62 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       case 'editor:blur':
         editor.openBlurEditor();
       case 'editor:tune':
-        editor.openTuneEditor();
+        unawaited(_openExportOptions(editor));
       case editorVisualizerActionId:
         _editVisualizer();
       default:
         final p = plugins.where((x) => x.id == a.id).firstOrNull;
         if (p != null) _runPlugin(editor, p);
     }
+  }
+
+  Future<void> _openExportOptions(ProImageEditorState editor) async {
+    final l = context.l10n;
+    final formats = _isVideo
+        ? const [MediaExportFormat.mp4, MediaExportFormat.gif]
+        : const [MediaExportFormat.png, MediaExportFormat.jpeg, MediaExportFormat.gif];
+    var format = _exportOptions?.format ?? formats.first;
+    var compression = _exportOptions?.compression ?? 0;
+    final apply = await _overlay.showFow<bool>(
+      id: 'media.pro.exportOptions',
+      spec: FowSpec(
+        title: l.pluginsMediaExportSettings,
+        columnIndex: fowColumnOf(context),
+        cancelText: MaterialLocalizations.of(context).cancelButtonLabel,
+        initialHeightFactor: 0.55,
+      ),
+      builder: (context, handle) => StatefulBuilder(builder: (context, setLocal) => ListView(
+        padding: const EdgeInsets.all(RasqSpacing.page),
+        children: [
+          RasqListTile(title: l.pluginsEditorTune, onTap: () => handle.close(result: false)),
+          const SizedBox(height: RasqSpacing.md),
+          DropdownButtonFormField<MediaExportFormat>(
+            key: const ValueKey('media.export.format'),
+            initialValue: format,
+            decoration: InputDecoration(labelText: l.pluginsMediaExportFormat),
+            items: [for (final item in formats) DropdownMenuItem(value: item, child: Text(item.label))],
+            onChanged: (value) {
+              if (value != null) setLocal(() => format = value);
+            },
+          ),
+          const SizedBox(height: RasqSpacing.md),
+          Text('${l.pluginsMediaExportCompression} $compression%'),
+          Slider(
+            key: const ValueKey('media.export.compression'),
+            value: compression.toDouble(),
+            max: 90,
+            divisions: 18,
+            label: '$compression%',
+            onChanged: (value) => setLocal(() => compression = value.round()),
+          ),
+          if (_isVideo && format == MediaExportFormat.gif) Text(l.pluginsMediaExportGifSilent),
+          FilledButton(onPressed: () => handle.close(result: true), child: Text(l.pluginsEditorDone)),
+        ],
+      )),
+    );
+    if (!mounted) return;
+    if (apply == true) setState(() => _exportOptions = MediaExportOptions(format, compression));
+    if (apply == false) editor.openTuneEditor();
   }
 
   /// カスタムフィルターのボタンなら、長押しで temp のメニューを開く関数(ほかのボタンは null)。
@@ -1924,7 +2036,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       ],
       onPerform: (a) => _perform(editor, a, plugins),
       // フィルターの長押し (契約 v0.14 temp): 「次からも自動でオン / オフ」。
-      onLongPressFor: (id) => _filterTempMenu(plugins, id),
+      onLongPressFor: (id) => id == 'editor:tune'
+          ? (_) => editor.openTuneEditor()
+          : _filterTempMenu(plugins, id),
     );
   }
 
@@ -1977,7 +2091,12 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         onImageEditingStarted: () => _objectsLive.value = false,
         onImageEditingComplete: _complete,
         onCloseEditor: (mode) {
-          if (mode == EditorMode.main) _finish(null);
+          if (mode != EditorMode.main) return;
+          if (_renderFailed) {
+            _renderFailed = false;
+            return;
+          }
+          _finish(null);
         },
       ),
       configs: ProImageEditorConfigs(
@@ -1996,7 +2115,10 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           ),
         ),
         // 出力は PNG(バイパスの往復で劣化させない。添付の差し替えも PNG)。
-        imageGeneration: const ImageGenerationConfigs(outputFormat: OutputFormat.png),
+        imageGeneration: ImageGenerationConfigs(
+          outputFormat: OutputFormat.png,
+          allowEmptyEditingCompletion: _exportOptions != null,
+        ),
         // 比率の指定 (D-598): 初期比率にして、選択肢をその 1 つに(比率の道具は出さない)。
         cropRotateEditor: proCropRotateConfigsFor(widget.args.cropAspectRatio),
         mainEditor: MainEditorConfigs(
@@ -2080,6 +2202,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         ),
       ),
       configs: ProImageEditorConfigs(
+        imageGeneration: ImageGenerationConfigs(allowEmptyEditingCompletion: _exportOptions != null),
         i18n: rasqEditorI18nOf(context.l10n),
         stickerEditor: StickerEditorConfigs(
           builder: (setLayer, scrollController) => StickerPicker(

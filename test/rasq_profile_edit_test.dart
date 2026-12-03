@@ -17,6 +17,7 @@ import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
+import 'support/settings_scroll.dart';
 
 /// RASQ アカウントのプロフィール編集 (D-269 / S-020)。サーバーは MockClient で Central の口をまねる。
 void main() {
@@ -71,28 +72,38 @@ void main() {
     c.read(routerProvider).push('${Routes.settings}/rasq-profile');
     await tester.pumpAndSettle();
     expect(find.byType(RasqProfileEditScreen), findsOneWidget);
+    final linkLabel = find.byKey(const ValueKey('rasqProfile.link.0.label'));
+    final linkUrl = find.byKey(const ValueKey('rasqProfile.link.0.url'));
+    final birthday = find.descendant(of: find.byKey(const ValueKey('rasqProfile.birthday')), matching: find.byType(TextField));
+    final location = find.descendant(of: find.byKey(const ValueKey('rasqProfile.location')), matching: find.byType(TextField));
     // いまの値が入っている。
     expect(tester.widget<TextField>(find.descendant(of: find.byKey(const ValueKey('rasqProfile.name')), matching: find.byType(TextField))).controller!.text, 'タロ');
     expect(find.text('前の自己紹介'), findsOneWidget);
     expect(find.text('2026年9月'), findsOneWidget);
-    expect(tester.widget<TextField>(find.byKey(const ValueKey('rasqProfile.link.0.label'))).controller!.text, '旧サイト');
+    await revealSettingsControl(tester, RasqProfileEditScreen, linkLabel);
+    expect(tester.widget<TextField>(linkLabel).controller!.text, '旧サイト');
 
     // おかしな誕生日 → サーバーの 400 を言い換えて出し、画面に留まる。
-    await tester.enterText(find.descendant(of: find.byKey(const ValueKey('rasqProfile.birthday')), matching: find.byType(TextField)), '13-99');
+    await revealSettingsControl(tester, RasqProfileEditScreen, birthday, delta: -180);
+    await tester.enterText(birthday, '13-99');
     await tester.tap(find.byKey(const ValueKey('rasqProfile.save')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('rasqProfile.error')), findsOneWidget);
+    final error = find.byKey(const ValueKey('rasqProfile.error'));
+    await revealSettingsControl(tester, RasqProfileEditScreen, error, delta: -180);
+    expect(error, findsOneWidget);
     expect(find.textContaining('誕生日は'), findsOneWidget);
     expect(find.byType(RasqProfileEditScreen), findsOneWidget);
 
     // 直す: 誕生日を消す(空)、場所を変える、リンクを差し替える。ハンドルは変えていないので送らない。
-    await tester.enterText(find.descendant(of: find.byKey(const ValueKey('rasqProfile.birthday')), matching: find.byType(TextField)), '');
-    await tester.enterText(find.descendant(of: find.byKey(const ValueKey('rasqProfile.location')), matching: find.byType(TextField)), '東京');
+    await revealSettingsControl(tester, RasqProfileEditScreen, birthday);
+    await tester.enterText(birthday, '');
+    await revealSettingsControl(tester, RasqProfileEditScreen, location);
+    await tester.enterText(location, '東京');
     // アイコンの段が高くなった (D-587) ので、リンクの欄は下にある。
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('rasqProfile.link.0.label')), 200, scrollable: find.descendant(of: find.byType(RasqProfileEditScreen), matching: find.byType(Scrollable)).first);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('rasqProfile.link.0.label')), 'サイト');
-    await tester.enterText(find.byKey(const ValueKey('rasqProfile.link.0.url')), 'https://example.com/');
+    await revealSettingsControl(tester, RasqProfileEditScreen, linkLabel);
+    await tester.enterText(linkLabel, 'サイト');
+    await revealSettingsControl(tester, RasqProfileEditScreen, linkUrl);
+    await tester.enterText(linkUrl, 'https://example.com/');
     await tester.tap(find.byKey(const ValueKey('rasqProfile.save')));
     await tester.pumpAndSettle();
     expect(patches.last, {'displayName': 'タロ', 'bio': '前の自己紹介', 'location': '東京', 'birthday': '', 'links': [{'label': 'サイト', 'url': 'https://example.com/'}]});

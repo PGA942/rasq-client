@@ -24,7 +24,7 @@ const settingsProfileSchema = 'rasq.settings-profile/1';
 /// 書き出す / 読み込む設定(置き場の名前)。
 const settingsProfileAreas = <String>[
   // アプリの外観
-  'appearance.theme', 'appearance.display', 'appearance.timeline', 'appearance.columns', 'appearance.motion', 'appearance.video',
+  'appearance.theme', 'appearance.display', 'appearance.tileLinks', 'appearance.timeline', 'appearance.columns', 'appearance.motion', 'appearance.video',
   'appearance.fab', 'appearance.mfm', 'appearance.notifications', 'thirdColumn', 'threadReplies', 'home.header', 'userPageTabs',
   'lists.view', 'media.save', 'safety.nsfw',
   // ミュート・ブロック・AntiCarryMode

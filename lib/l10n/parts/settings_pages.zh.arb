@@ -295,5 +295,10 @@
   "settingsPagesAppearanceTimelineTabHideTitle": "暂时收起标签时",
   "settingsPagesAppearanceTimelineTabHideHour": "1 小时后恢复",
   "settingsPagesAppearanceTimelineTabHideSession": "直到关闭应用",
-  "settingsPagesAppearanceTimelineTabHideForever": "一直(用“重新显示标签”恢复)"
+  "settingsPagesAppearanceTimelineTabHideForever": "一直(用“重新显示标签”恢复)",
+  "settingsPagesTileLinksTitle": "打开链接方式",
+  "settingsPagesTileLinksAccount": "点按个人资料的账号卡片",
+  "settingsPagesTileLinksPreview": "点按链接预览（OGP）",
+  "settingsPagesTileLinksAppFirst": "优先在应用内打开",
+  "settingsPagesTileLinksWebFirst": "优先使用网页浏览器"
 }

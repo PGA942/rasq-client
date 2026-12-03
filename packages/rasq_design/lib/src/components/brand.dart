@@ -14,6 +14,7 @@ import 'sns_pill.dart' show RasqSnsPill;
 abstract final class RasqBrandAssets {
   static const package = 'rasq_design';
   static const icon = 'assets/brand/rasq_icon.png';
+  static const search = 'assets/brand/rasq_search.png';
   static const fullLogo = 'assets/brand/rasq_full_logo.png';
   static const verifiedPerson = 'assets/brand/verified_person.png';
   static const verifiedCompany = 'assets/brand/verified_company.png';
@@ -148,6 +149,24 @@ class RasqBrandIcon extends StatelessWidget {
         semanticLabel: semanticsLabel,
         filterQuality: FilterQuality.medium,
       );
+}
+
+/// 検索タブのブランドアイコン。
+class RasqSearchIcon extends StatelessWidget {
+  const RasqSearchIcon({super.key, this.size = 26});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    RasqBrandAssets.search,
+    package: RasqBrandAssets.package,
+    width: size,
+    height: size,
+    fit: BoxFit.contain,
+    excludeFromSemantics: true,
+    filterQuality: FilterQuality.medium,
+  );
 }
 
 /// Full RASQ word-mark. Black glyphs on a transparent background; in dark

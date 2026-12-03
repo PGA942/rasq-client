@@ -594,5 +594,10 @@
   "settingsPagesAppearanceTimelineTabHideSession": "アプリを閉じるまで",
   "@settingsPagesAppearanceTimelineTabHideSession": {"description": "しまった TL をアプリを閉じるまでしまう"},
   "settingsPagesAppearanceTimelineTabHideForever": "ずっと(「タブを再表示」で戻す)",
-  "@settingsPagesAppearanceTimelineTabHideForever": {"description": "しまった TL を、再表示するまでずっとしまう"}
+  "@settingsPagesAppearanceTimelineTabHideForever": {"description": "しまった TL を、再表示するまでずっとしまう"},
+  "settingsPagesTileLinksTitle": "リンクの開き方",
+  "settingsPagesTileLinksAccount": "プロフィールのアカウントタイルを短押し",
+  "settingsPagesTileLinksPreview": "リンクプレビュー（OGP）を短押し",
+  "settingsPagesTileLinksAppFirst": "アプリ内を優先",
+  "settingsPagesTileLinksWebFirst": "Webブラウザを優先"
 }

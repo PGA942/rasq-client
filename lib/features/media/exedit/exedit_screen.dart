@@ -29,6 +29,7 @@ import '../../plugins/slot_plugins.dart' show SlotPlugin, slotPluginsProvider;
 import '../../rai/rai_models_fow.dart' show raiModelsFowId;
 import '../../rai/rai_overlay.dart' show showRai;
 import '../../rai/rai_providers.dart' show RaiMode;
+import '../../rai/rai_widgets.dart' show RaiHeaderIcon;
 import '../foreground_retry.dart';
 import '../../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorLayerExport, videoEditTempFile;
 import 'exedit_effects.dart';
@@ -848,7 +849,7 @@ class _ExEditScreenState extends State<ExEditScreen> {
               }
               return IconButton(
                 key: const ValueKey('exedit.rai'),
-                icon: const Icon(Icons.assistant_navigation),
+                icon: const RaiHeaderIcon(),
                 tooltip: 'RAi',
                 onPressed: p == null || _progress != null ? null : () => showRai(ref, mode: RaiMode.assistant, asking: true),
               );

@@ -1,6 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../l10n/l10n.dart';
+import '../session/session_providers.dart' show sessionsProvider;
+
+/// カラム幅と FOW の表示位置を計算するときも、ナビゲーションの実寸を使う。
+const rasqNavRailWidth = 72.0;
+const rasqNavFooterBorder = 1.2;
+
+final settingsNavigationVisibleProvider = Provider<bool>((ref) =>
+    !ref.watch(childGateProvider).locked &&
+    ref.watch(sessionsProvider).value?.isLoggedIn == true);
 
 /// Global navigation destinations (ホーム / 検索・トレンド / AsTell / 通知 / DM).
 /// Wireframe icons are custom glyphs; Material equivalents are used until the
@@ -20,6 +31,14 @@ enum RasqNavTab {
         RasqNavTab.vc => 'ASTell',
         RasqNavTab.notifications => appL10n.shellNavNotifications,
         RasqNavTab.dm => 'DM',
+      };
+
+  String get path => switch (this) {
+        RasqNavTab.home => '/home',
+        RasqNavTab.search => '/search',
+        RasqNavTab.vc => '/vc',
+        RasqNavTab.notifications => '/notifications',
+        RasqNavTab.dm => '/dm',
       };
 
   final IconData icon;

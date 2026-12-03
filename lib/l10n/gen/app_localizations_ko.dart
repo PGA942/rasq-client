@@ -10795,6 +10795,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginsEditorEmojiFlags => '깃발';
 
   @override
+  String get pluginsMediaExportSettings => '내보내기 설정';
+
+  @override
+  String get pluginsMediaExportFormat => '내보내기 형식';
+
+  @override
+  String get pluginsMediaExportCompression => '압축률';
+
+  @override
+  String get pluginsMediaExportGifSilent => '동영상을 GIF로 내보내면 오디오가 포함되지 않습니다.';
+
+  @override
   String get pluginsMediaCancel => '취소';
 
   @override
@@ -10922,6 +10934,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pluginsMediaWatermarkOpacity => '농도';
+
+  @override
+  String pluginsMediaImageExportFailed(String error) {
+    return '이미지를 내보낼 수 없습니다: $error';
+  }
 
   @override
   String pluginsMediaExportFailed(String error) {
@@ -11460,7 +11477,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postShareDmSubtitle => '선택한 계정의 DM으로 링크를 보냅니다';
 
   @override
-  String get postShareOpenBrowser => '브라우저에서 열기';
+  String get postShareAddCalendar => '캘린더에 추가';
+
+  @override
+  String get postShareOpenBrowser => '외부 브라우저';
 
   @override
   String get postMenuCopyLink => '링크 복사';
@@ -12444,6 +12464,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profilePageVerifiedSemantics => '소유자 확인됨';
+
+  @override
+  String get profilePageLinkDestination => '링크 열기';
+
+  @override
+  String get profilePageLinkInAppBrowser => '앱 내 브라우저에서 열기';
+
+  @override
+  String get profilePageLinkAccounts => '계정을 선택해 열기';
+
+  @override
+  String get profilePageLinkUnavailable => '이 방법으로 열 수 없습니다';
+
+  @override
+  String get profilePageLinkExternalBrowser => '웹 브라우저에서 열기';
 
   @override
   String get profilePostLoginToUse => 'RASQ 계정에 로그인하면 사용할 수 있습니다';
@@ -15542,14 +15577,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get settingsHomeColumnWidthLabel => '설정 목록 열 너비';
-
-  @override
-  String settingsHomeColumnWidth(int width) {
-    return '설정 목록 열 너비 $width';
-  }
-
-  @override
   String get settingsInvitesTitle => '초대 코드';
 
   @override
@@ -17383,6 +17410,21 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineTabHideForever =>
       '계속(\'탭 다시 표시\'로 되돌리기)';
+
+  @override
+  String get settingsPagesTileLinksTitle => '링크 열기 방식';
+
+  @override
+  String get settingsPagesTileLinksAccount => '프로필 계정 타일을 탭할 때';
+
+  @override
+  String get settingsPagesTileLinksPreview => '링크 미리보기(OGP)를 탭할 때';
+
+  @override
+  String get settingsPagesTileLinksAppFirst => '앱 우선';
+
+  @override
+  String get settingsPagesTileLinksWebFirst => '웹 브라우저 우선';
 
   @override
   String get settingsSearchCdnTitle => '캐시 네트워크 설정';

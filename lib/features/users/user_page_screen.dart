@@ -310,6 +310,22 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 onNotifyTap: () {},
                 onFollowingTap: () => context.pushFollows(p.summary, followers: false, account: acct),
                 onFollowersTap: () => context.pushFollows(p.summary, followers: true, account: acct),
+                onHiddenCountLongPress: (anchor, label, reason) {
+                  final box = anchor.findRenderObject() as RenderBox;
+                  ref.read(overlayManagerProvider).showFow<void>(
+                    id: 'profile.hiddenFollowCount',
+                    spec: FowSpec(
+                      title: label,
+                      anchor: box.localToGlobal(Offset.zero) & box.size,
+                      columnIndex: fowColumnOf(anchor),
+                      initialHeightFactor: 0.25,
+                    ),
+                    builder: (_, _) => Padding(
+                      padding: const EdgeInsets.all(RasqSpacing.page),
+                      child: Text(reason),
+                    ),
+                  );
+                },
                 onLinkTap: (u) => openLinkFromPost(context, u),
                 // 名前の絵文字 (D-560): 閲覧中のサーバーの絵文字 + その人が持ってきた絵文字(認証マークなど)。
                 nameSpans: InlineSpans.name(p.summary, emojis: ref.watch(emojiCacheProvider)),

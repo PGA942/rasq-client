@@ -18080,6 +18080,30 @@ abstract class AppLocalizations {
   /// **'旗'**
   String get pluginsEditorEmojiFlags;
 
+  /// No description provided for @pluginsMediaExportSettings.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出し設定'**
+  String get pluginsMediaExportSettings;
+
+  /// No description provided for @pluginsMediaExportFormat.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出し形式'**
+  String get pluginsMediaExportFormat;
+
+  /// No description provided for @pluginsMediaExportCompression.
+  ///
+  /// In ja, this message translates to:
+  /// **'圧縮率'**
+  String get pluginsMediaExportCompression;
+
+  /// No description provided for @pluginsMediaExportGifSilent.
+  ///
+  /// In ja, this message translates to:
+  /// **'動画をGIFにすると音声は含まれません。'**
+  String get pluginsMediaExportGifSilent;
+
   /// No description provided for @pluginsMediaCancel.
   ///
   /// In ja, this message translates to:
@@ -18313,6 +18337,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'濃さ'**
   String get pluginsMediaWatermarkOpacity;
+
+  /// No description provided for @pluginsMediaImageExportFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を書き出せませんでした: {error}'**
+  String pluginsMediaImageExportFailed(String error);
 
   /// No description provided for @pluginsMediaExportFailed.
   ///
@@ -19256,10 +19286,16 @@ abstract class AppLocalizations {
   /// **'選んだアカウントの DM にリンクを送る'**
   String get postShareDmSubtitle;
 
-  /// 共有の画面の下のボタン: 投稿のリンクをブラウザで開く
+  /// 共有メニュー上段のボタン: 投稿から予定をカレンダーに追加
   ///
   /// In ja, this message translates to:
-  /// **'ブラウザで開く'**
+  /// **'カレンダーに追加'**
+  String get postShareAddCalendar;
+
+  /// 共有メニュー上段のボタン: 投稿のリンクを外部ブラウザーで開く
+  ///
+  /// In ja, this message translates to:
+  /// **'外部ブラウザー'**
   String get postShareOpenBrowser;
 
   /// 投稿の「…」のメニューの項目
@@ -20845,6 +20881,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'持ち主を確認済み'**
   String get profilePageVerifiedSemantics;
+
+  /// No description provided for @profilePageLinkDestination.
+  ///
+  /// In ja, this message translates to:
+  /// **'リンクの開き方'**
+  String get profilePageLinkDestination;
+
+  /// No description provided for @profilePageLinkInAppBrowser.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内ブラウザで開く'**
+  String get profilePageLinkInAppBrowser;
+
+  /// No description provided for @profilePageLinkAccounts.
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントを選んでアクセス'**
+  String get profilePageLinkAccounts;
+
+  /// No description provided for @profilePageLinkUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'この方法では開けません'**
+  String get profilePageLinkUnavailable;
+
+  /// No description provided for @profilePageLinkExternalBrowser.
+  ///
+  /// In ja, this message translates to:
+  /// **'Webブラウザで開く'**
+  String get profilePageLinkExternalBrowser;
 
   /// No description provided for @profilePostLoginToUse.
   ///
@@ -25704,18 +25770,6 @@ abstract class AppLocalizations {
   /// **'SNS プラグインが設定ページ \"{area}\" を提供していません'**
   String settingsHomeMissingSnsPage(String area);
 
-  /// No description provided for @settingsHomeColumnWidthLabel.
-  ///
-  /// In ja, this message translates to:
-  /// **'設定一覧のカラム幅'**
-  String get settingsHomeColumnWidthLabel;
-
-  /// No description provided for @settingsHomeColumnWidth.
-  ///
-  /// In ja, this message translates to:
-  /// **'設定一覧のカラム幅 {width}'**
-  String settingsHomeColumnWidth(int width);
-
   /// 招待コードの画面の見出し / 設定の入口
   ///
   /// In ja, this message translates to:
@@ -28846,6 +28900,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ずっと(「タブを再表示」で戻す)'**
   String get settingsPagesAppearanceTimelineTabHideForever;
+
+  /// No description provided for @settingsPagesTileLinksTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'リンクの開き方'**
+  String get settingsPagesTileLinksTitle;
+
+  /// No description provided for @settingsPagesTileLinksAccount.
+  ///
+  /// In ja, this message translates to:
+  /// **'プロフィールのアカウントタイルを短押し'**
+  String get settingsPagesTileLinksAccount;
+
+  /// No description provided for @settingsPagesTileLinksPreview.
+  ///
+  /// In ja, this message translates to:
+  /// **'リンクプレビュー（OGP）を短押し'**
+  String get settingsPagesTileLinksPreview;
+
+  /// No description provided for @settingsPagesTileLinksAppFirst.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ内を優先'**
+  String get settingsPagesTileLinksAppFirst;
+
+  /// No description provided for @settingsPagesTileLinksWebFirst.
+  ///
+  /// In ja, this message translates to:
+  /// **'Webブラウザを優先'**
+  String get settingsPagesTileLinksWebFirst;
 
   /// 設定: 検索 / トレンドの CDN (D-620)
   ///

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart' as fs;
 import 'package:flutter/material.dart';
+import '../web/tile_link.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -351,10 +352,10 @@ class RasqMarkdownView extends ConsumerWidget {
             'h2' => RasqRichText(spans(b.text), style: RasqTypography.title.copyWith(fontSize: 19)),
             'h3' => RasqRichText(spans(b.text), style: RasqTypography.title),
             'hr' => const Divider(),
-            'banner' => bannerBuilder?.call(context, Uri.parse(b.extra!), b.text) ?? RasqLinkBanner(
+            'banner' => bannerBuilder?.call(context, Uri.parse(b.extra!), b.text) ?? NavigableLinkBanner(
                 url: Uri.parse(b.extra!),
+                link: TileLink.preview(Uri.parse(b.extra!)),
                 title: b.text,
-                onTap: () => launchUrl(Uri.parse(b.extra!), mode: LaunchMode.externalApplication),
               ),
             'code' => Container(
                 padding: const EdgeInsets.all(RasqSpacing.sm),

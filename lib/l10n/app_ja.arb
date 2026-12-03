@@ -11772,6 +11772,10 @@
   "pluginsEditorEmojiObjects": "もの",
   "pluginsEditorEmojiSymbols": "記号",
   "pluginsEditorEmojiFlags": "旗",
+  "pluginsMediaExportSettings": "書き出し設定",
+  "pluginsMediaExportFormat": "書き出し形式",
+  "pluginsMediaExportCompression": "圧縮率",
+  "pluginsMediaExportGifSilent": "動画をGIFにすると音声は含まれません。",
   "pluginsMediaCancel": "キャンセル",
   "pluginsMediaClose": "閉じる",
   "pluginsMediaApply": "適用",
@@ -11926,6 +11930,14 @@
   "pluginsMediaWatermarkOpacity": "濃さ",
   "@pluginsMediaWatermarkOpacity": {
     "description": "透かしの FOW のスライダー(D-786)"
+  },
+  "pluginsMediaImageExportFailed": "画像を書き出せませんでした: {error}",
+  "@pluginsMediaImageExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "pluginsMediaExportFailed": "動画を書き出せませんでした: {error}",
   "@pluginsMediaExportFailed": {
@@ -12502,9 +12514,13 @@
   "@postShareDmSubtitle": {
     "description": "共有の画面の「DM へ共有」の行の補足"
   },
-  "postShareOpenBrowser": "ブラウザで開く",
+  "postShareAddCalendar": "カレンダーに追加",
+  "@postShareAddCalendar": {
+    "description": "共有メニュー上段のボタン: 投稿から予定をカレンダーに追加"
+  },
+  "postShareOpenBrowser": "外部ブラウザー",
   "@postShareOpenBrowser": {
-    "description": "共有の画面の下のボタン: 投稿のリンクをブラウザで開く"
+    "description": "共有メニュー上段のボタン: 投稿のリンクを外部ブラウザーで開く"
   },
   "postMenuCopyLink": "リンクをコピー",
   "@postMenuCopyLink": {
@@ -13267,6 +13283,11 @@
     }
   },
   "profilePageVerifiedSemantics": "持ち主を確認済み",
+  "profilePageLinkDestination": "リンクの開き方",
+  "profilePageLinkInAppBrowser": "アプリ内ブラウザで開く",
+  "profilePageLinkAccounts": "アカウントを選んでアクセス",
+  "profilePageLinkUnavailable": "この方法では開けません",
+  "profilePageLinkExternalBrowser": "Webブラウザで開く",
   "profilePostLoginToUse": "RASQ アカウントにログインすると使えます",
   "profilePostLoginToReply": "RASQ アカウントにログインすると返信できます",
   "profilePostLoginToRebroad": "RASQ アカウントにログインするとリブロードできます",
@@ -16428,15 +16449,6 @@
       }
     }
   },
-  "settingsHomeColumnWidthLabel": "設定一覧のカラム幅",
-  "settingsHomeColumnWidth": "設定一覧のカラム幅 {width}",
-  "@settingsHomeColumnWidth": {
-    "placeholders": {
-      "width": {
-        "type": "int"
-      }
-    }
-  },
   "settingsInvitesTitle": "招待コード",
   "@settingsInvitesTitle": {
     "description": "招待コードの画面の見出し / 設定の入口"
@@ -18235,6 +18247,11 @@
   "@settingsPagesAppearanceTimelineTabHideForever": {
     "description": "しまった TL を、再表示するまでずっとしまう"
   },
+  "settingsPagesTileLinksTitle": "リンクの開き方",
+  "settingsPagesTileLinksAccount": "プロフィールのアカウントタイルを短押し",
+  "settingsPagesTileLinksPreview": "リンクプレビュー（OGP）を短押し",
+  "settingsPagesTileLinksAppFirst": "アプリ内を優先",
+  "settingsPagesTileLinksWebFirst": "Webブラウザを優先",
   "settingsSearchCdnTitle": "キャッシュネットワークの設定",
   "@settingsSearchCdnTitle": {
     "description": "設定: 検索 / トレンドの CDN (D-620)"

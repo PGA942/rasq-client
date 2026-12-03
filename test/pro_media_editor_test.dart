@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:pro_image_editor/pro_image_editor.dart';
+import 'package:rasq_client/features/plugins/media_export_options.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
@@ -92,6 +94,51 @@ void main() {
     expect(await future, isNull);
     expect(find.byType(ProImageEditor), findsNothing);
     expect(manager.isFowSuspended(composer), isFalse);
+  });
+
+  testWidgets('調整から形式と圧縮率を選び、変更のない画像もGIFで書き出せる', (tester) async {
+    final c = await pump(tester);
+    final future = c.read(routerProvider).push<MediaEditResult>(
+      Routes.mediaEditorPro,
+      extra: ProMediaEditorArgs(bytes: png, name: 'source.png', mimeType: 'image/png'),
+    );
+    await settle(tester);
+    final tune = find.byKey(proMediaEditorBarKey('editor:tune'), skipOffstage: false);
+    await tester.ensureVisible(tune);
+    await settle(tester);
+    await tester.tap(tune);
+    await settle(tester);
+    final dropdown = find.byKey(const ValueKey('media.export.format'));
+    expect(dropdown, findsOneWidget);
+    await tester.tap(dropdown);
+    await settle(tester);
+    await tester.tap(find.text('GIF').last);
+    await settle(tester);
+    final compression = find.byKey(const ValueKey('media.export.compression'));
+    tester.widget<Slider>(compression).onChanged!(45);
+    await settle(tester);
+    expect(find.text('圧縮率 45%'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, '完了'));
+    await settle(tester);
+    final editor = tester.state<ProImageEditorState>(find.byType(ProImageEditor));
+    expect(editor.imageGenerationConfigs.allowEmptyEditingCompletion, isTrue);
+    editor.doneEditing();
+    for (var i = 0; i < 6 && find.byType(ProImageEditor).evaluate().isNotEmpty; i++) {
+      await settle(tester);
+    }
+    expect(find.byType(ProImageEditor), findsNothing);
+    final result = (await future)!;
+    expect(result.mimeType, 'image/gif');
+    expect(result.name, 'source.gif');
+    expect(utf8.decode(result.bytes.take(3).toList()), 'GIF');
+  });
+
+  test('動画のビットレートとGIFの出力', () {
+    const options = MediaExportOptions(MediaExportFormat.mp4, 40);
+    expect(options.videoBitrate(1000000), 600000);
+    expect(options.format.nameFor('source.mov'), 'source.mp4');
+    final bytes = encodeMediaGif([png, png], 10, 30);
+    expect(img.decodeGif(bytes)?.numFrames, 2);
   });
 
   testWidgets('呼んだ画面が足すボタン (D-386 / D-387): 下段バーの先頭に出て、押す / 長押しでエディターの窓口を受け取る。閉じれば null', (tester) async {

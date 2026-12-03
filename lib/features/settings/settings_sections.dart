@@ -71,6 +71,7 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
       noteDetail: l.settingsSectionsSnsNoteDetail),
   'appearance': SettingsSection(l.settingsSectionsAppearanceTitle, [
     SettingsRow(l.settingsSectionsAppearanceDisplayTitle, route: '/settings/dsl/appearance.display'),
+    SettingsRow(l.settingsPagesTileLinksTitle, route: '/settings/dsl/appearance.tileLinks'),
     SettingsRow(l.settingsSectionsAppearanceThemeTitle, subtitle: l.settingsSectionsAppearanceThemeSubtitle, route: Routes.settingsTheme),
     // コミュハッシュタグのテーマ (D-583): フラグが立っているときだけ。
     if (flags.communityTagThemes) SettingsRow(l.communityTagTitle, subtitle: l.communityTagRowSubtitle, route: Routes.settingsCommunityTags),

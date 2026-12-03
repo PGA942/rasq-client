@@ -78,5 +78,10 @@
   "@profilePageAccountPreview": {"placeholders": {"name": {"type": "String"}}},
   "profilePageAccountPreviewEmpty": "다른 계정을 찾지 못했습니다",
   "profilePageViewingVerified": "이 계정의 소유자 확인됨({method})",
-  "profilePageVerifiedSemantics": "소유자 확인됨"
+  "profilePageVerifiedSemantics": "소유자 확인됨",
+  "profilePageLinkDestination": "링크 열기",
+  "profilePageLinkInAppBrowser": "앱 내 브라우저에서 열기",
+  "profilePageLinkAccounts": "계정을 선택해 열기",
+  "profilePageLinkUnavailable": "이 방법으로 열 수 없습니다",
+  "profilePageLinkExternalBrowser": "웹 브라우저에서 열기"
 }

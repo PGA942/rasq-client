@@ -16,9 +16,9 @@
     },
     "composer_media_plugin.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/plugin-sample/composer-media-plugin.git",
-      "commit": "7fcb44578ddfc7553a2ddcaae4dfec35169b33ce",
-      "version": "0.3.0",
-      "sha256": "2fb8ea191afed1e3a364f7e1d322fc27f98bb69ebe47eee3c21559307e0c923e"
+      "commit": "467b9e479837cbc93f2b348f9babb60622a11f28",
+      "version": "0.4.0",
+      "sha256": "47e49d5b251b7c1fedc8f185e3326fe832ab33b939a39475878bce2562c9effb"
     },
     "composer_text_plugin.wasm": {
       "repo": "http://tui.tail346b42.ts.net:8929/orgate-question/plugin-sample/composer-text-plugin.git",

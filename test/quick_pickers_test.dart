@@ -201,7 +201,7 @@ void main() {
   });
 
   group('FOW のフッター / ボタンから出る絵文字ピッカー (D-517)', () {
-    testWidgets('共有 FOW (D-521): ボタンにつながらず、ふつうの FOW(カラムの下にドック・ハンドル)。下に標準のフッター(リンク + ブラウザで開く / 閉じる)、閉じるで閉じる', (tester) async {
+    testWidgets('共有 FOW: 上段を横スクロールして操作し、フッターにリンクを表示する', (tester) async {
       await pump(tester);
       await tester.tap(find.byTooltip('共有').first);
       await tester.pumpAndSettle();
@@ -214,7 +214,18 @@ void main() {
       expect(find.descendant(of: panel, matching: find.byKey(const ValueKey('rasqOverlay.fow.handle.top'))), findsOneWidget);
       final footer = find.descendant(of: panel, matching: find.byType(FowFooter));
       expect(footer, findsOneWidget);
-      expect(find.descendant(of: footer, matching: find.byKey(const ValueKey('post.share.browser'))), findsOneWidget);
+      final actions = find.byKey(const ValueKey('post.share.quickActions'));
+      final calendar = find.byKey(const ValueKey('post.share.devicePlan'));
+      final browser = find.byKey(const ValueKey('post.share.browser'));
+      expect(tester.widget<ListView>(actions).scrollDirection, Axis.horizontal);
+      expect(find.descendant(of: actions, matching: calendar), findsOneWidget);
+      expect(find.descendant(of: actions, matching: browser), findsOneWidget);
+      expect(find.descendant(of: footer, matching: browser), findsNothing);
+      expect(find.byKey(const ValueKey('post.share.close')), findsNothing);
+      expect(tester.getSize(calendar).width, tester.getSize(calendar).height);
+      expect(tester.getTopLeft(calendar).dx, lessThan(tester.getTopLeft(browser).dx));
+      expect(find.text('カレンダーに追加'), findsOneWidget);
+      expect(find.text('外部ブラウザー'), findsOneWidget);
       expect(find.descendant(of: footer, matching: find.byKey(const ValueKey('post.share.link'))), findsOneWidget);
       // フッターはパネルのいちばん下(下付きなのでハンドルは上)。パネルは画面の幅いっぱい・下にドック、高さは 0.6 から。
       final rect = tester.getRect(panel);
@@ -222,7 +233,7 @@ void main() {
       final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
       expect(rect.width, greaterThan(screen.width - 40));
       expect(rect.top, greaterThan(screen.height * 0.2));
-      await tester.tap(find.descendant(of: footer, matching: find.byKey(const ValueKey('post.share.close'))));
+      await tester.tapAt(const Offset(180, 60));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('post.share.copyLink')), findsNothing);
     });

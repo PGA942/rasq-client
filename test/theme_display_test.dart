@@ -117,7 +117,7 @@ void main() {
   });
 
   group('付け方(着せ替えと同じ層)', () {
-    testWidgets('色を上書きし、背景を敷き、エフェクトは中身の上。押すのは中身に届き、テーマが後から付いても中身は作り直さない', (tester) async {
+    testWidgets('色を上書きし、SVGと常時粒子は中身の後ろ。押すのは中身に届き、テーマが後から付いても中身は作り直さない', (tester) async {
       final holder = ValueNotifier<RasqThemeSpec?>(null);
       var taps = 0;
       Color? primary;
@@ -158,6 +158,8 @@ void main() {
       final layers = find.ancestor(of: find.byType(Scaffold), matching: find.byType(Stack)).first;
       final order = [for (final c in tester.widget<Stack>(layers).children) c is Positioned ? (c.child as IgnorePointer).child?.key : c.key];
       final scaffoldAt = order.indexWhere((k) => k == null || k is GlobalKey);
+      expect(order, contains(const ValueKey('iconTheme.frames')));
+      expect(order.indexOf(const ValueKey('iconTheme.frames')), lessThan(scaffoldAt), reason: 'SVGは後ろ');
       expect(order.indexOf(const ValueKey('iconTheme.particles')), lessThan(scaffoldAt), reason: '常時は後ろ');
       expect(order.indexOf(const ValueKey('iconTheme.particles.shots')), greaterThan(scaffoldAt), reason: '押したものは前');
       await tester.tap(find.byKey(const ValueKey('counter')));

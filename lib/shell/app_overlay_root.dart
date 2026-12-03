@@ -5,24 +5,30 @@ import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 
+import '../app/navigation.dart' show visibleLocationOf;
 import '../app/providers.dart';
 import '../app/router.dart';
 import 'column_layout.dart';
 import '../features/theme/theme_display.dart' show columnThemesProvider;
 import '../features/onboarding/screen_share_chooser.dart' show ScreenShareChooserHost;
+import 'nav.dart';
 import 'third_column.dart';
+
+bool _inSettings(String path) => path == Routes.settings || path.startsWith('${Routes.settings}/');
 
 /// stick FOW の根本を持ち上げる量 = フッターメニューの実高さ (D-047/D-049)。
 /// 実高さ = NavigationBar のテーマ高さ + 上枠線 1.2(rasq_shell)。
-/// フッターが見えていないとき(タブレット幅 ≥840dp、またはタブ外の
-/// アプリ直下ページ D-038)は持ち上げない (D-050)。
+/// 幅が広くレールを表示する場合や、フッターのないアプリ直下ページでは持ち上げない。
 /// 高さ段階の実測(コンポーザーの「全部ピッタリ」計算)も同じ値を使う。
 double fowDockInsetOf(BuildContext ctx, GoRouter router) {
-  if (MediaQuery.sizeOf(ctx).width >= 840) return 0;
-  final loc = router.routerDelegate.currentConfiguration.uri.path;
-  final inTab = [Routes.home, Routes.search, Routes.vc, Routes.notifications, Routes.dm].any(loc.startsWith);
-  if (!inTab) return 0;
-  return RasqSizes.navHeight + 1.2 + MediaQuery.paddingOf(ctx).bottom;
+  if (MediaQuery.sizeOf(ctx).width >= RasqSizes.tabletBreakpoint) return 0;
+  final config = router.routerDelegate.currentConfiguration;
+  final loc = config.uri.path;
+  final inSettings = _inSettings(visibleLocationOf(config));
+  if (inSettings && !ProviderScope.containerOf(ctx, listen: false).read(settingsNavigationVisibleProvider)) return 0;
+  final inTab = RasqNavTab.values.any((tab) => loc.startsWith(tab.path));
+  if (!inTab && !inSettings) return 0;
+  return RasqSizes.navHeight + rasqNavFooterBorder + MediaQuery.paddingOf(ctx).bottom;
 }
 
 /// アプリヘッダーの実高さ (D-065): FOW を「ヘッダーに下付き」で付けるときの
@@ -33,13 +39,13 @@ double fowTopInsetOf(BuildContext ctx) => MediaQuery.paddingOf(ctx).top + RasqSi
 /// RAi の入力タイルのカラム移動 (D-233) も同じスロットを使う。幅はシェルと同じ [splitColumns] (D-320)。
 List<FowColumnSlot> fowColumnSlotsOf(BuildContext ctx, {required bool thirdColumnOccupied, required ColumnLayout layout}) {
   final total = MediaQuery.sizeOf(ctx).width;
-  if (total < 840) return const <FowColumnSlot>[];
-  final content = total - 72;
+  if (total < RasqSizes.tabletBreakpoint) return const <FowColumnSlot>[];
+  final content = total - rasqNavRailWidth;
   final split = splitColumns(content, layout);
   final col2W = thirdColumnOccupied ? split.small : split.large;
   return [
-    FowColumnSlot(x: 72, width: col2W),
-    FowColumnSlot(x: 72 + col2W, width: content - col2W),
+    FowColumnSlot(x: rasqNavRailWidth, width: col2W),
+    FowColumnSlot(x: rasqNavRailWidth + col2W, width: content - col2W),
   ];
 }
 
@@ -76,7 +82,17 @@ class AppOverlayRoot extends ConsumerWidget {
       fowPinnedWidth: _pinnedWidth(context, ref.watch(columnLayoutProvider)),
       // FOW の列スロット (D-062): タブレット幅では第2/第3カラムの幾何を
       // 供給し、FOW はカラム中心に揃いカラム幅に収まる。
-      fowColumns: (ctx) => fowColumnSlotsOf(ctx, thirdColumnOccupied: ref.read(thirdColumnProvider) != null, layout: ref.read(columnLayoutProvider)),
+      fowColumns: (ctx) {
+        final config = ref.read(routerProvider).routerDelegate.currentConfiguration;
+        final path = visibleLocationOf(config);
+        final inSettings = _inSettings(path);
+        if (inSettings && !ref.read(settingsNavigationVisibleProvider)) return [];
+        return fowColumnSlotsOf(
+          ctx,
+          thirdColumnOccupied: inSettings || ref.read(thirdColumnProvider) != null,
+          layout: ref.read(columnLayoutProvider),
+        );
+      },
       child: child,
     );
     // カラムのページが着ているテーマ(スレッドの Atmos など)を、そのカラムから出した FOW にも (ColumnThemes)。
@@ -103,6 +119,6 @@ class AppOverlayRoot extends ConsumerWidget {
 /// 壁付けピンの幅 = 小型カラムの幅 (D-320)。840px 未満はこれまでの検索ホーム幅。
 double _pinnedWidth(BuildContext context, ColumnLayout layout) {
   final total = MediaQuery.sizeOf(context).width;
-  if (total < 840) return kSearchHomeColumnWidth;
-  return splitColumns(total - 72, layout).small;
+  if (total < RasqSizes.tabletBreakpoint) return kSearchHomeColumnWidth;
+  return splitColumns(total - rasqNavRailWidth, layout).small;
 }

@@ -20,7 +20,7 @@ import 'exedit_shapes.dart' show exEditShapeSpecs;
 enum ExEditEffectKind { transform, pixel, shape }
 
 /// ホストに組み込んだシェーダー((A) の画面効果の部品)。`shaders/exedit_<name>.frag`。
-enum ExEditShader { edge, noise }
+enum ExEditShader { edge, noise, chromatic, vignette }
 
 /// パラメーターの宣言。
 @immutable
@@ -118,7 +118,7 @@ class ExEditEffectSpec {
 
 Map<String, String> _l(String ja, String en) => {'ja': ja, 'en': en};
 
-/// 組み込みの効果(サンプルの 3D 回転・エッジ抽出・ノイズ・扇形)。
+/// 組み込みの効果。
 final exEditBuiltinEffects = <ExEditEffectSpec>[
   ExEditEffectSpec(id: 'rotate3d', kind: ExEditEffectKind.transform, label: _l('3D 回転', '3D rotate'), params: [
     ExEditParamSpec('rx', label: _l('X 軸(度)', 'X (deg)'), min: -360, max: 360),
@@ -135,6 +135,20 @@ final exEditBuiltinEffects = <ExEditEffectSpec>[
     ExEditParamSpec('amount', label: _l('量', 'Amount'), value: 0.3),
     ExEditParamSpec('size', label: _l('粒の大きさ', 'Grain size'), min: 1, max: 16, value: 2, integer: true),
     ExEditParamSpec('mono', label: _l('白黒', 'Monochrome'), value: 1, integer: true),
+  ]),
+  ExEditEffectSpec(id: 'chromatic', kind: ExEditEffectKind.pixel, label: _l('色収差', 'Chromatic aberration'), shaders: const [ExEditShader.chromatic], params: [
+    ExEditParamSpec('simple', label: _l('簡易制御', 'Simple controls'), toggle: true, value: 1),
+    ExEditParamSpec('angle', label: _l('角度 (°)', 'Angle (°)'), min: -180, max: 180, integer: true, when: const {'simple': 1}),
+    ExEditParamSpec('distance', label: _l('ズレ幅', 'Offset distance'), max: 0.15, value: 0.012, px: 'short', when: const {'simple': 1}),
+    for (final (key, ja, en, initialX) in [('r', '赤', 'Red', 0.012), ('g', '緑', 'Green', 0.0), ('b', '青', 'Blue', -0.012)]) ...[
+      ExEditParamSpec('${key}x', label: _l('$ja X', '$en X'), min: -0.15, max: 0.15, value: initialX, px: 'short', when: const {'simple': 0}),
+      ExEditParamSpec('${key}y', label: _l('$ja Y', '$en Y'), min: -0.15, max: 0.15, px: 'short', when: const {'simple': 0}),
+    ],
+  ]),
+  ExEditEffectSpec(id: 'vignette', kind: ExEditEffectKind.pixel, label: _l('ビネット', 'Vignette'), shaders: const [ExEditShader.vignette], params: [
+    ExEditParamSpec('strength', label: _l('強さ', 'Strength'), value: 0.55),
+    ExEditParamSpec('radius', label: _l('範囲', 'Radius'), value: 0.55),
+    ExEditParamSpec('softness', label: _l('ぼかし', 'Softness'), value: 0.4),
   ]),
   // 図形(扇形・角丸ドーナツ・多角形・多角星・3D、D-749)は exedit_shapes.dart。
   ...exEditShapeSpecs,

@@ -9,10 +9,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
+import '../../app/router.dart' show Routes;
+import '../../shell/column_layout.dart';
 import '../../shell/headers.dart';
 import '../../shell/pane_swipe_back.dart';
-import '../../shell/sidebar.dart';
-import '../child_safe/child_safe_providers.dart' show childGateProvider;
+import '../../shell/nav.dart';
+import '../../shell/rasq_shell.dart' show RasqNavFooter, RasqNavRail;
+import '../../shell/third_column.dart' show PaneScope;
 import '../rai/rai_overlay.dart' show showRai;
 import '../rai/rai_providers.dart';
 import '../rai/rai_reference.dart' show RaiHit, RaiOperation;
@@ -31,10 +34,9 @@ import '../../app/feature_flags.dart';
 /// ([searchSettings]、ページの中の項目まで)と、RAi の操作リファレンスの当たり(押すと RAi が手順を案内)を出す。
 /// 欄を押すと下に伸び、節のチップで絞れる。
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key, this.detail, this.detailLocation});
+  const SettingsScreen({super.key, this.activeLocation});
 
-  final Widget? detail;
-  final String? detailLocation;
+  final String? activeLocation;
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -52,7 +54,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   List<RaiHit<RaiOperation>> _ops = const [];
 
   void _openRoute(String route) {
-    if (widget.detailLocation != route) context.push(route);
+    if (widget.activeLocation != route) context.push(route);
   }
 
   Timer? _opsTimer;
@@ -98,67 +100,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   bool get _searching => _query.text.trim().isNotEmpty || _sections.isNotEmpty;
 
-  void _openSidebar() {
-    unawaited(RasqSidebar.open(ref.read(overlayManagerProvider)));
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (ref.watch(childGateProvider).locked && widget.detail != null) {
-      return widget.detail!;
-    }
-    return LayoutBuilder(builder: (context, constraints) {
-      if (constraints.maxWidth < 840) {
-        return PageSidebarScope(onOpen: _openSidebar, child: widget.detail ?? _home(context));
-      }
-      final maxWidth = (constraints.maxWidth * 0.54).clamp(360.0, 560.0);
-      const minWidth = 280.0;
-      final width = ref.watch(_settingsWidthProvider).clamp(minWidth, maxWidth);
-      final router = GoRouter.maybeOf(context);
-      Widget swipeBack(Widget child) => PaneSwipeBack(
-        canBack: () => router?.canPop() ?? false,
-        onBack: () {
-          if (router?.canPop() ?? false) router!.pop();
-        },
-        child: child,
-      );
-      return Row(key: const ValueKey('settings.columns'), children: [
-        SizedBox(
-          width: width,
-          child: swipeBack(PageSidebarScope(
-            onOpen: _openSidebar,
-            child: _home(context, widthSlider: Slider(
-              key: const ValueKey('settings.columnWidth'),
-              value: width,
-              min: minWidth,
-              max: maxWidth,
-              semanticFormatterCallback: (value) => context.l10n.settingsHomeColumnWidth(value.round()),
-              onChanged: ref.read(_settingsWidthProvider.notifier).resize,
-            )),
-          )),
-        ),
-        const VerticalDivider(width: 1),
-        Expanded(
-          child: ClipRect(
-            key: const ValueKey('settings.detail'),
-            child: swipeBack(widget.detail ?? const SettingsSectionScreen(sectionId: 'about', showBack: false)),
-          ),
-        ),
-      ]);
-    });
-  }
-
-  Widget _home(BuildContext context, {Widget? widthSlider}) {
     final l = context.l10n;
     return Scaffold(
       appBar: RasqPageHeader(title: l.settingsHomeTitle),
-      bottomNavigationBar: widthSlider == null ? null : SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 32,
-          child: Tooltip(message: l.settingsHomeColumnWidthLabel, child: widthSlider),
-        ),
-      ),
       body: Column(
         children: [
           Padding(
@@ -284,11 +230,109 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-final _settingsWidthProvider = NotifierProvider<_SettingsWidth, double>(_SettingsWidth.new);
+/// 設定の URL と戻り履歴は通常の Navigator に任せる。横幅が足りるときだけ
+/// 同じ Navigator の左に設定一覧を置くので、一覧の検索とスクロールが保たれる。
+class SettingsNavigationShell extends ConsumerWidget {
+  const SettingsNavigationShell({
+    super.key,
+    required this.location,
+    required this.tabIndex,
+    required this.onTabSelected,
+    required this.child,
+  });
 
-class _SettingsWidth extends Notifier<double> {
+  final Uri location;
+  final int tabIndex;
+  final ValueChanged<int> onTabSelected;
+  final Widget child;
+
   @override
-  double build() => 360;
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(settingsNavigationVisibleProvider)) return child;
+    final manager = ref.watch(overlayManagerProvider);
 
-  void resize(double width) => state = width;
+    final hasDetail = location.path != Routes.settings;
+    final router = GoRouter.of(context);
+    bool canBack() => router.canPop();
+    void goBack() {
+      if (canBack()) router.pop();
+    }
+
+    return ScrollConfiguration(
+      behavior: const RasqPaneScrollBehavior(),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final wide = constraints.maxWidth >= RasqSizes.tabletBreakpoint;
+        final navigation = _SettingsPaneLayout(wide: wide, child: child);
+        if (!wide) {
+          return Scaffold(
+            body: FowStickPadding(manager: manager, child: navigation),
+            bottomNavigationBar: RasqNavFooter(selectedIndex: tabIndex, onSelected: onTabSelected),
+          );
+        }
+        final split = splitColumns(constraints.maxWidth - rasqNavRailWidth, ref.watch(columnLayoutProvider));
+        return Scaffold(
+          body: Row(key: const ValueKey('settings.columns'), children: [
+            RasqNavRail(selectedIndex: tabIndex, onSelected: onTabSelected),
+            PagePaneWidth(
+              key: const ValueKey('settings.listPane'),
+              width: split.small,
+              child: FowStickPadding(
+                manager: manager,
+                child: PaneSwipeBack(
+                  canBack: () => !hasDetail && canBack(),
+                  onBack: goBack,
+                  child: SettingsScreen(activeLocation: location.toString()),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Container(
+                key: const ValueKey('settings.detail'),
+                decoration: BoxDecoration(
+                  border: Border(left: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+                ),
+                child: ClipRect(
+                  child: PaneScope(
+                    entry: null,
+                    child: FowStickPadding(
+                      manager: manager,
+                      column: 1,
+                      child: PaneSwipeBack(
+                        canBack: () => hasDetail && canBack(),
+                        onBack: goBack,
+                        child: navigation,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        );
+      }),
+    );
+  }
+}
+
+/// 設定ホームのルート。右カラムが空のときの初期表示と、狭い画面での一覧。
+class SettingsLandingScreen extends StatelessWidget {
+  const SettingsLandingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      (_SettingsPaneLayout.maybeOf(context)?.wide ?? false)
+          ? const SettingsSectionScreen(sectionId: 'about', showBack: false)
+          : const SettingsScreen();
+}
+
+class _SettingsPaneLayout extends InheritedWidget {
+  const _SettingsPaneLayout({required this.wide, required super.child});
+
+  final bool wide;
+
+  static _SettingsPaneLayout? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SettingsPaneLayout>();
+
+  @override
+  bool updateShouldNotify(_SettingsPaneLayout oldWidget) => wide != oldWidget.wide;
 }

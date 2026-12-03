@@ -295,5 +295,10 @@
   "settingsPagesAppearanceTimelineTabHideTitle": "暫時收起分頁時",
   "settingsPagesAppearanceTimelineTabHideHour": "1 小時後恢復",
   "settingsPagesAppearanceTimelineTabHideSession": "直到關閉 App",
-  "settingsPagesAppearanceTimelineTabHideForever": "一直(用「重新顯示分頁」恢復)"
+  "settingsPagesAppearanceTimelineTabHideForever": "一直(用「重新顯示分頁」恢復)",
+  "settingsPagesTileLinksTitle": "開啟連結方式",
+  "settingsPagesTileLinksAccount": "點按個人資料的帳號圖塊",
+  "settingsPagesTileLinksPreview": "點按連結預覽（OGP）",
+  "settingsPagesTileLinksAppFirst": "優先在應用程式內開啟",
+  "settingsPagesTileLinksWebFirst": "優先使用網頁瀏覽器"
 }

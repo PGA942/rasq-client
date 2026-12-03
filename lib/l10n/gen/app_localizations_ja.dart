@@ -10755,6 +10755,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginsEditorEmojiFlags => '旗';
 
   @override
+  String get pluginsMediaExportSettings => '書き出し設定';
+
+  @override
+  String get pluginsMediaExportFormat => '書き出し形式';
+
+  @override
+  String get pluginsMediaExportCompression => '圧縮率';
+
+  @override
+  String get pluginsMediaExportGifSilent => '動画をGIFにすると音声は含まれません。';
+
+  @override
   String get pluginsMediaCancel => 'キャンセル';
 
   @override
@@ -10881,6 +10893,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pluginsMediaWatermarkOpacity => '濃さ';
+
+  @override
+  String pluginsMediaImageExportFailed(String error) {
+    return '画像を書き出せませんでした: $error';
+  }
 
   @override
   String pluginsMediaExportFailed(String error) {
@@ -11417,7 +11434,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postShareDmSubtitle => '選んだアカウントの DM にリンクを送る';
 
   @override
-  String get postShareOpenBrowser => 'ブラウザで開く';
+  String get postShareAddCalendar => 'カレンダーに追加';
+
+  @override
+  String get postShareOpenBrowser => '外部ブラウザー';
 
   @override
   String get postMenuCopyLink => 'リンクをコピー';
@@ -12398,6 +12418,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profilePageVerifiedSemantics => '持ち主を確認済み';
+
+  @override
+  String get profilePageLinkDestination => 'リンクの開き方';
+
+  @override
+  String get profilePageLinkInAppBrowser => 'アプリ内ブラウザで開く';
+
+  @override
+  String get profilePageLinkAccounts => 'アカウントを選んでアクセス';
+
+  @override
+  String get profilePageLinkUnavailable => 'この方法では開けません';
+
+  @override
+  String get profilePageLinkExternalBrowser => 'Webブラウザで開く';
 
   @override
   String get profilePostLoginToUse => 'RASQ アカウントにログインすると使えます';
@@ -15487,14 +15522,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsHomeColumnWidthLabel => '設定一覧のカラム幅';
-
-  @override
-  String settingsHomeColumnWidth(int width) {
-    return '設定一覧のカラム幅 $width';
-  }
-
-  @override
   String get settingsInvitesTitle => '招待コード';
 
   @override
@@ -17319,6 +17346,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAppearanceTimelineTabHideForever =>
       'ずっと(「タブを再表示」で戻す)';
+
+  @override
+  String get settingsPagesTileLinksTitle => 'リンクの開き方';
+
+  @override
+  String get settingsPagesTileLinksAccount => 'プロフィールのアカウントタイルを短押し';
+
+  @override
+  String get settingsPagesTileLinksPreview => 'リンクプレビュー（OGP）を短押し';
+
+  @override
+  String get settingsPagesTileLinksAppFirst => 'アプリ内を優先';
+
+  @override
+  String get settingsPagesTileLinksWebFirst => 'Webブラウザを優先';
 
   @override
   String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';

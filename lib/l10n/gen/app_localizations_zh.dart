@@ -10646,6 +10646,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginsEditorEmojiFlags => '旗帜';
 
   @override
+  String get pluginsMediaExportSettings => '导出设置';
+
+  @override
+  String get pluginsMediaExportFormat => '导出格式';
+
+  @override
+  String get pluginsMediaExportCompression => '压缩率';
+
+  @override
+  String get pluginsMediaExportGifSilent => '将视频导出为 GIF 时不会保留音频。';
+
+  @override
   String get pluginsMediaCancel => '取消';
 
   @override
@@ -10771,6 +10783,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginsMediaWatermarkOpacity => '浓度';
+
+  @override
+  String pluginsMediaImageExportFailed(String error) {
+    return '无法导出图片：$error';
+  }
 
   @override
   String pluginsMediaExportFailed(String error) {
@@ -11305,7 +11322,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postShareDmSubtitle => '将链接发送到所选账号的私信';
 
   @override
-  String get postShareOpenBrowser => '在浏览器中打开';
+  String get postShareAddCalendar => '添加到日历';
+
+  @override
+  String get postShareOpenBrowser => '外部浏览器';
 
   @override
   String get postMenuCopyLink => '复制链接';
@@ -12262,6 +12282,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profilePageVerifiedSemantics => '所有者已验证';
+
+  @override
+  String get profilePageLinkDestination => '打开链接方式';
+
+  @override
+  String get profilePageLinkInAppBrowser => '在应用内浏览器中打开';
+
+  @override
+  String get profilePageLinkAccounts => '选择账号后打开';
+
+  @override
+  String get profilePageLinkUnavailable => '无法用此方式打开';
+
+  @override
+  String get profilePageLinkExternalBrowser => '在网页浏览器中打开';
 
   @override
   String get profilePostLoginToUse => '登录 RASQ 账号后即可使用';
@@ -15338,14 +15373,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsHomeColumnWidthLabel => '设置列表栏宽';
-
-  @override
-  String settingsHomeColumnWidth(int width) {
-    return '设置列表栏宽 $width';
-  }
-
-  @override
   String get settingsInvitesTitle => '邀请码';
 
   @override
@@ -17123,6 +17150,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceTimelineTabHideForever => '一直(用“重新显示标签”恢复)';
+
+  @override
+  String get settingsPagesTileLinksTitle => '打开链接方式';
+
+  @override
+  String get settingsPagesTileLinksAccount => '点按个人资料的账号卡片';
+
+  @override
+  String get settingsPagesTileLinksPreview => '点按链接预览（OGP）';
+
+  @override
+  String get settingsPagesTileLinksAppFirst => '优先在应用内打开';
+
+  @override
+  String get settingsPagesTileLinksWebFirst => '优先使用网页浏览器';
 
   @override
   String get settingsSearchCdnTitle => '缓存网络设置';
@@ -33474,6 +33516,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginsEditorEmojiFlags => '旗幟';
 
   @override
+  String get pluginsMediaExportSettings => '匯出設定';
+
+  @override
+  String get pluginsMediaExportFormat => '匯出格式';
+
+  @override
+  String get pluginsMediaExportCompression => '壓縮率';
+
+  @override
+  String get pluginsMediaExportGifSilent => '將影片匯出為 GIF 時不會保留音訊。';
+
+  @override
   String get pluginsMediaCancel => '取消';
 
   @override
@@ -33599,6 +33653,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginsMediaWatermarkOpacity => '濃度';
+
+  @override
+  String pluginsMediaImageExportFailed(String error) {
+    return '無法匯出影像：$error';
+  }
 
   @override
   String pluginsMediaExportFailed(String error) {
@@ -34133,7 +34192,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get postShareDmSubtitle => '將連結傳送到所選帳號的私訊';
 
   @override
-  String get postShareOpenBrowser => '在瀏覽器中開啟';
+  String get postShareAddCalendar => '加入行事曆';
+
+  @override
+  String get postShareOpenBrowser => '外部瀏覽器';
 
   @override
   String get postMenuCopyLink => '複製連結';
@@ -35080,6 +35142,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get profilePageVerifiedSemantics => '擁有者已驗證';
+
+  @override
+  String get profilePageLinkDestination => '開啟連結方式';
+
+  @override
+  String get profilePageLinkInAppBrowser => '在應用程式內瀏覽器開啟';
+
+  @override
+  String get profilePageLinkAccounts => '選擇帳號後開啟';
+
+  @override
+  String get profilePageLinkUnavailable => '無法以此方式開啟';
+
+  @override
+  String get profilePageLinkExternalBrowser => '在網頁瀏覽器開啟';
 
   @override
   String get profilePostLoginToUse => '登入 RASQ 帳號後即可使用';
@@ -38134,14 +38211,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsHomeColumnWidthLabel => '設定清單欄寬';
-
-  @override
-  String settingsHomeColumnWidth(int width) {
-    return '設定清單欄寬 $width';
-  }
-
-  @override
   String get settingsInvitesTitle => '邀請碼';
 
   @override
@@ -39908,6 +39977,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesAppearanceTimelineTabHideForever => '一直(用「重新顯示分頁」恢復)';
+
+  @override
+  String get settingsPagesTileLinksTitle => '開啟連結方式';
+
+  @override
+  String get settingsPagesTileLinksAccount => '點按個人資料的帳號圖塊';
+
+  @override
+  String get settingsPagesTileLinksPreview => '點按連結預覽（OGP）';
+
+  @override
+  String get settingsPagesTileLinksAppFirst => '優先在應用程式內開啟';
+
+  @override
+  String get settingsPagesTileLinksWebFirst => '優先使用網頁瀏覽器';
 
   @override
   String get settingsSearchCdnTitle => '快取網路設定';

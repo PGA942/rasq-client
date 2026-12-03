@@ -138,6 +138,8 @@ flutter:
   shaders:
     - shaders/exedit_edge.frag
     - shaders/exedit_noise.frag
+    - shaders/exedit_chromatic.frag
+    - shaders/exedit_vignette.frag
   uses-material-design: true
   # 文言の生成 (D-484): l10n.yaml → lib/l10n/gen(生成物もコミットする。手順は docs/I18N.md)。
   generate: true

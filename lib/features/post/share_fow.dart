@@ -27,13 +27,8 @@ import '../vc/astell_providers.dart';
 ///   (ダイレクト / フォロワー限定 / ローカルのみ)は**受け取ったアカウントだけ**。
 /// - 出し方 (D-521): **ふつうの FOW**(カラムの下にドック、ハンドル / 見出し / フッター)。アクションバーの共有のボタン
 ///   からも「…」のメニューの「共有」からも同じ(D-513 ではボタンにつながった形だった)。
-/// - 本体: 内容をコピー / リンクをコピー / 他のアカウントで共有(選んだアカウントの
-///   コンポーザーにリンクを初期入力)、**プラグイン**節(`post.share` を宣言した
-///   プラグインが自動で並ぶ。タップで `post.share` → プラグインの FOW がこの FOW の子に
-///   インラインで開き、`composer.open` で編集した文面をコンポーザーへ)、DM へ共有、
-///   ブラウザで開く。
-/// - フッター (D-517): FOW の標準のフッター([FowFooter])に、リンク(薄い字)+「ブラウザで開く」/「閉じる」(前は見出しの ✕ と
-///   「その他」節の行)。
+/// - 上段: カレンダー、外部ブラウザー、コピーや共有の操作を横スクロールで表示。
+/// - 本体: プラグインと DM への共有。フッターにはリンクを表示。
 const postShareFowId = 'fow.post.share';
 const postShareDmFowId = 'fow.post.share.dm';
 const postShareAccountKey = Key('post.share.account');
@@ -77,7 +72,7 @@ Future<void> showPostShareFow(WidgetRef ref, Post post, {int column = 0, MediaIt
     maxHeightFactor: 0.92,
     dockAboveFooter: true,
     columnIndex: column,
-    // 見出しの左にキャンセル、外を押しても閉じる (D-607。前はハンドルで下げるか、下の「閉じる」しか無かった)。
+    // 見出しのキャンセルや外側のタップで閉じられる。
     cancelText: appL10n.postShareCancel,
     closeOnOutsideTap: true,
     headerLeading: Padding(
@@ -108,7 +103,7 @@ Future<void> showPostShareFow(WidgetRef ref, Post post, {int column = 0, MediaIt
         },
       ),
     ),
-    footer: _ShareFooter(link: link, onClose: () => manager.close(postShareFowId)),
+    footer: FowFooter(leading: Text(link, key: const ValueKey('post.share.link'))),
   );
   try {
     await manager.showFow<void>(
@@ -233,37 +228,49 @@ class _ShareBodyState extends ConsumerState<_ShareBody> {
     final plugins = ref.watch(slotPluginsForProvider(SlotIds.postShare));
     final astell = ref.watch(astellSessionProvider);
     final post = widget.post;
-    return ListView(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.page), children: [
-      Row(children: [
-        if (widget.media == null)
-          _ShareChip(key: const ValueKey('post.share.copyContent'), icon: Icons.notes, label: context.l10n.postShareCopyContent, onTap: () => _copy(postShareContent(post), context.l10n.postShareContentCopied))
-        else
-          _ShareChip(key: const ValueKey('post.share.saveImage'), icon: Icons.download_outlined, label: saveMediaLabel(widget.media!), onTap: () => saveMediaImage(ref, widget.media!)),
-        const SizedBox(width: RasqSpacing.sm),
-        _ShareChip(key: const ValueKey('post.share.copyLink'), icon: Icons.link, label: context.l10n.postShareCopyLink, onTap: () => _copy(widget.link, context.l10n.postShareLinkCopied)),
-        const SizedBox(width: RasqSpacing.sm),
-        _ShareChip(key: const ValueKey('post.share.otherAccount'), icon: Icons.switch_account_outlined, label: context.l10n.postShareOtherAccount, onTap: () => widget.onComposer(widget.link)),
-        // 他のアプリ(OS の共有シート、D-603 / D-604)。限定公開の投稿は外へ出さない。
-        // 全画面表示のメディアからは、メディアの画像(アカウントのタイル + Share by、D-631)。
-        if (canShareExternally(post)) ...[
-          const SizedBox(width: RasqSpacing.sm),
-          _ShareChip(
-            key: const ValueKey('post.share.external'),
-            icon: Icons.ios_share,
-            label: context.l10n.postShareExternal,
-            onTap: () {
-              _manager.close(postShareFowId);
-              final media = widget.media;
-              media == null ? showExternalPostShare(ref, post, column: widget.column) : showExternalMediaShare(ref, post, media, column: widget.column);
-            },
-          ),
-        ],
-      ]),
-      RasqListTile(
+    final l = context.l10n;
+    final actions = [
+      _ShareChip(
         key: const ValueKey('post.share.devicePlan'),
-        leading: const Icon(Icons.event_outlined),
-        title: context.l10n.devicePlansAction,
+        icon: Icons.event_outlined,
+        label: l.postShareAddCalendar,
         onTap: () => showPostDevicePlanEditor(context, ref, post),
+      ),
+      _ShareChip(
+        key: const ValueKey('post.share.browser'),
+        icon: Icons.open_in_browser,
+        label: l.postShareOpenBrowser,
+        onTap: () => launchUrl(Uri.parse(widget.link), mode: LaunchMode.externalApplication),
+      ),
+      if (widget.media == null)
+        _ShareChip(key: const ValueKey('post.share.copyContent'), icon: Icons.notes, label: l.postShareCopyContent, onTap: () => _copy(postShareContent(post), l.postShareContentCopied))
+      else
+        _ShareChip(key: const ValueKey('post.share.saveImage'), icon: Icons.download_outlined, label: saveMediaLabel(widget.media!), onTap: () => saveMediaImage(ref, widget.media!)),
+      _ShareChip(key: const ValueKey('post.share.copyLink'), icon: Icons.link, label: l.postShareCopyLink, onTap: () => _copy(widget.link, l.postShareLinkCopied)),
+      _ShareChip(key: const ValueKey('post.share.otherAccount'), icon: Icons.switch_account_outlined, label: l.postShareOtherAccount, onTap: () => widget.onComposer(widget.link)),
+      // 限定公開の投稿は OS の共有シートに渡さない。
+      if (canShareExternally(post))
+        _ShareChip(
+          key: const ValueKey('post.share.external'),
+          icon: Icons.ios_share,
+          label: l.postShareExternal,
+          onTap: () {
+            _manager.close(postShareFowId);
+            final media = widget.media;
+            media == null ? showExternalPostShare(ref, post, column: widget.column) : showExternalMediaShare(ref, post, media, column: widget.column);
+          },
+        ),
+    ];
+    return ListView(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.page), children: [
+      SizedBox(
+        height: _ShareChip.edge,
+        child: ListView.separated(
+          key: const ValueKey('post.share.quickActions'),
+          scrollDirection: Axis.horizontal,
+          itemCount: actions.length,
+          itemBuilder: (_, index) => actions[index],
+          separatorBuilder: (_, _) => const SizedBox(width: RasqSpacing.sm),
+        ),
       ),
       // 「プラグインに共有」(D-178): 参加中の AsTell(ホスト内蔵)+ post.share を宣言したプラグイン。
       // 投稿メニューの「AsTell で共有」はここへ統合。
@@ -296,37 +303,18 @@ class _ShareBodyState extends ConsumerState<_ShareBody> {
   }
 }
 
-/// 共有 FOW のフッター (D-517): リンク + ブラウザで開く / 閉じる。
-class _ShareFooter extends StatelessWidget {
-  const _ShareFooter({required this.link, required this.onClose});
-  final String link;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) => FowFooter(
-        leading: Text(link, key: const ValueKey('post.share.link')),
-        actions: [
-          TextButton.icon(
-            key: const ValueKey('post.share.browser'),
-            onPressed: () => launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication),
-            icon: const Icon(Icons.open_in_browser, size: 18),
-            label: Text(context.l10n.postShareOpenBrowser),
-          ),
-          TextButton(key: const ValueKey('post.share.close'), onPressed: onClose, child: Text(context.l10n.postShareClose, style: const TextStyle(fontWeight: FontWeight.w700))),
-        ],
-      );
-}
-
-/// 上段の 3 つ(内容 / リンク / 他のアカウント): アイコン + 短いラベルの角丸チップ。
+/// 共有メニュー上段に並べる正方形のボタン。
 class _ShareChip extends StatelessWidget {
   const _ShareChip({super.key, required this.icon, required this.label, required this.onTap});
+  static const edge = 84.0;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Expanded(
+    return SizedBox.square(
+      dimension: edge,
       child: Material(
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
@@ -334,11 +322,11 @@ class _ShareChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(icon, size: 22, color: scheme.onSurface),
               const SizedBox(height: 4),
-              Text(label, style: RasqTypography.caption, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+              Flexible(child: Text(label, style: RasqTypography.caption, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis)),
             ]),
           ),
         ),

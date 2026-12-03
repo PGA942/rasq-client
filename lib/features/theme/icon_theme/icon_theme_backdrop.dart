@@ -14,15 +14,15 @@ import 'theme_frames.dart';
 class IconThemeBackdrop extends StatefulWidget {
   const IconThemeBackdrop({super.key, required this.spec, this.child}) : effectsOnly = false;
 
-  /// エフェクトだけ (D-587): 背景は描かず(背景は着せ替えと同じ層 = [ThemedSurface] が描く)、**中身の上に**テーマフレームと
-  /// パーティクルを重ねる(どちらも触れない。押す / なぞるは中身に届いたまま、パーティクルも出す)。
+  /// 背景色は親に任せ、テーマフレームと常時パーティクルを中身の後ろに描く。
+  /// 押す / なぞる操作で出した粒だけを前面に描く。
   const IconThemeBackdrop.effects({super.key, required this.spec, required Widget this.child}) : effectsOnly = true;
   final RasqThemeSpec spec;
 
   /// 上に重ねる中身(押す / なぞるのは、この中のボタンなどに当たらなかったときだけパーティクルを出す)。
   final Widget? child;
 
-  /// true = 背景を描かず、エフェクトを中身の上に重ねる([IconThemeBackdrop.effects])。
+  /// true = 背景色を描かない ([IconThemeBackdrop.effects])。
   final bool effectsOnly;
 
   @override
@@ -226,7 +226,7 @@ class _IconThemeBackdropState extends State<IconThemeBackdrop> with SingleTicker
         _down = null;
       },
       onPointerCancel: (_) => _down = null,
-      child: widget.effectsOnly ? _effectsAbove(spec) : Stack(fit: StackFit.expand, children: [
+      child: widget.effectsOnly ? _effects(spec) : Stack(fit: StackFit.expand, children: [
         ValueListenableBuilder<double>(
           valueListenable: _elapsed,
           builder: (_, el, _) {
@@ -254,13 +254,16 @@ class _IconThemeBackdropState extends State<IconThemeBackdrop> with SingleTicker
     );
   }
 
-  /// 常時のパーティクル → 中身 → テーマフレーム → 押す / なぞるで出したパーティクル(中身以外は触れない)。
-  /// 常時のものは文字 / メディアの層より後ろ (D-628。前は全部が中身の上で、本文やメディアに重なっていた)。
-  /// 中身の大きさは親の制約のまま(passthrough)。
-  Widget _effectsAbove(RasqThemeSpec spec) => Stack(fit: StackFit.passthrough, children: [
+  /// 同じ前後関係を保ち、中身の大きさは親の制約に従う。
+  Widget _effects(RasqThemeSpec spec) => Stack(fit: StackFit.passthrough, children: [
+        if (spec.frames.isNotEmpty)
+          Positioned.fill(child: IgnorePointer(child: ThemeFramesLayer(
+            key: const ValueKey('iconTheme.frames'),
+            frames: spec.frames,
+            tint: themeColor(spec.basic.accent),
+          ))),
         Positioned.fill(child: IgnorePointer(child: CustomPaint(key: const ValueKey('iconTheme.particles'), painter: _ParticlePainter(this, layer: _ParticleLayer.always)))),
         widget.child!,
-        if (spec.frames.isNotEmpty) Positioned.fill(child: IgnorePointer(child: ThemeFramesLayer(frames: spec.frames, tint: themeColor(spec.basic.accent)))),
         Positioned.fill(child: IgnorePointer(child: CustomPaint(key: const ValueKey('iconTheme.particles.shots'), painter: _ParticlePainter(this, layer: _ParticleLayer.shots)))),
       ]);
 }

@@ -342,6 +342,8 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// Navigator under [AppOverlayRoot]; full-screen pages push here.
 final _appNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'app');
+final _settingsNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'settings');
+final _tabsKey = GlobalKey<StatefulNavigationShellState>(debugLabel: 'tabs');
 
 /// `post/:id` — thread screen, nested under each tab so the global nav stays.
 GoRoute get _postRoute => GoRoute(
@@ -423,15 +425,6 @@ class _RouterRefresh extends ChangeNotifier {
   void refresh() => notifyListeners();
 }
 
-GoRoute _settingsPage(String path, GoRouterWidgetBuilder builder) => GoRoute(
-  path: path,
-  parentNavigatorKey: _appNavigatorKey,
-  builder: (context, state) => SettingsScreen(
-    detailLocation: state.uri.toString(),
-    detail: builder(context, state),
-  ),
-);
-
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh();
   ref.listen(sessionsProvider, (_, _) => refresh.refresh());
@@ -491,6 +484,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) => AppOverlayRoot(child: child),
         routes: [
           StatefulShellRoute.indexedStack(
+            key: _tabsKey,
             builder: (context, state, navigationShell) => RasqShell(navigationShell: navigationShell),
             branches: [
               StatefulShellBranch(routes: [
@@ -530,45 +524,63 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           // Full-screen pages above the tab shell (ページヘッダー: 戻る＋タイトル＋…),
           // still below the OverlayHost.
-          GoRoute(path: Routes.settings, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const SettingsScreen(), routes: [
-            _settingsPage('mute-block', (_, s) => MuteBlockScreen(notifications: s.uri.queryParameters['mute'] == 'notifications')),
-            _settingsPage('dsl/:area', (_, state) => SettingsDslScreen(area: state.pathParameters['area']!)),
-            _settingsPage('section/:id', (_, s) => SettingsSectionScreen(sectionId: s.pathParameters['id']!)),
-            // その他の設定 → 投稿コンポーザー (D-131)。
-            _settingsPage('composer', (_, _) => const ComposerSettingsScreen()),
-            _settingsPage('server', (_, _) => const BackendSettingsScreen()),
-            _settingsPage('legal', (_, _) => const LegalScreen()),
-            _settingsPage('bug-report', (_, _) => const BugReportScreen()),
-            _settingsPage('community-tags', (_, _) => const CommunityTagScreen()),
-            _settingsPage('notify-token', (_, _) => const NotifyTokenScreen()),
-            // アクセストークンの管理 (D-617) と、RASQ 向けの別の鍵を取る画面 (D-618)。
-            _settingsPage('tokens', (_, _) => const TokensScreen()),
-            _settingsPage('web-login', (_, _) => const WebLoginSettingsScreen()),
-            // 検索 / トレンドの CDN (D-620)。
-            _settingsPage('search-cdn', (_, _) => const SearchCdnScreen()),
-            _settingsPage('rasq-key/:key', (_, s) => RasqKeyScreen(accountKey: s.pathParameters['key']!)),
-            _settingsPage('rasq-profile', (_, _) => const RasqProfileEditScreen()),
-            _settingsPage('rasq-verify/:key', (_, s) => RasqSnsVerifyScreen(accountKey: s.pathParameters['key']!)),
-            _settingsPage('rasq-keybase', (_, _) => const RasqKeybaseScreen()),
-            _settingsPage('security', (_, _) => const AccountSecurityScreen()),
-            // 招待コード (D-548): 通った利用者が出す。
-            _settingsPage('invites', (_, _) => const RasqInvitesScreen()),
-            _settingsPage('account-login', (_, _) => const AccountLoginScreen()),
-            // パスワードの再設定 (D-419)。`?email=` = ログインの画面で入れていたメール。閉じるとメールを返す。
-            _settingsPage('account-reset', (_, s) => AccountResetScreen(initialEmail: s.uri.queryParameters['email'])),
-            _settingsPage('learning', (_, _) => const LearningScreen()),
-            _settingsPage('emom', (_, _) => const EmomThresholdScreen()),
-            _settingsPage('columns', (_, _) => const ColumnLayoutScreen()),
-            _settingsPage('language', (_, _) => const LanguageSettingsScreen()),
-            _settingsPage('launcher-icon', (_, _) => const LauncherIconScreen()),
-            for (final guide in SystemVideoGuide.values)
-              _settingsPage('system-guide/${guide.asset}', (_, _) => SystemVideoGuideScreen(guide: guide)),
-            _settingsPage('quick-emoji', (_, _) => const QuickEmojiSettingsScreen()),
-            _settingsPage('theme', (_, _) => const ThemeSettingsScreen()),
-            _settingsPage('theme-muted', (_, _) => const MutedThemesScreen()),
-            // プラグインボタン (D-210): 宣言されたボタン / 束ねる閾値。
-            _settingsPage('actionbar-plugins', (_, _) => const ActionBarPluginsScreen()),
-          ]),
+          ShellRoute(
+            navigatorKey: _settingsNavigatorKey,
+            builder: (context, state, child) => SettingsNavigationShell(
+              location: state.uri,
+              tabIndex: _tabsKey.currentState?.currentIndex ?? RasqNavTab.home.index,
+              onTabSelected: (index) {
+                final tabs = _tabsKey.currentState;
+                if (tabs == null) {
+                  context.go(RasqNavTab.values[index].path);
+                } else {
+                  tabs.goBranch(index);
+                }
+              },
+              child: child,
+            ),
+            routes: [
+              GoRoute(path: Routes.settings, builder: (_, _) => const SettingsLandingScreen(), routes: [
+                GoRoute(path: 'mute-block', builder: (_, s) => MuteBlockScreen(notifications: s.uri.queryParameters['mute'] == 'notifications')),
+                GoRoute(path: 'dsl/:area', builder: (_, state) => SettingsDslScreen(area: state.pathParameters['area']!)),
+                GoRoute(path: 'section/:id', builder: (_, s) => SettingsSectionScreen(sectionId: s.pathParameters['id']!)),
+                // その他の設定 → 投稿コンポーザー (D-131)。
+                GoRoute(path: 'composer', builder: (_, _) => const ComposerSettingsScreen()),
+                GoRoute(path: 'server', builder: (_, _) => const BackendSettingsScreen()),
+                GoRoute(path: 'legal', builder: (_, _) => const LegalScreen()),
+                GoRoute(path: 'bug-report', builder: (_, _) => const BugReportScreen()),
+                GoRoute(path: 'community-tags', builder: (_, _) => const CommunityTagScreen()),
+                GoRoute(path: 'notify-token', builder: (_, _) => const NotifyTokenScreen()),
+                // アクセストークンの管理 (D-617) と、RASQ 向けの別の鍵を取る画面 (D-618)。
+                GoRoute(path: 'tokens', builder: (_, _) => const TokensScreen()),
+                GoRoute(path: 'web-login', builder: (_, _) => const WebLoginSettingsScreen()),
+                // 検索 / トレンドの CDN (D-620)。
+                GoRoute(path: 'search-cdn', builder: (_, _) => const SearchCdnScreen()),
+                GoRoute(path: 'rasq-key/:key', builder: (_, s) => RasqKeyScreen(accountKey: s.pathParameters['key']!)),
+                GoRoute(path: 'rasq-profile', builder: (_, _) => const RasqProfileEditScreen()),
+                GoRoute(path: 'rasq-verify/:key', builder: (_, s) => RasqSnsVerifyScreen(accountKey: s.pathParameters['key']!)),
+                GoRoute(path: 'rasq-keybase', builder: (_, _) => const RasqKeybaseScreen()),
+                GoRoute(path: 'security', builder: (_, _) => const AccountSecurityScreen()),
+                // 招待コード (D-548): 通った利用者が出す。
+                GoRoute(path: 'invites', builder: (_, _) => const RasqInvitesScreen()),
+                GoRoute(path: 'account-login', builder: (_, _) => const AccountLoginScreen()),
+                // パスワードの再設定 (D-419)。`?email=` = ログインの画面で入れていたメール。閉じるとメールを返す。
+                GoRoute(path: 'account-reset', builder: (_, s) => AccountResetScreen(initialEmail: s.uri.queryParameters['email'])),
+                GoRoute(path: 'learning', builder: (_, _) => const LearningScreen()),
+                GoRoute(path: 'emom', builder: (_, _) => const EmomThresholdScreen()),
+                GoRoute(path: 'columns', builder: (_, _) => const ColumnLayoutScreen()),
+                GoRoute(path: 'language', builder: (_, _) => const LanguageSettingsScreen()),
+                GoRoute(path: 'launcher-icon', builder: (_, _) => const LauncherIconScreen()),
+                for (final guide in SystemVideoGuide.values)
+                  GoRoute(path: 'system-guide/${guide.asset}', builder: (_, _) => SystemVideoGuideScreen(guide: guide)),
+                GoRoute(path: 'quick-emoji', builder: (_, _) => const QuickEmojiSettingsScreen()),
+                GoRoute(path: 'theme', builder: (_, _) => const ThemeSettingsScreen()),
+                GoRoute(path: 'theme-muted', builder: (_, _) => const MutedThemesScreen()),
+                // プラグインボタン (D-210): 宣言されたボタン / 束ねる閾値。
+                GoRoute(path: 'actionbar-plugins', builder: (_, _) => const ActionBarPluginsScreen()),
+              ]),
+            ],
+          ),
           GoRoute(path: '/rasq-post/:id', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqPostScreen(postId: s.pathParameters['id']!)),
           GoRoute(path: '/rasq-post/:id/reactions', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqReactionsScreen(postId: s.pathParameters['id']!)),
           GoRoute(path: '/rasq/:handle', parentNavigatorKey: _appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!, fromSns: s.uri.queryParameters['from'])),
