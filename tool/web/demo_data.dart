@@ -5,7 +5,8 @@ import 'package:rasq_client/features/onboarding/feature_tour.dart';
 import 'package:rasq_client/features/vc/astell_client.dart';
 import 'package:rasq_client/features/vc/astell_models.dart';
 import 'package:rasq_client/mock/mock_data.dart';
-import 'package:rasq_client/session/session_providers.dart' show SessionsNotifier;
+import 'package:rasq_client/session/session_providers.dart'
+    show SessionsNotifier;
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
@@ -19,9 +20,20 @@ const _account = AccountId(
 
 /// Seed the same mock conversation, ASTell rooms and calendar for each recording.
 class DemoData {
-  DemoData(this.now);
+  DemoData(this.now, {this.story = const []});
+
+  factory DemoData.fromEnvironment(DateTime now) {
+    const story = String.fromEnvironment('RASQ_DEMO_STORY');
+    return DemoData(
+      now,
+      story: story.isEmpty
+          ? const []
+          : (jsonDecode(story) as List).cast<Map<String, Object?>>(),
+    );
+  }
 
   final DateTime now;
+  final List<Map<String, Object?>> story;
 
   late final session = AccountSession(
     account: _account,
@@ -31,32 +43,82 @@ class DemoData {
     displayName: 'デモユーザー',
   );
 
-  late final posts = [
-    for (final post in MockData.timeline(_account))
-      Post(
-        id: post.id,
-        account: post.account,
-        author: UserSummary(
-          id: post.author.id,
-          account: post.author.account,
-          displayName: post.author.displayName,
+  late final posts = story.isNotEmpty
+      ? [for (final (index, item) in story.indexed) _storyPost(index, item)]
+      : [
+          for (final post in MockData.timeline(_account))
+            Post(
+              id: post.id,
+              account: post.account,
+              author: UserSummary(
+                id: post.author.id,
+                account: post.author.account,
+                displayName: post.author.displayName,
+              ),
+              createdAt: now.subtract(
+                Duration(
+                  minutes: switch (post.id) {
+                    'p1' => 3,
+                    'p2' => 120,
+                    _ => 1440,
+                  },
+                ),
+              ),
+              body: post.body,
+              visibility: post.visibility,
+              poll: post.poll,
+              counts: post.counts,
+              reactions: post.reactions,
+            ),
+        ];
+
+  Post _storyPost(int index, Map<String, Object?> item) {
+    final author = item['author'] as Map<String, Object?>;
+    final poll = item['poll'] as Map<String, Object?>?;
+    Uri? image(Object? value) => value is String ? Uri.tryParse(value) : null;
+    return Post(
+      id: 'p${index + 1}',
+      account: _account,
+      author: UserSummary(
+        id: author['id'] as String,
+        account: AccountId(
+          kind: _account.kind,
+          instance: _account.instance,
+          handle: author['handle'] as String,
         ),
-        createdAt: now.subtract(
-          Duration(
-            minutes: switch (post.id) {
-              'p1' => 3,
-              'p2' => 120,
-              _ => 1440,
-            },
-          ),
-        ),
-        body: post.body,
-        visibility: post.visibility,
-        poll: post.poll,
-        counts: post.counts,
-        reactions: post.reactions,
+        displayName: author['name'] as String,
+        avatarUrl: image(author['avatar']),
       ),
-  ];
+      createdAt: now.subtract(Duration(minutes: 3 + index * 5)),
+      body: item['text'] as String,
+      bodyFormat: 'mfm',
+      contentWarning: item['cw'] as String?,
+      visibility: 'public',
+      media: [
+        for (final media
+            in (item['media'] as List).cast<Map<String, Object?>>())
+          if (image(media['url']) case final url?)
+            MediaItem(
+              id: media['id'] as String,
+              type: MediaType.image,
+              url: url,
+              thumbnailUrl: image(media['thumbnail']),
+              width: media['width'] as int,
+              height: media['height'] as int,
+              alt: media['alt'] as String?,
+            ),
+      ],
+      poll: poll == null
+          ? null
+          : Poll(
+              options: [
+                for (final text in (poll['choices'] as List).cast<String>())
+                  PollOption(text: text),
+              ],
+              multiple: poll['multiple'] == true,
+            ),
+    );
+  }
 
   late final _liveRoom = MockAstellClient.seededRooms().firstWhere(
     (room) => room.id == 'r-launch',
