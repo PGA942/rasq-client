@@ -11,66 +11,13 @@ import 'package:rasq_client/app/navigation.dart' show visibleLocationOf;
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
-import 'package:rasq_client/features/compose/compose_target.dart';
-import 'package:rasq_client/features/compose/composer_sheet.dart';
-import 'package:rasq_client/features/device_plans/device_plan_adjustment.dart';
 import 'package:rasq_client/features/onboarding/feature_tour.dart';
-import 'package:rasq_client/features/plugins/slot_plugins.dart'
-    show rootMessengerKeyProvider;
-import 'package:rasq_client/features/post/share_fow.dart';
-import 'package:rasq_client/features/vc/astell_fows.dart';
 import 'package:rasq_client/features/vc/astell_providers.dart';
-import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
+import 'demo_actions.dart';
 import 'demo_data.dart';
-
-typedef DemoScene = ({String location, Duration duration, DemoPanel? panel});
-
-enum DemoPanel {
-  composer(composerFowId),
-  share(postShareFowId),
-  astell(astellPreviewFowId),
-  calendar(devicePlanAdjustmentFowId);
-
-  const DemoPanel(this.id);
-  final String id;
-}
-
-const demoPanelOpenAfter = Duration(milliseconds: 800);
-const demoPanelExpandAfter = Duration(milliseconds: 2300);
-const demoPanelCloseBefore = Duration(milliseconds: 650);
-
-const recordingScenes = <DemoScene>[
-  (
-    location: Routes.home,
-    duration: Duration(seconds: 5),
-    panel: DemoPanel.composer,
-  ),
-  (
-    location: '/post/p1',
-    duration: Duration(seconds: 5),
-    panel: DemoPanel.share,
-  ),
-  (
-    location: Routes.vc,
-    duration: Duration(seconds: 6),
-    panel: DemoPanel.astell,
-  ),
-  (location: Routes.bookmarks, duration: Duration(seconds: 4), panel: null),
-  (
-    location: Routes.devicePlans,
-    duration: Duration(seconds: 8),
-    panel: DemoPanel.calendar,
-  ),
-  (
-    location: Routes.snsDiscoverContent,
-    duration: Duration(seconds: 5),
-    panel: null,
-  ),
-  (location: Routes.settings, duration: Duration(seconds: 5), panel: null),
-  (location: Routes.home, duration: Duration.zero, panel: null),
-];
+import 'demo_script.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -115,9 +62,8 @@ class _DemoTour extends ConsumerStatefulWidget {
 
 class _DemoTourState extends ConsumerState<_DemoTour> {
   Timer? _next;
-  final _panelTimers = <Timer>[];
-  OverlayManager? _overlays;
-  RasqOverlayEntry? _openedPanel;
+  final _cueTimers = <Timer>[];
+  DemoActions? _actions;
   GoRouter? _router;
   String? _location;
   bool _stopped = false;
@@ -135,25 +81,21 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
     await ref.read(rasqAccountsProvider.future);
     if (!(await sessions).isLoggedIn || !mounted || _stopped) return;
     _router = ref.read(routerProvider);
-    _overlays = ref.read(overlayManagerProvider);
+    _actions = DemoActions(ref, widget.data);
     _router!.routerDelegate.addListener(_onRouteChanged);
     _show(0);
   }
 
   void _show(int index) {
     if (!mounted || _stopped) return;
-    _clearPanel();
+    _clearScene();
     final scene = recordingScenes[index];
     _location = scene.location;
     _router!.go(scene.location);
     if (_stopped) return;
     if (index + 1 < recordingScenes.length) {
-      if (scene.panel case final panel?) {
-        _panelTimers.addAll([
-          Timer(demoPanelOpenAfter, () => _openPanel(panel)),
-          Timer(demoPanelExpandAfter, _expandPanel),
-          Timer(scene.duration - demoPanelCloseBefore, _closePanel),
-        ]);
+      for (final cue in scene.cues) {
+        _cueTimers.add(Timer(cue.at, () => _actions?.perform(cue.operation)));
       }
       _next = Timer(scene.duration, () => _show(index + 1));
     } else {
@@ -161,57 +103,12 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
     }
   }
 
-  void _openPanel(DemoPanel panel) {
-    final manager = _overlays!;
-    final page = ref.read(rootMessengerKeyProvider).currentContext;
-    if (page == null ||
-        manager.byId(panel.id) != null ||
-        manager.topBlocking != null) {
-      return;
-    }
-    final data = widget.data;
-    switch (panel) {
-      case DemoPanel.composer:
-        unawaited(
-          showComposer(
-            ref,
-            const ComposeNormal(),
-            initialText: data.posts.first.body,
-          ),
-        );
-      case DemoPanel.share:
-        unawaited(showPostShareFow(ref, data.posts.first));
-      case DemoPanel.astell:
-        unawaited(
-          openAstellPreviewFow(page, ref, data.astell.recommended.first),
-        );
-      case DemoPanel.calendar:
-        unawaited(showDevicePlanAdjustment(page, ref, data.plans.first));
-    }
-    _openedPanel = manager.byId(panel.id);
-  }
-
-  void _expandPanel() {
-    final entry = _openedPanel;
-    if (entry != null && identical(_overlays?.byId(entry.id), entry)) {
-      entry.fow?.resizeBy(-0.20);
-    }
-  }
-
-  void _closePanel() {
-    final entry = _openedPanel;
-    if (entry != null && identical(_overlays?.byId(entry.id), entry)) {
-      _overlays!.close(entry.id, reason: OverlayCloseReason.discard);
-    }
-    _openedPanel = null;
-  }
-
-  void _clearPanel() {
-    for (final timer in _panelTimers) {
+  void _clearScene() {
+    for (final timer in _cueTimers) {
       timer.cancel();
     }
-    _panelTimers.clear();
-    _closePanel();
+    _cueTimers.clear();
+    _actions?.clear();
   }
 
   void _onRouteChanged() {
@@ -236,7 +133,7 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
   void _stop() {
     _stopped = true;
     _next?.cancel();
-    _clearPanel();
+    _clearScene();
     _router?.routerDelegate.removeListener(_onRouteChanged);
     _router = null;
   }

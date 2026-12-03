@@ -5,10 +5,10 @@
 #
 # ダミー環境は rasq-preview-assets の `dummy/run_all.sh`(録画開始の予約は `--start-at 19:00`)。
 # ローカルデータで録画: tool/run_preview.sh --offline --autoplay -d <device>
-# --offline だけなら手動操作。--autoplay はページを巡り、コンポーザー・共有・ASTell プレビュー・予定の FOW を操作する。
+# --offline だけなら手動操作。--autoplay はページを巡り、コンポーザー・共有・ASTell・予定・設定の FOW を操作する。
 # --assets <rasq-preview-assets のローカルチェックアウト> で公開台本の投稿を使用。
 # 写真・アバターも出す場合は --asset-base http://<ダミー環境>:9101/files/ を付ける。
-# 自動巡回は Esc または別画面への手動移動で止める。ページの滞在時間は tool/web/demo_main.dart で調整できる。
+# 自動巡回は Esc または別画面への手動移動で止める。各場面の滞在秒数と操作時刻は tool/web/demo_script.dart で調整できる。
 # アプリの設定 → RASQ サーバー →「テスト用の接続先」でも同じことができる(ビルドし直さずに切り替えたいとき)。
 set -euo pipefail
 ADDR="127.0.0.1"

@@ -623,7 +623,7 @@ class _ActionBarEditBodyState extends ConsumerState<_ActionBarEditBody> {
                 Row(children: [
                   Flexible(child: Text('@${me.account.handle}', style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis)),
                   const SizedBox(width: 4),
-                  RasqSnsPill(account: me.account),
+                  Flexible(child: RasqSnsPill(account: me.account)),
                 ]),
               ]),
             ),
