@@ -25,6 +25,7 @@ void main() {
   Future<ProviderContainer> pump(WidgetTester tester, Size size, {
     AccountSession? otherSession,
     List<RasqAccountRecord> accounts = const [],
+    List<String> pluginSettingsPages = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 2;
@@ -39,7 +40,7 @@ void main() {
       overrides: [
         sessionStorageProvider.overrideWithValue(storage),
         pluginRegistryProvider.overrideWithValue(PluginRegistry()
-          ..register(FakeSnsPlugin(posts: (_) => const []))
+          ..register(FakeSnsPlugin(posts: (_) => const [], settingsPages: pluginSettingsPages))
           ..register(FakeSnsPlugin(id: 'test.other', posts: (_) => const []))),
       ],
       child: const RasqApp(),
@@ -163,5 +164,52 @@ void main() {
     await tester.tap(demo);
     await tester.pumpAndSettle();
     expect(find.byType(PluginDemoScreen), findsOneWidget);
+  });
+
+  testWidgets('SNSデモはログイン先を切り替えずに全プラグインの画面を巡回する', (tester) async {
+    final container = await pump(tester, const Size(800, 1600), pluginSettingsPages: [
+      jsonEncode({
+        'schema': 'rasq.settings-page/1',
+        'area': 'account',
+        'title': 'サンプル設定',
+        'source': 'remote',
+        'defaults': {'enabled': true},
+        'root': {
+          't': 'SwitchListTile',
+          'k': 'enabled',
+          'p': {'title': 'サンプルスイッチ', 'value': r'$.settings.enabled'},
+          'on': {'change': 'settings.set'},
+        },
+      }),
+    ]);
+    final router = container.read(routerProvider);
+    router.push('/settings/dsl/about.developer');
+    await tester.pumpAndSettle();
+    final demo = find.text('SNSプラグインの自動遷移デモ');
+    expect(demo, findsNothing);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    await tester.tap(demo);
+    await tester.pumpAndSettle();
+    final start = find.text('デモを開始');
+    await tester.tap(start);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('snsPluginDemo.test.fake.timeline')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1499));
+    expect(find.byKey(const ValueKey('snsPluginDemo.test.fake.timeline')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.byKey(const ValueKey('snsPluginDemo.test.fake.profile')), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(find.byKey(const ValueKey('snsPluginDemo.test.fake.account')), findsOneWidget);
+    expect(find.text('サンプル設定'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(find.byKey(const ValueKey('snsPluginDemo.test.other.timeline')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(find.byKey(const ValueKey('snsPluginDemo.test.other.profile')), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(start, findsOneWidget);
+    expect(container.read(currentAccountProvider), fakeSession().account);
   });
 }

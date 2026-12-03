@@ -3663,6 +3663,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get customPluginDemoStart => 'デモを開始';
 
   @override
+  String get customPluginDemoNoSns => '利用できるSNSプラグインがありません';
+
+  @override
   String get customPluginsTitle => 'カスタムプラグイン';
 
   @override
@@ -16378,6 +16381,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperDemoSubtitle =>
       'インストール済みの全画面プラグインを順番に表示します';
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoTitle => 'SNSプラグインの自動遷移デモ';
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
+      'サンプル投稿でタイムライン、プロフィール、各プラグインの設定画面を順番に表示します';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

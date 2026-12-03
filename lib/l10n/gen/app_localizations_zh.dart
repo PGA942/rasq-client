@@ -3639,6 +3639,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customPluginDemoStart => '开始演示';
 
   @override
+  String get customPluginDemoNoSns => '没有可用的 SNS 插件';
+
+  @override
   String get customPluginsTitle => '自定义插件';
 
   @override
@@ -16216,6 +16219,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPagesAboutDeveloperDemoSubtitle => '依次显示已安装的全屏插件';
 
   @override
+  String get settingsPagesAboutDeveloperSnsDemoTitle => 'SNS 插件自动切换演示';
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
+      '使用示例帖子依次预览时间线、个人资料和插件设置';
+
+  @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle => '试用屏幕读取（iOS）';
 
   @override
@@ -27099,6 +27109,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get customPluginDemoStart => '開始示範';
+
+  @override
+  String get customPluginDemoNoSns => '沒有可用的 SNS 外掛';
 
   @override
   String get customPluginsTitle => '自訂外掛';
@@ -39061,6 +39074,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesAboutDeveloperDemoSubtitle => '依序顯示已安裝的全螢幕外掛';
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoTitle => 'SNS 外掛自動切換示範';
+
+  @override
+  String get settingsPagesAboutDeveloperSnsDemoSubtitle =>
+      '使用範例貼文依序預覽時間軸、個人檔案與外掛設定';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle => '試用螢幕讀取（iOS）';

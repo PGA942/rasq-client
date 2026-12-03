@@ -21,6 +21,8 @@
   "@settingsPagesAboutDeveloperNotice1": {"description": "設定のページ「開発者モード」のお知らせ"},
   "settingsPagesAboutDeveloperDemoTitle": "プラグインの自動遷移デモ",
   "settingsPagesAboutDeveloperDemoSubtitle": "インストール済みの全画面プラグインを順番に表示します",
+  "settingsPagesAboutDeveloperSnsDemoTitle": "SNSプラグインの自動遷移デモ",
+  "settingsPagesAboutDeveloperSnsDemoSubtitle": "サンプル投稿でタイムライン、プロフィール、各プラグインの設定画面を順番に表示します",
   "settingsPagesAboutDeveloperIosScreenGlimpseTitle": "画面の読み取りを試す(iOS)",
   "@settingsPagesAboutDeveloperIosScreenGlimpseTitle": {"description": "設定のページ「開発者モード」のスイッチの名前"},
   "settingsPagesAboutDeveloperIosScreenGlimpseSubtitle": "iPhone / iPad の「SNS サービスを探す」に「いつものブラウザで見て探す」を出します",

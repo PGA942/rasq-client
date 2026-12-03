@@ -69,6 +69,7 @@
   "customProfileChangeFailed": "변경하지 못했습니다: {error}",
   "customSearchStore": "스토어에서 찾기",
   "customPluginDemoStart": "데모 시작",
+  "customPluginDemoNoSns": "사용할 수 있는 SNS 플러그인이 없습니다",
   "customPluginsTitle": "커스텀 플러그인",
   "customPluginsJoinByCode": "초대 코드로 참가",
   "customPluginsInviteCode": "초대 코드",
