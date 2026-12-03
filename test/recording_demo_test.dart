@@ -11,6 +11,7 @@ import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/device_plans/device_plans.dart';
 import 'package:rasq_client/features/device_plans/device_plan_calendar.dart'
     show DevicePlansScreen;
+import 'package:rasq_client/shell/third_column.dart' show thirdColumnProvider;
 import 'package:rasq_design/rasq_design.dart' show RasqActionButton;
 
 import '../tool/web/demo_data.dart';
@@ -18,7 +19,7 @@ import '../tool/web/demo_main.dart';
 import '../tool/web/demo_script.dart';
 
 void main() {
-  Future<void> verifyTour(WidgetTester tester) async {
+  Future<void> verifyTour(WidgetTester tester, {required bool wide}) async {
     await tester.pumpWidget(
       DemoApp(data: DemoData(DateTime.now()), autoplay: true),
     );
@@ -28,6 +29,8 @@ void main() {
     );
     final router = container.read(routerProvider);
     final overlays = container.read(overlayManagerProvider);
+    expect(overlays.byId(demoProgressFowId)?.fow?.isStick, isTrue);
+    expect(find.text('デモ 1/$demoSceneCount'), findsOneWidget);
     var elapsed = Duration.zero;
     const settle = Duration(milliseconds: 350);
     for (final scene in recordingScenes) {
@@ -46,7 +49,38 @@ void main() {
           reason: '${scene.location}: ${cue.operation.name}',
         );
         final operation = cue.operation;
-        if (operation.overlayId case final id?) {
+        if (operation == DemoOperation.paneHistory && !wide) {
+          expect(overlays.contains('thirdColumn.back'), isFalse);
+        } else if (operation == DemoOperation.backToTimeline && wide) {
+          expect(overlays.contains('thirdColumn.back'), isFalse);
+          expect(container.read(thirdColumnProvider), isNull);
+          expect(
+            visibleLocationOf(router.routerDelegate.currentConfiguration),
+            Routes.home,
+          );
+          panels.removeLast();
+        } else if (operation == DemoOperation.threadInPane && wide) {
+          expect(
+            container.read(thirdColumnProvider)?.location,
+            '/home/post/p1',
+          );
+        } else if (operation == DemoOperation.authorInPane && wide) {
+          expect(
+            container.read(thirdColumnProvider)?.previous?.location,
+            '/home/post/p1',
+          );
+          expect(
+            container.read(thirdColumnProvider)?.location,
+            startsWith('/home/user/'),
+          );
+        } else if (operation == DemoOperation.exEditShape) {
+          expect(
+            find.byWidgetPredicate(
+              (widget) => widget.key.toString().startsWith("[<'exedit.object."),
+            ),
+            findsWidgets,
+          );
+        } else if (operation.overlayId case final id?) {
           expect(
             overlays.contains(id),
             isTrue,
@@ -97,7 +131,7 @@ void main() {
       tester.view.physicalSize = Size(width, 850);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await verifyTour(tester);
+      await verifyTour(tester, wide: width >= 840);
     });
   }
 
@@ -118,7 +152,9 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, Routes.home);
+    expect(overlays.contains(demoProgressFowId), isFalse);
     expect(overlays.contains(DemoOperation.accounts.overlayId!), isFalse);
+    expect(overlays.contains(demoProgressFowId), isFalse);
   });
 
   testWidgets('手動で別のページへ移ると自動巡回を止める', (tester) async {

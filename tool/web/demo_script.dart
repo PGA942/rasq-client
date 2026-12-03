@@ -29,6 +29,13 @@ enum DemoOperation {
   trendGenres('trend.genres'),
   trendTendency('trend.tendency'),
   actionBar(actionBarEditFowId),
+  threadInPane(),
+  authorInPane(),
+  paneHistory('thirdColumn.back'),
+  backToTimeline(),
+  avatarPreview('accountPreview'),
+  exEditTools(),
+  exEditShape(),
   expand(),
   close();
 
@@ -90,6 +97,18 @@ const recordingScenes = <DemoScene>[
     DemoCue(13, DemoOperation.close),
   ]),
   DemoScene('/user/demo-author', 9),
+  DemoScene(Routes.home, 22, [
+    DemoCue(2, DemoOperation.avatarPreview),
+    DemoCue(6, DemoOperation.close),
+    DemoCue(8, DemoOperation.threadInPane),
+    DemoCue(12, DemoOperation.authorInPane),
+    DemoCue(16, DemoOperation.paneHistory),
+    DemoCue(19, DemoOperation.backToTimeline),
+  ]),
+  DemoScene(Routes.exEdit, 12, [
+    DemoCue(2, DemoOperation.exEditTools),
+    DemoCue(5, DemoOperation.exEditShape),
+  ]),
   DemoScene('/post/p2', 9),
   DemoScene(Routes.notifications, 13, [
     DemoCue(2, DemoOperation.notificationSettings),

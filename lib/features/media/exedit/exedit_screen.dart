@@ -43,15 +43,16 @@ import 'exedit_vector.dart';
 
 /// ExEdit を開くときに渡すもの(ルートの extra、D-728)。
 class ExEditArgs {
-  const ExEditArgs({required this.bytes, required this.name, this.defer = false, this.layers = const [], this.reference, this.overlay, this.backToEditor = false});
+  const ExEditArgs({this.bytes, required this.name, this.project, this.defer = false, this.layers = const [], this.reference, this.overlay, this.backToEditor = false});
 
   /// 通常の編集で重ねていた透明なコマ (D-770): 連番の絵のオブジェクトにして、動画の上に。
   final MediaEditorOverlay? overlay;
 
   /// 「通常の編集に戻る」を出す (D-770、通常の編集から来たとき)。
   final bool backToEditor;
-  final Uint8List bytes;
+  final Uint8List? bytes;
   final String name;
+  final ExEditProject? project;
 
   /// 通常の編集で置いたレイヤー(D-767、「ExEdit で編集」で持ってくる)と、その座標の基準の大きさ。
   final List<ProEditorLayerExport> layers;

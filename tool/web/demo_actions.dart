@@ -2,20 +2,26 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rasq_client/app/navigation.dart';
 import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/compose/compose_target.dart';
 import 'package:rasq_client/features/compose/composer_sheet.dart';
 import 'package:rasq_client/features/device_plans/device_plan_adjustment.dart';
 import 'package:rasq_client/features/home/action_bar_edit_sheet.dart';
 import 'package:rasq_client/features/home/create_fow.dart';
+import 'package:rasq_client/features/home/home_screen.dart';
 import 'package:rasq_client/features/notifications/notifications_screen.dart';
 import 'package:rasq_client/features/plugins/slot_plugins.dart'
     show rootMessengerKeyProvider;
 import 'package:rasq_client/features/post/share_fow.dart';
+import 'package:rasq_client/features/post/post_detail_screen.dart';
 import 'package:rasq_client/features/trend/tendency_fows.dart';
 import 'package:rasq_client/features/vc/astell_fows.dart';
 import 'package:rasq_client/shell/rasq_account_fow.dart';
+import 'package:rasq_client/shell/third_column.dart';
 import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 
 import 'demo_data.dart';
@@ -23,11 +29,14 @@ import 'demo_script.dart';
 
 /// Invokes the app's normal entry points in the isolated recording app.
 class DemoActions {
-  DemoActions(this.ref, this.data)
-    : _overlays = ref.read(overlayManagerProvider);
+  DemoActions(this.ref, this.data, {Post? post, required this.expectRoute})
+    : post = post ?? data.posts.first,
+      _overlays = ref.read(overlayManagerProvider);
 
   final WidgetRef ref;
   final DemoData data;
+  final Post post;
+  final ValueChanged<String> expectRoute;
   final OverlayManager _overlays;
   final _opened = <RasqOverlayEntry>[];
 
@@ -52,16 +61,10 @@ class DemoActions {
     }
     switch (action) {
       case DemoOperation.compose:
-        unawaited(
-          runCreateAction(page, ref, 'post', postText: data.posts.first.body),
-        );
+        unawaited(runCreateAction(page, ref, 'post', postText: post.body));
       case DemoOperation.quote:
         unawaited(
-          showComposer(
-            ref,
-            ComposeQuote(data.posts.first),
-            initialText: data.posts.first.body,
-          ),
+          showComposer(ref, ComposeQuote(post), initialText: post.body),
         );
       case DemoOperation.emoji:
         _pressComposer('composer.tool.emoji');
@@ -76,7 +79,7 @@ class DemoActions {
       case DemoOperation.preview:
         _pressComposer('composer.preview');
       case DemoOperation.share:
-        unawaited(showPostShareFow(ref, data.posts.first));
+        unawaited(showPostShareFow(ref, post));
       case DemoOperation.astell:
         unawaited(
           openAstellPreviewFow(page, ref, data.astell.recommended.first),
@@ -101,6 +104,52 @@ class DemoActions {
         unawaited(openTendencyFow(page, ref));
       case DemoOperation.actionBar:
         unawaited(showActionBarEditSheet(ref));
+      case DemoOperation.avatarPreview:
+        final home = _find(page, (element) => element.widget is HomeScreen);
+        final tile = _find(home, (element) {
+          final view = element.widget;
+          return view is RasqPostTile && view.author.id == post.author.id;
+        });
+        _press(tile, 'post.avatar', longPress: true);
+      case DemoOperation.threadInPane:
+        final home = _find(page, (element) => element.widget is HomeScreen);
+        if (home != null &&
+            MediaQuery.sizeOf(home).width >= RasqSizes.tabletBreakpoint) {
+          home.pushPost(post);
+        }
+      case DemoOperation.authorInPane:
+        final thread = _find(
+          page,
+          (element) =>
+              element.widget is PostDetailScreen &&
+              element
+                      .getInheritedWidgetOfExactType<PaneScope>()
+                      ?.entry
+                      ?.location !=
+                  null,
+        );
+        final location = thread
+            ?.getInheritedWidgetOfExactType<PaneScope>()
+            ?.entry
+            ?.location;
+        if (thread != null && location != null) {
+          expectRoute(Uri.parse(location).path);
+          thread.pushUser(post.author, account: post.account.key);
+        }
+      case DemoOperation.paneHistory:
+        _press(page, 'thirdColumn.back.button', longPress: true);
+      case DemoOperation.backToTimeline:
+        if (_opened.any((entry) => entry.id == 'thirdColumn.back')) {
+          expectRoute(Routes.home);
+          _overlays.close(
+            'thirdColumn.back',
+            result: (null as ThirdColumnEntry?,),
+          );
+        }
+      case DemoOperation.exEditTools:
+        _press(page, 'exedit.genre.object');
+      case DemoOperation.exEditShape:
+        _press(page, 'exedit.addShape');
       case DemoOperation.expand || DemoOperation.close:
         break;
     }
@@ -114,24 +163,37 @@ class DemoActions {
         ?.fow
         ?.previewBoundaryKey
         .currentContext;
-    if (root is! Element) return;
-    VoidCallback? press;
-    void findButton(Element element) {
-      if (press != null || !element.mounted) return;
-      final widget = element.widget;
-      if (widget.key == ValueKey(key)) {
-        press = switch (widget) {
-          RasqActionButton() => widget.onTap,
-          TextButton() => widget.onPressed,
-          _ => null,
-        };
-        return;
+    _press(root, key);
+  }
+
+  void _press(BuildContext? root, String key, {bool longPress = false}) {
+    final widget = _find(
+      root,
+      (element) => element.widget.key == ValueKey(key),
+    )?.widget;
+    final press = switch (widget) {
+      RasqActionButton() => longPress ? widget.onLongPress : widget.onTap,
+      GestureDetector() => longPress ? widget.onLongPress : widget.onTap,
+      InkWell() when !longPress => widget.onTap,
+      TextButton() when !longPress => widget.onPressed,
+      _ => null,
+    };
+    press?.call();
+  }
+
+  Element? _find(BuildContext? root, bool Function(Element) matches) {
+    Element? result;
+    void visit(Element element) {
+      if (result != null || !element.mounted) return;
+      if (matches(element)) {
+        result = element;
+      } else {
+        element.visitChildren(visit);
       }
-      element.visitChildren(findButton);
     }
 
-    root.visitChildren(findButton);
-    press?.call();
+    if (root is Element) visit(root);
+    return result;
   }
 
   void clear() {

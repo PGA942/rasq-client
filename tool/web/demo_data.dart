@@ -151,15 +151,16 @@ class DemoData {
     ),
   ];
 
-  MemorySessionStorage storage() => MemorySessionStorage({
-    SessionsNotifier.storageKey: jsonEncode({
-      'sessions': [session.toJson()],
-      'current': session.account.key,
-    }),
-    DevicePlans.storageKey: jsonEncode([
-      for (final plan in plans) plan.toJson(),
-    ]),
-  });
+  MemorySessionStorage storage({AccountSession? demoAccount}) =>
+      MemorySessionStorage({
+        SessionsNotifier.storageKey: jsonEncode({
+          'sessions': [(demoAccount ?? session).toJson()],
+          'current': (demoAccount ?? session).account.key,
+        }),
+        DevicePlans.storageKey: jsonEncode([
+          for (final plan in plans) plan.toJson(),
+        ]),
+      });
 }
 
 class DemoSnsPlugin extends SnsPlugin {
