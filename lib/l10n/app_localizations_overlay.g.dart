@@ -1018,6 +1018,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'customPageViewInStore': [],
     'customPageWrongSession': ['name'],
     'customPlaceFailed': ['error'],
+    'customPluginDemoStart': [],
     'customPluginsEmpty': [],
     'customPluginsInstalled': [],
     'customPluginsInviteCode': [],
@@ -4516,7 +4517,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAboutCookiesText3': [],
     'settingsPagesAboutCookiesText4': [],
     'settingsPagesAboutCookiesTitle': [],
-    'settingsPagesAboutDeveloperDemoStart': [],
     'settingsPagesAboutDeveloperDemoSubtitle': [],
     'settingsPagesAboutDeveloperDemoTitle': [],
     'settingsPagesAboutDeveloperEnabledDetail': [],
@@ -9624,6 +9624,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String customPlaceFailed(String error) => RasqLangOverride.text(localeName, domain, 'customPlaceFailed', {'error': error}) ?? base.customPlaceFailed(error);
+
+  @override
+  String get customPluginDemoStart => RasqLangOverride.text(localeName, domain, 'customPluginDemoStart') ?? base.customPluginDemoStart;
 
   @override
   String get customPluginsEmpty => RasqLangOverride.text(localeName, domain, 'customPluginsEmpty') ?? base.customPluginsEmpty;
@@ -20118,9 +20121,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAboutCookiesTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutCookiesTitle') ?? base.settingsPagesAboutCookiesTitle;
-
-  @override
-  String get settingsPagesAboutDeveloperDemoStart => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperDemoStart') ?? base.settingsPagesAboutDeveloperDemoStart;
 
   @override
   String get settingsPagesAboutDeveloperDemoSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAboutDeveloperDemoSubtitle') ?? base.settingsPagesAboutDeveloperDemoSubtitle;

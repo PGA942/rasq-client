@@ -85,6 +85,7 @@
   "customProfileChangeFailed": "変えられませんでした: {error}",
   "@customProfileChangeFailed": {"placeholders": {"error": {"type": "String"}}},
   "customSearchStore": "ストアで探す",
+  "customPluginDemoStart": "デモを開始",
   "customPluginsTitle": "カスタムプラグイン",
   "customPluginsJoinByCode": "招待コードで参加",
   "customPluginsInviteCode": "招待コード",

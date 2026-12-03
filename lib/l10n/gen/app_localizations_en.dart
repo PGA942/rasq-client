@@ -3862,6 +3862,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customSearchStore => 'Search the Store';
 
   @override
+  String get customPluginDemoStart => 'Start demo';
+
+  @override
   String get customPluginsTitle => 'Custom plugins';
 
   @override
@@ -17047,9 +17050,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperDemoSubtitle =>
       'Show installed full-screen plugins in sequence';
-
-  @override
-  String get settingsPagesAboutDeveloperDemoStart => 'Start demo';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

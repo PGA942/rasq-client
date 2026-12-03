@@ -3660,6 +3660,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get customSearchStore => 'ストアで探す';
 
   @override
+  String get customPluginDemoStart => 'デモを開始';
+
+  @override
   String get customPluginsTitle => 'カスタムプラグイン';
 
   @override
@@ -16375,9 +16378,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAboutDeveloperDemoSubtitle =>
       'インストール済みの全画面プラグインを順番に表示します';
-
-  @override
-  String get settingsPagesAboutDeveloperDemoStart => 'デモを開始';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle =>

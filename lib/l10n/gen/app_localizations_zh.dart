@@ -3636,6 +3636,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customSearchStore => '在商店中查找';
 
   @override
+  String get customPluginDemoStart => '开始演示';
+
+  @override
   String get customPluginsTitle => '自定义插件';
 
   @override
@@ -16213,9 +16216,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPagesAboutDeveloperDemoSubtitle => '依次显示已安装的全屏插件';
 
   @override
-  String get settingsPagesAboutDeveloperDemoStart => '开始演示';
-
-  @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle => '试用屏幕读取（iOS）';
 
   @override
@@ -27096,6 +27096,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get customSearchStore => '在商店中尋找';
+
+  @override
+  String get customPluginDemoStart => '開始示範';
 
   @override
   String get customPluginsTitle => '自訂外掛';
@@ -39058,9 +39061,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesAboutDeveloperDemoSubtitle => '依序顯示已安裝的全螢幕外掛';
-
-  @override
-  String get settingsPagesAboutDeveloperDemoStart => '開始示範';
 
   @override
   String get settingsPagesAboutDeveloperIosScreenGlimpseTitle => '試用螢幕讀取（iOS）';

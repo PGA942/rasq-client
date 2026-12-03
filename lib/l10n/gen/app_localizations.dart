@@ -6061,6 +6061,12 @@ abstract class AppLocalizations {
   /// **'ストアで探す'**
   String get customSearchStore;
 
+  /// No description provided for @customPluginDemoStart.
+  ///
+  /// In ja, this message translates to:
+  /// **'デモを開始'**
+  String get customPluginDemoStart;
+
   /// No description provided for @customPluginsTitle.
   ///
   /// In ja, this message translates to:
@@ -27178,12 +27184,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'インストール済みの全画面プラグインを順番に表示します'**
   String get settingsPagesAboutDeveloperDemoSubtitle;
-
-  /// No description provided for @settingsPagesAboutDeveloperDemoStart.
-  ///
-  /// In ja, this message translates to:
-  /// **'デモを開始'**
-  String get settingsPagesAboutDeveloperDemoStart;
 
   /// 設定のページ「開発者モード」のスイッチの名前
   ///

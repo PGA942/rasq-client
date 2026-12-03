@@ -3940,6 +3940,7 @@
     }
   },
   "customSearchStore": "ストアで探す",
+  "customPluginDemoStart": "デモを開始",
   "customPluginsTitle": "カスタムプラグイン",
   "customPluginsJoinByCode": "招待コードで参加",
   "customPluginsInviteCode": "招待コード",
@@ -17094,7 +17095,6 @@
   },
   "settingsPagesAboutDeveloperDemoTitle": "プラグインの自動遷移デモ",
   "settingsPagesAboutDeveloperDemoSubtitle": "インストール済みの全画面プラグインを順番に表示します",
-  "settingsPagesAboutDeveloperDemoStart": "デモを開始",
   "settingsPagesAboutDeveloperIosScreenGlimpseTitle": "画面の読み取りを試す(iOS)",
   "@settingsPagesAboutDeveloperIosScreenGlimpseTitle": {
     "description": "設定のページ「開発者モード」のスイッチの名前"

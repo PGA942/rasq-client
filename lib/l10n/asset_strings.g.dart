@@ -12,7 +12,6 @@ String? appAssetString(AppLocalizations l, String key, [Map<String, Object?> arg
       'settingsPagesAboutCookiesText3' => l.settingsPagesAboutCookiesText3,
       'settingsPagesAboutCookiesText4' => l.settingsPagesAboutCookiesText4,
       'settingsPagesAboutCookiesTitle' => l.settingsPagesAboutCookiesTitle,
-      'settingsPagesAboutDeveloperDemoStart' => l.settingsPagesAboutDeveloperDemoStart,
       'settingsPagesAboutDeveloperDemoSubtitle' => l.settingsPagesAboutDeveloperDemoSubtitle,
       'settingsPagesAboutDeveloperDemoTitle' => l.settingsPagesAboutDeveloperDemoTitle,
       'settingsPagesAboutDeveloperEnabledDetail' => l.settingsPagesAboutDeveloperEnabledDetail,

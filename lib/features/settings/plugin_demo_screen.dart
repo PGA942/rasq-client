@@ -82,7 +82,7 @@ class _PluginDemoScreenState extends ConsumerState<PluginDemoScreen> {
             ? null
             : FilledButton(
                 onPressed: () => _start(pages),
-                child: Text(l.settingsPagesAboutDeveloperDemoStart),
+                child: Text(l.customPluginDemoStart),
               ),
       ),
     );
