@@ -20,6 +20,7 @@ import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
+import 'support/settings_scroll.dart';
 
 /// アカウントのセキュリティ (D-268 / S-019)。サーバーは MockClient で Central の口をまねる。
 void main() {
@@ -580,25 +581,30 @@ void main() {
     final c = await pump(tester, mock);
     c.read(routerProvider).push('${Routes.settings}/security');
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('security.2fa.switch')), 200, scrollable: find.byType(Scrollable).first);
+    final toggle = find.byKey(const ValueKey('security.2fa.switch'));
+    final turnOff = find.byKey(const ValueKey('security.2fa.off'));
+    final password = find.byKey(const ValueKey('security.2fa.password'));
+    await revealSettingsControl(tester, AccountSecurityScreen, toggle);
     Switch sw() => tester.widget<Switch>(find.byKey(const ValueKey('security.2fa.switch')));
     expect(sw().value, isTrue);
     expect(find.textContaining('パスワードのあとに、メールに届く確認コード'), findsOneWidget);
     // 切る: すぐには送らず、いまのパスワードの欄が出る。
-    await tester.tap(find.byKey(const ValueKey('security.2fa.switch')));
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(puts, isEmpty);
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('security.2fa.off')), 200, scrollable: find.byType(Scrollable).first);
+    await revealSettingsControl(tester, AccountSecurityScreen, turnOff);
     expect(find.byKey(const ValueKey('security.2fa.byCode')), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('security.2fa.password')), 'correct horse battery');
-    await tester.tap(find.byKey(const ValueKey('security.2fa.off')));
+    await revealSettingsControl(tester, AccountSecurityScreen, password, delta: -180);
+    await tester.enterText(password, 'correct horse battery');
+    await revealSettingsControl(tester, AccountSecurityScreen, turnOff);
+    await tester.tap(turnOff);
     await tester.pumpAndSettle();
     expect(puts.single, {'enabled': false, 'currentPassword': 'correct horse battery'});
     expect(c.read(orgateAccountProvider).value!.secondFactor, isFalse);
     expect(find.textContaining('切っています'), findsOneWidget);
     // 入れ直す: 何も要らない。
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('security.2fa.switch')), -200, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.byKey(const ValueKey('security.2fa.switch')));
+    await revealSettingsControl(tester, AccountSecurityScreen, toggle, delta: -180);
+    await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(puts.last, {'enabled': true});
     expect(sw().value, isTrue);

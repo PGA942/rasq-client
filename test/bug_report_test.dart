@@ -16,6 +16,7 @@ import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
+import 'support/settings_scroll.dart';
 
 /// バグレポート (D-570): 端末に残す例外の記録(起動ごとに最初の 1 件 + 直近)、個人の情報を伏せる、画面とコピー。
 void main() {
@@ -152,7 +153,7 @@ void main() {
   });
 
   group('画面', () {
-    Future<void> reveal(WidgetTester tester, Key key) => tester.scrollUntilVisible(find.byKey(key), 200, scrollable: find.descendant(of: find.byType(BugReportScreen), matching: find.byType(Scrollable)).first);
+    Future<void> reveal(WidgetTester tester, Key key) => revealSettingsControl(tester, BugReportScreen, find.byKey(key));
     Future<(ProviderContainer, ErrorJournalRecorder)> pump(WidgetTester tester, {bool withError = true}) async {
       tester.view.physicalSize = const Size(1170, 2532); // 390×844 @3x(スクリーンショットの大きさ)
       tester.view.devicePixelRatio = 3;
@@ -255,6 +256,7 @@ void main() {
       await tester.tap(find.text('キャンセル').last);
       await tester.pumpAndSettle();
       expect(recorder.journal.isEmpty, isFalse);
+      await reveal(tester, bugReportClearKey);
       await tester.tap(find.byKey(bugReportClearKey));
       await tester.pumpAndSettle();
       await tester.tap(find.text('消去').last);
