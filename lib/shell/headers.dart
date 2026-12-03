@@ -200,6 +200,7 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
         // ことがある(リストページ等の戻るボタン)。
         Builder(builder: (ctx) {
           return RasqActionButton.icon(
+            key: inPane ? const ValueKey('thirdColumn.back.button') : null,
             icon: closeIcon ? Icons.close : Icons.arrow_back_ios_new,
             tooltip: closeIcon ? MaterialLocalizations.of(context).closeButtonTooltip : context.l10n.shellHeaderBackTooltip,
             onTap: onBack ??

@@ -2725,6 +2725,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                           child: Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
+                              key: const ValueKey('composer.drafts'),
                               onPressed: _busy ? null : _openDrafts,
                               style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 32), alignment: Alignment.centerRight),
                               child: Text(context.l10n.composeDraftsButton, style: RasqTypography.bodySmall.copyWith(color: tokens.link)),

@@ -10,6 +10,8 @@ import 'package:rasq_client/session/session_providers.dart'
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+import 'package:sns_misskey/sns_misskey.dart'
+    show MisskeyPlugin, MisskeySession;
 
 const _pluginId = 'rasq.demo.sns';
 const _account = AccountId(
@@ -149,15 +151,16 @@ class DemoData {
     ),
   ];
 
-  MemorySessionStorage storage() => MemorySessionStorage({
-    SessionsNotifier.storageKey: jsonEncode({
-      'sessions': [session.toJson()],
-      'current': session.account.key,
-    }),
-    DevicePlans.storageKey: jsonEncode([
-      for (final plan in plans) plan.toJson(),
-    ]),
-  });
+  MemorySessionStorage storage({AccountSession? demoAccount}) =>
+      MemorySessionStorage({
+        SessionsNotifier.storageKey: jsonEncode({
+          'sessions': [(demoAccount ?? session).toJson()],
+          'current': (demoAccount ?? session).account.key,
+        }),
+        DevicePlans.storageKey: jsonEncode([
+          for (final plan in plans) plan.toJson(),
+        ]),
+      });
 }
 
 class DemoSnsPlugin extends SnsPlugin {
@@ -169,12 +172,16 @@ class DemoSnsPlugin extends SnsPlugin {
   SnsKind get kind => _account.kind;
 
   @override
+  List<String> get settingsPages => MisskeyPlugin().settingsPages;
+
+  @override
   PluginManifest get manifest => PluginManifest(
     id: _pluginId,
     name: 'Demo SNS',
     version: '1.0.0',
     kind: PluginKind.sns,
     supportedSns: [kind],
+    actions: MisskeySession.defaultActions,
   );
 
   @override
@@ -204,11 +211,61 @@ class _DemoSession extends SnsSessionBase {
   String get pluginId => _pluginId;
 
   @override
+  List<ActionDescriptor> get actions => MisskeySession.defaultActions;
+
+  @override
   Future<UserSummary> me() async => UserSummary(
     id: 'demo',
     account: account,
     displayName: data.session.displayName ?? account.handle,
   );
+
+  @override
+  Future<UserProfile> user(String id) async {
+    final summary = switch (id) {
+      'demo' => await me(),
+      'demo-author' => data.posts.first.author,
+      _ => data.posts.firstWhere((post) => post.author.id == id).author,
+    };
+    return UserProfile(summary: summary);
+  }
+
+  @override
+  Future<Page<Post>> userPosts(
+    String id, {
+    String? cursor,
+    int limit = 20,
+    UserPostsFilter filter = UserPostsFilter.posts,
+  }) async {
+    final author = id == 'demo-author' ? data.posts.first.author.id : id;
+    return Page(
+      items: cursor != null
+          ? const []
+          : data.posts
+                .where((post) => post.author.id == author)
+                .take(limit)
+                .toList(),
+    );
+  }
+
+  @override
+  Future<Map<String, Object?>> settingsRead(String area) async => const {};
+
+  @override
+  Future<List<TrendTag>> trendingTags() async => const [
+    TrendTag(
+      tag: '打ち上げ',
+      usersCount: 27,
+      postsCount: 42,
+      chart: [3, 5, 4, 12, 17],
+    ),
+    TrendTag(
+      tag: '観測写真',
+      usersCount: 14,
+      postsCount: 21,
+      chart: [2, 4, 7, 5, 8],
+    ),
+  ];
 
   @override
   Future<Page<Post>> timeline(

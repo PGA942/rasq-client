@@ -660,7 +660,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: Routes.exEdit, parentNavigatorKey: _appNavigatorKey, builder: (_, s) {
             final a = s.extra as ExEditArgs?;
-            return ExEditScreen(bytes: a?.bytes, name: a?.name ?? 'video.mp4', deferExport: a?.defer ?? false, importLayers: a?.layers ?? const [], importReference: a?.reference, importOverlay: a?.overlay, backToEditor: a?.backToEditor ?? false);
+            return ExEditScreen(bytes: a?.bytes, name: a?.name ?? 'video.mp4', project: a?.project, deferExport: a?.defer ?? false, importLayers: a?.layers ?? const [], importReference: a?.reference, importOverlay: a?.overlay, backToEditor: a?.backToEditor ?? false);
           }),
           GoRoute(path: Routes.catalog, parentNavigatorKey: _appNavigatorKey, builder: (_, _) => const CatalogScreen()),
           // プラグインストア (M4 / D-120)。
