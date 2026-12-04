@@ -64,7 +64,7 @@ void main() {
       }
     });
 
-    Future<void> pumpTile(WidgetTester tester, UserProfile p, {List<RasqSpan>? nameSpans, List<Uri>? links, List<(String, String?)>? mentions, void Function(BuildContext, String, String)? onHidden}) async {
+    Future<void> pumpTile(WidgetTester tester, UserProfile p, {List<RasqSpan>? nameSpans, List<Uri>? links, List<(String, String?)>? mentions, void Function(BuildContext, String, FollowListVisibility, String, String)? onHidden}) async {
       tester.view.physicalSize = const Size(420, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -116,7 +116,7 @@ void main() {
           followingVisibility: FollowListVisibility.private,
           followersVisibility: FollowListVisibility.followers,
         ),
-        onHidden: (_, label, reason) => explanations.add('$label: $reason'),
+        onHidden: (_, _, _, label, reason) => explanations.add('$label: $reason'),
       );
       expect(find.descendant(of: find.byKey(const ValueKey('profile.count.following.hidden')), matching: find.text('🔒')), findsOneWidget);
       expect(find.descendant(of: find.byKey(const ValueKey('profile.count.followers.hidden')), matching: find.text('🔒')), findsOneWidget);

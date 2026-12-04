@@ -39,6 +39,8 @@ Future<DateTime?> _showPlanFow(
   final title = plan == null ? l.devicePlansAdd : l.devicePlansAdjust;
   return manager.showFow<DateTime>(
     id: id,
+    // 開いている間は後ろを触れない。外を押すと閉じる (D-788)。
+    barrierBehavior: OverlayBarrierBehavior.dismissDiscard,
     spec: viewerActionPanelSpec(
       initial: viewerFowExpandedFactor,
       column: fowColumnOf(context),

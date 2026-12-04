@@ -76,7 +76,8 @@ class RasqUserTileLarge extends StatelessWidget {
   final VoidCallback? onNotifyTap;
   final VoidCallback? onFollowingTap;
   final VoidCallback? onFollowersTap;
-  final void Function(BuildContext anchor, String label, String reason)? onHiddenCountLongPress;
+  /// 🔒 の数の長押し。[key] = `following` / `followers`、[visibility] = その一覧の公開範囲(説明の FOW の文を選ぶ、D-791)。
+  final void Function(BuildContext anchor, String key, FollowListVisibility visibility, String label, String reason)? onHiddenCountLongPress;
   final ValueChanged<Uri>? onLinkTap;
 
   /// Rich bio (RSL spans rendered by the host); falls back to plain description.
@@ -257,7 +258,7 @@ class RasqUserTileLarge extends StatelessWidget {
     return onLongPress == null
         ? Tooltip(message: reason, child: content)
         : Builder(builder: (anchor) => InkWell(
-            onLongPress: () => onLongPress(anchor, label, reason),
+            onLongPress: () => onLongPress(anchor, key, visibility!, label, reason),
             child: content,
           ));
   }

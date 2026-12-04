@@ -3423,6 +3423,13 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePageCompose': [],
     'profilePageDeleteConfirm': [],
     'profilePageEdit': [],
+    'profilePageHiddenFollowSettings': [],
+    'profilePageHiddenFollowers': [],
+    'profilePageHiddenFollowersFollowersOnly': [],
+    'profilePageHiddenFollowersMisskey': [],
+    'profilePageHiddenFollowing': [],
+    'profilePageHiddenFollowingFollowersOnly': [],
+    'profilePageHiddenFollowingMisskey': [],
     'profilePageImage': [],
     'profilePageImageAlt': ['alt'],
     'profilePageImageUploadFailed': ['error'],
@@ -16856,6 +16863,27 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get profilePageEdit => RasqLangOverride.text(localeName, domain, 'profilePageEdit') ?? base.profilePageEdit;
+
+  @override
+  String get profilePageHiddenFollowSettings => RasqLangOverride.text(localeName, domain, 'profilePageHiddenFollowSettings') ?? base.profilePageHiddenFollowSettings;
+
+  @override
+  String get profilePageHiddenFollowers => RasqLangOverride.text(localeName, domain, 'profilePageHiddenFollowers') ?? base.profilePageHiddenFollowers;
+
+  @override
+  String get profilePageHiddenFollowersFollowersOnly => RasqLangOverride.text(localeName, domain, 'profilePageHiddenFollowersFollowersOnly') ?? base.profilePageHiddenFollowersFollowersOnly;
+
+  @override
+  String get profilePageHiddenFollowersMisskey => RasqLangOverride.text(localeName, domain, 'profilePageHiddenFollowersMisskey') ?? base.profilePageHiddenFollowersMisskey;
+
+  @override
+  String get profilePageHiddenFollowing => RasqLangOverride.text(localeName, domain, 'profilePageHiddenFollowing') ?? base.profilePageHiddenFollowing;
+
+  @override
+  String get profilePageHiddenFollowingFollowersOnly => RasqLangOverride.text(localeName, domain, 'profilePageHiddenFollowingFollowersOnly') ?? base.profilePageHiddenFollowingFollowersOnly;
+
+  @override
+  String get profilePageHiddenFollowingMisskey => RasqLangOverride.text(localeName, domain, 'profilePageHiddenFollowingMisskey') ?? base.profilePageHiddenFollowingMisskey;
 
   @override
   String get profilePageImage => RasqLangOverride.text(localeName, domain, 'profilePageImage') ?? base.profilePageImage;

@@ -35,6 +35,7 @@ import '../profile/rasq_links_on_sns_profile.dart';
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
 import '../trend/tendency_profile.dart';
+import 'hidden_follow_fow.dart';
 import 'user_list.dart';
 import 'user_providers.dart';
 import 'user_tab_view.dart';
@@ -310,22 +311,8 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 onNotifyTap: () {},
                 onFollowingTap: () => context.pushFollows(p.summary, followers: false, account: acct),
                 onFollowersTap: () => context.pushFollows(p.summary, followers: true, account: acct),
-                onHiddenCountLongPress: (anchor, label, reason) {
-                  final box = anchor.findRenderObject() as RenderBox;
-                  ref.read(overlayManagerProvider).showFow<void>(
-                    id: 'profile.hiddenFollowCount',
-                    spec: FowSpec(
-                      title: label,
-                      anchor: box.localToGlobal(Offset.zero) & box.size,
-                      columnIndex: fowColumnOf(anchor),
-                      initialHeightFactor: 0.25,
-                    ),
-                    builder: (_, _) => Padding(
-                      padding: const EdgeInsets.all(RasqSpacing.page),
-                      child: Text(reason),
-                    ),
-                  );
-                },
+                // 🔒 の説明 (D-791): 非公開にしていること + Misskey でできること + 設定へ。
+                onHiddenCountLongPress: (anchor, key, visibility, label, _) => showHiddenFollowExplain(ref, anchor, key: key, visibility: visibility, label: label),
                 onLinkTap: (u) => openLinkFromPost(context, u),
                 // 名前の絵文字 (D-560): 閲覧中のサーバーの絵文字 + その人が持ってきた絵文字(認証マークなど)。
                 nameSpans: InlineSpans.name(p.summary, emojis: ref.watch(emojiCacheProvider)),

@@ -47,9 +47,11 @@ void main() {
       rasqSnsOwnerProvider.overrideWith((ref, key) async => owner),
     ]);
     expect(find.byKey(const ValueKey('accountPreview.rasq')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('accountPreview.rasq')), matching: find.text('RASQ')), findsOneWidget);
+    // D-789: サービスはアイコンの右下の印。名前は、ほかのサービスと見分けにくいときだけ(RASQ の印は見分けられる)。
+    expect(find.descendant(of: find.byKey(const ValueKey('accountPreview.rasq')), matching: find.byType(RasqBrandIcon)), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('accountPreview.rasq')), matching: find.text('RASQ')), findsNothing);
     expect(find.byKey(const ValueKey('accountPreview.tile.mastodon:masto.example:bob')), findsOneWidget, reason: 'つないだもの(自己紹介と重なっても 1 つ)');
-    expect(find.text('マストドン'), findsOneWidget, reason: 'サーバーの名前');
+    expect(find.text('マストドン'), findsOneWidget, reason: 'サーバーのアイコンが取れないときは名前');
     expect(find.byKey(const ValueKey('accountPreview.tile.bluesky:bsky.social:bob.bsky.social')), findsOneWidget);
     expect(find.byKey(const ValueKey('accountPreview.tile.misskey:example.test:bob')), findsNothing, reason: '本人');
   });

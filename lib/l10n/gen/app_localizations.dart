@@ -21002,6 +21002,48 @@ abstract class AppLocalizations {
   /// **'Webブラウザで開く'**
   String get profilePageLinkExternalBrowser;
 
+  /// 🔒 のフォローの長押しの説明の太字(D-791)
+  ///
+  /// In ja, this message translates to:
+  /// **'このユーザーは、フォローを非公開にしています'**
+  String get profilePageHiddenFollowing;
+
+  /// 🔒 のフォロワーの長押しの説明の太字(D-791)
+  ///
+  /// In ja, this message translates to:
+  /// **'このユーザーは、フォロワーを非公開にしています'**
+  String get profilePageHiddenFollowers;
+
+  /// フォローの一覧がフォロワー限定のときの太字(D-791)
+  ///
+  /// In ja, this message translates to:
+  /// **'このユーザーは、フォローをフォロワーにだけ公開しています'**
+  String get profilePageHiddenFollowingFollowersOnly;
+
+  /// フォロワーの一覧がフォロワー限定のときの太字(D-791)
+  ///
+  /// In ja, this message translates to:
+  /// **'このユーザーは、フォロワーをフォロワーにだけ公開しています'**
+  String get profilePageHiddenFollowersFollowersOnly;
+
+  /// 太字の下の説明(D-791)
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey ではフォローリストを非公開にすることができます。'**
+  String get profilePageHiddenFollowingMisskey;
+
+  /// 太字の下の説明(D-791)
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey ではフォロワーリストを非公開にすることができます。'**
+  String get profilePageHiddenFollowersMisskey;
+
+  /// SNS のアカウントの設定(公開範囲)へ(D-791)
+  ///
+  /// In ja, this message translates to:
+  /// **'設定へ移動'**
+  String get profilePageHiddenFollowSettings;
+
   /// No description provided for @profilePostLoginToUse.
   ///
   /// In ja, this message translates to:
