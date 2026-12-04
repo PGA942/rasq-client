@@ -12530,6 +12530,31 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profilePageLinkExternalBrowser => '웹 브라우저에서 열기';
 
   @override
+  String get profilePageHiddenFollowing => '이 사용자는 팔로우 목록을 비공개로 하고 있습니다';
+
+  @override
+  String get profilePageHiddenFollowers => '이 사용자는 팔로워 목록을 비공개로 하고 있습니다';
+
+  @override
+  String get profilePageHiddenFollowingFollowersOnly =>
+      '이 사용자는 팔로우 목록을 팔로워에게만 공개하고 있습니다';
+
+  @override
+  String get profilePageHiddenFollowersFollowersOnly =>
+      '이 사용자는 팔로워 목록을 팔로워에게만 공개하고 있습니다';
+
+  @override
+  String get profilePageHiddenFollowingMisskey =>
+      'Misskey에서는 팔로우 목록을 비공개로 할 수 있습니다.';
+
+  @override
+  String get profilePageHiddenFollowersMisskey =>
+      'Misskey에서는 팔로워 목록을 비공개로 할 수 있습니다.';
+
+  @override
+  String get profilePageHiddenFollowSettings => '설정으로 이동';
+
+  @override
   String get profilePostLoginToUse => 'RASQ 계정에 로그인하면 사용할 수 있습니다';
 
   @override

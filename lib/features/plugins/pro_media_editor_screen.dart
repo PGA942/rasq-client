@@ -1959,6 +1959,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     var compression = _exportOptions?.compression ?? 0;
     final apply = await _overlay.showFow<bool>(
       id: 'media.pro.exportOptions',
+      // 開いている間は後ろを触れない。外を押すとキャンセル (D-788)。
+      barrierBehavior: OverlayBarrierBehavior.dismissDiscard,
       spec: FowSpec(
         title: l.pluginsMediaExportSettings,
         columnIndex: fowColumnOf(context),

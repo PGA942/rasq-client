@@ -9,6 +9,7 @@ import '../../app/providers.dart'
     show pluginRegistryProvider, usableSessionsProvider;
 import '../../backend/rasq_account_page_api.dart';
 import '../../backend/server_info_api.dart';
+import 'public_page_meta.dart';
 
 RasqServerInfo? watchSnsTileServer(WidgetRef ref, RasqSnsTile tile) =>
     externalSnsAccount(tile.profileUrl) != null
@@ -46,7 +47,7 @@ Uri? watchSnsTileAvatar(WidgetRef ref, RasqSnsTile tile) {
   if (external != null) {
     return ref.watch(externalProfileAvatarProvider(external.profileUrl!)).value;
   }
-  return ref
+  final viaAccount = ref
       .watch(
         snsTileAvatarProvider((
           kind: tile.kind,
@@ -55,6 +56,48 @@ Uri? watchSnsTileAvatar(WidgetRef ref, RasqSnsTile tile) {
         )),
       )
       .value;
+  return viaAccount ?? watchPublicSnsAvatar(ref, tile);
+}
+
+/// アカウントを持っていない SNS / サーバーの人のアイコン (D-789): 自分のアカウントで引けなければ、公開の情報から。
+/// Bluesky は公開 API(bsky.app のページの `og:image` はバナー)、ほかはプロフィールのページの `og:image`
+/// (Misskey / Mastodon / X はアイコン)。
+Uri? watchPublicSnsAvatar(WidgetRef ref, RasqSnsTile tile) {
+  if (tile.kind == 'bluesky') {
+    return ref.watch(blueskyPublicProfileProvider(tile.handle)).value?.avatar;
+  }
+  final page = tile.profileUrl;
+  if (!isPublicWebUrl(page)) return null;
+  return ref.watch(publicPageMetaProvider(page!)).value?.image;
+}
+
+/// タイルのサーバー(サービス)の印 (D-789): アイコンと名前。アイコンは タイルの値 → Central のサーバー情報 →
+/// プロフィールのページのアイコン → サーバーのトップページのアイコン の順(アカウントの無いサーバーでも出るように)。
+/// 名前は [snsTileServerName](読めなければページの `og:site_name`)。
+({Uri? icon, String name}) watchSnsTileBadge(WidgetRef ref, RasqSnsTile tile) {
+  final server = tile.serverIconUrl == null || (tile.serverName?.trim().isEmpty ?? true) ? watchSnsTileServer(ref, tile) : null;
+  var icon = tile.serverIconUrl ?? server?.iconUrl;
+  String? siteName;
+  if (icon == null && snsTileServiceIcon(tile) == null) {
+    final page = tile.profileUrl;
+    final profileMeta = isPublicWebUrl(page) ? ref.watch(publicPageMetaProvider(page!)).value : null;
+    icon = profileMeta?.icon;
+    siteName = profileMeta?.siteName;
+    if (icon == null) {
+      final home = watchServerHomeMeta(ref, tile.instance);
+      icon = home?.icon;
+      siteName ??= home?.siteName;
+    }
+  }
+  final named = tile.serverName != null && tile.serverName!.trim().isNotEmpty;
+  final name = !named && server == null && siteName != null ? siteName : snsTileServerName(tile, server);
+  return (icon: icon, name: name);
+}
+
+/// サーバーのトップページの見出し(アイコンと `og:site_name`)。Central にサーバー情報が無いとき用 (D-789)。
+PublicPageMeta? watchServerHomeMeta(WidgetRef ref, String host) {
+  final home = Uri.tryParse('https://${host.toLowerCase()}/');
+  return isPublicWebUrl(home) ? ref.watch(publicPageMetaProvider(home!)).value : null;
 }
 
 final externalProfileAvatarProvider = FutureProvider.autoDispose

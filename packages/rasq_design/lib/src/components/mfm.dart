@@ -12,7 +12,7 @@ import 'timestamp.dart';
 /// MFM の描画の文脈 (D-509)。[RasqRichText] が入れ子の段へ渡す(Misskey の CSS で「継承」されるもの)。
 @immutable
 class RasqMfmContext {
-  const RasqMfmContext({this.zoomDepth = 0, this.emojiEm = 1.25, this.textAlign = TextAlign.start, this.opacity = 1.0, this.hideEmoji = false, this.transparentText = false});
+  const RasqMfmContext({this.zoomDepth = 0, this.emojiEm = 1.25, this.textAlign = TextAlign.start, this.opacity = 1.0, this.hideEmoji = false, this.transparentText = false, this.linkTap});
 
   /// `x2` / `x3` / `x4` の入れ子の深さ(Misskey の `.mfm-x2 .mfm-x2` = 半分だけ、3 段目からは効かない)。
   final int zoomDepth;
@@ -30,13 +30,17 @@ class RasqMfmContext {
   final bool hideEmoji;
   final bool transparentText;
 
-  RasqMfmContext copyWith({int? zoomDepth, double? emojiEm, TextAlign? textAlign, double? opacity, bool? hideEmoji, bool? transparentText}) => RasqMfmContext(
+  /// リンクのラベルの中 (D-792): 文字・絵文字を押したときのリンクの動き(MFM の箱の中にも引き継ぐ)。null = リンクの外。
+  final VoidCallback? linkTap;
+
+  RasqMfmContext copyWith({int? zoomDepth, double? emojiEm, TextAlign? textAlign, double? opacity, bool? hideEmoji, bool? transparentText, VoidCallback? linkTap}) => RasqMfmContext(
         zoomDepth: zoomDepth ?? this.zoomDepth,
         emojiEm: emojiEm ?? this.emojiEm,
         textAlign: textAlign ?? this.textAlign,
         opacity: opacity ?? this.opacity,
         hideEmoji: hideEmoji ?? this.hideEmoji,
         transparentText: transparentText ?? this.transparentText,
+        linkTap: linkTap ?? this.linkTap,
       );
 }
 

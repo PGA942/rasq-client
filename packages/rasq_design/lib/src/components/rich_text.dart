@@ -48,10 +48,14 @@ class RasqInlineImageSpan extends RasqSpan {
 }
 
 class RasqLinkSpan extends RasqSpan {
-  const RasqLinkSpan(this.text, {required this.url, this.onTap});
+  const RasqLinkSpan(this.text, {required this.url, this.onTap, this.children});
   final String text;
   final Uri url;
   final VoidCallback? onTap;
+
+  /// ラベルの中の MFM (D-792、Misskey の `[**太字** :emoji: $[x2 大きく]](URL)`)。null = [text] をそのまま描く。
+  /// 中の文字・絵文字・MFM の箱の中まで、リンクの色で押すと [onTap]。RSL の wire には載らない([text] だけ)。
+  final List<RasqSpan>? children;
 }
 
 class RasqMentionSpan extends RasqSpan {
@@ -128,7 +132,11 @@ class _RasqRichTextState extends State<RasqRichText> {
   }
 
   /// MFM の関数(Misskey の装飾)を含むか。
-  static bool _hasMfmFn(List<RasqSpan> spans) => spans.any((s) => s is RasqTransformSpan && (RasqMfmTransform.misskeyFns.contains(s.fn) || _hasMfmFn(s.children)));
+  static bool _hasMfmFn(List<RasqSpan> spans) => spans.any((s) => switch (s) {
+        RasqTransformSpan() => RasqMfmTransform.misskeyFns.contains(s.fn) || _hasMfmFn(s.children),
+        RasqLinkSpan(children: final c?) => _hasMfmFn(c),
+        _ => false,
+      });
 
   static bool _isBox(String fn) => RasqMfmTransform.boxFns.contains(fn) || RasqMfmTransform.blockFns.contains(fn);
 
@@ -138,6 +146,7 @@ class _RasqRichTextState extends State<RasqRichText> {
   static int _countBoxes(List<RasqSpan> spans, bool inRainbow) {
     var n = 0;
     for (final s in spans) {
+      if (s is RasqLinkSpan && s.children != null) n += _countBoxes(s.children!, inRainbow);
       if (s is! RasqTransformSpan) continue;
       if (_isBox(s.fn)) n += _boxCost(s.fn, inRainbow);
       n += _countBoxes(s.children, inRainbow || s.fn == 'rainbow');
@@ -153,7 +162,9 @@ class _RasqRichTextState extends State<RasqRichText> {
     List<RasqSpan> trim(List<RasqSpan> spans, bool inRainbow) {
       final out = <RasqSpan>[];
       for (final s in spans) {
-        if (s is! RasqTransformSpan) {
+        if (s is RasqLinkSpan && s.children != null) {
+          out.add(RasqLinkSpan(s.text, url: s.url, onTap: s.onTap, children: trim(s.children!, inRainbow)));
+        } else if (s is! RasqTransformSpan) {
           out.add(s);
         } else if (!_isBox(s.fn)) {
           out.add(RasqTransformSpan(s.fn, args: s.args, children: trim(s.children, inRainbow)));
@@ -236,6 +247,8 @@ class _RasqRichTextState extends State<RasqRichText> {
       case RasqTextSpan():
         return TextSpan(
           text: s.text,
+          // リンクのラベルの中 (D-792): 文字はリンクの動き。
+          recognizer: ctx.linkTap == null ? null : _tap(ctx.linkTap),
           style: _tint(
             st.copyWith(
               fontWeight: s.bold ? FontWeight.w700 : null,
@@ -253,6 +266,7 @@ class _RasqRichTextState extends State<RasqRichText> {
         if (s.url == null) return TextSpan(text: ':${s.shortcode}:', style: _tint(st, ctx));
         Widget emoji = RasqCustomEmoji(url: s.url, fallbackText: ':${s.shortcode}:', height: size * ctx.emojiEm, name: s.shortcode, semanticLabel: s.shortcode);
         if (ctx.hideEmoji || ctx.opacity < 1) emoji = Opacity(opacity: ctx.hideEmoji ? 0 : ctx.opacity, child: emoji);
+        if (ctx.linkTap case final tap?) emoji = GestureDetector(onTap: tap, child: emoji);
         // 可変幅ルール + ホバー/長押しチップ (D-040)。Misskey の `vertical-align: middle`。
         return WidgetSpan(alignment: PlaceholderAlignment.middle, child: emoji);
       case RasqInlineImageSpan():
@@ -265,6 +279,9 @@ class _RasqRichTextState extends State<RasqRichText> {
                 : const SizedBox.shrink(),
           ),
         );
+      case RasqLinkSpan(children: final children?):
+        // ラベルに MFM (D-792): 中をリンクの色で描き、文字・絵文字・箱の中まで押すとリンク(押せないリンクは色だけ)。
+        return TextSpan(children: _spans(children, linkStyle, ctx.copyWith(linkTap: s.onTap ?? _noTap)), style: linkStyle);
       case RasqLinkSpan():
         return TextSpan(text: s.text, style: linkStyle, recognizer: _tap(s.onTap));
       case RasqMentionSpan():
@@ -275,6 +292,8 @@ class _RasqRichTextState extends State<RasqRichText> {
         return _transform(s, st, ctx);
     }
   }
+
+  static void _noTap() {}
 
   InlineSpan _transform(RasqTransformSpan s, TextStyle st, RasqMfmContext ctx) {
     final fn = s.fn;

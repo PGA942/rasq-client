@@ -151,7 +151,10 @@ class _Converter {
         final uri = Uri.tryParse(p['url'] as String);
         final label = kids();
         if (uri == null) return label;
-        return [for (final s in label) s is RasqTextSpan ? _link(s.text, uri) : s];
+        // ふつうの文字だけのラベルは 1 つのリンク。太字・絵文字・MFM の関数があれば、それを中に持つリンク (D-792)。
+        final plain = label.every((s) => s is RasqTextSpan && !s.bold && !s.italic && !s.strike && !s.small && !s.code);
+        if (plain) return [_link(label.map((s) => (s as RasqTextSpan).text).join(), uri)];
+        return [RasqLinkSpan(_plainText(label), url: uri, onTap: onLink == null ? null : () => onLink!(uri), children: label)];
       case 'emojiCode':
         final code = p['name'] as String;
         // `:name@host:` / `:name@.:` はローカルキャッシュの `name` にフォールバック。
@@ -199,6 +202,19 @@ class _Converter {
     }
     return [RasqTransformSpan(name, args: args, children: kids())];
   }
+
+  /// スパンの文字だけ(リンクの [RasqLinkSpan.text]。読み上げ・コピー・RSL の wire 用)。
+  static String _plainText(List<RasqSpan> spans) => spans
+      .map((s) => switch (s) {
+            RasqTextSpan() => s.text,
+            RasqEmojiSpan() => ':${s.shortcode}:',
+            RasqTransformSpan() => _plainText(s.children),
+            RasqLinkSpan() => s.text,
+            RasqMentionSpan() => '@${s.handle}',
+            RasqHashtagSpan() => '#${s.tag}',
+            _ => '',
+          })
+      .join();
 
   /// JS の `parseInt`(先頭の空白を飛ばし、先頭の整数だけ。読めなければ null)。
   static int? _parseInt(String s) {

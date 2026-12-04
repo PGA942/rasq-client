@@ -12484,6 +12484,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profilePageLinkExternalBrowser => 'Webブラウザで開く';
 
   @override
+  String get profilePageHiddenFollowing => 'このユーザーは、フォローを非公開にしています';
+
+  @override
+  String get profilePageHiddenFollowers => 'このユーザーは、フォロワーを非公開にしています';
+
+  @override
+  String get profilePageHiddenFollowingFollowersOnly =>
+      'このユーザーは、フォローをフォロワーにだけ公開しています';
+
+  @override
+  String get profilePageHiddenFollowersFollowersOnly =>
+      'このユーザーは、フォロワーをフォロワーにだけ公開しています';
+
+  @override
+  String get profilePageHiddenFollowingMisskey =>
+      'Misskey ではフォローリストを非公開にすることができます。';
+
+  @override
+  String get profilePageHiddenFollowersMisskey =>
+      'Misskey ではフォロワーリストを非公開にすることができます。';
+
+  @override
+  String get profilePageHiddenFollowSettings => '設定へ移動';
+
+  @override
   String get profilePostLoginToUse => 'RASQ アカウントにログインすると使えます';
 
   @override

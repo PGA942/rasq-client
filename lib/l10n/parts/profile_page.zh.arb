@@ -83,5 +83,12 @@
   "profilePageLinkInAppBrowser": "在应用内浏览器中打开",
   "profilePageLinkAccounts": "选择账号后打开",
   "profilePageLinkUnavailable": "无法用此方式打开",
-  "profilePageLinkExternalBrowser": "在网页浏览器中打开"
+  "profilePageLinkExternalBrowser": "在网页浏览器中打开",
+  "profilePageHiddenFollowing": "该用户未公开关注列表",
+  "profilePageHiddenFollowers": "该用户未公开粉丝列表",
+  "profilePageHiddenFollowingFollowersOnly": "该用户的关注列表仅对粉丝公开",
+  "profilePageHiddenFollowersFollowersOnly": "该用户的粉丝列表仅对粉丝公开",
+  "profilePageHiddenFollowingMisskey": "在 Misskey 中可以将关注列表设为不公开。",
+  "profilePageHiddenFollowersMisskey": "在 Misskey 中可以将粉丝列表设为不公开。",
+  "profilePageHiddenFollowSettings": "前往设置"
 }

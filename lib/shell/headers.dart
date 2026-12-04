@@ -7,6 +7,7 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../app/providers.dart';
 import '../l10n/l10n.dart';
+import 'scroll_to_top.dart' show scrollToTopIn;
 import 'third_column.dart';
 
 /// ヘッダー4種 (原典: UI_Elements「ヘッダー（4種）」). All expose the same
@@ -243,8 +244,22 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
         if (showMore && onMore != null) RasqIconButton(icon: Icons.more_horiz, onPressed: onMore, tooltip: context.l10n.shellHeaderMenuTooltip),
       ]),
     );
-    if (bottom == null) return bar;
-    return Column(mainAxisSize: MainAxisSize.min, children: [bar, bottom!]);
+    // 短押しでページのいちばん上へ (D-793、iOS のステータスバーのタップと同じ)。ボタン(戻る / … など)は先に押される。
+    // 送る先は、このヘッダーを持つ Scaffold の中で、いま見えている縦の一覧(下のナビの押し直しと同じ [scrollToTopIn])。
+    final tappable = Builder(
+      builder: (ctx) => GestureDetector(
+        key: const ValueKey('pageHeader.scrollToTop'),
+        behavior: HitTestBehavior.translucent,
+        excludeFromSemantics: true,
+        onTap: () {
+          final page = Scaffold.maybeOf(ctx)?.context;
+          if (page != null && page.mounted) scrollToTopIn(page);
+        },
+        child: bar,
+      ),
+    );
+    if (bottom == null) return tappable;
+    return Column(mainAxisSize: MainAxisSize.min, children: [tappable, bottom!]);
   }
 }
 

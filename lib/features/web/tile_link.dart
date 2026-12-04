@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:plugin_runtime/plugin_runtime.dart' show WasmSnsPlugin;
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
@@ -17,6 +19,12 @@ import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../vc/astell_post_share.dart' show parseSnsPostUrl;
 
 const tileLinkSettingsArea = 'appearance.tileLinks';
+
+/// アプリ内ブラウザ(url_launcher の `inAppBrowserView` = iOS の SFSafariViewController / Android の Custom Tabs)。
+/// 開けなければ false(呼び出し側が外部のブラウザへ)。
+final inAppBrowserLauncherProvider = Provider<Future<bool> Function(Uri)>((ref) {
+  return (url) => launchUrl(url, mode: LaunchMode.inAppBrowserView);
+});
 
 enum TileLinkKind {
   account('accountTap'),
@@ -202,6 +210,21 @@ class TileLink {
     }
   }
 
+  /// 「アプリ内ブラウザで開く」を出せるか(Web の行き先があり、見守りで Web を止めていない)。
+  bool _canBrowse(ProviderContainer container) =>
+      url != null && container.read(childGateProvider).searchAllowed('web');
+
+  Future<void> _browse(ProviderContainer container) async {
+    final launch = container.read(inAppBrowserLauncherProvider);
+    final external = container.read(externalUrlLauncherProvider);
+    try {
+      if (await launch(url!)) return;
+    } on PlatformException {
+      // アプリ内ブラウザを開けなければ外部のブラウザへ。
+    }
+    await external(url!);
+  }
+
   Future<void> open(BuildContext context) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final external = container.read(externalUrlLauncherProvider);
@@ -242,6 +265,8 @@ class TileLink {
         .showFow<TileLinkOpen>(
           id: 'tileLink.destinations',
           ownerId: ownerId,
+          // 開いている間は後ろを触れない。外を押すと閉じる (D-788)。
+          barrierBehavior: OverlayBarrierBehavior.dismissDiscard,
           spec: FowSpec(
             title: l.profilePageLinkDestination,
             cancelText: MaterialLocalizations.of(origin).closeButtonTooltip,
@@ -254,6 +279,8 @@ class TileLink {
             accounts: _accounts(container),
             check: (account) => _lookup(container, account),
             onPick: (open) => handle.close(result: open),
+            // アプリ内ブラウザ (D-790): 12-03 に短押しを外部のブラウザにしたとき、長押しの選択肢からも消えていた。
+            browse: _canBrowse(container) ? (_) => _browse(container) : null,
             external: url == null
                 ? null
                 : (_) {
@@ -274,6 +301,7 @@ class _TileLinkMenu extends StatefulWidget {
     required this.accounts,
     required this.check,
     required this.onPick,
+    this.browse,
     this.external,
   });
 
@@ -281,6 +309,7 @@ class _TileLinkMenu extends StatefulWidget {
   final List<AccountSession> accounts;
   final Future<TileLinkOpen?> Function(AccountSession) check;
   final ValueChanged<TileLinkOpen> onPick;
+  final TileLinkOpen? browse;
   final TileLinkOpen? external;
 
   @override
@@ -354,6 +383,13 @@ class _TileLinkMenuState extends State<_TileLinkMenu> {
                   );
                 },
               ),
+          if (widget.browse case final browse?)
+            ListTile(
+              key: const ValueKey('tileLink.inAppBrowser'),
+              leading: const Icon(Icons.web_asset_outlined),
+              title: Text(l.profilePageLinkInAppBrowser),
+              onTap: () => widget.onPick(browse),
+            ),
           ListTile(
             leading: const Icon(Icons.open_in_browser),
             title: Text(l.profilePageLinkExternalBrowser),

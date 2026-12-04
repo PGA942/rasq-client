@@ -83,5 +83,12 @@
   "profilePageLinkInAppBrowser": "Open in the in-app browser",
   "profilePageLinkAccounts": "Open with an account",
   "profilePageLinkUnavailable": "Unavailable for this link",
-  "profilePageLinkExternalBrowser": "Open in the web browser"
+  "profilePageLinkExternalBrowser": "Open in the web browser",
+  "profilePageHiddenFollowing": "This user keeps their follows private",
+  "profilePageHiddenFollowers": "This user keeps their followers private",
+  "profilePageHiddenFollowingFollowersOnly": "This user shows their follows to followers only",
+  "profilePageHiddenFollowersFollowersOnly": "This user shows their followers to followers only",
+  "profilePageHiddenFollowingMisskey": "On Misskey, you can make your following list private.",
+  "profilePageHiddenFollowersMisskey": "On Misskey, you can make your followers list private.",
+  "profilePageHiddenFollowSettings": "Go to settings"
 }

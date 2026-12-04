@@ -102,5 +102,19 @@
   "profilePageLinkInAppBrowser": "アプリ内ブラウザで開く",
   "profilePageLinkAccounts": "アカウントを選んでアクセス",
   "profilePageLinkUnavailable": "この方法では開けません",
-  "profilePageLinkExternalBrowser": "Webブラウザで開く"
+  "profilePageLinkExternalBrowser": "Webブラウザで開く",
+  "profilePageHiddenFollowing": "このユーザーは、フォローを非公開にしています",
+  "@profilePageHiddenFollowing": {"description": "🔒 のフォローの長押しの説明の太字(D-791)"},
+  "profilePageHiddenFollowers": "このユーザーは、フォロワーを非公開にしています",
+  "@profilePageHiddenFollowers": {"description": "🔒 のフォロワーの長押しの説明の太字(D-791)"},
+  "profilePageHiddenFollowingFollowersOnly": "このユーザーは、フォローをフォロワーにだけ公開しています",
+  "@profilePageHiddenFollowingFollowersOnly": {"description": "フォローの一覧がフォロワー限定のときの太字(D-791)"},
+  "profilePageHiddenFollowersFollowersOnly": "このユーザーは、フォロワーをフォロワーにだけ公開しています",
+  "@profilePageHiddenFollowersFollowersOnly": {"description": "フォロワーの一覧がフォロワー限定のときの太字(D-791)"},
+  "profilePageHiddenFollowingMisskey": "Misskey ではフォローリストを非公開にすることができます。",
+  "@profilePageHiddenFollowingMisskey": {"description": "太字の下の説明(D-791)"},
+  "profilePageHiddenFollowersMisskey": "Misskey ではフォロワーリストを非公開にすることができます。",
+  "@profilePageHiddenFollowersMisskey": {"description": "太字の下の説明(D-791)"},
+  "profilePageHiddenFollowSettings": "設定へ移動",
+  "@profilePageHiddenFollowSettings": {"description": "SNS のアカウントの設定(公開範囲)へ(D-791)"}
 }

@@ -12999,6 +12999,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePageLinkExternalBrowser => 'Open in the web browser';
 
   @override
+  String get profilePageHiddenFollowing =>
+      'This user keeps their follows private';
+
+  @override
+  String get profilePageHiddenFollowers =>
+      'This user keeps their followers private';
+
+  @override
+  String get profilePageHiddenFollowingFollowersOnly =>
+      'This user shows their follows to followers only';
+
+  @override
+  String get profilePageHiddenFollowersFollowersOnly =>
+      'This user shows their followers to followers only';
+
+  @override
+  String get profilePageHiddenFollowingMisskey =>
+      'On Misskey, you can make your following list private.';
+
+  @override
+  String get profilePageHiddenFollowersMisskey =>
+      'On Misskey, you can make your followers list private.';
+
+  @override
+  String get profilePageHiddenFollowSettings => 'Go to settings';
+
+  @override
   String get profilePostLoginToUse => 'Log in to your RASQ account to use this';
 
   @override

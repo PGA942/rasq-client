@@ -12347,6 +12347,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profilePageLinkExternalBrowser => '在网页浏览器中打开';
 
   @override
+  String get profilePageHiddenFollowing => '该用户未公开关注列表';
+
+  @override
+  String get profilePageHiddenFollowers => '该用户未公开粉丝列表';
+
+  @override
+  String get profilePageHiddenFollowingFollowersOnly => '该用户的关注列表仅对粉丝公开';
+
+  @override
+  String get profilePageHiddenFollowersFollowersOnly => '该用户的粉丝列表仅对粉丝公开';
+
+  @override
+  String get profilePageHiddenFollowingMisskey => '在 Misskey 中可以将关注列表设为不公开。';
+
+  @override
+  String get profilePageHiddenFollowersMisskey => '在 Misskey 中可以将粉丝列表设为不公开。';
+
+  @override
+  String get profilePageHiddenFollowSettings => '前往设置';
+
+  @override
   String get profilePostLoginToUse => '登录 RASQ 账号后即可使用';
 
   @override
@@ -35271,6 +35292,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get profilePageLinkExternalBrowser => '在網頁瀏覽器開啟';
+
+  @override
+  String get profilePageHiddenFollowing => '此使用者未公開追蹤清單';
+
+  @override
+  String get profilePageHiddenFollowers => '此使用者未公開追蹤者清單';
+
+  @override
+  String get profilePageHiddenFollowingFollowersOnly => '此使用者的追蹤清單僅對追蹤者公開';
+
+  @override
+  String get profilePageHiddenFollowersFollowersOnly => '此使用者的追蹤者清單僅對追蹤者公開';
+
+  @override
+  String get profilePageHiddenFollowingMisskey => '在 Misskey 中可以將追蹤清單設為不公開。';
+
+  @override
+  String get profilePageHiddenFollowersMisskey => '在 Misskey 中可以將追蹤者清單設為不公開。';
+
+  @override
+  String get profilePageHiddenFollowSettings => '前往設定';
 
   @override
   String get profilePostLoginToUse => '登入 RASQ 帳號後即可使用';
