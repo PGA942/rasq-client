@@ -23,6 +23,7 @@ import '../post/post_resolve.dart';
 import 'feature_tour.dart' show featureTourHoldSignup, featureTourHoldsProvider;
 import 'rasq_account_nudge.dart' show requestRasqAccountNudge;
 import 'signup_pointer.dart';
+import '../web/web_extension.dart' show attachWebExtension;
 import '../rai/rai_widgets.dart' show RaiIcon, RaiMascot;
 
 /// サーバーのタイルから始める登録 (D-412): タップ → **アプリの中でサーバーの登録ページ**(WebView。開けない端末は外部のブラウザ)+
@@ -348,6 +349,7 @@ class _InAppSignupWebViewState extends State<_InAppSignupWebView> {
   @override
   void initState() {
     super.initState();
+    unawaited(attachWebExtension(_controller)); // D-800
     widget.hooks.attach(WebViewJsRunner(_controller));
   }
 

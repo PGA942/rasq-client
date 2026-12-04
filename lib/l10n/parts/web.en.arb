@@ -36,5 +36,16 @@
   "webReadAllow": "Allow",
   "webReadDeny": "Deny",
   "webReadNeverHere": "Don't ask on this page",
-  "webFillDone": "{name} filled in {count} field(s). Check them before you send"
+  "webFillDone": "{name} filled in {count} field(s). Check them before you send",
+  "webToolbarBack": "Back",
+  "webToolbarForward": "Forward",
+  "webToolbarReload": "Reload",
+  "webToolbarAddressHint": "URL or search",
+  "webToolbarShare": "Share",
+  "webShareSemantics": "Share web page",
+  "webAppLinkConfirmTitle": "Open in RASQ?",
+  "webAppLinkConfirmMessage": "A link on this page wants to open a RASQ screen.\n{url}",
+  "@webAppLinkConfirmMessage": {"placeholders": {"url": {"type": "String"}}},
+  "webAppLinkConfirmOpen": "Open",
+  "webAppLinkConfirmCancel": "Cancel"
 }

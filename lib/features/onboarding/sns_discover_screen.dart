@@ -45,6 +45,7 @@ import 'screen_glimpse.dart';
 import 'screen_share_chooser.dart' show glimpseListeners;
 import 'server_signup.dart';
 import 'web_snapshot.dart';
+import '../web/web_extension.dart' show attachWebExtension, confirmWebPageAppLink;
 
 /// SNS サービスを探す画面 (D-414)。オンボーディングの ③ と、SNS のログインの「サービスを探してログイン」から開く。
 ///
@@ -1614,6 +1615,8 @@ class _InAppDiscoverBrowserState extends State<_InAppDiscoverBrowser> implements
       onNavigationRequest: (r) {
         final u = Uri.tryParse(r.url);
         if (u == null || u.scheme == 'https' || u.scheme == 'http' || u.scheme == 'about') return NavigationDecision.navigate;
+        // ページの中の `rasq://` のリンク(RASQ 拡張の帯など、D-800): アプリが確かめてから開く。
+        if (r.isMainFrame && mounted) unawaited(confirmWebPageAppLink(ProviderScope.containerOf(context, listen: false), u));
         return NavigationDecision.prevent;
       },
     ))
@@ -1623,6 +1626,7 @@ class _InAppDiscoverBrowserState extends State<_InAppDiscoverBrowser> implements
   void initState() {
     super.initState();
     widget.attach(this);
+    unawaited(attachWebExtension(_controller)); // D-800
   }
 
   @override

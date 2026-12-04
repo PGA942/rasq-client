@@ -31,6 +31,7 @@ import 'providers.dart';
 import 'recording_mode.dart';
 import 'router.dart';
 import 'safari_redirect_hosts.dart';
+import '../features/web/web_extension.dart' show webExtensionOpenListenerProvider;
 
 /// 同意待ちの案内を起動後に 1 度だけ (D-371)。
 final _termsPrompt = RasqTermsAutoPrompt();
@@ -58,6 +59,8 @@ class _RasqAppState extends ConsumerState<RasqApp> {
     final recording = ref.watch(recordingModeProvider);
     if (!recording) {
       ref.watch(safariRedirectHostsSyncProvider);
+      // アプリの中の WebView の RASQ 拡張 (D-800): 拡張が RASQ へ飛ばした先をアプリの中の画面で開く。
+      ref.watch(webExtensionOpenListenerProvider);
       // Central の受信箱 (D-309): 起動 / アプリへ戻ったとき / ログインの変化で 1 回ずつ読み、`child_safe` などを受け手へ。
       ref.watch(centralInboxProvider);
       // プラグインのアップデート (D-356): 起動後に 1 回、設定どおりに。

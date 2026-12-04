@@ -25012,4 +25012,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String webFillDone(String name, int count) {
     return '$name filled in $count field(s). Check them before you send';
   }
+
+  @override
+  String get webToolbarBack => 'Back';
+
+  @override
+  String get webToolbarForward => 'Forward';
+
+  @override
+  String get webToolbarReload => 'Reload';
+
+  @override
+  String get webToolbarAddressHint => 'URL or search';
+
+  @override
+  String get webToolbarShare => 'Share';
+
+  @override
+  String get webShareSemantics => 'Share web page';
+
+  @override
+  String get webAppLinkConfirmTitle => 'Open in RASQ?';
+
+  @override
+  String webAppLinkConfirmMessage(String url) {
+    return 'A link on this page wants to open a RASQ screen.\n$url';
+  }
+
+  @override
+  String get webAppLinkConfirmOpen => 'Open';
+
+  @override
+  String get webAppLinkConfirmCancel => 'Cancel';
 }

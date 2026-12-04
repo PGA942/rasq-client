@@ -6610,6 +6610,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'vcViewerShareNotYet': [],
     'vcViewerSharedBy': ['name'],
     'vcYou': [],
+    'webAppLinkConfirmCancel': [],
+    'webAppLinkConfirmMessage': ['url'],
+    'webAppLinkConfirmOpen': [],
+    'webAppLinkConfirmTitle': [],
     'webColumnBandOpenedBy': ['name'],
     'webColumnBandOutside': ['name'],
     'webColumnLoginAccount': [],
@@ -6647,6 +6651,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'webReadDeny': [],
     'webReadNeverHere': [],
     'webReadNote': [],
+    'webShareSemantics': [],
+    'webToolbarAddressHint': [],
+    'webToolbarBack': [],
+    'webToolbarForward': [],
+    'webToolbarReload': [],
+    'webToolbarShare': [],
   };
 
   @override
@@ -26426,6 +26436,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get vcYou => RasqLangOverride.text(localeName, domain, 'vcYou') ?? base.vcYou;
 
   @override
+  String get webAppLinkConfirmCancel => RasqLangOverride.text(localeName, domain, 'webAppLinkConfirmCancel') ?? base.webAppLinkConfirmCancel;
+
+  @override
+  String webAppLinkConfirmMessage(String url) => RasqLangOverride.text(localeName, domain, 'webAppLinkConfirmMessage', {'url': url}) ?? base.webAppLinkConfirmMessage(url);
+
+  @override
+  String get webAppLinkConfirmOpen => RasqLangOverride.text(localeName, domain, 'webAppLinkConfirmOpen') ?? base.webAppLinkConfirmOpen;
+
+  @override
+  String get webAppLinkConfirmTitle => RasqLangOverride.text(localeName, domain, 'webAppLinkConfirmTitle') ?? base.webAppLinkConfirmTitle;
+
+  @override
   String webColumnBandOpenedBy(String name) => RasqLangOverride.text(localeName, domain, 'webColumnBandOpenedBy', {'name': name}) ?? base.webColumnBandOpenedBy(name);
 
   @override
@@ -26535,4 +26557,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get webReadNote => RasqLangOverride.text(localeName, domain, 'webReadNote') ?? base.webReadNote;
+
+  @override
+  String get webShareSemantics => RasqLangOverride.text(localeName, domain, 'webShareSemantics') ?? base.webShareSemantics;
+
+  @override
+  String get webToolbarAddressHint => RasqLangOverride.text(localeName, domain, 'webToolbarAddressHint') ?? base.webToolbarAddressHint;
+
+  @override
+  String get webToolbarBack => RasqLangOverride.text(localeName, domain, 'webToolbarBack') ?? base.webToolbarBack;
+
+  @override
+  String get webToolbarForward => RasqLangOverride.text(localeName, domain, 'webToolbarForward') ?? base.webToolbarForward;
+
+  @override
+  String get webToolbarReload => RasqLangOverride.text(localeName, domain, 'webToolbarReload') ?? base.webToolbarReload;
+
+  @override
+  String get webToolbarShare => RasqLangOverride.text(localeName, domain, 'webToolbarShare') ?? base.webToolbarShare;
 }

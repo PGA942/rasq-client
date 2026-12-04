@@ -23725,6 +23725,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String webFillDone(String name, int count) {
     return '$name 填写了 $count 个输入栏。请确认内容后再发送';
   }
+
+  @override
+  String get webToolbarBack => '后退';
+
+  @override
+  String get webToolbarForward => '前进';
+
+  @override
+  String get webToolbarReload => '重新加载';
+
+  @override
+  String get webToolbarAddressHint => 'URL 或搜索词';
+
+  @override
+  String get webToolbarShare => '分享';
+
+  @override
+  String get webShareSemantics => '分享网页';
+
+  @override
+  String get webAppLinkConfirmTitle => '在 RASQ 中打开?';
+
+  @override
+  String webAppLinkConfirmMessage(String url) {
+    return '此页面中的链接想要打开 RASQ 的界面。\n$url';
+  }
+
+  @override
+  String get webAppLinkConfirmOpen => '打开';
+
+  @override
+  String get webAppLinkConfirmCancel => '取消';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -46587,4 +46619,36 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String webFillDone(String name, int count) {
     return '$name 填寫了 $count 個輸入欄。請確認內容後再送出';
   }
+
+  @override
+  String get webToolbarBack => '上一頁';
+
+  @override
+  String get webToolbarForward => '下一頁';
+
+  @override
+  String get webToolbarReload => '重新載入';
+
+  @override
+  String get webToolbarAddressHint => 'URL 或搜尋字詞';
+
+  @override
+  String get webToolbarShare => '分享';
+
+  @override
+  String get webShareSemantics => '分享網頁';
+
+  @override
+  String get webAppLinkConfirmTitle => '在 RASQ 中開啟?';
+
+  @override
+  String webAppLinkConfirmMessage(String url) {
+    return '此頁面中的連結想要開啟 RASQ 的畫面。\n$url';
+  }
+
+  @override
+  String get webAppLinkConfirmOpen => '開啟';
+
+  @override
+  String get webAppLinkConfirmCancel => '取消';
 }
