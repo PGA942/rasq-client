@@ -13,7 +13,7 @@ import '../../session/session_providers.dart' show usableSessionsProvider;
 import '../../text/inline_spans.dart' show InlineSpans;
 import '../users/user_providers.dart' show userProfileProvider;
 import '../web/tile_link.dart';
-import 'rasq_links_on_sns_profile.dart' show mergeSnsTiles, snsKindOfHost;
+import 'rasq_links_on_sns_profile.dart' show profileAccountTiles, snsKindOfHost;
 import 'icon_hash.dart';
 import 'public_page_meta.dart';
 import 'sns_tile_metadata.dart';
@@ -151,28 +151,9 @@ class AccountPreviewBody extends ConsumerWidget {
         ? ref.watch(rasqSnsOwnerProvider(user.account.key))
         : const AsyncData<RasqSnsOwner?>(null);
     final p = profile.value;
-    final written = p == null
-        ? const <RasqSnsTile>[]
-        : snsTilesInText(
-            [
-              p.description ?? '',
-              for (final f in p.fields) '${f.name} ${f.value}',
-              if (p.url != null) p.url.toString(),
-            ],
-            viewing: user.account,
-            kindOf: snsKindOfHost(ref.watch(usableSessionsProvider)),
-          );
     final o = owner.value;
-    final linked = o == null
-        ? const <RasqSnsTile>[]
-        : [
-            for (final t in o.snsAccounts)
-              if (!(t.instance.toLowerCase() ==
-                      user.account.instance.toLowerCase() &&
-                  t.handle.toLowerCase() == user.account.handle.toLowerCase()))
-                t,
-          ];
-    final tiles = mergeSnsTiles(linked, written);
+    // ユーザーページの「アカウント」欄と同じ並び (D-795)。
+    final tiles = profileAccountTiles(p, owner: o, viewing: user.account, kindOf: snsKindOfHost(ref.watch(usableSessionsProvider)));
     final webLinks = p == null ? const <Uri>[] : webLinksInProfile(p, viewing: user.account);
     final webMetas = [for (final u in webLinks) (url: u, meta: ref.watch(publicPageMetaProvider(u)))];
     final loading = profile.isLoading || owner.isLoading || webMetas.any((w) => w.meta.isLoading);
@@ -395,6 +376,8 @@ class _Card extends ConsumerWidget {
                         c.label,
                         'user',
                         RasqAvatar(imageUrl: c.avatar, size: 64, fallbackLabel: c.label),
+                        // アイコンの長押しも、カードの長押しと同じ開き方の FOW (D-794)。短押しは拡大のまま。
+                        onLongPress: c.onLongPress == null ? null : () => c.onLongPress!(context),
                       ),
                     ),
                     if (badge != null) Positioned(right: 0, bottom: 0, child: badge),
@@ -446,9 +429,12 @@ Widget _imageControl(
   Uri? url,
   String title,
   String kind,
-  Widget child,
-) {
-  if (url == null) return child;
+  Widget child, {
+  VoidCallback? onLongPress,
+}) {
+  if (url == null) {
+    return onLongPress == null ? child : GestureDetector(onLongPress: onLongPress, child: child);
+  }
   void preview() {
     ref
         .read(overlayManagerProvider)
@@ -480,7 +466,7 @@ Widget _imageControl(
   return InkWell(
     key: ValueKey('accountPreview.image.$kind.$title'),
     onTap: preview,
-    onLongPress: preview,
+    onLongPress: onLongPress ?? preview,
     child: child,
   );
 }
