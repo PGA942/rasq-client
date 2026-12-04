@@ -156,7 +156,7 @@ void main() {
       return ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
     }
 
-    testWidgets('つないでいる人: 「RASQ アカウント」と、ほかのアカウント(見ているもの / 自己紹介にあるものは省く)。トークンなしで聞き、2 度目は控えから', (tester) async {
+    testWidgets('つないでいる人: 「RASQ アカウント」と、ほかのアカウント(見ているものは省く、自己紹介にあるものも出す D-795)。トークンなしで聞き、2 度目は控えから', (tester) async {
       final lookups = <http.BaseRequest>[];
       String? meAuth;
       final mock = MockClient((req) async {
@@ -190,10 +190,9 @@ void main() {
       // RASQ アカウントもほかの SNS と同じチップ(名前 + 印 + 「RASQ」、ハンドルは長押しの説明、D-775)。
       expect(find.descendant(of: section, matching: find.text('RASQ')), findsOneWidget);
       expect(find.byTooltip('@taro'), findsOneWidget);
-      // 見ているアカウント自身と、自己紹介にある Mastodon は出さない。Bluesky だけ。
-      expect(find.byKey(const ValueKey('rasqPage.tile.bluesky:bsky.social:bob.bsky.social')), findsOneWidget);
+      // 見ているアカウント自身は出さない。自己紹介にある Mastodon も、アイコンの長押しのプレビューと数を揃えて出す (D-795)。
       expect(find.byKey(const ValueKey('rasqPage.tile.misskey:example.test:bob')), findsNothing);
-      expect(find.byKey(const ValueKey('rasqPage.tile.mastodon:masto.example:bob')), findsNothing);
+      expect(find.byKey(const ValueKey('rasqPage.tile.mastodon:masto.example:bob')), findsOneWidget);
       // 見ている人のトークンは付けない(ほかの口には付いている)。
       expect(meAuth, 'Bearer viewer-token');
       expect(lookups.single.headers['authorization'], isNull);
@@ -210,6 +209,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('snsProfile.rasq')), findsOneWidget);
       expect(lookups, hasLength(1));
+      // 横に並ぶので、画面の外の Bluesky はずらして見る。
+      final bsky = find.byKey(const ValueKey('rasqPage.tile.bluesky:bsky.social:bob.bsky.social'));
+      await tester.scrollUntilVisible(bsky, 100, scrollable: find.descendant(of: find.byKey(const ValueKey('snsProfile.rasq.tiles')), matching: find.byType(Scrollable)));
+      expect(bsky, findsOneWidget);
     });
 
     testWidgets('追加情報に書いてある SNS は、RASQ が無くても同じ欄にチップで (D-775)', (tester) async {
@@ -233,7 +236,7 @@ void main() {
       expect(find.byKey(const ValueKey('rasqPage.tile.bluesky:bsky.social:bob.bsky.social')), findsOneWidget);
     });
 
-    testWidgets('つないでいない / 出していない(404)、Central が落ちている: 何も出さない', (tester) async {
+    testWidgets('つないでいない / 出していない(404)、Central が落ちている: RASQ の分は出さない(自己紹介のアカウントだけ、D-795)', (tester) async {
       for (final fail in [() => json({'error': {'code': '404', 'message': 'no'}}, 404), () => throw http.ClientException('down')]) {
         var asked = 0;
         final mock = MockClient((req) async {
@@ -250,8 +253,10 @@ void main() {
         expect(find.text('ボブ'), findsWidgets);
         expect(asked, 1);
         expect(find.byType(RasqLinksOnSnsProfile), findsOneWidget);
-        expect(find.byKey(const ValueKey('snsProfile.rasq')), findsNothing);
+        expect(find.byKey(const ValueKey('snsProfile.rasq.open')), findsNothing);
         expect(find.text('RASQ アカウント'), findsNothing);
+        // 自己紹介に書いてある Mastodon は、プレビューと同じく欄に出す (D-795)。
+        expect(find.descendant(of: find.byKey(const ValueKey('snsProfile.rasq')), matching: find.text('アカウント')), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       }
     });
