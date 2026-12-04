@@ -23,6 +23,7 @@ const tileLinkSettingsArea = 'appearance.tileLinks';
 /// アプリ内ブラウザ(url_launcher の `inAppBrowserView` = iOS の SFSafariViewController / Android の Custom Tabs)。
 /// 開けなければ false(呼び出し側が外部のブラウザへ)。
 final inAppBrowserLauncherProvider = Provider<Future<bool> Function(Uri)>((ref) {
+  // nosemgrep: rasq-client-launch-url-external — アプリ内 WebView ではなく OS のブラウザの画面(SFSafariViewController / Custom Tabs)。ドメインと閉じるボタンが常に出て、アプリからページの JavaScript も Cookie も触れないので、ページがアプリの顔をして動くことはない。長押しの FOW でユーザーが選んだときだけ使う(D-790、2026-12-04 ユーザー承認)。
   return (url) => launchUrl(url, mode: LaunchMode.inAppBrowserView);
 });
 
