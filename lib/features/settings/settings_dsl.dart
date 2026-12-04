@@ -357,6 +357,29 @@ class SettingsDslScreen extends ConsumerWidget {
     final childLocked = area == 'sns.safety' && ref.watch(childGateProvider).supervised;
     if (childLocked) values = {...values, 'sensitiveMedia': 'hide'};
     // 疑似 instanceScope: ホスト自身の静的ページ(プラグイン非経由)。
+    final l = context.l10n;
+    final permissions = <String, ({String scope, String title, String? detail})>{};
+    final scopePattern = RegExp(r'^(?:(?:read|write|follow|push)(?::[a-z_]+)?)(?: (?:read|write|follow|push)(?::[a-z_]+)?)*$');
+    RrlNode withPermissionDetails(RrlNode node) {
+      final scope = node.p['value'];
+      if (node.t != 'ValueListTile' || node.on.isNotEmpty || scope is! String ||
+          (node.role != 'permission' && !scopePattern.hasMatch(scope))) {
+        return node.c.isEmpty ? node : node.copyWith(c: [for (final child in node.c) withPermissionDetails(child)]);
+      }
+      final key = 'permission.${permissions.length}';
+      final suppliedTitle = node.p['title'];
+      final title = suppliedTitle is String && suppliedTitle != scope && !suppliedTitle.startsWith(r'$')
+          ? suppliedTitle
+          : switch (scope) {
+              'write:account' => l.customSnsPermissionWriteAccount,
+              'write:votes' => l.customSnsPermissionWriteVotes,
+              _ => scope,
+            };
+      final detail = node.p['detail'] ?? node.p['subtitle'];
+      permissions[key] = (scope: scope, title: title, detail: detail is String ? detail : null);
+      return RrlNode(t: node.t, k: key, p: {...node.p, 'title': title}, on: const {'tap': 'permission.detail'});
+    }
+    final root = area == 'sns.security' ? withPermissionDetails(s.root) : s.root;
     final instanceScope = 'rasq.host.settings:-:0:$area';
     final host = RrlHost(
       instanceScope: instanceScope,
@@ -374,6 +397,25 @@ class SettingsDslScreen extends ConsumerWidget {
         final value = payload.containsKey('value') ? payload['value'] : payload['text'];
         if (childLocked && fn == 'settings.set') return;
         switch (fn) {
+          case 'permission.detail':
+            final permission = permissions[key];
+            if (permission == null) return;
+            ref.read(overlayManagerProvider).showFow<void>(
+              id: 'settings.sns.permission',
+              barrierBehavior: OverlayBarrierBehavior.dismiss,
+              spec: FowSpec(title: permission.title),
+              builder: (context, _) => ListView(
+                padding: const EdgeInsets.all(RasqSpacing.page),
+                children: [
+                  Text(permission.detail ?? switch (permission.scope) {
+                    'read write follow' => l.customSnsPermissionMastodon,
+                    _ => l.customSnsPermissionUse(permission.title),
+                  }),
+                  const SizedBox(height: RasqSpacing.sm),
+                  Text(permission.scope, style: RasqTypography.caption),
+                ],
+              ),
+            );
           case 'settings.set' when s.isRemote:
             ref.read(remoteSettingsProvider(s.area).notifier).set(key, value, expected: target).catchError((Object e) {
               // 権限不足 (D-045): スコープの増加は既存トークンに反映されない
@@ -411,7 +453,7 @@ class SettingsDslScreen extends ConsumerWidget {
             key: const ValueKey('childSafe.safetyReadOnly'),
             text: context.l10n.settingsHomeChildLocked,
           ),
-        IgnorePointer(ignoring: childLocked, child: RrlRenderer(node: s.root, host: host)),
+        IgnorePointer(ignoring: childLocked, child: RrlRenderer(node: root, host: host)),
       ]),
     );
   }

@@ -16,6 +16,7 @@ import 'settings_dsl.dart' show settingsAreaProvider;
 const tokenPrefsArea = 'tokens';
 const tokenSeparateKey = 'separate';
 const tokenIntroSeenKey = 'introSeen';
+const tokenSeparateKeyNamesKey = 'separateKeyNames';
 const tokenSeparateKeysKey = 'separateKeys';
 
 final tokenSeparateModeProvider = Provider<bool>((ref) => ref.watch(settingsAreaProvider(tokenPrefsArea)).value?[tokenSeparateKey] == true);
@@ -35,11 +36,34 @@ final separateKeysProvider = Provider<Map<String, DateTime>>((ref) {
 
 Future<void> setTokenSeparateMode(WidgetRef ref, bool v) => ref.read(settingsAreaProvider(tokenPrefsArea).notifier).set(tokenSeparateKey, v);
 
+final separateKeyNamesProvider = Provider<Map<String, String>>((ref) {
+  final raw = ref.watch(settingsAreaProvider(tokenPrefsArea)).value?[tokenSeparateKeyNamesKey];
+  return raw is Map
+      ? {for (final e in raw.entries) if (e.key is String && e.value is String) e.key as String: e.value as String}
+      : const {};
+});
+
 /// 別の鍵を預けた / 外したことを控える。
-Future<void> recordSeparateKey(WidgetRef ref, String accountKey, {required bool deposited}) async {
-  final cur = Map<String, Object?>.from((await ref.read(settingsAreaProvider(tokenPrefsArea).future))[tokenSeparateKeysKey] as Map? ?? const {});
-  deposited ? cur[accountKey] = DateTime.now().toUtc().toIso8601String() : cur.remove(accountKey);
-  await ref.read(settingsAreaProvider(tokenPrefsArea).notifier).set(tokenSeparateKeysKey, cur);
+Future<void> recordSeparateKey(WidgetRef ref, String accountKey, {required bool deposited}) =>
+    writeSeparateKey(ProviderScope.containerOf(ref.context, listen: false), accountKey, deposited: deposited);
+
+Future<void> writeSeparateKey(ProviderContainer container, String accountKey, {required bool deposited, String? tokenName}) async {
+  final area = settingsAreaProvider(tokenPrefsArea);
+  await container.read(area.future);
+  final saved = container.read(area).requireValue;
+  final keys = Map<String, Object?>.from(saved[tokenSeparateKeysKey] as Map? ?? const {});
+  final names = Map<String, Object?>.from(saved[tokenSeparateKeyNamesKey] as Map? ?? const {});
+  deposited ? keys[accountKey] = DateTime.now().toUtc().toIso8601String() : keys.remove(accountKey);
+  if (deposited && tokenName != null) {
+    names[accountKey] = tokenName;
+  } else {
+    names.remove(accountKey);
+  }
+  await container.read(area.notifier).replaceAll({
+    ...saved,
+    tokenSeparateKeysKey: keys,
+    tokenSeparateKeyNamesKey: names,
+  });
 }
 
 /// 関連の項目を初めて触ったとき (D-618): 2 つのやり方(ログインの鍵をそのまま / 別の鍵)を説明し、選んでもらう(一度だけ)。

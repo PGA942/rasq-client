@@ -81,9 +81,11 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.threadBelowDashed = false, this.initiallyExpanded = false, this.repostedBy});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.threadBelowDashed = false, this.initiallyExpanded = false, this.repostedBy, this.previewOnly = false});
 
   final Post post;
+  /// Draft previews display the configured action bar without running post actions.
+  final bool previewOnly;
   final List<ActionDescriptor> actions;
   final PostActionHandler onAction;
 
@@ -386,16 +388,18 @@ class _PostRowState extends ConsumerState<PostRow> {
     // プラグインのボタン (D-176): このアカウントのスロット設定で有効なものを、タグの近い既存ボタンのバンドルへ。
     // 投稿が流れてきたアカウントの構成とアクションで出す (D-200): 複数サービスの合流 TL では、
     // 現在のアカウントのバーではなく、その投稿のアカウント(SNS)のボタン群と並びに上書きする。
-    final ownSession = ref.watch(sessionForAccountProvider(post.account.key));
+    final rasqPreview = widget.previewOnly && isRasqPost(post);
+    final configKey = rasqPreview ? rasqPostConfigKey : post.account.key;
+    final ownSession = rasqPreview ? null : ref.watch(sessionForAccountProvider(post.account.key));
     final foreign = ownSession != null && ownSession.account != ref.watch(currentAccountProvider) && widget.actions.isNotEmpty;
     final snsActions = foreign ? ownSession.actions : widget.actions;
-    final plugins = ref.watch(pluginActionsProvider);
-    _scheduleAutoPluginActions(plugins);
+    final plugins = rasqPreview ? ref.watch(pluginActionsForProvider(configKey)) : ref.watch(pluginActionsProvider);
+    if (!widget.previewOnly) _scheduleAutoPluginActions(plugins);
     final merged = mergePluginActions(
-      config: ref.watch(actionBarConfigProvider(post.account.key)),
+      config: ref.watch(actionBarConfigProvider(configKey)),
       snsActions: snsActions,
       plugins: plugins,
-      settings: ref.watch(slotActionSettingsProvider(post.account.key)),
+      settings: ref.watch(slotActionSettingsProvider(slotSettingsKeyFor(configKey, post.account.key))),
       prefs: ref.watch(actionButtonPrefsProvider),
     );
     final entries = merged.config.apply(merged.actions);
@@ -412,7 +416,7 @@ class _PostRowState extends ConsumerState<PostRow> {
         },
     ];
 
-    final Widget? bar = widget.actions.isEmpty && !showChips
+    final Widget? bar = widget.actions.isEmpty && !showChips && !widget.previewOnly
         ? null
         : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               // 投稿内のリアクション数表示 (D-040): アクションバーの上に
@@ -444,13 +448,16 @@ class _PostRowState extends ConsumerState<PostRow> {
                     }
                   },
                 ),
-              if (widget.actions.isNotEmpty) RasqActionBar(items: actionItems, end: widget.shareEnd, trailing: [
+              if (widget.actions.isNotEmpty || widget.previewOnly) RasqActionBar(items: actionItems, end: widget.shareEnd, trailing: [
                 // 添付の「4 枚まで」の切り替え (D-589): 横に送る並びで 5 枚以上のときだけ。長押しでアクションバーの編集へ。
                 if (!widget.hideMedia && ref.watch(mediaLimitButtonProvider) && mediaLimitApplies(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia)) const MediaLimitToggleButton(),
                 // 共有の FOW はふつうのフッター付きの FOW (D-521。D-513 ではボタンにつながった形だった)。共有の画像の見本では出さない (D-612)。
                 if (widget.shareEnd == null) RasqActionButton.icon(icon: Icons.ios_share, tooltip: context.l10n.homePostShare, onTap: () => showPostShareFow(ref, post, column: fowColumnOf(context))),
               ]),
             ]);
+    final displayedBar = widget.previewOnly && bar != null
+        ? IgnorePointer(child: ExcludeFocus(child: bar))
+        : bar;
     final tile = RasqPostTile(
       author: post.author,
       createdAt: post.createdAt,
@@ -470,19 +477,19 @@ class _PostRowState extends ConsumerState<PostRow> {
       media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => showVideoFow(ref, mediaItems[i], post: post, column: fowColumnOf(context)))) : null,
       poll: !collapsible && !hasCw && post.poll != null ? PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: widget.shareEnd == null) : null,
       quote: !collapsible && !hasCw && post.quote != null ? (widget.compactQuote ? InlinePostFrame(post: post.quote!) : quoteTile(context, post.quote!, emojis: emojis, safety: safety)) : null,
-      actionBar: widget.actionBarAbove != null ? null : bar,
+      actionBar: widget.actionBarAbove != null ? null : displayedBar,
       // ↓ で別アカウントを選んでいる間は、そのコピーで以降の画面を開く (D-155)。
-      onTap: _tileTap,
+      onTap: widget.previewOnly ? null : _tileTap,
       // 作者の id は投稿を引いたサーバーのもの (D-469): 作者自身のアカウント(`post.author.account`)ではなく、
       // 投稿が流れてきたアカウント(↓ で選んだコピーならそのアカウント)のセッションでページを引く。
-      onAuthorTap: widget.onAuthorTap ?? () => context.pushUser(post.author, account: post.account.key),
+      onAuthorTap: widget.previewOnly ? null : (widget.onAuthorTap ?? () => context.pushUser(post.author, account: post.account.key)),
       // アイコンの長押し (D-776): RASQ アカウントとほかの SNS のアカウントのプレビュー。
-      onAuthorLongPress: (anchor) => unawaited(showAccountPreview(ref, post.author, anchor: anchor, account: post.account.key, column: fowColumnOf(context))),
-      onMore: (anchor) => showPostMenu(context, ref, post, anchor, pin: widget.menuPin, tetherIcon: const Icon(Icons.more_horiz, size: 20)),
+      onAuthorLongPress: widget.previewOnly ? null : (anchor) => unawaited(showAccountPreview(ref, post.author, anchor: anchor, account: post.account.key, column: fowColumnOf(context))),
+      onMore: widget.previewOnly ? null : (anchor) => showPostMenu(context, ref, post, anchor, pin: widget.menuPin, tetherIcon: const Icon(Icons.more_horiz, size: 20)),
       // アカウント選択 (D-110/D-111): 複数アカウントに流れてきた同一投稿は
       // 1 枚に畳まれる — ヘッダー右上(… の左)の ↓ でどのアカウントとして
       // 見る/反応するかを選ぶ(アクションバーはずらさない)。
-      headerAction: _withAtmosBadge(alternates.isEmpty
+      headerAction: widget.previewOnly ? null : _withAtmosBadge(alternates.isEmpty
           ? null
           : Builder(builder: (ctx) {
               return RasqIconButton(

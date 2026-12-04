@@ -5,12 +5,13 @@ import 'package:rasq_models/rasq_models.dart';
 /// plugins receive them only through [SnsPlugin.open].
 @immutable
 class AccountSession {
-  const AccountSession({required this.account, required this.pluginId, required this.token, required this.createdAt, this.displayName, this.avatarUrl});
+  const AccountSession({required this.account, required this.pluginId, required this.token, required this.createdAt, this.displayName, this.avatarUrl, this.tokenName});
 
   final AccountId account;
   final String pluginId;
   final String token;
   final DateTime createdAt;
+  final String? tokenName;
 
   /// Cached profile bits so the UI can render before the first `me()` call.
   final String? displayName;
@@ -23,6 +24,7 @@ class AccountSession {
         'pluginId': pluginId,
         'token': token,
         'createdAt': createdAt.toIso8601String(),
+        if (tokenName != null) 'tokenName': tokenName,
         if (displayName != null) 'displayName': displayName,
         if (avatarUrl != null) 'avatarUrl': avatarUrl.toString(),
       };
@@ -31,6 +33,7 @@ class AccountSession {
         account: AccountId(kind: SnsKind.values.byName(j['kind'] as String), instance: j['instance'] as String, handle: j['handle'] as String),
         pluginId: j['pluginId'] as String,
         token: j['token'] as String,
+        tokenName: j['tokenName'] as String?,
         createdAt: DateTime.parse(j['createdAt'] as String),
         displayName: j['displayName'] as String?,
         avatarUrl: j['avatarUrl'] == null ? null : Uri.tryParse(j['avatarUrl'] as String),
@@ -40,6 +43,7 @@ class AccountSession {
         account: account,
         pluginId: pluginId,
         token: token ?? this.token,
+        tokenName: tokenName,
         createdAt: createdAt,
         displayName: displayName ?? this.displayName,
         avatarUrl: avatarUrl ?? this.avatarUrl,

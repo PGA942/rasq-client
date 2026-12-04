@@ -338,6 +338,7 @@ class _CalendarHeading extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
     this.onLabel,
+    this.menuKey,
   });
 
   final String label;
@@ -346,6 +347,7 @@ class _CalendarHeading extends StatelessWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final ValueChanged<BuildContext>? onLabel;
+  final Key? menuKey;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -367,7 +369,7 @@ class _CalendarHeading extends StatelessWidget {
             );
             if (onLabel == null) return title;
             return TextButton(
-              key: ValueKey('devicePlans.view.$label'),
+              key: menuKey ?? ValueKey('devicePlans.view.$label'),
               onPressed: () => onLabel!(context),
               child: Wrap(
                 alignment: WrapAlignment.center,
@@ -1328,6 +1330,7 @@ class _MonthsScreenState extends ConsumerState<_MonthsScreen> {
             onPrevious: () => _move(-1),
             onNext: () => _move(1),
             onLabel: _pickView,
+            menuKey: const ValueKey('devicePlans.monthView.menu'),
           ),
           Expanded(
             child: LayoutBuilder(

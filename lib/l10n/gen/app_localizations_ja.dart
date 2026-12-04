@@ -3900,6 +3900,39 @@ class AppLocalizationsJa extends AppLocalizations {
   String get customAstellPropose => 'プラグインを提案';
 
   @override
+  String get customPluginDemoProgress => 'デモの進捗';
+
+  @override
+  String get customSnsDiagnostics => 'デバッグとデモ';
+
+  @override
+  String get customSnsLogRecord => 'ログを記録する';
+
+  @override
+  String get customSnsLogRecordHint => '通信やプラグイン呼び出しの結果と所要時間を、この起動中に記録します。';
+
+  @override
+  String get customSnsLogExport => 'ログを書き出す';
+
+  @override
+  String get customSnsLogExportFailed => 'ログを書き出せませんでした。';
+
+  @override
+  String customSnsPermissionUse(String purpose) {
+    return 'この権限でできること：$purpose';
+  }
+
+  @override
+  String get customSnsPermissionWriteAccount => 'アカウント設定の変更';
+
+  @override
+  String get customSnsPermissionWriteVotes => 'アンケートへの投票';
+
+  @override
+  String get customSnsPermissionMastodon =>
+      'read：投稿やアカウント情報を読みます。\nwrite：投稿やリアクションなどを作成・変更します。\nfollow：フォローやミュート、ブロックを管理します。';
+
+  @override
   String get devGrantDebugAll => 'デバッグビルド: 全権限';
 
   @override
@@ -18673,6 +18706,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String settingsTokensKeyWrongAccount(String got, String want) {
     return '別のアカウント($got)で許可しました。$want で許可してください(取った鍵は捨てました)';
+  }
+
+  @override
+  String settingsTokensAccountTitle(String account) {
+    return '$account のアクセストークン';
   }
 
   @override

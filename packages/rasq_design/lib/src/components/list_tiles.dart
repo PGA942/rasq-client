@@ -104,6 +104,8 @@ class RasqRadioListTile<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
   final bool enabled;
 
+  VoidCallback? get onSelect => enabled && onChanged != null ? () => onChanged!(value) : null;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -114,7 +116,7 @@ class RasqRadioListTile<T> extends StatelessWidget {
       detail: detail,
       chevron: false,
       enabled: enabled,
-      onTap: enabled && onChanged != null ? () => onChanged!(value) : null,
+      onTap: onSelect,
       trailing: Semantics(
         inMutuallyExclusiveGroup: true,
         checked: selected,

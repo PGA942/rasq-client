@@ -133,6 +133,7 @@ class HomeScreen extends ConsumerWidget {
             child: Row(children: [
               Expanded(
                 child: RasqTabs(
+                  key: const ValueKey('home.timeline.tabs'),
                   items: tabs,
                   // RAi の案内が指す名前 (D-384): 選んでいるタブの ∨ = タイムラインを一時変更。
                   chevronTooltip: context.l10n.homeTimelineTemp,

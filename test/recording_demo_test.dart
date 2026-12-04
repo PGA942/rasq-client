@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show ValueKey;
+import 'package:flutter/material.dart' show ChoiceChip, InkWell, ValueKey;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +12,8 @@ import 'package:rasq_client/features/device_plans/device_plans.dart';
 import 'package:rasq_client/features/device_plans/device_plan_calendar.dart'
     show DevicePlansScreen;
 import 'package:rasq_client/shell/third_column.dart' show thirdColumnProvider;
-import 'package:rasq_design/rasq_design.dart' show RasqActionButton;
+import 'package:rasq_design/rasq_design.dart'
+    show RasqActionButton, RasqRadioListTile;
 
 import 'package:rasq_client/features/demo/demo_data.dart';
 import 'package:rasq_client/features/demo/recording_demo.dart';
@@ -29,8 +30,9 @@ void main() {
     );
     final router = container.read(routerProvider);
     final overlays = container.read(overlayManagerProvider);
-    expect(overlays.byId(demoProgressFowId)?.fow?.isStick, isTrue);
-    expect(find.text('デモ 1/$demoSceneCount'), findsOneWidget);
+    final chip = find.byKey(demoProgressChipKey);
+    expect(chip.hitTestable(), findsOneWidget);
+    expect(find.text('デモ 1/$demoSceneCount'), findsNothing);
     var elapsed = Duration.zero;
     const settle = Duration(milliseconds: 350);
     for (final scene in recordingScenes) {
@@ -38,8 +40,17 @@ void main() {
         visibleLocationOf(router.routerDelegate.currentConfiguration),
         scene.location,
       );
-      final panels = <String>[];
       for (final cue in scene.cues) {
+        final topBefore = overlays.entries.lastOrNull;
+        if (cue.operation == DemoOperation.choose) {
+          final item = find.byKey(ValueKey(cue.target!));
+          expect(item, findsOneWidget, reason: cue.label);
+          expect(
+            tester.widget<InkWell>(item).onTap,
+            isNotNull,
+            reason: cue.label,
+          );
+        }
         await tester.pump(cue.at - elapsed);
         await tester.pump(settle);
         elapsed = cue.at + settle;
@@ -48,6 +59,13 @@ void main() {
           isNull,
           reason: '${scene.location}: ${cue.operation.name}',
         );
+        if (cue.expectedLocation case final expected?) {
+          expect(
+            visibleLocationOf(router.routerDelegate.currentConfiguration),
+            expected,
+            reason: cue.label,
+          );
+        }
         final operation = cue.operation;
         if (operation == DemoOperation.paneHistory && !wide) {
           expect(overlays.contains('thirdColumn.back'), isFalse);
@@ -58,7 +76,6 @@ void main() {
             visibleLocationOf(router.routerDelegate.currentConfiguration),
             Routes.home,
           );
-          panels.removeLast();
         } else if (operation == DemoOperation.threadInPane && wide) {
           expect(
             container.read(thirdColumnProvider)?.location,
@@ -74,11 +91,42 @@ void main() {
             startsWith('/home/user/'),
           );
         } else if (operation == DemoOperation.exEditShape) {
+          await tester.tap(chip);
+          await tester.pump();
+          expect(find.text(cue.label), findsOneWidget);
+          await tester.tap(chip);
+          await tester.pump();
+          expect(find.text(cue.label), findsNothing);
           expect(
             find.byWidgetPredicate(
               (widget) => widget.key.toString().startsWith("[<'exedit.object."),
             ),
             findsWidgets,
+          );
+        } else if (cue.target == 'dropdown.devicePlans.views.2' &&
+            cue.second == 5) {
+          expect(
+            find.byKey(const ValueKey('devicePlans.monthRange')),
+            findsOneWidget,
+          );
+        } else if (cue.target?.startsWith('exedit.shapeType.') ?? false) {
+          final shape = find.byKey(ValueKey(cue.target!));
+          expect(
+            tester.widget<ChoiceChip>(shape).selected,
+            isTrue,
+            reason: cue.label,
+          );
+        } else if (cue.target?.startsWith('astell.shares.style.') == true ||
+            cue.target?.startsWith('astell.holdMusic.source.') == true) {
+          final row = tester.widget<RasqRadioListTile>(
+            find.byKey(ValueKey(cue.target!)),
+          );
+          expect(row.groupValue, row.value, reason: cue.label);
+        } else if (operation == DemoOperation.permission) {
+          expect(
+            overlays.contains('settings.sns.permission'),
+            isTrue,
+            reason: cue.label,
           );
         } else if (operation.overlayId case final id?) {
           expect(
@@ -86,15 +134,8 @@ void main() {
             isTrue,
             reason: '${scene.location}: ${operation.name}',
           );
-          panels.add(id);
-        } else if (operation == DemoOperation.close) {
-          expect(overlays.contains(panels.removeLast()), isFalse);
-        } else if (operation == DemoOperation.expand) {
-          expect(
-            overlays.byId(panels.last)?.fow?.userResized,
-            isTrue,
-            reason: scene.location,
-          );
+        } else if (operation == DemoOperation.close && topBefore != null) {
+          expect(overlays.contains(topBefore.id), isFalse, reason: scene.label);
         } else if (operation == DemoOperation.warning ||
             operation == DemoOperation.poll) {
           final key = operation == DemoOperation.warning
@@ -152,9 +193,8 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, Routes.home);
-    expect(overlays.contains(demoProgressFowId), isFalse);
+    expect(find.byKey(demoProgressChipKey), findsNothing);
     expect(overlays.contains(DemoOperation.accounts.overlayId!), isFalse);
-    expect(overlays.contains(demoProgressFowId), isFalse);
   });
 
   testWidgets('手動で別のページへ移ると自動巡回を止める', (tester) async {

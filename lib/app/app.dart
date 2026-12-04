@@ -36,7 +36,9 @@ import 'safari_redirect_hosts.dart';
 final _termsPrompt = RasqTermsAutoPrompt();
 
 class RasqApp extends ConsumerStatefulWidget {
-  const RasqApp({super.key});
+  const RasqApp({super.key, this.foreground});
+
+  final Widget? foreground;
 
   @override
   ConsumerState<RasqApp> createState() => _RasqAppState();
@@ -147,6 +149,7 @@ class _RasqAppState extends ConsumerState<RasqApp> {
         );
         return Stack(fit: StackFit.expand, children: [
           Offstage(offstage: !_startupComplete, child: app),
+          if (_startupComplete) ?widget.foreground,
           if (!_startupComplete)
             AnnotatedRegion<SystemUiOverlayStyle>(
               value: splashDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,

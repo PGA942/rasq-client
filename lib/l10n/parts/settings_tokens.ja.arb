@@ -141,5 +141,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsTokensAccountTitle": "{account} のアクセストークン",
+  "@settingsTokensAccountTitle": {"placeholders": {"account": {"type": "String"}}}
 }

@@ -140,6 +140,7 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
       onTapOutside: _onTapOutside,
       child: LayoutBuilder(
         builder: (context, box) => RasqExpandableSearchBox(
+          key: const ValueKey('search.filter'),
           expanded: expanded,
           controller: _controller,
           focusNode: _focus,

@@ -199,6 +199,7 @@ class ComposerHeaderControls extends ConsumerWidget {
             _ => (Icons.public, context.l10n.composeVisibilityPublic),
           };
           return RasqActionButton.icon(
+            key: const ValueKey('composer.visibility.menu'),
             icon: icon,
             tooltip: context.l10n.composeVisibilityTooltip(label),
             onTap: () async {
@@ -220,6 +221,7 @@ class ComposerHeaderControls extends ConsumerWidget {
       ),
       Builder(builder: (ctx) {
         return RasqActionButton.icon(
+          key: const ValueKey('composer.reaction.menu'),
           icon: Icons.add_reaction_outlined,
           doneIcon: Icons.add_reaction,
           done: opts.reactionAcceptance != null,
@@ -1640,6 +1642,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
           InkWell(
             // 投稿先のカスタマイズ(ノードプログラミング)。チャイルド
             // セーフティーや投稿内容による投稿アカウントのソートを組む口。
+            key: const ValueKey('composer.target.customize'),
             onTap: _openTargetCustomize,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.md, vertical: 8),
@@ -2047,8 +2050,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   Future<void> _openPreview(BuildContext buttonContext) async {
     final box = buttonContext.findRenderObject() as RenderBox?;
     final anchor = box == null || !box.attached ? null : box.localToGlobal(Offset.zero) & box.size;
-    final me = ref.read(currentUserProvider);
-    final account = _effectivePostAs?.account ?? ref.read(currentAccountProvider) ?? me.account;
+    final me = _rasqTarget ? ref.read(rasqAccountProvider) : ref.read(currentUserProvider);
+    final account = _rasqTarget ? me.account : _effectivePostAs?.account ?? ref.read(currentAccountProvider) ?? me.account;
     final post = Post(
       id: 'preview',
       account: account,
@@ -2057,6 +2060,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       body: _text.text,
       contentWarning: _cwOn && _cw.text.trim().isNotEmpty ? _cw.text.trim() : null,
     );
+    final actions = _rasqTarget ? rasqPostBuiltinActions : _session?.actions ?? const <ActionDescriptor>[];
     final files = _files.length;
     await ref.read(overlayManagerProvider).showFow<void>(
       id: 'composer.preview',
@@ -2072,7 +2076,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       builder: (ctx, _) => SingleChildScrollView(
         key: const ValueKey('composer.preview.body'),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          PostRow(post: post, actions: const [], onAction: (_, {args = const {}}) async {}),
+          PostRow(post: post, actions: actions, previewOnly: true, onAction: (_, {args = const {}}) async {}),
           if (files > 0) Padding(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.page, RasqSpacing.sm), child: Text(ctx.l10n.composePreviewAttachments(files), style: RasqTypography.caption)),
         ]),
       ),

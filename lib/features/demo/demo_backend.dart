@@ -9,11 +9,13 @@ class DemoBackend {
     required this.plugin,
     required this.account,
     required this.post,
+    this.secondPost,
   });
 
   final SnsPlugin plugin;
   final AccountSession account;
   final Post post;
+  final Post? secondPost;
 
   static Future<DemoBackend> connect() async {
     if (devSnsBaseFor(demoMisskeyHost) == null) {
@@ -33,6 +35,7 @@ class DemoBackend {
         plugin: plugin,
         account: auth.session,
         post: timeline.items.first,
+        secondPost: timeline.items.skip(1).firstOrNull,
       );
     } finally {
       await session.close();

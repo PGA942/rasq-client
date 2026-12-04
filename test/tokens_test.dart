@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/app/app.dart';
+import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/rasq_account_page_api.dart';
 import 'package:rasq_client/features/settings/rasq_key_screen.dart';
@@ -23,7 +25,7 @@ import 'support/fakes.dart';
 
 /// アクセストークンの管理 (D-617) と、RASQ 向けの別の鍵 (D-618)。
 void main() {
-  final me = fakeSession();
+  final me = AccountSession.fromJson({...fakeSession().toJson(), 'tokenName': 'RASQ_demo_login'});
   final key = me.account.key;
 
   /// ORGATE の預けた鍵の口(PUT / GET / DELETE)を覚える。
@@ -59,6 +61,7 @@ void main() {
       ],
       child: Consumer(builder: (context, ref, _) {
         c = ProviderScope.containerOf(context);
+        if (home is RasqApp) return home;
         return MaterialApp(
           theme: RasqTheme.light(),
           locale: const Locale('ja'),
@@ -75,11 +78,14 @@ void main() {
 
   testWidgets('管理の画面: 預けた鍵の種類(別の鍵)・外す。「別の鍵を使う」を初めて触ると、2 つのやり方の説明から選ぶ', (tester) async {
     final (api, hits) = vault(hasToken: true);
-    final c = await pump(tester, const TokensScreen(), api: api);
+    final c = await pump(tester, const RasqApp(), api: api);
+    c.read(routerProvider).push(Routes.settingsTokens);
+    await tester.pumpAndSettle();
     await c.read(settingsAreaProvider(tokenPrefsArea).future);
     await c.read(settingsAreaProvider(tokenPrefsArea).notifier).set(tokenSeparateKeysKey, {key: '2026-11-19T00:00:00Z'});
     await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byKey(ValueKey('tokens.vault.$key')), matching: find.text('別の鍵(読むだけ)')), findsOneWidget);
+    expect(find.byKey(ValueKey('tokens.account.$key')), findsOneWidget);
+    expect(find.byIcon(Icons.cloud_done), findsNothing);
 
     // 初めて触る → 説明 →「別の鍵にする」。
     await tester.tap(find.byKey(const ValueKey('tokens.separate')));
@@ -88,12 +94,20 @@ void main() {
     await tester.tap(find.text('別の鍵にする'));
     await tester.pumpAndSettle();
     expect(c.read(tokenSeparateModeProvider), isTrue);
-    expect(find.byKey(ValueKey('tokens.getSeparate.$key')), findsOneWidget, reason: '分けるモードでは「取り直す」が出る');
+
     // 2 回目からは説明なしで切り替わる。
     await tester.tap(find.byKey(const ValueKey('tokens.separate')));
     await tester.pumpAndSettle();
     expect(find.text('RASQ でのアクセストークンの使い方'), findsNothing);
     expect(c.read(tokenSeparateModeProvider), isFalse);
+
+    await tester.tap(find.byKey(ValueKey('tokens.account.$key')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountTokensScreen), findsOneWidget);
+    expect(find.byIcon(Icons.cloud_done), findsOneWidget);
+    expect(find.text('別の鍵(読むだけ)'), findsOneWidget);
+    expect(find.text('RASQ_demo_login'), findsOneWidget);
+    expect(find.text(me.token), findsNothing);
 
     // 外す。
     await tester.tap(find.byKey(ValueKey('tokens.withdraw.$key')));
@@ -115,6 +129,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(hits, ['PUT /api/v1/me/sns-accounts/${Uri.encodeComponent(key)}/token read-only-token']);
       expect(c.read(separateKeysProvider).keys, [key]);
+      expect(c.read(separateKeyNamesProvider)[key], 'RASQ_demo_read');
     });
 
     testWidgets('別のアカウントで許可していたら預けない', (tester) async {
@@ -157,7 +172,7 @@ class _Flow extends BrowserAuthFlow {
   String get hint => '許可したら戻ってください';
   @override
   Future<AuthResult> complete() async => AuthResult(
-        session: AccountSession(account: account, pluginId: 'test.fake', token: 'read-only-token', createdAt: DateTime(2026, 11, 19), displayName: account.handle),
+        session: AccountSession(account: account, pluginId: 'test.fake', token: 'read-only-token', tokenName: 'RASQ_demo_read', createdAt: DateTime(2026, 11, 19), displayName: account.handle),
         me: UserSummary(id: 'u', account: account, displayName: account.handle),
       );
 }

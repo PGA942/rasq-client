@@ -13,6 +13,7 @@ import '../backend/rasq_account.dart';
 import '../backend/sns_oauth.dart';
 import 'rasq_accounts.dart';
 import 'session_storage.dart';
+import 'sns_diagnostics.dart';
 import 'bluesky_auth.dart';
 import 'mixi2_auth.dart';
 import '../features/plugins/fetch_shape_telemetry.dart';
@@ -30,6 +31,13 @@ const mastodonPluginId = 'rasq.official.mastodon';
 /// Overridable in tests (MemorySessionStorage).
 final sessionStorageProvider = Provider<SessionStorage>((ref) => SecureSessionStorage());
 
+final snsDiagnosticsProvider = Provider<SnsDiagnostics>((ref) {
+  final diagnostics = SnsDiagnostics(ref.watch(sessionStorageProvider));
+  unawaited(diagnostics.ready);
+  ref.onDispose(diagnostics.dispose);
+  return diagnostics;
+});
+
 /// Installed SNS plugins.
 ///
 /// - Misskey: Dart 直書きアダプタ (D-010)。MiAuth はクライアント単体で完結する。
@@ -39,6 +47,7 @@ final sessionStorageProvider = Provider<SessionStorage>((ref) => SecureSessionSt
 ///   ブローカー経由**(インスタンスごとの client_secret が要るため)。
 ///   サーバー未設定ならログイン開始時にその旨のエラーを返す。
 final pluginRegistryProvider = Provider<PluginRegistry>((ref) {
+  final diagnostics = ref.watch(snsDiagnosticsProvider);
   // 通信の形の報告(同意した端末だけ)。同梱の SNS プラグインはストアに版が無いので
   // 404 で捨てられるが、ストアから入れた SNS プラグインと同じ口を通しておく。
   void onFetchShape(String pluginId, String version, Map<String, Object?> s) => ref.read(fetchShapeTelemetryProvider).report(pluginId, version, s);
@@ -64,6 +73,7 @@ final pluginRegistryProvider = Provider<PluginRegistry>((ref) {
     loadBytes: () async => (await rootBundle.load('assets/plugins/bluesky_wasm.wasm')).buffer.asUint8List(),
     authFlowFactory: (host, {callback}) async => BlueskyCredentialFlow(plugin: bluesky, host: host),
     onFetchShape: onFetchShape,
+    onDiagnostic: diagnostics.record,
     // accessJwt(~2 時間)を取り直すと refreshJwt も回る (D-422)。取り直した組を端末のセッションへ戻す(戻さないと、再起動や
     // 端末間の共有で使い終わった refreshJwt に戻り、ログインし直しになる)。
     onSessionToken: (account, token) => unawaited(ref.read(sessionsProvider.notifier).updateToken(account, token)),
@@ -89,9 +99,11 @@ final pluginRegistryProvider = Provider<PluginRegistry>((ref) {
     loadBytes: () async => (await rootBundle.load('assets/plugins/mixi2_wasm.wasm')).buffer.asUint8List(),
     authFlowFactory: mixi2AuthFactory(ref, () => mixi2),
     onFetchShape: onFetchShape,
+    onDiagnostic: diagnostics.record,
   );
   final r = PluginRegistry()
-    ..register(MisskeyPlugin())
+    ..register(MisskeyPlugin(sessionClient: () =>
+        SnsDiagnosticsClient(diagnostics, MisskeyPlugin.pluginId)))
     ..register(WasmSnsPlugin(
       manifest: const PluginManifest(
         id: mastodonPluginId,
@@ -113,6 +125,7 @@ final pluginRegistryProvider = Provider<PluginRegistry>((ref) {
       // RASQ 向けの読むだけの鍵 (D-618): 同じブローカーに `purpose: rasq`(Mastodon の `read` だけ)。
       readOnlyAuthFlowFactory: brokeredAuthFactory(ref, provider: 'mastodon', pluginId: mastodonPluginId, kind: SnsKind.mastodon, purpose: 'rasq'),
       onFetchShape: onFetchShape,
+      onDiagnostic: diagnostics.record,
     ))
     // Bluesky (D-175): wasm プラグイン。認証はハンドル + アプリパスワード(`sns.login` = createSession)。
     ..register(bluesky)
@@ -126,6 +139,7 @@ final pluginRegistryProvider = Provider<PluginRegistry>((ref) {
       kind: SnsKind.misskey,
       loadBytes: () async => (await rootBundle.load('assets/plugins/misskey_wasm_sample.wasm')).buffer.asUint8List(),
       onFetchShape: onFetchShape,
+      onDiagnostic: diagnostics.record,
     ));
   ref.onDispose(() async {
     await r.closeAll();

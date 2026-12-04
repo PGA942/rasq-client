@@ -3925,6 +3925,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get customAstellPropose => '플러그인 제안';
 
   @override
+  String get customPluginDemoProgress => '데모 진행 상황';
+
+  @override
+  String get customSnsDiagnostics => '디버그 및 데모';
+
+  @override
+  String get customSnsLogRecord => '로그 기록';
+
+  @override
+  String get customSnsLogRecordHint => '앱이 실행 중인 동안 요청 결과와 소요 시간을 기록합니다.';
+
+  @override
+  String get customSnsLogExport => '로그 내보내기';
+
+  @override
+  String get customSnsLogExportFailed => '로그를 내보낼 수 없습니다.';
+
+  @override
+  String customSnsPermissionUse(String purpose) {
+    return '이 권한으로 할 수 있는 작업: $purpose';
+  }
+
+  @override
+  String get customSnsPermissionWriteAccount => '계정 설정 변경';
+
+  @override
+  String get customSnsPermissionWriteVotes => '투표에 참여';
+
+  @override
+  String get customSnsPermissionMastodon =>
+      'read: 게시물과 계정 정보를 읽습니다.\nwrite: 게시물과 반응을 작성하거나 변경합니다.\nfollow: 팔로우, 뮤트, 차단을 관리합니다.';
+
+  @override
   String get devGrantDebugAll => '디버그 빌드: 모든 권한';
 
   @override
@@ -18736,6 +18769,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String settingsTokensKeyWrongAccount(String got, String want) {
     return '다른 계정($got)으로 허용했습니다. $want(으)로 허용해 주세요(받은 키는 버렸습니다)';
+  }
+
+  @override
+  String settingsTokensAccountTitle(String account) {
+    return '$account의 액세스 토큰';
   }
 
   @override

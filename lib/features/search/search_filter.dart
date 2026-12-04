@@ -128,8 +128,8 @@ List<RasqFilterChipItem> buildSortPeriodChips({
   required void Function(Rect) onPeriodTap,
 }) =>
     [
-      RasqFilterChipItem(label: filter.sort.label, selected: filter.sort != SearchSort.relevance, dropdown: true, onAnchorTap: onSortTap),
-      RasqFilterChipItem(label: filter.period == SearchPeriod.all ? appL10n.searchPeriodChip : filter.period.label, selected: filter.period != SearchPeriod.all, dropdown: true, onAnchorTap: onPeriodTap),
+      RasqFilterChipItem(id: 'search.filter.sort', label: filter.sort.label, selected: filter.sort != SearchSort.relevance, dropdown: true, onAnchorTap: onSortTap),
+      RasqFilterChipItem(id: 'search.filter.period', label: filter.period == SearchPeriod.all ? appL10n.searchPeriodChip : filter.period.label, selected: filter.period != SearchPeriod.all, dropdown: true, onAnchorTap: onPeriodTap),
     ];
 
 /// ジャンルのトグルチップ(スタジアム形・入れ子)。選択済みを優先。

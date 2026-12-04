@@ -75,6 +75,7 @@ class _PollEditorState extends State<PollEditor> {
         const Divider(),
         Row(children: [
           InkWell(
+            key: const ValueKey('composer.poll.timed'),
             onTap: () => setState(() => d.timed = !d.timed),
             child: Row(children: [Icon(d.timed ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, size: 18), Text(context.l10n.composePollTimed, style: RasqTypography.bodySmall)]),
           ),

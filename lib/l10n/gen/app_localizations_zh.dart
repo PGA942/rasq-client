@@ -3871,6 +3871,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customAstellPropose => '提议插件';
 
   @override
+  String get customPluginDemoProgress => '演示进度';
+
+  @override
+  String get customSnsDiagnostics => '调试与演示';
+
+  @override
+  String get customSnsLogRecord => '记录日志';
+
+  @override
+  String get customSnsLogRecordHint => '在本次运行期间记录请求结果及耗时。';
+
+  @override
+  String get customSnsLogExport => '导出日志';
+
+  @override
+  String get customSnsLogExportFailed => '无法导出日志。';
+
+  @override
+  String customSnsPermissionUse(String purpose) {
+    return '此权限允许：$purpose';
+  }
+
+  @override
+  String get customSnsPermissionWriteAccount => '更改账号设置';
+
+  @override
+  String get customSnsPermissionWriteVotes => '参与投票';
+
+  @override
+  String get customSnsPermissionMastodon =>
+      'read：读取帖子和账号信息。\nwrite：创建或更改帖子和互动。\nfollow：管理关注、静音和屏蔽。';
+
+  @override
   String get devGrantDebugAll => '调试版本：全部权限';
 
   @override
@@ -18447,6 +18480,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String settingsTokensAccountTitle(String account) {
+    return '$account 的访问令牌';
+  }
+
+  @override
   String get shellColumnSplitSmallFixedLabel => '固定小栏宽度';
 
   @override
@@ -27350,6 +27388,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get customAstellPropose => '提議外掛';
+
+  @override
+  String get customPluginDemoProgress => '示範進度';
+
+  @override
+  String get customSnsDiagnostics => '偵錯與示範';
+
+  @override
+  String get customSnsLogRecord => '記錄日誌';
+
+  @override
+  String get customSnsLogRecordHint => '在這次執行期間記錄請求結果和所需時間。';
+
+  @override
+  String get customSnsLogExport => '匯出日誌';
+
+  @override
+  String get customSnsLogExportFailed => '無法匯出日誌。';
+
+  @override
+  String customSnsPermissionUse(String purpose) {
+    return '這項權限允許：$purpose';
+  }
+
+  @override
+  String get customSnsPermissionWriteAccount => '變更帳號設定';
+
+  @override
+  String get customSnsPermissionWriteVotes => '參與投票';
+
+  @override
+  String get customSnsPermissionMastodon =>
+      'read：讀取貼文和帳號資訊。\nwrite：建立或變更貼文和互動。\nfollow：管理追蹤、靜音和封鎖。';
 
   @override
   String get devGrantDebugAll => '偵錯版本：全部權限';
@@ -41301,6 +41372,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String settingsTokensKeyWrongAccount(String got, String want) {
     return '你用其他帳號($got)進行了允許。請用 $want 允許(取得的金鑰已捨棄)';
+  }
+
+  @override
+  String settingsTokensAccountTitle(String account) {
+    return '$account 的存取權杖';
   }
 
   @override

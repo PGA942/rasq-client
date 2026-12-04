@@ -9,9 +9,10 @@ import 'settings_pages.dart';
 
 /// Official Misskey plugin (Dart implementation).
 class MisskeyPlugin extends SnsPlugin {
-  MisskeyPlugin({this.client, this.appName, this.iconUrl});
+  MisskeyPlugin({this.client, this.appName, this.iconUrl, this.sessionClient});
 
   final http.Client? client;
+  final http.Client Function()? sessionClient;
   /// トークンの名前。null = ログインのたびに `RASQ_yymmdd_<英単語>`(D-762)。
   final String? appName;
   final Uri? iconUrl;
@@ -86,5 +87,5 @@ class MisskeyPlugin extends SnsPlugin {
       );
 
   @override
-  SnsSession open(AccountSession session) => MisskeySession(session, client: client);
+  SnsSession open(AccountSession session) => MisskeySession(session, client: sessionClient?.call() ?? client);
 }

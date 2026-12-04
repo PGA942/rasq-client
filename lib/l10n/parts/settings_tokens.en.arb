@@ -31,5 +31,6 @@
   "settingsTokensKeyComplete": "Confirm after allowing",
   "settingsTokensKeyUnsupported": "This SNS can't issue a separate key",
   "settingsTokensKeyLead": "Get a separate read-only key for {account} and entrust it to the RASQ server. Your login key never leaves the device.",
-  "settingsTokensKeyWrongAccount": "You allowed a different account ({got}). Allow {want} instead (the key was discarded)"
+  "settingsTokensKeyWrongAccount": "You allowed a different account ({got}). Allow {want} instead (the key was discarded)",
+  "settingsTokensAccountTitle": "Access tokens for {account}"
 }
