@@ -132,5 +132,15 @@
   "customAstellOpen": "Open",
   "customAstellRemove": "Remove from room",
   "customAstellAdd": "Add plugin",
-  "customAstellPropose": "Propose plugin"
+  "customAstellPropose": "Propose plugin",
+  "customPluginDemoProgress": "Demo progress",
+  "customSnsDiagnostics": "Debug and demo",
+  "customSnsLogRecord": "Record logs",
+  "customSnsLogRecordHint": "Keep request results and durations for this app session.",
+  "customSnsLogExport": "Export logs",
+  "customSnsLogExportFailed": "Could not export the logs.",
+  "customSnsPermissionUse": "What this permission allows: {purpose}",
+  "customSnsPermissionWriteAccount": "Change account settings",
+  "customSnsPermissionWriteVotes": "Vote in polls",
+  "customSnsPermissionMastodon": "read: Read posts and account information.\nwrite: Create or change posts and interactions.\nfollow: Manage follows, mutes, and blocks."
 }

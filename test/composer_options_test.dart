@@ -181,7 +181,12 @@ void main() {
     await tester.tap(preview);
     await tester.pumpAndSettle();
     expect(find.byType(TetheredPanel), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('composer.preview.body')), matching: find.byType(PostRow)), findsOneWidget);
+    final body = find.byKey(const ValueKey('composer.preview.body'));
+    expect(find.descendant(of: body, matching: find.byType(PostRow)), findsOneWidget);
+    final bar = find.descendant(of: body, matching: find.byType(RasqActionBar));
+    expect(bar, findsOneWidget);
+    expect(tester.widget<RasqActionBar>(bar).items, isNotEmpty);
+    expect(find.descendant(of: bar, matching: find.byType(RasqActionButton)).hitTestable(), findsNothing);
   });
 
   testWidgets('ダイレクト投稿への返信 (D-047): stick FOW + specified 固定・宛先/連合の継承', (tester) async {

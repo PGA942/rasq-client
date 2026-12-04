@@ -11,6 +11,7 @@ import '../l10n/design_l10n.dart';
 class RasqFilterChipItem {
   const RasqFilterChipItem({
     required this.label,
+    this.id,
     this.selected = false,
     this.dropdown = false,
     this.onTap,
@@ -18,6 +19,7 @@ class RasqFilterChipItem {
   });
 
   final String label;
+  final String? id;
 
   /// Filled style (適用中のフィルタが常に見える).
   final bool selected;
@@ -217,7 +219,7 @@ class RasqExpandableSearchBox extends StatelessWidget {
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(children: [
-                            for (final chip in filterChips) Padding(padding: const EdgeInsets.only(right: RasqSpacing.sm), child: RasqFilterChip(item: chip)),
+                            for (final chip in filterChips) Padding(padding: const EdgeInsets.only(right: RasqSpacing.sm), child: RasqFilterChip(key: chip.id == null ? null : ValueKey(chip.id!), item: chip)),
                             ?switch (onReset) { null => null, final reset => RasqFilterChip(item: RasqFilterChipItem(label: context.designL10n.designFilterReset, onTap: reset)) },
                           ]),
                         ),

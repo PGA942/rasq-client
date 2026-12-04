@@ -54,29 +54,6 @@ class _TokensScreenState extends ConsumerState<TokensScreen> {
     await setTokenSeparateMode(ref, v);
   }
 
-  Future<void> _withdraw(String accountKey) async {
-    final api = ref.read(rasqAccountPageApiProvider);
-    if (api == null) return;
-    final l = context.l10n;
-    setState(() => _busy = true);
-    try {
-      await api.withdrawToken(accountKey);
-      await recordSeparateKey(ref, accountKey, deposited: false);
-      ref.invalidate(vaultStatusProvider(accountKey));
-      _say(l.profileEditSnsPostsWithdrawn);
-    } on OrgateException catch (e) {
-      _say(l.profileEditSnsPostsWithdrawFailed(e.message));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _getSeparate(String accountKey) async {
-    final ok = await context.push<bool>(Routes.settingsRasqKey(accountKey));
-    ref.invalidate(vaultStatusProvider(accountKey));
-    if (ok == true && mounted) _say(context.l10n.settingsTokensSeparateDeposited);
-  }
-
   Future<void> _addNotifyToken(NotifyState s) async {
     final store = ref.read(notifyStoreProvider.notifier);
     final l = context.l10n;
@@ -100,9 +77,7 @@ class _TokensScreenState extends ConsumerState<TokensScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     final separate = ref.watch(tokenSeparateModeProvider);
-    final separateKeys = ref.watch(separateKeysProvider);
     final sessions = ref.watch(sessionsProvider).value?.allSessions ?? const [];
     final notify = ref.watch(orgateAccountProvider).value == null ? null : ref.watch(notifyStoreProvider);
     return Scaffold(
@@ -118,31 +93,12 @@ class _TokensScreenState extends ConsumerState<TokensScreen> {
         ),
         RasqSectionHeader(title: l.settingsTokensSnsSection),
         for (final s in sessions)
-          Consumer(builder: (context, ref, _) {
-            final key = s.account.key;
-            final bluesky = s.account.kind == SnsKind.bluesky;
-            final vault = ref.watch(vaultStatusProvider(key));
-            final deposited = vault.value?.hasToken ?? false;
-            final which = !deposited ? l.settingsTokensVaultNone : (bluesky ? l.settingsTokensVaultBluesky : (separateKeys.containsKey(key) ? l.settingsTokensVaultSeparate : l.settingsTokensVaultLogin));
-            return Column(key: ValueKey('tokens.account.$key'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              RasqListTile(
-                leading: RasqSnsPill(account: s.account, showLabel: false, dotSize: 16),
-                title: '${s.account}',
-                subtitle: s.token.isEmpty ? l.settingsTokensLoginNone : l.settingsTokensLoginHere,
-                chevron: false,
-              ),
-              RasqValueListTile(key: ValueKey('tokens.vault.$key'), title: l.settingsTokensVaultTitle, value: vault.isLoading ? '…' : (vault.value == null ? l.settingsTokensVaultUnavailable : which)),
-              if (vault.value != null && !bluesky)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.page, RasqSpacing.sm),
-                  child: Wrap(spacing: RasqSpacing.sm, children: [
-                    if (separate) OutlinedButton(key: ValueKey('tokens.getSeparate.$key'), onPressed: _busy ? null : () => _getSeparate(key), child: Text(deposited ? l.settingsTokensRegetSeparate : l.settingsTokensGetSeparate)),
-                    if (deposited) TextButton(key: ValueKey('tokens.withdraw.$key'), onPressed: _busy ? null : () => _withdraw(key), child: Text(l.settingsTokensWithdraw, style: TextStyle(color: scheme.error))),
-                  ]),
-                ),
-              const Divider(height: 1),
-            ]);
-          }),
+          RasqListTile(
+            key: ValueKey('tokens.account.${s.account.key}'),
+            leading: RasqSnsPill(account: s.account, showLabel: false, dotSize: 16),
+            title: l.settingsTokensAccountTitle('${s.account}'),
+            onTap: () => context.push(Routes.settingsAccountTokens(s.account.key)),
+          ),
         RasqSectionHeader(title: l.settingsTokensNotifySection),
         if (notify == null)
           RasqListTile(title: l.settingsNotifyTokenNoAccountTitle, subtitle: l.settingsNotifyTokenNoAccountSubtitle, chevron: false)
@@ -166,6 +122,122 @@ class _TokensScreenState extends ConsumerState<TokensScreen> {
           ),
         RasqListTile(key: const ValueKey('tokens.notify.detail'), title: l.settingsNotifyTokenTitle, onTap: () => context.push(Routes.settingsNotifyToken)),
         const SizedBox(height: RasqSpacing.xl),
+      ]),
+    );
+  }
+}
+
+class AccountTokensScreen extends ConsumerStatefulWidget {
+  const AccountTokensScreen({super.key, required this.accountKey});
+
+  final String accountKey;
+
+  @override
+  ConsumerState<AccountTokensScreen> createState() => _AccountTokensScreenState();
+}
+
+class _AccountTokensScreenState extends ConsumerState<AccountTokensScreen> {
+  bool _busy = false;
+
+  void _say(String text) {
+    if (mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
+    }
+  }
+
+  Future<void> _withdraw(String accountKey) async {
+    final api = ref.read(rasqAccountPageApiProvider);
+    if (api == null) return;
+    final l = context.l10n;
+    final container = ProviderScope.containerOf(context, listen: false);
+    setState(() => _busy = true);
+    try {
+      await api.withdrawToken(accountKey);
+      await writeSeparateKey(container, accountKey, deposited: false);
+      container.invalidate(vaultStatusProvider(accountKey));
+      _say(l.profileEditSnsPostsWithdrawn);
+    } on OrgateException catch (e) {
+      _say(l.profileEditSnsPostsWithdrawFailed(e.message));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _getSeparate(String accountKey) async {
+    final ok = await context.push<bool>(Routes.settingsRasqKey(accountKey));
+    if (!mounted) return;
+    ref.invalidate(vaultStatusProvider(accountKey));
+    if (ok == true) _say(context.l10n.settingsTokensSeparateDeposited);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final key = widget.accountKey;
+    final session = ref.watch(sessionsProvider).value?.allSessions
+        .where((s) => s.account.key == key).firstOrNull;
+    if (session == null) {
+      return Scaffold(
+        appBar: RasqPageHeader(title: l.settingsTokensTitle),
+        body: RasqEmptyView(title: l.settingsBackendNoSessions),
+      );
+    }
+    final bluesky = session.account.kind == SnsKind.bluesky;
+    final vault = ref.watch(vaultStatusProvider(key));
+    final deposited = !bluesky && (vault.value?.hasToken ?? false);
+    final separate = ref.watch(tokenSeparateModeProvider);
+    final separateKey = ref.watch(separateKeysProvider).containsKey(key);
+    final separateName = ref.watch(separateKeyNamesProvider)[key];
+    final loginName = session.tokenName ?? l.settingsTokensVaultLogin;
+    final vaultName = separateKey ? separateName ?? l.settingsTokensVaultSeparate : loginName;
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: RasqPageHeader(title: l.settingsTokensAccountTitle('${session.account}')),
+      body: ListView(children: [
+        RasqListTile(
+          leading: const Icon(Icons.key),
+          title: loginName,
+          subtitle: session.token.isEmpty ? l.settingsTokensLoginNone : l.settingsTokensLoginHere,
+          chevron: false,
+          trailing: deposited && !separateKey
+              ? Tooltip(message: l.settingsTokensVaultTitle, child: const Icon(Icons.cloud_done))
+              : null,
+        ),
+        if (deposited && separateKey)
+          RasqListTile(
+            leading: const Icon(Icons.cloud_done),
+            title: vaultName,
+            subtitle: '${l.settingsTokensVaultTitle} · ${l.settingsTokensVaultSeparate}',
+            chevron: false,
+          )
+        else if (!deposited)
+          RasqValueListTile(
+            key: ValueKey('tokens.vault.$key'),
+            title: l.settingsTokensVaultTitle,
+            value: bluesky
+                ? l.settingsTokensVaultBluesky
+                : vault.isLoading
+                ? '…'
+                : vault.value == null ? l.settingsTokensVaultUnavailable : l.settingsTokensVaultNone,
+          ),
+        if (vault.value != null && !bluesky)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
+            child: Wrap(spacing: RasqSpacing.sm, children: [
+              if (separate)
+                OutlinedButton(
+                  key: ValueKey('tokens.getSeparate.$key'),
+                  onPressed: _busy ? null : () => _getSeparate(key),
+                  child: Text(deposited ? l.settingsTokensRegetSeparate : l.settingsTokensGetSeparate),
+                ),
+              if (deposited)
+                TextButton(
+                  key: ValueKey('tokens.withdraw.$key'),
+                  onPressed: _busy ? null : () => _withdraw(key),
+                  child: Text(l.settingsTokensWithdraw, style: TextStyle(color: scheme.error)),
+                ),
+            ]),
+          ),
       ]),
     );
   }

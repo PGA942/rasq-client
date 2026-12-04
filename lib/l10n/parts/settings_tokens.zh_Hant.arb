@@ -31,5 +31,6 @@
   "settingsTokensKeyComplete": "允許後確認",
   "settingsTokensKeyUnsupported": "此 SNS 無法取得單獨金鑰",
   "settingsTokensKeyLead": "為 {account} 取得單獨的唯讀金鑰並託管給 RASQ 伺服器。登入金鑰不會離開裝置。",
-  "settingsTokensKeyWrongAccount": "你用其他帳號({got})進行了允許。請用 {want} 允許(取得的金鑰已捨棄)"
+  "settingsTokensKeyWrongAccount": "你用其他帳號({got})進行了允許。請用 {want} 允許(取得的金鑰已捨棄)",
+  "settingsTokensAccountTitle": "{account} 的存取權杖"
 }

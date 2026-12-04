@@ -16,7 +16,6 @@ import 'package:rasq_client/features/onboarding/feature_tour.dart';
 import 'package:rasq_client/features/vc/astell_providers.dart';
 import 'package:rasq_client/l10n/l10n.dart';
 import 'package:rasq_client/l10n/ui_locale.dart';
-import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'demo_actions.dart';
@@ -24,7 +23,7 @@ import 'demo_backend.dart';
 import 'demo_data.dart';
 import 'demo_script.dart';
 
-const demoProgressFowId = 'demo.recording.progress';
+const demoProgressChipKey = ValueKey('demo.recording.progress');
 final demoSceneCount = recordingScenes.length - 1;
 
 class DemoApp extends StatefulWidget {
@@ -107,7 +106,8 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
   GoRouter? _router;
   String? _location;
   bool _stopped = false;
-  OverlayManager? _overlays;
+  bool _showProgress = true;
+  bool _expanded = false;
   final _progress = ValueNotifier((
     index: 0,
     label: recordingScenes.first.label,
@@ -132,69 +132,6 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
       post: widget.backend?.post,
       expectRoute: (location) => _location = location,
     );
-    _overlays = ref.read(overlayManagerProvider);
-    final view = View.of(context);
-    final height = view.physicalSize.height / view.devicePixelRatio;
-    final factor = (56 / height).clamp(0.075, 0.25);
-    unawaited(
-      _overlays!.showFow<void>(
-        id: demoProgressFowId,
-        barrierBehavior: OverlayBarrierBehavior.none,
-        spec: FowSpec(
-          confirmMode: FowConfirmMode.stick,
-          initialHeightFactor: factor,
-          minHeightFactor: factor,
-          maxHeightFactor: factor,
-          heightStops: [factor, factor],
-          resizable: false,
-          showHandle: false,
-          bodyMove: false,
-          // Keep the return control clear of the scene's bottom-docked FOWs.
-          attachTop: widget.onReturnToSettings != null,
-          dockAboveFooter: widget.onReturnToSettings == null,
-        ),
-        builder: (_, _) => ValueListenableBuilder(
-          valueListenable: _progress,
-          builder: (context, progress, _) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: SizedBox(
-                        width: constraints.maxWidth,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('デモ ${progress.index + 1}/$demoSceneCount'),
-                            Text(
-                              progress.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            LinearProgressIndicator(
-                              value: (progress.index + 1) / demoSceneCount,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                if (widget.onReturnToSettings != null)
-                  TextButton(
-                    onPressed: _returnToSettings,
-                    child: Text(context.l10n.customPluginDemoReturnSettings),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
     _router!.routerDelegate.addListener(_onRouteChanged);
     _show(0);
   }
@@ -210,6 +147,8 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
     final post = widget.backend?.post;
     final location = switch (scene.location) {
       '/post/p1' when post != null => '/post/${Uri.encodeComponent(post.id)}',
+      '/post/p2' when post != null =>
+        '/post/${Uri.encodeComponent(widget.backend?.secondPost?.id ?? post.id)}',
       '/user/demo-author' when post != null =>
         '/user/${Uri.encodeComponent(post.author.id)}',
       _ => scene.location,
@@ -220,14 +159,14 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
       for (final cue in scene.cues) {
         _cueTimers.add(
           Timer(cue.at, () {
-            _progress.value = (index: index, label: cue.operation.label);
-            _actions?.perform(cue.operation);
+            _progress.value = (index: index, label: cue.label);
+            _actions?.perform(cue);
           }),
         );
       }
       _next = Timer(scene.duration, () => _show(index + 1));
     } else {
-      _stop(keepProgress: widget.onReturnToSettings != null);
+      _stopAndUpdateProgress(keepProgress: widget.onReturnToSettings != null);
     }
   }
 
@@ -257,7 +196,7 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
     if (router != null &&
         visibleLocationOf(router.routerDelegate.currentConfiguration) !=
             _location) {
-      _stop(keepProgress: widget.onReturnToSettings != null);
+      _stopAndUpdateProgress(keepProgress: widget.onReturnToSettings != null);
     }
   }
 
@@ -272,17 +211,19 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
   }
 
   void _returnToSettings() {
-    _stop();
+    _stopAndUpdateProgress();
     widget.onReturnToSettings?.call();
   }
 
-  void _stop({bool keepProgress = false}) {
+  void _stop() {
     _stopped = true;
     _next?.cancel();
     _clearScene();
-    if (!keepProgress) {
-      _overlays?.close(demoProgressFowId, reason: OverlayCloseReason.discard);
-    }
+  }
+
+  void _stopAndUpdateProgress({bool keepProgress = false}) {
+    _stop();
+    if (!keepProgress && mounted) setState(() => _showProgress = false);
     _router?.routerDelegate.removeListener(_onRouteChanged);
     _router = null;
   }
@@ -296,5 +237,96 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
   }
 
   @override
-  Widget build(BuildContext context) => const RasqApp();
+  Widget build(BuildContext context) => RasqApp(
+    foreground: !_showProgress
+        ? null
+        : Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              minimum: const EdgeInsets.only(top: 6),
+              child: Center(
+                child: ValueListenableBuilder(
+                  valueListenable: _progress,
+                  builder: (context, progress, _) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        label: context.l10n.customPluginDemoProgress,
+                        expanded: _expanded,
+                        child: Material(
+                          elevation: 4,
+                          shape: const CircleBorder(),
+                          color: Theme.of(context).colorScheme.surface,
+                          child: InkWell(
+                            key: demoProgressChipKey,
+                            customBorder: const CircleBorder(),
+                            onTap: () => setState(() => _expanded = !_expanded),
+                            child: SizedBox.square(
+                              dimension: 40,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  SizedBox.square(
+                                    dimension: 34,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 3,
+                                      value:
+                                          (progress.index + 1) / demoSceneCount,
+                                    ),
+                                  ),
+                                  Icon(
+                                    _expanded
+                                        ? Icons.expand_less
+                                        : Icons.play_arrow,
+                                    size: 19,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (_expanded)
+                        Card(
+                          margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 320),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'デモ ${progress.index + 1}/$demoSceneCount',
+                                  ),
+                                  Text(
+                                    progress.label,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  if (widget.onReturnToSettings != null)
+                                    TextButton(
+                                      onPressed: _returnToSettings,
+                                      child: Text(
+                                        context
+                                            .l10n
+                                            .customPluginDemoReturnSettings,
+                                      ),
+                                    )
+                                  else
+                                    const SizedBox(height: 8),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+  );
 }

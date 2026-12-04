@@ -91,8 +91,10 @@ class _RasqKeyScreenState extends ConsumerState<RasqKeyScreen> {
         setState(() => _error = l.settingsTokensKeyWrongAccount('${result.session.account}', '${session.account}'));
         return;
       }
+      if (!mounted) return;
+      final container = ProviderScope.containerOf(context, listen: false);
       await api.depositToken(widget.accountKey, result.session.token);
-      await recordSeparateKey(ref, widget.accountKey, deposited: true);
+      await writeSeparateKey(container, widget.accountKey, deposited: true, tokenName: result.session.tokenName);
       if (mounted) Navigator.of(context).pop(true);
     } on OrgateException catch (e) {
       setState(() => _error = l.profileEditSnsPostsDepositFailed(e.message));

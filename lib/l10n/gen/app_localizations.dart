@@ -6451,6 +6451,66 @@ abstract class AppLocalizations {
   /// **'プラグインを提案'**
   String get customAstellPropose;
 
+  /// No description provided for @customPluginDemoProgress.
+  ///
+  /// In ja, this message translates to:
+  /// **'デモの進捗'**
+  String get customPluginDemoProgress;
+
+  /// No description provided for @customSnsDiagnostics.
+  ///
+  /// In ja, this message translates to:
+  /// **'デバッグとデモ'**
+  String get customSnsDiagnostics;
+
+  /// No description provided for @customSnsLogRecord.
+  ///
+  /// In ja, this message translates to:
+  /// **'ログを記録する'**
+  String get customSnsLogRecord;
+
+  /// No description provided for @customSnsLogRecordHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'通信やプラグイン呼び出しの結果と所要時間を、この起動中に記録します。'**
+  String get customSnsLogRecordHint;
+
+  /// No description provided for @customSnsLogExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'ログを書き出す'**
+  String get customSnsLogExport;
+
+  /// No description provided for @customSnsLogExportFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'ログを書き出せませんでした。'**
+  String get customSnsLogExportFailed;
+
+  /// No description provided for @customSnsPermissionUse.
+  ///
+  /// In ja, this message translates to:
+  /// **'この権限でできること：{purpose}'**
+  String customSnsPermissionUse(String purpose);
+
+  /// No description provided for @customSnsPermissionWriteAccount.
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウント設定の変更'**
+  String get customSnsPermissionWriteAccount;
+
+  /// No description provided for @customSnsPermissionWriteVotes.
+  ///
+  /// In ja, this message translates to:
+  /// **'アンケートへの投票'**
+  String get customSnsPermissionWriteVotes;
+
+  /// No description provided for @customSnsPermissionMastodon.
+  ///
+  /// In ja, this message translates to:
+  /// **'read：投稿やアカウント情報を読みます。\nwrite：投稿やリアクションなどを作成・変更します。\nfollow：フォローやミュート、ブロックを管理します。'**
+  String get customSnsPermissionMastodon;
+
   /// 開発者用の WASM プラグインの試験の画面: デバッグビルドでは全部の権限を与えている、という表示
   ///
   /// In ja, this message translates to:
@@ -31240,6 +31300,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'別のアカウント({got})で許可しました。{want} で許可してください(取った鍵は捨てました)'**
   String settingsTokensKeyWrongAccount(String got, String want);
+
+  /// No description provided for @settingsTokensAccountTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{account} のアクセストークン'**
+  String settingsTokensAccountTitle(String account);
 
   /// No description provided for @shellColumnSplitSmallFixedLabel.
   ///

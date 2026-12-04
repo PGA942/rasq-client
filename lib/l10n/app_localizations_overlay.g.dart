@@ -1021,6 +1021,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'customPluginDemoConnectionFailed': [],
     'customPluginDemoNoSns': [],
     'customPluginDemoPlay': [],
+    'customPluginDemoProgress': [],
     'customPluginDemoReturnSettings': [],
     'customPluginDemoStart': [],
     'customPluginsEmpty': [],
@@ -1075,6 +1076,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'customSharePlacedOnProfile': [],
     'customShareProposeToRoom': ['room'],
     'customShareProposedToRoom': ['name'],
+    'customSnsDiagnostics': [],
+    'customSnsLogExport': [],
+    'customSnsLogExportFailed': [],
+    'customSnsLogRecord': [],
+    'customSnsLogRecordHint': [],
+    'customSnsPermissionMastodon': [],
+    'customSnsPermissionUse': ['purpose'],
+    'customSnsPermissionWriteAccount': [],
+    'customSnsPermissionWriteVotes': [],
     'customSolo': [],
     'devActionFailed': ['action', 'error'],
     'devAssetLoadFailed': ['error'],
@@ -5166,6 +5176,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSnsShareSubtitleUnsupported': [],
     'settingsSnsShareSwitchTitle': [],
     'settingsSnsShareThisDeviceSuffix': [],
+    'settingsTokensAccountTitle': ['account'],
     'settingsTokensCaption': [],
     'settingsTokensGetSeparate': [],
     'settingsTokensIntroMessage': [],
@@ -9641,6 +9652,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get customPluginDemoPlay => RasqLangOverride.text(localeName, domain, 'customPluginDemoPlay') ?? base.customPluginDemoPlay;
 
   @override
+  String get customPluginDemoProgress => RasqLangOverride.text(localeName, domain, 'customPluginDemoProgress') ?? base.customPluginDemoProgress;
+
+  @override
   String get customPluginDemoReturnSettings => RasqLangOverride.text(localeName, domain, 'customPluginDemoReturnSettings') ?? base.customPluginDemoReturnSettings;
 
   @override
@@ -9801,6 +9815,33 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String customShareProposedToRoom(String name) => RasqLangOverride.text(localeName, domain, 'customShareProposedToRoom', {'name': name}) ?? base.customShareProposedToRoom(name);
+
+  @override
+  String get customSnsDiagnostics => RasqLangOverride.text(localeName, domain, 'customSnsDiagnostics') ?? base.customSnsDiagnostics;
+
+  @override
+  String get customSnsLogExport => RasqLangOverride.text(localeName, domain, 'customSnsLogExport') ?? base.customSnsLogExport;
+
+  @override
+  String get customSnsLogExportFailed => RasqLangOverride.text(localeName, domain, 'customSnsLogExportFailed') ?? base.customSnsLogExportFailed;
+
+  @override
+  String get customSnsLogRecord => RasqLangOverride.text(localeName, domain, 'customSnsLogRecord') ?? base.customSnsLogRecord;
+
+  @override
+  String get customSnsLogRecordHint => RasqLangOverride.text(localeName, domain, 'customSnsLogRecordHint') ?? base.customSnsLogRecordHint;
+
+  @override
+  String get customSnsPermissionMastodon => RasqLangOverride.text(localeName, domain, 'customSnsPermissionMastodon') ?? base.customSnsPermissionMastodon;
+
+  @override
+  String customSnsPermissionUse(String purpose) => RasqLangOverride.text(localeName, domain, 'customSnsPermissionUse', {'purpose': purpose}) ?? base.customSnsPermissionUse(purpose);
+
+  @override
+  String get customSnsPermissionWriteAccount => RasqLangOverride.text(localeName, domain, 'customSnsPermissionWriteAccount') ?? base.customSnsPermissionWriteAccount;
+
+  @override
+  String get customSnsPermissionWriteVotes => RasqLangOverride.text(localeName, domain, 'customSnsPermissionWriteVotes') ?? base.customSnsPermissionWriteVotes;
 
   @override
   String get customSolo => RasqLangOverride.text(localeName, domain, 'customSolo') ?? base.customSolo;
@@ -22074,6 +22115,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSnsShareThisDeviceSuffix => RasqLangOverride.text(localeName, domain, 'settingsSnsShareThisDeviceSuffix') ?? base.settingsSnsShareThisDeviceSuffix;
+
+  @override
+  String settingsTokensAccountTitle(String account) => RasqLangOverride.text(localeName, domain, 'settingsTokensAccountTitle', {'account': account}) ?? base.settingsTokensAccountTitle(account);
 
   @override
   String get settingsTokensCaption => RasqLangOverride.text(localeName, domain, 'settingsTokensCaption') ?? base.settingsTokensCaption;

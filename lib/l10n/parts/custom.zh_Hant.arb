@@ -132,5 +132,15 @@
   "customAstellOpen": "開啟",
   "customAstellRemove": "從房間移除",
   "customAstellAdd": "新增外掛",
-  "customAstellPropose": "提議外掛"
+  "customAstellPropose": "提議外掛",
+  "customPluginDemoProgress": "示範進度",
+  "customSnsDiagnostics": "偵錯與示範",
+  "customSnsLogRecord": "記錄日誌",
+  "customSnsLogRecordHint": "在這次執行期間記錄請求結果和所需時間。",
+  "customSnsLogExport": "匯出日誌",
+  "customSnsLogExportFailed": "無法匯出日誌。",
+  "customSnsPermissionUse": "這項權限允許：{purpose}",
+  "customSnsPermissionWriteAccount": "變更帳號設定",
+  "customSnsPermissionWriteVotes": "參與投票",
+  "customSnsPermissionMastodon": "read：讀取貼文和帳號資訊。\nwrite：建立或變更貼文和互動。\nfollow：管理追蹤、靜音和封鎖。"
 }

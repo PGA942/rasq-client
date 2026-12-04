@@ -92,6 +92,7 @@ class MiAuthFlow extends BrowserAuthFlow {
       account: account,
       pluginId: pluginId,
       token: token,
+      tokenName: appName,
       createdAt: DateTime.now(),
       displayName: me.displayName,
       avatarUrl: me.avatarUrl,

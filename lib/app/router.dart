@@ -113,6 +113,7 @@ import '../features/theme/tag_themes/community_tag_screen.dart';
 import '../features/settings/rasq_key_screen.dart';
 import '../features/settings/search_cdn_screen.dart';
 import '../features/settings/tokens_screen.dart';
+import '../features/settings/sns_diagnostics_screen.dart';
 import '../features/post/open_link.dart' show OpenLinkScreen, openLinkStartLocation;
 
 /// Route names (keep in sync with deep links: Push通知→投稿詳細, ブックマーク等).
@@ -228,6 +229,8 @@ abstract final class Routes {
 
   /// アクセストークンの管理 (D-617)。
   static const settingsTokens = '/settings/tokens';
+  static String settingsAccountTokens(String accountKey) => '$settingsTokens/${Uri.encodeComponent(accountKey)}';
+  static const settingsSnsDiagnostics = '/settings/sns-diagnostics';
 
   /// Web ページのログイン (D-635)。
   static const settingsWebLogin = '/settings/web-login';
@@ -554,7 +557,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'community-tags', builder: (_, _) => const CommunityTagScreen()),
                 GoRoute(path: 'notify-token', builder: (_, _) => const NotifyTokenScreen()),
                 // アクセストークンの管理 (D-617) と、RASQ 向けの別の鍵を取る画面 (D-618)。
-                GoRoute(path: 'tokens', builder: (_, _) => const TokensScreen()),
+                GoRoute(path: 'tokens', builder: (_, _) => const TokensScreen(), routes: [
+                  GoRoute(path: ':key', builder: (_, s) => AccountTokensScreen(accountKey: s.pathParameters['key']!)),
+                ]),
+                GoRoute(path: 'sns-diagnostics', builder: (_, _) => const SnsDiagnosticsScreen()),
                 GoRoute(path: 'web-login', builder: (_, _) => const WebLoginSettingsScreen()),
                 // 検索 / トレンドの CDN (D-620)。
                 GoRoute(path: 'search-cdn', builder: (_, _) => const SearchCdnScreen()),

@@ -31,5 +31,6 @@
   "settingsTokensKeyComplete": "允许后确认",
   "settingsTokensKeyUnsupported": "此 SNS 无法获取单独密钥",
   "settingsTokensKeyLead": "为 {account} 获取单独的只读密钥并托管给 RASQ 服务器。登录密钥不会离开设备。",
-  "settingsTokensKeyWrongAccount": "你用其他账号({got})进行了允许。请用 {want} 允许(获取的密钥已丢弃)"
+  "settingsTokensKeyWrongAccount": "你用其他账号({got})进行了允许。请用 {want} 允许(获取的密钥已丢弃)",
+  "settingsTokensAccountTitle": "{account} 的访问令牌"
 }

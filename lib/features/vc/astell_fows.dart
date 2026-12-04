@@ -269,7 +269,8 @@ class AstellGenreChips extends StatelessWidget {
 
 /// 下段の丸ボタン(マイク / 字幕 / 画面 / 歯車)。
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({super.key, required this.icon, required this.tooltip, this.onPressed, this.filled});
+  const _RoundButton({super.key, this.tapKey, required this.icon, required this.tooltip, this.onPressed, this.filled});
+  final Key? tapKey;
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
@@ -283,6 +284,7 @@ class _RoundButton extends StatelessWidget {
         color: filled ?? Colors.transparent,
         shape: CircleBorder(side: filled == null ? BorderSide(color: scheme.onSurface, width: 1.5) : BorderSide.none),
         child: InkWell(
+          key: tapKey,
           customBorder: const CircleBorder(),
           onTap: onPressed,
           child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 22, color: filled != null ? Colors.white : (onPressed == null ? scheme.onSurfaceVariant : scheme.onSurface))),
@@ -325,7 +327,7 @@ Future<void> showAstellDevicePreferences(BuildContext context) async {
             const Divider(height: RasqSpacing.md),
             _label(ctx, ctx.l10n.vcRoomShareStyleLabel),
             for (final st in AstellShareStyle.values)
-              RasqRadioListTile<AstellShareStyle>(title: st.label, value: st, groupValue: ref.watch(astellShareStyleProvider), onChanged: (v) => store.set('shares.style', v.name)),
+              RasqRadioListTile<AstellShareStyle>(key: ValueKey('astell.shares.style.${st.name}'), title: st.label, value: st, groupValue: ref.watch(astellShareStyleProvider), onChanged: (v) => store.set('shares.style', v.name)),
             const Divider(height: RasqSpacing.md),
             _label(ctx, ctx.l10n.vcRoomAutoPlayLabel),
             RasqSwitchListTile(title: ctx.l10n.vcRoomAutoPlayScreen, value: ref.watch(astellAutoPlayProvider), onChanged: (v) => store.set('autoplay.screen', v)),
@@ -460,7 +462,7 @@ class _PreviewBody extends ConsumerWidget {
           const SizedBox(width: RasqSpacing.sm),
           Expanded(child: RasqGradientButton(label: context.l10n.vcRoomJoin, onPressed: onJoin)),
           const SizedBox(width: RasqSpacing.sm),
-          _RoundButton(key: const ValueKey('astell.prejoin.settings'), icon: Icons.settings, tooltip: context.l10n.vcRoomSettings, onPressed: () => showAstellDevicePreferences(context)),
+          _RoundButton(tapKey: const ValueKey('astell.prejoin.settings'), icon: Icons.settings, tooltip: context.l10n.vcRoomSettings, onPressed: () => showAstellDevicePreferences(context)),
         ]),
       ),
     ]);
@@ -2745,7 +2747,7 @@ class _CreateBodyState extends ConsumerState<_CreateBody> {
           const SizedBox(width: RasqSpacing.sm),
           Expanded(child: RasqGradientButton(label: _scheduledAt != null ? context.l10n.vcCreateScheduleButton : context.l10n.vcCreateButton, onPressed: _busy ? null : _create, enabled: !_busy)),
           const SizedBox(width: RasqSpacing.sm),
-          _RoundButton(key: const ValueKey('astell.prejoin.settings'), icon: Icons.settings, tooltip: context.l10n.vcRoomSettings, onPressed: () => showAstellDevicePreferences(context)),
+          _RoundButton(tapKey: const ValueKey('astell.prejoin.settings'), icon: Icons.settings, tooltip: context.l10n.vcRoomSettings, onPressed: () => showAstellDevicePreferences(context)),
         ]),
       ),
     ]);

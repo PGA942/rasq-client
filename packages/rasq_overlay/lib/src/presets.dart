@@ -223,6 +223,7 @@ extension OverlayPresets on OverlayManager {
         final list = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (var i = 0; i < items.length; i++) ...[
             InkWell(
+              key: ValueKey('dropdown.$id.$i'),
               onTap: items[i].enabled ? () => handle.close(result: items[i].value) : null,
               child: Container(
                 constraints: BoxConstraints(minHeight: dense ? 34 : 44, minWidth: dense ? 120 : 160),

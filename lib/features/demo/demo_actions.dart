@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_client/app/navigation.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/features/compose/account_select.dart';
 import 'package:rasq_client/features/compose/compose_target.dart';
 import 'package:rasq_client/features/compose/composer_sheet.dart';
 import 'package:rasq_client/features/device_plans/device_plan_adjustment.dart';
@@ -18,6 +19,7 @@ import 'package:rasq_client/features/post/share_fow.dart';
 import 'package:rasq_client/features/post/post_detail_screen.dart';
 import 'package:rasq_client/features/trend/tendency_fows.dart';
 import 'package:rasq_client/features/vc/astell_fows.dart';
+import 'package:rasq_client/shell/headers.dart' show RasqHeaderAvatarButton;
 import 'package:rasq_client/shell/rasq_account_fow.dart';
 import 'package:rasq_client/shell/third_column.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -40,14 +42,11 @@ class DemoActions {
   final OverlayManager _overlays;
   final _opened = <RasqOverlayEntry>[];
 
-  void perform(DemoOperation action) {
+  void perform(DemoCue cue) {
+    final action = cue.operation;
     _opened.removeWhere((entry) => !identical(_overlays.byId(entry.id), entry));
     if (action == DemoOperation.close) {
       if (_opened.isNotEmpty) _close(_opened.removeLast());
-      return;
-    }
-    if (action == DemoOperation.expand) {
-      _opened.lastOrNull?.fow?.resizeBy(-0.2);
       return;
     }
     final page = ref.read(rootMessengerKeyProvider).currentContext;
@@ -150,7 +149,59 @@ class DemoActions {
         _press(page, 'exedit.genre.object');
       case DemoOperation.exEditShape:
         _press(page, 'exedit.addShape');
-      case DemoOperation.expand || DemoOperation.close:
+      case DemoOperation.press ||
+          DemoOperation.choose ||
+          DemoOperation.longPress:
+        if (cue.expectedLocation case final location?) expectRoute(location);
+        _press(page, cue.target!, longPress: action == DemoOperation.longPress);
+      case DemoOperation.back:
+        final router = ref.read(routerProvider);
+        if (router.canPop()) {
+          expectRoute(cue.expectedLocation!);
+          router.pop();
+        }
+      case DemoOperation.radio:
+        final radio =
+            _find(page, (element) {
+                  final widget = element.widget;
+                  return widget is RasqRadioListTile &&
+                      widget.value == cue.target &&
+                      widget.enabled;
+                })?.widget
+                as RasqRadioListTile?;
+        radio?.onSelect?.call();
+      case DemoOperation.permission:
+        final entry = _find(page, (element) {
+          final widget = element.widget;
+          return widget is RasqValueListTile &&
+              widget.value == cue.target &&
+              widget.onTap != null;
+        });
+        if (entry != null) {
+          unawaited(Scrollable.ensureVisible(entry, alignment: 0.3));
+          (entry.widget as RasqValueListTile).onTap?.call();
+        }
+      case DemoOperation.scrollToEnd:
+        final list = _find(
+          page,
+          (element) => element.widget.key == ValueKey(cue.target!),
+        );
+        final scroll = _find(
+          list,
+          (element) =>
+              element is StatefulElement && element.state is ScrollableState,
+        );
+        if (scroll is StatefulElement) {
+          final state = scroll.state as ScrollableState;
+          unawaited(
+            state.position.animateTo(
+              state.position.maxScrollExtent,
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeOut,
+            ),
+          );
+        }
+      case DemoOperation.close:
         break;
     }
     _opened.addAll(_overlays.entries.where((entry) => !before.contains(entry)));
@@ -167,15 +218,54 @@ class DemoActions {
   }
 
   void _press(BuildContext? root, String key, {bool longPress = false}) {
-    final widget = _find(
-      root,
-      (element) => element.widget.key == ValueKey(key),
-    )?.widget;
+    final element = _find(root, (element) {
+      final candidate = element.widget.key;
+      if (candidate is! ValueKey<String>) return false;
+      if (key.endsWith('*')) {
+        return candidate.value.startsWith(key.substring(0, key.length - 1));
+      }
+      return candidate.value == key;
+    });
+    final widget = element?.widget;
     final press = switch (widget) {
       RasqActionButton() => longPress ? widget.onLongPress : widget.onTap,
       GestureDetector() => longPress ? widget.onLongPress : widget.onTap,
-      InkWell() when !longPress => widget.onTap,
+      InkWell() => longPress ? widget.onLongPress : widget.onTap,
       TextButton() when !longPress => widget.onPressed,
+      ChoiceChip() when !longPress => () {
+        unawaited(Scrollable.ensureVisible(element!, alignment: 0.5));
+        widget.onSelected?.call(true);
+      },
+      IconButton() when !longPress => widget.onPressed,
+      RasqIconButton() when !longPress => widget.onPressed,
+      RasqHeaderAvatarButton() when !longPress => widget.onTap,
+      RasqExpandableSearchBox() when !longPress => widget.onDropdownTap,
+      RasqFilterChip() when !longPress => () {
+        final box = element!.findRenderObject();
+        if (widget.item.onAnchorTap case final onTap?) {
+          if (box is RenderBox && box.attached) {
+            onTap(box.localToGlobal(Offset.zero) & box.size);
+          }
+        } else {
+          widget.item.onTap?.call();
+        }
+      },
+      AccountSelectPill() when !longPress => widget.onTap,
+      RasqRadioListTile() when !longPress => () {
+        unawaited(Scrollable.ensureVisible(element!, alignment: 0.5));
+        widget.onSelect?.call();
+      },
+      RasqTabs() when !longPress => () {
+        final index =
+            (widget.controller ?? DefaultTabController.of(element!)).index;
+        final box = element!.findRenderObject();
+        if (widget.items[index].chevron && box is RenderBox && box.attached) {
+          widget.onSelectedTabTap?.call(
+            index,
+            box.localToGlobal(Offset.zero) & box.size,
+          );
+        }
+      },
       _ => null,
     };
     press?.call();
@@ -184,7 +274,12 @@ class DemoActions {
   Element? _find(BuildContext? root, bool Function(Element) matches) {
     Element? result;
     void visit(Element element) {
-      if (result != null || !element.mounted) return;
+      final widget = element.widget;
+      if (result != null ||
+          !element.mounted ||
+          widget is Offstage && widget.offstage) {
+        return;
+      }
       if (matches(element)) {
         result = element;
       } else {

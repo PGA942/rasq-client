@@ -166,5 +166,16 @@
   "customAstellOpen": "開く",
   "customAstellRemove": "ルームから外す",
   "customAstellAdd": "プラグインを追加",
-  "customAstellPropose": "プラグインを提案"
+  "customAstellPropose": "プラグインを提案",
+  "customPluginDemoProgress": "デモの進捗",
+  "customSnsDiagnostics": "デバッグとデモ",
+  "customSnsLogRecord": "ログを記録する",
+  "customSnsLogRecordHint": "通信やプラグイン呼び出しの結果と所要時間を、この起動中に記録します。",
+  "customSnsLogExport": "ログを書き出す",
+  "customSnsLogExportFailed": "ログを書き出せませんでした。",
+  "customSnsPermissionUse": "この権限でできること：{purpose}",
+  "customSnsPermissionWriteAccount": "アカウント設定の変更",
+  "customSnsPermissionWriteVotes": "アンケートへの投票",
+  "@customSnsPermissionUse": {"placeholders": {"purpose": {"type": "String"}}},
+  "customSnsPermissionMastodon": "read：投稿やアカウント情報を読みます。\nwrite：投稿やリアクションなどを作成・変更します。\nfollow：フォローやミュート、ブロックを管理します。"
 }

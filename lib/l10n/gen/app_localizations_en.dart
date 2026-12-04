@@ -4109,6 +4109,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customAstellPropose => 'Propose plugin';
 
   @override
+  String get customPluginDemoProgress => 'Demo progress';
+
+  @override
+  String get customSnsDiagnostics => 'Debug and demo';
+
+  @override
+  String get customSnsLogRecord => 'Record logs';
+
+  @override
+  String get customSnsLogRecordHint =>
+      'Keep request results and durations for this app session.';
+
+  @override
+  String get customSnsLogExport => 'Export logs';
+
+  @override
+  String get customSnsLogExportFailed => 'Could not export the logs.';
+
+  @override
+  String customSnsPermissionUse(String purpose) {
+    return 'What this permission allows: $purpose';
+  }
+
+  @override
+  String get customSnsPermissionWriteAccount => 'Change account settings';
+
+  @override
+  String get customSnsPermissionWriteVotes => 'Vote in polls';
+
+  @override
+  String get customSnsPermissionMastodon =>
+      'read: Read posts and account information.\nwrite: Create or change posts and interactions.\nfollow: Manage follows, mutes, and blocks.';
+
+  @override
   String get devGrantDebugAll => 'Debug build: all permissions';
 
   @override
@@ -19484,6 +19518,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settingsTokensKeyWrongAccount(String got, String want) {
     return 'You allowed a different account ($got). Allow $want instead (the key was discarded)';
+  }
+
+  @override
+  String settingsTokensAccountTitle(String account) {
+    return 'Access tokens for $account';
   }
 
   @override

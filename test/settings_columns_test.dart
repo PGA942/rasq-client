@@ -220,6 +220,25 @@ void main() {
     expect(container.read(currentAccountProvider), fakeSession().account);
   });
 
+  testWidgets('SNS の権限を押すと説明 FOW が開く', (tester) async {
+    final page = jsonEncode({
+      'schema': 'rasq.settings-page/1',
+      'area': 'security',
+      'title': '権限',
+      'root': {
+        't': 'ValueListTile',
+        'p': {'title': 'ノートの作成と削除', 'value': 'write:notes'},
+      },
+    });
+    final c = await pump(tester, const Size(800, 1600), pluginSettingsPages: [page]);
+    c.read(routerProvider).push('/settings/dsl/sns.security');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ノートの作成と削除'));
+    await tester.pumpAndSettle();
+    expect(c.read(overlayManagerProvider).contains('settings.sns.permission'), isTrue);
+    expect(find.textContaining('この権限でできること'), findsOneWidget);
+  });
+
   for (final size in [const Size(800, 1600), const Size(2400, 1600)]) {
     testWidgets('SNS設定から録画デモを再生し、元の設定に戻る (${size.width})', (tester) async {
       final original = await pump(tester, size, pluginSettingsPages: [
@@ -229,10 +248,23 @@ void main() {
       router.push('/settings/section/sns');
       await tester.pumpAndSettle();
 
+      final entry = find.byKey(const ValueKey('settings.sns.diagnostics'));
       final play = find.byKey(const ValueKey('settings.sns.playDemo'));
-      expect(play, findsNothing);
+      expect(entry, findsNothing);
       await original.read(settingsAreaProvider('about.developer').notifier).set('enabled', true);
       await tester.pumpAndSettle();
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      final logging = find.byKey(const ValueKey('settings.sns.diagnosticLogging'));
+      final diagnostics = original.read(snsDiagnosticsProvider);
+      await tester.tap(logging);
+      await tester.pumpAndSettle();
+      expect(diagnostics.enabled('test.fake'), isTrue);
+      expect(diagnostics.enabled('test.other'), isFalse);
+      diagnostics.record('test.fake', 'sns.timeline', 'ok', Duration.zero);
+      await tester.pumpAndSettle();
+      expect(find.text('ログを書き出す').hitTestable(), findsOneWidget);
       await tester.tap(play);
       await tester.pumpAndSettle();
 
@@ -242,8 +274,12 @@ void main() {
       expect(demo, isNot(same(original)));
       expect(demo.read(currentAccountProvider)?.handle, 'demo');
       expect(original.read(currentAccountProvider), fakeSession().account);
-      expect(demo.read(overlayManagerProvider).byId(demoProgressFowId)?.fow?.isStick, isTrue);
-      expect(find.text('アカウントを表示'), findsOneWidget);
+      final chip = find.byKey(demoProgressChipKey);
+      expect(chip.hitTestable(), findsOneWidget);
+      expect(find.text('設定へ戻る'), findsNothing);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(find.text('設定へ戻る'), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
@@ -261,7 +297,7 @@ void main() {
       expect(play, findsOneWidget);
       expect(find.text('設定へ戻る'), findsNothing);
       expect(original.read(currentAccountProvider), fakeSession().account);
-      expect(visibleLocationOf(router.routerDelegate.currentConfiguration), '/settings/section/sns');
+      expect(visibleLocationOf(router.routerDelegate.currentConfiguration), Routes.settingsSnsDiagnostics);
     });
   }
 }

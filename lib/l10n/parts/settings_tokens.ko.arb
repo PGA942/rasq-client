@@ -31,5 +31,6 @@
   "settingsTokensKeyComplete": "허용한 뒤 확인",
   "settingsTokensKeyUnsupported": "이 SNS에서는 별도 키를 받을 수 없습니다",
   "settingsTokensKeyLead": "{account}에 대해 읽기 전용 별도 키를 받아 RASQ 서버에 맡깁니다. 로그인 키는 기기 밖으로 나가지 않습니다.",
-  "settingsTokensKeyWrongAccount": "다른 계정({got})으로 허용했습니다. {want}(으)로 허용해 주세요(받은 키는 버렸습니다)"
+  "settingsTokensKeyWrongAccount": "다른 계정({got})으로 허용했습니다. {want}(으)로 허용해 주세요(받은 키는 버렸습니다)",
+  "settingsTokensAccountTitle": "{account}의 액세스 토큰"
 }

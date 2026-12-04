@@ -34,6 +34,7 @@ class WasmSnsPlugin extends SnsPlugin {
     this.authFlowFactory,
     this.readOnlyAuthFlowFactory,
     this.onFetchShape,
+    this.onDiagnostic,
     this.onSessionToken,
   }) : _loadBytes = loadBytes; // ignore: prefer_initializing_formals
 
@@ -78,6 +79,9 @@ class WasmSnsPlugin extends SnsPlugin {
   /// 初めて見た `net.fetch` の形(値は無い)の受け口。アプリが同意を見て
   /// ストアへ報告する。null なら捨てる。
   final void Function(String pluginId, String version, Map<String, Object?> shape)? onFetchShape;
+
+  /// Execution metadata only. Arguments, returned data and error messages stay private.
+  final void Function(String pluginId, String operation, String result, Duration elapsed)? onDiagnostic;
 
   /// 認証フローの供給元。null なら [beginAuth] は [UnsupportedError]。
   final Future<AuthFlow> Function(String host, {Uri? callback})? authFlowFactory;
@@ -269,14 +273,22 @@ class WasmSnsPlugin extends SnsPlugin {
       // `network.instance`: ランタイムに許可するのも同じホスト。ワーカーごとに
       // 1 アカウントなので、初回に一度渡せばよい(メッセージは順序を保つ)。
       invoke: (fn, args) async {
-        final c = await _controllerFor(key);
-        // 差し替え (D-359 / 実行時の「テスト用の接続先」) は呼び出しのたびに読む: 途中で切り替えても次の呼び出しから効く。
-        final grant = _grantedHostFor(session.account.instance);
-        if (_granted[key] != grant) {
-          _granted[key] = grant;
-          await c.grantHost(grant);
+        final elapsed = Stopwatch()..start();
+        var result = 'error';
+        try {
+          final c = await _controllerFor(key);
+          // 差し替え (D-359 / 実行時の「テスト用の接続先」) は呼び出しのたびに読む: 途中で切り替えても次の呼び出しから効く。
+          final grant = _grantedHostFor(session.account.instance);
+          if (_granted[key] != grant) {
+            _granted[key] = grant;
+            await c.grantHost(grant);
+          }
+          final response = await c.invoke(fn, {...args, ..._baseArgs(session.account.instance)});
+          result = response['ok'] == true ? 'ok' : 'error';
+          return response;
+        } finally {
+          onDiagnostic?.call(manifest.id, fn, result, elapsed.elapsed);
         }
-        return c.invoke(fn, {...args, ..._baseArgs(session.account.instance)});
       },
       onClose: () async {
         _granted.remove(key);

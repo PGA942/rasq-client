@@ -218,6 +218,7 @@ class _TimelineTempFowBodyState extends ConsumerState<TimelineTempFowBody> {
       onDropdownTap: _stick ? widget.spec.expandStick : () => setState(() => _chipsOpen = !_chipsOpen),
       filterChips: [
         RasqFilterChipItem(
+          id: 'tl.temp.search.fuzzy',
           label: context.l10n.nodeprogTimelineSearchFuzzy,
           selected: fuzzy,
           onTap: () {

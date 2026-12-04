@@ -1662,26 +1662,30 @@ class _ExEditScreenState extends State<ExEditScreen> {
     final lang = Localizations.localeOf(context).languageCode;
     return SizedBox(
       height: 44,
-      child: ListView(key: const ValueKey('exedit.shapeTypes'), scrollDirection: Axis.horizontal, children: [
-        for (final id in exEditShapeIds)
-          if (_specOf(id) case final sp?)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(
-                key: ValueKey('exedit.shapeType.$id'),
-                label: Text(sp.labelFor(lang), style: RasqTypography.caption),
-                selected: se.spec == id,
-                onSelected: (_) {
-                  if (se.spec == id) return;
-                  final p = _p, cur = _p?.byId(o.id);
-                  final e = cur?.effects.where((x) => x.id == se.id).firstOrNull;
-                  if (p == null || cur == null || e == null) return;
-                  final next = ExEditEffect(id: e.id, spec: id, enabled: e.enabled, params: {for (final kv in e.params.entries) if (sp.param(kv.key) != null) kv.key: kv.value});
-                  _set(p.replace(cur.withEffect(next)));
-                },
+      child: SingleChildScrollView(
+        key: const ValueKey('exedit.shapeTypes'),
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          for (final id in exEditShapeIds)
+            if (_specOf(id) case final sp?)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  key: ValueKey('exedit.shapeType.$id'),
+                  label: Text(sp.labelFor(lang), style: RasqTypography.caption),
+                  selected: se.spec == id,
+                  onSelected: (_) {
+                    if (se.spec == id) return;
+                    final p = _p, cur = _p?.byId(o.id);
+                    final e = cur?.effects.where((x) => x.id == se.id).firstOrNull;
+                    if (p == null || cur == null || e == null) return;
+                    final next = ExEditEffect(id: e.id, spec: id, enabled: e.enabled, params: {for (final kv in e.params.entries) if (sp.param(kv.key) != null) kv.key: kv.value});
+                    _set(p.replace(cur.withEffect(next)));
+                  },
+                ),
               ),
-            ),
-      ]),
+        ]),
+      ),
     );
   }
 
