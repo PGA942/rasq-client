@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:rasq_ml/rasq_ml.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
@@ -15,6 +16,8 @@ import '../child_safe/child_gate.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../learning/relational_cloud.dart';
 import '../../app/providers.dart';
+import '../../backend/orgate_client.dart' show TokenRefreshingClient;
+import '../../backend/rasq_account.dart' show orgateTokenHolderProvider;
 import '../plugins/slot_plugins.dart';
 import '../rai/prompts/rai_prompts.dart' show raiPrompts;
 import '../../session/session_providers.dart';
@@ -26,6 +29,7 @@ import '../nodeprog/node_tabs.dart';
 import '../settings/settings_dsl.dart';
 import '../../l10n/l10n.dart';
 import '../../text/post_excerpt.dart';
+import 'ml_calculator_auth.dart';
 import 'relational_engine.dart';
 import 'post_embeddings.dart';
 import 'relational_ml.dart';
@@ -106,10 +110,15 @@ final mlGatewayProvider = FutureProvider<MlGateway?>((ref) async {
     manifests[m.id] = m;
   }
   final base = Uri.parse(baseUrl);
+  // カルクレーター (D-820) は RASQ のアクセストークンで誰かを見分ける。期限の前と 401 では取り直す。
+  final holder = ref.read(orgateTokenHolderProvider);
+  final mlHttp = TokenRefreshingClient(http.Client(), holder);
+  ref.onDispose(mlHttp.close);
+  final post = calculatorPost(client: mlHttp, token: () => holder.token, base: base);
   return MlGateway(
     manifests: manifests,
-    triton: TritonExecutor(baseUrl: base),
-    vllm: VllmExecutor(baseUrl: base),
+    triton: TritonExecutor(baseUrl: base, post: post),
+    vllm: VllmExecutor(baseUrl: base, post: post),
     policy: const DevicePolicy(maxCpuUsage: 0.75, maxActiveHtlPosts: 30),
     cpuProbe: const ProcStatCpuProbe(),
     activeHtlPosts: () => activeHtlPostCount(ref),
