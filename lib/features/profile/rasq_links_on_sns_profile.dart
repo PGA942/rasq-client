@@ -10,7 +10,10 @@ import '../../session/session_providers.dart' show usableSessionsProvider;
 import 'header_hint/header_hint_codec.dart' show HeaderHint;
 import 'header_hint/header_hint_reader.dart' show headerHintProvider;
 import '../web/tile_link.dart';
+import 'account_preview_fow.dart' show webLinksInProfile;
+import 'public_page_meta.dart';
 import 'rasq_account_page_screen.dart' show RasqSnsTileChip;
+import 'sns_tile_metadata.dart' show watchServerHomeMeta;
 
 /// SNS のプロフィールに出す「アカウント」欄 (D-312 → D-775)。
 ///
@@ -35,13 +38,8 @@ class RasqLinksOnSnsProfile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = profile.summary.account.key;
     final viewingAccount = profile.summary.account;
-    final fieldTiles = snsTilesInText(
-      [for (final f in profile.fields) '${f.name} ${f.value}', if (profile.url != null) profile.url.toString()],
-      viewing: viewingAccount,
-      kindOf: snsKindOfHost(ref.watch(usableSessionsProvider)),
-    );
     Widget? rasq;
-    var others = const <RasqSnsTile>[];
+    RasqSnsOwner? linkedOwner;
     // ヘッダーから読んだ RASQ アカウント (D-591): 欄の印を分ける(by-sns を呼んでいないことを確かめる口)。
     var fromHeader = false;
     if (ref.watch(rasqAccountPageApiProvider) != null) {
@@ -70,15 +68,18 @@ class RasqLinksOnSnsProfile extends ConsumerWidget {
             verifiedLabel: viewing != null && viewing.verified ? context.l10n.profilePageViewingVerified(viewing.verifiedLabel) : null,
             link: TileLink.rasqAccount(ref, a.handle),
           );
-          // 自己紹介に書いてあるものは省く(追加情報のものは、下で同じ並びに出す)。
-          others = snsProfileOtherAccounts(owner, viewing: viewingAccount, bio: profile.description);
+          linkedOwner = owner;
         }
       }
     }
-    final externalBioTiles = snsTilesInText([?profile.description], viewing: viewingAccount)
-        .where((t) => externalSnsAccount(t.profileUrl) != null).toList();
-    final tiles = mergeSnsTiles(others, mergeSnsTiles(fieldTiles, externalBioTiles));
-    if (rasq == null && tiles.isEmpty) return const SizedBox.shrink();
+    // アイコンの長押しのプレビューと同じ並び (D-795): つないでいるアカウント、自己紹介・追加情報・URL 欄のアカウント、
+    // OGP に名前と画像がある URL(Pixiv など)。
+    final tiles = profileAccountTiles(profile, owner: linkedOwner, viewing: viewingAccount, kindOf: snsKindOfHost(ref.watch(usableSessionsProvider)));
+    final webs = [
+      for (final u in webLinksInProfile(profile, viewing: viewingAccount))
+        if (ref.watch(publicPageMetaProvider(u)).value case final m? when m.title != null && m.image != null) (url: u, meta: m),
+    ];
+    if (rasq == null && tiles.isEmpty && webs.isEmpty) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       key: ValueKey(fromHeader ? 'snsProfile.rasq.header' : 'snsProfile.rasq'),
@@ -91,13 +92,19 @@ class RasqLinksOnSnsProfile extends ConsumerWidget {
           child: ListView.separated(
             key: const ValueKey('snsProfile.rasq.tiles'),
             scrollDirection: Axis.horizontal,
-            itemCount: tiles.length + (rasq == null ? 0 : 1),
+            itemCount: tiles.length + webs.length + (rasq == null ? 0 : 1),
             separatorBuilder: (_, _) => const SizedBox(width: RasqSpacing.sm),
             itemBuilder: (_, i) {
               if (rasq != null && i == 0) return rasq;
-              final t = tiles[i - (rasq == null ? 0 : 1)];
-              final link = TileLink.account(t);
-              return RasqSnsTileChip(tile: t, onTap: () => link.open(context), onLongPress: (anchor) => link.choose(anchor));
+              var j = i - (rasq == null ? 0 : 1);
+              if (j < tiles.length) {
+                final t = tiles[j];
+                final link = TileLink.account(t);
+                return RasqSnsTileChip(tile: t, onTap: () => link.open(context), onLongPress: (anchor) => link.choose(anchor));
+              }
+              j -= tiles.length;
+              final w = webs[j];
+              return _WebChip(url: w.url, meta: w.meta);
             },
           ),
         ),
@@ -109,6 +116,72 @@ class RasqLinksOnSnsProfile extends ConsumerWidget {
 /// ホスト → SNS の種類 (D-775): そのサーバーにログインしていればその種類、無ければ `fediverse`(押すとブラウザで開く)。
 String Function(String host) snsKindOfHost(Iterable<AccountSession> sessions) => (host) =>
     sessions.where((s) => s.account.instance.toLowerCase() == host.toLowerCase()).firstOrNull?.account.kind.name ?? 'fediverse';
+
+/// プロフィールに並べる SNS のアカウント (D-795、ユーザー指定 2026-12-05「ユーザーページ内のアカウント欄も、FOW 内のアカウントと
+/// 同じ個数出現するように」): アイコンの長押しのプレビュー(D-789)とユーザーページの「アカウント」欄で同じもの。
+/// [owner] = この SNS アカウントをつないでいる RASQ アカウント(そのほかのアカウントを先に。見ているアカウント自身は除く)、
+/// 後ろに自己紹介・追加情報・URL 欄に書いてあるアカウント。前のユーザーページは自己紹介に書いてあるものを省いていた (D-312) が、
+/// プレビューと数を揃えるため省かない。
+List<RasqSnsTile> profileAccountTiles(UserProfile? p, {RasqSnsOwner? owner, required AccountId viewing, String Function(String host)? kindOf}) {
+  final written = p == null
+      ? const <RasqSnsTile>[]
+      : snsTilesInText(
+          [p.description ?? '', for (final f in p.fields) '${f.name} ${f.value}', if (p.url != null) p.url.toString()],
+          viewing: viewing,
+          kindOf: kindOf,
+        );
+  final linked = owner == null
+      ? const <RasqSnsTile>[]
+      : [
+          for (final t in owner.snsAccounts)
+            if (!(t.instance.toLowerCase() == viewing.instance.toLowerCase() && t.handle.toLowerCase() == viewing.handle.toLowerCase())) t,
+        ];
+  return mergeSnsTiles(linked, written);
+}
+
+/// OGP に名前と画像がある URL のチップ (D-795): アイコン(`og:image`)+ 名前(`og:title`)+ サイトの印と名前。
+/// 押すとリンクと同じ開き方、長押しで開き方の FOW(プレビューのカードと同じ)。
+class _WebChip extends ConsumerWidget {
+  const _WebChip({required this.url, required this.meta});
+  final Uri url;
+  final PublicPageMeta meta;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final host = url.host.toLowerCase().replaceFirst(RegExp(r'^www\.'), '');
+    final icon = meta.icon ?? watchServerHomeMeta(ref, url.host)?.icon;
+    final link = TileLink.preview(url);
+    return Material(
+      color: scheme.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: scheme.outlineVariant)),
+      clipBehavior: Clip.antiAlias,
+      child: Builder(builder: (anchor) => InkWell(
+        key: ValueKey('snsProfile.web.$url'),
+        onTap: () => link.open(context),
+        onLongPress: () => link.choose(anchor),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            RasqAvatar(imageUrl: meta.image, size: 22, fallbackLabel: meta.title!),
+            const SizedBox(width: 6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 180),
+              child: Text(meta.title!, maxLines: 1, overflow: TextOverflow.ellipsis, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(width: 8),
+            if (icon != null)
+              ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.network(webHtmlElementStrategy: rasqWebImageStrategy, icon.toString(), width: 18, height: 18, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.public, size: 16, color: scheme.onSurfaceVariant)))
+            else
+              Icon(Icons.public, size: 16, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 4),
+            Text(meta.siteName ?? host, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+          ]),
+        ),
+      )),
+    );
+  }
+}
 
 /// RASQ でつないだものを先に、追加情報などから読んだものを後ろに(同じサーバー・ハンドルは 1 つ、RASQ の方が名前とアイコンを持つ)。
 List<RasqSnsTile> mergeSnsTiles(List<RasqSnsTile> linked, List<RasqSnsTile> written) {
