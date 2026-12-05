@@ -36,5 +36,16 @@
   "webReadAllow": "허용",
   "webReadDeny": "거부",
   "webReadNeverHere": "이 페이지에서는 묻지 않기",
-  "webFillDone": "{name}이(가) 입력란 {count}개에 썼습니다. 내용을 확인한 뒤 전송하세요"
+  "webFillDone": "{name}이(가) 입력란 {count}개에 썼습니다. 내용을 확인한 뒤 전송하세요",
+  "webToolbarBack": "뒤로",
+  "webToolbarForward": "앞으로",
+  "webToolbarReload": "새로고침",
+  "webToolbarAddressHint": "URL 또는 검색어",
+  "webToolbarShare": "공유",
+  "webShareSemantics": "웹 페이지 공유",
+  "webAppLinkConfirmTitle": "RASQ에서 열까요?",
+  "webAppLinkConfirmMessage": "이 페이지의 링크가 RASQ 화면을 열려고 합니다.\n{url}",
+  "@webAppLinkConfirmMessage": {"placeholders": {"url": {"type": "String"}}},
+  "webAppLinkConfirmOpen": "열기",
+  "webAppLinkConfirmCancel": "취소"
 }

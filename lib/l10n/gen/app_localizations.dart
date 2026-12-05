@@ -39949,6 +39949,66 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name} が {count} 欄に書き込みました。中身を確かめてから送信してください'**
   String webFillDone(String name, int count);
+
+  /// Web カラムのヘッダーの操作欄の ← (D-801)
+  ///
+  /// In ja, this message translates to:
+  /// **'戻る'**
+  String get webToolbarBack;
+
+  /// No description provided for @webToolbarForward.
+  ///
+  /// In ja, this message translates to:
+  /// **'進む'**
+  String get webToolbarForward;
+
+  /// No description provided for @webToolbarReload.
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込み直す'**
+  String get webToolbarReload;
+
+  /// Web カラムのアドレス欄が空のときの案内 (D-801)
+  ///
+  /// In ja, this message translates to:
+  /// **'URL か検索する言葉'**
+  String get webToolbarAddressHint;
+
+  /// No description provided for @webToolbarShare.
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get webToolbarShare;
+
+  /// Web ページの共有 FOW の読み上げ (D-801)
+  ///
+  /// In ja, this message translates to:
+  /// **'Web ページの共有'**
+  String get webShareSemantics;
+
+  /// No description provided for @webAppLinkConfirmTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ で開きますか?'**
+  String get webAppLinkConfirmTitle;
+
+  /// ページの中の rasq:// のリンクを開く前の確かめ (D-800)。url はそのリンク
+  ///
+  /// In ja, this message translates to:
+  /// **'このページのリンクが、RASQ の画面を開こうとしています。\n{url}'**
+  String webAppLinkConfirmMessage(String url);
+
+  /// No description provided for @webAppLinkConfirmOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'開く'**
+  String get webAppLinkConfirmOpen;
+
+  /// No description provided for @webAppLinkConfirmCancel.
+  ///
+  /// In ja, this message translates to:
+  /// **'やめる'**
+  String get webAppLinkConfirmCancel;
 }
 
 class _AppLocalizationsDelegate

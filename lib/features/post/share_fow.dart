@@ -230,27 +230,27 @@ class _ShareBodyState extends ConsumerState<_ShareBody> {
     final post = widget.post;
     final l = context.l10n;
     final actions = [
-      _ShareChip(
+      ShareChip(
         key: const ValueKey('post.share.devicePlan'),
         icon: Icons.event_outlined,
         label: l.postShareAddCalendar,
         onTap: () => showPostDevicePlanEditor(context, ref, post),
       ),
-      _ShareChip(
+      ShareChip(
         key: const ValueKey('post.share.browser'),
         icon: Icons.open_in_browser,
         label: l.postShareOpenBrowser,
         onTap: () => launchUrl(Uri.parse(widget.link), mode: LaunchMode.externalApplication),
       ),
       if (widget.media == null)
-        _ShareChip(key: const ValueKey('post.share.copyContent'), icon: Icons.notes, label: l.postShareCopyContent, onTap: () => _copy(postShareContent(post), l.postShareContentCopied))
+        ShareChip(key: const ValueKey('post.share.copyContent'), icon: Icons.notes, label: l.postShareCopyContent, onTap: () => _copy(postShareContent(post), l.postShareContentCopied))
       else
-        _ShareChip(key: const ValueKey('post.share.saveImage'), icon: Icons.download_outlined, label: saveMediaLabel(widget.media!), onTap: () => saveMediaImage(ref, widget.media!)),
-      _ShareChip(key: const ValueKey('post.share.copyLink'), icon: Icons.link, label: l.postShareCopyLink, onTap: () => _copy(widget.link, l.postShareLinkCopied)),
-      _ShareChip(key: const ValueKey('post.share.otherAccount'), icon: Icons.switch_account_outlined, label: l.postShareOtherAccount, onTap: () => widget.onComposer(widget.link)),
+        ShareChip(key: const ValueKey('post.share.saveImage'), icon: Icons.download_outlined, label: saveMediaLabel(widget.media!), onTap: () => saveMediaImage(ref, widget.media!)),
+      ShareChip(key: const ValueKey('post.share.copyLink'), icon: Icons.link, label: l.postShareCopyLink, onTap: () => _copy(widget.link, l.postShareLinkCopied)),
+      ShareChip(key: const ValueKey('post.share.otherAccount'), icon: Icons.switch_account_outlined, label: l.postShareOtherAccount, onTap: () => widget.onComposer(widget.link)),
       // 限定公開の投稿は OS の共有シートに渡さない。
       if (canShareExternally(post))
-        _ShareChip(
+        ShareChip(
           key: const ValueKey('post.share.external'),
           icon: Icons.ios_share,
           label: l.postShareExternal,
@@ -263,7 +263,7 @@ class _ShareBodyState extends ConsumerState<_ShareBody> {
     ];
     return ListView(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.page), children: [
       SizedBox(
-        height: _ShareChip.edge,
+        height: ShareChip.edge,
         child: ListView.separated(
           key: const ValueKey('post.share.quickActions'),
           scrollDirection: Axis.horizontal,
@@ -303,9 +303,9 @@ class _ShareBodyState extends ConsumerState<_ShareBody> {
   }
 }
 
-/// 共有メニュー上段に並べる正方形のボタン。
-class _ShareChip extends StatelessWidget {
-  const _ShareChip({super.key, required this.icon, required this.label, required this.onTap});
+/// 共有メニュー上段に並べる正方形のボタン(Web ページの共有 FOW でも使う、D-801)。
+class ShareChip extends StatelessWidget {
+  const ShareChip({super.key, required this.icon, required this.label, required this.onTap});
   static const edge = 84.0;
   final IconData icon;
   final String label;

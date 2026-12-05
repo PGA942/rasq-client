@@ -36,5 +36,16 @@
   "webReadAllow": "允许",
   "webReadDeny": "拒绝",
   "webReadNeverHere": "此页面不再询问",
-  "webFillDone": "{name} 填写了 {count} 个输入栏。请确认内容后再发送"
+  "webFillDone": "{name} 填写了 {count} 个输入栏。请确认内容后再发送",
+  "webToolbarBack": "后退",
+  "webToolbarForward": "前进",
+  "webToolbarReload": "重新加载",
+  "webToolbarAddressHint": "URL 或搜索词",
+  "webToolbarShare": "分享",
+  "webShareSemantics": "分享网页",
+  "webAppLinkConfirmTitle": "在 RASQ 中打开?",
+  "webAppLinkConfirmMessage": "此页面中的链接想要打开 RASQ 的界面。\n{url}",
+  "@webAppLinkConfirmMessage": {"placeholders": {"url": {"type": "String"}}},
+  "webAppLinkConfirmOpen": "打开",
+  "webAppLinkConfirmCancel": "取消"
 }

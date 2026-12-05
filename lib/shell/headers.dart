@@ -161,7 +161,10 @@ class PageSidebarScope extends InheritedWidget {
 
 /// ページヘッダー: 戻る＋タイトル＋`…`.
 class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
-  const RasqPageHeader({super.key, required this.title, this.onBack, this.onMore, this.actions = const [], this.leadingAvatar, this.leading, this.bottom, this.showMore = true, this.closeIcon = false, this.showBack = true});
+  const RasqPageHeader({super.key, required this.title, this.onBack, this.onMore, this.actions = const [], this.leadingAvatar, this.leading, this.bottom, this.showMore = true, this.closeIcon = false, this.showBack = true, this.titleWidget});
+
+  /// タイトルの代わりに真ん中に置く部品(Web カラムの操作欄、D-801)。[title] は使わない。
+  final Widget? titleWidget;
 
   /// 戻るを × で出す (D-772: ExEdit など、閉じると編集をやめる画面)。動きは戻ると同じ。
   final bool closeIcon;
@@ -237,7 +240,7 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
         if (leadingAvatar != null) RasqAvatar(imageUrl: leadingAvatar!.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: leadingAvatar!.displayName),
         ?leading,
       ]),
-      middle: Text(title, style: RasqTypography.title, overflow: TextOverflow.ellipsis),
+      middle: titleWidget ?? Text(title, style: RasqTypography.title, overflow: TextOverflow.ellipsis),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         ...actions,
         // … は押して何かが起きるページだけ(ユーザー指定 2026-11-23: 機能の割り当ての無いページでは出さない)。

@@ -24075,4 +24075,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String webFillDone(String name, int count) {
     return '$name이(가) 입력란 $count개에 썼습니다. 내용을 확인한 뒤 전송하세요';
   }
+
+  @override
+  String get webToolbarBack => '뒤로';
+
+  @override
+  String get webToolbarForward => '앞으로';
+
+  @override
+  String get webToolbarReload => '새로고침';
+
+  @override
+  String get webToolbarAddressHint => 'URL 또는 검색어';
+
+  @override
+  String get webToolbarShare => '공유';
+
+  @override
+  String get webShareSemantics => '웹 페이지 공유';
+
+  @override
+  String get webAppLinkConfirmTitle => 'RASQ에서 열까요?';
+
+  @override
+  String webAppLinkConfirmMessage(String url) {
+    return '이 페이지의 링크가 RASQ 화면을 열려고 합니다.\n$url';
+  }
+
+  @override
+  String get webAppLinkConfirmOpen => '열기';
+
+  @override
+  String get webAppLinkConfirmCancel => '취소';
 }

@@ -24365,5 +24365,32 @@
         "type": "int"
       }
     }
-  }
+  },
+  "webToolbarBack": "戻る",
+  "@webToolbarBack": {
+    "description": "Web カラムのヘッダーの操作欄の ← (D-801)"
+  },
+  "webToolbarForward": "進む",
+  "webToolbarReload": "読み込み直す",
+  "webToolbarAddressHint": "URL か検索する言葉",
+  "@webToolbarAddressHint": {
+    "description": "Web カラムのアドレス欄が空のときの案内 (D-801)"
+  },
+  "webToolbarShare": "共有",
+  "webShareSemantics": "Web ページの共有",
+  "@webShareSemantics": {
+    "description": "Web ページの共有 FOW の読み上げ (D-801)"
+  },
+  "webAppLinkConfirmTitle": "RASQ で開きますか?",
+  "webAppLinkConfirmMessage": "このページのリンクが、RASQ の画面を開こうとしています。\n{url}",
+  "@webAppLinkConfirmMessage": {
+    "description": "ページの中の rasq:// のリンクを開く前の確かめ (D-800)。url はそのリンク",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "webAppLinkConfirmOpen": "開く",
+  "webAppLinkConfirmCancel": "やめる"
 }

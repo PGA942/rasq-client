@@ -15,6 +15,7 @@ import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../plugins/slot_plugins.dart';
 import '../settings/settings_dsl.dart';
 import 'web_column.dart' show webColumnWebViewSupportedProvider;
+import 'web_extension.dart' show attachWebExtension;
 import 'web_login_store.dart';
 
 /// **埋め込み** (D-637〜D-639、契約 v0.27 rasq-sdk-sample docs/slots.md §2.15、docs/PLUGIN_WEB_2026-11-21.md §4.3)。
@@ -437,6 +438,7 @@ class _EmbedFrameState extends ConsumerState<_EmbedFrame> {
       return NavigationDecision.prevent;
     }));
     await c.loadHtmlString(embedDocument(widget.oembed, widget.decl, brightness: widget.brightness), baseUrl: '$_base');
+    unawaited(attachWebExtension(c)); // D-800
     if (mounted) setState(() => _c = c);
   }
 

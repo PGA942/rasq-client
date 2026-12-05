@@ -23990,4 +23990,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String webFillDone(String name, int count) {
     return '$name が $count 欄に書き込みました。中身を確かめてから送信してください';
   }
+
+  @override
+  String get webToolbarBack => '戻る';
+
+  @override
+  String get webToolbarForward => '進む';
+
+  @override
+  String get webToolbarReload => '読み込み直す';
+
+  @override
+  String get webToolbarAddressHint => 'URL か検索する言葉';
+
+  @override
+  String get webToolbarShare => '共有';
+
+  @override
+  String get webShareSemantics => 'Web ページの共有';
+
+  @override
+  String get webAppLinkConfirmTitle => 'RASQ で開きますか?';
+
+  @override
+  String webAppLinkConfirmMessage(String url) {
+    return 'このページのリンクが、RASQ の画面を開こうとしています。\n$url';
+  }
+
+  @override
+  String get webAppLinkConfirmOpen => '開く';
+
+  @override
+  String get webAppLinkConfirmCancel => 'やめる';
 }
