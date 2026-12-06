@@ -194,7 +194,7 @@ void main() {
     expect(find.descendant(of: toggle, matching: find.byIcon(Icons.extension_outlined)), findsOneWidget); // OFF(この全画面限り)
     await tester.tap(find.byTooltip('戻る'));
     await tester.pumpAndSettle();
-    // 編集画面(投稿の … → アクションバーを編集)の全画面バーにトグルのタイル → (…) → 削除。
+    // 編集画面(投稿の … → アクションバーを編集)の全画面バーにトグルのタイル → (…) → バーから外す (D-848)。
     await tester.tap(find.byTooltip('メニュー').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('アクションバーを編集'));
@@ -204,7 +204,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(tileMenu);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('削除'));
+    await tester.tap(find.text('バーから外す'));
     await tester.pumpAndSettle();
     expect(find.byKey(ValueKey('actionbar.tile.$toggleId.viewer')), findsNothing);
     expect(c.read(slotActionSettingsProvider(acc.key)).isEnabled(toggleId), isFalse);
@@ -218,8 +218,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('actionbar.plugins.open.viewer')));
     await tester.pumpAndSettle();
-    expect(find.text('QR コード検出'), findsOneWidget);
-    expect(find.textContaining('全画面表示プラグイン(ON / OFF のボタン)'), findsOneWidget);
+    // 入っている側の行(ストアの同梱のサンプル「QR コード検出」も別の行で並ぶ、D-846)。
+    final row = find.byKey(ValueKey('actionbar.plugin.$toggleId'));
+    expect(find.descendant(of: row, matching: find.text('QR コード検出')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.textContaining('全画面表示プラグイン(ON / OFF のボタン)')), findsOneWidget);
     await tester.tap(find.byKey(ValueKey('actionbar.plugin.$toggleId')));
     await tester.pumpAndSettle();
     expect(c.read(slotActionSettingsProvider(acc.key)).isEnabled(toggleId), isTrue);

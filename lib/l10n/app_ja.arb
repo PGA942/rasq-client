@@ -5574,6 +5574,98 @@
   "homeBarMenuMakeList": "アクションリスト化",
   "homeBarMenuHide": "非表示にする",
   "homeBarMenuDelete": "削除",
+  "homeBarMenuRemoveFromBar": "バーから外す",
+  "@homeBarMenuRemoveFromBar": {
+    "description": "アクションバーの編集で、プラグインボタンの (…) メニュー。このバー(このアカウント)だけで無効にする。プラグインは消さない"
+  },
+  "homeBarMenuUninstall": "アンインストール",
+  "@homeBarMenuUninstall": {
+    "description": "アクションバーの編集で、ストアから入れたプラグインのボタンの (…) メニュー。プラグインを端末から消す"
+  },
+  "homeBarCategoryInstalled": "入っているプラグイン",
+  "@homeBarCategoryInstalled": {
+    "description": "アクションバーのプラグイン検索 FOW のカテゴリ。端末に入っているプラグインのボタン"
+  },
+  "homeBarCategoryStore": "ストア",
+  "@homeBarCategoryStore": {
+    "description": "アクションバーのプラグイン検索 FOW のカテゴリ。まだ入れていない、ストアのプラグイン"
+  },
+  "homeBarStoreUnavailable": "ストアにつながりません",
+  "homeBarStoreInstall": "★{rating} · 選ぶとインストール(権限を確認します)",
+  "@homeBarStoreInstall": {
+    "description": "プラグイン検索 FOW のストアの行の 1 行。rating は評価(小数 1 桁)",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBarStoreInstallPaid": "★{rating} · ¥{price} · 選ぶと購入してインストール",
+  "@homeBarStoreInstallPaid": {
+    "description": "プラグイン検索 FOW のストアの有料のプラグインの行の 1 行。price は円(整数)",
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBarStoreInstalledPlaced": "{name} を入れて、ボタンを {count} 個置きました",
+  "@homeBarStoreInstalledPlaced": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBarStoreInstalledNoButton": "{name} を入れました。このバーに置けるボタンはありません",
+  "@homeBarStoreInstalledNoButton": {
+    "description": "ストアから入れたプラグインが、このバー向けのボタンを出していなかったとき",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBarUninstallTitle": "{name} をアンインストールしますか？",
+  "@homeBarUninstallTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBarUninstallMessage": "{name} を端末から削除します。このプラグインのボタンや機能は、ほかのバー・アカウントでも使えなくなります。",
+  "@homeBarUninstallMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBarUninstallOthers": "一緒に消えるボタン: {names}",
+  "@homeBarUninstallOthers": {
+    "description": "names は同じプラグインのほかのボタンの名前を区切りでつないだもの",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBarUninstallConfirm": "アンインストール",
+  "homeBarUninstalled": "{name} をアンインストールしました",
+  "@homeBarUninstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeBarMenuListSettings": "アクションリストの設定",
   "homeBarMenuPinList": "固定リストにする",
   "homeBarAddButton": "ボタンを追加",

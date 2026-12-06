@@ -18,11 +18,14 @@ import '../settings/settings_dsl.dart';
 import '../store/store_providers.dart';
 import '../vc/astell_bar.dart';
 import 'action_bar_config.dart';
+import 'action_bar_plugins.dart';
 import 'action_order_tiles.dart';
 import 'material_icons.dart';
 import 'plugin_actions.dart';
 import 'post_row.dart';
 import '../../l10n/l10n.dart';
+
+export 'action_bar_plugins.dart' show actionBarPluginSearchFowId, actionBarPluginSearchKey, showActionSearchFow;
 
 /// 「アクションバーの編集」FOW (D-208 → D-210、ワイヤーフレーム p.7)。
 ///
@@ -33,9 +36,10 @@ import '../../l10n/l10n.dart';
 /// **押したまま動かす**と: 隙間で並び替え、別のアイコンの上で離すと新規バンドル(設定 FOW へ)、バンドルの上で
 /// 離すとそのバンドルに入って設定 FOW。SNS のボタンも削除できる(強制配置の廃止 D-215、(+) の検索から戻す)。
 /// 宣言されたプラグインボタン / 束ねる閾値は設定 →「SNSプラグイン」→「プラグインボタン」へ移動 (D-210)。
+/// **プラグインの追加 / 削除** (D-846〜D-850、action_bar_plugins.dart): (+) の検索 FOW(ノード検索と同じ部品)にストアの
+/// プラグインも出し、選ぶとストアと同じ確認シートで入れてバーに置く。プラグインボタンの (…) は「バーから外す」と
+/// 「アンインストール」(ストアから入れたものだけ)。
 const actionBarEditFowId = 'actionbar.edit';
-const actionBarPluginSearchFowId = 'actionbar.plugins';
-const actionBarPluginSearchKey = Key('actionbar.plugins.search');
 const actionBarBundleFowId = 'actionbar.bundle';
 const actionBarDetailFowId = 'actionbar.detail';
 
@@ -110,96 +114,7 @@ Future<void> showActionBarEditSheet(WidgetRef ref, {int column = 0, List<ActionB
 bool _astellOnly(List<ActionBarSurface>? surfaces) => surfaces != null && surfaces.isNotEmpty && surfaces.every((s) => s == ActionBarSurface.astell);
 
 // ── 検索 FOW ──────────────────────────────────────────────────────────
-
-/// プラグインボタン / アクションを検索する FOW (D-176 → D-210: 「ノードを検索」に近い作り)。
-/// 登録済みプラグインの `post.action` 宣言と SNS のアクションから選ぶ。戻りは選んだ id(キャンセルは null)。
-Future<String?> showActionSearchFow(WidgetRef ref, {String? title, Set<String> exclude = const {}, bool pluginsOnly = false, String? ownerId, String configKey = '', List<ActionDescriptor>? snsCandidates}) async {
-  final manager = ref.read(overlayManagerProvider);
-  final l10n = appL10n;
-  final fowTitle = title ?? l10n.homeBarSearchPlugins;
-  // 全画面バーの構成 (D-214) なら全画面表示プラグイン(QR コード検出など)のトグルも候補。
-  final plugins = ref.read(pluginActionsForProvider(configKey));
-  // SNS のボタン: 指定があればそれ(バーから外したもの、D-215)。無ければ現在のアカウントの全部(pluginsOnly なら無し)。
-  final sns = snsCandidates ?? (pluginsOnly ? const <ActionDescriptor>[] : (isBuiltinConfigKey(configKey) ? builtinActionsFor(configKey) : (ref.read(sessionForAccountProvider(accountKeyOfConfigKey(configKey)))?.actions ?? const <ActionDescriptor>[])));
-  final query = TextEditingController();
-  const allGenres = '\u0000all';
-  var genre = allGenres;
-  try {
-    return await manager.showFow<String>(
-      id: actionBarPluginSearchFowId,
-      ownerId: ownerId,
-      spec: FowSpec(title: fowTitle, cancelText: l10n.homeCancel, initialHeightFactor: 0.8, maxWidth: 640),
-      semanticsLabel: fowTitle,
-      builder: (ctx, _) => StatefulBuilder(
-        builder: (ctx, setLocal) {
-          final scheme = Theme.of(ctx).colorScheme;
-          final q = query.text.trim().toLowerCase();
-          final rows = <({String id, String label, String subtitle, String genre, IconData icon})>[
-            for (final a in sns)
-              if (!exclude.contains(a.id)) (id: a.id, label: a.label, subtitle: l10n.homeBarSearchSubtitle(isEditorConfigKey(configKey) ? l10n.homeBarBuiltinEditor : isRasqConfigKey(configKey) ? l10n.homeBarRasqActions : configKey == astellBarConfigKey ? l10n.homeBarAstellButtons : l10n.homeBarSnsActions, a.genreTag), genre: a.genreTag, icon: PostRow.iconFor(a.icon, Icons.circle_outlined)),
-            for (final p in plugins)
-              if (!exclude.contains(p.id))
-                (
-                  id: p.id,
-                  label: p.decl.label,
-                  // 手動配置 (契約 v0.14 placement): 宣言だけでは置かれないので、ここで足す。
-                  subtitle: l10n.homeBarSearchSubtitle(p.plugin.manifest.name, isViewerToggleActionId(p.id) ? l10n.homeBarViewerTogglePlugin : isAstellPluginAction(p) ? l10n.homeBarAstellPlugin : l10n.homeBarPluginTags(p.decl.tags.join(' / '))) + (p.isManual ? l10n.homeBarManualPlacement : ''),
-                  genre: p.decl.tags.isEmpty ? 'Plugin' : p.decl.tags.first,
-                  icon: PostRow.iconFor(p.decl.icon, Icons.extension_outlined),
-                ),
-          ];
-          final genres = [allGenres, ...{for (final r in rows) r.genre}];
-          final hits = [
-            for (final r in rows)
-              if ((genre == allGenres || r.genre == genre) && (q.isEmpty || r.label.toLowerCase().contains(q) || r.subtitle.toLowerCase().contains(q))) r,
-          ];
-          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.xs),
-              child: RasqInput(key: actionBarPluginSearchKey, controller: query, hintText: l10n.homeBarSearchHint, onChanged: (_) => setLocal(() {})),
-            ),
-            SizedBox(
-              height: 40,
-              child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page), children: [
-                for (final g in genres)
-                  Padding(
-                    padding: const EdgeInsets.only(right: RasqSpacing.xs),
-                    child: ChoiceChip(key: ValueKey('actionbar.search.genre.${g == allGenres ? 'all' : g}'), label: Text(g == allGenres ? l10n.homeBarAllGenres : g, style: RasqTypography.caption), selected: genre == g, onSelected: (_) => setLocal(() => genre = g)),
-                  ),
-              ]),
-            ),
-            Expanded(
-              child: hits.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(RasqSpacing.page),
-                      child: Text(
-                          rows.isEmpty
-                              ? rasqDetail(
-                                  ctx,
-                                  configKey == astellBarConfigKey ? l10n.homeBarSearchEmptyAstell : l10n.homeBarSearchEmpty,
-                                  isEditorConfigKey(configKey) ? l10n.homeBarSearchEmptyEditorDetail : configKey == astellBarConfigKey ? l10n.homeBarSearchEmptyAstellDetail : configKey.startsWith('viewer:') ? l10n.homeBarSearchEmptyViewerDetail : l10n.homeBarSearchEmptyPostDetail,
-                                )
-                              : l10n.homeBarSearchNoHits, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
-                    )
-                  : ListView(children: [
-                      for (final r in hits)
-                        RasqListTile(
-                          key: ValueKey('actionbar.plugin.${r.id}'),
-                          leading: Icon(r.icon, size: 22, color: scheme.onSurface),
-                          title: r.label,
-                          subtitle: r.subtitle,
-                          onTap: () => manager.close(actionBarPluginSearchFowId, result: r.id),
-                        ),
-                    ]),
-            ),
-          ]);
-        },
-      ),
-    );
-  } finally {
-    query.dispose();
-  }
-}
+// プラグインボタン / アクションの検索 FOW とストアからの追加・アンインストールは action_bar_plugins.dart (D-846〜D-850)。
 
 /// 旧 API 互換 (D-176): プラグインボタンだけを選ぶ。
 Future<PluginAction?> showPluginActionSearchFow(WidgetRef ref, {String? title, String? ownerId}) async {
@@ -434,10 +349,18 @@ Future<void> showActionBundleSettingsFow(WidgetRef ref, {required String configK
                     pluginName: providerOf(id),
                     description: describe(id),
                     onMenu: (rect) async {
-                      final pick = await manager.showDropdown<String>(id: 'actionbar.bundle.member.menu', ownerId: actionBarBundleFowId, anchor: rect, dense: true, items: [RasqDropdownItem(appL10n.homeBarMenuDetail, 'detail'), RasqDropdownItem(appL10n.homeBarBundleRemoveMember, 'remove', destructive: true)]);
+                      final plugin = plugins.where((x) => x.id == id).firstOrNull;
+                      final pick = await manager.showDropdown<String>(id: 'actionbar.bundle.member.menu', ownerId: actionBarBundleFowId, anchor: rect, dense: true, items: [
+                        RasqDropdownItem(appL10n.homeBarMenuDetail, 'detail'),
+                        RasqDropdownItem(appL10n.homeBarBundleRemoveMember, 'remove', destructive: true),
+                        // ストアから入れたプラグインは、ここから端末ごと消せる (D-848)。
+                        if (plugin != null && storePluginIdOf(plugin) != null) RasqDropdownItem(appL10n.homeBarMenuUninstall, 'uninstall', destructive: true),
+                      ]);
                       final a = byId[id];
-                      if (pick == 'detail' && a != null) {
-                        final p = plugins.where((x) => x.id == id).firstOrNull;
+                      if (pick == 'uninstall' && plugin != null) {
+                        await confirmUninstallActionPlugin(ref, plugin, ownerId: actionBarBundleFowId);
+                      } else if (pick == 'detail' && a != null) {
+                        final p = plugin;
                         await showActionDetailFow(ref, action: a, pluginId: p?.plugin.id ?? session?.pluginId ?? '', pluginName: providerOf(id), description: p?.plugin.manifest.description, tags: p?.decl.tags ?? const []);
                       } else if (pick == 'remove') {
                         final ids = [...list.memberIds]..remove(id);
@@ -457,12 +380,21 @@ Future<void> showActionBundleSettingsFow(WidgetRef ref, {required String configK
                 TextButton.icon(
                   key: const ValueKey('actionbar.bundle.search'),
                   onPressed: () async {
-                    final id = await showActionSearchFow(ref, exclude: list.memberIds.toSet(), ownerId: actionBarBundleFowId, configKey: configKey);
-                    if (id == null) return;
-                    if (isPluginActionId(id)) await ref.read(settingsAreaProvider(slotSettingsArea(accountKey)).notifier).set('enabled', {...settings.enabled, id: true});
-                    final order = [...config.order]..remove(id);
+                    final pick = await showActionSearchFow(ref, exclude: list.memberIds.toSet(), ownerId: actionBarBundleFowId, configKey: configKey, store: true);
+                    if (pick == null) return;
+                    // ストアのプラグインなら入れてから、そのボタンを全部このバンドルへ (D-846)。
+                    final ids = await resolveActionSearchPick(ref, pick, configKey: configKey);
+                    if (ids.isEmpty) return;
+                    final settingsStore = ref.read(settingsAreaProvider(slotSettingsArea(accountKey)).notifier);
+                    final enabled = {...ref.read(slotActionSettingsProvider(accountKey)).enabled};
+                    for (final id in ids) {
+                      if (isPluginActionId(id)) enabled[id] = true;
+                    }
+                    await settingsStore.set('enabled', enabled);
+                    final now = ref.read(actionBarConfigProvider(configKey));
+                    final order = [...now.order]..removeWhere(ids.contains);
                     // バーから外していたボタンをバンドルに入れたら戻す (D-215)。
-                    store.set(config.copyWith(order: order, hidden: {...config.hidden}..remove(id), lists: [for (final l in config.lists) l.id == listId ? l.copyWith(memberIds: [...l.memberIds, id]) : l]));
+                    store.set(now.copyWith(order: order, hidden: {...now.hidden}..removeAll(ids), lists: [for (final l in now.lists) l.id == listId ? l.copyWith(memberIds: ActionListDef.uniq([...l.memberIds, ...ids])) : l]));
                   },
                   icon: const Icon(Icons.search, size: 18),
                   label: Text(ctx.l10n.homeBarSearchPlugins),
@@ -732,6 +664,32 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
       await showActionBundleSettingsFow(ref, configKey: configKey, listId: list.id);
     }
 
+    /// (+) で選んだボタンをバーに置く (D-215 / D-846)。外していた SNS のボタンは戻し、プラグインボタンは有効にする。
+    /// 手動配置のボタン(契約 v0.14 placement)は構成に入れて初めて出る。AsTell の下段は最後の 1 つ(入力欄の隣)の手前へ (D-324)。
+    /// ストアから入れた直後は、この build の値が古いので読み直す。
+    Future<void> placeOnBar(List<String> ids) async {
+      final now = ref.read(actionBarConfigProvider(configKey));
+      final enabled = {...ref.read(slotActionSettingsProvider(settingsKey)).enabled};
+      final fresh = ref.read(pluginActionsForProvider(configKey));
+      final unhide = {for (final id in ids) if (now.hidden.contains(id)) id};
+      final plug = [for (final id in ids) if (!unhide.contains(id)) id];
+      for (final id in plug) {
+        enabled[id] = true;
+      }
+      if (plug.isNotEmpty) await settingsStore.set('enabled', enabled);
+      final order = [...orderOf()];
+      var changed = unhide.isNotEmpty;
+      for (final id in plug) {
+        final p = fresh.where((x) => x.id == id).firstOrNull;
+        if (p != null && p.isManual && !order.contains(id) && !now.listedIds.contains(id)) {
+          order.insert(isAstell && order.isNotEmpty ? order.length - 1 : order.length, id);
+          changed = true;
+        }
+      }
+      if (!changed) return;
+      store.set(now.copyWith(hidden: {...now.hidden}..removeAll(unhide), order: plug.isEmpty ? now.order : order, lists: plug.isEmpty ? now.lists : listsWithAuto()));
+    }
+
     Future<void> menuFor(BuildContext ctx, ActionBarEntry e) async {
       final box = ctx.findRenderObject() as RenderBox;
       final rect = box.localToGlobal(Offset.zero) & box.size;
@@ -739,6 +697,7 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
         case SingleActionEntry():
           final a = e.action;
           final isPlugin = isPluginActionId(a.id);
+          final plugin = plugins.where((x) => x.id == a.id).firstOrNull;
           final pick = await manager.showDropdown<String>(
             id: 'actionbar.action.menu',
             ownerId: actionBarEditFowId,
@@ -747,11 +706,15 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
             items: [
               RasqDropdownItem(context.l10n.homeBarMenuDetail, 'detail'),
               RasqDropdownItem(context.l10n.homeBarMenuMakeList, 'bundle'),
-              // AsTell の下段は「非表示」(下の「非表示のボタン」/ (+) から戻す、D-324)。
-              RasqDropdownItem(isAstell ? context.l10n.homeBarMenuHide : context.l10n.homeBarMenuDelete, 'delete', destructive: true),
+              // AsTell の下段は「非表示」(下の「非表示のボタン」/ (+) から戻す、D-324)。プラグインボタンは「バーから外す」
+              // (このバーのこのアカウントだけ。(+) から戻せる)と、ストアから入れたものは「アンインストール」(D-848)。
+              RasqDropdownItem(isAstell ? context.l10n.homeBarMenuHide : isPlugin ? context.l10n.homeBarMenuRemoveFromBar : context.l10n.homeBarMenuDelete, 'delete', destructive: true),
+              if (plugin != null && storePluginIdOf(plugin) != null) RasqDropdownItem(context.l10n.homeBarMenuUninstall, 'uninstall', destructive: true),
             ],
           );
           switch (pick) {
+            case 'uninstall':
+              if (plugin != null) await confirmUninstallActionPlugin(ref, plugin, ownerId: actionBarEditFowId);
             case 'detail':
               final p = plugins.where((x) => x.id == a.id).firstOrNull;
               await showActionDetailFow(ref, action: a, pluginId: p?.plugin.id ?? session?.pluginId ?? '', pluginName: providerOf(a), description: p?.plugin.manifest.description, tags: p?.decl.tags ?? const []);
@@ -893,22 +856,13 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
             size: 28,
             tooltip: isAstell ? context.l10n.homeBarAddButton : context.l10n.homeBarSearchPlugins,
             onPressed: () async {
-              // 候補 = バーから外した SNS のボタン (D-215) + プラグインボタン。
+              // 候補 = バーから外した SNS のボタン (D-215) + バーに無いプラグインボタン + ストアのプラグイン (D-846)。
               final removed = [for (final a in snsActions) if (config.hidden.contains(a.id)) a];
-              final id = await showActionSearchFow(ref, title: isAstell ? context.l10n.homeBarAddButton : context.l10n.homeBarSearchPlugins, pluginsOnly: true, ownerId: actionBarEditFowId, configKey: configKey, snsCandidates: removed);
-              if (id == null) return;
-              if (config.hidden.contains(id)) {
-                store.set(config.copyWith(hidden: {...config.hidden}..remove(id)));
-              } else {
-                await setEnabled(id, true);
-                // 手動配置のボタン(契約 v0.14 placement)は構成に入れて初めて出る。AsTell の下段は最後の 1 つ(入力欄の隣)の手前へ (D-324)。
-                final p = plugins.where((x) => x.id == id).firstOrNull;
-                final order = orderOf();
-                if (p != null && p.isManual && !order.contains(id) && !config.listedIds.contains(id)) {
-                  order.insert(isAstell && order.isNotEmpty ? order.length - 1 : order.length, id);
-                  store.set(config.copyWith(order: order, lists: listsWithAuto()));
-                }
-              }
+              final onBar = {for (final e in entries) ...switch (e) { SingleActionEntry() => [e.action.id], ActionListEntry() => e.list.memberIds }};
+              final pick = await showActionSearchFow(ref, title: isAstell ? context.l10n.homeBarAddButton : context.l10n.homeBarSearchPlugins, pluginsOnly: true, ownerId: actionBarEditFowId, configKey: configKey, snsCandidates: removed, exclude: onBar, store: true);
+              if (pick == null) return;
+              final ids = await resolveActionSearchPick(ref, pick, configKey: configKey);
+              if (ids.isNotEmpty && mounted) await placeOnBar(ids);
             },
           ),
         ),
