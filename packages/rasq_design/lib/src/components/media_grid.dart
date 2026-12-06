@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import '../tokens/colors.dart';
 import '../tokens/sizes.dart';
 import '../tokens/spacing.dart';
 import '../platform/media_policy.dart';
+import '../platform/low_resource.dart';
 import '../platform/media_image.dart';
 import '../l10n/design_l10n.dart';
 import 'blurred_image.dart';
@@ -290,9 +292,10 @@ class _MediaTile extends StatelessWidget {
       // 隠しているあいだは、最初の 1 コマを縮めたぼけた絵だけ (D-648。動く GIF は復号時の縮小が効かないので、縮小の指定だけに頼らない)。
       MediaType.image || MediaType.gif || MediaType.video when hidden => RasqBlurredImage(url: thumb),
       // タイルの幅の 2 倍でデコードする(D-550)。覆って敷くので、横長の絵(16:9 まで)でも高さが足りるように 2 倍にする。
+      // 低リソースモード (D-827) で絵の大きさが分かれば、タイルを覆うぶんだけ([rasqMediaCoverWidth])。
       MediaType.image || MediaType.gif || MediaType.video => LayoutBuilder(
           builder: (context, c) => Image(
-            image: rasqMediaImage(context, thumb, decodeWidth: c.hasBoundedWidth ? c.maxWidth * 2 : null),
+            image: rasqMediaImage(context, thumb, decodeWidth: rasqMediaCoverWidth(item, c, low: RasqLowResourceScope.of(context))),
             fit: BoxFit.cover,
             filterQuality: FilterQuality.low,
             errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant)),
@@ -434,4 +437,16 @@ class _Chip extends StatelessWidget {
         decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(4)),
         child: Text(label, style: const TextStyle(color: RasqColors.white, fontSize: 11, fontWeight: FontWeight.w700)),
       );
+}
+
+/// タイル([c])を覆って敷く絵をデコードする幅(論理ピクセル、null = 縮めない)。ふだんはタイルの幅の 2 倍 (D-550)。
+/// 低リソースモード (D-827) で絵の大きさ([MediaItem.width] / [MediaItem.height])が分かれば、覆うのにちょうどの幅
+/// (横長の絵は高さで決まる)。元より大きくは広げない([ResizeImage] は既定で拡大しない)。
+double? rasqMediaCoverWidth(MediaItem item, BoxConstraints c, {required bool low}) {
+  if (!c.hasBoundedWidth) return null;
+  final iw = item.width, ih = item.height;
+  if (low && iw != null && ih != null && iw > 0 && ih > 0 && c.hasBoundedHeight) {
+    return iw * math.max(c.maxWidth / iw, c.maxHeight / ih);
+  }
+  return c.maxWidth * 2;
 }

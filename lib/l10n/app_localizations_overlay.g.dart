@@ -4605,6 +4605,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceMfmSpeedSubtitle': [],
     'settingsPagesAppearanceMfmSpeedTitle': [],
     'settingsPagesAppearanceMfmTitle': [],
+    'settingsPagesAppearanceMotionLowResourceDetail': [],
+    'settingsPagesAppearanceMotionLowResourceSection': [],
+    'settingsPagesAppearanceMotionLowResourceSubtitle': [],
+    'settingsPagesAppearanceMotionLowResourceTitle': [],
     'settingsPagesAppearanceMotionReduceMotionDetail': [],
     'settingsPagesAppearanceMotionReduceMotionSubtitle': [],
     'settingsPagesAppearanceMotionReduceMotionTitle': [],
@@ -20463,6 +20467,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceMfmTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMfmTitle') ?? base.settingsPagesAppearanceMfmTitle;
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionLowResourceDetail') ?? base.settingsPagesAppearanceMotionLowResourceDetail;
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceSection => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionLowResourceSection') ?? base.settingsPagesAppearanceMotionLowResourceSection;
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionLowResourceSubtitle') ?? base.settingsPagesAppearanceMotionLowResourceSubtitle;
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionLowResourceTitle') ?? base.settingsPagesAppearanceMotionLowResourceTitle;
 
   @override
   String get settingsPagesAppearanceMotionReduceMotionDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionReduceMotionDetail') ?? base.settingsPagesAppearanceMotionReduceMotionDetail;
