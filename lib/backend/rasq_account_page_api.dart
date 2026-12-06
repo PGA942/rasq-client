@@ -183,6 +183,8 @@ class RasqPostImage {
         url: url,
         sensitive: sensitive,
         fileName: type == 'audio' ? appL10n.backendAudioFileName : null,
+        // ファイル名に拡張子が無いので、音声だと分かるように (D-841)。
+        mimeType: type == 'audio' ? 'audio/*' : null,
         width: width == 0 ? null : width,
         height: height == 0 ? null : height,
       );

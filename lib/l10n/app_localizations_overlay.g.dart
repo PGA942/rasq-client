@@ -1784,6 +1784,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'loginWithMastodon': [],
     'loginWithMisskey': [],
     'loginWithMixi2': [],
+    'mediaAudioFowTitle': [],
+    'mediaAudioOpenPost': [],
     'mediaAudioVideoUnsupported': [],
     'mediaColorBlack': [],
     'mediaColorBlue': [],
@@ -1799,6 +1801,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'mediaColorSkyBlue': [],
     'mediaColorWhite': [],
     'mediaColorYellow': [],
+    'mediaCsvDelimiterComma': [],
+    'mediaCsvDelimiterTab': [],
+    'mediaCsvRows': ['count'],
+    'mediaCsvTruncated': ['count'],
+    'mediaFileEmpty': [],
+    'mediaFileLoadFailed': ['error'],
+    'mediaFileRetry': [],
+    'mediaPdfNext': [],
+    'mediaPdfPassword': [],
+    'mediaPdfPrev': [],
     'mediaPluginAsking': [],
     'mediaPluginDecodeFailed': [],
     'mediaPluginFailed': ['reason'],
@@ -11958,6 +11970,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get loginWithMixi2 => RasqLangOverride.text(localeName, domain, 'loginWithMixi2') ?? base.loginWithMixi2;
 
   @override
+  String get mediaAudioFowTitle => RasqLangOverride.text(localeName, domain, 'mediaAudioFowTitle') ?? base.mediaAudioFowTitle;
+
+  @override
+  String get mediaAudioOpenPost => RasqLangOverride.text(localeName, domain, 'mediaAudioOpenPost') ?? base.mediaAudioOpenPost;
+
+  @override
   String get mediaAudioVideoUnsupported => RasqLangOverride.text(localeName, domain, 'mediaAudioVideoUnsupported') ?? base.mediaAudioVideoUnsupported;
 
   @override
@@ -12001,6 +12019,36 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get mediaColorYellow => RasqLangOverride.text(localeName, domain, 'mediaColorYellow') ?? base.mediaColorYellow;
+
+  @override
+  String get mediaCsvDelimiterComma => RasqLangOverride.text(localeName, domain, 'mediaCsvDelimiterComma') ?? base.mediaCsvDelimiterComma;
+
+  @override
+  String get mediaCsvDelimiterTab => RasqLangOverride.text(localeName, domain, 'mediaCsvDelimiterTab') ?? base.mediaCsvDelimiterTab;
+
+  @override
+  String mediaCsvRows(int count) => RasqLangOverride.text(localeName, domain, 'mediaCsvRows', {'count': count}) ?? base.mediaCsvRows(count);
+
+  @override
+  String mediaCsvTruncated(int count) => RasqLangOverride.text(localeName, domain, 'mediaCsvTruncated', {'count': count}) ?? base.mediaCsvTruncated(count);
+
+  @override
+  String get mediaFileEmpty => RasqLangOverride.text(localeName, domain, 'mediaFileEmpty') ?? base.mediaFileEmpty;
+
+  @override
+  String mediaFileLoadFailed(String error) => RasqLangOverride.text(localeName, domain, 'mediaFileLoadFailed', {'error': error}) ?? base.mediaFileLoadFailed(error);
+
+  @override
+  String get mediaFileRetry => RasqLangOverride.text(localeName, domain, 'mediaFileRetry') ?? base.mediaFileRetry;
+
+  @override
+  String get mediaPdfNext => RasqLangOverride.text(localeName, domain, 'mediaPdfNext') ?? base.mediaPdfNext;
+
+  @override
+  String get mediaPdfPassword => RasqLangOverride.text(localeName, domain, 'mediaPdfPassword') ?? base.mediaPdfPassword;
+
+  @override
+  String get mediaPdfPrev => RasqLangOverride.text(localeName, domain, 'mediaPdfPrev') ?? base.mediaPdfPrev;
 
   @override
   String get mediaPluginAsking => RasqLangOverride.text(localeName, domain, 'mediaPluginAsking') ?? base.mediaPluginAsking;

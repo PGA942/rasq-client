@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../app/providers.dart';
 
 import '../../app/fow_menu.dart';
+import 'audio_bar.dart' show PlaybackSource;
 import 'native_video_pip.dart';
 
 /// 動画の再生 (D-201): 1 本の動画のセッション(video_player のコントローラー + 状態)。
@@ -32,7 +33,7 @@ class VideoPrefs {
 const videoFallbackMaxBytes = 256 * 1024 * 1024;
 const videoFallbackTimeout = Duration(minutes: 3);
 
-class VideoSession extends ChangeNotifier {
+class VideoSession extends ChangeNotifier implements PlaybackSource {
   VideoSession(this.item, {this.autoplay = false, this.startAt}) {
     _init();
   }
@@ -42,7 +43,9 @@ class VideoSession extends ChangeNotifier {
   /// 開始位置(PiP へ移るときに再生位置を引き継ぐ、D-204)。
   final Duration? startAt;
   VideoPlayerController? controller;
+  @override
   String? error;
+  @override
   bool ready = false;
   double speed = 1;
   bool _disposed = false;
@@ -109,8 +112,11 @@ class VideoSession extends ChangeNotifier {
     }
   }
 
+  @override
   bool get playing => controller?.value.isPlaying ?? false;
+  @override
   Duration get position => controller?.value.position ?? Duration.zero;
+  @override
   Duration get duration => controller?.value.duration ?? Duration.zero;
 
   /// ホストが止めている(全画面表示プラグインの起動中、D-202)。true にすると一時停止し、自動再生もしない。
@@ -122,6 +128,7 @@ class VideoSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
   Future<void> toggle() async {
     final c = controller;
     if (c == null || !ready) return;
@@ -150,6 +157,7 @@ class VideoSession extends ChangeNotifier {
     await c.seekTo(to);
   }
 
+  @override
   Future<void> seekTo(Duration d) async {
     if (ready) await controller?.seekTo(d);
   }

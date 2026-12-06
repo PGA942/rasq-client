@@ -23,7 +23,6 @@ import '../../l10n/l10n.dart';
 enum PostMotion { none, video, audio, animated }
 
 const _animatedMfm = {'shake', 'spin', 'jump', 'bounce', 'rainbow', 'twitch', 'jelly', 'tada'};
-const _audioExt = {'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac'};
 
 /// 動画の長さの上限(元の動画 / 音声が長くても、ここまで)。
 const postVideoMaxDuration = Duration(seconds: 60);
@@ -32,12 +31,8 @@ const postVideoMaxDuration = Duration(seconds: 60);
 const postAnimatedDuration = Duration(seconds: 4);
 const postAnimatedFps = 12;
 
-bool isAudioMedia(MediaItem m) {
-  if (m.type != MediaType.file) return false;
-  final name = (m.fileName ?? (m.url.pathSegments.isEmpty ? '' : m.url.pathSegments.last)).toLowerCase();
-  final dot = name.lastIndexOf('.');
-  return dot >= 0 && _audioExt.contains(name.substring(dot + 1));
-}
+/// 音声の添付か。D-841 から判定は [MediaFileKindOf.fileKind](MIME タイプ → 拡張子)にまとめた。
+bool isAudioMedia(MediaItem m) => m.fileKind == MediaFileKind.audio;
 
 /// 本文に動く MFM(`$[spin …]` など)があるか。
 bool hasAnimatedMfm(String body) {

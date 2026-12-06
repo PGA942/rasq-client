@@ -72,6 +72,7 @@ abstract final class SnsWire {
         'fileName': ?m.fileName,
         'width': ?m.width,
         'height': ?m.height,
+        'mimeType': ?m.mimeType,
       };
 
   static MediaItem mediaFrom(Map<String, Object?> j) => MediaItem(
@@ -84,6 +85,7 @@ abstract final class SnsWire {
         fileName: j['fileName'] as String?,
         width: (j['width'] as num?)?.toInt(),
         height: (j['height'] as num?)?.toInt(),
+        mimeType: j['mimeType'] as String?,
       );
 
   static Map<String, Object?> poll(Poll p) => {

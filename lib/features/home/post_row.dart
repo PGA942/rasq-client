@@ -29,7 +29,7 @@ import 'reaction_mode.dart';
 import 'timeline_providers.dart';
 import '../post/post_menu.dart';
 import '../media/media_reveal.dart';
-import '../media/video_player.dart';
+import '../media/audio_bar.dart' show playMediaInline;
 import '../post/open_link.dart' show openLinkFromPost;
 import '../post/share_fow.dart';
 import '../plugins/slot_plugins.dart';
@@ -474,7 +474,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       threadBelowDashed: widget.threadBelowDashed,
       content: content,
       // 端末の中の閲覧注意の判定 (D-697): スクロールが止まったら。
-      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => showVideoFow(ref, mediaItems[i], post: post, column: fowColumnOf(context)))) : null,
+      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => playMediaInline(ref, mediaItems[i], post: post, column: fowColumnOf(context)))) : null,
       poll: !collapsible && !hasCw && post.poll != null ? PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: widget.shareEnd == null) : null,
       quote: !collapsible && !hasCw && post.quote != null ? (widget.compactQuote ? InlinePostFrame(post: post.quote!) : quoteTile(context, post.quote!, emojis: emojis, safety: safety)) : null,
       actionBar: widget.actionBarAbove != null ? null : displayedBar,

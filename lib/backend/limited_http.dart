@@ -32,6 +32,45 @@ Future<LimitedResponse> getLimited(Uri url, {required int maxBytes, required Dur
   return LimitedResponse(status, headers, builder.takeBytes());
 }
 
+/// 本文の**先頭** [maxBytes] バイトだけを読む GET (D-843、CSV の表示)。[getLimited] と違い、長い本文でも断らず、そこで読むのを
+/// やめて通信を切り、`truncated = true` で読んだぶんを返す(大きいファイルの頭だけを見せる)。期限 / 取り消し / 200 以外は
+/// [getLimited] と同じ。
+Future<({LimitedResponse response, bool truncated})> getLimitedHead(Uri url, {required int maxBytes, required Duration timeout, http.Client? client, bool Function()? cancelled}) async {
+  final builder = BytesBuilder(copy: false);
+  var truncated = false;
+  int status;
+  Map<String, String> headers;
+  try {
+    (status, headers) = await _streamLimited(
+      url,
+      // 上限はここでは数えない(下の onChunk が頭で止める)。Content-Length が大きくても読み始める。
+      maxBytes: 1 << 52,
+      timeout: timeout,
+      client: client,
+      cancelled: cancelled,
+      onChunk: (chunk) {
+        final room = maxBytes - builder.length;
+        if (chunk.length > room) {
+          builder.add(chunk.sublist(0, room));
+          throw _HeadFull(200, const {});
+        }
+        builder.add(chunk);
+      },
+    );
+  } on _HeadFull catch (e) {
+    truncated = true;
+    (status, headers) = (e.status, e.headers);
+  }
+  return (response: LimitedResponse(status, headers, builder.takeBytes()), truncated: truncated);
+}
+
+/// [getLimitedHead] の頭が埋まった(読むのをやめる合図。外へは出ない)。
+class _HeadFull implements Exception {
+  const _HeadFull(this.status, this.headers);
+  final int status;
+  final Map<String, String> headers;
+}
+
 /// [getLimited] と同じ上限 / 期限 / 取り消しで、本文を [file] へ順に書く(メモリに貯めない。#6 / #21)。
 /// 200 でない / 上限を超えた / 期限切れ / 取り消し / 書けない、のどれでも途中のファイルを消して投げる。戻り = [file]。
 Future<File> getLimitedToFile(Uri url, File file, {required int maxBytes, required Duration timeout, http.Client? client, bool Function()? cancelled}) async {

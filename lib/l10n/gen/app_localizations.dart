@@ -11309,6 +11309,78 @@ abstract class AppLocalizations {
   /// **'前回の書き出し: {timings}。\n波形を描く大きさ(出力はいつも 2560×1440)。左の絵と文字は別の 1 枚で、いつも細かく描きます。書き出しの時間はほぼ フレーム数 × 描く大きさ で決まります(fps を下げるのも効きます)。背景の動画を使うと遅くなります。'**
   String mediaVizExportDetailWithLast(String timings);
 
+  /// 音声の添付をその場で再生する窓(FOW)の見出し(ファイル名が無いとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'音声'**
+  String get mediaAudioFowTitle;
+
+  /// 音声の窓の、元の投稿を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿を開く'**
+  String get mediaAudioOpenPost;
+
+  /// CSV / PDF の添付を全画面で開こうとして読めなかったときの表示。error はエラーの中身(英語のことがある)
+  ///
+  /// In ja, this message translates to:
+  /// **'読み込めませんでした: {error}'**
+  String mediaFileLoadFailed(String error);
+
+  /// 読み込めなかった CSV / PDF を読み直すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度読み込む'**
+  String get mediaFileRetry;
+
+  /// CSV / PDF の添付が空だったときの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'中身がありません'**
+  String get mediaFileEmpty;
+
+  /// CSV の表の上の情報。区切りがカンマ(,)だった
+  ///
+  /// In ja, this message translates to:
+  /// **'カンマ区切り'**
+  String get mediaCsvDelimiterComma;
+
+  /// CSV の表の上の情報。区切りがタブだった
+  ///
+  /// In ja, this message translates to:
+  /// **'タブ区切り'**
+  String get mediaCsvDelimiterTab;
+
+  /// CSV の表の上の情報。見出しを除いた行の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count} 行}}'**
+  String mediaCsvRows(int count);
+
+  /// 大きい CSV の先頭だけを表にしたときの注意。count は見出しを含めた行の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{先頭の {count} 行だけを表示しています}}'**
+  String mediaCsvTruncated(int count);
+
+  /// PDF の全画面表示の、前のページへのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'前のページ'**
+  String get mediaPdfPrev;
+
+  /// PDF の全画面表示の、次のページへのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'次のページ'**
+  String get mediaPdfNext;
+
+  /// PDF にパスワードがかかっていて開けなかったときの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'パスワードのかかった PDF は表示できません'**
+  String get mediaPdfPassword;
+
   /// ノードのジャンル(パレットの絞り込み・タイルの副題)。
   ///
   /// In ja, this message translates to:
