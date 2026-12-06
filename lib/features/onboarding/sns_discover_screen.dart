@@ -38,6 +38,7 @@ import 'onboarding_feed.dart' show OnboardingFeedCard;
 import 'showcase_genres.dart' show showcaseEligible;
 import 'page_search.dart' show PageRegion;
 import 'discover_history.dart';
+import 'onboarding_personalize_screen.dart' show DiscoverGenresSection;
 import 'discover_image_crop.dart';
 import 'onboarding_previews.dart' show signupFromList;
 import 'page_search_screen.dart';
@@ -206,6 +207,8 @@ class SnsDiscoverScreen extends ConsumerWidget {
               SnsServiceButton(key: const ValueKey('discover.ask'), leading: const RaiIcon(size: 28), label: l10n.onboardingDiscoverAskTitle, onTap: raiOk ? () => context.push(Routes.snsDiscoverAsk) : null),
               // 保護者が RAi を止めているときは、押せない理由をボタンの下に。
               if (!raiOk) Text(l10n.onboardingDiscoverRaiBlocked, key: const ValueKey('discover.ask.blockedNote'), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant), textAlign: TextAlign.center),
+              // 好きなジャンル (D-834): 探す履歴が無ければ選ぶ / 選んだジャンルから探す。
+              const DiscoverGenresSection(),
               const SizedBox(height: RasqSpacing.lg),
             ]),
           ),

@@ -13,6 +13,7 @@ import '../../app/router.dart';
 import '../../backend/orgate_client.dart' show orgateClientProvider;
 import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../session/session_storage.dart' show SessionStorage;
+import 'onboarding_personalize.dart';
 import 'rasq_account_nudge.dart' show rasqAccountNudgeProvider;
 
 /// RASQ の機能の紹介(初回のツアー、D-471)。
@@ -238,14 +239,28 @@ class _FeatureTourListenerState extends ConsumerState<FeatureTourListener> {
     // 自分から出すことがなければ、RASQ アカウントの印は読みに行かない(前の版を見た人だけ版を比べる)。
     if (!device.pending && device.seen == 0) return;
     _busy = true;
+    var retry = false;
     try {
       final accountSeen = await ref.read(featureTourProvider.notifier).accountSeen();
       if (!mounted || _held || !featureTourShouldShow(device, accountSeen: accountSeen)) return;
       final router = ref.read(routerProvider);
-      if (router.routerDelegate.currentConfiguration.uri.path == Routes.featureTour) return;
+      final here = router.routerDelegate.currentConfiguration.uri.path;
+      if (here == Routes.featureTour || here == Routes.onboardingPersonalize) return;
+      // ログインのあとのオンボーディング (D-831〜D-835): 入れてから最初のログインのあと、ツアーの前に 1 度だけ。閉じたらツアーへ。
+      final storage = ref.read(sessionStorageProvider);
+      if (device.pending && ref.read(onboardingPersonalizeEnabledProvider) && !await onboardingPersonalizeShown(storage)) {
+        await router.push(Routes.onboardingPersonalize);
+        if (!mounted || _held) return;
+        // 開く前に積み直し(`go`)で消えた: 印が無いので、次のフレームでもう一度。
+        if (!await onboardingPersonalizeShown(storage)) {
+          retry = true;
+          return;
+        }
+      }
       await router.push(featureTourLocation(skip: featureTourCanSkip(device, accountSeen: accountSeen)));
     } finally {
       _busy = false;
+      if (retry && mounted) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_maybeShow()));
     }
   }
 

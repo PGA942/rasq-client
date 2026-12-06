@@ -11412,6 +11412,54 @@
       }
     }
   },
+  "onboardingPersonalizeAntiCarryTitle": "Anti-Carry Mode を有効にしますか?",
+  "onboardingPersonalizeAntiCarryDescription": "ログインした SNS アカウントごとに選べます",
+  "onboardingPersonalizeAntiCarryExplain": "Misskey の大きなサーバーに特有の定型の大喜利や、初心者を持ち上げる bot の投稿を、タイムライン・検索・通知から外します。慣れてきたら少しずつ弱くなります。",
+  "onboardingPersonalizeAntiCarryAccounts": "アカウント",
+  "onboardingPersonalizeAntiCarryOnServer": "この文化が多いサーバーです(おすすめ: 有効)",
+  "onboardingPersonalizeAntiCarryOtherServer": "対象のサーバーではありません(有効にすると同じ決まりで外します)",
+  "onboardingPersonalizeAntiCarryLevel": "強さ",
+  "onboardingPersonalizeAntiCarryLevelWeak": "弱",
+  "onboardingPersonalizeAntiCarryLevelMedium": "中",
+  "onboardingPersonalizeAntiCarryLevelStrong": "強",
+  "onboardingPersonalizeAntiCarryLater": "あとから 設定 → SNSプラグイン → AntiCarryMode で変えられます(段階はアカウントをまたいで 1 つ)。",
+  "onboardingPersonalizeGenresTitle": "好きなジャンルを選択",
+  "onboardingPersonalizeGenresDescription": "選んだジャンルを、おすすめと「SNS サービスを探す」に生かします。この端末の中だけに残ります。",
+  "onboardingPersonalizeCommunitiesTitle": "おすすめのコミュニティ",
+  "onboardingPersonalizeCommunitiesDescription": "ログインしたサーバーでいま話題のハッシュタグです(検索の CDN から)。押すとタグのページを開きます。",
+  "onboardingPersonalizeCommunitiesEmpty": "いまはおすすめのコミュニティが見つかりませんでした。",
+  "onboardingPersonalizeCommunitiesPeople": "{count, plural, other{{count} 人が話題に}}",
+  "@onboardingPersonalizeCommunitiesPeople": {
+    "description": "おすすめのコミュニティのタイル。そのハッシュタグで投稿している人の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPersonalizeCommunitiesGenre": "好きなジャンル: {genre}",
+  "@onboardingPersonalizeCommunitiesGenre": {
+    "description": "おすすめのコミュニティのタイル。当たった好きなジャンルの名前",
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPersonalizeSkip": "スキップ",
+  "onboardingPersonalizeNext": "次へ",
+  "onboardingPersonalizeDone": "はじめる",
+  "onboardingPersonalizeDiscoverByGenre": "好きなジャンルから探す",
+  "onboardingPersonalizeDiscoverGenresCaption": "まだ探した履歴がありません。好きなジャンルを選ぶと、その名前で人を探せます。",
+  "onboardingPersonalizeDiscoverGenresSearch": "選んだジャンルで人を探す",
+  "onboardingPersonalizeTourDemoName": "さくら",
+  "@onboardingPersonalizeTourDemoName": {
+    "description": "機能の紹介の絵の、見本の投稿の名前(架空の人)"
+  },
+  "onboardingPersonalizeTourDemoBody": "代々木公園の桜が満開でした 🌸",
+  "@onboardingPersonalizeTourDemoBody": {
+    "description": "機能の紹介の絵の、見本の投稿の本文(桜の写真に添える)"
+  },
   "onboardingQrTitle": "友だちの QR から探す",
   "onboardingQrSubtitle": "RASQ アカウントの QR を撮るか、画像から読みます",
   "onboardingQrIntro": "友だちの RASQ アカウントの QR を読んで、その人を探します。QR はこの端末の中で読み、画像はどこにも送りません。",

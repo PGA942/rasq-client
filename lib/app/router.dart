@@ -89,6 +89,7 @@ import '../features/onboarding/sns_discover_screen.dart';
 import '../features/onboarding/screen_glimpse.dart' show isValidGlimpseId;
 import '../features/onboarding/rasq_register_screen.dart';
 import '../features/onboarding/feature_tour_screen.dart';
+import '../features/onboarding/onboarding_personalize_screen.dart';
 import '../features/store/installed_plugins_screen.dart';
 import '../features/store/plugin_page_screen.dart';
 import '../features/store/review_timeline_screen.dart';
@@ -155,6 +156,10 @@ abstract final class Routes {
   /// RASQ の機能の紹介 (D-471): 入れてから最初のログインのあと / 設定・RAi から。`?skip=1` = 見たことがある(「スキップ」を出す)、
   /// `?again=1` = 設定 / RAi から開いた。
   static const featureTour = '/tour';
+
+  /// ログインのあとのオンボーディング (D-831〜D-835): Anti-Carry Mode / 好きなジャンル / おすすめのコミュニティ。入れてから
+  /// 最初のログインのあと、機能の紹介の前に 1 度だけ([FeatureTourListener] が開く)。
+  static const onboardingPersonalize = '/onboarding-personalize';
 
   /// SNS サービスを探す画面 (D-414): 画像・コンテンツ / 人 / エクスポート(準備中)/ RAi に聞く。オンボーディング中も開ける。
   static const snsDiscover = '/sns-discover';
@@ -736,6 +741,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: 'account/:handle', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!)),
             GoRoute(path: 'ask', parentNavigatorKey: appNavigatorKey, builder: (_, s) => DiscoverAskScreen(initialText: s.uri.queryParameters['q'])),
           ]),
+          // ログインのあとのオンボーディング (D-831〜D-835)。
+          GoRoute(path: Routes.onboardingPersonalize, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const OnboardingPersonalizeScreen()),
           // RASQ の機能の紹介 (D-471)。
           GoRoute(
               path: Routes.featureTour,
