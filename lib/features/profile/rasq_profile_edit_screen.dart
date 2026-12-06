@@ -143,7 +143,10 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
     if (client != null) {
       try {
         sealed = await hasSealedPrivateProfile(client);
-      } on OrgateException catch (_) {}
+      } catch (e) {
+        // 読めなくても編集はできる(この端末の控えで出す)。古い Central(口が無い)や偽のサーバーの形違いもここ。
+        debugPrint('private profile: could not read the sealed state: $e');
+      }
     }
     if (!mounted) return;
     setState(() {

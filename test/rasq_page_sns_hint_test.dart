@@ -100,7 +100,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RasqProfileEditScreen), findsOneWidget);
     // 預けるスイッチ(S-027)がある画面。分けるモードでなければ、1 つにまとめたスイッチ (D-618)。
-    expect(find.text('この SNS の鍵を RASQ で使う', skipOffstage: false), findsOneWidget);
+    // 非公開欄 (D-823) の分だけ下がったので、見えるところまで送ってから探す(リストは見えない所を作らない)。
+    final sw = find.text('この SNS の鍵を RASQ で使う', skipOffstage: false);
+    await tester.scrollUntilVisible(sw, 200, scrollable: find.descendant(of: find.byType(RasqProfileEditScreen), matching: find.byType(Scrollable)).first);
+    expect(sw, findsOneWidget);
   });
 
   testWidgets('自分のページ: SNS の投稿が出ていれば、案内は出さない', (tester) async {
