@@ -17474,6 +17474,162 @@ abstract class AppLocalizations {
   /// **'画像 {count} 枚は、言葉にできませんでした(混み合っているか、読み取れませんでした)'**
   String onboardingPageSearchImagesFailed(int count);
 
+  /// No description provided for @onboardingPersonalizeAntiCarryTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Anti-Carry Mode を有効にしますか?'**
+  String get onboardingPersonalizeAntiCarryTitle;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインした SNS アカウントごとに選べます'**
+  String get onboardingPersonalizeAntiCarryDescription;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryExplain.
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey の大きなサーバーに特有の定型の大喜利や、初心者を持ち上げる bot の投稿を、タイムライン・検索・通知から外します。慣れてきたら少しずつ弱くなります。'**
+  String get onboardingPersonalizeAntiCarryExplain;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryAccounts.
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウント'**
+  String get onboardingPersonalizeAntiCarryAccounts;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryOnServer.
+  ///
+  /// In ja, this message translates to:
+  /// **'この文化が多いサーバーです(おすすめ: 有効)'**
+  String get onboardingPersonalizeAntiCarryOnServer;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryOtherServer.
+  ///
+  /// In ja, this message translates to:
+  /// **'対象のサーバーではありません(有効にすると同じ決まりで外します)'**
+  String get onboardingPersonalizeAntiCarryOtherServer;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLevel.
+  ///
+  /// In ja, this message translates to:
+  /// **'強さ'**
+  String get onboardingPersonalizeAntiCarryLevel;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLevelWeak.
+  ///
+  /// In ja, this message translates to:
+  /// **'弱'**
+  String get onboardingPersonalizeAntiCarryLevelWeak;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLevelMedium.
+  ///
+  /// In ja, this message translates to:
+  /// **'中'**
+  String get onboardingPersonalizeAntiCarryLevelMedium;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLevelStrong.
+  ///
+  /// In ja, this message translates to:
+  /// **'強'**
+  String get onboardingPersonalizeAntiCarryLevelStrong;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLater.
+  ///
+  /// In ja, this message translates to:
+  /// **'あとから 設定 → SNSプラグイン → AntiCarryMode で変えられます(段階はアカウントをまたいで 1 つ)。'**
+  String get onboardingPersonalizeAntiCarryLater;
+
+  /// No description provided for @onboardingPersonalizeGenresTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'好きなジャンルを選択'**
+  String get onboardingPersonalizeGenresTitle;
+
+  /// No description provided for @onboardingPersonalizeGenresDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだジャンルを、おすすめと「SNS サービスを探す」に生かします。この端末の中だけに残ります。'**
+  String get onboardingPersonalizeGenresDescription;
+
+  /// No description provided for @onboardingPersonalizeCommunitiesTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'おすすめのコミュニティ'**
+  String get onboardingPersonalizeCommunitiesTitle;
+
+  /// No description provided for @onboardingPersonalizeCommunitiesDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインしたサーバーでいま話題のハッシュタグです(検索の CDN から)。押すとタグのページを開きます。'**
+  String get onboardingPersonalizeCommunitiesDescription;
+
+  /// No description provided for @onboardingPersonalizeCommunitiesEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'いまはおすすめのコミュニティが見つかりませんでした。'**
+  String get onboardingPersonalizeCommunitiesEmpty;
+
+  /// おすすめのコミュニティのタイル。そのハッシュタグで投稿している人の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count} 人が話題に}}'**
+  String onboardingPersonalizeCommunitiesPeople(int count);
+
+  /// おすすめのコミュニティのタイル。当たった好きなジャンルの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'好きなジャンル: {genre}'**
+  String onboardingPersonalizeCommunitiesGenre(String genre);
+
+  /// No description provided for @onboardingPersonalizeSkip.
+  ///
+  /// In ja, this message translates to:
+  /// **'スキップ'**
+  String get onboardingPersonalizeSkip;
+
+  /// No description provided for @onboardingPersonalizeNext.
+  ///
+  /// In ja, this message translates to:
+  /// **'次へ'**
+  String get onboardingPersonalizeNext;
+
+  /// No description provided for @onboardingPersonalizeDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめる'**
+  String get onboardingPersonalizeDone;
+
+  /// No description provided for @onboardingPersonalizeDiscoverByGenre.
+  ///
+  /// In ja, this message translates to:
+  /// **'好きなジャンルから探す'**
+  String get onboardingPersonalizeDiscoverByGenre;
+
+  /// No description provided for @onboardingPersonalizeDiscoverGenresCaption.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ探した履歴がありません。好きなジャンルを選ぶと、その名前で人を探せます。'**
+  String get onboardingPersonalizeDiscoverGenresCaption;
+
+  /// No description provided for @onboardingPersonalizeDiscoverGenresSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだジャンルで人を探す'**
+  String get onboardingPersonalizeDiscoverGenresSearch;
+
+  /// 機能の紹介の絵の、見本の投稿の名前(架空の人)
+  ///
+  /// In ja, this message translates to:
+  /// **'さくら'**
+  String get onboardingPersonalizeTourDemoName;
+
+  /// 機能の紹介の絵の、見本の投稿の本文(桜の写真に添える)
+  ///
+  /// In ja, this message translates to:
+  /// **'代々木公園の桜が満開でした 🌸'**
+  String get onboardingPersonalizeTourDemoBody;
+
   /// No description provided for @onboardingQrTitle.
   ///
   /// In ja, this message translates to:

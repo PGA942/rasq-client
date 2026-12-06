@@ -2997,6 +2997,54 @@
   "onboardingPageSearchUsersHeading": "RASQ users",
   "onboardingPageSearchPostsHeading": "RASQ posts",
   "onboardingPageSearchImagesFailed": "{count} image(s) couldn't be turned into words (the server is busy or couldn't read them)",
+  "onboardingPersonalizeAntiCarryTitle": "Turn on Anti-Carry Mode?",
+  "onboardingPersonalizeAntiCarryDescription": "Choose for each social account you signed in with",
+  "onboardingPersonalizeAntiCarryExplain": "Hides the in-joke formats common on large Misskey servers and posts from bots that cheer on newcomers, in timelines, search and notifications. It gradually eases off as you settle in.",
+  "onboardingPersonalizeAntiCarryAccounts": "Accounts",
+  "onboardingPersonalizeAntiCarryOnServer": "This server has a lot of this culture (recommended: on)",
+  "onboardingPersonalizeAntiCarryOtherServer": "Not one of the target servers (turning it on applies the same rules)",
+  "onboardingPersonalizeAntiCarryLevel": "Strength",
+  "onboardingPersonalizeAntiCarryLevelWeak": "Light",
+  "onboardingPersonalizeAntiCarryLevelMedium": "Medium",
+  "onboardingPersonalizeAntiCarryLevelStrong": "Strong",
+  "onboardingPersonalizeAntiCarryLater": "You can change this later in Settings → SNS plugins → AntiCarryMode (one strength for all accounts).",
+  "onboardingPersonalizeGenresTitle": "Pick genres you like",
+  "onboardingPersonalizeGenresDescription": "We use them for recommendations and in “Find social services”. They stay on this device only.",
+  "onboardingPersonalizeCommunitiesTitle": "Recommended communities",
+  "onboardingPersonalizeCommunitiesDescription": "Hashtags trending now on the servers you signed in to (from the search CDN). Tap one to open its page.",
+  "onboardingPersonalizeCommunitiesEmpty": "No recommended communities right now.",
+  "onboardingPersonalizeCommunitiesPeople": "{count, plural, one{{count} person talking} other{{count} people talking}}",
+  "@onboardingPersonalizeCommunitiesPeople": {
+    "description": "Recommended community tile. Number of people posting with the hashtag",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPersonalizeCommunitiesGenre": "Your genre: {genre}",
+  "@onboardingPersonalizeCommunitiesGenre": {
+    "description": "Recommended community tile. The favourite genre it matched",
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPersonalizeSkip": "Skip",
+  "onboardingPersonalizeNext": "Next",
+  "onboardingPersonalizeDone": "Get started",
+  "onboardingPersonalizeDiscoverByGenre": "Find by genres you like",
+  "onboardingPersonalizeDiscoverGenresCaption": "No search history yet. Pick genres you like to find people by them.",
+  "onboardingPersonalizeDiscoverGenresSearch": "Find people in these genres",
+  "onboardingPersonalizeTourDemoName": "Sakura",
+  "@onboardingPersonalizeTourDemoName": {
+    "description": "Name on the sample post in the feature tour illustration (fictional person)"
+  },
+  "onboardingPersonalizeTourDemoBody": "Cherry blossoms in full bloom at Yoyogi Park 🌸",
+  "@onboardingPersonalizeTourDemoBody": {
+    "description": "Body of the sample post in the feature tour illustration (goes with a cherry blossom photo)"
+  },
   "onboardingQrTitle": "Find from a friend's QR code",
   "onboardingQrSubtitle": "Take a photo of a RASQ account QR code, or read it from an image",
   "onboardingQrIntro": "Read a friend's RASQ account QR code to find them. The code is read on this device and the image isn't sent anywhere.",
