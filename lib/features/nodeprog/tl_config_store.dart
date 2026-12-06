@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rasq_plugin_api/rasq_plugin_api.dart' show AccountSession;
 
 import '../../app/providers.dart';
 
@@ -28,8 +29,11 @@ Future<TlConfig> readTlConfig(ProviderContainer ref, String? accountKey, String 
 Future<void> writeTlConfig(ProviderContainer ref, String? accountKey, String scope, TlConfig cfg) async {
   final store = ref.read(settingsAreaProvider(nodeprogAreaFor(accountKey, scope)).notifier);
   await store.set('tlcfg', jsonEncode(cfg.toJson()));
-  await store.set('graph', jsonEncode(compileTlConfig(cfg, scope: scope).toJson()));
+  await store.set('graph', jsonEncode(compileTlConfig(cfg, scope: scope, bundleAccounts: tlBundleAccountsOf(ref.read(sessionsProvider).value?.sessions)).toJson()));
 }
+
+/// タイムラインバンドル (D-840) に並べるアカウントの表記(`@handle@instance`、いまのバンドルの SNS アカウントの順)。
+List<String> tlBundleAccountsOf(List<AccountSession>? sessions) => [for (final s in sessions ?? const <AccountSession>[]) '${s.account}'];
 
 /// 取り込み元を足す(同じ `tl` + `account` が既にあれば何もしない)。戻り値 = 足したか。
 Future<bool> addTlSource(ProviderContainer ref, String? accountKey, String scope, TlSourceComponent source) async {

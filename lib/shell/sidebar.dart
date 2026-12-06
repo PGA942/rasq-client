@@ -14,6 +14,7 @@ import '../backend/orgate_client.dart' show centralBaseUrlProvider;
 import '../backend/rasq_account.dart';
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../features/child_safe/child_safe_screens.dart' show ChildSafeBadge;
+import '../features/guest/guest_bundle_page_screen.dart' show openGuestBundlePage;
 import '../l10n/l10n.dart';
 import 'rasq_account_fow.dart';
 import 'rasq_terms_gate.dart';
@@ -122,6 +123,13 @@ class RasqSidebar extends ConsumerWidget {
                 // 幅の広い画面では第3カラムに開く (D-425)。
                 if (bundle && page != null && page.isNotEmpty) {
                   context.pushRasqAccount(page);
+                  handle.close();
+                  return;
+                }
+                // RASQ アカウントにログインしていない(「この端末のみ」)なら、仮のアカウントページへ (D-836)。
+                final record = ref.read(currentRasqAccountProvider);
+                if (bundle && record != null && !record.isCentral) {
+                  openGuestBundlePage(context, recordId: record.id);
                   handle.close();
                   return;
                 }

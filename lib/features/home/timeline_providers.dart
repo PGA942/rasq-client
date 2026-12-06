@@ -6,7 +6,7 @@ import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../../backend/rasq_collections_api.dart';
 import '../nodeprog/tl_components.dart' show compileTlConfig, rasqListKindPrefix, rasqPostsKind, rasqSearchKindPrefix, trendTodayScope;
-import '../nodeprog/tl_config_store.dart' show tlTemporaryConfigsProvider;
+import '../nodeprog/tl_config_store.dart' show tlTemporaryConfigsProvider, tlViewConfigProvider;
 import 'account_affinity.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -238,6 +238,10 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     if (kind == childSafeWindowKind) return TimelineState(posts: await _fetchChildWindow());
     // 一時変更 (D-338): タブの ↓ の FOW で変えた構成が入れ替わったら取り直す。
     ref.watch(tlTemporaryConfigsProvider.select((m) => m[_graphScope]));
+    // タイムラインバンドル (D-840) を置いた TL は、バンドルのアカウントが増えた / 減ったら取り直す(取得ノードを並べ直して)。
+    if (kind != TimelineKind.bundle && (ref.read(tlViewConfigProvider(_graphScope))?.sources.any((s) => s.isBundle) ?? false)) {
+      ref.watch(sessionsProvider.select((s) => [for (final x in s.value?.sessions ?? const <AccountSession>[]) x.account.key].join('|')));
+    }
     ref.onDispose(() {
       _clockTimer?.cancel();
       _clockTimer = null;
@@ -283,8 +287,11 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
   /// 一時変更 (D-338) の構成をコンパイルしたグラフ(raw JSON)。無ければ null。
   String? get _temporaryGraphRaw {
     final cfg = ref.read(tlTemporaryConfigsProvider)[_graphScope];
-    return cfg == null ? null : jsonEncode(compileTlConfig(cfg, scope: _graphScope).toJson());
+    return cfg == null ? null : jsonEncode(compileTlConfig(cfg, scope: _graphScope, bundleAccounts: _bundleAccounts).toJson());
   }
+
+  /// タイムラインバンドル (D-840) に並べるアカウント(いまのバンドルの SNS アカウントの表記)。
+  List<String> get _bundleAccounts => [for (final s in ref.read(sessionsProvider).value?.sessions ?? const <AccountSession>[]) '${s.account}'];
 
   /// 総合スコープの自動構成 + 実行 (D-114)。グラフが無ければ全アカウント分を
   /// 自動生成(取得×N → マージ段 → タイムライン)。ユーザーが編集済み
@@ -320,6 +327,10 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       if (area['accounts'] != sig) {
         if (area['auto'] == true) {
           graph = buildBundleGraph(accounts);
+          await store.set('graph', jsonEncode(graph.toJson()));
+        } else if (graph.nodes.any((n) => n.type == bundleNodeType)) {
+          // タイムラインバンドル (D-840): 増えた / 減ったアカウントに合わせて取得ノードを並べ直す(差し込みより先に)。
+          graph = relayoutBundleNodes(graph, accounts);
           await store.set('graph', jsonEncode(graph.toJson()));
         } else {
           final known = area['accounts'] is String ? (area['accounts'] as String).split('|').toSet() : const <String>{};
@@ -536,7 +547,8 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
           raw = await readNodeGraphRaw((a) => ref.read(settingsAreaProvider(a).future), graphAccKey, 'tl.dm');
         }
         if (raw is String) {
-          final graph = NodeGraph.fromJson((jsonDecode(raw) as Map).cast<String, Object?>());
+          // タイムラインバンドル (D-840): 保存したときからアカウントが増えた / 減ったなら、取得ノードを並べ直してから実行する。
+          final graph = relayoutBundleNodes(NodeGraph.fromJson((jsonDecode(raw) as Map).cast<String, Object?>()), _bundleAccounts);
           // SigLIP ゲートウェイ (D-097): あれば類似度ノードが実埋め込みを使う。無ければ端末の埋め込み (D-390)、
           // それも無ければ executor が n-gram 類似度へ縮退(埋め込みの関数が投げると縮退する)。
           // 埋め込みは**使うノードが来たときに初めて**用意する (D-508): 前は構成のある TL を開くたびに、類似度のノードが無くても

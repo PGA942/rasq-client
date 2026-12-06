@@ -19,6 +19,8 @@ import 'package:rasq_client/features/login/sns_login_screen.dart';
 import 'package:rasq_client/features/login/sns_signup.dart';
 import 'package:rasq_client/features/onboarding/feature_tour.dart';
 import 'package:rasq_client/features/onboarding/feature_tour_screen.dart';
+import 'package:rasq_client/features/onboarding/onboarding_personalize.dart' show onboardingPersonalizeEnabledProvider, onboardingPersonalizeKey;
+import 'package:rasq_client/features/onboarding/onboarding_personalize_screen.dart' show OnboardingPersonalizeScreen;
 import 'package:rasq_client/features/onboarding/server_signup.dart';
 import 'package:rasq_client/features/settings/settings_section_screen.dart';
 import 'package:rasq_client/features/trend/tendency_profile.dart';
@@ -48,6 +50,7 @@ void main() {
     Size size = const Size(420, 900),
     List<Override> overrides = const [],
     List<SnsPlugin>? plugins,
+    bool personalize = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -62,6 +65,8 @@ void main() {
         pluginRegistryProvider.overrideWithValue(registry),
         featureTourInstallMarkerProvider.overrideWithValue(_Marker(fresh)),
         signupWebAreaProvider.overrideWithValue((context, url, hooks) => Center(child: Text('fake web: $url'))),
+        // ログインのあとのオンボーディング (D-831〜D-835) は onboarding_personalize_test で見る。
+        onboardingPersonalizeEnabledProvider.overrideWithValue(personalize),
         ...overrides,
       ],
       child: const RasqApp(),
@@ -114,6 +119,22 @@ void main() {
       expect(find.byType(FeatureTourScreen), findsNothing);
       final d = await device(storage);
       expect((d.pending, d.seen), (false, featureTourVersion));
+    });
+
+    testWidgets('入れて最初のログインのあと: 先にログインのあとのオンボーディング (D-835) を 1 度だけ、閉じたらツアー', (tester) async {
+      final storage = MemorySessionStorage();
+      final c = await pump(tester, storage: storage, personalize: true);
+      await login(tester, c);
+      expect(find.byType(OnboardingPersonalizeScreen), findsOneWidget);
+      expect(find.byType(FeatureTourScreen), findsNothing);
+      expect(await storage.read(onboardingPersonalizeKey), isNotNull, reason: '開いたら印を立てる(途中で閉じても二度は出さない)');
+      await tester.tap(find.byKey(const ValueKey('onb.personalize.next')));
+      await tester.pumpAndSettle();
+      // 探す履歴が無いので好きなジャンルも出る。スキップで閉じる。
+      await tester.tap(find.byKey(const ValueKey('onb.personalize.skip')));
+      await tester.pumpAndSettle();
+      expect(find.byType(OnboardingPersonalizeScreen), findsNothing);
+      expect(find.byType(FeatureTourScreen), findsOneWidget);
     });
 
     testWidgets('同じ端末の 2 回目以降のログインでは出さない(起動し直しても)', (tester) async {

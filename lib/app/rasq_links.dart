@@ -1,6 +1,7 @@
 import '../backend/oauth_return.dart';
 import 'rasq_open_link.dart';
 import 'share_in.dart';
+import '../features/guest/bundle_qr.dart' show bundleAccountsOfQr, bundleQrLinkHost;
 import '../features/rai/rai_redirect.dart' show raiRedirectLimit;
 import 'router.dart';
 
@@ -10,6 +11,7 @@ import 'router.dart';
 /// - AsTell ルーム: `rasq://astell/<UUID か共有 URL の Base58 コード>` → `/astell/<ref>`([AstellOpenScreen])。
 /// - RASQ アカウント: `rasq://account/<handle>` → `/rasq/<handle>`。
 /// - カスタムプラグインの招待: `rasq://custom-invite/<code>` → `/custom/invite/<code>`。
+/// - 複数アカウントの QR の目次 (D-838): `rasq://bundle?a=<kind:instance:handle>&a=…` → `/bundle-qr?a=…`。
 /// - 文字だけの共有のリンク (D-646): `rasq://open#…` → `/open#…`。
 /// - Mastodon の連携の戻り (D-593): `rasq://oauth?state=…&receipt=…`。動いているアプリでは `installOAuthReturnListener` が
 ///   ルーターより先に受ける(画面は変えない)。アプリが閉じていて、このリンクで起動したときだけここへ来る: 待っている連携は
@@ -48,6 +50,10 @@ String? rasqDeepLinkLocation(Uri uri) {
       return m == null ? Routes.home : Routes.rasqAccount(m.group(1)!);
     case customInviteLinkHost:
       return _inviteCode.hasMatch(first) ? Routes.customInvite(first) : Routes.customPlugins;
+    // 複数アカウントの QR の目次 (D-838): 形の合うアカウントだけを一覧へ。1 つも無ければホーム。
+    case bundleQrLinkHost:
+      final accounts = bundleAccountsOfQr(uri.toString());
+      return accounts.isEmpty ? Routes.home : Uri(path: Routes.bundleQr, queryParameters: {'a': [for (final a in accounts) a.key]}).toString();
     case openLinkHost:
       final target = RasqOpenTarget.parse(uri.fragment);
       return target == null ? Routes.home : '${Routes.openLink}#${target.fragment}';

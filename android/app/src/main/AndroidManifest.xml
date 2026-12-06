@@ -97,6 +97,8 @@
                 <data android:scheme="rasq" android:host="rai"/>
                 <data android:scheme="rasq" android:host="account"/>
                 <data android:scheme="rasq" android:host="custom-invite"/>
+                <!-- 複数アカウントの QR の目次 (D-838): rasq://bundle?a=… -->
+                <data android:scheme="rasq" android:host="bundle"/>
                 <!-- 文字だけの共有のリンク (D-646): rasq://open#… -->
                 <data android:scheme="rasq" android:host="open"/>
             </intent-filter>

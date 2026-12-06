@@ -54,6 +54,7 @@ import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../plugins/slot_plugins.dart';
 import 'poll_editor.dart';
+import '../../session/guest_memos.dart';
 import '../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorLayerExport;
 
 /// 送った後に出す、プラグインの知らせ(契約 v0.25 の `notice`、D-500)の文。[notices] = (アカウント表記, 知らせ)。
@@ -80,8 +81,10 @@ const composerFowId = 'fow.composer';
 /// 残っていればそちらを優先する。
 /// [postAs] は投稿先アカウントの初期値(共有 FOW で選んだアカウント、D-170)。
 /// [rasqTarget] = RASQ 指定で開く (D-275。アカウントページの「RASQ に投稿」から)。
-Future<Post?> showComposer(WidgetRef ref, ComposeTarget target, {bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, ValueChanged<int>? onClosedInColumn}) =>
-    showComposerWith(manager: ref.read(overlayManagerProvider), router: ref.read(routerProvider), target, resident: resident, onPosted: onPosted, column: column, initialText: initialText, postAs: postAs, initialFiles: initialFiles, rasqTarget: rasqTarget, onClosedInColumn: onClosedInColumn);
+/// [memoOwner] = メモとして書く (D-837。未ログインのバンドルの仮のアカウントページの + から): 送らずに、その台帳の行のメモとして
+/// 端末にだけ保存する。
+Future<Post?> showComposer(WidgetRef ref, ComposeTarget target, {bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, String? memoOwner, ValueChanged<int>? onClosedInColumn}) =>
+    showComposerWith(manager: ref.read(overlayManagerProvider), router: ref.read(routerProvider), target, resident: resident, onPosted: onPosted, column: column, initialText: initialText, postAs: postAs, initialFiles: initialFiles, rasqTarget: rasqTarget, memoOwner: memoOwner, onClosedInColumn: onClosedInColumn);
 
 /// 最後に動かした返信コンポーザーのカラム (ユーザー指定 2026-11-23「最後に操作した返信コンポーザーを出せるカラムに出現する」)。
 /// 返信コンポーザーをページのカラムからほかのカラムへ動かして閉じたら(ページを移ったら)覚え、次のスレッドの返信コンポーザーは
@@ -90,7 +93,7 @@ int? lastReplyComposerColumn;
 
 /// [showComposer] の本体 (D-225): Widget の外(RAi の関数 `post.reply` などのオートフィル)からも
 /// 開けるよう、[OverlayManager] と [GoRouter] を直接受ける。
-Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager manager, required GoRouter router, bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, ValueChanged<int>? onClosedInColumn}) async {
+Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager manager, required GoRouter router, bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, String? memoOwner, ValueChanged<int>? onClosedInColumn}) async {
   // 返信 / ダイレクト投稿は **stick FOW** (D-047): ヘッダー無しで根本が
   // フッターメニュー/キーボードの上に貼り付き、タップ(フォーカス)すると
   // ヘッダーと返信先タイルが上から割り込んでくる(書き込み領域とアクション
@@ -147,6 +150,7 @@ Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager ma
         initialPostAs: postAs,
         initialFiles: initialFiles,
         initialRasqTarget: rasqTarget,
+        memoOwner: memoOwner,
         // 常駐は送信で閉じない(本体が下書きをリセットして残る)。
         onSent: resident ? (p) => onPosted?.call(p) : (p) => handle.close(result: p),
         onClose: () => handle.close(),
@@ -364,6 +368,7 @@ class _ComposerBody extends ConsumerStatefulWidget {
     this.initialPostAs,
     this.initialFiles,
     this.initialRasqTarget = false,
+    this.memoOwner,
     this.targetPreview,
     this.rasqReplyAttachments = false,
     this.ownerId,
@@ -392,6 +397,9 @@ class _ComposerBody extends ConsumerStatefulWidget {
 
   /// RASQ 指定で開く (D-275)。
   final bool initialRasqTarget;
+
+  /// メモとして書く (D-837): 台帳の行の id。送らずに端末にだけ保存する。
+  final String? memoOwner;
   final ValueChanged<Post> onSent;
 
   /// stick モード (D-047) の高さ調整用(展開/折りたたみで heightFactor を動かす)。
@@ -677,7 +685,10 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
 
   /// 下書き (D-051): 閉じるときに保存済みなら復元する。
   /// (notifier は dispose 中に ref が使えないためフィールドに保持する。)
-  String get _draftKey => draftKeyOf(widget.target);
+  String get _draftKey => _memo ? 'memo:${widget.memoOwner}' : draftKeyOf(widget.target);
+
+  /// メモとして書く (D-837)。投稿先は選べない(どこにも送らない)。
+  bool get _memo => widget.memoOwner != null;
 
   /// 開いている下書きの id (D-176): 復元 / 保存で決まる。null なら保存時に新規。
   String? _draftId;
@@ -1214,7 +1225,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   int get _maxFiles => _fileLimit(hasVideo: _files.any(_videoAttachment));
 
   int _fileLimit({required bool hasVideo}) {
-    if (_rasqTextOnlyReply) return 0;
+    if (_rasqTextOnlyReply || _memo) return 0;
     if (_isDm) return 1;
     return _rasqTarget
         ? rasqPostMaxImages
@@ -1871,7 +1882,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   bool get _isDm => widget.target is ComposeDm;
 
   String get _rasqTextOnlyTip => context.l10n.composeRasqTextOnlyTip;
-  int get _max => _rasqTarget ? (_rasqReply ? rasqReplyMaxChars : rasqPostMaxChars) : (_session?.maxPostLength ?? 500);
+  int get _max => _memo ? guestMemoMaxChars : _rasqTarget ? (_rasqReply ? rasqReplyMaxChars : rasqPostMaxChars) : (_session?.maxPostLength ?? 500);
 
   // ── @ 補完 (D-285) ──
   List<({String insert, String name, Uri? avatarUrl})> _mentionHits = const [];
@@ -2011,7 +2022,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       case 'options':
         return [
           if (!_isDm && !_directReply && !_rasqReply)
-            ComposerHeaderControls(ownerId: _ownerId, tetherSide: top ? TetherSide.below : TetherSide.above, visibilities: _rasqTarget ? composeAllVisibilities : composeVisibilitiesFor((_effectivePostAs?.account ?? ref.watch(currentAccountProvider))?.kind)),
+            ComposerHeaderControls(ownerId: _ownerId, tetherSide: top ? TetherSide.below : TetherSide.above, visibilities: _memo ? const ['public'] : _rasqTarget ? composeAllVisibilities : composeVisibilitiesFor((_effectivePostAs?.account ?? ref.watch(currentAccountProvider))?.kind)),
         ];
     }
     return const [];
@@ -2258,7 +2269,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
 
   bool get _canSend {
     // RASQ に投稿する / 返すときは SNS のセッションが無くてもよい (D-421)。
-    if (_busy || (_session == null && !_rasqTarget)) return false;
+    if (_busy || (_session == null && !_rasqTarget && !_memo)) return false;
     // 書き出しが終わるまで送らない (D-742)。
     if (_exporting.isNotEmpty) return false;
     if (_files.length > _maxFiles) return false;
@@ -2295,6 +2306,24 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   /// RASQ アカウントとして投稿する (D-271 → D-275)。作り方は SNS と共通: 注釈 / 公開範囲 / リアクションの受け入れ(いいねのみ)/
   /// センシティブな画像 / 投票。**違うのは、連合に関わるもの(連合なし、リモート向けの受け入れ)が無いことと、上限**
   /// (添付 6 つ / 投票 6 個 / 本文 1000 文字)。動画 / 音声も付けられる(D-276。32 MiB まで)。引用は RASQ の投稿だけ。投稿先の連動は使えない。
+  /// メモを保存する (D-837): どこにも送らない(見守りの判定 / 検閲の待ちも無い。端末の外へ出ないので)。本文と注釈だけ。
+  Future<void> _sendMemo() async {
+    if (_files.isNotEmpty || _poll != null) return setState(() => _error = appL10n.guestBundleMemoTextOnly);
+    final rejected = await ref.read(guestMemosProvider.notifier).add(widget.memoOwner!, _text.text, cw: _cwOn ? _cw.text : '');
+    if (!mounted) return;
+    if (rejected != null) {
+      return setState(() => _error = switch (rejected) {
+            GuestMemoRejection.empty => appL10n.guestBundleMemoEmpty,
+            GuestMemoRejection.tooLong => appL10n.guestBundleMemoTooLong(guestMemoMaxChars),
+            GuestMemoRejection.full => appL10n.guestBundleMemoFull(guestMemoMaxCount),
+          });
+    }
+    if (_draftId != null) _drafts.clear(_draftId!);
+    _skipDraftOnDispose = true;
+    ref.read(rootMessengerKeyProvider).currentState?.showSnackBar(SnackBar(content: Text(appL10n.guestBundleMemoSaved)));
+    widget.onClose?.call();
+  }
+
   Future<void> _sendRasq() async {
     final api = ref.read(rasqAccountPageApiProvider);
     final me = ref.read(orgateAccountProvider).value;
@@ -2489,6 +2518,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   }
 
   Future<void> _send() async {
+    if (_memo) return _sendMemo();
     if (_rasqTarget) return _sendRasq();
     final session = _session;
     if (session == null) return;
@@ -2793,9 +2823,17 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
             // アカウントバンドルタイル (D-089/D-091): **アバターをタップすると
             // 出てくる**(常設だと引用時に場所が取れないため)。行タップで
             // 投稿先切替、設定リンクはノードプログラミングの入口。DM 以外で有効。
-            if (_targetsOpen && !_isDm) _bundleTile(scheme, tokens),
+            if (_targetsOpen && !_isDm && !_memo) _bundleTile(scheme, tokens),
             // 投稿先のアカウント選択ピル (D-170): 共有 FOW のヘッダーと同じ 200〜300px の
             // ピル(アバター + SNS 色点 + @handle@instance + ▾)。タップでバンドルタイル開閉。
+            // メモ (D-837): 投稿先のかわりに「この端末にだけ保存」と出す(選べない)。
+            if (_memo)
+              Row(key: const ValueKey('composer.pill.memo'), children: [
+                Icon(Icons.sticky_note_2_outlined, size: 18, color: tokens.link),
+                const SizedBox(width: 6),
+                Flexible(child: Text(context.l10n.guestBundleMemoTarget, style: RasqTypography.caption.copyWith(color: tokens.link), overflow: TextOverflow.ellipsis)),
+              ])
+            else
             Align(
               alignment: Alignment.centerLeft,
               child: AccountSelectPill(

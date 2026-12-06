@@ -90,7 +90,7 @@ Future<bool> _create(WidgetRef ref, {required String id, required String label})
   final area = nodeprogAreaFor(shared ? null : ref.read(currentAccountProvider)?.key, scope);
   final store = ref.read(settingsAreaProvider(area).notifier);
   await store.set('tlcfg', jsonEncode(cfg.toJson()));
-  await store.set('graph', jsonEncode(compileTlConfig(cfg, scope: scope).toJson()));
+  await store.set('graph', jsonEncode(compileTlConfig(cfg, scope: scope, bundleAccounts: accounts).toJson()));
   await saveNodeTabs(ref, [...ref.read(nodeTabsProvider), NodeTab(id: id, label: name, shared: shared)]);
   return true;
 }

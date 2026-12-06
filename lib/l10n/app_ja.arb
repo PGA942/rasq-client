@@ -5036,6 +5036,233 @@
       }
     }
   },
+  "guestBundleTitle": "この端末のバンドル",
+  "@guestBundleTitle": {
+    "description": "未ログインのアカウントバンドルの仮のアカウントページの見出し (D-836)"
+  },
+  "guestBundleDefaultName": "この端末のバンドル",
+  "@guestBundleDefaultName": {
+    "description": "仮のアカウントページの名前(台帳にも SNS にも名前が無いとき)"
+  },
+  "guestBundleLocalBadge": "この端末のみ",
+  "@guestBundleLocalBadge": {
+    "description": "ハンドルの横の印: RASQ アカウントではない"
+  },
+  "guestBundleIntro": "RASQ アカウントにログインせずに、この端末で SNS アカウントをまとめています。",
+  "@guestBundleIntro": {
+    "description": "仮のアカウントページの説明"
+  },
+  "guestBundleNoAccounts": "まだ SNS アカウントがありません。",
+  "@guestBundleNoAccounts": {
+    "description": "バンドルに SNS アカウントが無いとき"
+  },
+  "guestBundleTabMemos": "メモ",
+  "@guestBundleTabMemos": {
+    "description": "仮のアカウントページのタブ (D-837)"
+  },
+  "guestBundleMemosEmpty": "まだメモはありません。+ から書けます。メモはこの端末にだけ保存され、どこにも送られません。",
+  "@guestBundleMemosEmpty": {
+    "description": "メモのタブが空のとき"
+  },
+  "guestBundleMemoCompose": "メモを書く",
+  "@guestBundleMemoCompose": {
+    "description": "+ のボタンの説明"
+  },
+  "guestBundleMemoTarget": "メモ(この端末にだけ保存。どこにも送りません)",
+  "@guestBundleMemoTarget": {
+    "description": "コンポーザーの投稿先のかわりの表示"
+  },
+  "guestBundleMemoSaved": "メモを保存しました",
+  "@guestBundleMemoSaved": {
+    "description": "メモを保存したときのお知らせ"
+  },
+  "guestBundleMemoTextOnly": "メモには本文と注釈だけを残せます(添付と投票は外してください)",
+  "@guestBundleMemoTextOnly": {
+    "description": "メモに添付 / 投票を付けて保存しようとしたとき"
+  },
+  "guestBundleMemoEmpty": "本文を入れてください",
+  "@guestBundleMemoEmpty": {
+    "description": "空のメモを保存しようとしたとき"
+  },
+  "guestBundleMemoTooLong": "メモは {max} 文字までです",
+  "@guestBundleMemoTooLong": {
+    "description": "メモが長すぎるとき",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "guestBundleMemoFull": "メモは {max} 件までです。古いメモを消してから書いてください",
+  "@guestBundleMemoFull": {
+    "description": "メモの件数が上限のとき",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "guestBundleMemoCwShow": "表示",
+  "@guestBundleMemoCwShow": {
+    "description": "注釈のメモを開くボタン"
+  },
+  "guestBundleMemoCwHide": "隠す",
+  "@guestBundleMemoCwHide": {
+    "description": "注釈のメモを閉じるボタン"
+  },
+  "guestBundleMemoDeleteTooltip": "メモを削除",
+  "@guestBundleMemoDeleteTooltip": {
+    "description": "メモの削除ボタン"
+  },
+  "guestBundleMemoDeleteTitle": "メモを削除しますか?",
+  "@guestBundleMemoDeleteTitle": {
+    "description": "メモの削除の確認の見出し"
+  },
+  "guestBundleMemoDeleteMessage": "この端末にしか無いので、元に戻せません。",
+  "@guestBundleMemoDeleteMessage": {
+    "description": "メモの削除の確認の本文"
+  },
+  "guestBundleMemoDeleteConfirm": "削除",
+  "@guestBundleMemoDeleteConfirm": {
+    "description": "メモの削除の確認のボタン"
+  },
+  "guestBundleMemoDeleteCancel": "キャンセル",
+  "@guestBundleMemoDeleteCancel": {
+    "description": "メモの削除のキャンセル"
+  },
+  "guestBundleSignInTitle": "RASQ アカウント",
+  "@guestBundleSignInTitle": {
+    "description": "未ログインの案内の見出し (D-839)"
+  },
+  "guestBundleSignInText": "ログインすると、このバンドルの SNS アカウントを RASQ アカウントへ引き継げます。メモはこの端末に残ります。",
+  "@guestBundleSignInText": {
+    "description": "未ログインの案内"
+  },
+  "guestBundleSignInLogin": "ログイン",
+  "@guestBundleSignInLogin": {
+    "description": "未ログインの案内のボタン"
+  },
+  "guestBundleSignInCreate": "作る",
+  "@guestBundleSignInCreate": {
+    "description": "未ログインの案内のボタン(RASQ アカウントを作る)"
+  },
+  "guestBundleCarryTitle": "RASQ アカウントへ引き継ぐ",
+  "@guestBundleCarryTitle": {
+    "description": "ログイン済みのときの案内の見出し (D-839)"
+  },
+  "guestBundleCarryText": "このバンドルの SNS アカウント {count, plural, other{{count} 件}}を、ログインしている RASQ アカウントへ移せます。メモはこの端末に残ります。",
+  "@guestBundleCarryText": {
+    "description": "ログイン済みのときの案内",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestBundleCarryTo": "@{handle} へ引き継ぐ",
+  "@guestBundleCarryTo": {
+    "description": "引き継ぐ先の RASQ アカウントのボタン",
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "guestBundleCarried": "{count, plural, other{{count} 件}}の SNS アカウントを @{handle} へ引き継ぎました",
+  "@guestBundleCarried": {
+    "description": "引き継いだあとのお知らせ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "guestBundleCarryMemosStay": "この端末のメモ({count, plural, other{{count} 件}})は引き継がず、この端末に残ります。",
+  "@guestBundleCarryMemosStay": {
+    "description": "ログインの持ち込みの問いに添える (D-839)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestBundleShareTooltip": "共有",
+  "@guestBundleShareTooltip": {
+    "description": "仮のアカウントページの共有ボタン (D-838)"
+  },
+  "guestBundleShareTitle": "バンドルを共有",
+  "@guestBundleShareTitle": {
+    "description": "共有の FOW の見出し"
+  },
+  "guestBundleShareEmbedQr": "画像に複数アカウントの QR を埋め込む",
+  "@guestBundleShareEmbedQr": {
+    "description": "共有の切り替え"
+  },
+  "guestBundleShareEmbedQrHint": "左上の QR を RASQ で読むと全部のアカウントを、ほかの QR はそれぞれのプロフィールを開けます",
+  "@guestBundleShareEmbedQrHint": {
+    "description": "共有の切り替えの説明"
+  },
+  "guestBundleShareEmbedQrOver": "画像に載せるのは {max} 件までです",
+  "@guestBundleShareEmbedQrOver": {
+    "description": "アカウントが多すぎるとき",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "guestBundleShareRendering": "画像を作っています…",
+  "@guestBundleShareRendering": {
+    "description": "画像を作っている間"
+  },
+  "guestBundleShareButton": "共有する",
+  "@guestBundleShareButton": {
+    "description": "共有のボタン"
+  },
+  "guestBundleQrTitle": "QR のアカウント",
+  "@guestBundleQrTitle": {
+    "description": "複数アカウントの QR を読んだときの画面の見出し"
+  },
+  "guestBundleQrIntro": "QR から {count, plural, other{{count} 件}}のアカウントを読みました。タップで開きます。",
+  "@guestBundleQrIntro": {
+    "description": "複数アカウントの QR を読んだとき",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestBundleQrNone": "読めるアカウントがありませんでした",
+  "@guestBundleQrNone": {
+    "description": "複数アカウントの QR にアカウントが無いとき"
+  },
+  "guestBundleNodeTitle": "タイムラインバンドル",
+  "@guestBundleNodeTitle": {
+    "description": "TL のカスタマイズのコンポーネント / ノードの名前 (D-840)"
+  },
+  "guestBundleNodeDescription": "バンドルの全部の SNS アカウントの TL をまとめて取得します",
+  "@guestBundleNodeDescription": {
+    "description": "コンポーネント / ノードの説明"
+  },
+  "guestBundleNodeDetail": "アカウントを足す / 外すと、アカウントごとの取得ノードを自動で並べ直します。",
+  "@guestBundleNodeDetail": {
+    "description": "コンポーネントの詳しい説明"
+  },
+  "guestBundleNodeSummary": "{tl}・{count, plural, other{{count} アカウント}}",
+  "@guestBundleNodeSummary": {
+    "description": "タイルの説明: TL 種別とアカウントの数",
+    "placeholders": {
+      "tl": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "headerHintFromHeader": "ヘッダーから",
   "@headerHintFromHeader": {
     "description": "SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足"
@@ -11474,6 +11701,54 @@
         "type": "int"
       }
     }
+  },
+  "onboardingPersonalizeAntiCarryTitle": "Anti-Carry Mode を有効にしますか?",
+  "onboardingPersonalizeAntiCarryDescription": "ログインした SNS アカウントごとに選べます",
+  "onboardingPersonalizeAntiCarryExplain": "Misskey の大きなサーバーに特有の定型の大喜利や、初心者を持ち上げる bot の投稿を、タイムライン・検索・通知から外します。慣れてきたら少しずつ弱くなります。",
+  "onboardingPersonalizeAntiCarryAccounts": "アカウント",
+  "onboardingPersonalizeAntiCarryOnServer": "この文化が多いサーバーです(おすすめ: 有効)",
+  "onboardingPersonalizeAntiCarryOtherServer": "対象のサーバーではありません(有効にすると同じ決まりで外します)",
+  "onboardingPersonalizeAntiCarryLevel": "強さ",
+  "onboardingPersonalizeAntiCarryLevelWeak": "弱",
+  "onboardingPersonalizeAntiCarryLevelMedium": "中",
+  "onboardingPersonalizeAntiCarryLevelStrong": "強",
+  "onboardingPersonalizeAntiCarryLater": "あとから 設定 → SNSプラグイン → AntiCarryMode で変えられます(段階はアカウントをまたいで 1 つ)。",
+  "onboardingPersonalizeGenresTitle": "好きなジャンルを選択",
+  "onboardingPersonalizeGenresDescription": "選んだジャンルを、おすすめと「SNS サービスを探す」に生かします。この端末の中だけに残ります。",
+  "onboardingPersonalizeCommunitiesTitle": "おすすめのコミュニティ",
+  "onboardingPersonalizeCommunitiesDescription": "ログインしたサーバーでいま話題のハッシュタグです(検索の CDN から)。押すとタグのページを開きます。",
+  "onboardingPersonalizeCommunitiesEmpty": "いまはおすすめのコミュニティが見つかりませんでした。",
+  "onboardingPersonalizeCommunitiesPeople": "{count, plural, other{{count} 人が話題に}}",
+  "@onboardingPersonalizeCommunitiesPeople": {
+    "description": "おすすめのコミュニティのタイル。そのハッシュタグで投稿している人の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPersonalizeCommunitiesGenre": "好きなジャンル: {genre}",
+  "@onboardingPersonalizeCommunitiesGenre": {
+    "description": "おすすめのコミュニティのタイル。当たった好きなジャンルの名前",
+    "placeholders": {
+      "genre": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPersonalizeSkip": "スキップ",
+  "onboardingPersonalizeNext": "次へ",
+  "onboardingPersonalizeDone": "はじめる",
+  "onboardingPersonalizeDiscoverByGenre": "好きなジャンルから探す",
+  "onboardingPersonalizeDiscoverGenresCaption": "まだ探した履歴がありません。好きなジャンルを選ぶと、その名前で人を探せます。",
+  "onboardingPersonalizeDiscoverGenresSearch": "選んだジャンルで人を探す",
+  "onboardingPersonalizeTourDemoName": "さくら",
+  "@onboardingPersonalizeTourDemoName": {
+    "description": "機能の紹介の絵の、見本の投稿の名前(架空の人)"
+  },
+  "onboardingPersonalizeTourDemoBody": "代々木公園の桜が満開でした 🌸",
+  "@onboardingPersonalizeTourDemoBody": {
+    "description": "機能の紹介の絵の、見本の投稿の本文(桜の写真に添える)"
   },
   "onboardingQrTitle": "友だちの QR から探す",
   "onboardingQrSubtitle": "RASQ アカウントの QR を撮るか、画像から読みます",
