@@ -4,6 +4,8 @@ import 'package:rasq_design/rasq_design.dart' show RasqDateFormat;
 
 import '../backend/orgate_client.dart';
 import '../backend/rasq_account.dart';
+import '../backend/staff_pii/staff_pii_keys.dart';
+import '../backend/staff_pii/staff_pii_seal.dart' show PiiPurpose;
 import '../l10n/l10n.dart';
 
 /// 自分に掛かっているアカウント処置 (D-151 / Central S-009 `GET /me/sanctions`)。
@@ -139,10 +141,16 @@ final rasqSanctionsProvider = FutureProvider<RasqSanctions>((ref) async {
   }
 });
 
-/// 解除申請 (D-152): `POST /me/sanctions/{id}/appeal`。judge の人が受理 / 却下する。
-Future<void> submitSanctionAppeal(WidgetRef ref, String sanctionId, String message) async {
+/// 解除申請 (D-152): `POST /me/sanctions/{id}/appeal`。judge の人が受理 / 却下する。任意の連絡先 [contact] は運営の鍵で
+/// 包んだ封筒だけを送る(purpose `appeal-contact`、D-824 / Central S-149。空なら送らない)。
+Future<void> submitSanctionAppeal(WidgetRef ref, String sanctionId, String message, {String contact = ''}) async {
   final client = ref.read(centralClientProvider);
   if (client == null) throw StateError(appL10n.sessionCentralNotConfigured);
-  await client.postJson('/me/sanctions/${Uri.encodeComponent(sanctionId)}/appeal', {'message': message});
+  await sendWithOptionalContact(
+    ref.read(staffPiiSealerProvider),
+    PiiPurpose.appealContact,
+    contact,
+    (env) => client.postJson('/me/sanctions/${Uri.encodeComponent(sanctionId)}/appeal', {'message': message, 'contact': ?env}),
+  );
   ref.invalidate(rasqSanctionsProvider);
 }

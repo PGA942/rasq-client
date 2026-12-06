@@ -19715,6 +19715,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shellTermsBannerOpenButton => '確認する';
 
   @override
+  String get staffPiiPrivateToggle => '運営だけに見せる';
+
+  @override
+  String get staffPiiPrivateCaption =>
+      '「運営だけに見せる」にした欄は公開のプロフィールに出ず、この端末で運営の鍵に包んでから送ります(RASQ のサーバーにも読めません)。';
+
+  @override
+  String get staffPiiContactLabel => '連絡先(任意)';
+
+  @override
+  String get staffPiiContactHint => '運営から連絡してよいメールアドレスなど';
+
+  @override
+  String get staffPiiContactCaption =>
+      '連絡先は運営だけが読めるよう、この端末で包んでから送ります。空のままでも送れます。';
+
+  @override
+  String get staffPiiErrorNoRootKeys =>
+      'このアプリには運営の鍵を確かめる手立てが入っていないため、非公開の情報を送れません。';
+
+  @override
+  String get staffPiiErrorNoKeyList =>
+      '運営の鍵がまだ配られていないため、非公開の情報を送れません。時間をおいて試してください。';
+
+  @override
+  String get staffPiiErrorBadKeyList =>
+      '運営の鍵の一覧を確かめられなかったため、送るのをやめました(すり替えの疑いがあります)。';
+
+  @override
   String get storeStatusInReview => '審査中';
 
   @override

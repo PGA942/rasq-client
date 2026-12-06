@@ -12,6 +12,8 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import '../web/tile_link.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
+import '../../backend/staff_pii/staff_pii_keys.dart';
+import '../../backend/staff_pii/staff_pii_seal.dart' show PiiPurpose;
 import '../../l10n/l10n.dart';
 import '../../shell/third_column.dart';
 import '../home/action_bar_config.dart';
@@ -21,6 +23,7 @@ import '../home/plugin_actions.dart';
 import '../home/post_row.dart' show PostRow, bundleIconOf;
 import '../plugins/slot_plugins.dart';
 import '../settings/settings_dsl.dart';
+import '../staff_pii/staff_pii_contact_field.dart';
 import '../trend/tendency_profile.dart';
 import 'astell_actions.dart';
 import 'astell_bar.dart';
@@ -2237,11 +2240,13 @@ extension<T extends Object> on T {
   R let<R>(R Function(T it) f) => f(this);
 }
 
-/// 通報シート (D-150): 理由(スパム / 嫌がらせ / 違法 / その他)+ 補足 → `POST /reports`。
-/// rasq-judge が確認する。参加者・共有・チャット行・VC タイルから開く。
+/// 通報シート (D-150): 理由(スパム / 嫌がらせ / 違法 / その他)+ 補足 + 任意の連絡先 → `POST /reports`。
+/// rasq-judge が確認する。参加者・共有・チャット行・VC タイルから開く。連絡先は運営の鍵で包んだ封筒だけを送る
+/// (purpose `report-contact`、D-824 / Central S-149)。
 Future<void> showAstellReportSheet(BuildContext context, WidgetRef ref, {String? targetAccountId, String? roomId, String? shareId, required String what}) async {
   final manager = ref.read(overlayManagerProvider);
   final note = TextEditingController();
+  final contact = TextEditingController();
   var reason = astellReportReasons.first.id;
   var sent = false;
   final l = context.l10n;
@@ -2254,17 +2259,23 @@ Future<void> showAstellReportSheet(BuildContext context, WidgetRef ref, {String?
         Padding(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0), child: Text(l.vcRoomReportBody(what), style: RasqTypography.bodySmall)),
         for (final r in astellReportReasons) RasqRadioListTile<String>(title: r.label, value: r.id, groupValue: reason, onChanged: (v) => setSheet(() => reason = v)),
         Padding(padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page), child: RasqInput(controller: note, hintText: l.vcRoomReportNoteHint, maxLines: 3)),
+        StaffPiiContactField(controller: contact),
         Padding(
           padding: const EdgeInsets.all(RasqSpacing.page),
           child: FilledButton(
             style: FilledButton.styleFrom(backgroundColor: scheme.error),
             onPressed: () async {
               try {
-                await ref.read(astellClientProvider).report(targetAccountId: targetAccountId, roomId: roomId, shareId: shareId, reason: reason, note: note.text.trim().isEmpty ? null : note.text.trim());
+                await sendWithOptionalContact(
+                  ref.read(staffPiiSealerProvider),
+                  PiiPurpose.reportContact,
+                  contact.text,
+                  (env) => ref.read(astellClientProvider).report(targetAccountId: targetAccountId, roomId: roomId, shareId: shareId, reason: reason, note: note.text.trim().isEmpty ? null : note.text.trim(), contact: env),
+                );
                 sent = true;
                 manager.close('astell.report');
               } catch (e) {
-                if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(l.vcRoomReportFailed('$e'))));
+                if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(l.vcRoomReportFailed(staffPiiErrorText(e)))));
               }
             },
             child: Text(l.vcRoomReportSubmit),
@@ -2274,6 +2285,7 @@ Future<void> showAstellReportSheet(BuildContext context, WidgetRef ref, {String?
     }),
   );
   note.dispose();
+  contact.dispose();
   if (sent && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.vcRoomReported)));
 }
 

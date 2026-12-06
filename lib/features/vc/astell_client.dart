@@ -47,10 +47,10 @@ abstract class AstellClient {
   Future<List<String>> invite(String roomId, List<String> accountIds);
   Future<void> declineInvite(String roomId);
 
-  /// ブロック / 通報 / 発信傾向 (D-150 / S-007)。
+  /// ブロック / 通報 / 発信傾向 (D-150 / S-007)。通報の [contact] は運営の鍵で包んだ連絡先の封筒(任意、D-824 / S-149)。
   Future<Set<String>> blocks();
   Future<void> block(String accountId, bool block);
-  Future<void> report({String? targetAccountId, String? roomId, String? shareId, required String reason, String? note});
+  Future<void> report({String? targetAccountId, String? roomId, String? shareId, required String reason, String? note, Map<String, Object>? contact});
   Future<AstellTendency> tendency(String accountId);
 
   /// SNS 投稿の URL → 共有 payload (D-166/S-013)。Central の公開 API 解決。
@@ -489,8 +489,8 @@ class MockAstellClient implements AstellClient {
   }
 
   @override
-  Future<void> report({String? targetAccountId, String? roomId, String? shareId, required String reason, String? note}) async {
-    reports.add({'targetAccountId': targetAccountId, 'roomId': roomId, 'shareId': shareId, 'reason': reason, 'note': note});
+  Future<void> report({String? targetAccountId, String? roomId, String? shareId, required String reason, String? note, Map<String, Object>? contact}) async {
+    reports.add({'targetAccountId': targetAccountId, 'roomId': roomId, 'shareId': shareId, 'reason': reason, 'note': note, 'contact': contact});
   }
 
   @override
@@ -758,8 +758,8 @@ class HttpAstellClient implements AstellClient {
       block ? _client.putJson('/me/blocks/${Uri.encodeComponent(accountId)}', const {}) : _client.delete('/me/blocks/${Uri.encodeComponent(accountId)}');
 
   @override
-  Future<void> report({String? targetAccountId, String? roomId, String? shareId, required String reason, String? note}) =>
-      _client.postJson('/reports', {'targetAccountId': ?targetAccountId, 'roomId': ?roomId, 'shareId': ?shareId, 'reason': reason, 'note': ?note});
+  Future<void> report({String? targetAccountId, String? roomId, String? shareId, required String reason, String? note, Map<String, Object>? contact}) =>
+      _client.postJson('/reports', {'targetAccountId': ?targetAccountId, 'roomId': ?roomId, 'shareId': ?shareId, 'reason': reason, 'note': ?note, 'contact': ?contact});
 
   @override
   Future<AstellTendency> tendency(String accountId) async => AstellTendency.fromJson(await _client.getJson('/judge/tendency/${Uri.encodeComponent(accountId)}'));

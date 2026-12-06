@@ -32957,6 +32957,54 @@ abstract class AppLocalizations {
   /// **'確認する'**
   String get shellTermsBannerOpenButton;
 
+  /// プロフィールの編集: 誕生日・場所の欄を公開せず、運営だけが読める封筒で送る切り替え
+  ///
+  /// In ja, this message translates to:
+  /// **'運営だけに見せる'**
+  String get staffPiiPrivateToggle;
+
+  /// プロフィールの編集の「運営だけに見せる」の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'「運営だけに見せる」にした欄は公開のプロフィールに出ず、この端末で運営の鍵に包んでから送ります(RASQ のサーバーにも読めません)。'**
+  String get staffPiiPrivateCaption;
+
+  /// 通報・異議申立てのシート: 運営から連絡してよい先の入力欄の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'連絡先(任意)'**
+  String get staffPiiContactLabel;
+
+  /// 通報・異議申立ての連絡先の入力欄のヒント
+  ///
+  /// In ja, this message translates to:
+  /// **'運営から連絡してよいメールアドレスなど'**
+  String get staffPiiContactHint;
+
+  /// 通報・異議申立ての連絡先の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'連絡先は運営だけが読めるよう、この端末で包んでから送ります。空のままでも送れます。'**
+  String get staffPiiContactCaption;
+
+  /// 非公開の情報を包めない: アプリに運営の署名の鍵が焼き込まれていない
+  ///
+  /// In ja, this message translates to:
+  /// **'このアプリには運営の鍵を確かめる手立てが入っていないため、非公開の情報を送れません。'**
+  String get staffPiiErrorNoRootKeys;
+
+  /// 非公開の情報を包めない: Central にまだ運営の鍵の一覧が無い
+  ///
+  /// In ja, this message translates to:
+  /// **'運営の鍵がまだ配られていないため、非公開の情報を送れません。時間をおいて試してください。'**
+  String get staffPiiErrorNoKeyList;
+
+  /// 非公開の情報を包めない: 鍵の一覧の署名・中身・版が合わない
+  ///
+  /// In ja, this message translates to:
+  /// **'運営の鍵の一覧を確かめられなかったため、送るのをやめました(すり替えの疑いがあります)。'**
+  String get staffPiiErrorBadKeyList;
+
   /// No description provided for @storeStatusInReview.
   ///
   /// In ja, this message translates to:
