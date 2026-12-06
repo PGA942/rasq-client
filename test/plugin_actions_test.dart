@@ -366,12 +366,13 @@ void main() {
     expect(c.read(actionBarConfigProvider(accountKey)).order.last, 'renote');
     // 全画面バーは別の構成: こちらは動いていない。
     expect(c.read(actionBarConfigProvider(ActionBarConfigStore.viewerKey(accountKey))).order, isEmpty);
-    // プラグインボタンの (…) → 削除 = スロット設定で無効。
+    // プラグインボタンの (…) → バーから外す = スロット設定で無効 (D-848)。サイドロード(ストアから入れていない)はアンインストールを出さない。
     await tester.ensureVisible(find.byKey(ValueKey('actionbar.tile.menu.$copyId')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('actionbar.tile.menu.$copyId')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('削除'));
+    expect(find.text('アンインストール'), findsNothing);
+    await tester.tap(find.text('バーから外す'));
     await tester.pumpAndSettle();
     expect(c.read(slotActionSettingsProvider(accountKey)).isEnabled(copyId), isFalse);
     expect(find.byKey(ValueKey('actionbar.tile.$copyId')), findsNothing);

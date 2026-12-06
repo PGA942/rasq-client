@@ -4639,6 +4639,184 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get guestBundleTitle => 'この端末のバンドル';
+
+  @override
+  String get guestBundleDefaultName => 'この端末のバンドル';
+
+  @override
+  String get guestBundleLocalBadge => 'この端末のみ';
+
+  @override
+  String get guestBundleIntro => 'RASQ アカウントにログインせずに、この端末で SNS アカウントをまとめています。';
+
+  @override
+  String get guestBundleNoAccounts => 'まだ SNS アカウントがありません。';
+
+  @override
+  String get guestBundleTabMemos => 'メモ';
+
+  @override
+  String get guestBundleMemosEmpty =>
+      'まだメモはありません。+ から書けます。メモはこの端末にだけ保存され、どこにも送られません。';
+
+  @override
+  String get guestBundleMemoCompose => 'メモを書く';
+
+  @override
+  String get guestBundleMemoTarget => 'メモ(この端末にだけ保存。どこにも送りません)';
+
+  @override
+  String get guestBundleMemoSaved => 'メモを保存しました';
+
+  @override
+  String get guestBundleMemoTextOnly => 'メモには本文と注釈だけを残せます(添付と投票は外してください)';
+
+  @override
+  String get guestBundleMemoEmpty => '本文を入れてください';
+
+  @override
+  String guestBundleMemoTooLong(int max) {
+    return 'メモは $max 文字までです';
+  }
+
+  @override
+  String guestBundleMemoFull(int max) {
+    return 'メモは $max 件までです。古いメモを消してから書いてください';
+  }
+
+  @override
+  String get guestBundleMemoCwShow => '表示';
+
+  @override
+  String get guestBundleMemoCwHide => '隠す';
+
+  @override
+  String get guestBundleMemoDeleteTooltip => 'メモを削除';
+
+  @override
+  String get guestBundleMemoDeleteTitle => 'メモを削除しますか?';
+
+  @override
+  String get guestBundleMemoDeleteMessage => 'この端末にしか無いので、元に戻せません。';
+
+  @override
+  String get guestBundleMemoDeleteConfirm => '削除';
+
+  @override
+  String get guestBundleMemoDeleteCancel => 'キャンセル';
+
+  @override
+  String get guestBundleSignInTitle => 'RASQ アカウント';
+
+  @override
+  String get guestBundleSignInText =>
+      'ログインすると、このバンドルの SNS アカウントを RASQ アカウントへ引き継げます。メモはこの端末に残ります。';
+
+  @override
+  String get guestBundleSignInLogin => 'ログイン';
+
+  @override
+  String get guestBundleSignInCreate => '作る';
+
+  @override
+  String get guestBundleCarryTitle => 'RASQ アカウントへ引き継ぐ';
+
+  @override
+  String guestBundleCarryText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return 'このバンドルの SNS アカウント $_temp0を、ログインしている RASQ アカウントへ移せます。メモはこの端末に残ります。';
+  }
+
+  @override
+  String guestBundleCarryTo(String handle) {
+    return '@$handle へ引き継ぐ';
+  }
+
+  @override
+  String guestBundleCarried(int count, String handle) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return '$_temp0の SNS アカウントを @$handle へ引き継ぎました';
+  }
+
+  @override
+  String guestBundleCarryMemosStay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return 'この端末のメモ($_temp0)は引き継がず、この端末に残ります。';
+  }
+
+  @override
+  String get guestBundleShareTooltip => '共有';
+
+  @override
+  String get guestBundleShareTitle => 'バンドルを共有';
+
+  @override
+  String get guestBundleShareEmbedQr => '画像に複数アカウントの QR を埋め込む';
+
+  @override
+  String get guestBundleShareEmbedQrHint =>
+      '左上の QR を RASQ で読むと全部のアカウントを、ほかの QR はそれぞれのプロフィールを開けます';
+
+  @override
+  String guestBundleShareEmbedQrOver(int max) {
+    return '画像に載せるのは $max 件までです';
+  }
+
+  @override
+  String get guestBundleShareRendering => '画像を作っています…';
+
+  @override
+  String get guestBundleShareButton => '共有する';
+
+  @override
+  String get guestBundleQrTitle => 'QR のアカウント';
+
+  @override
+  String guestBundleQrIntro(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return 'QR から $_temp0のアカウントを読みました。タップで開きます。';
+  }
+
+  @override
+  String get guestBundleQrNone => '読めるアカウントがありませんでした';
+
+  @override
+  String get guestBundleNodeTitle => 'タイムラインバンドル';
+
+  @override
+  String get guestBundleNodeDescription => 'バンドルの全部の SNS アカウントの TL をまとめて取得します';
+
+  @override
+  String get guestBundleNodeDetail => 'アカウントを足す / 外すと、アカウントごとの取得ノードを自動で並べ直します。';
+
+  @override
+  String guestBundleNodeSummary(String tl, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count アカウント',
+    );
+    return '$tl・$_temp0';
+  }
+
+  @override
   String get headerHintFromHeader => 'ヘッダーから';
 
   @override
@@ -5092,6 +5270,64 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeBarMenuDelete => '削除';
+
+  @override
+  String get homeBarMenuRemoveFromBar => 'バーから外す';
+
+  @override
+  String get homeBarMenuUninstall => 'アンインストール';
+
+  @override
+  String get homeBarCategoryInstalled => '入っているプラグイン';
+
+  @override
+  String get homeBarCategoryStore => 'ストア';
+
+  @override
+  String get homeBarStoreUnavailable => 'ストアにつながりません';
+
+  @override
+  String homeBarStoreInstall(String rating) {
+    return '★$rating · 選ぶとインストール(権限を確認します)';
+  }
+
+  @override
+  String homeBarStoreInstallPaid(String rating, String price) {
+    return '★$rating · ¥$price · 選ぶと購入してインストール';
+  }
+
+  @override
+  String homeBarStoreInstalledPlaced(String name, int count) {
+    return '$name を入れて、ボタンを $count 個置きました';
+  }
+
+  @override
+  String homeBarStoreInstalledNoButton(String name) {
+    return '$name を入れました。このバーに置けるボタンはありません';
+  }
+
+  @override
+  String homeBarUninstallTitle(String name) {
+    return '$name をアンインストールしますか？';
+  }
+
+  @override
+  String homeBarUninstallMessage(String name) {
+    return '$name を端末から削除します。このプラグインのボタンや機能は、ほかのバー・アカウントでも使えなくなります。';
+  }
+
+  @override
+  String homeBarUninstallOthers(String names) {
+    return '一緒に消えるボタン: $names';
+  }
+
+  @override
+  String get homeBarUninstallConfirm => 'アンインストール';
+
+  @override
+  String homeBarUninstalled(String name) {
+    return '$name をアンインストールしました';
+  }
 
   @override
   String get homeBarMenuListSettings => 'アクションリストの設定';
@@ -10269,6 +10505,102 @@ class AppLocalizationsJa extends AppLocalizations {
   String onboardingPageSearchImagesFailed(int count) {
     return '画像 $count 枚は、言葉にできませんでした(混み合っているか、読み取れませんでした)';
   }
+
+  @override
+  String get onboardingPersonalizeAntiCarryTitle => 'Anti-Carry Mode を有効にしますか?';
+
+  @override
+  String get onboardingPersonalizeAntiCarryDescription =>
+      'ログインした SNS アカウントごとに選べます';
+
+  @override
+  String get onboardingPersonalizeAntiCarryExplain =>
+      'Misskey の大きなサーバーに特有の定型の大喜利や、初心者を持ち上げる bot の投稿を、タイムライン・検索・通知から外します。慣れてきたら少しずつ弱くなります。';
+
+  @override
+  String get onboardingPersonalizeAntiCarryAccounts => 'アカウント';
+
+  @override
+  String get onboardingPersonalizeAntiCarryOnServer =>
+      'この文化が多いサーバーです(おすすめ: 有効)';
+
+  @override
+  String get onboardingPersonalizeAntiCarryOtherServer =>
+      '対象のサーバーではありません(有効にすると同じ決まりで外します)';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevel => '強さ';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevelWeak => '弱';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevelMedium => '中';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevelStrong => '強';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLater =>
+      'あとから 設定 → SNSプラグイン → AntiCarryMode で変えられます(段階はアカウントをまたいで 1 つ)。';
+
+  @override
+  String get onboardingPersonalizeGenresTitle => '好きなジャンルを選択';
+
+  @override
+  String get onboardingPersonalizeGenresDescription =>
+      '選んだジャンルを、おすすめと「SNS サービスを探す」に生かします。この端末の中だけに残ります。';
+
+  @override
+  String get onboardingPersonalizeCommunitiesTitle => 'おすすめのコミュニティ';
+
+  @override
+  String get onboardingPersonalizeCommunitiesDescription =>
+      'ログインしたサーバーでいま話題のハッシュタグです(検索の CDN から)。押すとタグのページを開きます。';
+
+  @override
+  String get onboardingPersonalizeCommunitiesEmpty =>
+      'いまはおすすめのコミュニティが見つかりませんでした。';
+
+  @override
+  String onboardingPersonalizeCommunitiesPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人が話題に',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPersonalizeCommunitiesGenre(String genre) {
+    return '好きなジャンル: $genre';
+  }
+
+  @override
+  String get onboardingPersonalizeSkip => 'スキップ';
+
+  @override
+  String get onboardingPersonalizeNext => '次へ';
+
+  @override
+  String get onboardingPersonalizeDone => 'はじめる';
+
+  @override
+  String get onboardingPersonalizeDiscoverByGenre => '好きなジャンルから探す';
+
+  @override
+  String get onboardingPersonalizeDiscoverGenresCaption =>
+      'まだ探した履歴がありません。好きなジャンルを選ぶと、その名前で人を探せます。';
+
+  @override
+  String get onboardingPersonalizeDiscoverGenresSearch => '選んだジャンルで人を探す';
+
+  @override
+  String get onboardingPersonalizeTourDemoName => 'さくら';
+
+  @override
+  String get onboardingPersonalizeTourDemoBody => '代々木公園の桜が満開でした 🌸';
 
   @override
   String get onboardingQrTitle => '友だちの QR から探す';
@@ -18751,6 +19083,169 @@ class AppLocalizationsJa extends AppLocalizations {
   String settingsTokensAccountTitle(String account) {
     return '$account のアクセストークン';
   }
+
+  @override
+  String get settingsTokensHeldSection => 'RASQ に預けたもの';
+
+  @override
+  String get settingsTokensHeldCaption =>
+      'RASQ のサーバーにあるトークンです。消すと、それを使っていた端末や機能では使えなくなります。';
+
+  @override
+  String get settingsTokensHeldGroupRasqLogin => 'RASQ のログイン';
+
+  @override
+  String get settingsTokensHeldGroupWebVault => 'Web 版に預けた SNS のログイン';
+
+  @override
+  String get settingsTokensHeldGroupPostDeposit => '投稿の表示のために預けた鍵';
+
+  @override
+  String get settingsTokensHeldGroupSnsShare => '端末間共有(端末ごとに包んだ鍵)';
+
+  @override
+  String get settingsTokensHeldGroupNotify => '通知のトークン';
+
+  @override
+  String get settingsTokensHeldGroupCli => '開発者の CLI 用のトークン';
+
+  @override
+  String get settingsTokensHeldGroupOther => 'そのほか';
+
+  @override
+  String get settingsTokensHeldThisDevice => 'この端末';
+
+  @override
+  String settingsTokensHeldLastUsed(String date) {
+    return '最後に使ったのは $date';
+  }
+
+  @override
+  String settingsTokensHeldCreated(String date) {
+    return '作ったのは $date';
+  }
+
+  @override
+  String get settingsTokensHeldRequested => '共有を待っています';
+
+  @override
+  String get settingsTokensHeldRevoke => '消す';
+
+  @override
+  String get settingsTokensHeldEmpty => '預けているものはありません';
+
+  @override
+  String settingsTokensHeldProblem(String group, String message) {
+    return '$groupを読めませんでした: $message';
+  }
+
+  @override
+  String get settingsTokensHeldRevokeElsewhere => 'この端末以外をまとめて消す';
+
+  @override
+  String get settingsTokensHeldRevokeElsewhereTitle => 'まとめて消しますか?';
+
+  @override
+  String settingsTokensHeldRevokeElsewhereMessage(int count) {
+    return 'この端末で使っているもの以外の $count 件を消します。Web 版に預けた SNS の鍵は、できるものは SNS でも失効させます。元には戻せません。';
+  }
+
+  @override
+  String get settingsTokensHeldRevokeCurrentTitle => 'この端末のものを消しますか?';
+
+  @override
+  String get settingsTokensHeldRevokeCurrentRasq =>
+      'この端末の RASQ のログインを消すと、この端末は RASQ のアカウントからログアウトします。';
+
+  @override
+  String settingsTokensHeldRevokeCurrentSns(String account) {
+    return 'この端末のログインと同じ鍵です。SNS で失効させると、$account はこの端末でもログアウトします。';
+  }
+
+  @override
+  String get settingsTokensHeldRevokeCurrentOther =>
+      'この端末で使っているものです。消すと、この端末ではもう使えません。';
+
+  @override
+  String get settingsTokensHeldRevokeConfirm => '消す';
+
+  @override
+  String get settingsTokensHeldCancel => 'やめる';
+
+  @override
+  String get settingsTokensHeldRevoked => '消しました';
+
+  @override
+  String get settingsTokensHeldRevokedSnsToo => '消しました(SNS でも失効させました)';
+
+  @override
+  String get settingsTokensHeldRevokedSnsManual =>
+      '消しました。SNS 側の失効は API ではできなかったので、SNS の設定の連携アプリから消してください';
+
+  @override
+  String get settingsTokensHeldRevokedDeposit =>
+      '預けた鍵を消しました。SNS の連携アプリには残っているので、要らなければ SNS の設定から消してください';
+
+  @override
+  String get settingsTokensHeldRevokedSignedOut =>
+      '消しました。RASQ のアカウントからログアウトしました';
+
+  @override
+  String settingsTokensHeldRevokedMany(int count, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other: '($failed 件は消せませんでした)',
+      zero: '',
+    );
+    return '$count 件を消しました$_temp0';
+  }
+
+  @override
+  String settingsTokensHeldRevokeFailed(String error) {
+    return '消せませんでした: $error';
+  }
+
+  @override
+  String get settingsTokensSnsAppsSection => 'SNS の連携アプリ';
+
+  @override
+  String get settingsTokensSnsAppsCaption =>
+      'SNS に残っている鍵です。ほかの端末やクラウドで作った RASQ の鍵も、SNS の設定の連携アプリから消せます。';
+
+  @override
+  String get settingsTokensSnsRevokeOwn => 'この端末の鍵を SNS で失効';
+
+  @override
+  String get settingsTokensSnsRevokeOwnTitle => 'SNS で失効させますか?';
+
+  @override
+  String settingsTokensSnsRevokeOwnMessage(String account) {
+    return '$account のこの端末のログインの鍵を SNS で失効させ、この端末からログアウトします。';
+  }
+
+  @override
+  String get settingsTokensSnsRevokedOwn => 'SNS で失効させ、この端末からログアウトしました';
+
+  @override
+  String get settingsTokensSnsRevokeUnsupported =>
+      'このサーバーは API での失効を受けません。SNS の設定の連携アプリから消してください';
+
+  @override
+  String get settingsTokensSnsOpenSettings => 'SNS の設定で連携アプリを見る';
+
+  @override
+  String get settingsTokensSnsAppsUnlisted =>
+      'この SNS は連携アプリを API で一覧できません(SNS の設定で確かめてください)';
+
+  @override
+  String get settingsTokensSnsAppRevoke => '失効';
+
+  @override
+  String get settingsTokensSnsAppRevoked => 'SNS で失効させました';
+
+  @override
+  String get settingsTokensSnsAppUnnamed => '(名前なし)';
 
   @override
   String get shellColumnSplitSmallFixedLabel => '小型カラムの幅を固定';

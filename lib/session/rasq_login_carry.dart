@@ -32,11 +32,18 @@ class RasqLoginCarryCandidate {
 /// 問いの中身。
 @immutable
 class RasqLoginCarryQuestion {
-  const RasqLoginCarryQuestion({required this.accountHandle, required this.candidates});
+  const RasqLoginCarryQuestion({required this.accountHandle, required this.candidates, this.memoCount = 0, this.initial = const {}});
 
   /// ログインした RASQ アカウントのハンドル。
   final String accountHandle;
   final List<RasqLoginCarryCandidate> candidates;
+
+  /// 未ログインのバンドルのメモ (D-837) の件数。1 件以上なら「メモはこの端末に残る」と添える (D-839)。
+  final int memoCount;
+
+  /// はじめから選んでおくもの。ログインでは空(既定は持ち込まない、D-461)。仮のアカウントページの「引き継ぐ」(D-839)は
+  /// 本人が押したので全部。
+  final Set<String> initial;
 }
 
 /// 問いを出す口。戻り = 持ち込む SNS アカウントのキー(`AccountId.key`)。null / 空 = 持ち込まない。テストで差し替える。
@@ -47,7 +54,7 @@ final rasqLoginCarryAskProvider = Provider<RasqLoginCarryAsk>((ref) => (q) => sh
 /// 既定の問い: 1 件ずつのチェック(どれも外れた状態から)と、「選んだアカウントを加える」/「加えない」。
 Future<Set<String>?> showRasqLoginCarry(OverlayManager overlays, RasqLoginCarryQuestion q) async {
   const id = 'rasqLogin.carry';
-  final picked = ValueNotifier<Set<String>>(const {});
+  final picked = ValueNotifier<Set<String>>({for (final c in q.candidates) if (q.initial.contains(c.key)) c.key});
   final handle = q.accountHandle.isEmpty ? appL10n.sessionCarryThisAccount : '@${q.accountHandle}';
   final result = await overlays.show(RasqOverlayEntry(
     id: id,
@@ -73,6 +80,13 @@ Future<Set<String>?> showRasqLoginCarry(OverlayManager overlays, RasqLoginCarryQ
                 const SizedBox(height: 8),
                 Text(context.l10n.sessionCarryMessage(handle),
                     style: text.bodyMedium),
+                // メモは引き継がない (D-839): 端末にだけ置くもの(どこにも送らない)なので、この端末の「この端末のみ」に残る。
+                if (q.memoCount > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(context.l10n.guestBundleCarryMemosStay(q.memoCount),
+                        key: const ValueKey('$id.memos'), style: text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  ),
                 const SizedBox(height: 8),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 240),

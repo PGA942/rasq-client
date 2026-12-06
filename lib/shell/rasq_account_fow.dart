@@ -15,6 +15,7 @@ import '../backend/rasq_account.dart';
 import '../backend/staff_pii/staff_pii_keys.dart' show staffPiiErrorText;
 import '../session/rasq_account_logout.dart';
 import '../session/sanctions.dart';
+import '../features/guest/guest_bundle_page_screen.dart' show openGuestBundlePage;
 import '../features/onboarding/rasq_register_screen.dart' show openRasqAccountCreation;
 import '../features/notifications/notifications_screen.dart';
 import '../features/plugins/slot_plugins.dart' show rootMessengerKeyProvider;
@@ -162,7 +163,8 @@ class RasqAccountPanel extends ConsumerWidget {
     List<RasqDropdownItem<String>> itemsOf(RasqAccountRecord r) => [
         RasqDropdownItem(context.l10n.shellAccountMenuAddSns, 'addSns'),
         RasqDropdownItem(context.l10n.shellAccountMenuAllSettings, 'allSettings'),
-        if (r.isCentral) RasqDropdownItem(context.l10n.shellAccountMenuAccountPage, 'page'),
+        // 「この端末のみ」は仮のアカウントページ (D-836)。
+        RasqDropdownItem(context.l10n.shellAccountMenuAccountPage, 'page'),
         RasqDropdownItem(context.l10n.shellAccountMenuEditProfile, 'profile'),
         RasqDropdownItem(context.l10n.shellAccountMenuAccountSettings, 'settings'),
         RasqDropdownItem(context.l10n.shellAccountMenuNotificationSettings, 'notifications'),
@@ -194,6 +196,11 @@ class RasqAccountPanel extends ConsumerWidget {
           leave();
           context.push(Routes.settings);
         case 'page':
+          if (!r.isCentral) {
+            openGuestBundlePage(context, recordId: r.id);
+            leave();
+            return;
+          }
           final handle = ref.read(currentCentralHandleProvider) ?? r.handle;
           if (handle == null || handle.isEmpty) return;
           // 幅の広い画面では第3カラムに開く (D-425)。FOW を閉じる前に開く(閉じると context が使えなくなる)。

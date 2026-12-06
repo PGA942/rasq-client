@@ -427,6 +427,19 @@ List<NodeCatalogEntry> builtinNodeCatalogOf(AppLocalizations l) => <NodeCatalogE
     ],
     outputs: [NodePort(label: '投稿リスト', dataType: '投稿リスト')],
   ),
+  // タイムラインバンドル (D-840): バンドルの全アカウントの TL。アカウントごとの取得ノード(id = `<ハブ>.a<番号>`)を
+  // 左に並べてつなぎ、アカウントの追加 / 削除で並べ直す([relayoutBundleNodes])。入力の 2 つ目からは、つないだ取得の口。
+  NodeCatalogEntry(
+    type: bundleNodeType,
+    title: l.guestBundleNodeTitle,
+    icon: Icons.account_tree_outlined,
+    genre: l.nodeprogCatalogGenreTimeline,
+    description: l.guestBundleNodeDescription,
+    inputs: [
+      NodePort(label: 'TL', value: 'home', dataType: '設定', options: ['home', 'social', 'local', 'global']),
+    ],
+    outputs: [NodePort(label: '投稿リスト', dataType: '投稿リスト')],
+  ),
   NodeCatalogEntry(
     type: 'sort',
     title: l.nodeprogCatalogSortTitle,
@@ -814,6 +827,8 @@ NodeGraph upgradeGraphNodes(NodeGraph g, Map<String, NodeCatalogEntry> catalog) 
           format: ci.format,
           options: ci.options,
         ),
+      // タイムラインバンドル (D-840): アカウントの数だけ足した取得の口はそのまま。
+      if (n.type == bundleNodeType) ...n.inputs.skip(e.inputs.length),
     ];
     return GraphNode(
       id: n.id,
@@ -872,6 +887,65 @@ NodeGraph buildBundleGraph(List<String> accountLabels) {
   }
   nodes.add(builtinNodeCatalog.firstWhere((x) => x.type == 'timeline').instantiate('t0', Offset(520.0 + mergeIndex * 20, 160)));
   if (currentOut != null) edges.add(GraphEdge(from: currentOut, fromPort: 0, to: 't0', toPort: 0));
+  return NodeGraph(nodes: nodes, edges: edges);
+}
+
+/// タイムラインバンドルのノードの type (D-840)。
+const bundleNodeType = 'tl.bundle';
+
+/// タイムラインバンドルのハブ [hub] が持つ取得ノードか(id が `<ハブ>.a<番号>`)。
+bool isBundleMemberOf(GraphNode hub, String id) => id.startsWith('${hub.id}.a') && int.tryParse(id.substring(hub.id.length + 2)) != null;
+
+/// アカウントごとの取得ノードの縦の間隔。
+const _bundleRowGap = 110.0;
+
+/// タイムラインバンドルのハブ (D-840) ごとに、アカウントごとの取得ノードを [accounts](`@handle@instance`)で**並べ直す**:
+/// 前の取得ノードとその辺を外し、ハブの左にアカウントの順で縦に並べてハブの口 1, 2, … につなぐ(TL 種別はハブの「TL」)。
+/// アカウントが増えても減っても同じ形になる(D-114 の差し込みと違い、手で組んだハブでも満杯にならない)。並びが変わらなければ
+/// [g] をそのまま返す(呼ぶ側は `identical` で保存の要否を見る)。並べた結果が左にはみ出したら、全体を右へずらす。
+NodeGraph relayoutBundleNodes(NodeGraph g, List<String> accounts) {
+  final hubs = [for (final n in g.nodes) if (n.type == bundleNodeType) n];
+  if (hubs.isEmpty) return g;
+  String input(GraphNode n, String label) => n.inputs.where((p) => p.label == label).firstOrNull?.value?.trim() ?? '';
+  // 変わらないか: 各ハブの取得ノードが、アカウントの順・TL 種別・つなぎ先の口まで同じ。
+  bool settled(GraphNode hub) {
+    final tl = input(hub, 'TL').isEmpty ? 'home' : input(hub, 'TL');
+    final members = [for (final n in g.nodes) if (isBundleMemberOf(hub, n.id)) n];
+    if (members.length != accounts.length || hub.inputs.length != accounts.length + 1) return false;
+    for (var j = 0; j < accounts.length; j++) {
+      final m = members.where((n) => n.id == '${hub.id}.a$j').firstOrNull;
+      if (m == null || m.type != 'tl.source' || input(m, 'アカウント') != accounts[j] || input(m, 'TL') != tl) return false;
+      if (!g.edges.any((e) => e.from == m.id && e.to == hub.id && e.toPort == j + 1 && !e.cond && !e.toIcon)) return false;
+    }
+    return true;
+  }
+
+  if (hubs.every(settled)) return g;
+  final source = builtinNodeCatalog.firstWhere((x) => x.type == 'tl.source');
+  var nodes = [for (final n in g.nodes) if (!hubs.any((h) => isBundleMemberOf(h, n.id))) n];
+  final keptIds = {for (final n in nodes) n.id};
+  final edges = [for (final e in g.edges) if (keptIds.contains(e.from) && keptIds.contains(e.to) && !(hubs.any((h) => h.id == e.to) && !e.cond && !e.toIcon && e.toPort > 0)) e];
+  for (final hub in hubs) {
+    final tl = input(hub, 'TL').isEmpty ? 'home' : input(hub, 'TL');
+    final top = hub.y - (accounts.length - 1) * _bundleRowGap / 2;
+    for (var j = 0; j < accounts.length; j++) {
+      final n = source.instantiate('${hub.id}.a$j', Offset(hub.x - 230, top + j * _bundleRowGap));
+      nodes.add(n.copyWith(inputs: [
+        for (final p in n.inputs)
+          switch (p.label) {
+            'TL' => p.copyWith(value: tl),
+            'アカウント' => p.copyWith(value: accounts[j]),
+            _ => p,
+          },
+      ]));
+      edges.add(GraphEdge(from: '${hub.id}.a$j', fromPort: 0, to: hub.id, toPort: j + 1));
+    }
+    final ports = [hub.inputs.first, for (var j = 0; j < accounts.length; j++) const NodePort(label: '投稿リスト', dataType: '投稿リスト')];
+    nodes = [for (final n in nodes) n.id == hub.id ? n.copyWith(inputs: ports) : n];
+  }
+  // 左へはみ出したら、全体を右へ(キャンバスの左上は 24)。
+  final minX = nodes.map((n) => n.x).reduce((a, b) => a < b ? a : b);
+  if (minX < 24) nodes = [for (final n in nodes) n.copyWith(x: n.x + (24 - minX))];
   return NodeGraph(nodes: nodes, edges: edges);
 }
 

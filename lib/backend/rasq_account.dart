@@ -9,6 +9,7 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart' show AccountSession;
 import '../session/session_providers.dart';
 import '../session/session_storage.dart';
 import '../session/rasq_accounts.dart';
+import '../session/guest_memos.dart';
 import '../session/rasq_login_carry.dart';
 import '../session/sns_share.dart' show SnsShareStore;
 import 'orgate_client.dart';
@@ -739,7 +740,11 @@ class OrgateAccountNotifier extends AsyncNotifier<RasqAccount?> {
     ];
     var carry = const <String>{};
     if (offerCarry && candidates.isNotEmpty) {
-      final picked = await ref.read(rasqLoginCarryAskProvider)(RasqLoginCarryQuestion(accountHandle: account.handle, candidates: candidates));
+      // 未ログインのバンドルのメモ (D-837) は持ち込まない(端末に残る)。あれば問いに添える (D-839)。
+      final memos = ref.read(guestMemosProvider.notifier);
+      await memos.ready;
+      final memoCount = [for (final a in ledger.accounts) if (!a.isCentral) ...memos.of(a.id)].length;
+      final picked = await ref.read(rasqLoginCarryAskProvider)(RasqLoginCarryQuestion(accountHandle: account.handle, candidates: candidates, memoCount: memoCount));
       carry = {for (final c in candidates) if (picked?.contains(c.key) ?? false) c.key};
     }
     // Web 版: ログイン前にメモリにだけ持っていたぶんは、選んだものだけを、ログインした先の保管庫へ預ける。
