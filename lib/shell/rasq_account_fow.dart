@@ -12,11 +12,13 @@ import '../app/router.dart';
 import '../backend/notify_api.dart';
 import '../backend/orgate_client.dart';
 import '../backend/rasq_account.dart';
+import '../backend/staff_pii/staff_pii_keys.dart' show staffPiiErrorText;
 import '../session/rasq_account_logout.dart';
 import '../session/sanctions.dart';
 import '../features/onboarding/rasq_register_screen.dart' show openRasqAccountCreation;
 import '../features/notifications/notifications_screen.dart';
 import '../features/plugins/slot_plugins.dart' show rootMessengerKeyProvider;
+import '../features/staff_pii/staff_pii_contact_field.dart';
 import '../l10n/l10n.dart';
 
 /// RASQ アカウントの選択/編集 FOW (D-138: サイドバー右上の … から)。
@@ -63,6 +65,7 @@ const rasqSanctionBannerKey = Key('rasq.account.sanction');
 Future<void> showSanctionAppealSheet(BuildContext context, WidgetRef ref, RasqSanctionEntry entry) async {
   final manager = ref.read(overlayManagerProvider);
   final text = TextEditingController();
+  final contact = TextEditingController();
   var sent = false;
   await manager.showBottomSheet<void>(
     id: 'rasq.sanction.appeal',
@@ -75,6 +78,8 @@ Future<void> showSanctionAppealSheet(BuildContext context, WidgetRef ref, RasqSa
           child: Text('${entry.categoryLabel} / ${entry.level}${entry.note == null ? '' : ' — ${entry.note}'}${entry.categoryHelp == null ? '' : '\n${entry.categoryHelp}'}\n${rasqDetail(ctx, ctx.l10n.shellAccountAppealCaption, ctx.l10n.shellAccountAppealCaptionDetail)}', style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
         ),
         Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: RasqInput(controller: text, hintText: ctx.l10n.shellAccountAppealReasonHint, maxLines: 4, autofocus: true)),
+        StaffPiiContactField(controller: contact),
+        const SizedBox(height: RasqSpacing.page),
         Padding(
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.page, RasqSpacing.page),
           child: FilledButton(
@@ -82,11 +87,11 @@ Future<void> showSanctionAppealSheet(BuildContext context, WidgetRef ref, RasqSa
               final m = text.text.trim();
               if (m.isEmpty) return;
               try {
-                await submitSanctionAppeal(ref, entry.id, m);
+                await submitSanctionAppeal(ref, entry.id, m, contact: contact.text);
                 sent = true;
                 manager.close('rasq.sanction.appeal');
               } catch (e) {
-                if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(ctx.l10n.shellAccountAppealFailedError('$e'))));
+                if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(ctx.l10n.shellAccountAppealFailedError(staffPiiErrorText(e)))));
               }
             },
             child: Text(ctx.l10n.shellAccountAppealSubmitButton),
@@ -96,6 +101,7 @@ Future<void> showSanctionAppealSheet(BuildContext context, WidgetRef ref, RasqSa
     }),
   );
   text.dispose();
+  contact.dispose();
   if (sent && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.shellAccountAppealSentSnack)));
 }
 

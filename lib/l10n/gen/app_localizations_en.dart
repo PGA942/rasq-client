@@ -20033,6 +20033,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellTermsBannerOpenButton => 'Review';
 
   @override
+  String get staffPiiPrivateToggle => 'Visible to staff only';
+
+  @override
+  String get staffPiiPrivateCaption =>
+      'Fields set to “Visible to staff only” are not shown on your public profile. They are sealed to the staff key on this device before sending (RASQ\'s servers cannot read them either).';
+
+  @override
+  String get staffPiiContactLabel => 'Contact (optional)';
+
+  @override
+  String get staffPiiContactHint =>
+      'An email address or other way staff may contact you';
+
+  @override
+  String get staffPiiContactCaption =>
+      'Your contact is sealed on this device so only staff can read it. You can leave it empty.';
+
+  @override
+  String get staffPiiErrorNoRootKeys =>
+      'This app has no way to verify the staff key, so private information cannot be sent.';
+
+  @override
+  String get staffPiiErrorNoKeyList =>
+      'The staff key has not been published yet, so private information cannot be sent. Please try again later.';
+
+  @override
+  String get staffPiiErrorBadKeyList =>
+      'Sending was stopped because the staff key list could not be verified (it may have been tampered with).';
+
+  @override
   String get storeStatusInReview => 'In review';
 
   @override

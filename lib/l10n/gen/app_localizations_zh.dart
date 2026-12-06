@@ -18969,6 +18969,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shellTermsBannerOpenButton => '查看';
 
   @override
+  String get staffPiiPrivateToggle => '仅运营方可见';
+
+  @override
+  String get staffPiiPrivateCaption =>
+      '设为“仅运营方可见”的栏目不会显示在公开资料中，会在本设备上用运营方的密钥封装后再发送(RASQ 的服务器也无法读取)。';
+
+  @override
+  String get staffPiiContactLabel => '联系方式(可选)';
+
+  @override
+  String get staffPiiContactHint => '运营方可以联系你的邮箱等';
+
+  @override
+  String get staffPiiContactCaption => '联系方式会在本设备上封装后发送，只有运营方能读取。可以留空。';
+
+  @override
+  String get staffPiiErrorNoRootKeys => '此应用无法验证运营方的密钥，因此无法发送非公开信息。';
+
+  @override
+  String get staffPiiErrorNoKeyList => '运营方的密钥尚未发布，因此无法发送非公开信息。请稍后再试。';
+
+  @override
+  String get staffPiiErrorBadKeyList => '无法验证运营方的密钥列表，已停止发送(可能遭到篡改)。';
+
+  @override
   String get storeStatusInReview => '审核中';
 
   @override
@@ -41916,6 +41941,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shellTermsBannerOpenButton => '查看';
+
+  @override
+  String get staffPiiPrivateToggle => '僅營運方可見';
+
+  @override
+  String get staffPiiPrivateCaption =>
+      '設為「僅營運方可見」的欄位不會顯示在公開檔案中，會在本裝置上用營運方的金鑰封裝後再傳送(RASQ 的伺服器也無法讀取)。';
+
+  @override
+  String get staffPiiContactLabel => '聯絡方式(選填)';
+
+  @override
+  String get staffPiiContactHint => '營運方可以聯絡你的電子郵件等';
+
+  @override
+  String get staffPiiContactCaption => '聯絡方式會在本裝置上封裝後傳送，只有營運方能讀取。可以留空。';
+
+  @override
+  String get staffPiiErrorNoRootKeys => '此應用程式無法驗證營運方的金鑰，因此無法傳送非公開資訊。';
+
+  @override
+  String get staffPiiErrorNoKeyList => '營運方的金鑰尚未發布，因此無法傳送非公開資訊。請稍後再試。';
+
+  @override
+  String get staffPiiErrorBadKeyList => '無法驗證營運方的金鑰列表，已停止傳送(可能遭到竄改)。';
 
   @override
   String get storeStatusInReview => '審核中';

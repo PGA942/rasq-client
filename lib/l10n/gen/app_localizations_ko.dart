@@ -19269,6 +19269,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shellTermsBannerOpenButton => '확인하기';
 
   @override
+  String get staffPiiPrivateToggle => '운영진에게만 표시';
+
+  @override
+  String get staffPiiPrivateCaption =>
+      '‘운영진에게만 표시’로 한 항목은 공개 프로필에 나오지 않으며, 이 기기에서 운영진의 키로 봉인한 뒤 보냅니다(RASQ 서버도 읽을 수 없습니다).';
+
+  @override
+  String get staffPiiContactLabel => '연락처(선택)';
+
+  @override
+  String get staffPiiContactHint => '운영진이 연락해도 되는 이메일 주소 등';
+
+  @override
+  String get staffPiiContactCaption =>
+      '연락처는 운영진만 읽을 수 있도록 이 기기에서 봉인한 뒤 보냅니다. 비워 두어도 됩니다.';
+
+  @override
+  String get staffPiiErrorNoRootKeys =>
+      '이 앱에는 운영진의 키를 확인할 수단이 없어 비공개 정보를 보낼 수 없습니다.';
+
+  @override
+  String get staffPiiErrorNoKeyList =>
+      '운영진의 키가 아직 배포되지 않아 비공개 정보를 보낼 수 없습니다. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get staffPiiErrorBadKeyList =>
+      '운영진 키 목록을 확인할 수 없어 전송을 중단했습니다(변조가 의심됩니다).';
+
+  @override
   String get storeStatusInReview => '심사 중';
 
   @override

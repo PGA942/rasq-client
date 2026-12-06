@@ -5353,6 +5353,14 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellTermsRecordFailedError': ['error'],
     'shellTermsSheetTitle': [],
     'shellTermsVersionCaption': ['termsVersion', 'privacyVersion'],
+    'staffPiiContactCaption': [],
+    'staffPiiContactHint': [],
+    'staffPiiContactLabel': [],
+    'staffPiiErrorBadKeyList': [],
+    'staffPiiErrorNoKeyList': [],
+    'staffPiiErrorNoRootKeys': [],
+    'staffPiiPrivateCaption': [],
+    'staffPiiPrivateToggle': [],
     'storeAccountVersionsTitle': [],
     'storeAssetsSaveFailed': ['error'],
     'storeBookmarksTitle': [],
@@ -22663,6 +22671,30 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String shellTermsVersionCaption(String termsVersion, String privacyVersion) => RasqLangOverride.text(localeName, domain, 'shellTermsVersionCaption', {'termsVersion': termsVersion, 'privacyVersion': privacyVersion}) ?? base.shellTermsVersionCaption(termsVersion, privacyVersion);
+
+  @override
+  String get staffPiiContactCaption => RasqLangOverride.text(localeName, domain, 'staffPiiContactCaption') ?? base.staffPiiContactCaption;
+
+  @override
+  String get staffPiiContactHint => RasqLangOverride.text(localeName, domain, 'staffPiiContactHint') ?? base.staffPiiContactHint;
+
+  @override
+  String get staffPiiContactLabel => RasqLangOverride.text(localeName, domain, 'staffPiiContactLabel') ?? base.staffPiiContactLabel;
+
+  @override
+  String get staffPiiErrorBadKeyList => RasqLangOverride.text(localeName, domain, 'staffPiiErrorBadKeyList') ?? base.staffPiiErrorBadKeyList;
+
+  @override
+  String get staffPiiErrorNoKeyList => RasqLangOverride.text(localeName, domain, 'staffPiiErrorNoKeyList') ?? base.staffPiiErrorNoKeyList;
+
+  @override
+  String get staffPiiErrorNoRootKeys => RasqLangOverride.text(localeName, domain, 'staffPiiErrorNoRootKeys') ?? base.staffPiiErrorNoRootKeys;
+
+  @override
+  String get staffPiiPrivateCaption => RasqLangOverride.text(localeName, domain, 'staffPiiPrivateCaption') ?? base.staffPiiPrivateCaption;
+
+  @override
+  String get staffPiiPrivateToggle => RasqLangOverride.text(localeName, domain, 'staffPiiPrivateToggle') ?? base.staffPiiPrivateToggle;
 
   @override
   String get storeAccountVersionsTitle => RasqLangOverride.text(localeName, domain, 'storeAccountVersionsTitle') ?? base.storeAccountVersionsTitle;
