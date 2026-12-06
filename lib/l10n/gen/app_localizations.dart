@@ -27785,6 +27785,30 @@ abstract class AppLocalizations {
   /// **'MFM の spin / rainbow などのアニメーションを静止画にし、画面遷移の動きを減らします'**
   String get settingsPagesAppearanceMotionReduceMotionDetail;
 
+  /// 設定のページ「モーションの抑制」の、低リソースモードの節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'低リソースモード'**
+  String get settingsPagesAppearanceMotionLowResourceSection;
+
+  /// 設定のページ「モーションの抑制」の、低リソースモードのスイッチの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'低リソースモード'**
+  String get settingsPagesAppearanceMotionLowResourceTitle;
+
+  /// 低リソースモードのスイッチの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を小さく読み、動く絵と動きを止めて、メモリーと描画を軽くします'**
+  String get settingsPagesAppearanceMotionLowResourceSubtitle;
+
+  /// 低リソースモードのスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない
+  ///
+  /// In ja, this message translates to:
+  /// **'画像は表示の大きさでデコード(Web 版も)し、GIF・動く絵文字は 1 コマ目だけにします。画像のキャッシュは 32 MiB まで。隠れた TL のタブは捨て、戻ったら同じ位置から組み直します。モーションの抑制も入ります(MFM の動き・画面遷移、RAi は 2D)。動画は自動で再生しません。Web 版で navigator.deviceMemory が 4 以下なら最初から入ります'**
+  String get settingsPagesAppearanceMotionLowResourceDetail;
+
   /// 設定のページ「通知の表示形式」の見出し(設定の一覧の行の名前と揃える)
   ///
   /// In ja, this message translates to:

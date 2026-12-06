@@ -17413,6 +17413,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turns MFM animations such as spin / rainbow into still images and reduces screen transition motion';
 
   @override
+  String get settingsPagesAppearanceMotionLowResourceSection =>
+      'Low resource mode';
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceTitle =>
+      'Low resource mode';
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceSubtitle =>
+      'Loads images smaller and stops animations to save memory and rendering';
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceDetail =>
+      'Decodes images at their display size (on the web too) and shows only the first frame of GIFs and animated emoji. The image cache is capped at 32 MiB. Hidden timeline tabs are discarded and rebuilt at the same position when you return. Reduce motion is also applied (MFM animations, screen transitions, RAi in 2D). Videos do not autoplay. On the web it starts on when navigator.deviceMemory is 4 or less';
+
+  @override
   String get settingsPagesAppearanceNotificationsTitle => 'Notification style';
 
   @override
