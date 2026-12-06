@@ -26,6 +26,25 @@
         "on": {
           "change": "settings.set"
         }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceMotionLowResourceSection"
+        }
+      },
+      {
+        "t": "SwitchListTile",
+        "k": "lowResource",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceMotionLowResourceTitle",
+          "subtitle": "@l10n:settingsPagesAppearanceMotionLowResourceSubtitle",
+          "value": "$.settings.lowResource",
+          "detail": "@l10n:settingsPagesAppearanceMotionLowResourceDetail"
+        },
+        "on": {
+          "change": "settings.set"
+        }
       }
     ]
   }
