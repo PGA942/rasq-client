@@ -19452,6 +19452,228 @@
       }
     }
   },
+  "settingsTokensHeldSection": "RASQ に預けたもの",
+  "@settingsTokensHeldSection": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldCaption": "RASQ のサーバーにあるトークンです。消すと、それを使っていた端末や機能では使えなくなります。",
+  "@settingsTokensHeldCaption": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldGroupRasqLogin": "RASQ のログイン",
+  "@settingsTokensHeldGroupRasqLogin": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldGroupWebVault": "Web 版に預けた SNS のログイン",
+  "@settingsTokensHeldGroupWebVault": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldGroupPostDeposit": "投稿の表示のために預けた鍵",
+  "@settingsTokensHeldGroupPostDeposit": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldGroupSnsShare": "端末間共有(端末ごとに包んだ鍵)",
+  "@settingsTokensHeldGroupSnsShare": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldGroupNotify": "通知のトークン",
+  "@settingsTokensHeldGroupNotify": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldGroupCli": "開発者の CLI 用のトークン",
+  "@settingsTokensHeldGroupCli": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldGroupOther": "そのほか",
+  "@settingsTokensHeldGroupOther": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldThisDevice": "この端末",
+  "@settingsTokensHeldThisDevice": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldLastUsed": "最後に使ったのは {date}",
+  "@settingsTokensHeldLastUsed": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTokensHeldCreated": "作ったのは {date}",
+  "@settingsTokensHeldCreated": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTokensHeldRequested": "共有を待っています",
+  "@settingsTokensHeldRequested": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevoke": "消す",
+  "@settingsTokensHeldRevoke": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldEmpty": "預けているものはありません",
+  "@settingsTokensHeldEmpty": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldProblem": "{group}を読めませんでした: {message}",
+  "@settingsTokensHeldProblem": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTokensHeldRevokeElsewhere": "この端末以外をまとめて消す",
+  "@settingsTokensHeldRevokeElsewhere": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokeElsewhereTitle": "まとめて消しますか?",
+  "@settingsTokensHeldRevokeElsewhereTitle": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokeElsewhereMessage": "この端末で使っているもの以外の {count} 件を消します。Web 版に預けた SNS の鍵は、できるものは SNS でも失効させます。元には戻せません。",
+  "@settingsTokensHeldRevokeElsewhereMessage": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTokensHeldRevokeCurrentTitle": "この端末のものを消しますか?",
+  "@settingsTokensHeldRevokeCurrentTitle": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokeCurrentRasq": "この端末の RASQ のログインを消すと、この端末は RASQ のアカウントからログアウトします。",
+  "@settingsTokensHeldRevokeCurrentRasq": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokeCurrentSns": "この端末のログインと同じ鍵です。SNS で失効させると、{account} はこの端末でもログアウトします。",
+  "@settingsTokensHeldRevokeCurrentSns": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTokensHeldRevokeCurrentOther": "この端末で使っているものです。消すと、この端末ではもう使えません。",
+  "@settingsTokensHeldRevokeCurrentOther": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokeConfirm": "消す",
+  "@settingsTokensHeldRevokeConfirm": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldCancel": "やめる",
+  "@settingsTokensHeldCancel": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevoked": "消しました",
+  "@settingsTokensHeldRevoked": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokedSnsToo": "消しました(SNS でも失効させました)",
+  "@settingsTokensHeldRevokedSnsToo": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokedSnsManual": "消しました。SNS 側の失効は API ではできなかったので、SNS の設定の連携アプリから消してください",
+  "@settingsTokensHeldRevokedSnsManual": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokedDeposit": "預けた鍵を消しました。SNS の連携アプリには残っているので、要らなければ SNS の設定から消してください",
+  "@settingsTokensHeldRevokedDeposit": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokedSignedOut": "消しました。RASQ のアカウントからログアウトしました",
+  "@settingsTokensHeldRevokedSignedOut": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensHeldRevokedMany": "{count} 件を消しました{failed, plural, =0{} other{({failed} 件は消せませんでした)}}",
+  "@settingsTokensHeldRevokedMany": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTokensHeldRevokeFailed": "消せませんでした: {error}",
+  "@settingsTokensHeldRevokeFailed": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTokensSnsAppsSection": "SNS の連携アプリ",
+  "@settingsTokensSnsAppsSection": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsAppsCaption": "SNS に残っている鍵です。ほかの端末やクラウドで作った RASQ の鍵も、SNS の設定の連携アプリから消せます。",
+  "@settingsTokensSnsAppsCaption": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsRevokeOwn": "この端末の鍵を SNS で失効",
+  "@settingsTokensSnsRevokeOwn": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsRevokeOwnTitle": "SNS で失効させますか?",
+  "@settingsTokensSnsRevokeOwnTitle": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsRevokeOwnMessage": "{account} のこの端末のログインの鍵を SNS で失効させ、この端末からログアウトします。",
+  "@settingsTokensSnsRevokeOwnMessage": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTokensSnsRevokedOwn": "SNS で失効させ、この端末からログアウトしました",
+  "@settingsTokensSnsRevokedOwn": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsRevokeUnsupported": "このサーバーは API での失効を受けません。SNS の設定の連携アプリから消してください",
+  "@settingsTokensSnsRevokeUnsupported": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsOpenSettings": "SNS の設定で連携アプリを見る",
+  "@settingsTokensSnsOpenSettings": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsAppsUnlisted": "この SNS は連携アプリを API で一覧できません(SNS の設定で確かめてください)",
+  "@settingsTokensSnsAppsUnlisted": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsAppRevoke": "失効",
+  "@settingsTokensSnsAppRevoke": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsAppRevoked": "SNS で失効させました",
+  "@settingsTokensSnsAppRevoked": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
+  "settingsTokensSnsAppUnnamed": "(名前なし)",
+  "@settingsTokensSnsAppUnnamed": {
+    "description": "トークンの一覧と削除 (D-851〜D-855)"
+  },
   "shellColumnSplitSmallFixedLabel": "小型カラムの幅を固定",
   "shellColumnSplitLargeFixedLabel": "大型カラムの幅を固定",
   "shellColumnSplitEvenHint": "同じ幅",

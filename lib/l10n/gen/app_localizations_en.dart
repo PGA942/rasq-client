@@ -19922,6 +19922,176 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsTokensHeldSection => 'Held by RASQ';
+
+  @override
+  String get settingsTokensHeldCaption =>
+      'Tokens stored on RASQ\'s servers. Deleting one stops the devices or features that used it.';
+
+  @override
+  String get settingsTokensHeldGroupRasqLogin => 'RASQ sign-ins';
+
+  @override
+  String get settingsTokensHeldGroupWebVault =>
+      'SNS sign-ins kept for the web app';
+
+  @override
+  String get settingsTokensHeldGroupPostDeposit => 'Keys kept to show posts';
+
+  @override
+  String get settingsTokensHeldGroupSnsShare =>
+      'Cross-device sharing (wrapped per device)';
+
+  @override
+  String get settingsTokensHeldGroupNotify => 'Notification tokens';
+
+  @override
+  String get settingsTokensHeldGroupCli => 'Developer CLI tokens';
+
+  @override
+  String get settingsTokensHeldGroupOther => 'Other';
+
+  @override
+  String get settingsTokensHeldThisDevice => 'This device';
+
+  @override
+  String settingsTokensHeldLastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String settingsTokensHeldCreated(String date) {
+    return 'Created $date';
+  }
+
+  @override
+  String get settingsTokensHeldRequested => 'Waiting for sharing';
+
+  @override
+  String get settingsTokensHeldRevoke => 'Delete';
+
+  @override
+  String get settingsTokensHeldEmpty => 'Nothing is stored';
+
+  @override
+  String settingsTokensHeldProblem(String group, String message) {
+    return 'Couldn\'t read $group: $message';
+  }
+
+  @override
+  String get settingsTokensHeldRevokeElsewhere =>
+      'Delete everything except this device';
+
+  @override
+  String get settingsTokensHeldRevokeElsewhereTitle => 'Delete them all?';
+
+  @override
+  String settingsTokensHeldRevokeElsewhereMessage(int count) {
+    return 'Deletes $count items not used by this device. SNS keys kept for the web app are also revoked on the SNS where possible. This can\'t be undone.';
+  }
+
+  @override
+  String get settingsTokensHeldRevokeCurrentTitle =>
+      'Delete this device\'s item?';
+
+  @override
+  String get settingsTokensHeldRevokeCurrentRasq =>
+      'Deleting this device\'s RASQ sign-in signs this device out of the RASQ account.';
+
+  @override
+  String settingsTokensHeldRevokeCurrentSns(String account) {
+    return 'This is the same key this device signs in with. Revoking it on the SNS also signs $account out on this device.';
+  }
+
+  @override
+  String get settingsTokensHeldRevokeCurrentOther =>
+      'This device uses it. After deleting, it no longer works here.';
+
+  @override
+  String get settingsTokensHeldRevokeConfirm => 'Delete';
+
+  @override
+  String get settingsTokensHeldCancel => 'Cancel';
+
+  @override
+  String get settingsTokensHeldRevoked => 'Deleted';
+
+  @override
+  String get settingsTokensHeldRevokedSnsToo =>
+      'Deleted (also revoked on the SNS)';
+
+  @override
+  String get settingsTokensHeldRevokedSnsManual =>
+      'Deleted. The SNS didn\'t accept revoking it through its API, so remove it from the SNS\'s connected apps';
+
+  @override
+  String get settingsTokensHeldRevokedDeposit =>
+      'Deleted the kept key. It is still listed in the SNS\'s connected apps; remove it there if you no longer need it';
+
+  @override
+  String get settingsTokensHeldRevokedSignedOut =>
+      'Deleted. Signed out of the RASQ account';
+
+  @override
+  String settingsTokensHeldRevokedMany(int count, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other: ' ($failed couldn\'t be deleted)',
+      zero: '',
+    );
+    return 'Deleted $count$_temp0';
+  }
+
+  @override
+  String settingsTokensHeldRevokeFailed(String error) {
+    return 'Couldn\'t delete: $error';
+  }
+
+  @override
+  String get settingsTokensSnsAppsSection => 'SNS connected apps';
+
+  @override
+  String get settingsTokensSnsAppsCaption =>
+      'Keys left on each SNS. RASQ keys made on other devices or in the cloud can be removed from the SNS\'s connected apps.';
+
+  @override
+  String get settingsTokensSnsRevokeOwn =>
+      'Revoke this device\'s key on the SNS';
+
+  @override
+  String get settingsTokensSnsRevokeOwnTitle => 'Revoke on the SNS?';
+
+  @override
+  String settingsTokensSnsRevokeOwnMessage(String account) {
+    return 'Revokes this device\'s sign-in key for $account on the SNS and signs it out on this device.';
+  }
+
+  @override
+  String get settingsTokensSnsRevokedOwn =>
+      'Revoked on the SNS and signed out on this device';
+
+  @override
+  String get settingsTokensSnsRevokeUnsupported =>
+      'This server doesn\'t accept revoking through its API. Remove it from the SNS\'s connected apps';
+
+  @override
+  String get settingsTokensSnsOpenSettings => 'Open connected apps on the SNS';
+
+  @override
+  String get settingsTokensSnsAppsUnlisted =>
+      'This SNS can\'t list connected apps through its API (check the SNS\'s settings)';
+
+  @override
+  String get settingsTokensSnsAppRevoke => 'Revoke';
+
+  @override
+  String get settingsTokensSnsAppRevoked => 'Revoked on the SNS';
+
+  @override
+  String get settingsTokensSnsAppUnnamed => '(no name)';
+
+  @override
   String get shellColumnSplitSmallFixedLabel => 'Fix small column width';
 
   @override

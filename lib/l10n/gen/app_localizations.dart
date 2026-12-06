@@ -31877,6 +31877,270 @@ abstract class AppLocalizations {
   /// **'{account} のアクセストークン'**
   String settingsTokensAccountTitle(String account);
 
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ に預けたもの'**
+  String get settingsTokensHeldSection;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ のサーバーにあるトークンです。消すと、それを使っていた端末や機能では使えなくなります。'**
+  String get settingsTokensHeldCaption;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ のログイン'**
+  String get settingsTokensHeldGroupRasqLogin;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'Web 版に預けた SNS のログイン'**
+  String get settingsTokensHeldGroupWebVault;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿の表示のために預けた鍵'**
+  String get settingsTokensHeldGroupPostDeposit;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'端末間共有(端末ごとに包んだ鍵)'**
+  String get settingsTokensHeldGroupSnsShare;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'通知のトークン'**
+  String get settingsTokensHeldGroupNotify;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'開発者の CLI 用のトークン'**
+  String get settingsTokensHeldGroupCli;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'そのほか'**
+  String get settingsTokensHeldGroupOther;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末'**
+  String get settingsTokensHeldThisDevice;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'最後に使ったのは {date}'**
+  String settingsTokensHeldLastUsed(String date);
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'作ったのは {date}'**
+  String settingsTokensHeldCreated(String date);
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'共有を待っています'**
+  String get settingsTokensHeldRequested;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'消す'**
+  String get settingsTokensHeldRevoke;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'預けているものはありません'**
+  String get settingsTokensHeldEmpty;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'{group}を読めませんでした: {message}'**
+  String settingsTokensHeldProblem(String group, String message);
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末以外をまとめて消す'**
+  String get settingsTokensHeldRevokeElsewhere;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'まとめて消しますか?'**
+  String get settingsTokensHeldRevokeElsewhereTitle;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末で使っているもの以外の {count} 件を消します。Web 版に預けた SNS の鍵は、できるものは SNS でも失効させます。元には戻せません。'**
+  String settingsTokensHeldRevokeElsewhereMessage(int count);
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のものを消しますか?'**
+  String get settingsTokensHeldRevokeCurrentTitle;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末の RASQ のログインを消すと、この端末は RASQ のアカウントからログアウトします。'**
+  String get settingsTokensHeldRevokeCurrentRasq;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のログインと同じ鍵です。SNS で失効させると、{account} はこの端末でもログアウトします。'**
+  String settingsTokensHeldRevokeCurrentSns(String account);
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末で使っているものです。消すと、この端末ではもう使えません。'**
+  String get settingsTokensHeldRevokeCurrentOther;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'消す'**
+  String get settingsTokensHeldRevokeConfirm;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'やめる'**
+  String get settingsTokensHeldCancel;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'消しました'**
+  String get settingsTokensHeldRevoked;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'消しました(SNS でも失効させました)'**
+  String get settingsTokensHeldRevokedSnsToo;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'消しました。SNS 側の失効は API ではできなかったので、SNS の設定の連携アプリから消してください'**
+  String get settingsTokensHeldRevokedSnsManual;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'預けた鍵を消しました。SNS の連携アプリには残っているので、要らなければ SNS の設定から消してください'**
+  String get settingsTokensHeldRevokedDeposit;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'消しました。RASQ のアカウントからログアウトしました'**
+  String get settingsTokensHeldRevokedSignedOut;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件を消しました{failed, plural, =0{} other{({failed} 件は消せませんでした)}}'**
+  String settingsTokensHeldRevokedMany(int count, int failed);
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'消せませんでした: {error}'**
+  String settingsTokensHeldRevokeFailed(String error);
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS の連携アプリ'**
+  String get settingsTokensSnsAppsSection;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS に残っている鍵です。ほかの端末やクラウドで作った RASQ の鍵も、SNS の設定の連携アプリから消せます。'**
+  String get settingsTokensSnsAppsCaption;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末の鍵を SNS で失効'**
+  String get settingsTokensSnsRevokeOwn;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS で失効させますか?'**
+  String get settingsTokensSnsRevokeOwnTitle;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'{account} のこの端末のログインの鍵を SNS で失効させ、この端末からログアウトします。'**
+  String settingsTokensSnsRevokeOwnMessage(String account);
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS で失効させ、この端末からログアウトしました'**
+  String get settingsTokensSnsRevokedOwn;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'このサーバーは API での失効を受けません。SNS の設定の連携アプリから消してください'**
+  String get settingsTokensSnsRevokeUnsupported;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS の設定で連携アプリを見る'**
+  String get settingsTokensSnsOpenSettings;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'この SNS は連携アプリを API で一覧できません(SNS の設定で確かめてください)'**
+  String get settingsTokensSnsAppsUnlisted;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'失効'**
+  String get settingsTokensSnsAppRevoke;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'SNS で失効させました'**
+  String get settingsTokensSnsAppRevoked;
+
+  /// トークンの一覧と削除 (D-851〜D-855)
+  ///
+  /// In ja, this message translates to:
+  /// **'(名前なし)'**
+  String get settingsTokensSnsAppUnnamed;
+
   /// No description provided for @shellColumnSplitSmallFixedLabel.
   ///
   /// In ja, this message translates to:
