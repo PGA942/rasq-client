@@ -17,7 +17,13 @@ import 'settings_dsl.dart';
 /// - **段階的に弱くする**(既定で入): 選んだ段階から、[AntiCarry.stepDays] 日ごとに 1 段ずつ弱くなり、最後はオフ
 ///   (慣れてきたら、少しずつ文化にも触れられるように)。
 /// - 外した投稿は、ブロックしたワード (D-615) と同じく、TL・検索・通知から外す([BlockedWordMatcher] が使う)。
+/// - **アカウントごと**(D-832、オンボーディングの一枚): `accounts` = `{アカウントの key: true / false}`。選んだアカウントは
+///   載っているサーバーかどうかより優先する(載っていないサーバーでも入れられる / 載っているサーバーでも切れる)。選んでいない
+///   アカウントは今までどおり [servers] で決める。
 const antiCarryArea = 'anticarry';
+
+/// アカウントごとの入 / 切(設定の領域のキー、D-832)。
+const antiCarryAccountsKey = 'accounts';
 
 /// AntiCarryMode が効くサーバー(この文化が多いところ)。
 const antiCarryServers = <String>['misskey.io', 'nijimiss.moe', 'misskey.niri.la'];
@@ -35,11 +41,14 @@ final antiCarryBeginnerBot = RegExp(r'初心者|新規さん|beginner|newbie|wel
 
 @immutable
 class AntiCarry {
-  const AntiCarry({this.level = 0, this.servers = antiCarryServers});
+  const AntiCarry({this.level = 0, this.servers = antiCarryServers, this.accounts = const {}});
 
   /// 段階(0 = オフ / 1 = 弱 / 2 = 中 / 3 = 強)。段階的に弱くしたあとの値。
   final int level;
   final List<String> servers;
+
+  /// アカウントごとに選んだ入 / 切(`AccountId.key` → bool、D-832)。無いアカウントは [servers] で決める。
+  final Map<String, bool> accounts;
 
   static const off = AntiCarry();
 
@@ -48,7 +57,17 @@ class AntiCarry {
 
   bool get isOff => level <= 0;
 
-  bool appliesTo(AccountId account) => !isOff && servers.contains(account.instance.toLowerCase());
+  bool appliesTo(AccountId account) => !isOff && (accounts[account.key] ?? onServer(account));
+
+  /// 載っているサーバーのアカウントか(アカウントごとに選んでいないときの既定)。
+  bool onServer(AccountId account) => servers.contains(account.instance.toLowerCase());
+
+  /// 設定の領域の `accounts` を読む(壊れた値は捨てる)。
+  static Map<String, bool> accountsFrom(Object? raw) => {
+        if (raw is Map)
+          for (final e in raw.entries)
+            if (e.value is bool) '${e.key}': e.value as bool,
+      };
 
   /// 選んだ段階 [chosen] を [since] から [stepEvery] 日ごとに 1 段ずつ弱くした今の段階。
   static int effectiveLevel(int chosen, {DateTime? since, bool weaken = true, int stepEvery = stepDays, DateTime? now}) {
@@ -81,6 +100,7 @@ final antiCarryProvider = Provider<AntiCarry>((ref) {
   final weaken = v['weaken'] != false;
   final stepEvery = int.tryParse('${v['stepDays'] ?? AntiCarry.stepDays}') ?? AntiCarry.stepDays;
   final since = DateTime.tryParse('${v['since'] ?? ''}');
+  final accounts = AntiCarry.accountsFrom(v[antiCarryAccountsKey]);
   // 段階を選び直したら、そこから数え直す(選んだ段階を覚えておき、違えば今から)。
   if (chosen > 0 && (since == null || '${v['sinceLevel']}' != '$chosen')) {
     scheduleMicrotask(() async {
@@ -88,7 +108,7 @@ final antiCarryProvider = Provider<AntiCarry>((ref) {
       await store.set('since', DateTime.now().toUtc().toIso8601String());
       await store.set('sinceLevel', '$chosen');
     });
-    return AntiCarry(level: chosen);
+    return AntiCarry(level: chosen, accounts: accounts);
   }
-  return AntiCarry(level: AntiCarry.effectiveLevel(chosen, since: since, weaken: weaken, stepEvery: stepEvery));
+  return AntiCarry(level: AntiCarry.effectiveLevel(chosen, since: since, weaken: weaken, stepEvery: stepEvery), accounts: accounts);
 });

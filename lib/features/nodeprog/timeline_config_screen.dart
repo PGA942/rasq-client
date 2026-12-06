@@ -26,6 +26,7 @@ import '../trend/tendency_profile.dart';
 import '../collections/rasq_collections.dart' show hasRasqAccountProvider;
 import '../collections/rasq_list_picker.dart';
 import 'plugin_node_badge.dart' show ownerSummaryOf;
+import 'search_palette.dart';
 import 'tl_components.dart';
 import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../notifications/notification_nodes.dart';
@@ -237,7 +238,7 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
     final store = ref.read(settingsAreaProvider(_area).notifier);
     await store.set('tlcfg', jsonEncode(_cfg.toJson()));
     // 通知のタブ (D-590) は画面の表示だけ: ノードグラフにはしない。
-    if (!_isNotifScope) await store.set('graph', jsonEncode(compileTlConfig(_cfg, scope: _scope).toJson()));
+    if (!_isNotifScope) await store.set('graph', jsonEncode(compileTlConfig(_cfg, scope: _scope, bundleAccounts: _accounts).toJson()));
     if (_scope == 'tl.bundle') await store.set('auto', null); // 編集 = 自動構成の管理から外す (D-114)
     if (mounted) setState(() => _handEdited = false);
   }
@@ -650,6 +651,8 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
     if (s.isRasq) return (Icons.hub_outlined, l.nodeprogTimelineSourceRasqTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceRasqDescription);
     if (s.isRasqSearch) return (Icons.travel_explore, l.nodeprogTimelineSourceRasqSearchTitle, l.nodeprogTimelineAllAccounts, s.rasqSearchWord.isEmpty ? l.nodeprogTimelineSourceRasqSearchPageQuery : l.nodeprogTimelineSourceRasqSearchWord(s.rasqSearchWord));
     if (s.isRasqList) return (Icons.people_alt_outlined, l.nodeprogTimelineSourceRasqListTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceRasqListDescription(s.label.isNotEmpty ? s.label : (s.rasqListId.isEmpty ? l.nodeprogTimelineNotSelected : s.rasqListId)));
+    // タイムラインバンドル (D-840): バンドルの全アカウントのその TL。アカウントの増減で取得を並べ直す。
+    if (s.isBundle) return (Icons.account_tree_outlined, l.guestBundleNodeTitle, l.nodeprogTimelineAllAccounts, l.guestBundleNodeSummary(_bundleTlLabel(l, s.bundleTl), _accounts.length));
     // セクション / ブロック (D-442)。
     if (s.isSection) return (Icons.crop_square, s.label.isEmpty ? l.nodeprogTimelineSectionTitle : s.label, l.nodeprogTimelineSectionTitle, l.nodeprogTimelineSectionDescription(maxSectionChildren));
     if (s.isAstell) return (Icons.settings_input_antenna, l.nodeprogTimelineSourceAstellTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceAstellDescription(s.limit));
@@ -1793,13 +1796,22 @@ class _ComponentPalettePanelState extends ConsumerState<_ComponentPalettePanel> 
             description: l.nodeprogTimelinePaletteTrendFollowingDescription,
             supported: allSns,
             add: () => widget.onAddSource(const TlSourceComponent(tl: trendFollowingKind, limit: 3)), drag: const TlSourceComponent(tl: trendFollowingKind, limit: 3)),
+      // タイムラインバンドル (D-840): バンドルの全アカウントの TL を 1 つで。アカウントを足す / 外すと、取得を並べ直す。
+      if (accounts.isNotEmpty)
+        _PaletteItem(
+            icon: Icons.account_tree_outlined,
+            title: l.guestBundleNodeTitle,
+            subtitle: 'RASQ',
+            description: l.guestBundleNodeDescription,
+            detail: l.guestBundleNodeDetail,
+            supported: allSns,
+            add: () => widget.onAddSource(const TlSourceComponent(tl: '${bundleTlKindPrefix}home')), drag: const TlSourceComponent(tl: '${bundleTlKindPrefix}home')),
     ];
 
   }
 
   @override
   Widget build(BuildContext context) {
-    final manager = ref.read(overlayManagerProvider);
     final query = _search.text.trim();
     final l = context.l10n;
     final all = _items();
@@ -1809,100 +1821,68 @@ class _ComponentPalettePanelState extends ConsumerState<_ComponentPalettePanel> 
         if (_genre.isEmpty || e.subtitle == _genre)
           if (query.isEmpty || e.title.contains(query) || e.description.contains(query) || e.subtitle.contains(query)) e,
     ];
+    // 検索欄 + タイルの列はノード検索 / プラグイン検索と共通の部品 (D-847)。
     final bar = Padding(
       padding: const EdgeInsets.fromLTRB(RasqSpacing.sm, 6, RasqSpacing.sm, 6),
-      child: RasqExpandableSearchBox(
-        expanded: _filterOpen || _focus.hasFocus,
+      child: SearchPaletteBar(
         controller: _search,
         focusNode: _focus,
-        hintText: l.nodeprogEditorPaletteSearchHint,
-        onDropdownTap: () => setState(() => _filterOpen = !_filterOpen),
-        filterChips: [
-          RasqFilterChipItem(
-            label: l.nodeprogEditorPaletteSortChip,
-            dropdown: true,
-            onAnchorTap: (rect) => manager.showDropdown<String>(
-              id: 'tlconfig.palette.sort',
-              ownerId: tlConfigPaletteFowId,
-              anchor: rect,
-              dense: true,
-              items: [RasqDropdownItem(l.nodeprogEditorPaletteSortRelevance, 'relevance', checked: true)],
-            ),
-          ),
-          RasqFilterChipItem(
-            label: l.nodeprogEditorPaletteGenreChip(_genre.isEmpty ? l.nodeprogEditorPaletteGenreAll : _genre),
-            dropdown: true,
-            selected: _genre.isNotEmpty,
-            onAnchorTap: (rect) async {
-              final pick = await manager.showDropdown<String>(
-                id: 'tlconfig.palette.genre',
-                ownerId: tlConfigPaletteFowId,
-                anchor: rect,
-                dense: true,
-                items: [for (final g in genres) RasqDropdownItem(g.isEmpty ? l.nodeprogEditorPaletteGenreAll : g, g, checked: g == _genre)],
-              );
-              if (pick != null && mounted) setState(() => _genre = pick);
-            },
-          ),
-        ],
+        expanded: _filterOpen || _focus.hasFocus,
+        onToggle: () => setState(() => _filterOpen = !_filterOpen),
+        fowId: tlConfigPaletteFowId,
+        idPrefix: 'tlconfig.palette',
+        genres: genres,
+        genre: _genre,
+        onGenre: (g) {
+          if (mounted) setState(() => _genre = g);
+        },
       ),
     );
     // 最小表示(折りたたみ)時はバーだけ(ノードパレットと同じ作法)。
-    return LayoutBuilder(builder: (context, c) {
-      if (c.maxHeight < 130) {
-        return SingleChildScrollView(physics: const NeverScrollableScrollPhysics(), child: bar);
-      }
-      return Column(children: [
-        bar,
-        Expanded(
-          child: items.isEmpty
-              ? RasqEmptyView(title: l.nodeprogTimelinePaletteEmptyTitle, hint: l.nodeprogTimelinePaletteEmptyHint)
-              : ListView.separated(
-                  padding: const EdgeInsets.only(bottom: RasqSpacing.sm),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) {
-                    final e = items[i];
-                    // 使えないもの (D-431): 灰色で押せず、対応の行の代わりに理由。
-                    final reason = e.type == null ? null : widget.unavailable?.call(e.type!);
-                    final tile = RasqPluginTile(
-                      key: ValueKey('tlconfig.palette.${e.type ?? e.title}'),
-                      icon: e.icon,
-                      title: e.title,
-                      subtitle: e.subtitle,
-                      description: rasqDetail(context, e.description, e.detail),
-                      // 入出力の代わりにネイティブ対応の SNS プラグイン (D-122)。
-                      detail: reason ?? l.nodeprogTimelineInfoSupported(e.supported.isEmpty ? '—' : e.supported.join(l.nodeprogCatalogListSeparator)),
-                      chevron: false,
-                      onTap: reason == null ? e.add : null,
-                    );
-                    if (reason != null) return Opacity(opacity: 0.45, child: tile);
-                    final drag = e.drag;
-                    final onDragStart = widget.onDragStart;
-                    if (drag == null || onDragStart == null) return tile;
-                    // 長押し (D-444): つかむとパレットを閉じて並べ替えのモードに。指を離さず、そのまま並びの好きな場所へ落とす。
-                    // つかんだタイルはパレットのタイルそのままの見た目。パレットが閉じても動かせるよう、いちばん上のオーバーレイに描く。
-                    return LayoutBuilder(builder: (context, c) {
-                      return LongPressDraggable<TlSourceComponent>(
-                        data: drag,
-                        rootOverlay: true,
-                        onDragStarted: onDragStart,
-                        feedback: Material(
-                          key: const ValueKey('tlconfig.palette.drag.feedback'),
-                          elevation: 4,
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(RasqSizes.radiusMd),
-                          clipBehavior: Clip.antiAlias,
-                          child: SizedBox(width: c.maxWidth, child: IgnorePointer(child: tile)),
-                        ),
-                        child: tile,
-                      );
-                    });
-                  },
-                ),
-        ),
-      ]);
-    });
+    return SearchPaletteBody(
+      bar: bar,
+      itemCount: items.length,
+      emptyTitle: l.nodeprogTimelinePaletteEmptyTitle,
+      emptyHint: l.nodeprogTimelinePaletteEmptyHint,
+      itemBuilder: (context, i) {
+        final e = items[i];
+        // 使えないもの (D-431): 灰色で押せず、対応の行の代わりに理由。
+        final reason = e.type == null ? null : widget.unavailable?.call(e.type!);
+        final tile = RasqPluginTile(
+          key: ValueKey('tlconfig.palette.${e.type ?? e.title}'),
+          icon: e.icon,
+          title: e.title,
+          subtitle: e.subtitle,
+          description: rasqDetail(context, e.description, e.detail),
+          // 入出力の代わりにネイティブ対応の SNS プラグイン (D-122)。
+          detail: reason ?? l.nodeprogTimelineInfoSupported(e.supported.isEmpty ? '—' : e.supported.join(l.nodeprogCatalogListSeparator)),
+          chevron: false,
+          onTap: reason == null ? e.add : null,
+        );
+        if (reason != null) return Opacity(opacity: 0.45, child: tile);
+        final drag = e.drag;
+        final onDragStart = widget.onDragStart;
+        if (drag == null || onDragStart == null) return tile;
+        // 長押し (D-444): つかむとパレットを閉じて並べ替えのモードに。指を離さず、そのまま並びの好きな場所へ落とす。
+        // つかんだタイルはパレットのタイルそのままの見た目。パレットが閉じても動かせるよう、いちばん上のオーバーレイに描く。
+        return LayoutBuilder(builder: (context, c) {
+          return LongPressDraggable<TlSourceComponent>(
+            data: drag,
+            rootOverlay: true,
+            onDragStarted: onDragStart,
+            feedback: Material(
+              key: const ValueKey('tlconfig.palette.drag.feedback'),
+              elevation: 4,
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(RasqSizes.radiusMd),
+              clipBehavior: Clip.antiAlias,
+              child: SizedBox(width: c.maxWidth, child: IgnorePointer(child: tile)),
+            ),
+            child: tile,
+          );
+        });
+      },
+    );
   }
 }
 
@@ -2075,6 +2055,17 @@ class _ComponentParamsPanelState extends ConsumerState<_ComponentParamsPanel> {
             'text': l10n.nodeprogTimelineParamsRasq,
             'detail': l10n.nodeprogTimelineParamsRasqDetail,
           }),
+        ]),
+      );
+    }
+    if (s.isBundle) {
+      // タイムラインバンドル (D-840): TL 種別だけ選ぶ(アカウントはバンドルの全部)。
+      return (
+        {'tl': s.tl},
+        RrlNode(t: 'Column', c: [
+          RrlNode(t: 'Text', p: {'text': l10n.guestBundleNodeDescription, 'detail': l10n.guestBundleNodeDetail}),
+          _section(l10n.nodeprogTimelineParamsTlKind),
+          for (final k in const ['home', 'local', 'social', 'global']) _radio('tl', _bundleTlLabel(l10n, k), '$bundleTlKindPrefix$k'),
         ]),
       );
     }
@@ -2422,3 +2413,12 @@ class _ReorderSheetBodyState extends State<_ReorderSheetBody> {
 
 /// 並びの中のノードの場所 (D-442): [section] = セクションの番号(null = 並び)、[index] = その中の番号。
 typedef _NodePath = ({int? section, int index});
+
+/// タイムラインバンドル (D-840) の TL 種別の名前。
+String _bundleTlLabel(AppLocalizations l, String tl) => switch (tl) {
+      'social' => l.nodeprogEditorTabSocial,
+      'local' => l.nodeprogEditorTabLocal,
+      'global' => l.nodeprogEditorTabGlobal,
+      'home' => l.nodeprogTimelineSourceHomeLabel,
+      _ => tl,
+    };
