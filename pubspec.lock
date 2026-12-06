@@ -1365,10 +1365,10 @@ packages:
     source: hosted
     version: "3.2.2"
   rasq_wasm_runtime:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "/Users/xepos/dev/wt-2026-12-06/rasq-sdk-viewers/rasq_wasm_runtime"
-      relative: false
+      path: "../rasq-sdk-sample/rasq_wasm_runtime"
+      relative: true
     source: path
     version: "0.0.1"
   rational:
@@ -1595,10 +1595,9 @@ packages:
   super_native_extensions:
     dependency: "direct main"
     description:
-      name: super_native_extensions
-      sha256: cb633ce1150acb2c43e3457f2659a06a77f620f125bf73e15b9217483faf9ec3
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/super_native_extensions"
+      relative: true
+    source: path
     version: "0.10.0-dev.2"
   sync_http:
     dependency: transitive
