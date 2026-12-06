@@ -7806,6 +7806,270 @@ abstract class AppLocalizations {
   /// **'手で打つと ±{limit} まで'**
   String exEditTypedRange(String limit);
 
+  /// 未ログインのアカウントバンドルの仮のアカウントページの見出し (D-836)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のバンドル'**
+  String get guestBundleTitle;
+
+  /// 仮のアカウントページの名前(台帳にも SNS にも名前が無いとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のバンドル'**
+  String get guestBundleDefaultName;
+
+  /// ハンドルの横の印: RASQ アカウントではない
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のみ'**
+  String get guestBundleLocalBadge;
+
+  /// 仮のアカウントページの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントにログインせずに、この端末で SNS アカウントをまとめています。'**
+  String get guestBundleIntro;
+
+  /// バンドルに SNS アカウントが無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ SNS アカウントがありません。'**
+  String get guestBundleNoAccounts;
+
+  /// 仮のアカウントページのタブ (D-837)
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get guestBundleTabMemos;
+
+  /// メモのタブが空のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'まだメモはありません。+ から書けます。メモはこの端末にだけ保存され、どこにも送られません。'**
+  String get guestBundleMemosEmpty;
+
+  /// + のボタンの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'メモを書く'**
+  String get guestBundleMemoCompose;
+
+  /// コンポーザーの投稿先のかわりの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ(この端末にだけ保存。どこにも送りません)'**
+  String get guestBundleMemoTarget;
+
+  /// メモを保存したときのお知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'メモを保存しました'**
+  String get guestBundleMemoSaved;
+
+  /// メモに添付 / 投票を付けて保存しようとしたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'メモには本文と注釈だけを残せます(添付と投票は外してください)'**
+  String get guestBundleMemoTextOnly;
+
+  /// 空のメモを保存しようとしたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'本文を入れてください'**
+  String get guestBundleMemoEmpty;
+
+  /// メモが長すぎるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'メモは {max} 文字までです'**
+  String guestBundleMemoTooLong(int max);
+
+  /// メモの件数が上限のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'メモは {max} 件までです。古いメモを消してから書いてください'**
+  String guestBundleMemoFull(int max);
+
+  /// 注釈のメモを開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'表示'**
+  String get guestBundleMemoCwShow;
+
+  /// 注釈のメモを閉じるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'隠す'**
+  String get guestBundleMemoCwHide;
+
+  /// メモの削除ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'メモを削除'**
+  String get guestBundleMemoDeleteTooltip;
+
+  /// メモの削除の確認の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'メモを削除しますか?'**
+  String get guestBundleMemoDeleteTitle;
+
+  /// メモの削除の確認の本文
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末にしか無いので、元に戻せません。'**
+  String get guestBundleMemoDeleteMessage;
+
+  /// メモの削除の確認のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get guestBundleMemoDeleteConfirm;
+
+  /// メモの削除のキャンセル
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get guestBundleMemoDeleteCancel;
+
+  /// 未ログインの案内の見出し (D-839)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウント'**
+  String get guestBundleSignInTitle;
+
+  /// 未ログインの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインすると、このバンドルの SNS アカウントを RASQ アカウントへ引き継げます。メモはこの端末に残ります。'**
+  String get guestBundleSignInText;
+
+  /// 未ログインの案内のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ログイン'**
+  String get guestBundleSignInLogin;
+
+  /// 未ログインの案内のボタン(RASQ アカウントを作る)
+  ///
+  /// In ja, this message translates to:
+  /// **'作る'**
+  String get guestBundleSignInCreate;
+
+  /// ログイン済みのときの案内の見出し (D-839)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントへ引き継ぐ'**
+  String get guestBundleCarryTitle;
+
+  /// ログイン済みのときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'このバンドルの SNS アカウント {count, plural, other{{count} 件}}を、ログインしている RASQ アカウントへ移せます。メモはこの端末に残ります。'**
+  String guestBundleCarryText(int count);
+
+  /// 引き継ぐ先の RASQ アカウントのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'@{handle} へ引き継ぐ'**
+  String guestBundleCarryTo(String handle);
+
+  /// 引き継いだあとのお知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count} 件}}の SNS アカウントを @{handle} へ引き継ぎました'**
+  String guestBundleCarried(int count, String handle);
+
+  /// ログインの持ち込みの問いに添える (D-839)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のメモ({count, plural, other{{count} 件}})は引き継がず、この端末に残ります。'**
+  String guestBundleCarryMemosStay(int count);
+
+  /// 仮のアカウントページの共有ボタン (D-838)
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get guestBundleShareTooltip;
+
+  /// 共有の FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'バンドルを共有'**
+  String get guestBundleShareTitle;
+
+  /// 共有の切り替え
+  ///
+  /// In ja, this message translates to:
+  /// **'画像に複数アカウントの QR を埋め込む'**
+  String get guestBundleShareEmbedQr;
+
+  /// 共有の切り替えの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'左上の QR を RASQ で読むと全部のアカウントを、ほかの QR はそれぞれのプロフィールを開けます'**
+  String get guestBundleShareEmbedQrHint;
+
+  /// アカウントが多すぎるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'画像に載せるのは {max} 件までです'**
+  String guestBundleShareEmbedQrOver(int max);
+
+  /// 画像を作っている間
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を作っています…'**
+  String get guestBundleShareRendering;
+
+  /// 共有のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'共有する'**
+  String get guestBundleShareButton;
+
+  /// 複数アカウントの QR を読んだときの画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'QR のアカウント'**
+  String get guestBundleQrTitle;
+
+  /// 複数アカウントの QR を読んだとき
+  ///
+  /// In ja, this message translates to:
+  /// **'QR から {count, plural, other{{count} 件}}のアカウントを読みました。タップで開きます。'**
+  String guestBundleQrIntro(int count);
+
+  /// 複数アカウントの QR にアカウントが無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'読めるアカウントがありませんでした'**
+  String get guestBundleQrNone;
+
+  /// TL のカスタマイズのコンポーネント / ノードの名前 (D-840)
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインバンドル'**
+  String get guestBundleNodeTitle;
+
+  /// コンポーネント / ノードの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'バンドルの全部の SNS アカウントの TL をまとめて取得します'**
+  String get guestBundleNodeDescription;
+
+  /// コンポーネントの詳しい説明
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントを足す / 外すと、アカウントごとの取得ノードを自動で並べ直します。'**
+  String get guestBundleNodeDetail;
+
+  /// タイルの説明: TL 種別とアカウントの数
+  ///
+  /// In ja, this message translates to:
+  /// **'{tl}・{count, plural, other{{count} アカウント}}'**
+  String guestBundleNodeSummary(String tl, int count);
+
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
   /// In ja, this message translates to:
@@ -17293,6 +17557,162 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'画像 {count} 枚は、言葉にできませんでした(混み合っているか、読み取れませんでした)'**
   String onboardingPageSearchImagesFailed(int count);
+
+  /// No description provided for @onboardingPersonalizeAntiCarryTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'Anti-Carry Mode を有効にしますか?'**
+  String get onboardingPersonalizeAntiCarryTitle;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインした SNS アカウントごとに選べます'**
+  String get onboardingPersonalizeAntiCarryDescription;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryExplain.
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey の大きなサーバーに特有の定型の大喜利や、初心者を持ち上げる bot の投稿を、タイムライン・検索・通知から外します。慣れてきたら少しずつ弱くなります。'**
+  String get onboardingPersonalizeAntiCarryExplain;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryAccounts.
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウント'**
+  String get onboardingPersonalizeAntiCarryAccounts;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryOnServer.
+  ///
+  /// In ja, this message translates to:
+  /// **'この文化が多いサーバーです(おすすめ: 有効)'**
+  String get onboardingPersonalizeAntiCarryOnServer;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryOtherServer.
+  ///
+  /// In ja, this message translates to:
+  /// **'対象のサーバーではありません(有効にすると同じ決まりで外します)'**
+  String get onboardingPersonalizeAntiCarryOtherServer;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLevel.
+  ///
+  /// In ja, this message translates to:
+  /// **'強さ'**
+  String get onboardingPersonalizeAntiCarryLevel;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLevelWeak.
+  ///
+  /// In ja, this message translates to:
+  /// **'弱'**
+  String get onboardingPersonalizeAntiCarryLevelWeak;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLevelMedium.
+  ///
+  /// In ja, this message translates to:
+  /// **'中'**
+  String get onboardingPersonalizeAntiCarryLevelMedium;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLevelStrong.
+  ///
+  /// In ja, this message translates to:
+  /// **'強'**
+  String get onboardingPersonalizeAntiCarryLevelStrong;
+
+  /// No description provided for @onboardingPersonalizeAntiCarryLater.
+  ///
+  /// In ja, this message translates to:
+  /// **'あとから 設定 → SNSプラグイン → AntiCarryMode で変えられます(段階はアカウントをまたいで 1 つ)。'**
+  String get onboardingPersonalizeAntiCarryLater;
+
+  /// No description provided for @onboardingPersonalizeGenresTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'好きなジャンルを選択'**
+  String get onboardingPersonalizeGenresTitle;
+
+  /// No description provided for @onboardingPersonalizeGenresDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだジャンルを、おすすめと「SNS サービスを探す」に生かします。この端末の中だけに残ります。'**
+  String get onboardingPersonalizeGenresDescription;
+
+  /// No description provided for @onboardingPersonalizeCommunitiesTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'おすすめのコミュニティ'**
+  String get onboardingPersonalizeCommunitiesTitle;
+
+  /// No description provided for @onboardingPersonalizeCommunitiesDescription.
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインしたサーバーでいま話題のハッシュタグです(検索の CDN から)。押すとタグのページを開きます。'**
+  String get onboardingPersonalizeCommunitiesDescription;
+
+  /// No description provided for @onboardingPersonalizeCommunitiesEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'いまはおすすめのコミュニティが見つかりませんでした。'**
+  String get onboardingPersonalizeCommunitiesEmpty;
+
+  /// おすすめのコミュニティのタイル。そのハッシュタグで投稿している人の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count} 人が話題に}}'**
+  String onboardingPersonalizeCommunitiesPeople(int count);
+
+  /// おすすめのコミュニティのタイル。当たった好きなジャンルの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'好きなジャンル: {genre}'**
+  String onboardingPersonalizeCommunitiesGenre(String genre);
+
+  /// No description provided for @onboardingPersonalizeSkip.
+  ///
+  /// In ja, this message translates to:
+  /// **'スキップ'**
+  String get onboardingPersonalizeSkip;
+
+  /// No description provided for @onboardingPersonalizeNext.
+  ///
+  /// In ja, this message translates to:
+  /// **'次へ'**
+  String get onboardingPersonalizeNext;
+
+  /// No description provided for @onboardingPersonalizeDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめる'**
+  String get onboardingPersonalizeDone;
+
+  /// No description provided for @onboardingPersonalizeDiscoverByGenre.
+  ///
+  /// In ja, this message translates to:
+  /// **'好きなジャンルから探す'**
+  String get onboardingPersonalizeDiscoverByGenre;
+
+  /// No description provided for @onboardingPersonalizeDiscoverGenresCaption.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ探した履歴がありません。好きなジャンルを選ぶと、その名前で人を探せます。'**
+  String get onboardingPersonalizeDiscoverGenresCaption;
+
+  /// No description provided for @onboardingPersonalizeDiscoverGenresSearch.
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだジャンルで人を探す'**
+  String get onboardingPersonalizeDiscoverGenresSearch;
+
+  /// 機能の紹介の絵の、見本の投稿の名前(架空の人)
+  ///
+  /// In ja, this message translates to:
+  /// **'さくら'**
+  String get onboardingPersonalizeTourDemoName;
+
+  /// 機能の紹介の絵の、見本の投稿の本文(桜の写真に添える)
+  ///
+  /// In ja, this message translates to:
+  /// **'代々木公園の桜が満開でした 🌸'**
+  String get onboardingPersonalizeTourDemoBody;
 
   /// No description provided for @onboardingQrTitle.
   ///

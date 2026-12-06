@@ -238,7 +238,7 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
     final store = ref.read(settingsAreaProvider(_area).notifier);
     await store.set('tlcfg', jsonEncode(_cfg.toJson()));
     // 通知のタブ (D-590) は画面の表示だけ: ノードグラフにはしない。
-    if (!_isNotifScope) await store.set('graph', jsonEncode(compileTlConfig(_cfg, scope: _scope).toJson()));
+    if (!_isNotifScope) await store.set('graph', jsonEncode(compileTlConfig(_cfg, scope: _scope, bundleAccounts: _accounts).toJson()));
     if (_scope == 'tl.bundle') await store.set('auto', null); // 編集 = 自動構成の管理から外す (D-114)
     if (mounted) setState(() => _handEdited = false);
   }
@@ -651,6 +651,8 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
     if (s.isRasq) return (Icons.hub_outlined, l.nodeprogTimelineSourceRasqTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceRasqDescription);
     if (s.isRasqSearch) return (Icons.travel_explore, l.nodeprogTimelineSourceRasqSearchTitle, l.nodeprogTimelineAllAccounts, s.rasqSearchWord.isEmpty ? l.nodeprogTimelineSourceRasqSearchPageQuery : l.nodeprogTimelineSourceRasqSearchWord(s.rasqSearchWord));
     if (s.isRasqList) return (Icons.people_alt_outlined, l.nodeprogTimelineSourceRasqListTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceRasqListDescription(s.label.isNotEmpty ? s.label : (s.rasqListId.isEmpty ? l.nodeprogTimelineNotSelected : s.rasqListId)));
+    // タイムラインバンドル (D-840): バンドルの全アカウントのその TL。アカウントの増減で取得を並べ直す。
+    if (s.isBundle) return (Icons.account_tree_outlined, l.guestBundleNodeTitle, l.nodeprogTimelineAllAccounts, l.guestBundleNodeSummary(_bundleTlLabel(l, s.bundleTl), _accounts.length));
     // セクション / ブロック (D-442)。
     if (s.isSection) return (Icons.crop_square, s.label.isEmpty ? l.nodeprogTimelineSectionTitle : s.label, l.nodeprogTimelineSectionTitle, l.nodeprogTimelineSectionDescription(maxSectionChildren));
     if (s.isAstell) return (Icons.settings_input_antenna, l.nodeprogTimelineSourceAstellTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceAstellDescription(s.limit));
@@ -1794,6 +1796,16 @@ class _ComponentPalettePanelState extends ConsumerState<_ComponentPalettePanel> 
             description: l.nodeprogTimelinePaletteTrendFollowingDescription,
             supported: allSns,
             add: () => widget.onAddSource(const TlSourceComponent(tl: trendFollowingKind, limit: 3)), drag: const TlSourceComponent(tl: trendFollowingKind, limit: 3)),
+      // タイムラインバンドル (D-840): バンドルの全アカウントの TL を 1 つで。アカウントを足す / 外すと、取得を並べ直す。
+      if (accounts.isNotEmpty)
+        _PaletteItem(
+            icon: Icons.account_tree_outlined,
+            title: l.guestBundleNodeTitle,
+            subtitle: 'RASQ',
+            description: l.guestBundleNodeDescription,
+            detail: l.guestBundleNodeDetail,
+            supported: allSns,
+            add: () => widget.onAddSource(const TlSourceComponent(tl: '${bundleTlKindPrefix}home')), drag: const TlSourceComponent(tl: '${bundleTlKindPrefix}home')),
     ];
 
   }
@@ -2043,6 +2055,17 @@ class _ComponentParamsPanelState extends ConsumerState<_ComponentParamsPanel> {
             'text': l10n.nodeprogTimelineParamsRasq,
             'detail': l10n.nodeprogTimelineParamsRasqDetail,
           }),
+        ]),
+      );
+    }
+    if (s.isBundle) {
+      // タイムラインバンドル (D-840): TL 種別だけ選ぶ(アカウントはバンドルの全部)。
+      return (
+        {'tl': s.tl},
+        RrlNode(t: 'Column', c: [
+          RrlNode(t: 'Text', p: {'text': l10n.guestBundleNodeDescription, 'detail': l10n.guestBundleNodeDetail}),
+          _section(l10n.nodeprogTimelineParamsTlKind),
+          for (final k in const ['home', 'local', 'social', 'global']) _radio('tl', _bundleTlLabel(l10n, k), '$bundleTlKindPrefix$k'),
         ]),
       );
     }
@@ -2390,3 +2413,12 @@ class _ReorderSheetBodyState extends State<_ReorderSheetBody> {
 
 /// 並びの中のノードの場所 (D-442): [section] = セクションの番号(null = 並び)、[index] = その中の番号。
 typedef _NodePath = ({int? section, int index});
+
+/// タイムラインバンドル (D-840) の TL 種別の名前。
+String _bundleTlLabel(AppLocalizations l, String tl) => switch (tl) {
+      'social' => l.nodeprogEditorTabSocial,
+      'local' => l.nodeprogEditorTabLocal,
+      'global' => l.nodeprogEditorTabGlobal,
+      'home' => l.nodeprogTimelineSourceHomeLabel,
+      _ => tl,
+    };

@@ -4860,6 +4860,196 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get guestBundleTitle => 'Bundle on this device';
+
+  @override
+  String get guestBundleDefaultName => 'Bundle on this device';
+
+  @override
+  String get guestBundleLocalBadge => 'This device only';
+
+  @override
+  String get guestBundleIntro =>
+      'You are bundling SNS accounts on this device without signing in to a RASQ account.';
+
+  @override
+  String get guestBundleNoAccounts => 'No SNS accounts yet.';
+
+  @override
+  String get guestBundleTabMemos => 'Memos';
+
+  @override
+  String get guestBundleMemosEmpty =>
+      'No memos yet. Tap + to write one. Memos are saved only on this device and are never sent anywhere.';
+
+  @override
+  String get guestBundleMemoCompose => 'Write a memo';
+
+  @override
+  String get guestBundleMemoTarget =>
+      'Memo (saved only on this device, never sent)';
+
+  @override
+  String get guestBundleMemoSaved => 'Memo saved';
+
+  @override
+  String get guestBundleMemoTextOnly =>
+      'Memos can only hold text and a content warning (remove attachments and polls)';
+
+  @override
+  String get guestBundleMemoEmpty => 'Write something first';
+
+  @override
+  String guestBundleMemoTooLong(int max) {
+    return 'Memos can be up to $max characters';
+  }
+
+  @override
+  String guestBundleMemoFull(int max) {
+    return 'You can keep up to $max memos. Delete old ones first';
+  }
+
+  @override
+  String get guestBundleMemoCwShow => 'Show';
+
+  @override
+  String get guestBundleMemoCwHide => 'Hide';
+
+  @override
+  String get guestBundleMemoDeleteTooltip => 'Delete memo';
+
+  @override
+  String get guestBundleMemoDeleteTitle => 'Delete this memo?';
+
+  @override
+  String get guestBundleMemoDeleteMessage =>
+      'It only exists on this device, so this can\'t be undone.';
+
+  @override
+  String get guestBundleMemoDeleteConfirm => 'Delete';
+
+  @override
+  String get guestBundleMemoDeleteCancel => 'Cancel';
+
+  @override
+  String get guestBundleSignInTitle => 'RASQ account';
+
+  @override
+  String get guestBundleSignInText =>
+      'Sign in to carry this bundle\'s SNS accounts over to a RASQ account. Memos stay on this device.';
+
+  @override
+  String get guestBundleSignInLogin => 'Sign in';
+
+  @override
+  String get guestBundleSignInCreate => 'Create';
+
+  @override
+  String get guestBundleCarryTitle => 'Carry over to a RASQ account';
+
+  @override
+  String guestBundleCarryText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count SNS accounts',
+      one: 'SNS account',
+    );
+    return 'You can move this bundle\'s $_temp0 to a RASQ account you\'re signed in to. Memos stay on this device.';
+  }
+
+  @override
+  String guestBundleCarryTo(String handle) {
+    return 'Carry over to @$handle';
+  }
+
+  @override
+  String guestBundleCarried(int count, String handle) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count SNS accounts',
+      one: '1 SNS account',
+    );
+    return 'Moved $_temp0 to @$handle';
+  }
+
+  @override
+  String guestBundleCarryMemosStay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memos',
+      one: '1 memo',
+    );
+    return 'Memos on this device ($_temp0) are not carried over and stay on this device.';
+  }
+
+  @override
+  String get guestBundleShareTooltip => 'Share';
+
+  @override
+  String get guestBundleShareTitle => 'Share bundle';
+
+  @override
+  String get guestBundleShareEmbedQr =>
+      'Embed QR codes for all accounts in an image';
+
+  @override
+  String get guestBundleShareEmbedQrHint =>
+      'Scan the top-left code with RASQ to open every account; the others open each profile';
+
+  @override
+  String guestBundleShareEmbedQrOver(int max) {
+    return 'The image holds up to $max accounts';
+  }
+
+  @override
+  String get guestBundleShareRendering => 'Creating the image…';
+
+  @override
+  String get guestBundleShareButton => 'Share';
+
+  @override
+  String get guestBundleQrTitle => 'Accounts from QR code';
+
+  @override
+  String guestBundleQrIntro(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return 'Read $_temp0 from the QR code. Tap to open.';
+  }
+
+  @override
+  String get guestBundleQrNone => 'No accounts could be read';
+
+  @override
+  String get guestBundleNodeTitle => 'Timeline bundle';
+
+  @override
+  String get guestBundleNodeDescription =>
+      'Fetches the timelines of every SNS account in the bundle';
+
+  @override
+  String get guestBundleNodeDetail =>
+      'When you add or remove accounts, the per-account fetch nodes are rearranged automatically.';
+
+  @override
+  String guestBundleNodeSummary(String tl, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return '$tl · $_temp0';
+  }
+
+  @override
   String get headerHintFromHeader => 'from header';
 
   @override
@@ -10777,6 +10967,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardingPageSearchImagesFailed(int count) {
     return '$count image(s) couldn\'t be turned into words (the server is busy or couldn\'t read them)';
   }
+
+  @override
+  String get onboardingPersonalizeAntiCarryTitle => 'Turn on Anti-Carry Mode?';
+
+  @override
+  String get onboardingPersonalizeAntiCarryDescription =>
+      'Choose for each social account you signed in with';
+
+  @override
+  String get onboardingPersonalizeAntiCarryExplain =>
+      'Hides the in-joke formats common on large Misskey servers and posts from bots that cheer on newcomers, in timelines, search and notifications. It gradually eases off as you settle in.';
+
+  @override
+  String get onboardingPersonalizeAntiCarryAccounts => 'Accounts';
+
+  @override
+  String get onboardingPersonalizeAntiCarryOnServer =>
+      'This server has a lot of this culture (recommended: on)';
+
+  @override
+  String get onboardingPersonalizeAntiCarryOtherServer =>
+      'Not one of the target servers (turning it on applies the same rules)';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevel => 'Strength';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevelWeak => 'Light';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevelMedium => 'Medium';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevelStrong => 'Strong';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLater =>
+      'You can change this later in Settings → SNS plugins → AntiCarryMode (one strength for all accounts).';
+
+  @override
+  String get onboardingPersonalizeGenresTitle => 'Pick genres you like';
+
+  @override
+  String get onboardingPersonalizeGenresDescription =>
+      'We use them for recommendations and in “Find social services”. They stay on this device only.';
+
+  @override
+  String get onboardingPersonalizeCommunitiesTitle => 'Recommended communities';
+
+  @override
+  String get onboardingPersonalizeCommunitiesDescription =>
+      'Hashtags trending now on the servers you signed in to (from the search CDN). Tap one to open its page.';
+
+  @override
+  String get onboardingPersonalizeCommunitiesEmpty =>
+      'No recommended communities right now.';
+
+  @override
+  String onboardingPersonalizeCommunitiesPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people talking',
+      one: '$count person talking',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPersonalizeCommunitiesGenre(String genre) {
+    return 'Your genre: $genre';
+  }
+
+  @override
+  String get onboardingPersonalizeSkip => 'Skip';
+
+  @override
+  String get onboardingPersonalizeNext => 'Next';
+
+  @override
+  String get onboardingPersonalizeDone => 'Get started';
+
+  @override
+  String get onboardingPersonalizeDiscoverByGenre => 'Find by genres you like';
+
+  @override
+  String get onboardingPersonalizeDiscoverGenresCaption =>
+      'No search history yet. Pick genres you like to find people by them.';
+
+  @override
+  String get onboardingPersonalizeDiscoverGenresSearch =>
+      'Find people in these genres';
+
+  @override
+  String get onboardingPersonalizeTourDemoName => 'Sakura';
+
+  @override
+  String get onboardingPersonalizeTourDemoBody =>
+      'Cherry blossoms in full bloom at Yoyogi Park 🌸';
 
   @override
   String get onboardingQrTitle => 'Find from a friend\'s QR code';

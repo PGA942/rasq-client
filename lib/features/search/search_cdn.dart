@@ -48,8 +48,19 @@ class SearchCdnMediaType {
 /// CDN の宣言。
 @immutable
 class SearchCdnInfo {
-  const SearchCdnInfo({required this.base, required this.protocol, this.name, this.mediaEndpoint, this.mediaTypes = const [], this.embeddingModel, this.embeddingDimensions});
+  const SearchCdnInfo({required this.base, required this.protocol, this.name, this.mediaEndpoint, this.mediaTypes = const [], this.embeddingModel, this.embeddingDimensions, this.sns = const {}});
   final Uri base;
+
+  /// 通す SNS と、そのサーバー(宣言の `sns[]`。`kind` → hosts、`*` = どこでも)。D-833 のおすすめのコミュニティが見る。
+  final Map<String, List<String>> sns;
+
+  /// その SNS のそのサーバーを通すか(D-833: 「そのサーバーに有効な CDN」)。
+  bool covers(String kind, String host) {
+    final hosts = sns[kind];
+    if (hosts == null) return false;
+    final h = host.toLowerCase();
+    return hosts.any((x) => x == '*' || x.toLowerCase() == h);
+  }
   final String protocol;
   final String? name;
   final String? mediaEndpoint;
@@ -78,7 +89,11 @@ class SearchCdnInfo {
         dims = e['dimensions'] is int ? e['dimensions'] as int : null;
       }
     }
-    return SearchCdnInfo(base: base, protocol: j['protocol'] as String, name: j['name'] is String ? j['name'] as String : null, mediaEndpoint: endpoint, mediaTypes: types, embeddingModel: model, embeddingDimensions: dims);
+    final sns = <String, List<String>>{
+      for (final e in j['sns'] as List? ?? const [])
+        if (e is Map && e['kind'] is String) e['kind'] as String: [for (final h in e['hosts'] as List? ?? const []) if (h is String) h],
+    };
+    return SearchCdnInfo(base: base, protocol: j['protocol'] as String, name: j['name'] is String ? j['name'] as String : null, mediaEndpoint: endpoint, mediaTypes: types, embeddingModel: model, embeddingDimensions: dims, sns: sns);
   }
 }
 

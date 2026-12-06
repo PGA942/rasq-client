@@ -88,7 +88,11 @@ import '../features/onboarding/qr_discover_screen.dart';
 import '../features/onboarding/sns_discover_screen.dart';
 import '../features/onboarding/screen_glimpse.dart' show isValidGlimpseId;
 import '../features/onboarding/rasq_register_screen.dart';
+import '../features/guest/bundle_qr.dart' show bundleAccountsOfQr, bundleQrLinkHost;
+import '../features/guest/bundle_qr_share.dart' show BundleQrScreen;
+import '../features/guest/guest_bundle_page_screen.dart';
 import '../features/onboarding/feature_tour_screen.dart';
+import '../features/onboarding/onboarding_personalize_screen.dart';
 import '../features/store/installed_plugins_screen.dart';
 import '../features/store/plugin_page_screen.dart';
 import '../features/store/review_timeline_screen.dart';
@@ -155,6 +159,10 @@ abstract final class Routes {
   /// RASQ の機能の紹介 (D-471): 入れてから最初のログインのあと / 設定・RAi から。`?skip=1` = 見たことがある(「スキップ」を出す)、
   /// `?again=1` = 設定 / RAi から開いた。
   static const featureTour = '/tour';
+
+  /// ログインのあとのオンボーディング (D-831〜D-835): Anti-Carry Mode / 好きなジャンル / おすすめのコミュニティ。入れてから
+  /// 最初のログインのあと、機能の紹介の前に 1 度だけ([FeatureTourListener] が開く)。
+  static const onboardingPersonalize = '/onboarding-personalize';
 
   /// SNS サービスを探す画面 (D-414): 画像・コンテンツ / 人 / エクスポート(準備中)/ RAi に聞く。オンボーディング中も開ける。
   static const snsDiscover = '/sns-discover';
@@ -273,6 +281,12 @@ abstract final class Routes {
   static String rasqPost(String id) => '/rasq-post/${Uri.encodeComponent(id)}';
   static String rasqPostReactions(String id) => '${rasqPost(id)}/reactions';
   static String rasqAccount(String handle) => '/rasq/${Uri.encodeComponent(handle)}';
+
+  /// 未ログインのアカウントバンドルの仮のアカウントページ (D-836)。`?id=<台帳の行>`(省くと「この端末のみ」)。
+  static const guestBundle = '/rasq-guest';
+
+  /// 複数アカウントの QR の目次を読んだときのアカウントの一覧 (D-838)。`?a=<kind:instance:handle>&a=…`。
+  static const bundleQr = '/bundle-qr';
 
   /// タブの中の RASQ アカウントページ (D-425): 幅の広い画面で第3カラムに開いたページが第2カラムへ移るときの場所
   /// (`/home/rasq/<handle>` など。[tabBase] = タブの根)。
@@ -592,6 +606,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/rasq-post/:id', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqPostScreen(postId: s.pathParameters['id']!)),
           GoRoute(path: '/rasq-post/:id/reactions', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqReactionsScreen(postId: s.pathParameters['id']!)),
           GoRoute(path: '/rasq/:handle', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!, fromSns: s.uri.queryParameters['from'])),
+          GoRoute(path: Routes.guestBundle, parentNavigatorKey: appNavigatorKey, builder: (_, s) => GuestBundlePageScreen(recordId: s.uri.queryParameters['id'] ?? RasqAccountsNotifier.localId)),
+          GoRoute(path: Routes.bundleQr, parentNavigatorKey: appNavigatorKey, builder: (_, s) => BundleQrScreen(accounts: bundleAccountsOfQr(Uri(scheme: 'rasq', host: bundleQrLinkHost, queryParameters: {'a': s.uri.queryParametersAll['a'] ?? const <String>[]}).toString()))),
           GoRoute(path: '/rasq-collections/:ref', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqCollectionScreen(idOrCode: s.pathParameters['ref']!)),
           GoRoute(path: Routes.profileEdit, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ProfileEditScreen()),
           GoRoute(path: Routes.rai, parentNavigatorKey: appNavigatorKey, builder: (_, s) => RaiHomeScreen(ask: s.uri.queryParameters['ask'] == '1',
@@ -736,6 +752,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: 'account/:handle', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!)),
             GoRoute(path: 'ask', parentNavigatorKey: appNavigatorKey, builder: (_, s) => DiscoverAskScreen(initialText: s.uri.queryParameters['q'])),
           ]),
+          // ログインのあとのオンボーディング (D-831〜D-835)。
+          GoRoute(path: Routes.onboardingPersonalize, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const OnboardingPersonalizeScreen()),
           // RASQ の機能の紹介 (D-471)。
           GoRoute(
               path: Routes.featureTour,
