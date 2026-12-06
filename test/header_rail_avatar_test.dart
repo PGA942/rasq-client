@@ -107,6 +107,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('rail.avatar')));
     await tester.pumpAndSettle();
     final logo = find.byKey(const ValueKey('sidebar.logo'));
+    // ロゴは Image.asset(幅は読み込み後に決まる)。このテストが単独で走る(CI の分割)と、まだ幅 0 で長押しが外れる。
+    for (var i = 0; i < 50 && tester.getSize(logo).width == 0; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pumpAndSettle();
+    }
     final sidebar = tester.getRect(find.byType(RasqSidebar));
     final sns = find.byKey(const ValueKey('sidebar.account.sns'));
     if (sns.evaluate().isNotEmpty) {
