@@ -118,11 +118,15 @@ void main() {
 
     expect(find.text('モーションの抑制'), findsOneWidget);
     expect(find.text('モーションを抑制する'), findsOneWidget);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    final reduce = find.descendant(of: find.widgetWithText(RasqSwitchListTile, 'モーションを抑制する'), matching: find.byType(Switch));
+    expect(tester.widget<Switch>(reduce).value, isFalse);
+    // 低リソースモード (D-829) も同じページ。端末のアプリ(テスト)の既定は切。
+    final low = find.descendant(of: find.widgetWithText(RasqSwitchListTile, '低リソースモード'), matching: find.byType(Switch));
+    expect(tester.widget<Switch>(low).value, isFalse);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(reduce);
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(tester.widget<Switch>(reduce).value, isTrue);
     final saved = jsonDecode((await storage.read('appearance.motion.v1'))!) as Map;
     expect(saved['reduceMotion'], isTrue);
   });

@@ -16,6 +16,7 @@ import '../features/onboarding/screen_glimpse.dart' show notificationTapRouterPr
 import '../features/plugins/slot_plugins.dart';
 import '../features/media/video_player.dart' show VideoPrefs;
 import '../features/settings/developer_mode.dart';
+import '../features/settings/low_resource_mode.dart';
 import '../features/settings/settings_dsl.dart';
 import '../features/store/plugin_updates.dart' show pluginAutoUpdateProvider;
 import '../features/theme/theme_packs.dart';
@@ -94,12 +95,16 @@ class _RasqAppState extends ConsumerState<RasqApp> {
     // reduceMotion は MediaQuery.disableAnimations に流す — MFM の
     // spin/rainbow 等は既にこれを見て静止画に縮退する。
     final textScale = (settingValue(ref, 'appearance.display', 'textScale', 100) as num).toDouble() / 100.0;
-    final reduceMotion = settingValue(ref, 'appearance.motion', 'reduceMotion', false) == true;
+    // 低リソースモード (D-827〜D-829): 画像は表示の大きさで 1 コマだけ・画像のキャッシュを小さく・動きを止める
+    // (モーションの抑制と同じ。MFM の動き / 画面遷移 / RAi の 3D → 2D)・動画を自動で再生しない。
+    final lowResource = ref.watch(lowResourceModeProvider);
+    applyLowResourceImageCache(lowResource);
+    final reduceMotion = lowResource || settingValue(ref, 'appearance.motion', 'reduceMotion', false) == true;
     // MFM の動き / 動画の既定 (D-238): 描画側の静的な設定へ流す。
     final mfm = (enabled: settingValue(ref, 'appearance.mfm', 'animations', true) != false, speed: ((settingValue(ref, 'appearance.mfm', 'speed', 100) as num).toDouble() / 100.0).clamp(0.25, 4.0));
     if (RasqMfmTransform.motion.value != mfm) WidgetsBinding.instance.addPostFrameCallback((_) => RasqMfmTransform.motion.value = mfm);
     ReactionPrefs.predictWhenEmpty = settingValue(ref, reactionSettingsArea, 'predictWhenEmpty', false) == true;
-    VideoPrefs.autoplay = settingValue(ref, 'appearance.video', 'autoplay', true) != false;
+    VideoPrefs.autoplay = !lowResource && settingValue(ref, 'appearance.video', 'autoplay', true) != false;
     VideoPrefs.defaultSpeed = double.tryParse('${settingValue(ref, 'appearance.video', 'defaultSpeed', '1.0')}') ?? 1.0;
     VideoPrefs.pipKeepPosition = settingValue(ref, 'appearance.video', 'pipKeepPosition', true) != false;
     return MaterialApp.router(
@@ -146,7 +151,10 @@ class _RasqAppState extends ConsumerState<RasqApp> {
             // 時計・電池の既定 (D-661): 明暗を変えたテーマのページ([ThemedSurface])から戻ったとき、その色が残らないように。
             child: AnnotatedRegion<SystemUiOverlayStyle>(
               value: rasqStatusBarStyle(Theme.of(context).brightness),
-              child: RasqSkinScope(skin: skin, child: RasqSkinned(surface: RasqSkinSurfaceId.app, stable: true, child: child!)),
+              child: RasqLowResourceScope(
+                enabled: lowResource,
+                child: RasqSkinScope(skin: skin, child: RasqSkinned(surface: RasqSkinSurfaceId.app, stable: true, child: child!)),
+              ),
             ),
           ),
         );

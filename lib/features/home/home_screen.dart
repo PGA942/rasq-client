@@ -20,6 +20,7 @@ import '../../shell/rasq_admission.dart' show RasqAdmissionBanner;
 import '../../shell/rasq_shell.dart';
 import '../../shell/scroll_memory.dart';
 import '../../shell/scroll_to_top.dart' show VisibleTabPage, scrollToTopIn;
+import '../settings/low_resource_mode.dart';
 import '../settings/settings_dsl.dart';
 import 'timeline_hide.dart';
 import '../nodeprog/node_tabs.dart';
@@ -418,12 +419,20 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
   /// 読み直しを済ませた自分の投稿 (D-507、[OwnPost.seq])。
   late int _ownSeq;
 
+  /// 隠れたタブの中身を生かしておくか。低リソースモード (D-828) では捨てる(TL の投稿は provider に残り、位置は D-504 で
+  /// 覚えているので、戻ったら同じところから組み直す。画像は見えた分だけ読み直す)。
   @override
-  bool get wantKeepAlive => true;
+  bool get wantKeepAlive => !ref.read(lowResourceModeProvider);
 
   @override
   void initState() {
     super.initState();
+    // 切り替えたら、組み立てのあとで生かす / 捨てるを付け直す。
+    ref.listenManual(lowResourceModeProvider, (_, _) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) updateKeepAlive();
+      });
+    });
     final memory = ref.read(scrollMemoryProvider);
     _baseKey = memory[_memoryId]?.anchor;
     _scroll = RememberedScrollController(memory: memory, id: () => _memoryId, anchor: () => _baseKey);
