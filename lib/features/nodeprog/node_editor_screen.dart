@@ -26,6 +26,7 @@ import 'node_graph.dart';
 import 'node_tabs.dart';
 import 'plugin_params_panel.dart';
 import 'plugin_node_badge.dart';
+import 'search_palette.dart';
 
 /// ノードプログラミング画面 (D-090/D-092): TL 選択行の設定ボタン/トレンド/
 /// コンポーザーの「投稿先のカスタマイズ」から開く。GUI ノードをキャンバスに
@@ -1393,86 +1394,47 @@ class _NodePalettePanelState extends ConsumerState<_NodePalettePanel> {
     final bar = Padding(
         key: _barKey,
         padding: const EdgeInsets.fromLTRB(RasqSpacing.sm, 6, RasqSpacing.sm, 6),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // RAi (未実装, D-093 でアセット化): 実装時にはここからノードを
-          // 内部的に操作する想定。
-          const RasqRaiButton(size: 28),
-          const SizedBox(width: 2),
-          Expanded(
-            child: RasqExpandableSearchBox(
-              expanded: _toggled || _focus.hasFocus,
-              controller: _search,
-              focusNode: _focus,
-              hintText: l.nodeprogEditorPaletteSearchHint,
-              onDropdownTap: () => setState(() => _toggled = !_toggled),
-              filterChips: [
-                RasqFilterChipItem(
-                  label: l.nodeprogEditorPaletteSortChip,
-                  dropdown: true,
-                  onAnchorTap: (rect) => manager.showDropdown<String>(
-                    id: 'nodeprog.sort',
-                    ownerId: nodePaletteFowId,
-                    anchor: rect,
-                    dense: true,
-                    items: [RasqDropdownItem(l.nodeprogEditorPaletteSortRelevance, 'relevance', checked: true)],
-                  ),
-                ),
-                RasqFilterChipItem(
-                  label: l.nodeprogEditorPaletteGenreChip(_genre.isEmpty ? l.nodeprogCatalogGenreSortDictionary : _genre),
-                  dropdown: true,
-                  selected: _genre.isNotEmpty,
-                  onAnchorTap: (rect) async {
-                    final pick = await manager.showDropdown<String>(
-                      id: 'nodeprog.genre',
-                      ownerId: nodePaletteFowId,
-                      anchor: rect,
-                      dense: true,
-                      items: [for (final g in genres) RasqDropdownItem(g.isEmpty ? l.nodeprogEditorPaletteGenreAll : g, g, checked: g == _genre)],
-                    );
-                    if (pick != null) setState(() => _genre = pick);
-                  },
-                ),
-              ],
-              trailing: RasqIconButton(icon: Icons.settings_outlined, size: 18, tooltip: l.nodeprogEditorPaletteSettingsTooltip, onPressed: () {}),
-            ),
-          ),
-        ]),
+        // 検索欄はコンポーネント追加パレット / プラグイン検索と共通の部品 (D-847)。
+        child: SearchPaletteBar(
+          // RAi (未実装, D-093 でアセット化): 実装時にはここからノードを内部的に操作する想定。
+          leading: const RasqRaiButton(size: 28),
+          controller: _search,
+          focusNode: _focus,
+          expanded: _toggled || _focus.hasFocus,
+          onToggle: () => setState(() => _toggled = !_toggled),
+          fowId: nodePaletteFowId,
+          idPrefix: 'nodeprog',
+          genres: genres,
+          genre: _genre,
+          genreChipEmptyLabel: l.nodeprogCatalogGenreSortDictionary,
+          onGenre: (g) => setState(() => _genre = g),
+          trailing: RasqIconButton(icon: Icons.settings_outlined, size: 18, tooltip: l.nodeprogEditorPaletteSettingsTooltip, onPressed: () {}),
+        ),
     );
     // カスタム関数の作成タイル (D-119): 空白長押しだけだと見つけにくいので、
     // 検索(パレット)の「関数」ジャンル/すべての先頭にも作成導線を置く。
     final showCreate = (_genre.isEmpty || _genre == l.nodeprogCatalogGenreFunction) && (query.isEmpty || l.nodeprogEditorCreateFunction.contains(query));
 
-    // 最小表示(折りたたみ)時はバーだけをクリップ描画 — 端数ではみ出さない。
-    return LayoutBuilder(builder: (context, c) {
-      if (c.maxHeight < 130) {
-        return SingleChildScrollView(physics: const NeverScrollableScrollPhysics(), child: bar);
-      }
-      return Column(children: [
-        bar,
-        Expanded(
-          child: entries.isEmpty && !showCreate
-              ? RasqEmptyView(title: l.nodeprogEditorPaletteEmptyTitle, hint: l.nodeprogEditorPaletteEmptyHint)
-              : ListView.separated(
-                  padding: const EdgeInsets.only(bottom: RasqSpacing.sm),
-                  itemCount: entries.length + (showCreate ? 1 : 0),
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, i) {
-                    if (showCreate && i == 0) {
-                      return RasqPluginTile(
-                        icon: Icons.add_circle_outline,
-                        title: l.nodeprogEditorCreateFunction,
-                        subtitle: l.nodeprogCatalogGenreFunction,
-                        description: l.nodeprogEditorCreateFunctionDescription,
-                        chevron: false,
-                        onTap: widget.onCreateFunction,
-                      );
-                    }
-                    return _tile(scheme, manager, entries[i - (showCreate ? 1 : 0)]);
-                  },
-                ),
-        ),
-      ]);
-    });
+    // 最小表示(折りたたみ)時はバーだけをクリップ描画 — 端数ではみ出さない(共通の部品、D-847)。
+    return SearchPaletteBody(
+      bar: bar,
+      itemCount: entries.length + (showCreate ? 1 : 0),
+      emptyTitle: l.nodeprogEditorPaletteEmptyTitle,
+      emptyHint: l.nodeprogEditorPaletteEmptyHint,
+      itemBuilder: (context, i) {
+        if (showCreate && i == 0) {
+          return RasqPluginTile(
+            icon: Icons.add_circle_outline,
+            title: l.nodeprogEditorCreateFunction,
+            subtitle: l.nodeprogCatalogGenreFunction,
+            description: l.nodeprogEditorCreateFunctionDescription,
+            chevron: false,
+            onTap: widget.onCreateFunction,
+          );
+        }
+        return _tile(scheme, manager, entries[i - (showCreate ? 1 : 0)]);
+      },
+    );
   }
 
   Widget _tile(ColorScheme scheme, OverlayManager manager, NodeCatalogEntry e) {

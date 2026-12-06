@@ -11,7 +11,7 @@ import 'settings_pages.dart' show MisskeyAccountSettings;
 import 'l10n.dart';
 
 /// Authenticated Misskey session.
-class MisskeySession extends SnsSessionBase implements AchievementSession {
+class MisskeySession extends SnsSessionBase implements AchievementSession, SnsAppTokenSession {
 
   @override
   Future<AccountAchievements> achievements() async {
@@ -178,6 +178,57 @@ class MisskeySession extends SnsSessionBase implements AchievementSession {
   @override
   Future<void> setMutedWords(List<String> lines) async {
     await api.callMap('i/update', {'mutedWords': misskeyMutedWordsFromLines(lines)});
+  }
+
+  // 連携アプリ / アクセストークン (D-852)。本家の `i/apps` と、id での `i/revoke-token` は Web の画面のトークンだけ(secure)。
+  // MiAuth の鍵では 403(PERMISSION_DENIED)か 400(このトークンでは使えない)で断られるので、そのときは「API では扱えない」
+  // ([UnsupportedError])にして、ホストに SNS の設定へ案内させる。許しているサーバーでは一覧して消せる。
+  @override
+  Future<List<SnsAppToken>> appTokens() async {
+    final List<Map<String, Object?>> rows;
+    try {
+      rows = await api.callList('i/apps', {'sort': '-lastUsedAt'});
+    } on SnsApiException catch (e) {
+      if (_refused(e)) throw UnsupportedError('misskey: i/apps is not available to this token');
+      rethrow;
+    }
+    return [for (final r in rows) misskeyAppToken(r)];
+  }
+
+  @override
+  Future<void> revokeAppToken(String id) async {
+    try {
+      await api.call('i/revoke-token', {'tokenId': id});
+    } on SnsApiException catch (e) {
+      if (_refused(e)) throw UnsupportedError('misskey: i/revoke-token(tokenId) is not available to this token');
+      rethrow;
+    }
+  }
+
+  /// 自分の鍵の失効: `i/revoke-token` に `token` = いまの鍵(新しい版はサードパーティーの鍵でも自分の分は消せる)。
+  /// 古い版(secure)で断られたら [UnsupportedError]。
+  @override
+  Future<void> revokeOwnToken() async {
+    final token = session.token;
+    if (token.isEmpty) throw UnsupportedError('misskey: no token in this session');
+    try {
+      await api.call('i/revoke-token', {'token': token});
+    } on SnsApiException catch (e) {
+      // 401 = もう通らない鍵(ほかで消された)。失効させたのと同じ。
+      if (e.code.code == '401') return;
+      if (_refused(e)) throw UnsupportedError('misskey: this server does not let an app revoke its own token');
+      rethrow;
+    }
+  }
+
+  /// サーバーが「このトークンでは使えない」と断った(本家の secure の口 = `ACCESS_DENIED`、自分以外の失効 = `PERMISSION_DENIED`)。
+  static bool _refused(SnsApiException e) {
+    if (e.code.code == '403') return true;
+    if (e.code.code != '400') return false;
+    final cause = e.cause;
+    final err = cause is Map ? cause['error'] : null;
+    final code = err is Map ? '${err['code'] ?? ''}' : '';
+    return code == 'PERMISSION_DENIED' || code == 'ACCESS_DENIED';
   }
 
   String? _cachedMyId;
@@ -926,3 +977,12 @@ List<Object> misskeyMutedWordsFromLines(List<String> lines) => [
       for (final l in lines.map((x) => x.trim()).where((x) => x.isNotEmpty))
         if (l.length > 2 && l.startsWith('/') && l.lastIndexOf('/') > 0) l else l.split(RegExp(r'\s+')),
     ];
+
+/// `i/apps` の 1 行 → [SnsAppToken] (D-852)。
+SnsAppToken misskeyAppToken(Map<String, Object?> r) => SnsAppToken(
+      id: '${r['id']}',
+      name: r['name'] as String?,
+      createdAt: DateTime.tryParse('${r['createdAt'] ?? ''}'),
+      lastUsedAt: DateTime.tryParse('${r['lastUsedAt'] ?? ''}'),
+      permissions: [for (final p in r['permission'] as List? ?? const []) '$p'],
+    );

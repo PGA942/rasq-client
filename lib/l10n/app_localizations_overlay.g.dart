@@ -1380,6 +1380,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeBarBundleRemoveMember': [],
     'homeBarBundleSnsMember': ['genre'],
     'homeBarBundleTitle': [],
+    'homeBarCategoryInstalled': [],
+    'homeBarCategoryStore': [],
     'homeBarDetailAction': [],
     'homeBarDetailAutomation': [],
     'homeBarDetailConfirm': [],
@@ -1408,6 +1410,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeBarMenuListSettings': [],
     'homeBarMenuMakeList': [],
     'homeBarMenuPinList': [],
+    'homeBarMenuRemoveFromBar': [],
+    'homeBarMenuUninstall': [],
     'homeBarNewBundleName': [],
     'homeBarNoHidden': [],
     'homeBarPlugin': [],
@@ -1431,6 +1435,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeBarSearchSubtitle': ['source', 'detail'],
     'homeBarShowHidden': ['label'],
     'homeBarSnsActions': [],
+    'homeBarStoreInstall': ['rating'],
+    'homeBarStoreInstallPaid': ['rating', 'price'],
+    'homeBarStoreInstalledNoButton': ['name'],
+    'homeBarStoreInstalledPlaced': ['name', 'count'],
+    'homeBarStoreUnavailable': [],
+    'homeBarUninstallConfirm': [],
+    'homeBarUninstallMessage': ['name'],
+    'homeBarUninstallOthers': ['names'],
+    'homeBarUninstallTitle': ['name'],
+    'homeBarUninstalled': ['name'],
     'homeBarViewer': [],
     'homeBarViewerTogglePlugin': [],
     'homeCancel': [],
@@ -5272,6 +5286,38 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsTokensAccountTitle': ['account'],
     'settingsTokensCaption': [],
     'settingsTokensGetSeparate': [],
+    'settingsTokensHeldCancel': [],
+    'settingsTokensHeldCaption': [],
+    'settingsTokensHeldCreated': ['date'],
+    'settingsTokensHeldEmpty': [],
+    'settingsTokensHeldGroupCli': [],
+    'settingsTokensHeldGroupNotify': [],
+    'settingsTokensHeldGroupOther': [],
+    'settingsTokensHeldGroupPostDeposit': [],
+    'settingsTokensHeldGroupRasqLogin': [],
+    'settingsTokensHeldGroupSnsShare': [],
+    'settingsTokensHeldGroupWebVault': [],
+    'settingsTokensHeldLastUsed': ['date'],
+    'settingsTokensHeldProblem': ['group', 'message'],
+    'settingsTokensHeldRequested': [],
+    'settingsTokensHeldRevoke': [],
+    'settingsTokensHeldRevokeConfirm': [],
+    'settingsTokensHeldRevokeCurrentOther': [],
+    'settingsTokensHeldRevokeCurrentRasq': [],
+    'settingsTokensHeldRevokeCurrentSns': ['account'],
+    'settingsTokensHeldRevokeCurrentTitle': [],
+    'settingsTokensHeldRevokeElsewhere': [],
+    'settingsTokensHeldRevokeElsewhereMessage': ['count'],
+    'settingsTokensHeldRevokeElsewhereTitle': [],
+    'settingsTokensHeldRevokeFailed': ['error'],
+    'settingsTokensHeldRevoked': [],
+    'settingsTokensHeldRevokedDeposit': [],
+    'settingsTokensHeldRevokedMany': ['count', 'failed'],
+    'settingsTokensHeldRevokedSignedOut': [],
+    'settingsTokensHeldRevokedSnsManual': [],
+    'settingsTokensHeldRevokedSnsToo': [],
+    'settingsTokensHeldSection': [],
+    'settingsTokensHeldThisDevice': [],
     'settingsTokensIntroMessage': [],
     'settingsTokensIntroSame': [],
     'settingsTokensIntroSeparate': [],
@@ -5294,6 +5340,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsTokensSeparateOff': [],
     'settingsTokensSeparateOn': [],
     'settingsTokensSeparateTitle': [],
+    'settingsTokensSnsAppRevoke': [],
+    'settingsTokensSnsAppRevoked': [],
+    'settingsTokensSnsAppUnnamed': [],
+    'settingsTokensSnsAppsCaption': [],
+    'settingsTokensSnsAppsSection': [],
+    'settingsTokensSnsAppsUnlisted': [],
+    'settingsTokensSnsOpenSettings': [],
+    'settingsTokensSnsRevokeOwn': [],
+    'settingsTokensSnsRevokeOwnMessage': ['account'],
+    'settingsTokensSnsRevokeOwnTitle': [],
+    'settingsTokensSnsRevokeUnsupported': [],
+    'settingsTokensSnsRevokedOwn': [],
     'settingsTokensSnsSection': [],
     'settingsTokensTitle': [],
     'settingsTokensVaultBluesky': [],
@@ -10832,6 +10890,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get homeBarBundleTitle => RasqLangOverride.text(localeName, domain, 'homeBarBundleTitle') ?? base.homeBarBundleTitle;
 
   @override
+  String get homeBarCategoryInstalled => RasqLangOverride.text(localeName, domain, 'homeBarCategoryInstalled') ?? base.homeBarCategoryInstalled;
+
+  @override
+  String get homeBarCategoryStore => RasqLangOverride.text(localeName, domain, 'homeBarCategoryStore') ?? base.homeBarCategoryStore;
+
+  @override
   String get homeBarDetailAction => RasqLangOverride.text(localeName, domain, 'homeBarDetailAction') ?? base.homeBarDetailAction;
 
   @override
@@ -10916,6 +10980,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get homeBarMenuPinList => RasqLangOverride.text(localeName, domain, 'homeBarMenuPinList') ?? base.homeBarMenuPinList;
 
   @override
+  String get homeBarMenuRemoveFromBar => RasqLangOverride.text(localeName, domain, 'homeBarMenuRemoveFromBar') ?? base.homeBarMenuRemoveFromBar;
+
+  @override
+  String get homeBarMenuUninstall => RasqLangOverride.text(localeName, domain, 'homeBarMenuUninstall') ?? base.homeBarMenuUninstall;
+
+  @override
   String get homeBarNewBundleName => RasqLangOverride.text(localeName, domain, 'homeBarNewBundleName') ?? base.homeBarNewBundleName;
 
   @override
@@ -10983,6 +11053,36 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get homeBarSnsActions => RasqLangOverride.text(localeName, domain, 'homeBarSnsActions') ?? base.homeBarSnsActions;
+
+  @override
+  String homeBarStoreInstall(String rating) => RasqLangOverride.text(localeName, domain, 'homeBarStoreInstall', {'rating': rating}) ?? base.homeBarStoreInstall(rating);
+
+  @override
+  String homeBarStoreInstallPaid(String rating, String price) => RasqLangOverride.text(localeName, domain, 'homeBarStoreInstallPaid', {'rating': rating, 'price': price}) ?? base.homeBarStoreInstallPaid(rating, price);
+
+  @override
+  String homeBarStoreInstalledNoButton(String name) => RasqLangOverride.text(localeName, domain, 'homeBarStoreInstalledNoButton', {'name': name}) ?? base.homeBarStoreInstalledNoButton(name);
+
+  @override
+  String homeBarStoreInstalledPlaced(String name, int count) => RasqLangOverride.text(localeName, domain, 'homeBarStoreInstalledPlaced', {'name': name, 'count': count}) ?? base.homeBarStoreInstalledPlaced(name, count);
+
+  @override
+  String get homeBarStoreUnavailable => RasqLangOverride.text(localeName, domain, 'homeBarStoreUnavailable') ?? base.homeBarStoreUnavailable;
+
+  @override
+  String get homeBarUninstallConfirm => RasqLangOverride.text(localeName, domain, 'homeBarUninstallConfirm') ?? base.homeBarUninstallConfirm;
+
+  @override
+  String homeBarUninstallMessage(String name) => RasqLangOverride.text(localeName, domain, 'homeBarUninstallMessage', {'name': name}) ?? base.homeBarUninstallMessage(name);
+
+  @override
+  String homeBarUninstallOthers(String names) => RasqLangOverride.text(localeName, domain, 'homeBarUninstallOthers', {'names': names}) ?? base.homeBarUninstallOthers(names);
+
+  @override
+  String homeBarUninstallTitle(String name) => RasqLangOverride.text(localeName, domain, 'homeBarUninstallTitle', {'name': name}) ?? base.homeBarUninstallTitle(name);
+
+  @override
+  String homeBarUninstalled(String name) => RasqLangOverride.text(localeName, domain, 'homeBarUninstalled', {'name': name}) ?? base.homeBarUninstalled(name);
 
   @override
   String get homeBarViewer => RasqLangOverride.text(localeName, domain, 'homeBarViewer') ?? base.homeBarViewer;
@@ -22508,6 +22608,102 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsTokensGetSeparate => RasqLangOverride.text(localeName, domain, 'settingsTokensGetSeparate') ?? base.settingsTokensGetSeparate;
 
   @override
+  String get settingsTokensHeldCancel => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldCancel') ?? base.settingsTokensHeldCancel;
+
+  @override
+  String get settingsTokensHeldCaption => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldCaption') ?? base.settingsTokensHeldCaption;
+
+  @override
+  String settingsTokensHeldCreated(String date) => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldCreated', {'date': date}) ?? base.settingsTokensHeldCreated(date);
+
+  @override
+  String get settingsTokensHeldEmpty => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldEmpty') ?? base.settingsTokensHeldEmpty;
+
+  @override
+  String get settingsTokensHeldGroupCli => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldGroupCli') ?? base.settingsTokensHeldGroupCli;
+
+  @override
+  String get settingsTokensHeldGroupNotify => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldGroupNotify') ?? base.settingsTokensHeldGroupNotify;
+
+  @override
+  String get settingsTokensHeldGroupOther => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldGroupOther') ?? base.settingsTokensHeldGroupOther;
+
+  @override
+  String get settingsTokensHeldGroupPostDeposit => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldGroupPostDeposit') ?? base.settingsTokensHeldGroupPostDeposit;
+
+  @override
+  String get settingsTokensHeldGroupRasqLogin => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldGroupRasqLogin') ?? base.settingsTokensHeldGroupRasqLogin;
+
+  @override
+  String get settingsTokensHeldGroupSnsShare => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldGroupSnsShare') ?? base.settingsTokensHeldGroupSnsShare;
+
+  @override
+  String get settingsTokensHeldGroupWebVault => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldGroupWebVault') ?? base.settingsTokensHeldGroupWebVault;
+
+  @override
+  String settingsTokensHeldLastUsed(String date) => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldLastUsed', {'date': date}) ?? base.settingsTokensHeldLastUsed(date);
+
+  @override
+  String settingsTokensHeldProblem(String group, String message) => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldProblem', {'group': group, 'message': message}) ?? base.settingsTokensHeldProblem(group, message);
+
+  @override
+  String get settingsTokensHeldRequested => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRequested') ?? base.settingsTokensHeldRequested;
+
+  @override
+  String get settingsTokensHeldRevoke => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevoke') ?? base.settingsTokensHeldRevoke;
+
+  @override
+  String get settingsTokensHeldRevokeConfirm => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokeConfirm') ?? base.settingsTokensHeldRevokeConfirm;
+
+  @override
+  String get settingsTokensHeldRevokeCurrentOther => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokeCurrentOther') ?? base.settingsTokensHeldRevokeCurrentOther;
+
+  @override
+  String get settingsTokensHeldRevokeCurrentRasq => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokeCurrentRasq') ?? base.settingsTokensHeldRevokeCurrentRasq;
+
+  @override
+  String settingsTokensHeldRevokeCurrentSns(String account) => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokeCurrentSns', {'account': account}) ?? base.settingsTokensHeldRevokeCurrentSns(account);
+
+  @override
+  String get settingsTokensHeldRevokeCurrentTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokeCurrentTitle') ?? base.settingsTokensHeldRevokeCurrentTitle;
+
+  @override
+  String get settingsTokensHeldRevokeElsewhere => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokeElsewhere') ?? base.settingsTokensHeldRevokeElsewhere;
+
+  @override
+  String settingsTokensHeldRevokeElsewhereMessage(int count) => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokeElsewhereMessage', {'count': count}) ?? base.settingsTokensHeldRevokeElsewhereMessage(count);
+
+  @override
+  String get settingsTokensHeldRevokeElsewhereTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokeElsewhereTitle') ?? base.settingsTokensHeldRevokeElsewhereTitle;
+
+  @override
+  String settingsTokensHeldRevokeFailed(String error) => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokeFailed', {'error': error}) ?? base.settingsTokensHeldRevokeFailed(error);
+
+  @override
+  String get settingsTokensHeldRevoked => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevoked') ?? base.settingsTokensHeldRevoked;
+
+  @override
+  String get settingsTokensHeldRevokedDeposit => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokedDeposit') ?? base.settingsTokensHeldRevokedDeposit;
+
+  @override
+  String settingsTokensHeldRevokedMany(int count, int failed) => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokedMany', {'count': count, 'failed': failed}) ?? base.settingsTokensHeldRevokedMany(count, failed);
+
+  @override
+  String get settingsTokensHeldRevokedSignedOut => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokedSignedOut') ?? base.settingsTokensHeldRevokedSignedOut;
+
+  @override
+  String get settingsTokensHeldRevokedSnsManual => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokedSnsManual') ?? base.settingsTokensHeldRevokedSnsManual;
+
+  @override
+  String get settingsTokensHeldRevokedSnsToo => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldRevokedSnsToo') ?? base.settingsTokensHeldRevokedSnsToo;
+
+  @override
+  String get settingsTokensHeldSection => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldSection') ?? base.settingsTokensHeldSection;
+
+  @override
+  String get settingsTokensHeldThisDevice => RasqLangOverride.text(localeName, domain, 'settingsTokensHeldThisDevice') ?? base.settingsTokensHeldThisDevice;
+
+  @override
   String get settingsTokensIntroMessage => RasqLangOverride.text(localeName, domain, 'settingsTokensIntroMessage') ?? base.settingsTokensIntroMessage;
 
   @override
@@ -22572,6 +22768,42 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsTokensSeparateTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensSeparateTitle') ?? base.settingsTokensSeparateTitle;
+
+  @override
+  String get settingsTokensSnsAppRevoke => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsAppRevoke') ?? base.settingsTokensSnsAppRevoke;
+
+  @override
+  String get settingsTokensSnsAppRevoked => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsAppRevoked') ?? base.settingsTokensSnsAppRevoked;
+
+  @override
+  String get settingsTokensSnsAppUnnamed => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsAppUnnamed') ?? base.settingsTokensSnsAppUnnamed;
+
+  @override
+  String get settingsTokensSnsAppsCaption => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsAppsCaption') ?? base.settingsTokensSnsAppsCaption;
+
+  @override
+  String get settingsTokensSnsAppsSection => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsAppsSection') ?? base.settingsTokensSnsAppsSection;
+
+  @override
+  String get settingsTokensSnsAppsUnlisted => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsAppsUnlisted') ?? base.settingsTokensSnsAppsUnlisted;
+
+  @override
+  String get settingsTokensSnsOpenSettings => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsOpenSettings') ?? base.settingsTokensSnsOpenSettings;
+
+  @override
+  String get settingsTokensSnsRevokeOwn => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsRevokeOwn') ?? base.settingsTokensSnsRevokeOwn;
+
+  @override
+  String settingsTokensSnsRevokeOwnMessage(String account) => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsRevokeOwnMessage', {'account': account}) ?? base.settingsTokensSnsRevokeOwnMessage(account);
+
+  @override
+  String get settingsTokensSnsRevokeOwnTitle => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsRevokeOwnTitle') ?? base.settingsTokensSnsRevokeOwnTitle;
+
+  @override
+  String get settingsTokensSnsRevokeUnsupported => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsRevokeUnsupported') ?? base.settingsTokensSnsRevokeUnsupported;
+
+  @override
+  String get settingsTokensSnsRevokedOwn => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsRevokedOwn') ?? base.settingsTokensSnsRevokedOwn;
 
   @override
   String get settingsTokensSnsSection => RasqLangOverride.text(localeName, domain, 'settingsTokensSnsSection') ?? base.settingsTokensSnsSection;

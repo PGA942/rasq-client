@@ -13,6 +13,7 @@ import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../backend/rasq_account_page_api.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
+import 'held_tokens_section.dart';
 import 'settings_dsl.dart' show settingsAreaProvider;
 import 'token_prefs.dart';
 
@@ -33,6 +34,9 @@ final vaultStatusProvider = FutureProvider.autoDispose.family<RasqVaultStatus?, 
 /// - SNS アカウントごと: この端末のログインの鍵、RASQ に預けた鍵(無し / ログインの鍵 / 別の鍵)と、外す・取り直す。
 /// - 通知のトークン(RASQ が出す、D-239): この端末のトークンと発行済みの数、**足す**(この端末が未発行なら発行して登録、
 ///   発行済みなら配下のトークン = マクロ / ASTell 用)、詳しい画面へ。
+/// - RASQ に預けたもの全部(D-853): ログインのセッション・Web 版の保管庫・投稿表示の預託・端末間共有の包み・通知のトークン・
+///   Central の CLI 用のトークン。1 件ずつ・まとめて消す。
+/// - SNS の連携アプリ(D-854): この端末の鍵を SNS で失効、API で一覧できれば一覧して失効、できなければ SNS の設定へ案内。
 class TokensScreen extends ConsumerStatefulWidget {
   const TokensScreen({super.key});
   @override
@@ -78,7 +82,6 @@ class _TokensScreenState extends ConsumerState<TokensScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final separate = ref.watch(tokenSeparateModeProvider);
-    final sessions = ref.watch(sessionsProvider).value?.allSessions ?? const [];
     final notify = ref.watch(orgateAccountProvider).value == null ? null : ref.watch(notifyStoreProvider);
     return Scaffold(
       appBar: RasqPageHeader(title: l.settingsTokensTitle),
@@ -91,14 +94,9 @@ class _TokensScreenState extends ConsumerState<TokensScreen> {
           value: separate,
           onChanged: _busy ? null : _setSeparate,
         ),
-        RasqSectionHeader(title: l.settingsTokensSnsSection),
-        for (final s in sessions)
-          RasqListTile(
-            key: ValueKey('tokens.account.${s.account.key}'),
-            leading: RasqSnsPill(account: s.account, showLabel: false, dotSize: 16),
-            title: l.settingsTokensAccountTitle('${s.account}'),
-            onTap: () => context.push(Routes.settingsAccountTokens(s.account.key)),
-          ),
+        // RASQ に預けたもの (D-853) と、SNS の連携アプリ (D-854)。SNS アカウントごとの鍵の詳しい画面へは後者の行から。
+        if (ref.watch(orgateAccountProvider).value != null) const HeldTokensSection(),
+        const SnsAppsSection(),
         RasqSectionHeader(title: l.settingsTokensNotifySection),
         if (notify == null)
           RasqListTile(title: l.settingsNotifyTokenNoAccountTitle, subtitle: l.settingsNotifyTokenNoAccountSubtitle, chevron: false)

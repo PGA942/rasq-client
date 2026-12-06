@@ -5272,6 +5272,64 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeBarMenuDelete => '削除';
 
   @override
+  String get homeBarMenuRemoveFromBar => 'バーから外す';
+
+  @override
+  String get homeBarMenuUninstall => 'アンインストール';
+
+  @override
+  String get homeBarCategoryInstalled => '入っているプラグイン';
+
+  @override
+  String get homeBarCategoryStore => 'ストア';
+
+  @override
+  String get homeBarStoreUnavailable => 'ストアにつながりません';
+
+  @override
+  String homeBarStoreInstall(String rating) {
+    return '★$rating · 選ぶとインストール(権限を確認します)';
+  }
+
+  @override
+  String homeBarStoreInstallPaid(String rating, String price) {
+    return '★$rating · ¥$price · 選ぶと購入してインストール';
+  }
+
+  @override
+  String homeBarStoreInstalledPlaced(String name, int count) {
+    return '$name を入れて、ボタンを $count 個置きました';
+  }
+
+  @override
+  String homeBarStoreInstalledNoButton(String name) {
+    return '$name を入れました。このバーに置けるボタンはありません';
+  }
+
+  @override
+  String homeBarUninstallTitle(String name) {
+    return '$name をアンインストールしますか？';
+  }
+
+  @override
+  String homeBarUninstallMessage(String name) {
+    return '$name を端末から削除します。このプラグインのボタンや機能は、ほかのバー・アカウントでも使えなくなります。';
+  }
+
+  @override
+  String homeBarUninstallOthers(String names) {
+    return '一緒に消えるボタン: $names';
+  }
+
+  @override
+  String get homeBarUninstallConfirm => 'アンインストール';
+
+  @override
+  String homeBarUninstalled(String name) {
+    return '$name をアンインストールしました';
+  }
+
+  @override
   String get homeBarMenuListSettings => 'アクションリストの設定';
 
   @override
@@ -19077,6 +19135,169 @@ class AppLocalizationsJa extends AppLocalizations {
   String settingsTokensAccountTitle(String account) {
     return '$account のアクセストークン';
   }
+
+  @override
+  String get settingsTokensHeldSection => 'RASQ に預けたもの';
+
+  @override
+  String get settingsTokensHeldCaption =>
+      'RASQ のサーバーにあるトークンです。消すと、それを使っていた端末や機能では使えなくなります。';
+
+  @override
+  String get settingsTokensHeldGroupRasqLogin => 'RASQ のログイン';
+
+  @override
+  String get settingsTokensHeldGroupWebVault => 'Web 版に預けた SNS のログイン';
+
+  @override
+  String get settingsTokensHeldGroupPostDeposit => '投稿の表示のために預けた鍵';
+
+  @override
+  String get settingsTokensHeldGroupSnsShare => '端末間共有(端末ごとに包んだ鍵)';
+
+  @override
+  String get settingsTokensHeldGroupNotify => '通知のトークン';
+
+  @override
+  String get settingsTokensHeldGroupCli => '開発者の CLI 用のトークン';
+
+  @override
+  String get settingsTokensHeldGroupOther => 'そのほか';
+
+  @override
+  String get settingsTokensHeldThisDevice => 'この端末';
+
+  @override
+  String settingsTokensHeldLastUsed(String date) {
+    return '最後に使ったのは $date';
+  }
+
+  @override
+  String settingsTokensHeldCreated(String date) {
+    return '作ったのは $date';
+  }
+
+  @override
+  String get settingsTokensHeldRequested => '共有を待っています';
+
+  @override
+  String get settingsTokensHeldRevoke => '消す';
+
+  @override
+  String get settingsTokensHeldEmpty => '預けているものはありません';
+
+  @override
+  String settingsTokensHeldProblem(String group, String message) {
+    return '$groupを読めませんでした: $message';
+  }
+
+  @override
+  String get settingsTokensHeldRevokeElsewhere => 'この端末以外をまとめて消す';
+
+  @override
+  String get settingsTokensHeldRevokeElsewhereTitle => 'まとめて消しますか?';
+
+  @override
+  String settingsTokensHeldRevokeElsewhereMessage(int count) {
+    return 'この端末で使っているもの以外の $count 件を消します。Web 版に預けた SNS の鍵は、できるものは SNS でも失効させます。元には戻せません。';
+  }
+
+  @override
+  String get settingsTokensHeldRevokeCurrentTitle => 'この端末のものを消しますか?';
+
+  @override
+  String get settingsTokensHeldRevokeCurrentRasq =>
+      'この端末の RASQ のログインを消すと、この端末は RASQ のアカウントからログアウトします。';
+
+  @override
+  String settingsTokensHeldRevokeCurrentSns(String account) {
+    return 'この端末のログインと同じ鍵です。SNS で失効させると、$account はこの端末でもログアウトします。';
+  }
+
+  @override
+  String get settingsTokensHeldRevokeCurrentOther =>
+      'この端末で使っているものです。消すと、この端末ではもう使えません。';
+
+  @override
+  String get settingsTokensHeldRevokeConfirm => '消す';
+
+  @override
+  String get settingsTokensHeldCancel => 'やめる';
+
+  @override
+  String get settingsTokensHeldRevoked => '消しました';
+
+  @override
+  String get settingsTokensHeldRevokedSnsToo => '消しました(SNS でも失効させました)';
+
+  @override
+  String get settingsTokensHeldRevokedSnsManual =>
+      '消しました。SNS 側の失効は API ではできなかったので、SNS の設定の連携アプリから消してください';
+
+  @override
+  String get settingsTokensHeldRevokedDeposit =>
+      '預けた鍵を消しました。SNS の連携アプリには残っているので、要らなければ SNS の設定から消してください';
+
+  @override
+  String get settingsTokensHeldRevokedSignedOut =>
+      '消しました。RASQ のアカウントからログアウトしました';
+
+  @override
+  String settingsTokensHeldRevokedMany(int count, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other: '($failed 件は消せませんでした)',
+      zero: '',
+    );
+    return '$count 件を消しました$_temp0';
+  }
+
+  @override
+  String settingsTokensHeldRevokeFailed(String error) {
+    return '消せませんでした: $error';
+  }
+
+  @override
+  String get settingsTokensSnsAppsSection => 'SNS の連携アプリ';
+
+  @override
+  String get settingsTokensSnsAppsCaption =>
+      'SNS に残っている鍵です。ほかの端末やクラウドで作った RASQ の鍵も、SNS の設定の連携アプリから消せます。';
+
+  @override
+  String get settingsTokensSnsRevokeOwn => 'この端末の鍵を SNS で失効';
+
+  @override
+  String get settingsTokensSnsRevokeOwnTitle => 'SNS で失効させますか?';
+
+  @override
+  String settingsTokensSnsRevokeOwnMessage(String account) {
+    return '$account のこの端末のログインの鍵を SNS で失効させ、この端末からログアウトします。';
+  }
+
+  @override
+  String get settingsTokensSnsRevokedOwn => 'SNS で失効させ、この端末からログアウトしました';
+
+  @override
+  String get settingsTokensSnsRevokeUnsupported =>
+      'このサーバーは API での失効を受けません。SNS の設定の連携アプリから消してください';
+
+  @override
+  String get settingsTokensSnsOpenSettings => 'SNS の設定で連携アプリを見る';
+
+  @override
+  String get settingsTokensSnsAppsUnlisted =>
+      'この SNS は連携アプリを API で一覧できません(SNS の設定で確かめてください)';
+
+  @override
+  String get settingsTokensSnsAppRevoke => '失効';
+
+  @override
+  String get settingsTokensSnsAppRevoked => 'SNS で失効させました';
+
+  @override
+  String get settingsTokensSnsAppUnnamed => '(名前なし)';
 
   @override
   String get shellColumnSplitSmallFixedLabel => '小型カラムの幅を固定';
