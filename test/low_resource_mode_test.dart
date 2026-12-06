@@ -90,15 +90,25 @@ void main() {
   for (final low in [false, true]) {
     testWidgets('隠れた TL のタブ: ${low ? '低リソースモードは捨てる (D-828)' : 'ふだんは生かしておく'}', (tester) async {
       await pump(tester, deviceDefault: low);
-      expect(find.byKey(const ValueKey('tl.view.home')), findsOneWidget);
-      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('ソーシャル')).first);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('tl.view.social')), findsOneWidget);
-      expect(find.byKey(const ValueKey('tl.view.home'), skipOffstage: false), low ? findsNothing : findsOneWidget);
+      // いま出ている TL の箱(`tl.view.<id>`)。
+      Iterable<Key> views({bool offstage = false}) => find
+          .byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('tl.view.'), skipOffstage: !offstage)
+          .evaluate()
+          .map((e) => e.widget.key!);
+      final shown = views().single;
+      final tabs = tester.widget<TabBar>(find.byType(TabBar)).controller ?? DefaultTabController.of(tester.element(find.byType(TabBar)));
+      final start = tabs.index;
+      Future<void> open(int i) async {
+        tabs.animateTo(i);
+        await tester.pumpAndSettle();
+      }
+
+      await open(start == 0 ? 1 : 0);
+      expect(views().single, isNot(shown));
+      expect(find.byKey(shown, skipOffstage: false), low ? findsNothing : findsOneWidget);
       // 戻ると組み直す。
-      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('フォロー中')).first);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('tl.view.home')), findsOneWidget);
+      await open(start);
+      expect(views().single, shown);
     });
   }
 }
