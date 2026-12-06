@@ -7806,6 +7806,270 @@ abstract class AppLocalizations {
   /// **'手で打つと ±{limit} まで'**
   String exEditTypedRange(String limit);
 
+  /// 未ログインのアカウントバンドルの仮のアカウントページの見出し (D-836)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のバンドル'**
+  String get guestBundleTitle;
+
+  /// 仮のアカウントページの名前(台帳にも SNS にも名前が無いとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のバンドル'**
+  String get guestBundleDefaultName;
+
+  /// ハンドルの横の印: RASQ アカウントではない
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のみ'**
+  String get guestBundleLocalBadge;
+
+  /// 仮のアカウントページの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントにログインせずに、この端末で SNS アカウントをまとめています。'**
+  String get guestBundleIntro;
+
+  /// バンドルに SNS アカウントが無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ SNS アカウントがありません。'**
+  String get guestBundleNoAccounts;
+
+  /// 仮のアカウントページのタブ (D-837)
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get guestBundleTabMemos;
+
+  /// メモのタブが空のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'まだメモはありません。+ から書けます。メモはこの端末にだけ保存され、どこにも送られません。'**
+  String get guestBundleMemosEmpty;
+
+  /// + のボタンの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'メモを書く'**
+  String get guestBundleMemoCompose;
+
+  /// コンポーザーの投稿先のかわりの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ(この端末にだけ保存。どこにも送りません)'**
+  String get guestBundleMemoTarget;
+
+  /// メモを保存したときのお知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'メモを保存しました'**
+  String get guestBundleMemoSaved;
+
+  /// メモに添付 / 投票を付けて保存しようとしたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'メモには本文と注釈だけを残せます(添付と投票は外してください)'**
+  String get guestBundleMemoTextOnly;
+
+  /// 空のメモを保存しようとしたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'本文を入れてください'**
+  String get guestBundleMemoEmpty;
+
+  /// メモが長すぎるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'メモは {max} 文字までです'**
+  String guestBundleMemoTooLong(int max);
+
+  /// メモの件数が上限のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'メモは {max} 件までです。古いメモを消してから書いてください'**
+  String guestBundleMemoFull(int max);
+
+  /// 注釈のメモを開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'表示'**
+  String get guestBundleMemoCwShow;
+
+  /// 注釈のメモを閉じるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'隠す'**
+  String get guestBundleMemoCwHide;
+
+  /// メモの削除ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'メモを削除'**
+  String get guestBundleMemoDeleteTooltip;
+
+  /// メモの削除の確認の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'メモを削除しますか?'**
+  String get guestBundleMemoDeleteTitle;
+
+  /// メモの削除の確認の本文
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末にしか無いので、元に戻せません。'**
+  String get guestBundleMemoDeleteMessage;
+
+  /// メモの削除の確認のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get guestBundleMemoDeleteConfirm;
+
+  /// メモの削除のキャンセル
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get guestBundleMemoDeleteCancel;
+
+  /// 未ログインの案内の見出し (D-839)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウント'**
+  String get guestBundleSignInTitle;
+
+  /// 未ログインの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインすると、このバンドルの SNS アカウントを RASQ アカウントへ引き継げます。メモはこの端末に残ります。'**
+  String get guestBundleSignInText;
+
+  /// 未ログインの案内のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ログイン'**
+  String get guestBundleSignInLogin;
+
+  /// 未ログインの案内のボタン(RASQ アカウントを作る)
+  ///
+  /// In ja, this message translates to:
+  /// **'作る'**
+  String get guestBundleSignInCreate;
+
+  /// ログイン済みのときの案内の見出し (D-839)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントへ引き継ぐ'**
+  String get guestBundleCarryTitle;
+
+  /// ログイン済みのときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'このバンドルの SNS アカウント {count, plural, other{{count} 件}}を、ログインしている RASQ アカウントへ移せます。メモはこの端末に残ります。'**
+  String guestBundleCarryText(int count);
+
+  /// 引き継ぐ先の RASQ アカウントのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'@{handle} へ引き継ぐ'**
+  String guestBundleCarryTo(String handle);
+
+  /// 引き継いだあとのお知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count} 件}}の SNS アカウントを @{handle} へ引き継ぎました'**
+  String guestBundleCarried(int count, String handle);
+
+  /// ログインの持ち込みの問いに添える (D-839)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のメモ({count, plural, other{{count} 件}})は引き継がず、この端末に残ります。'**
+  String guestBundleCarryMemosStay(int count);
+
+  /// 仮のアカウントページの共有ボタン (D-838)
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get guestBundleShareTooltip;
+
+  /// 共有の FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'バンドルを共有'**
+  String get guestBundleShareTitle;
+
+  /// 共有の切り替え
+  ///
+  /// In ja, this message translates to:
+  /// **'画像に複数アカウントの QR を埋め込む'**
+  String get guestBundleShareEmbedQr;
+
+  /// 共有の切り替えの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'左上の QR を RASQ で読むと全部のアカウントを、ほかの QR はそれぞれのプロフィールを開けます'**
+  String get guestBundleShareEmbedQrHint;
+
+  /// アカウントが多すぎるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'画像に載せるのは {max} 件までです'**
+  String guestBundleShareEmbedQrOver(int max);
+
+  /// 画像を作っている間
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を作っています…'**
+  String get guestBundleShareRendering;
+
+  /// 共有のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'共有する'**
+  String get guestBundleShareButton;
+
+  /// 複数アカウントの QR を読んだときの画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'QR のアカウント'**
+  String get guestBundleQrTitle;
+
+  /// 複数アカウントの QR を読んだとき
+  ///
+  /// In ja, this message translates to:
+  /// **'QR から {count, plural, other{{count} 件}}のアカウントを読みました。タップで開きます。'**
+  String guestBundleQrIntro(int count);
+
+  /// 複数アカウントの QR にアカウントが無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'読めるアカウントがありませんでした'**
+  String get guestBundleQrNone;
+
+  /// TL のカスタマイズのコンポーネント / ノードの名前 (D-840)
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインバンドル'**
+  String get guestBundleNodeTitle;
+
+  /// コンポーネント / ノードの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'バンドルの全部の SNS アカウントの TL をまとめて取得します'**
+  String get guestBundleNodeDescription;
+
+  /// コンポーネントの詳しい説明
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントを足す / 外すと、アカウントごとの取得ノードを自動で並べ直します。'**
+  String get guestBundleNodeDetail;
+
+  /// タイルの説明: TL 種別とアカウントの数
+  ///
+  /// In ja, this message translates to:
+  /// **'{tl}・{count, plural, other{{count} アカウント}}'**
+  String guestBundleNodeSummary(String tl, int count);
+
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
   /// In ja, this message translates to:

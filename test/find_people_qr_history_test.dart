@@ -80,6 +80,7 @@ void main() {
           orgateClientProvider.overrideWithValue(OrgateClient(baseUrl: _central, httpClient: client)),
           discoverImagePickerProvider.overrideWithValue(({required bool camera, required int limit}) async => [Uint8List.fromList([0])]),
           qrDecoderProvider.overrideWithValue((bytes) async => qrText),
+          qrMultiDecoderProvider.overrideWithValue((bytes) async => const <String>[]),
         ],
         child: const MaterialApp(home: DiscoverQrScreen()),
       ));

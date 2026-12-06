@@ -1301,6 +1301,50 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'exEditY': [],
     'exEditZoomIn': [],
     'exEditZoomOut': [],
+    'guestBundleCarried': ['count', 'handle'],
+    'guestBundleCarryMemosStay': ['count'],
+    'guestBundleCarryText': ['count'],
+    'guestBundleCarryTitle': [],
+    'guestBundleCarryTo': ['handle'],
+    'guestBundleDefaultName': [],
+    'guestBundleIntro': [],
+    'guestBundleLocalBadge': [],
+    'guestBundleMemoCompose': [],
+    'guestBundleMemoCwHide': [],
+    'guestBundleMemoCwShow': [],
+    'guestBundleMemoDeleteCancel': [],
+    'guestBundleMemoDeleteConfirm': [],
+    'guestBundleMemoDeleteMessage': [],
+    'guestBundleMemoDeleteTitle': [],
+    'guestBundleMemoDeleteTooltip': [],
+    'guestBundleMemoEmpty': [],
+    'guestBundleMemoFull': ['max'],
+    'guestBundleMemoSaved': [],
+    'guestBundleMemoTarget': [],
+    'guestBundleMemoTextOnly': [],
+    'guestBundleMemoTooLong': ['max'],
+    'guestBundleMemosEmpty': [],
+    'guestBundleNoAccounts': [],
+    'guestBundleNodeDescription': [],
+    'guestBundleNodeDetail': [],
+    'guestBundleNodeSummary': ['tl', 'count'],
+    'guestBundleNodeTitle': [],
+    'guestBundleQrIntro': ['count'],
+    'guestBundleQrNone': [],
+    'guestBundleQrTitle': [],
+    'guestBundleShareButton': [],
+    'guestBundleShareEmbedQr': [],
+    'guestBundleShareEmbedQrHint': [],
+    'guestBundleShareEmbedQrOver': ['max'],
+    'guestBundleShareRendering': [],
+    'guestBundleShareTitle': [],
+    'guestBundleShareTooltip': [],
+    'guestBundleSignInCreate': [],
+    'guestBundleSignInLogin': [],
+    'guestBundleSignInText': [],
+    'guestBundleSignInTitle': [],
+    'guestBundleTabMemos': [],
+    'guestBundleTitle': [],
     'headerHintApplyCurrent': [],
     'headerHintErase': [],
     'headerHintFromHeader': [],
@@ -10507,6 +10551,138 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get exEditZoomOut => RasqLangOverride.text(localeName, domain, 'exEditZoomOut') ?? base.exEditZoomOut;
+
+  @override
+  String guestBundleCarried(int count, String handle) => RasqLangOverride.text(localeName, domain, 'guestBundleCarried', {'count': count, 'handle': handle}) ?? base.guestBundleCarried(count, handle);
+
+  @override
+  String guestBundleCarryMemosStay(int count) => RasqLangOverride.text(localeName, domain, 'guestBundleCarryMemosStay', {'count': count}) ?? base.guestBundleCarryMemosStay(count);
+
+  @override
+  String guestBundleCarryText(int count) => RasqLangOverride.text(localeName, domain, 'guestBundleCarryText', {'count': count}) ?? base.guestBundleCarryText(count);
+
+  @override
+  String get guestBundleCarryTitle => RasqLangOverride.text(localeName, domain, 'guestBundleCarryTitle') ?? base.guestBundleCarryTitle;
+
+  @override
+  String guestBundleCarryTo(String handle) => RasqLangOverride.text(localeName, domain, 'guestBundleCarryTo', {'handle': handle}) ?? base.guestBundleCarryTo(handle);
+
+  @override
+  String get guestBundleDefaultName => RasqLangOverride.text(localeName, domain, 'guestBundleDefaultName') ?? base.guestBundleDefaultName;
+
+  @override
+  String get guestBundleIntro => RasqLangOverride.text(localeName, domain, 'guestBundleIntro') ?? base.guestBundleIntro;
+
+  @override
+  String get guestBundleLocalBadge => RasqLangOverride.text(localeName, domain, 'guestBundleLocalBadge') ?? base.guestBundleLocalBadge;
+
+  @override
+  String get guestBundleMemoCompose => RasqLangOverride.text(localeName, domain, 'guestBundleMemoCompose') ?? base.guestBundleMemoCompose;
+
+  @override
+  String get guestBundleMemoCwHide => RasqLangOverride.text(localeName, domain, 'guestBundleMemoCwHide') ?? base.guestBundleMemoCwHide;
+
+  @override
+  String get guestBundleMemoCwShow => RasqLangOverride.text(localeName, domain, 'guestBundleMemoCwShow') ?? base.guestBundleMemoCwShow;
+
+  @override
+  String get guestBundleMemoDeleteCancel => RasqLangOverride.text(localeName, domain, 'guestBundleMemoDeleteCancel') ?? base.guestBundleMemoDeleteCancel;
+
+  @override
+  String get guestBundleMemoDeleteConfirm => RasqLangOverride.text(localeName, domain, 'guestBundleMemoDeleteConfirm') ?? base.guestBundleMemoDeleteConfirm;
+
+  @override
+  String get guestBundleMemoDeleteMessage => RasqLangOverride.text(localeName, domain, 'guestBundleMemoDeleteMessage') ?? base.guestBundleMemoDeleteMessage;
+
+  @override
+  String get guestBundleMemoDeleteTitle => RasqLangOverride.text(localeName, domain, 'guestBundleMemoDeleteTitle') ?? base.guestBundleMemoDeleteTitle;
+
+  @override
+  String get guestBundleMemoDeleteTooltip => RasqLangOverride.text(localeName, domain, 'guestBundleMemoDeleteTooltip') ?? base.guestBundleMemoDeleteTooltip;
+
+  @override
+  String get guestBundleMemoEmpty => RasqLangOverride.text(localeName, domain, 'guestBundleMemoEmpty') ?? base.guestBundleMemoEmpty;
+
+  @override
+  String guestBundleMemoFull(int max) => RasqLangOverride.text(localeName, domain, 'guestBundleMemoFull', {'max': max}) ?? base.guestBundleMemoFull(max);
+
+  @override
+  String get guestBundleMemoSaved => RasqLangOverride.text(localeName, domain, 'guestBundleMemoSaved') ?? base.guestBundleMemoSaved;
+
+  @override
+  String get guestBundleMemoTarget => RasqLangOverride.text(localeName, domain, 'guestBundleMemoTarget') ?? base.guestBundleMemoTarget;
+
+  @override
+  String get guestBundleMemoTextOnly => RasqLangOverride.text(localeName, domain, 'guestBundleMemoTextOnly') ?? base.guestBundleMemoTextOnly;
+
+  @override
+  String guestBundleMemoTooLong(int max) => RasqLangOverride.text(localeName, domain, 'guestBundleMemoTooLong', {'max': max}) ?? base.guestBundleMemoTooLong(max);
+
+  @override
+  String get guestBundleMemosEmpty => RasqLangOverride.text(localeName, domain, 'guestBundleMemosEmpty') ?? base.guestBundleMemosEmpty;
+
+  @override
+  String get guestBundleNoAccounts => RasqLangOverride.text(localeName, domain, 'guestBundleNoAccounts') ?? base.guestBundleNoAccounts;
+
+  @override
+  String get guestBundleNodeDescription => RasqLangOverride.text(localeName, domain, 'guestBundleNodeDescription') ?? base.guestBundleNodeDescription;
+
+  @override
+  String get guestBundleNodeDetail => RasqLangOverride.text(localeName, domain, 'guestBundleNodeDetail') ?? base.guestBundleNodeDetail;
+
+  @override
+  String guestBundleNodeSummary(String tl, int count) => RasqLangOverride.text(localeName, domain, 'guestBundleNodeSummary', {'tl': tl, 'count': count}) ?? base.guestBundleNodeSummary(tl, count);
+
+  @override
+  String get guestBundleNodeTitle => RasqLangOverride.text(localeName, domain, 'guestBundleNodeTitle') ?? base.guestBundleNodeTitle;
+
+  @override
+  String guestBundleQrIntro(int count) => RasqLangOverride.text(localeName, domain, 'guestBundleQrIntro', {'count': count}) ?? base.guestBundleQrIntro(count);
+
+  @override
+  String get guestBundleQrNone => RasqLangOverride.text(localeName, domain, 'guestBundleQrNone') ?? base.guestBundleQrNone;
+
+  @override
+  String get guestBundleQrTitle => RasqLangOverride.text(localeName, domain, 'guestBundleQrTitle') ?? base.guestBundleQrTitle;
+
+  @override
+  String get guestBundleShareButton => RasqLangOverride.text(localeName, domain, 'guestBundleShareButton') ?? base.guestBundleShareButton;
+
+  @override
+  String get guestBundleShareEmbedQr => RasqLangOverride.text(localeName, domain, 'guestBundleShareEmbedQr') ?? base.guestBundleShareEmbedQr;
+
+  @override
+  String get guestBundleShareEmbedQrHint => RasqLangOverride.text(localeName, domain, 'guestBundleShareEmbedQrHint') ?? base.guestBundleShareEmbedQrHint;
+
+  @override
+  String guestBundleShareEmbedQrOver(int max) => RasqLangOverride.text(localeName, domain, 'guestBundleShareEmbedQrOver', {'max': max}) ?? base.guestBundleShareEmbedQrOver(max);
+
+  @override
+  String get guestBundleShareRendering => RasqLangOverride.text(localeName, domain, 'guestBundleShareRendering') ?? base.guestBundleShareRendering;
+
+  @override
+  String get guestBundleShareTitle => RasqLangOverride.text(localeName, domain, 'guestBundleShareTitle') ?? base.guestBundleShareTitle;
+
+  @override
+  String get guestBundleShareTooltip => RasqLangOverride.text(localeName, domain, 'guestBundleShareTooltip') ?? base.guestBundleShareTooltip;
+
+  @override
+  String get guestBundleSignInCreate => RasqLangOverride.text(localeName, domain, 'guestBundleSignInCreate') ?? base.guestBundleSignInCreate;
+
+  @override
+  String get guestBundleSignInLogin => RasqLangOverride.text(localeName, domain, 'guestBundleSignInLogin') ?? base.guestBundleSignInLogin;
+
+  @override
+  String get guestBundleSignInText => RasqLangOverride.text(localeName, domain, 'guestBundleSignInText') ?? base.guestBundleSignInText;
+
+  @override
+  String get guestBundleSignInTitle => RasqLangOverride.text(localeName, domain, 'guestBundleSignInTitle') ?? base.guestBundleSignInTitle;
+
+  @override
+  String get guestBundleTabMemos => RasqLangOverride.text(localeName, domain, 'guestBundleTabMemos') ?? base.guestBundleTabMemos;
+
+  @override
+  String get guestBundleTitle => RasqLangOverride.text(localeName, domain, 'guestBundleTitle') ?? base.guestBundleTitle;
 
   @override
   String get headerHintApplyCurrent => RasqLangOverride.text(localeName, domain, 'headerHintApplyCurrent') ?? base.headerHintApplyCurrent;

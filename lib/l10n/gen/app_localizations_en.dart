@@ -4860,6 +4860,196 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get guestBundleTitle => 'Bundle on this device';
+
+  @override
+  String get guestBundleDefaultName => 'Bundle on this device';
+
+  @override
+  String get guestBundleLocalBadge => 'This device only';
+
+  @override
+  String get guestBundleIntro =>
+      'You are bundling SNS accounts on this device without signing in to a RASQ account.';
+
+  @override
+  String get guestBundleNoAccounts => 'No SNS accounts yet.';
+
+  @override
+  String get guestBundleTabMemos => 'Memos';
+
+  @override
+  String get guestBundleMemosEmpty =>
+      'No memos yet. Tap + to write one. Memos are saved only on this device and are never sent anywhere.';
+
+  @override
+  String get guestBundleMemoCompose => 'Write a memo';
+
+  @override
+  String get guestBundleMemoTarget =>
+      'Memo (saved only on this device, never sent)';
+
+  @override
+  String get guestBundleMemoSaved => 'Memo saved';
+
+  @override
+  String get guestBundleMemoTextOnly =>
+      'Memos can only hold text and a content warning (remove attachments and polls)';
+
+  @override
+  String get guestBundleMemoEmpty => 'Write something first';
+
+  @override
+  String guestBundleMemoTooLong(int max) {
+    return 'Memos can be up to $max characters';
+  }
+
+  @override
+  String guestBundleMemoFull(int max) {
+    return 'You can keep up to $max memos. Delete old ones first';
+  }
+
+  @override
+  String get guestBundleMemoCwShow => 'Show';
+
+  @override
+  String get guestBundleMemoCwHide => 'Hide';
+
+  @override
+  String get guestBundleMemoDeleteTooltip => 'Delete memo';
+
+  @override
+  String get guestBundleMemoDeleteTitle => 'Delete this memo?';
+
+  @override
+  String get guestBundleMemoDeleteMessage =>
+      'It only exists on this device, so this can\'t be undone.';
+
+  @override
+  String get guestBundleMemoDeleteConfirm => 'Delete';
+
+  @override
+  String get guestBundleMemoDeleteCancel => 'Cancel';
+
+  @override
+  String get guestBundleSignInTitle => 'RASQ account';
+
+  @override
+  String get guestBundleSignInText =>
+      'Sign in to carry this bundle\'s SNS accounts over to a RASQ account. Memos stay on this device.';
+
+  @override
+  String get guestBundleSignInLogin => 'Sign in';
+
+  @override
+  String get guestBundleSignInCreate => 'Create';
+
+  @override
+  String get guestBundleCarryTitle => 'Carry over to a RASQ account';
+
+  @override
+  String guestBundleCarryText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count SNS accounts',
+      one: 'SNS account',
+    );
+    return 'You can move this bundle\'s $_temp0 to a RASQ account you\'re signed in to. Memos stay on this device.';
+  }
+
+  @override
+  String guestBundleCarryTo(String handle) {
+    return 'Carry over to @$handle';
+  }
+
+  @override
+  String guestBundleCarried(int count, String handle) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count SNS accounts',
+      one: '1 SNS account',
+    );
+    return 'Moved $_temp0 to @$handle';
+  }
+
+  @override
+  String guestBundleCarryMemosStay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memos',
+      one: '1 memo',
+    );
+    return 'Memos on this device ($_temp0) are not carried over and stay on this device.';
+  }
+
+  @override
+  String get guestBundleShareTooltip => 'Share';
+
+  @override
+  String get guestBundleShareTitle => 'Share bundle';
+
+  @override
+  String get guestBundleShareEmbedQr =>
+      'Embed QR codes for all accounts in an image';
+
+  @override
+  String get guestBundleShareEmbedQrHint =>
+      'Scan the top-left code with RASQ to open every account; the others open each profile';
+
+  @override
+  String guestBundleShareEmbedQrOver(int max) {
+    return 'The image holds up to $max accounts';
+  }
+
+  @override
+  String get guestBundleShareRendering => 'Creating the image…';
+
+  @override
+  String get guestBundleShareButton => 'Share';
+
+  @override
+  String get guestBundleQrTitle => 'Accounts from QR code';
+
+  @override
+  String guestBundleQrIntro(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return 'Read $_temp0 from the QR code. Tap to open.';
+  }
+
+  @override
+  String get guestBundleQrNone => 'No accounts could be read';
+
+  @override
+  String get guestBundleNodeTitle => 'Timeline bundle';
+
+  @override
+  String get guestBundleNodeDescription =>
+      'Fetches the timelines of every SNS account in the bundle';
+
+  @override
+  String get guestBundleNodeDetail =>
+      'When you add or remove accounts, the per-account fetch nodes are rearranged automatically.';
+
+  @override
+  String guestBundleNodeSummary(String tl, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return '$tl · $_temp0';
+  }
+
+  @override
   String get headerHintFromHeader => 'from header';
 
   @override
