@@ -8598,6 +8598,90 @@ abstract class AppLocalizations {
   /// **'削除'**
   String get homeBarMenuDelete;
 
+  /// アクションバーの編集で、プラグインボタンの (…) メニュー。このバー(このアカウント)だけで無効にする。プラグインは消さない
+  ///
+  /// In ja, this message translates to:
+  /// **'バーから外す'**
+  String get homeBarMenuRemoveFromBar;
+
+  /// アクションバーの編集で、ストアから入れたプラグインのボタンの (…) メニュー。プラグインを端末から消す
+  ///
+  /// In ja, this message translates to:
+  /// **'アンインストール'**
+  String get homeBarMenuUninstall;
+
+  /// アクションバーのプラグイン検索 FOW のカテゴリ。端末に入っているプラグインのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'入っているプラグイン'**
+  String get homeBarCategoryInstalled;
+
+  /// アクションバーのプラグイン検索 FOW のカテゴリ。まだ入れていない、ストアのプラグイン
+  ///
+  /// In ja, this message translates to:
+  /// **'ストア'**
+  String get homeBarCategoryStore;
+
+  /// No description provided for @homeBarStoreUnavailable.
+  ///
+  /// In ja, this message translates to:
+  /// **'ストアにつながりません'**
+  String get homeBarStoreUnavailable;
+
+  /// プラグイン検索 FOW のストアの行の 1 行。rating は評価(小数 1 桁)
+  ///
+  /// In ja, this message translates to:
+  /// **'★{rating} · 選ぶとインストール(権限を確認します)'**
+  String homeBarStoreInstall(String rating);
+
+  /// プラグイン検索 FOW のストアの有料のプラグインの行の 1 行。price は円(整数)
+  ///
+  /// In ja, this message translates to:
+  /// **'★{rating} · ¥{price} · 選ぶと購入してインストール'**
+  String homeBarStoreInstallPaid(String rating, String price);
+
+  /// No description provided for @homeBarStoreInstalledPlaced.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} を入れて、ボタンを {count} 個置きました'**
+  String homeBarStoreInstalledPlaced(String name, int count);
+
+  /// ストアから入れたプラグインが、このバー向けのボタンを出していなかったとき
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} を入れました。このバーに置けるボタンはありません'**
+  String homeBarStoreInstalledNoButton(String name);
+
+  /// No description provided for @homeBarUninstallTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} をアンインストールしますか？'**
+  String homeBarUninstallTitle(String name);
+
+  /// No description provided for @homeBarUninstallMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} を端末から削除します。このプラグインのボタンや機能は、ほかのバー・アカウントでも使えなくなります。'**
+  String homeBarUninstallMessage(String name);
+
+  /// names は同じプラグインのほかのボタンの名前を区切りでつないだもの
+  ///
+  /// In ja, this message translates to:
+  /// **'一緒に消えるボタン: {names}'**
+  String homeBarUninstallOthers(String names);
+
+  /// No description provided for @homeBarUninstallConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'アンインストール'**
+  String get homeBarUninstallConfirm;
+
+  /// No description provided for @homeBarUninstalled.
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} をアンインストールしました'**
+  String homeBarUninstalled(String name);
+
   /// No description provided for @homeBarMenuListSettings.
   ///
   /// In ja, this message translates to:

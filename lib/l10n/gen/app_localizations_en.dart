@@ -5325,6 +5325,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeBarMenuDelete => 'Delete';
 
   @override
+  String get homeBarMenuRemoveFromBar => 'Remove from bar';
+
+  @override
+  String get homeBarMenuUninstall => 'Uninstall';
+
+  @override
+  String get homeBarCategoryInstalled => 'Installed plugins';
+
+  @override
+  String get homeBarCategoryStore => 'Store';
+
+  @override
+  String get homeBarStoreUnavailable => 'Can\'t reach the store';
+
+  @override
+  String homeBarStoreInstall(String rating) {
+    return '★$rating · Select to install (you\'ll review permissions)';
+  }
+
+  @override
+  String homeBarStoreInstallPaid(String rating, String price) {
+    return '★$rating · ¥$price · Select to buy and install';
+  }
+
+  @override
+  String homeBarStoreInstalledPlaced(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buttons',
+      one: '1 button',
+    );
+    return 'Installed $name and added $_temp0';
+  }
+
+  @override
+  String homeBarStoreInstalledNoButton(String name) {
+    return 'Installed $name. It has no buttons for this bar';
+  }
+
+  @override
+  String homeBarUninstallTitle(String name) {
+    return 'Uninstall $name?';
+  }
+
+  @override
+  String homeBarUninstallMessage(String name) {
+    return '$name will be removed from this device. Its buttons and features will stop working on every bar and account.';
+  }
+
+  @override
+  String homeBarUninstallOthers(String names) {
+    return 'Buttons removed with it: $names';
+  }
+
+  @override
+  String get homeBarUninstallConfirm => 'Uninstall';
+
+  @override
+  String homeBarUninstalled(String name) {
+    return 'Uninstalled $name';
+  }
+
+  @override
   String get homeBarMenuListSettings => 'Action list settings';
 
   @override

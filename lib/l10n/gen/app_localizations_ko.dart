@@ -5121,6 +5121,64 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeBarMenuDelete => '삭제';
 
   @override
+  String get homeBarMenuRemoveFromBar => 'バーから外す';
+
+  @override
+  String get homeBarMenuUninstall => 'アンインストール';
+
+  @override
+  String get homeBarCategoryInstalled => '入っているプラグイン';
+
+  @override
+  String get homeBarCategoryStore => 'ストア';
+
+  @override
+  String get homeBarStoreUnavailable => 'ストアにつながりません';
+
+  @override
+  String homeBarStoreInstall(String rating) {
+    return '★$rating · 選ぶとインストール(権限を確認します)';
+  }
+
+  @override
+  String homeBarStoreInstallPaid(String rating, String price) {
+    return '★$rating · ¥$price · 選ぶと購入してインストール';
+  }
+
+  @override
+  String homeBarStoreInstalledPlaced(String name, int count) {
+    return '$name を入れて、ボタンを $count 個置きました';
+  }
+
+  @override
+  String homeBarStoreInstalledNoButton(String name) {
+    return '$name を入れました。このバーに置けるボタンはありません';
+  }
+
+  @override
+  String homeBarUninstallTitle(String name) {
+    return '$name をアンインストールしますか？';
+  }
+
+  @override
+  String homeBarUninstallMessage(String name) {
+    return '$name を端末から削除します。このプラグインのボタンや機能は、ほかのバー・アカウントでも使えなくなります。';
+  }
+
+  @override
+  String homeBarUninstallOthers(String names) {
+    return '一緒に消えるボタン: $names';
+  }
+
+  @override
+  String get homeBarUninstallConfirm => 'アンインストール';
+
+  @override
+  String homeBarUninstalled(String name) {
+    return '$name をアンインストールしました';
+  }
+
+  @override
   String get homeBarMenuListSettings => '액션 리스트 설정';
 
   @override

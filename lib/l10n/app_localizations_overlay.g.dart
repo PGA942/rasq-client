@@ -1336,6 +1336,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeBarBundleRemoveMember': [],
     'homeBarBundleSnsMember': ['genre'],
     'homeBarBundleTitle': [],
+    'homeBarCategoryInstalled': [],
+    'homeBarCategoryStore': [],
     'homeBarDetailAction': [],
     'homeBarDetailAutomation': [],
     'homeBarDetailConfirm': [],
@@ -1364,6 +1366,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeBarMenuListSettings': [],
     'homeBarMenuMakeList': [],
     'homeBarMenuPinList': [],
+    'homeBarMenuRemoveFromBar': [],
+    'homeBarMenuUninstall': [],
     'homeBarNewBundleName': [],
     'homeBarNoHidden': [],
     'homeBarPlugin': [],
@@ -1387,6 +1391,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeBarSearchSubtitle': ['source', 'detail'],
     'homeBarShowHidden': ['label'],
     'homeBarSnsActions': [],
+    'homeBarStoreInstall': ['rating'],
+    'homeBarStoreInstallPaid': ['rating', 'price'],
+    'homeBarStoreInstalledNoButton': ['name'],
+    'homeBarStoreInstalledPlaced': ['name', 'count'],
+    'homeBarStoreUnavailable': [],
+    'homeBarUninstallConfirm': [],
+    'homeBarUninstallMessage': ['name'],
+    'homeBarUninstallOthers': ['names'],
+    'homeBarUninstallTitle': ['name'],
+    'homeBarUninstalled': ['name'],
     'homeBarViewer': [],
     'homeBarViewerTogglePlugin': [],
     'homeCancel': [],
@@ -10614,6 +10628,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get homeBarBundleTitle => RasqLangOverride.text(localeName, domain, 'homeBarBundleTitle') ?? base.homeBarBundleTitle;
 
   @override
+  String get homeBarCategoryInstalled => RasqLangOverride.text(localeName, domain, 'homeBarCategoryInstalled') ?? base.homeBarCategoryInstalled;
+
+  @override
+  String get homeBarCategoryStore => RasqLangOverride.text(localeName, domain, 'homeBarCategoryStore') ?? base.homeBarCategoryStore;
+
+  @override
   String get homeBarDetailAction => RasqLangOverride.text(localeName, domain, 'homeBarDetailAction') ?? base.homeBarDetailAction;
 
   @override
@@ -10698,6 +10718,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get homeBarMenuPinList => RasqLangOverride.text(localeName, domain, 'homeBarMenuPinList') ?? base.homeBarMenuPinList;
 
   @override
+  String get homeBarMenuRemoveFromBar => RasqLangOverride.text(localeName, domain, 'homeBarMenuRemoveFromBar') ?? base.homeBarMenuRemoveFromBar;
+
+  @override
+  String get homeBarMenuUninstall => RasqLangOverride.text(localeName, domain, 'homeBarMenuUninstall') ?? base.homeBarMenuUninstall;
+
+  @override
   String get homeBarNewBundleName => RasqLangOverride.text(localeName, domain, 'homeBarNewBundleName') ?? base.homeBarNewBundleName;
 
   @override
@@ -10765,6 +10791,36 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get homeBarSnsActions => RasqLangOverride.text(localeName, domain, 'homeBarSnsActions') ?? base.homeBarSnsActions;
+
+  @override
+  String homeBarStoreInstall(String rating) => RasqLangOverride.text(localeName, domain, 'homeBarStoreInstall', {'rating': rating}) ?? base.homeBarStoreInstall(rating);
+
+  @override
+  String homeBarStoreInstallPaid(String rating, String price) => RasqLangOverride.text(localeName, domain, 'homeBarStoreInstallPaid', {'rating': rating, 'price': price}) ?? base.homeBarStoreInstallPaid(rating, price);
+
+  @override
+  String homeBarStoreInstalledNoButton(String name) => RasqLangOverride.text(localeName, domain, 'homeBarStoreInstalledNoButton', {'name': name}) ?? base.homeBarStoreInstalledNoButton(name);
+
+  @override
+  String homeBarStoreInstalledPlaced(String name, int count) => RasqLangOverride.text(localeName, domain, 'homeBarStoreInstalledPlaced', {'name': name, 'count': count}) ?? base.homeBarStoreInstalledPlaced(name, count);
+
+  @override
+  String get homeBarStoreUnavailable => RasqLangOverride.text(localeName, domain, 'homeBarStoreUnavailable') ?? base.homeBarStoreUnavailable;
+
+  @override
+  String get homeBarUninstallConfirm => RasqLangOverride.text(localeName, domain, 'homeBarUninstallConfirm') ?? base.homeBarUninstallConfirm;
+
+  @override
+  String homeBarUninstallMessage(String name) => RasqLangOverride.text(localeName, domain, 'homeBarUninstallMessage', {'name': name}) ?? base.homeBarUninstallMessage(name);
+
+  @override
+  String homeBarUninstallOthers(String names) => RasqLangOverride.text(localeName, domain, 'homeBarUninstallOthers', {'names': names}) ?? base.homeBarUninstallOthers(names);
+
+  @override
+  String homeBarUninstallTitle(String name) => RasqLangOverride.text(localeName, domain, 'homeBarUninstallTitle', {'name': name}) ?? base.homeBarUninstallTitle(name);
+
+  @override
+  String homeBarUninstalled(String name) => RasqLangOverride.text(localeName, domain, 'homeBarUninstalled', {'name': name}) ?? base.homeBarUninstalled(name);
 
   @override
   String get homeBarViewer => RasqLangOverride.text(localeName, domain, 'homeBarViewer') ?? base.homeBarViewer;
