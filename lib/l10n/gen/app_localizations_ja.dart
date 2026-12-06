@@ -16807,6 +16807,20 @@ class AppLocalizationsJa extends AppLocalizations {
       'MFM の spin / rainbow などのアニメーションを静止画にし、画面遷移の動きを減らします';
 
   @override
+  String get settingsPagesAppearanceMotionLowResourceSection => '低リソースモード';
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceTitle => '低リソースモード';
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceSubtitle =>
+      '画像を小さく読み、動く絵と動きを止めて、メモリーと描画を軽くします';
+
+  @override
+  String get settingsPagesAppearanceMotionLowResourceDetail =>
+      '画像は表示の大きさでデコード(Web 版も)し、GIF・動く絵文字は 1 コマ目だけにします。画像のキャッシュは 32 MiB まで。隠れた TL のタブは捨て、戻ったら同じ位置から組み直します。モーションの抑制も入ります(MFM の動き・画面遷移、RAi は 2D)。動画は自動で再生しません。Web 版で navigator.deviceMemory が 4 以下なら最初から入ります';
+
+  @override
   String get settingsPagesAppearanceNotificationsTitle => '通知の表示形式';
 
   @override

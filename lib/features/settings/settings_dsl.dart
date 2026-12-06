@@ -18,6 +18,7 @@ import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../../l10n/ui_locale.dart' show uiLocaleTagProvider, uiTextsKeyProvider;
 import '../../l10n/asset_strings.dart';
 import '../../l10n/l10n.dart';
+import 'low_resource_mode.dart';
 
 /// 設定第二階層の DSL 描画 (D-031 / D-044)。
 ///
@@ -300,6 +301,8 @@ final snsSettingValuesProvider = FutureProvider.family<Map<String, Object?>, Str
 final hostSettingDefaultsProvider = Provider.family<Map<String, Object?>, String>((ref, area) => switch (area) {
       // TL の上下の「投稿を読み込む」: 電話のアプリは引っ張って更新できるので、既定は出さない。Web 版とデスクトップは出す。
       timelineDisplayArea => {'edgeTiles': !ref.watch(mobileAppProvider)},
+      // 低リソースモード (D-829): Web で端末のメモリーが少なければ入れる。
+      lowResourceArea => {lowResourceKey: ref.watch(lowResourceDeviceDefaultProvider)},
       _ => const <String, Object?>{},
     });
 
