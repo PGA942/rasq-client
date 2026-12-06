@@ -41,6 +41,9 @@ dependencies:
   crypto: ^3.0.3
   # ストア配布物の ed25519 署名検証 (D-034)。純 Dart 実装で全プラットフォーム同一。
   cryptography: ^2.9.0
+  # 運営あての個人情報の封筒 (D-821): ML-KEM-768 / X-Wing の SHA3-256・SHA3-512・SHAKE128・SHAKE256(Web でも 64 ビットの演算を
+  # 正しく扱う)。MIT。前から推移的に入っている版。
+  pointycastle: ^4.0.0
   html: ^0.15.7
   http: ^1.5.0
   http_parser: ^4.0.2

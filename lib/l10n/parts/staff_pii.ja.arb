@@ -1,0 +1,34 @@
+{
+  "staffPiiPrivateToggle": "運営だけに見せる",
+  "@staffPiiPrivateToggle": {
+    "description": "プロフィールの編集: 誕生日・場所の欄を公開せず、運営だけが読める封筒で送る切り替え"
+  },
+  "staffPiiPrivateCaption": "「運営だけに見せる」にした欄は公開のプロフィールに出ず、この端末で運営の鍵に包んでから送ります(RASQ のサーバーにも読めません)。",
+  "@staffPiiPrivateCaption": {
+    "description": "プロフィールの編集の「運営だけに見せる」の説明"
+  },
+  "staffPiiContactLabel": "連絡先(任意)",
+  "@staffPiiContactLabel": {
+    "description": "通報・異議申立てのシート: 運営から連絡してよい先の入力欄の見出し"
+  },
+  "staffPiiContactHint": "運営から連絡してよいメールアドレスなど",
+  "@staffPiiContactHint": {
+    "description": "通報・異議申立ての連絡先の入力欄のヒント"
+  },
+  "staffPiiContactCaption": "連絡先は運営だけが読めるよう、この端末で包んでから送ります。空のままでも送れます。",
+  "@staffPiiContactCaption": {
+    "description": "通報・異議申立ての連絡先の説明"
+  },
+  "staffPiiErrorNoRootKeys": "このアプリには運営の鍵を確かめる手立てが入っていないため、非公開の情報を送れません。",
+  "@staffPiiErrorNoRootKeys": {
+    "description": "非公開の情報を包めない: アプリに運営の署名の鍵が焼き込まれていない"
+  },
+  "staffPiiErrorNoKeyList": "運営の鍵がまだ配られていないため、非公開の情報を送れません。時間をおいて試してください。",
+  "@staffPiiErrorNoKeyList": {
+    "description": "非公開の情報を包めない: Central にまだ運営の鍵の一覧が無い"
+  },
+  "staffPiiErrorBadKeyList": "運営の鍵の一覧を確かめられなかったため、送るのをやめました(すり替えの疑いがあります)。",
+  "@staffPiiErrorBadKeyList": {
+    "description": "非公開の情報を包めない: 鍵の一覧の署名・中身・版が合わない"
+  }
+}

@@ -13,6 +13,8 @@ import '../../app/router.dart';
 import '../../backend/orgate_client.dart';
 import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart' hide RasqNotice;
+import '../../backend/staff_pii/private_profile.dart';
+import '../../backend/staff_pii/staff_pii_keys.dart';
 import '../theme/icon_theme/icon_theme_editor_screen.dart' show openIconThemeEditor;
 import 'profile_image_flow.dart';
 import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeFetcherProvider;
@@ -33,6 +35,7 @@ String profileImageContentType(String name, String? reported) {
 
 /// RASQ アカウントのプロフィール編集 (D-269 / S-020)。SNS(Misskey)のプロフィール編集と同じ作り:
 /// バナー + アイコン(端末から選ぶ)/ 表示名 / ハンドル / 誕生日 / 自己紹介 / 場所 / リンク。右上の「決定」で保存。
+/// 誕生日・場所は「運営だけに見せる」にできる (D-823): 公開の欄は空にし、値は運営の鍵で包んで `PUT /me/private-profile`。
 /// アカウントを作った直後にも、この画面を開く(同意の FOW → 登録 → ここ)。
 class RasqProfileEditScreen extends ConsumerStatefulWidget {
   const RasqProfileEditScreen({super.key});
@@ -58,6 +61,11 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
   List<RasqSnsLink>? _snsLinks;
   bool _busy = false;
   String? _error;
+
+  /// 「運営だけに見せる」(D-823)。[_hadSealed] = Central に非公開欄の封筒があるか(無くしたら消す)。
+  bool _birthdayPrivate = false;
+  bool _locationPrivate = false;
+  bool _hadSealed = false;
 
   @override
   void initState() {
@@ -124,6 +132,31 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
       _links.add((TextEditingController(text: l.label), TextEditingController(text: l.url)));
     }
     if (_links.isEmpty) _links.add((TextEditingController(), TextEditingController()));
+    _loadPrivate(a.id);
+  }
+
+  /// 非公開欄の控え(この端末)と、Central に封筒があるかを読む (D-823)。中身は Central にも読めないので、控えから出し直す。
+  Future<void> _loadPrivate(String accountId) async {
+    final draft = await PrivateProfileDraft.read(ref.read(sessionStorageProvider), accountId);
+    var sealed = draft?.anyPrivate ?? false;
+    final client = ref.read(centralClientProvider);
+    if (client != null) {
+      try {
+        sealed = await hasSealedPrivateProfile(client);
+      } catch (e) {
+        // 読めなくても編集はできる(この端末の控えで出す)。古い Central(口が無い)や偽のサーバーの形違いもここ。
+        debugPrint('private profile: could not read the sealed state: $e');
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _hadSealed = sealed;
+      if (draft == null) return;
+      _birthdayPrivate = draft.birthdayPrivate;
+      _locationPrivate = draft.locationPrivate;
+      if (draft.birthdayPrivate && _birthday.text.isEmpty) _birthday.text = draft.birthday;
+      if (draft.locationPrivate && _location.text.isEmpty) _location.text = draft.location;
+    });
   }
 
   /// アイコン / ヘッダーの変更 (D-587): 画像を選ぶ → 全画面の加工画面 → 決めたものを使う(どちらかでやめたら何も変えない)。
@@ -160,11 +193,24 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
   Future<void> _save() async {
     final before = _loaded;
     if (before == null || _busy) return;
+    final private = PrivateProfileDraft(birthday: _birthday.text.trim(), location: _location.text.trim(), birthdayPrivate: _birthdayPrivate, locationPrivate: _locationPrivate);
+    if (private.birthdayPrivate && !isValidPrivateBirthday(private.birthday)) {
+      setState(() => _error = appL10n.profileEditErrorBirthday);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
+      // 非公開欄を先に送る (D-823): 包めなければ、公開の欄を空にする前に止める。
+      if (private.anyPrivate || _hadSealed) {
+        final client = ref.read(centralClientProvider);
+        if (client == null) throw const StaffPiiUnavailableException(StaffPiiUnavailable.noKeyList);
+        await syncPrivateProfile(client: client, sealer: ref.read(staffPiiSealerProvider), next: private, hadSealed: _hadSealed);
+        _hadSealed = private.anyPrivate;
+      }
+      await private.write(ref.read(sessionStorageProvider), before.id);
       final handle = _handle.text.trim().replaceFirst(RegExp('^@'), '');
       final links = [
         for (final l in _links)
@@ -174,8 +220,8 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
             handle: handle.isEmpty || handle == before.handle ? null : handle,
             displayName: _name.text.trim().isEmpty ? null : _name.text.trim(),
             bio: _bio.text.trim(),
-            location: _location.text.trim(),
-            birthday: _birthday.text.trim(),
+            location: _locationPrivate ? '' : _location.text.trim(),
+            birthday: _birthdayPrivate ? '' : _birthday.text.trim(),
             links: links,
             avatar: _avatar,
             banner: _banner,
@@ -190,6 +236,8 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
       if (mounted) context.pop();
     } on OrgateException catch (e) {
       setState(() => _error = rasqProfileMessage(e));
+    } on StaffPiiUnavailableException catch (e) {
+      setState(() => _error = e.userMessage);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -267,6 +315,25 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
               _Labeled(l10n.profileEditHandleLabel, RasqInput(key: const ValueKey('rasqProfile.handle'), controller: _handle, hintText: 'handle')),
               _Labeled(l10n.profileEditBioLabel, RasqInput(key: const ValueKey('rasqProfile.bio'), controller: _bio, maxLines: 5, hintText: l10n.profileEditBioHint)),
               _Labeled(l10n.profileEditLocationLabel, RasqInput(key: const ValueKey('rasqProfile.location'), controller: _location, hintText: l10n.profileEditLocationLabel)),
+              // 誕生日・場所を「運営だけに見せる」(D-823)。
+              RasqSwitchListTile(
+                key: const ValueKey('rasqProfile.birthdayPrivate'),
+                leading: const Icon(Icons.cake_outlined, size: 20),
+                title: l10n.staffPiiPrivateToggle,
+                value: _birthdayPrivate,
+                onChanged: (v) => setState(() => _birthdayPrivate = v),
+              ),
+              RasqSwitchListTile(
+                key: const ValueKey('rasqProfile.locationPrivate'),
+                leading: const Icon(Icons.place_outlined, size: 20),
+                title: l10n.staffPiiPrivateToggle,
+                value: _locationPrivate,
+                onChanged: (v) => setState(() => _locationPrivate = v),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.page, RasqSpacing.md),
+                child: Text(l10n.staffPiiPrivateCaption, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+              ),
               _Labeled(
                 l10n.profileEditLinksLabel,
                 Column(children: [
