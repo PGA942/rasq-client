@@ -101,6 +101,7 @@ abstract final class MisskeyMappers {
       alt: j['comment'] as String?,
       sensitive: j['isSensitive'] as bool? ?? false,
       fileName: j['name'] as String?,
+      mimeType: mime.isEmpty ? null : mime,
       width: (props['width'] as num?)?.toInt(),
       height: (props['height'] as num?)?.toInt(),
     );

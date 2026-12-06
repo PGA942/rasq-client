@@ -7228,6 +7228,59 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mediaAudioFowTitle => 'Audio';
+
+  @override
+  String get mediaAudioOpenPost => 'Open post';
+
+  @override
+  String mediaFileLoadFailed(String error) {
+    return 'Couldn\'t load: $error';
+  }
+
+  @override
+  String get mediaFileRetry => 'Try again';
+
+  @override
+  String get mediaFileEmpty => 'The file is empty';
+
+  @override
+  String get mediaCsvDelimiterComma => 'Comma-separated';
+
+  @override
+  String get mediaCsvDelimiterTab => 'Tab-separated';
+
+  @override
+  String mediaCsvRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows',
+      one: '1 row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mediaCsvTruncated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Showing only the first $count rows',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mediaPdfPrev => 'Previous page';
+
+  @override
+  String get mediaPdfNext => 'Next page';
+
+  @override
+  String get mediaPdfPassword => 'Password-protected PDFs can\'t be shown';
+
+  @override
   String get nodeprogCatalogGenreGenerate => 'Generate';
 
   @override

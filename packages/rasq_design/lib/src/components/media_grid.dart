@@ -301,11 +301,22 @@ class _MediaTile extends StatelessWidget {
             errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant)),
           ),
         ),
+      // ファイル (D-841): 種類ごとのアイコン(音声 / 表 / PDF)。開くと全画面のビューワーで表示(再生)する。
       MediaType.file => ColoredBox(
           color: scheme.surfaceContainer,
           child: Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.insert_drive_file_outlined, color: scheme.onSurfaceVariant, size: 32),
+              Icon(
+                key: ValueKey('media.file.${item.fileKind.name}.${item.id}'),
+                switch (item.fileKind) {
+                  MediaFileKind.audio => Icons.music_note_outlined,
+                  MediaFileKind.csv => Icons.table_chart_outlined,
+                  MediaFileKind.pdf => Icons.picture_as_pdf_outlined,
+                  MediaFileKind.other => Icons.insert_drive_file_outlined,
+                },
+                color: scheme.onSurfaceVariant,
+                size: 32,
+              ),
               const SizedBox(height: 4),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -318,6 +329,18 @@ class _MediaTile extends StatelessWidget {
 
     final overlays = <Widget>[Positioned.fill(child: content)];
 
+    // 音声 (D-842): 右上の ▶ でその場の再生バー(タイルのタップは全画面)。
+    if (item.fileKind == MediaFileKind.audio && onPlay != null && !hidden) {
+      overlays.add(Positioned(
+        right: 6,
+        top: 6,
+        child: Semantics(
+          button: true,
+          label: context.designL10n.designMediaPlay,
+          child: GestureDetector(key: ValueKey('media.play.${item.id}'), onTap: onPlay, child: Icon(Icons.play_circle_fill, color: scheme.primary, size: 32)),
+        ),
+      ));
+    }
     if (item.type == MediaType.video) {
       overlays.add(Center(
         child: onPlay == null

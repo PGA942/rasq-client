@@ -35,7 +35,10 @@ sast:
 secret_detection:
   stage: secret-detection
 
-flutter:
+# flutter の準備(SDK の切り替え・SDK リポの写し・Rust・wasm のサンプル)は 3 つのジョブで共通。
+# ランナーの上限が 30 分で、1 本で analyze + 全テストを回すと 28〜30 分(pdfrx の PDFium の取得・clang で越えた、D-844)。
+# アプリのテストを 2 つに割り(flutter-test)、文言・analyze・packages/* のテストは flutter に残す。
+.flutter-setup:
   stage: test
   image: ghcr.io/cirruslabs/flutter:3.44.0
   cache:
@@ -71,6 +74,12 @@ flutter:
     # wasm 依存のテスト(misskey サンプル / Mastodon プラグイン)を
     # スキップさせないため、両方ビルドしてから走らせる。
     - (cd "$CI_PROJECT_DIR/../rasq-sdk-sample/rust" && cargo build --release --target wasm32-unknown-unknown -p misskey-wasm-sample -p mastodon-wasm -p bluesky-wasm)
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+flutter:
+  extends: .flutter-setup
   script:
     - flutter --version
     - flutter pub get
@@ -82,11 +91,15 @@ flutter:
     - git status --porcelain -- lib/l10n 'packages/*/lib/l10n' | tee /tmp/l10n-diff && test ! -s /tmp/l10n-diff
     - dart run tool/l10n_audit.dart || true
     - flutter analyze
-    - flutter test
     - for p in packages/*; do (cd "$p" && flutter test); done
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH
+
+# アプリのテスト(test/)を 2 つに割って並べて回す(1 本だと 15 分)。
+flutter-test:
+  extends: .flutter-setup
+  parallel: 2
+  script:
+    - flutter pub get
+    - flutter test --total-shards "$CI_NODE_TOTAL" --shard-index "$((CI_NODE_INDEX - 1))"
 
 # このコードベースの約束 (.semgrep/)。規則の例で規則そのものを確かめてから、lib / packages / test / tool / web に掛ける。
 # `--test` は隠しディレクトリ (.semgrep) の中の例を見つけないので、いったん写してから回す。

@@ -111,6 +111,7 @@ MediaItem rrlMediaItem(Object? v) {
     alt: m['alt'] as String?,
     sensitive: rrlTruthy(m['sensitive']),
     fileName: m['fileName'] as String?,
+    mimeType: m['mimeType'] as String?,
   );
 }
 

@@ -6964,6 +6964,58 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get mediaAudioFowTitle => '音声';
+
+  @override
+  String get mediaAudioOpenPost => '投稿を開く';
+
+  @override
+  String mediaFileLoadFailed(String error) {
+    return '読み込めませんでした: $error';
+  }
+
+  @override
+  String get mediaFileRetry => 'もう一度読み込む';
+
+  @override
+  String get mediaFileEmpty => '中身がありません';
+
+  @override
+  String get mediaCsvDelimiterComma => 'カンマ区切り';
+
+  @override
+  String get mediaCsvDelimiterTab => 'タブ区切り';
+
+  @override
+  String mediaCsvRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mediaCsvTruncated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '先頭の $count 行だけを表示しています',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mediaPdfPrev => '前のページ';
+
+  @override
+  String get mediaPdfNext => '次のページ';
+
+  @override
+  String get mediaPdfPassword => 'パスワードのかかった PDF は表示できません';
+
+  @override
   String get nodeprogCatalogGenreGenerate => '생성';
 
   @override

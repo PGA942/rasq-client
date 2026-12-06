@@ -17,6 +17,7 @@ class MediaItem {
     this.fileName,
     this.width,
     this.height,
+    this.mimeType,
   });
 
   final String id;
@@ -34,6 +35,9 @@ class MediaItem {
   final int? width;
   final int? height;
 
+  /// SNS が返した MIME タイプ (D-841)。ファイルの種類([MediaFileKindOf.fileKind])の判定に使う。無ければ拡張子だけで見る。
+  final String? mimeType;
+
   double? get aspectRatio => (width != null && height != null && height! > 0) ? width! / height! : null;
 
   MediaItem copyWith({bool? sensitive, String? alt}) => MediaItem(
@@ -47,6 +51,7 @@ class MediaItem {
         fileName: fileName,
         width: width,
         height: height,
+        mimeType: mimeType,
       );
 
   @override
@@ -54,4 +59,33 @@ class MediaItem {
 
   @override
   int get hashCode => Object.hash(id, sensitive, alt);
+}
+
+/// [MediaType.file] の中身の種類 (D-841)。全画面のビューワーとタイルが、表示(再生)の手段を選ぶのに使う。
+enum MediaFileKind { audio, csv, pdf, other }
+
+const _audioExtensions = {'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac'};
+const _csvExtensions = {'csv', 'tsv'};
+
+extension MediaFileKindOf on MediaItem {
+  /// ファイル名(無ければ URL の最後)の拡張子。小文字、無ければ空。
+  String get fileExtension {
+    final name = (fileName?.isNotEmpty ?? false) ? fileName! : (url.pathSegments.isEmpty ? '' : url.pathSegments.last);
+    final dot = name.lastIndexOf('.');
+    return dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+  }
+
+  /// 種類。画像 / 動画 / GIF は [MediaFileKind.other]。MIME タイプを先に見て、決まらなければ拡張子で。
+  MediaFileKind get fileKind {
+    if (type != MediaType.file) return MediaFileKind.other;
+    final mime = (mimeType ?? '').toLowerCase().split(';').first.trim();
+    if (mime.startsWith('audio/')) return MediaFileKind.audio;
+    if (mime == 'application/pdf') return MediaFileKind.pdf;
+    if (mime == 'text/csv' || mime == 'application/csv' || mime == 'text/tab-separated-values') return MediaFileKind.csv;
+    final ext = fileExtension;
+    if (_audioExtensions.contains(ext)) return MediaFileKind.audio;
+    if (ext == 'pdf') return MediaFileKind.pdf;
+    if (_csvExtensions.contains(ext)) return MediaFileKind.csv;
+    return MediaFileKind.other;
+  }
 }

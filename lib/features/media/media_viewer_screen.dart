@@ -26,6 +26,9 @@ import '../home/post_row.dart';
 import '../post/post_menu.dart';
 import '../home/timeline_providers.dart';
 import '../compose/post_video.dart' show isAudioMedia;
+import 'csv_view.dart';
+import 'file_viewer_hooks.dart';
+import 'pdf_view.dart';
 import 'video_player.dart';
 import 'native_video_pip.dart';
 import 'viewer_plugin_overlay.dart';
@@ -33,7 +36,7 @@ import 'viewer_sequence.dart';
 
 export 'viewer_action_panel.dart' show viewerFowCollapsedFactor, viewerFowExpandedFactor, viewerFowMaxWidth;
 
-/// 全画面表示(画像/動画/音声): 黒背景、PageView、戻る/…。
+/// 全画面表示(画像/動画/音声、D-843 / D-844 から CSV の表・PDF も): 黒背景、PageView、戻る/…。
 /// 下側はダークモードの FOW (D-202、D-326 で下側**中央**・最大 600px): 動画の操作(左にシークバー、右にボタン類)/
 /// アクションバー / 投稿のインライン表示。AsTell のルーム FOW と同じ作法で動く: 折りたたみ(操作 + アクションバー)と
 /// 展開(投稿まで)の 2 段、外側タップで折りたたみ(閉じない)、折りたたみ中はバリア無しで背面を触れる。
@@ -249,6 +252,12 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
         c.addListener(() => _syncZoomed(i));
         return c;
       });
+
+  /// CSV の表 / PDF の中で拡大している (D-844)。拡大した画像と同じく、ページ送りと引っ張って閉じるを止める。
+  bool _fileZoomed = false;
+
+  /// ページ送り / 引っ張って閉じるを止めてパンに譲る間。
+  bool get _panLocked => _zoomed || _fileZoomed;
 
   void _syncZoomed(int i) {
     if (i != _page.value || !mounted) return;
@@ -620,6 +629,60 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
     WidgetsBinding.instance.addPostFrameCallback((_) => showVideoFowWith(manager, m, post: post, startAt: at));
   }
 
+  /// CSV の表 / PDF の 1 枚 (D-843 / D-844)。上のボタン群の下から描く(表の見出し / ページの頭が隠れないように)。暗いテーマ。
+  /// 中のスクロールが端で止まってから引いたぶんは、画像の拡大中と同じくビューワーへ: 横は前 / 次のメディア、縦は閉じる。
+  Widget _filePage(int i, MediaItem m, MediaFileKind kind) {
+    final hooks = ViewerEdgeHooks(
+      onHorizontal: _edgeHorizontal,
+      onVertical: _edgeVertical,
+      onEnd: _edgeEnd,
+      onZoomed: (z) {
+        if (i == _page.value && z != _fileZoomed && mounted) setState(() => _fileZoomed = z);
+      },
+    );
+    return Theme(
+      data: RasqTheme.dark(),
+      child: Padding(
+        padding: EdgeInsets.only(top: viewerHeaderBottom(context)),
+        child: kind == MediaFileKind.csv
+            ? CsvFileView(key: ValueKey('viewer.csv.${m.id}'), item: m, hooks: hooks)
+            : PdfFileView(key: ValueKey('viewer.pdf.${m.id}'), item: m, hooks: hooks, active: i == _page.value),
+      ),
+    );
+  }
+
+  /// 中の横スクロールの端を越えて引いたぶん、ページを指に付けて動かす(離すと [_edgeEnd] → [_settlePageDrag])。
+  void _edgeHorizontal(double dx) {
+    if (!_ctrl.hasClients || _viewportW <= 0 || _swipeDy != 0) return;
+    if (_pageFrom == null) {
+      if (!((dx > 0 && _page.value > 0) || (dx < 0 && _page.value < _slides.length - 1))) return;
+      _pageFrom = _ctrl.position.pixels;
+      _pageDrag = 0;
+    }
+    final next = _pageDrag + dx;
+    _pageDrag = _pageDrag != 0 && next.sign != _pageDrag.sign ? 0 : next;
+    _ctrl.position.jumpTo(_pageFrom! - _pageDrag);
+  }
+
+  /// 中の縦スクロールの端を越えて引いたぶん、面を指に付けて動かす(D-566 と同じ。離すと [_edgeEnd])。
+  void _edgeVertical(double dy) {
+    if (_pageFrom != null) return;
+    setState(() {
+      _swiping = true;
+      _swipeDy += dy;
+    });
+  }
+
+  void _edgeEnd() {
+    if (_pageFrom != null) _settlePageDrag();
+    if (_swipeDy == 0) return;
+    if (_swipeDy.abs() >= viewerSwipeCloseDistance) {
+      _close();
+    } else {
+      _resetSwipe();
+    }
+  }
+
   /// クッションの面 (D-510): サムネイル(動画はサムネイル、画像は本体)をぼかした上に、文言と「表示する」。
   /// 外せない面は何も読まない(黒地に文言だけ)。
   Widget _cushionPage(int i, MediaItem m, {required bool locked}) {
@@ -698,22 +761,23 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
                   _toggleChrome(manager);
                 },
                 // 拡大中は InteractiveViewer のパンに譲る(登録しない)。
-                onVerticalDragUpdate: _zoomed ? null : _onSwipeUpdate,
-                onVerticalDragEnd: _zoomed ? null : _onSwipeEnd,
-                onVerticalDragCancel: _zoomed ? null : _resetSwipe,
+                onVerticalDragUpdate: _panLocked ? null : _onSwipeUpdate,
+                onVerticalDragEnd: _panLocked ? null : _onSwipeEnd,
+                onVerticalDragCancel: _panLocked ? null : _resetSwipe,
                 child: LayoutBuilder(builder: (context, c) {
                   _viewportH = c.maxHeight;
                   _viewportW = c.maxWidth;
                   return PageView.builder(
                     controller: _ctrl,
                     // 拡大中はページ送りを止め、パンに譲る(端を越えて引いたぶんだけ送る、D-753)。
-                    physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
+                    physics: _panLocked ? const NeverScrollableScrollPhysics() : null,
                     itemCount: _slides.length,
                     onPageChanged: (i) {
                       for (final e in _sessions.entries) {
                         if (e.key != i) e.value.pause();
                       }
                       _page.value = i;
+                      _fileZoomed = false;
                       setState(() {});
                       _syncZoomed(i);
                       _askOverlay(i);
@@ -727,6 +791,9 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
                       final m = _mediaAt(i);
                       final gate = _gate(i);
                       if (gate != _ViewerGate.open) return _cushionPage(i, m, locked: gate == _ViewerGate.locked);
+                      // CSV / PDF (D-843 / D-844): 中で自分でスクロール / 拡大する面。
+                      final kind = m.fileKind;
+                      if (kind == MediaFileKind.csv || kind == MediaFileKind.pdf) return _filePage(i, m, kind);
                       Offset focus = Offset.zero;
                       return GestureDetector(
                         onDoubleTapDown: (details) => focus = details.localPosition,

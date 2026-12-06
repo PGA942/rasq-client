@@ -34,7 +34,7 @@ import '../post/share_fow.dart';
 import '../vc/astell_post_share.dart';
 import 'rasq_queue_prediction.dart';
 import '../media/media_reveal.dart';
-import '../media/video_player.dart';
+import '../media/audio_bar.dart' show playMediaInline;
 import '../settings/safety.dart';
 import '../../shell/third_column.dart';
 import '../store/sticker_packs.dart';
@@ -169,7 +169,7 @@ class RasqPostTileView extends ConsumerWidget {
       revealed: watchRevealedMedia(ref, asPost),
       onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(asPost, id),
       onTapTile: (i) => context.openViewer(asPost, index[i]),
-      onPlayTile: (i) => showVideoFow(ref, items[i], post: asPost, column: fowColumnOf(context)),
+      onPlayTile: (i) => playMediaInline(ref, items[i], post: asPost, column: fowColumnOf(context)),
     );
   }
 
