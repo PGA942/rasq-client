@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'low_resource.dart';
 import 'media_fetch.dart';
 import 'media_policy.dart';
 import 'web_image.dart';
@@ -17,12 +18,21 @@ import 'web_image.dart';
 /// [decodeWidth] / [decodeHeight](論理ピクセル)を渡すと、その大きさ × 端末の画素比でデコードする(rasq-client D-550:
 /// 前は 20〜40px の絵文字やアバターも元の大きさのまま全部の絵を展開していて、動く絵文字が多いとスクロールがカクついた)。
 /// 片方だけなら縦横比を保つ。Web 版は `<img>` で出すことがあるので縮めない。
+///
+/// 低リソースモード([RasqLowResourceScope]、D-827)では、Web 版も縮める(XHR で読めた絵だけ縮む。`<img>` に落ちた絵は
+/// そのまま出る)、動く絵は最初の 1 コマだけ([RasqStillImage])。
 ImageProvider rasqMediaImage(BuildContext context, Uri url, {double? decodeWidth, double? decodeHeight}) {
   final image = RasqMediaPolicyScope.of(context).imageFor(url);
-  if (kIsWeb || (decodeWidth == null && decodeHeight == null)) return image;
-  final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0;
-  int? px(double? v) => v == null || !v.isFinite || v <= 0 ? null : (v * dpr).ceil();
-  return ResizeImage.resizeIfNeeded(px(decodeWidth), px(decodeHeight), image);
+  final low = RasqLowResourceScope.of(context);
+  final ImageProvider sized;
+  if ((kIsWeb && !low) || (decodeWidth == null && decodeHeight == null)) {
+    sized = image;
+  } else {
+    final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0;
+    int? px(double? v) => v == null || !v.isFinite || v <= 0 ? null : (v * dpr).ceil();
+    sized = ResizeImage.resizeIfNeeded(px(decodeWidth), px(decodeHeight), image);
+  }
+  return low ? RasqStillImage(sized) : sized;
 }
 
 extension RasqMediaPolicyImage on RasqMediaPolicy {
