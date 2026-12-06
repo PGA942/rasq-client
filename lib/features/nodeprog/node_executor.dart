@@ -160,7 +160,8 @@ Future<List<Post>?> _postsOutOf(NodeGraph g, Map<String, GraphNode> byId, GraphN
   // マージ (D-106): 全入力の投稿リストを時刻順に 1 本へ(重複除外)。
   // 枝ごとに独立して評価し、失敗した枝(アカウント不達など)は捨てて
   // 残りだけで合流する (D-117: 1 枝の失敗で TL 全体を殺さない)。
-  if (n.type == 'merge') {
+  // タイムラインバンドル (D-840) のハブも同じ: つないだアカウントごとの取得を合流する(つなぐのは実行の前の並べ直し)。
+  if (n.type == 'merge' || n.type == bundleNodeType) {
     final lists = <List<Post>>[];
     for (final e in g.edges) {
       if (e.cond || e.toIcon || e.to != n.id) continue;

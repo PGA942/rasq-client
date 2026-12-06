@@ -14,6 +14,8 @@ import '../../backend/rasq_account_page_api.dart' show rasqAccountPageApiProvide
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
 import 'export_discover_screen.dart' show LinkMatchAccountCard;
+import '../guest/bundle_qr.dart' show BundleQrAccount, bundleAccountsOfQr, bundleAccountsOfQrTexts, bundleQrLinkHost, decodeQrTexts;
+import '../guest/bundle_qr_share.dart' show BundleQrAccountsList;
 import '../compose/media_drop.dart' show ComposerMediaDropTarget, droppedMediaMime;
 import 'sns_discover_screen.dart' show DiscoverDrop, discoverCameraSupported, discoverImagePickerProvider, readDiscoverDrop;
 
@@ -66,6 +68,9 @@ String? decodeQrText(Uint8List bytes) {
 /// QR を読む口(テストで差し替える)。端末では別の isolate で。
 final qrDecoderProvider = Provider<Future<String?> Function(Uint8List)>((ref) => (bytes) => kIsWeb ? Future.value(decodeQrText(bytes)) : compute(decodeQrText, bytes));
 
+/// 画像の中の QR を全部読む口 (D-838。複数アカウントの QR の画像)。テストで差し替える。端末では別の isolate で。
+final qrMultiDecoderProvider = Provider<Future<List<String>> Function(Uint8List)>((ref) => (bytes) => kIsWeb ? Future.value(decodeQrTexts(bytes)) : compute(decodeQrTexts, bytes));
+
 class DiscoverQrScreen extends ConsumerStatefulWidget {
   const DiscoverQrScreen({super.key, this.drop});
 
@@ -79,6 +84,9 @@ class _DiscoverQrScreenState extends ConsumerState<DiscoverQrScreen> {
   bool _busy = false;
   String? _error;
   LinkMatchAccount? _found;
+
+  /// 複数アカウントの QR (D-838) から読んだアカウント。
+  List<BundleQrAccount>? _bundle;
 
   @override
   void initState() {
@@ -102,21 +110,35 @@ class _DiscoverQrScreenState extends ConsumerState<DiscoverQrScreen> {
       _busy = true;
       _error = null;
       _found = null;
+      _bundle = null;
     });
     try {
       String? text0 = droppedText;
+      Uint8List? image;
       if (text0 == null) {
-        final img = bytes ?? (await ref.read(discoverImagePickerProvider)(camera: camera, limit: 1)).firstOrNull;
-        if (img == null) return;
-        text0 = await ref.read(qrDecoderProvider)(img);
+        image = bytes ?? (await ref.read(discoverImagePickerProvider)(camera: camera, limit: 1)).firstOrNull;
+        if (image == null) return;
+        text0 = await ref.read(qrDecoderProvider)(image);
       }
       final text = text0;
       if (!mounted) return;
+      final handle = text == null ? null : rasqHandleOfQr(text, ref.read(centralBaseUrlProvider));
+      // 複数アカウントの QR (D-838): 1 つ読みで読めなかった / SNS のプロフィールや目次だったら、画像の QR を全部読む。
+      // 目次か、2 つ以上のアカウントが読めたら、その一覧を出す(1 つだけの SNS のプロフィールは、いままでどおり RASQ ではない)。
+      if (handle == null) {
+        final texts = [?text];
+        if (image != null && (text == null || bundleAccountsOfQr(text).isNotEmpty)) texts.addAll(await ref.read(qrMultiDecoderProvider)(image));
+        if (!mounted) return;
+        final accounts = bundleAccountsOfQrTexts(texts);
+        if (accounts.length >= 2 || (accounts.isNotEmpty && texts.any((t) => t.startsWith('rasq://$bundleQrLinkHost')))) {
+          setState(() => _bundle = accounts);
+          return;
+        }
+      }
       if (text == null) {
         setState(() => _error = l10n.onboardingQrNotFound);
         return;
       }
-      final handle = rasqHandleOfQr(text, ref.read(centralBaseUrlProvider));
       if (handle == null) {
         setState(() => _error = l10n.onboardingQrNotRasq);
         return;
@@ -176,6 +198,15 @@ class _DiscoverQrScreenState extends ConsumerState<DiscoverQrScreen> {
               if (_busy) const Padding(padding: EdgeInsets.all(RasqSpacing.md), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
               if (_error != null) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: Text(_error!, key: const ValueKey('discover.qr.error'), style: RasqTypography.bodySmall.copyWith(color: scheme.error))),
               if (_found != null) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: LinkMatchAccountCard(account: _found!)),
+              if (_bundle case final accounts?)
+                Padding(
+                  padding: const EdgeInsets.only(top: RasqSpacing.sm),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(l10n.guestBundleQrIntro(accounts.length), key: const ValueKey('discover.qr.bundle'), style: caption),
+                    const SizedBox(height: RasqSpacing.xs),
+                    BundleQrAccountsList(accounts: accounts),
+                  ]),
+                ),
               const SizedBox(height: RasqSpacing.lg),
               Text(l10n.onboardingQrMineHeading, style: bold),
               const SizedBox(height: RasqSpacing.xs),

@@ -58,6 +58,11 @@ String trendNodeFormDescription(TrendNodeForm f) => switch (f) {
 /// 取得の kind id の接頭辞: RASQ リスト (D-346)。`rasqlist:<id>`。Central のリストのタイムライン(S-044)に解決する。
 const rasqListKindPrefix = 'rasqlist:';
 
+/// 取得の kind id の接頭辞: タイムラインバンドル (D-840)。`bundle:<TL 種別>`(`bundle:home` など、空 = home)。
+/// バンドルの**全部の SNS アカウント**のその TL を合流する 1 つのコンポーネント。コンパイルすると、ハブ(`tl.bundle`)と
+/// アカウントごとの取得ノードになり、アカウントの追加 / 削除で取得ノードを並べ直す([relayoutBundleNodes])。
+const bundleTlKindPrefix = 'bundle:';
+
 /// 取得の kind id の接頭辞: RASQ 検索 (D-449)。`rasqsearch:<ワード>`。フォローしていない人も含めた RASQ の公開の投稿を検索する
 /// (Central の `GET /search/posts`)。ワードが空なら、このページの検索ワード / タグ。
 const rasqSearchKindPrefix = 'rasqsearch:';
@@ -141,6 +146,12 @@ class TlSourceComponent {
 
   /// RASQ リスト (D-346): `rasqlist:<id>`。SNS のアカウントは関係しない(Central が取る)。
   bool get isRasqList => tl.startsWith(rasqListKindPrefix);
+
+  /// タイムラインバンドル (D-840): バンドルの全アカウントの TL。
+  bool get isBundle => tl.startsWith(bundleTlKindPrefix);
+
+  /// タイムラインバンドルの TL 種別(空 = home)。
+  String get bundleTl => isBundle && tl.length > bundleTlKindPrefix.length ? tl.substring(bundleTlKindPrefix.length) : 'home';
 
   /// RASQ 検索 (D-449)。
   bool get isRasqSearch => tl.startsWith(rasqSearchKindPrefix);
@@ -423,7 +434,8 @@ TlConfig defaultTlConfig(String scope, {List<String> bundleAccounts = const []})
 
 /// コンポーネント構成 → 正準形ノードグラフ (D-121)。
 /// 取得×N →(複数なら)マージ段組み → アルゴリズム段(上から順)→ 終端。
-NodeGraph compileTlConfig(TlConfig cfg, {required String scope}) {
+/// [bundleAccounts] = タイムラインバンドル (D-840) に入れるアカウントの表記(`@handle@instance`、いまのバンドルの SNS アカウント)。
+NodeGraph compileTlConfig(TlConfig cfg, {required String scope, List<String> bundleAccounts = const []}) {
   GraphNode inst(String type, String id, Offset at, {Map<String, String> values = const {}}) {
     final e = builtinNodeCatalog.firstWhere((x) => x.type == type);
     final n = e.instantiate(id, at);
@@ -444,7 +456,10 @@ NodeGraph compileTlConfig(TlConfig cfg, {required String scope}) {
   for (var i = 0; i < sources.length; i++) {
     final s = sources[i];
     final at = Offset(24, 40.0 + i * 170);
-    if (s.isTrend) {
+    if (s.isBundle) {
+      // タイムラインバンドル (D-840): ハブだけ置き、アカウントごとの取得ノードは最後に [relayoutBundleNodes] が並べる。
+      nodes.add(inst(bundleNodeType, 's$i', at, values: {'TL': s.bundleTl}));
+    } else if (s.isTrend) {
       nodes.add(inst('trend.posts', 's$i', at, values: {'アカウント': s.account}));
     } else if (s.isRasq) {
       // RASQ の投稿 (D-283): アカウントは付けない(`acct:` で包むと、SNS のセッションを探しに行ってしまう)。
@@ -602,7 +617,7 @@ NodeGraph compileTlConfig(TlConfig cfg, {required String scope}) {
     edges.add(const GraphEdge(from: 'c0', fromPort: 0, to: 's0', toPort: 0, toIcon: true));
   }
   // トレンド枠(タグの一覧)の鎖は、トレンドタイルのスコープ([trendTilesScope])へ分けた (D-431)。前はここ(`trend`)に添えていた。
-  return NodeGraph(nodes: nodes, edges: edges);
+  return relayoutBundleNodes(NodeGraph(nodes: nodes, edges: edges), bundleAccounts);
 }
 
 /// 絞り込みの 1 ノードぶん (D-131: ノード追加ボタンで複数積める)。

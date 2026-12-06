@@ -4639,6 +4639,184 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get guestBundleTitle => 'この端末のバンドル';
+
+  @override
+  String get guestBundleDefaultName => 'この端末のバンドル';
+
+  @override
+  String get guestBundleLocalBadge => 'この端末のみ';
+
+  @override
+  String get guestBundleIntro => 'RASQ アカウントにログインせずに、この端末で SNS アカウントをまとめています。';
+
+  @override
+  String get guestBundleNoAccounts => 'まだ SNS アカウントがありません。';
+
+  @override
+  String get guestBundleTabMemos => 'メモ';
+
+  @override
+  String get guestBundleMemosEmpty =>
+      'まだメモはありません。+ から書けます。メモはこの端末にだけ保存され、どこにも送られません。';
+
+  @override
+  String get guestBundleMemoCompose => 'メモを書く';
+
+  @override
+  String get guestBundleMemoTarget => 'メモ(この端末にだけ保存。どこにも送りません)';
+
+  @override
+  String get guestBundleMemoSaved => 'メモを保存しました';
+
+  @override
+  String get guestBundleMemoTextOnly => 'メモには本文と注釈だけを残せます(添付と投票は外してください)';
+
+  @override
+  String get guestBundleMemoEmpty => '本文を入れてください';
+
+  @override
+  String guestBundleMemoTooLong(int max) {
+    return 'メモは $max 文字までです';
+  }
+
+  @override
+  String guestBundleMemoFull(int max) {
+    return 'メモは $max 件までです。古いメモを消してから書いてください';
+  }
+
+  @override
+  String get guestBundleMemoCwShow => '表示';
+
+  @override
+  String get guestBundleMemoCwHide => '隠す';
+
+  @override
+  String get guestBundleMemoDeleteTooltip => 'メモを削除';
+
+  @override
+  String get guestBundleMemoDeleteTitle => 'メモを削除しますか?';
+
+  @override
+  String get guestBundleMemoDeleteMessage => 'この端末にしか無いので、元に戻せません。';
+
+  @override
+  String get guestBundleMemoDeleteConfirm => '削除';
+
+  @override
+  String get guestBundleMemoDeleteCancel => 'キャンセル';
+
+  @override
+  String get guestBundleSignInTitle => 'RASQ アカウント';
+
+  @override
+  String get guestBundleSignInText =>
+      'ログインすると、このバンドルの SNS アカウントを RASQ アカウントへ引き継げます。メモはこの端末に残ります。';
+
+  @override
+  String get guestBundleSignInLogin => 'ログイン';
+
+  @override
+  String get guestBundleSignInCreate => '作る';
+
+  @override
+  String get guestBundleCarryTitle => 'RASQ アカウントへ引き継ぐ';
+
+  @override
+  String guestBundleCarryText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return 'このバンドルの SNS アカウント $_temp0を、ログインしている RASQ アカウントへ移せます。メモはこの端末に残ります。';
+  }
+
+  @override
+  String guestBundleCarryTo(String handle) {
+    return '@$handle へ引き継ぐ';
+  }
+
+  @override
+  String guestBundleCarried(int count, String handle) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return '$_temp0の SNS アカウントを @$handle へ引き継ぎました';
+  }
+
+  @override
+  String guestBundleCarryMemosStay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return 'この端末のメモ($_temp0)は引き継がず、この端末に残ります。';
+  }
+
+  @override
+  String get guestBundleShareTooltip => '共有';
+
+  @override
+  String get guestBundleShareTitle => 'バンドルを共有';
+
+  @override
+  String get guestBundleShareEmbedQr => '画像に複数アカウントの QR を埋め込む';
+
+  @override
+  String get guestBundleShareEmbedQrHint =>
+      '左上の QR を RASQ で読むと全部のアカウントを、ほかの QR はそれぞれのプロフィールを開けます';
+
+  @override
+  String guestBundleShareEmbedQrOver(int max) {
+    return '画像に載せるのは $max 件までです';
+  }
+
+  @override
+  String get guestBundleShareRendering => '画像を作っています…';
+
+  @override
+  String get guestBundleShareButton => '共有する';
+
+  @override
+  String get guestBundleQrTitle => 'QR のアカウント';
+
+  @override
+  String guestBundleQrIntro(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return 'QR から $_temp0のアカウントを読みました。タップで開きます。';
+  }
+
+  @override
+  String get guestBundleQrNone => '読めるアカウントがありませんでした';
+
+  @override
+  String get guestBundleNodeTitle => 'タイムラインバンドル';
+
+  @override
+  String get guestBundleNodeDescription => 'バンドルの全部の SNS アカウントの TL をまとめて取得します';
+
+  @override
+  String get guestBundleNodeDetail => 'アカウントを足す / 外すと、アカウントごとの取得ノードを自動で並べ直します。';
+
+  @override
+  String guestBundleNodeSummary(String tl, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count アカウント',
+    );
+    return '$tl・$_temp0';
+  }
+
+  @override
   String get headerHintFromHeader => 'ヘッダーから';
 
   @override
