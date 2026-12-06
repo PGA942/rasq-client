@@ -14,6 +14,7 @@ import '../rai/rai_widgets.dart' show RaiIcon;
 import '../trend/tendency_fows.dart' show openTendencyFow;
 import '../trend/tendency_profile.dart';
 import 'feature_tour.dart';
+import 'onboarding_demo_art.dart' show onboardingDemoAvatar, onboardingDemoPhoto;
 
 /// RASQ の機能の紹介 (D-471): 見出し + 1〜2 文 + 小さな絵(アプリの部品で描く。外の画像は使わない)のページを 5〜7 枚。
 ///
@@ -313,6 +314,26 @@ class _TourPicture extends ConsumerWidget {
             Icon(Icons.drag_indicator, size: 18, color: scheme.outline),
           ]),
         );
+    Widget demoPost(String name, String body) => Container(
+          key: const ValueKey('tour.demoPost'),
+          padding: const EdgeInsets.all(RasqSpacing.sm),
+          decoration: BoxDecoration(color: scheme.surface, borderRadius: BorderRadius.circular(RasqSizes.radiusMd), border: Border.all(color: scheme.outlineVariant)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClipOval(child: Image.asset(onboardingDemoAvatar(0), width: 28, height: 28, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox(width: 28, height: 28))),
+            const SizedBox(width: RasqSpacing.sm),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(body, style: RasqTypography.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: RasqSpacing.xs),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
+                  child: AspectRatio(aspectRatio: 16 / 9, child: Image.asset(onboardingDemoPhoto, fit: BoxFit.cover, cacheWidth: 360, errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest))),
+                ),
+              ]),
+            ),
+          ]),
+        );
     switch (id) {
       case 'sns':
         return card(Column(mainAxisSize: MainAxisSize.min, children: [
@@ -324,6 +345,9 @@ class _TourPicture extends ConsumerWidget {
         ]));
       case 'timeline':
         return card(Column(mainAxisSize: MainAxisSize.min, children: [
+          // 見本の投稿 (D-831): デモ用の素材(CC0)のアバターと写真。
+          demoPost(context.l10n.onboardingPersonalizeTourDemoName, context.l10n.onboardingPersonalizeTourDemoBody),
+          const SizedBox(height: RasqSpacing.sm),
           node(context.l10n.onboardingTourNodeSnsTimeline, Icons.dynamic_feed_outlined),
           Icon(Icons.add, size: 18, color: scheme.outline),
           node(context.l10n.onboardingTourNodeTrend, Icons.trending_up, accent: true),

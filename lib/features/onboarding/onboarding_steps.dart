@@ -16,6 +16,7 @@ import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../login/login_screen.dart' show SnsServiceButton, popOr;
 import '../settings/language_screen.dart' show LanguageQuickButton;
 import 'onboarding_feed.dart';
+import 'onboarding_personalize.dart' show onboardingProfileProvider;
 import 'password_strength.dart';
 import 'rasq_register_screen.dart';
 import 'region/region.dart';
@@ -26,6 +27,8 @@ import 'region/region_picker.dart';
 /// ② 利用規約・プライバシーポリシー・チャイルドセーフ(`/onboarding/terms`、18 歳未満は保護者の同意 / 保護者からのコードの案内。
 ///    この端末に SNS アカウントがあればバンドルも)→「同意して登録する」で RASQ アカウントを作る(ORGATE の登録 D-398、承諾は一緒に D-371)
 /// ③ 既存の SNS アカウントでログイン(`/onboarding/sns`、「SNS サービスを探す」→ 探す画面 `/sns-discover`)
+/// ④ ログインのあと(入れてから最初のログインのあと、機能の紹介の前に 1 度、D-831〜D-835): Anti-Carry Mode をアカウントごとに /
+///    好きなジャンル(探す履歴が無いとき)/ おすすめのコミュニティ(検索の CDN が有効なとき)。`onboarding_personalize.dart`。
 /// RASQ アカウントは最初からあるので、D-413 の「RASQ アカウントを作りますか?」はこの流れでは出さない。
 /// D-419: ①② は**オンボーディングの外でも**使う(`/onboarding/account?return=1`、サイドバーの RASQ アカウントの選択の「新規作成」)。
 /// そのときは ③ へ進まず、作れたら元の画面へ戻る([OnboardingDraft.standalone])。
@@ -413,6 +416,8 @@ class _OnboardingTermsScreenState extends ConsumerState<OnboardingTermsScreen> {
       final rec = await completeRasqRegistration(ref.read, choice, handle: d.handle, attempt: d.attempt, onMessage: _toast);
       if (rec == null || !mounted) return;
       await ref.read(rasqAccountsProvider.notifier).completeOnboarding();
+      // 年齢と地域を端末に控える (D-832): ログインのあとの Anti-Carry Mode の既定に使う。
+      await ref.read(onboardingProfileProvider.notifier).save(age: d.age, region: d.region);
       if (mounted) context.go(Routes.onboardingSns);
     } on RasqHandleRejected catch (e) {
       // アカウントはできている。ユーザー名を変えて、もう一度(① へ戻る)。

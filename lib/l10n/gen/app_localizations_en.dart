@@ -10715,6 +10715,105 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get onboardingPersonalizeAntiCarryTitle => 'Turn on Anti-Carry Mode?';
+
+  @override
+  String get onboardingPersonalizeAntiCarryDescription =>
+      'Choose for each social account you signed in with';
+
+  @override
+  String get onboardingPersonalizeAntiCarryExplain =>
+      'Hides the in-joke formats common on large Misskey servers and posts from bots that cheer on newcomers, in timelines, search and notifications. It gradually eases off as you settle in.';
+
+  @override
+  String get onboardingPersonalizeAntiCarryAccounts => 'Accounts';
+
+  @override
+  String get onboardingPersonalizeAntiCarryOnServer =>
+      'This server has a lot of this culture (recommended: on)';
+
+  @override
+  String get onboardingPersonalizeAntiCarryOtherServer =>
+      'Not one of the target servers (turning it on applies the same rules)';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevel => 'Strength';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevelWeak => 'Light';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevelMedium => 'Medium';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLevelStrong => 'Strong';
+
+  @override
+  String get onboardingPersonalizeAntiCarryLater =>
+      'You can change this later in Settings → SNS plugins → AntiCarryMode (one strength for all accounts).';
+
+  @override
+  String get onboardingPersonalizeGenresTitle => 'Pick genres you like';
+
+  @override
+  String get onboardingPersonalizeGenresDescription =>
+      'We use them for recommendations and in “Find social services”. They stay on this device only.';
+
+  @override
+  String get onboardingPersonalizeCommunitiesTitle => 'Recommended communities';
+
+  @override
+  String get onboardingPersonalizeCommunitiesDescription =>
+      'Hashtags trending now on the servers you signed in to (from the search CDN). Tap one to open its page.';
+
+  @override
+  String get onboardingPersonalizeCommunitiesEmpty =>
+      'No recommended communities right now.';
+
+  @override
+  String onboardingPersonalizeCommunitiesPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people talking',
+      one: '$count person talking',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPersonalizeCommunitiesGenre(String genre) {
+    return 'Your genre: $genre';
+  }
+
+  @override
+  String get onboardingPersonalizeSkip => 'Skip';
+
+  @override
+  String get onboardingPersonalizeNext => 'Next';
+
+  @override
+  String get onboardingPersonalizeDone => 'Get started';
+
+  @override
+  String get onboardingPersonalizeDiscoverByGenre => 'Find by genres you like';
+
+  @override
+  String get onboardingPersonalizeDiscoverGenresCaption =>
+      'No search history yet. Pick genres you like to find people by them.';
+
+  @override
+  String get onboardingPersonalizeDiscoverGenresSearch =>
+      'Find people in these genres';
+
+  @override
+  String get onboardingPersonalizeTourDemoName => 'Sakura';
+
+  @override
+  String get onboardingPersonalizeTourDemoBody =>
+      'Cherry blossoms in full bloom at Yoyogi Park 🌸';
+
+  @override
   String get onboardingQrTitle => 'Find from a friend\'s QR code';
 
   @override
