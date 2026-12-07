@@ -1041,6 +1041,7 @@
 | D-859 | **iPhone / iPad の WebKit では低リソースモードを既定で入れる**(`appleTouchWebKit()`: UA の iPhone / iPad / iPod か、`MacIntel` でタッチの点が 2 以上 = iPad の Safari)。Safari は `navigator.deviceMemory` を出さないので D-829 の自動では入らず、iPad の Safari が落ちていた(ユーザー報告 2026-12-06〜07)。一度でも切り替えた人の選択はそのまま。 | 2026-12-07 |
 | D-860 | **Web 版の前もっての圧縮**: `tool/web/build_web.sh` が 1 KiB 以上の js / mjs / wasm / json / フォントなどの隣に `.gz`(と brotli があれば `.br`)を置く(`PRECOMPRESS=0` で止める)。本番の `main.dart.js` は約 20 MB を圧縮なしで返していた。Central が Accept-Encoding を見てそちらを返す(rasq-central S-151)。 | 2026-12-07 |
 | D-864 | **iOS のプッシュ通知**(`lib/notify/push_fcm.dart`、ORGATE O-030): Android と同じ FCM の受け口を iOS でも使う(`RASQ_FCM_APP_ID_IOS`・任意の `RASQ_FCM_IOS_BUNDLE_ID`)。APNs のトークンが取れるまで待ち、取れなければダミー(受信箱だけ)に倒す。`UIBackgroundModes` に `remote-notification`。Xcode の Push Notifications の権限(`aps-environment`)は無料の開発チームでは付けられないので入れていない(有料のチームで足す)。Firebase のプロジェクトと APNs の鍵はまだ無い。 | 2026-12-07 |
+| D-865 | **テーマフレームの SVG を Central から引く**(`CentralThemeSvgRemote`、`GET /api/v1/theme-svgs/{id}`、rasq-central の tag_themes::svg)。前は置き場が null で同梱の 5 枚だけだった。200 の `image/svg+xml` で 16 KiB 以下だけ受け、受けたあとも消毒する。テスト `test/theme_svg_remote_test.dart`。 | 2026-12-07 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 

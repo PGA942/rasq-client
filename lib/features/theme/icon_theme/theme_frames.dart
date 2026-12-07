@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:rrl_renderer/rrl_renderer.dart';
 
+import '../../../backend/orgate_client.dart' show centralBaseUrlProvider;
 import 'rasq_theme_spec.dart';
 
 /// テーマフレーム (D-579): テーマの背景に置く SVG。テーマのデータは SVG の中身を持たず、**ID で置き場から引く**
 /// ([RasqThemeFrameRef.svgId])。置き場は ① アプリに同梱の数個(`assets/theme_frames/<id>.svg`)② 外の置き場
-/// ([ThemeSvgRemote]。Central の口の案は docs/THEME_FRAMES.md。rasq-central には未実装なので、今は差し替えた偽物だけ)。
+/// ([ThemeSvgRemote]。Central の `GET /api/v1/theme-svgs/{id}`、rasq-central の tag_themes::svg。D-865 で繋いだ)。
 ///
 /// **消毒**: どこから来た SVG も [SvgLite](D-473 の許可リスト。`script` / `foreignObject` / `image` / `use` / 外部参照 /
 /// `on*` / `style` / `href` は捨てる)で読み、さらにテーマ用の上限([themeSvgMaxBytes] 16 KiB・要素 [themeSvgMaxElements]・
@@ -29,8 +31,36 @@ abstract class ThemeSvgRemote {
   Future<String?> fetch(String id);
 }
 
-/// 外の置き場(既定は無し = 同梱だけ。サーバーの口ができたらここで繋ぐ)。テストで偽物に差し替える。
-final themeSvgRemoteProvider = Provider<ThemeSvgRemote?>((ref) => null);
+/// Central の置き場 (D-865): `GET /api/v1/theme-svgs/{id}`(認証なし・中身は変わらない)。200 の `image/svg+xml` だけ受け、
+/// 上限([themeSvgMaxBytes])を超える本文は読まない。404 などは null(その枠は描かない)。
+class CentralThemeSvgRemote implements ThemeSvgRemote {
+  CentralThemeSvgRemote(this.base, {http.Client? client}) : _client = client ?? http.Client();
+  final Uri base;
+  final http.Client _client;
+
+  Uri urlFor(String id) => base.replace(path: '${base.path.replaceAll(RegExp(r'/+$'), '')}/api/v1/theme-svgs/${Uri.encodeComponent(id)}');
+
+  @override
+  Future<String?> fetch(String id) async {
+    if (!RasqThemeFrameRef.idPattern.hasMatch(id)) return null;
+    final res = await _client.get(urlFor(id), headers: const {'accept': 'image/svg+xml'}).timeout(const Duration(seconds: 10));
+    if (res.statusCode != 200 || res.bodyBytes.length > themeSvgMaxBytes) return null;
+    final type = res.headers['content-type'] ?? '';
+    if (!type.startsWith('image/svg+xml')) return null;
+    return res.body;
+  }
+
+  void close() => _client.close();
+}
+
+/// 外の置き場。Central の接続先があればそこ、無ければ null(同梱だけ)。テストで偽物に差し替える。
+final themeSvgRemoteProvider = Provider<ThemeSvgRemote?>((ref) {
+  final base = ref.watch(centralBaseUrlProvider);
+  if (base == null) return null;
+  final remote = CentralThemeSvgRemote(base);
+  ref.onDispose(remote.close);
+  return remote;
+});
 
 /// 文字列を消毒して読む(上限を超える / 読めなければ null)。
 SvgLite? sanitizeThemeSvg(String? source) {
