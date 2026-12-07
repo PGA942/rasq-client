@@ -4315,6 +4315,50 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dmLastMessageHidden => '이 메시지는 표시할 수 없습니다';
 
   @override
+  String get emailLinkTitle => '이메일 확인';
+
+  @override
+  String get emailLinkInvalid =>
+      '이 링크는 올바르지 않습니다. 이메일에 적힌 코드를 코드 입력란에 입력해 주세요.';
+
+  @override
+  String get emailLinkVerifying => '이메일을 확인하는 중…';
+
+  @override
+  String get emailLinkVerified => '이메일을 확인했습니다.';
+
+  @override
+  String get emailLinkSignedOut =>
+      'RASQ 계정에 로그인한 뒤 링크를 다시 열어 주세요. 아래 코드를 설정 → 계정과 보안의 코드 입력란에 붙여 넣어도 확인할 수 있습니다.';
+
+  @override
+  String get emailLinkFailed => '확인하지 못했습니다. 코드가 만료되었다면 앱에서 코드를 다시 보내 주세요.';
+
+  @override
+  String get emailLinkRetry => '다시 시도';
+
+  @override
+  String get emailLinkToSecurity => '계정과 보안으로';
+
+  @override
+  String get emailLinkResetLead => '비밀번호 재설정 코드입니다. 이메일과 코드를 넣은 재설정 화면을 엽니다.';
+
+  @override
+  String get emailLinkToReset => '비밀번호 재설정으로';
+
+  @override
+  String get emailLinkOtherLead => '이 코드를 열려 있는 화면의 코드 입력란에 붙여 넣어 주세요.';
+
+  @override
+  String get emailLinkCodeLabel => '코드(이메일의 짧은 코드 대신 쓸 수 있습니다)';
+
+  @override
+  String get emailLinkCopy => '코드 복사';
+
+  @override
+  String get emailLinkCopied => '코드를 복사했습니다';
+
+  @override
   String get exEditTitle => 'ExEdit';
 
   @override

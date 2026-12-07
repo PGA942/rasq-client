@@ -693,9 +693,18 @@ class _AccountLoginScreenState extends ConsumerState<AccountLoginScreen> {
 /// **ほかの端末はすべてログアウト**(この端末のログインは残せる)。メールを確認していないアカウントは再設定できない
 /// (元の端末でパスワードを設定するよう案内する)。アカウントがあるかどうかは、送ったあとの文面からも分からない。
 /// 閉じるときに、入れたメールアドレスを返す(ログインの画面に入れる)。
+/// メールの確認リンクから来た再設定のコード (D-857)。URL に載せないよう、ルートの extra で渡す。
+class AccountResetPrefill {
+  const AccountResetPrefill({required this.code});
+  final String code;
+}
+
 class AccountResetScreen extends ConsumerStatefulWidget {
-  const AccountResetScreen({super.key, this.initialEmail});
+  const AccountResetScreen({super.key, this.initialEmail, this.initialCode});
   final String? initialEmail;
+
+  /// メールのリンクのコード (D-857)。あれば「コードを送った」あとの形で開く(コードの欄は埋めてある)。
+  final String? initialCode;
 
   @override
   ConsumerState<AccountResetScreen> createState() => _AccountResetScreenState();
@@ -703,11 +712,11 @@ class AccountResetScreen extends ConsumerStatefulWidget {
 
 class _AccountResetScreenState extends ConsumerState<AccountResetScreen> {
   late final _email = TextEditingController(text: widget.initialEmail ?? '');
-  final _code = TextEditingController();
+  late final _code = TextEditingController(text: widget.initialCode ?? '');
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _busy = false;
-  bool _sent = false;
+  late bool _sent = widget.initialCode != null;
 
   /// この端末のログインは残す(いまの RASQ アカウントが、再設定するアカウントと同じときだけサーバーが残す)。
   bool _keep = true;

@@ -1189,6 +1189,20 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'dmUserSearchHint': [],
     'dmUserSearchIntro': [],
     'dmYouPrefix': [],
+    'emailLinkCodeLabel': [],
+    'emailLinkCopied': [],
+    'emailLinkCopy': [],
+    'emailLinkFailed': [],
+    'emailLinkInvalid': [],
+    'emailLinkOtherLead': [],
+    'emailLinkResetLead': [],
+    'emailLinkRetry': [],
+    'emailLinkSignedOut': [],
+    'emailLinkTitle': [],
+    'emailLinkToReset': [],
+    'emailLinkToSecurity': [],
+    'emailLinkVerified': [],
+    'emailLinkVerifying': [],
     'exEditAddAudio': [],
     'exEditAddEffect': [],
     'exEditAddFilter': [],
@@ -10323,6 +10337,48 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get dmYouPrefix => RasqLangOverride.text(localeName, domain, 'dmYouPrefix') ?? base.dmYouPrefix;
+
+  @override
+  String get emailLinkCodeLabel => RasqLangOverride.text(localeName, domain, 'emailLinkCodeLabel') ?? base.emailLinkCodeLabel;
+
+  @override
+  String get emailLinkCopied => RasqLangOverride.text(localeName, domain, 'emailLinkCopied') ?? base.emailLinkCopied;
+
+  @override
+  String get emailLinkCopy => RasqLangOverride.text(localeName, domain, 'emailLinkCopy') ?? base.emailLinkCopy;
+
+  @override
+  String get emailLinkFailed => RasqLangOverride.text(localeName, domain, 'emailLinkFailed') ?? base.emailLinkFailed;
+
+  @override
+  String get emailLinkInvalid => RasqLangOverride.text(localeName, domain, 'emailLinkInvalid') ?? base.emailLinkInvalid;
+
+  @override
+  String get emailLinkOtherLead => RasqLangOverride.text(localeName, domain, 'emailLinkOtherLead') ?? base.emailLinkOtherLead;
+
+  @override
+  String get emailLinkResetLead => RasqLangOverride.text(localeName, domain, 'emailLinkResetLead') ?? base.emailLinkResetLead;
+
+  @override
+  String get emailLinkRetry => RasqLangOverride.text(localeName, domain, 'emailLinkRetry') ?? base.emailLinkRetry;
+
+  @override
+  String get emailLinkSignedOut => RasqLangOverride.text(localeName, domain, 'emailLinkSignedOut') ?? base.emailLinkSignedOut;
+
+  @override
+  String get emailLinkTitle => RasqLangOverride.text(localeName, domain, 'emailLinkTitle') ?? base.emailLinkTitle;
+
+  @override
+  String get emailLinkToReset => RasqLangOverride.text(localeName, domain, 'emailLinkToReset') ?? base.emailLinkToReset;
+
+  @override
+  String get emailLinkToSecurity => RasqLangOverride.text(localeName, domain, 'emailLinkToSecurity') ?? base.emailLinkToSecurity;
+
+  @override
+  String get emailLinkVerified => RasqLangOverride.text(localeName, domain, 'emailLinkVerified') ?? base.emailLinkVerified;
+
+  @override
+  String get emailLinkVerifying => RasqLangOverride.text(localeName, domain, 'emailLinkVerifying') ?? base.emailLinkVerifying;
 
   @override
   String get exEditAddAudio => RasqLangOverride.text(localeName, domain, 'exEditAddAudio') ?? base.exEditAddAudio;

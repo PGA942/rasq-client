@@ -7134,6 +7134,90 @@ abstract class AppLocalizations {
   /// **'このメッセージは表示できません'**
   String get dmLastMessageHidden;
 
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'メールの確認'**
+  String get emailLinkTitle;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'このリンクは正しくありません。メールに書いてあるコードを、コードの欄に入力してください。'**
+  String get emailLinkInvalid;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'メールを確認しています…'**
+  String get emailLinkVerifying;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'メールを確認しました。'**
+  String get emailLinkVerified;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントにログインしてから、もう一度リンクを開いてください。下のコードを、設定 → アカウントとセキュリティのコードの欄に貼り付けても確認できます。'**
+  String get emailLinkSignedOut;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'確認できませんでした。コードの期限が切れていたら、アプリからコードを送り直してください。'**
+  String get emailLinkFailed;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度試す'**
+  String get emailLinkRetry;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントとセキュリティへ'**
+  String get emailLinkToSecurity;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'パスワードの再設定のコードです。再設定の画面に、メールとコードを入れて開きます。'**
+  String get emailLinkResetLead;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'パスワードの再設定へ'**
+  String get emailLinkToReset;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'このコードを、開いている画面のコードの欄に貼り付けてください。'**
+  String get emailLinkOtherLead;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'コード(メールの短いコードの代わりに使えます)'**
+  String get emailLinkCodeLabel;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'コードをコピー'**
+  String get emailLinkCopy;
+
+  /// メールの確認リンクの画面 (D-856)
+  ///
+  /// In ja, this message translates to:
+  /// **'コードをコピーしました'**
+  String get emailLinkCopied;
+
   /// ExEdit モードの見出し
   ///
   /// In ja, this message translates to:

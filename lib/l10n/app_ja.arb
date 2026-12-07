@@ -4538,6 +4538,62 @@
   "@dmLastMessageHidden": {
     "description": "DM 一覧の最新の 1 行: 見守りで見せない本文の代わり"
   },
+  "emailLinkTitle": "メールの確認",
+  "@emailLinkTitle": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkInvalid": "このリンクは正しくありません。メールに書いてあるコードを、コードの欄に入力してください。",
+  "@emailLinkInvalid": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkVerifying": "メールを確認しています…",
+  "@emailLinkVerifying": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkVerified": "メールを確認しました。",
+  "@emailLinkVerified": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkSignedOut": "RASQ アカウントにログインしてから、もう一度リンクを開いてください。下のコードを、設定 → アカウントとセキュリティのコードの欄に貼り付けても確認できます。",
+  "@emailLinkSignedOut": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkFailed": "確認できませんでした。コードの期限が切れていたら、アプリからコードを送り直してください。",
+  "@emailLinkFailed": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkRetry": "もう一度試す",
+  "@emailLinkRetry": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkToSecurity": "アカウントとセキュリティへ",
+  "@emailLinkToSecurity": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkResetLead": "パスワードの再設定のコードです。再設定の画面に、メールとコードを入れて開きます。",
+  "@emailLinkResetLead": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkToReset": "パスワードの再設定へ",
+  "@emailLinkToReset": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkOtherLead": "このコードを、開いている画面のコードの欄に貼り付けてください。",
+  "@emailLinkOtherLead": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkCodeLabel": "コード(メールの短いコードの代わりに使えます)",
+  "@emailLinkCodeLabel": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkCopy": "コードをコピー",
+  "@emailLinkCopy": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkCopied": "コードをコピーしました",
+  "@emailLinkCopied": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
   "exEditTitle": "ExEdit",
   "@exEditTitle": {
     "description": "ExEdit モードの見出し"

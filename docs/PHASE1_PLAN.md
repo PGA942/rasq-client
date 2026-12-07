@@ -1035,6 +1035,9 @@
 | D-853 | **「RASQ に預けたもの」の節**(`lib/features/settings/held_tokens_section.dart` の `HeldTokensSection`、アクセストークンの管理の画面 D-617 に)。グループごとに並べ、行ごとに「消す」、「この端末」の印、最後に使った時刻。結果の一言: SNS でも失効させた / SNS の設定で消してほしい / 預けた鍵は SNS の連携アプリに残る / RASQ からログアウトした。RASQ のアカウントにログインしていなければ出さない | 済 |
 | D-854 | **「SNS の連携アプリ」の節**(`SnsAppsSection`)。SNS アカウントごと: 鍵の詳しい画面(D-617 の `AccountTokensScreen`)へ・**この端末の鍵を SNS で失効**(確かめてから。失効したらこの端末からログアウト)・API で一覧できれば連携アプリの一覧(RASQ のものを先に)と失効・できなければ「SNS の設定で確かめて」と SNS の設定の連携アプリへのリンク。前の「SNS アカウントの鍵」の節はこれに置き換えた | 済 |
 | D-855 | **テストと台帳**。`test/held_tokens_test.dart`(保管庫の読み書き・預託・Central の一覧・SNS で失効・画面の確かめ / まとめて消す / ログアウト扱い / 連携アプリの一覧と案内)、`packages/sns_misskey/test/app_tokens_test.dart`。推測した点は計画のフォルダの「推測した点.md」の「## トークンの削除」。実機の Misskey / Mastodon での失効は未確認 | 済 |
+| D-856 | **メールの確認リンクの着地**(`lib/features/settings/email_link_screen.dart`、ORGATE O-029)。ORGATE の着地点の「アプリで開く」`rasq://auth/email?p=…&e=…&t=…` / 「Web 版で開く」`<Web 版>/auth/email#…` を `/auth/email#…` で受ける(Web 版は起動時にフラグメントを控える `captureEmailLinkFragment`)。`verify` はログインしていれば開いたときに `POST /me/email/verify`、していなければ促す。どの用途でもコードを見せてコピーできる。Android の intent-filter に `auth`。 | 2026-12-07 |
+| D-857 | **パスワードの再設定へコードを渡す**: `reset` のリンクは再設定の画面(`AccountResetScreen`)をメールとコードを入れた形で開く(コードはルートの extra、`AccountResetPrefill`。URL に載せない)。 | 2026-12-07 |
+| D-858 | **テスト**(`test/account_security_test.dart` の「メールの確認リンク」: 読み取り・ログイン中の確認・未ログイン・再設定)と文言の部品 `email_link.*.arb`(5 言語)。 | 2026-12-07 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 

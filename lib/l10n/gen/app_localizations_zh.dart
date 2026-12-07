@@ -4257,6 +4257,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dmLastMessageHidden => '无法显示此消息';
 
   @override
+  String get emailLinkTitle => '验证邮箱';
+
+  @override
+  String get emailLinkInvalid => '此链接无效。请在验证码栏中输入邮件中的验证码。';
+
+  @override
+  String get emailLinkVerifying => '正在验证邮箱…';
+
+  @override
+  String get emailLinkVerified => '邮箱已验证。';
+
+  @override
+  String get emailLinkSignedOut =>
+      '请登录 RASQ 账号后再次打开链接。也可以将下方代码粘贴到 设置 → 账号与安全 的验证码栏中进行验证。';
+
+  @override
+  String get emailLinkFailed => '无法验证。如果验证码已过期，请在 App 中重新发送。';
+
+  @override
+  String get emailLinkRetry => '重试';
+
+  @override
+  String get emailLinkToSecurity => '前往账号与安全';
+
+  @override
+  String get emailLinkResetLead => '这是重设密码的代码。将打开已填好邮箱和代码的重设页面。';
+
+  @override
+  String get emailLinkToReset => '重设密码';
+
+  @override
+  String get emailLinkOtherLead => '请将此代码粘贴到当前页面的验证码栏中。';
+
+  @override
+  String get emailLinkCodeLabel => '代码(可代替邮件中的短验证码)';
+
+  @override
+  String get emailLinkCopy => '复制代码';
+
+  @override
+  String get emailLinkCopied => '已复制代码';
+
+  @override
   String get exEditTitle => 'ExEdit';
 
   @override
@@ -28413,6 +28456,49 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dmLastMessageHidden => '無法顯示此訊息';
+
+  @override
+  String get emailLinkTitle => '確認電子郵件';
+
+  @override
+  String get emailLinkInvalid => '此連結無效。請在驗證碼欄位輸入郵件中的驗證碼。';
+
+  @override
+  String get emailLinkVerifying => '正在確認電子郵件…';
+
+  @override
+  String get emailLinkVerified => '電子郵件已確認。';
+
+  @override
+  String get emailLinkSignedOut =>
+      '請登入 RASQ 帳號後再次開啟連結。也可以將下方代碼貼到 設定 → 帳號與安全性 的驗證碼欄位來確認。';
+
+  @override
+  String get emailLinkFailed => '無法確認。如果驗證碼已過期，請從應用程式重新傳送。';
+
+  @override
+  String get emailLinkRetry => '再試一次';
+
+  @override
+  String get emailLinkToSecurity => '前往帳號與安全性';
+
+  @override
+  String get emailLinkResetLead => '這是重設密碼的代碼。將開啟已填入電子郵件與代碼的重設畫面。';
+
+  @override
+  String get emailLinkToReset => '重設密碼';
+
+  @override
+  String get emailLinkOtherLead => '請將此代碼貼到目前畫面的驗證碼欄位。';
+
+  @override
+  String get emailLinkCodeLabel => '代碼(可取代郵件中的短驗證碼)';
+
+  @override
+  String get emailLinkCopy => '複製代碼';
+
+  @override
+  String get emailLinkCopied => '已複製代碼';
 
   @override
   String get exEditTitle => 'ExEdit';
