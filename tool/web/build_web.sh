@@ -38,6 +38,10 @@ if [ "${PRECOMPRESS:-1}" != 0 ]; then
     while IFS= read -r -d '' f; do
       gzip -9 -k -f -n "$f"
       if [ "$has_brotli" = 1 ]; then brotli -q 11 -k -f "$f"; fi
+      # gzip / brotli は元の更新時刻を写すが、秒やマイクロ秒に丸めるので元より「古く」なる。Central(S-151)は元より古い
+      # 圧縮を使わないので、作ったものの時刻を今にする(D-869)。
+      touch "$f.gz"
+      if [ "$has_brotli" = 1 ]; then touch "$f.br"; fi
     done
 fi
 echo "build/web を CENTRAL_WEB_APP_DIR に置いてください(base href: $BASE_HREF)"
