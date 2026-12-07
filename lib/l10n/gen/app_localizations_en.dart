@@ -5098,6 +5098,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get guestBundleEditTooltip => 'Change name and icon';
+
+  @override
+  String get guestBundleLookTitle => 'Name and icon';
+
+  @override
+  String get guestBundleLookNameLabel => 'Name';
+
+  @override
+  String get guestBundleLookNameHint =>
+      'Leave empty to use your first SNS account\'s name';
+
+  @override
+  String get guestBundleLookIconChange => 'Choose icon';
+
+  @override
+  String get guestBundleLookIconRemove => 'Remove icon';
+
+  @override
+  String get guestBundleLookCaption =>
+      'Saved only on this device (not sent to any server). When you create a RASQ account, that account\'s name and icon are used instead.';
+
+  @override
+  String get guestBundleLookIconFailed => 'Couldn\'t read that image.';
+
+  @override
   String get headerHintFromHeader => 'from header';
 
   @override
@@ -16689,6 +16715,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsHomeSecurityKeywords =>
+      'email,mail,email address,email settings,verify email,password,confirmation code,two-step,2fa,sign in,security,delete account';
+
+  @override
   String get settingsInvitesTitle => 'Invite codes';
 
   @override
@@ -19285,6 +19315,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSectionsGuidePipUnavailable =>
       'Could not start picture-in-picture. Check the device’s PiP permission and video playback.';
+
+  @override
+  String get settingsSectionsSnsRasqSecuritySubtitle =>
+      'Your RASQ account\'s email address, password and sign-in checks';
 
   @override
   String get settingsSecurityAgoJustNow => 'Just now';

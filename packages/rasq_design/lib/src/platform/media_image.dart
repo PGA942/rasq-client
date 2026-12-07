@@ -38,6 +38,12 @@ ImageProvider rasqMediaImage(BuildContext context, Uri url, {double? decodeWidth
 extension RasqMediaPolicyImage on RasqMediaPolicy {
   /// [url] を描く画像([rasqMediaImage])。
   ImageProvider imageFor(Uri url) {
+    // `data:` (rasq-client D-868): 端末のアプリの [NetworkImage] は HttpClient で読むので `data:` を読めない(Web 版は読める)。
+    // 中身をそのまま絵にする。
+    if (url.scheme.toLowerCase() == 'data' && !kIsWeb) {
+      final image = rasqDataUriImage(url);
+      if (image != null) return image;
+    }
     if (isUnrestricted || url.scheme.toLowerCase() == 'data' || allowedUrls.contains(url.toString())) {
       return NetworkImage(url.toString(), webHtmlElementStrategy: rasqWebImageStrategy);
     }
@@ -80,4 +86,30 @@ class RasqPolicyNetworkImage extends ImageProvider<RasqPolicyNetworkImage> {
 
   @override
   String toString() => '${objectRuntimeType(this, 'RasqPolicyNetworkImage')}("$url", scale: $scale)';
+}
+
+final _dataImages = <String, MemoryImage>{};
+
+/// `data:image/…` の URI の絵(読めない / 絵でなければ null)。同じ URI には同じ [MemoryImage] を返す(画像のキャッシュに当たる
+/// ように。[MemoryImage] は中身のバイト列の同一性で比べる)。小さいもの(端末のアカウントのアイコンなど)向けで、32 個まで持つ。
+MemoryImage? rasqDataUriImage(Uri url) {
+  final key = url.toString();
+  final hit = _dataImages.remove(key);
+  if (hit != null) return _dataImages[key] = hit;
+  final UriData? data;
+  try {
+    data = url.data;
+  } catch (_) {
+    return null;
+  }
+  if (data == null || !data.mimeType.toLowerCase().startsWith('image/')) return null;
+  final Uint8List bytes;
+  try {
+    bytes = data.contentAsBytes();
+  } catch (_) {
+    return null;
+  }
+  if (bytes.isEmpty) return null;
+  if (_dataImages.length >= 32) _dataImages.remove(_dataImages.keys.first);
+  return _dataImages[key] = MemoryImage(bytes);
 }

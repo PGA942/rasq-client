@@ -4860,6 +4860,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get guestBundleEditTooltip => '名前とアイコンを変える';
+
+  @override
+  String get guestBundleLookTitle => '名前とアイコン';
+
+  @override
+  String get guestBundleLookNameLabel => '名前';
+
+  @override
+  String get guestBundleLookNameHint => '空にすると、最初の SNS アカウントの名前';
+
+  @override
+  String get guestBundleLookIconChange => 'アイコンを選ぶ';
+
+  @override
+  String get guestBundleLookIconRemove => 'アイコンを外す';
+
+  @override
+  String get guestBundleLookCaption =>
+      'この端末にだけ保存します(サーバーには送りません)。RASQ アカウントを作ると、そちらの名前とアイコンになります。';
+
+  @override
+  String get guestBundleLookIconFailed => '画像を読めませんでした。';
+
+  @override
   String get headerHintFromHeader => 'ヘッダーから';
 
   @override
@@ -16023,6 +16048,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settingsHomeSecurityKeywords =>
+      'メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会';
+
+  @override
   String get settingsInvitesTitle => '招待コード';
 
   @override
@@ -18481,6 +18510,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsSectionsGuidePipUnavailable =>
       '小窓を開始できませんでした。端末の PiP 許可と動画の再生状態を確認してください。';
+
+  @override
+  String get settingsSectionsSnsRasqSecuritySubtitle =>
+      'RASQ アカウントのメールアドレス・パスワード・ログインの確認';
 
   @override
   String get settingsSecurityAgoJustNow => 'たった今';

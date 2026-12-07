@@ -73,7 +73,7 @@ Future<List<SettingsSearchEntry>> buildSettingsSearchIndex(Future<String?> Funct
   for (final MapEntry(key: id, value: section) in settingsSectionsOf(l, flags: flags).entries) {
     out.add(SettingsSearchEntry(title: section.title, sectionId: id));
     for (final r in section.rows) {
-      out.add(SettingsSearchEntry(title: r.title, sectionId: id, path: [section.title], row: r, keys: [?r.subtitle, ?r.detail]));
+      out.add(SettingsSearchEntry(title: r.title, sectionId: id, path: [section.title], row: r, keys: [?r.subtitle, ?r.detail, ...r.keywords]));
       final route = r.route;
       if (route == null || !route.startsWith('/settings/dsl/')) continue;
       final area = route.substring('/settings/dsl/'.length);
@@ -94,7 +94,7 @@ Future<List<SettingsSearchEntry>> buildSettingsSearchIndex(Future<String?> Funct
     }
   }
   // 「全ての設定」の下の段(節に入っていないもの)。
-  List<String> words(String s) => [for (final w in s.split(',')) if (w.trim().isNotEmpty) w.trim()];
+  const words = settingsWords;
   out.addAll([
     SettingsSearchEntry(
       title: l.settingsHomeComposer,

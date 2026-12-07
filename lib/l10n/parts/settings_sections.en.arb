@@ -171,5 +171,6 @@
   "settingsSectionsGuidePause": "Pause video",
   "settingsSectionsGuidePlayPip": "Watch in picture-in-picture",
   "settingsSectionsGuideOpenSettings": "Open device settings",
-  "settingsSectionsGuidePipUnavailable": "Could not start picture-in-picture. Check the device’s PiP permission and video playback."
+  "settingsSectionsGuidePipUnavailable": "Could not start picture-in-picture. Check the device’s PiP permission and video playback.",
+  "settingsSectionsSnsRasqSecuritySubtitle": "Your RASQ account's email address, password and sign-in checks"
 }

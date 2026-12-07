@@ -5319,6 +5319,23 @@
       }
     }
   },
+  "guestBundleEditTooltip": "名前とアイコンを変える",
+  "@guestBundleEditTooltip": {
+    "description": "この端末のみのアカウントバンドルのページの、名前とアイコンを変えるボタン (D-868)"
+  },
+  "guestBundleLookTitle": "名前とアイコン",
+  "@guestBundleLookTitle": {
+    "description": "この端末のみのアカウントバンドルの名前とアイコンを変えるシートの見出し (D-868)"
+  },
+  "guestBundleLookNameLabel": "名前",
+  "guestBundleLookNameHint": "空にすると、最初の SNS アカウントの名前",
+  "guestBundleLookIconChange": "アイコンを選ぶ",
+  "guestBundleLookIconRemove": "アイコンを外す",
+  "@guestBundleLookIconRemove": {
+    "description": "外すと最初の SNS アカウントのアイコンに戻る"
+  },
+  "guestBundleLookCaption": "この端末にだけ保存します(サーバーには送りません)。RASQ アカウントを作ると、そちらの名前とアイコンになります。",
+  "guestBundleLookIconFailed": "画像を読めませんでした。",
   "headerHintFromHeader": "ヘッダーから",
   "@headerHintFromHeader": {
     "description": "SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足"
@@ -16985,6 +17002,10 @@
       }
     }
   },
+  "settingsHomeSecurityKeywords": "メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会",
+  "@settingsHomeSecurityKeywords": {
+    "description": "設定の検索で「アカウントのセキュリティ」に当てる語(, 区切り。D-867)。"
+  },
   "settingsInvitesTitle": "招待コード",
   "@settingsInvitesTitle": {
     "description": "招待コードの画面の見出し / 設定の入口"
@@ -19128,6 +19149,10 @@
   "settingsSectionsGuidePlayPip": "小窓で手順を見る",
   "settingsSectionsGuideOpenSettings": "端末の設定を開く",
   "settingsSectionsGuidePipUnavailable": "小窓を開始できませんでした。端末の PiP 許可と動画の再生状態を確認してください。",
+  "settingsSectionsSnsRasqSecuritySubtitle": "RASQ アカウントのメールアドレス・パスワード・ログインの確認",
+  "@settingsSectionsSnsRasqSecuritySubtitle": {
+    "description": "設定の SNS の節の「アカウントのセキュリティ」の行の補足 (D-867)。メールの設定はこの画面"
+  },
   "settingsSecurityAgoJustNow": "たった今",
   "settingsSecurityAgoMinutes": "{count, plural, other{{count} 分前}}",
   "@settingsSecurityAgoMinutes": {

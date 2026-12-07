@@ -4887,6 +4887,31 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get guestBundleEditTooltip => '名前とアイコンを変える';
+
+  @override
+  String get guestBundleLookTitle => '名前とアイコン';
+
+  @override
+  String get guestBundleLookNameLabel => '名前';
+
+  @override
+  String get guestBundleLookNameHint => '空にすると、最初の SNS アカウントの名前';
+
+  @override
+  String get guestBundleLookIconChange => 'アイコンを選ぶ';
+
+  @override
+  String get guestBundleLookIconRemove => 'アイコンを外す';
+
+  @override
+  String get guestBundleLookCaption =>
+      'この端末にだけ保存します(サーバーには送りません)。RASQ アカウントを作ると、そちらの名前とアイコンになります。';
+
+  @override
+  String get guestBundleLookIconFailed => '画像を読めませんでした。';
+
+  @override
   String get headerHintFromHeader => '헤더에서';
 
   @override
@@ -16079,6 +16104,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get settingsHomeSecurityKeywords =>
+      '이메일,메일,이메일 주소,이메일 설정,email,비밀번호,확인 코드,2단계,로그인,보안,탈퇴';
+
+  @override
   String get settingsInvitesTitle => '초대 코드';
 
   @override
@@ -18544,6 +18573,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsSectionsGuidePipUnavailable =>
       '작은 창을 열 수 없습니다. 기기의 PiP 권한과 재생 상태를 확인하세요.';
+
+  @override
+  String get settingsSectionsSnsRasqSecuritySubtitle =>
+      'RASQ 계정의 이메일 주소·비밀번호·로그인 확인';
 
   @override
   String get settingsSecurityAgoJustNow => '방금';

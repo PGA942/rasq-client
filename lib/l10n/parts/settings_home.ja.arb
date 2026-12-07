@@ -39,5 +39,7 @@
   "settingsHomeChildLocked": "見守り中のため、ここは変えられません(閲覧注意のメディアは必ず隠します)。",
   "settingsHomeTargetAccount": "設定するアカウント",
   "settingsHomeMissingSnsPage": "SNS プラグインが設定ページ \"{area}\" を提供していません",
-  "@settingsHomeMissingSnsPage": {"placeholders": {"area": {"type": "String"}}}
+  "@settingsHomeMissingSnsPage": {"placeholders": {"area": {"type": "String"}}},
+  "settingsHomeSecurityKeywords": "メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会",
+  "@settingsHomeSecurityKeywords": {"description": "設定の検索で「アカウントのセキュリティ」に当てる語(, 区切り。D-867)。"}
 }

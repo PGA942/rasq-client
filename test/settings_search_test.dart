@@ -10,6 +10,7 @@ import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/features/settings/settings_screen.dart';
 import 'package:rasq_client/features/settings/settings_search.dart';
+import 'package:rasq_client/features/settings/settings_sections.dart' show settingsWords;
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
@@ -42,6 +43,18 @@ void main() {
     expect(astellOnly, isNotEmpty);
     expect(astellOnly.every((h) => h.entry.sectionId == 'astell'), isTrue);
     expect(searchSettings(index, '', sections: {'rai'}).map((h) => h.entry.title), ['工程グラフの自動表示', 'RAi に渡すアクション'], reason: '語が無ければ節の行');
+  });
+
+  test('D-867: メールの設定(アカウントのセキュリティ)は一覧にあり、「メール」などで当たる', () async {
+    final index = await buildSettingsSearchIndex(fromDisk);
+    final security = index.firstWhere((e) => e.route == '${Routes.settings}/security');
+    expect(security.title, 'アカウントのセキュリティ');
+    expect(security.sectionId, 'sns');
+    for (final q in ['メール', 'メール設定', 'メールアドレス', 'パスワード', '確認コード']) {
+      expect(searchSettings(index, q).first.entry.route, '${Routes.settings}/security', reason: q);
+    }
+    // 中国語の語は全角の「，」でも区切る。
+    expect(settingsWords('主题，换肤,深色'), ['主题', '换肤', '深色']);
   });
 
   test('ページの部品から名前を拾う(お知らせの本文は拾わない)', () {

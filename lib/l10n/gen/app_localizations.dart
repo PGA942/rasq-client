@@ -8154,6 +8154,54 @@ abstract class AppLocalizations {
   /// **'{tl}・{count, plural, other{{count} アカウント}}'**
   String guestBundleNodeSummary(String tl, int count);
 
+  /// この端末のみのアカウントバンドルのページの、名前とアイコンを変えるボタン (D-868)
+  ///
+  /// In ja, this message translates to:
+  /// **'名前とアイコンを変える'**
+  String get guestBundleEditTooltip;
+
+  /// この端末のみのアカウントバンドルの名前とアイコンを変えるシートの見出し (D-868)
+  ///
+  /// In ja, this message translates to:
+  /// **'名前とアイコン'**
+  String get guestBundleLookTitle;
+
+  /// No description provided for @guestBundleLookNameLabel.
+  ///
+  /// In ja, this message translates to:
+  /// **'名前'**
+  String get guestBundleLookNameLabel;
+
+  /// No description provided for @guestBundleLookNameHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'空にすると、最初の SNS アカウントの名前'**
+  String get guestBundleLookNameHint;
+
+  /// No description provided for @guestBundleLookIconChange.
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンを選ぶ'**
+  String get guestBundleLookIconChange;
+
+  /// 外すと最初の SNS アカウントのアイコンに戻る
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンを外す'**
+  String get guestBundleLookIconRemove;
+
+  /// No description provided for @guestBundleLookCaption.
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末にだけ保存します(サーバーには送りません)。RASQ アカウントを作ると、そちらの名前とアイコンになります。'**
+  String get guestBundleLookCaption;
+
+  /// No description provided for @guestBundleLookIconFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を読めませんでした。'**
+  String get guestBundleLookIconFailed;
+
   /// SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足
   ///
   /// In ja, this message translates to:
@@ -26562,6 +26610,12 @@ abstract class AppLocalizations {
   /// **'SNS プラグインが設定ページ \"{area}\" を提供していません'**
   String settingsHomeMissingSnsPage(String area);
 
+  /// 設定の検索で「アカウントのセキュリティ」に当てる語(, 区切り。D-867)。
+  ///
+  /// In ja, this message translates to:
+  /// **'メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会'**
+  String get settingsHomeSecurityKeywords;
+
   /// 招待コードの画面の見出し / 設定の入口
   ///
   /// In ja, this message translates to:
@@ -30874,6 +30928,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'小窓を開始できませんでした。端末の PiP 許可と動画の再生状態を確認してください。'**
   String get settingsSectionsGuidePipUnavailable;
+
+  /// 設定の SNS の節の「アカウントのセキュリティ」の行の補足 (D-867)。メールの設定はこの画面
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントのメールアドレス・パスワード・ログインの確認'**
+  String get settingsSectionsSnsRasqSecuritySubtitle;
 
   /// No description provided for @settingsSecurityAgoJustNow.
   ///

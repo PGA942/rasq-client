@@ -1321,8 +1321,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'guestBundleCarryTitle': [],
     'guestBundleCarryTo': ['handle'],
     'guestBundleDefaultName': [],
+    'guestBundleEditTooltip': [],
     'guestBundleIntro': [],
     'guestBundleLocalBadge': [],
+    'guestBundleLookCaption': [],
+    'guestBundleLookIconChange': [],
+    'guestBundleLookIconFailed': [],
+    'guestBundleLookIconRemove': [],
+    'guestBundleLookNameHint': [],
+    'guestBundleLookNameLabel': [],
+    'guestBundleLookTitle': [],
     'guestBundleMemoCompose': [],
     'guestBundleMemoCwHide': [],
     'guestBundleMemoCwShow': [],
@@ -4414,6 +4422,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsHomeSearchError': [],
     'settingsHomeSearchHint': [],
     'settingsHomeSearchOperations': [],
+    'settingsHomeSecurityKeywords': [],
     'settingsHomeTargetAccount': [],
     'settingsHomeThemeKeywords': [],
     'settingsHomeThemeModeDark': [],
@@ -5121,6 +5130,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsSnsPluginButtonsTitle': [],
     'settingsSectionsSnsQuickEmojiSubtitle': [],
     'settingsSectionsSnsQuickEmojiTitle': [],
+    'settingsSectionsSnsRasqSecuritySubtitle': [],
     'settingsSectionsSnsReactionPredictSubtitle': [],
     'settingsSectionsSnsReactionPredictTitle': [],
     'settingsSectionsSnsResourcesTitle': [],
@@ -10735,10 +10745,34 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get guestBundleDefaultName => RasqLangOverride.text(localeName, domain, 'guestBundleDefaultName') ?? base.guestBundleDefaultName;
 
   @override
+  String get guestBundleEditTooltip => RasqLangOverride.text(localeName, domain, 'guestBundleEditTooltip') ?? base.guestBundleEditTooltip;
+
+  @override
   String get guestBundleIntro => RasqLangOverride.text(localeName, domain, 'guestBundleIntro') ?? base.guestBundleIntro;
 
   @override
   String get guestBundleLocalBadge => RasqLangOverride.text(localeName, domain, 'guestBundleLocalBadge') ?? base.guestBundleLocalBadge;
+
+  @override
+  String get guestBundleLookCaption => RasqLangOverride.text(localeName, domain, 'guestBundleLookCaption') ?? base.guestBundleLookCaption;
+
+  @override
+  String get guestBundleLookIconChange => RasqLangOverride.text(localeName, domain, 'guestBundleLookIconChange') ?? base.guestBundleLookIconChange;
+
+  @override
+  String get guestBundleLookIconFailed => RasqLangOverride.text(localeName, domain, 'guestBundleLookIconFailed') ?? base.guestBundleLookIconFailed;
+
+  @override
+  String get guestBundleLookIconRemove => RasqLangOverride.text(localeName, domain, 'guestBundleLookIconRemove') ?? base.guestBundleLookIconRemove;
+
+  @override
+  String get guestBundleLookNameHint => RasqLangOverride.text(localeName, domain, 'guestBundleLookNameHint') ?? base.guestBundleLookNameHint;
+
+  @override
+  String get guestBundleLookNameLabel => RasqLangOverride.text(localeName, domain, 'guestBundleLookNameLabel') ?? base.guestBundleLookNameLabel;
+
+  @override
+  String get guestBundleLookTitle => RasqLangOverride.text(localeName, domain, 'guestBundleLookTitle') ?? base.guestBundleLookTitle;
 
   @override
   String get guestBundleMemoCompose => RasqLangOverride.text(localeName, domain, 'guestBundleMemoCompose') ?? base.guestBundleMemoCompose;
@@ -20014,6 +20048,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsHomeSearchOperations => RasqLangOverride.text(localeName, domain, 'settingsHomeSearchOperations') ?? base.settingsHomeSearchOperations;
 
   @override
+  String get settingsHomeSecurityKeywords => RasqLangOverride.text(localeName, domain, 'settingsHomeSecurityKeywords') ?? base.settingsHomeSecurityKeywords;
+
+  @override
   String get settingsHomeTargetAccount => RasqLangOverride.text(localeName, domain, 'settingsHomeTargetAccount') ?? base.settingsHomeTargetAccount;
 
   @override
@@ -22133,6 +22170,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsSnsQuickEmojiTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsQuickEmojiTitle') ?? base.settingsSectionsSnsQuickEmojiTitle;
+
+  @override
+  String get settingsSectionsSnsRasqSecuritySubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsRasqSecuritySubtitle') ?? base.settingsSectionsSnsRasqSecuritySubtitle;
 
   @override
   String get settingsSectionsSnsReactionPredictSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsReactionPredictSubtitle') ?? base.settingsSectionsSnsReactionPredictSubtitle;

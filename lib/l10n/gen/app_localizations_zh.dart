@@ -4828,6 +4828,31 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get guestBundleEditTooltip => '名前とアイコンを変える';
+
+  @override
+  String get guestBundleLookTitle => '名前とアイコン';
+
+  @override
+  String get guestBundleLookNameLabel => '名前';
+
+  @override
+  String get guestBundleLookNameHint => '空にすると、最初の SNS アカウントの名前';
+
+  @override
+  String get guestBundleLookIconChange => 'アイコンを選ぶ';
+
+  @override
+  String get guestBundleLookIconRemove => 'アイコンを外す';
+
+  @override
+  String get guestBundleLookCaption =>
+      'この端末にだけ保存します(サーバーには送りません)。RASQ アカウントを作ると、そちらの名前とアイコンになります。';
+
+  @override
+  String get guestBundleLookIconFailed => '画像を読めませんでした。';
+
+  @override
   String get headerHintFromHeader => '来自页眉';
 
   @override
@@ -15869,6 +15894,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settingsHomeSecurityKeywords =>
+      '邮箱,邮件,邮箱地址,邮箱设置,email,密码,验证码,两步验证,登录,安全,注销';
+
+  @override
   String get settingsInvitesTitle => '邀请码';
 
   @override
@@ -18264,6 +18293,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSectionsGuidePipUnavailable => '无法启动画中画。请检查画中画权限和视频播放状态。';
+
+  @override
+  String get settingsSectionsSnsRasqSecuritySubtitle => 'RASQ 账号的邮箱地址、密码和登录确认';
 
   @override
   String get settingsSecurityAgoJustNow => '刚刚';
@@ -39071,6 +39103,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get settingsHomeSecurityKeywords =>
+      '電子郵件,郵件,電子郵件地址,郵件設定,email,密碼,驗證碼,兩步驟驗證,登入,安全,刪除帳號';
+
+  @override
   String get settingsInvitesTitle => '邀請碼';
 
   @override
@@ -41455,6 +41491,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSectionsGuidePipUnavailable => '無法啟動子母畫面。請檢查權限及影片播放狀態。';
+
+  @override
+  String get settingsSectionsSnsRasqSecuritySubtitle =>
+      'RASQ 帳號的電子郵件地址、密碼與登入確認';
 
   @override
   String get settingsSecurityAgoJustNow => '剛剛';

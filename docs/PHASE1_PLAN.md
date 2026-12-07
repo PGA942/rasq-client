@@ -1043,6 +1043,8 @@
 | D-864 | **iOS のプッシュ通知**(`lib/notify/push_fcm.dart`、ORGATE O-030): Android と同じ FCM の受け口を iOS でも使う(`RASQ_FCM_APP_ID_IOS`・任意の `RASQ_FCM_IOS_BUNDLE_ID`)。APNs のトークンが取れるまで待ち、取れなければダミー(受信箱だけ)に倒す。`UIBackgroundModes` に `remote-notification`。Xcode の Push Notifications の権限(`aps-environment`)は無料の開発チームでは付けられないので入れていない(有料のチームで足す)。Firebase のプロジェクトと APNs の鍵はまだ無い。 | 2026-12-07 |
 | D-865 | **テーマフレームの SVG を Central から引く**(`CentralThemeSvgRemote`、`GET /api/v1/theme-svgs/{id}`、rasq-central の tag_themes::svg)。前は置き場が null で同梱の 5 枚だけだった。200 の `image/svg+xml` で 16 KiB 以下だけ受け、受けたあとも消毒する。テスト `test/theme_svg_remote_test.dart`。 | 2026-12-07 |
 | D-866 | **検索の設定の「準備中」をやめる**: 「検索結果の指向性/刺激性」→ トレンドと同じ指向性 / 刺激性のシート(`openTendencyFow`、D-470。設定の「トレンドの指向性/刺激性」と同じもの)、「トレンドプラグインの設定」→ 設定の `plugins.trend`。どちらも画面はあったのに、検索の設定 FOW からは「この設定は準備中です」を出していた。 | 2026-12-07 |
+| D-867 | **メールの設定を設定の検索から**: 「アカウントのセキュリティ」(`/settings/security`。メールアドレス・パスワード・ログインの確認・退会)を設定の「SNS」の節の行にした(前はアカウントの FOW からしか入れず、設定の一覧にも検索にも無かった)。行に検索の語(`SettingsRow.keywords`、`settingsHomeSecurityKeywords`: メール / メール設定 / パスワード / 確認コードなど、5 言語)。語の区切りは全角の `，` / `、` も(中国語の言い換えが 1 語になっていた)。テスト `test/settings_search_test.dart`。 | 2026-12-07 |
+| D-868 | **「この端末のみ」のアカウントバンドルの名前とアイコン**(`lib/features/guest/local_bundle_look.dart`): 仮のアカウントページ (D-836) の右上の鉛筆と、アカウントの FOW の「プロフィールを編集」(この端末だけの行)から。アイコンは選んだ画像の真ん中の正方形を 192px の JPEG にして `data:` の URI で台帳に置く(端末だけ、サーバーへ送らない)。名前を空に / アイコンを外すと最初の SNS アカウントのものを借りる(`setLocalLook`。前の `updateProfile` は外せなかった)。rasq_design: 端末のアプリの `NetworkImage` は `data:` を読めないので `rasqDataUriImage`(同じ URI は同じ `MemoryImage`)。テスト `test/guest_bundle_test.dart`。 | 2026-12-07 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 
