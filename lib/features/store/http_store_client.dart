@@ -122,7 +122,7 @@ class HttpStoreClient implements StoreClient {
   }
 
   /// store.yaml `PUT /plugins/{id}/reviews/{reviewId}/vote`(D-137 で追加。
-  /// orgate-server 側の実装はこれから — 未実装の 404 は呼び出し側が握る)。
+  /// Central に実装済み。古いサーバーの 404 は呼び出し側が握る)。
   @override
   Future<void> voteReview(String pluginId, String reviewId, ReviewVote vote) =>
       _client.putJson('/plugins/${Uri.encodeComponent(pluginId)}/reviews/${Uri.encodeComponent(reviewId)}/vote', {'vote': vote.wire});
