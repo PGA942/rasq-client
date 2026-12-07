@@ -55,7 +55,15 @@ void main() {
   test('プッシュの端末トークン: FCM が使えればその登録トークン、無ければダミー', () async {
     expect(await pushTokenFor(_FakePush()), 'fcm-token-1');
     expect(await pushTokenFor(null), startsWith('dummy:'));
-    expect(fcmOptionsFromEnvironment(), isNull, reason: 'dart-define が無ければ使わない');
+    for (final p in TargetPlatform.values) {
+      expect(fcmOptionsFromEnvironment(p), isNull, reason: 'dart-define が無ければ使わない ($p)');
+    }
+    // D-864: iOS も同じ組み方(バンドル ID は任意)。どれかが空なら使わない。
+    final ios = fcmOptionsFrom(apiKey: 'k', appId: '1:2:ios:3', senderId: '2', projectId: 'p', iosBundleId: 'io.rasq.app');
+    expect(ios?.appId, '1:2:ios:3');
+    expect(ios?.iosBundleId, 'io.rasq.app');
+    expect(fcmOptionsFrom(apiKey: 'k', appId: '1:2:android:3', senderId: '2', projectId: 'p')?.iosBundleId, isNull);
+    expect(fcmOptionsFrom(apiKey: 'k', appId: '', senderId: '2', projectId: 'p'), isNull);
   });
 
   testWidgets('通知のアイコンを押すと、その人のページへ', (tester) async {

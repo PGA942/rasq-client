@@ -31,6 +31,8 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
+		<!-- データだけのプッシュ(通報の写しの求め、D-549 / ORGATE O-025・O-030)を裏で受ける (D-864)。 -->
+		<string>remote-notification</string>
 	</array>
 	<!-- AdMob (google_mobile_ads、書き出し中の広告枠): アプリ ID が無いと SDK が起動時に例外を出してアプリごと落ちる (D-352)。
 	     いまは Google 公式の**テスト用アプリ ID**。本番の AdMob アプリ ID が決まったら差し替える。 -->
