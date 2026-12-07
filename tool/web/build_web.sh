@@ -8,6 +8,9 @@
 # - 接続先は env から `--dart-define` で焼き込む(空なら渡さない = 設定画面の「接続先」/ ORGATE の流用)。
 #   RASQ_CENTRAL_URL / ORGATE_BASE_URL / RASQ_ML_BASE_URL / RASQ_ADSENSE_CLIENT / RASQ_ADSENSE_SLOT。
 # - BASE_HREF で `/app/` 以外にもできる(先頭と末尾の `/` が要る)。Central は `/app/` 固定なので、ふだんは変えない。
+# - 作ったあと、大きいテキストと wasm(.js / .mjs / .wasm / .json / .otf / .ttf など 1 KiB 以上)の隣に、前もって圧縮した
+#   `.gz`(と brotli があれば `.br`)を置く (D-860)。Central は Accept-Encoding が受ければそちらを返す(rasq-central S-151)。
+#   main.dart.js は 20 MB 近くあり、圧縮なしでは iPad の Safari が読み込み終える前に落ちることがあった。PRECOMPRESS=0 で作らない。
 # - 開発用の http の Central を指すときは、ブラウザの安全なコンテキストの制限(localStorage へ逃がす保存、D-295)に注意。
 set -euo pipefail
 
@@ -26,4 +29,15 @@ done
 
 cd "$HERE"
 flutter build web --release --base-href "$BASE_HREF" ${defines[@]+"${defines[@]}"} "$@"
+
+if [ "${PRECOMPRESS:-1}" != 0 ]; then
+  has_brotli=0
+  command -v brotli >/dev/null 2>&1 && has_brotli=1
+  [ "$has_brotli" = 1 ] || echo "brotli が無いので .gz だけ作ります(brew install brotli / apt install brotli で .br も)" >&2
+  find build/web -type f -size +1k \( -name '*.js' -o -name '*.mjs' -o -name '*.wasm' -o -name '*.json' -o -name '*.otf' -o -name '*.ttf' -o -name '*.html' -o -name '*.css' -o -name '*.svg' -o -name '*.bin' \) -print0 |
+    while IFS= read -r -d '' f; do
+      gzip -9 -k -f -n "$f"
+      if [ "$has_brotli" = 1 ]; then brotli -q 11 -k -f "$f"; fi
+    done
+fi
 echo "build/web を CENTRAL_WEB_APP_DIR に置いてください(base href: $BASE_HREF)"

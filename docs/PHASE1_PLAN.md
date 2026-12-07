@@ -1038,6 +1038,8 @@
 | D-856 | **メールの確認リンクの着地**(`lib/features/settings/email_link_screen.dart`、ORGATE O-029)。ORGATE の着地点の「アプリで開く」`rasq://auth/email?p=…&e=…&t=…` / 「Web 版で開く」`<Web 版>/auth/email#…` を `/auth/email#…` で受ける(Web 版は起動時にフラグメントを控える `captureEmailLinkFragment`)。`verify` はログインしていれば開いたときに `POST /me/email/verify`、していなければ促す。どの用途でもコードを見せてコピーできる。Android の intent-filter に `auth`。 | 2026-12-07 |
 | D-857 | **パスワードの再設定へコードを渡す**: `reset` のリンクは再設定の画面(`AccountResetScreen`)をメールとコードを入れた形で開く(コードはルートの extra、`AccountResetPrefill`。URL に載せない)。 | 2026-12-07 |
 | D-858 | **テスト**(`test/account_security_test.dart` の「メールの確認リンク」: 読み取り・ログイン中の確認・未ログイン・再設定)と文言の部品 `email_link.*.arb`(5 言語)。 | 2026-12-07 |
+| D-859 | **iPhone / iPad の WebKit では低リソースモードを既定で入れる**(`appleTouchWebKit()`: UA の iPhone / iPad / iPod か、`MacIntel` でタッチの点が 2 以上 = iPad の Safari)。Safari は `navigator.deviceMemory` を出さないので D-829 の自動では入らず、iPad の Safari が落ちていた(ユーザー報告 2026-12-06〜07)。一度でも切り替えた人の選択はそのまま。 | 2026-12-07 |
+| D-860 | **Web 版の前もっての圧縮**: `tool/web/build_web.sh` が 1 KiB 以上の js / mjs / wasm / json / フォントなどの隣に `.gz`(と brotli があれば `.br`)を置く(`PRECOMPRESS=0` で止める)。本番の `main.dart.js` は約 20 MB を圧縮なしで返していた。Central が Accept-Encoding を見てそちらを返す(rasq-central S-151)。 | 2026-12-07 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 
