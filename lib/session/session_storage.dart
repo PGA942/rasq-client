@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Key/value secret storage abstraction (tokens never leave the device).
@@ -27,12 +28,37 @@ class SecureSessionStorage implements SessionStorage {
             );
   final FlutterSecureStorage _s;
 
+  /// すべての読み書きを 1 本の列に並べる (D-870)。Web 版(flutter_secure_storage_web)は、暗号の鍵がまだ無いときに
+  /// 読み書きのたびに鍵を作って localStorage に置く(await を挟む)。初めて開いたときに書き込みが重なると、それぞれが
+  /// 別の鍵を作り、最後の鍵だけが残って、先に書いた値は二度と復号できなくなった(2026-12-08、apps.rasq.io)。
+  /// インスタンスをまたいで(保存先は同じ)並べるので static。
+  static Future<void> _tail = Future<void>.value();
+
+  static Future<T> _serial<T>(Future<T> Function() op) {
+    final run = _tail.then((_) => op());
+    _tail = run.then<void>((_) {}, onError: (_) {});
+    return run;
+  }
+
+  /// 読めない値(上の取り合いで鍵が替わったもの)は、無いものとして扱い、消す (D-870)。Web 版は復号の失敗を
+  /// `on Exception` でしか拾わず、ブラウザの `OperationError`(Dart の Exception ではない)がそのまま投げられて、
+  /// 起動が止まったり、登録のボタンが黙って戻ったりしていた。二度と読めない値なので、残しておいても使い道は無い。
   @override
-  Future<String?> read(String key) => _s.read(key: key);
+  Future<String?> read(String key) => _serial(() async {
+        try {
+          return await _s.read(key: key);
+        } catch (e) {
+          debugPrint('secure storage: "$key" is unreadable, dropping it: $e');
+          try {
+            await _s.delete(key: key);
+          } catch (_) {}
+          return null;
+        }
+      });
   @override
-  Future<void> write(String key, String value) => _s.write(key: key, value: value);
+  Future<void> write(String key, String value) => _serial(() => _s.write(key: key, value: value));
   @override
-  Future<void> delete(String key) => _s.delete(key: key);
+  Future<void> delete(String key) => _serial(() => _s.delete(key: key));
 }
 
 /// In-memory storage for tests / previews.

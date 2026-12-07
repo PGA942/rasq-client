@@ -46,6 +46,19 @@ void main() {
       }
     });
 
+    test('D-871: 専用ホストの Web クライアントがあれば、共有のリンクはその /open', () {
+      final target = RasqOpenTarget.ofPost(post(SnsKind.misskey, '9abcXYZ'))!;
+      final url = target.webUrl(central, webApp: 'https://apps.rasq.example/');
+      expect('$url', 'https://apps.rasq.example/open#p/misskey/example.test/9abcXYZ');
+      expect(rasqOpenTargetIn(url, central, webApp: 'https://apps.rasq.example')?.fragment, 'p/misskey/example.test/9abcXYZ');
+      // 前の形(Central の /app/open)も読める。専用ホストの /app/open や、よそのホストの /open は読まない。
+      expect(rasqOpenTargetIn(target.webUrl(central, webApp: ''), central, webApp: 'https://apps.rasq.example')?.fragment, 'p/misskey/example.test/9abcXYZ');
+      expect(rasqOpenTargetIn(Uri.parse('https://apps.rasq.example/app/open#p/misskey/example.test/abc'), central, webApp: 'https://apps.rasq.example'), isNull);
+      expect(rasqOpenTargetIn(Uri.parse('https://evil.example/open#p/misskey/example.test/abc'), central, webApp: 'https://apps.rasq.example'), isNull);
+      // 形の悪い設定は無いのと同じ。
+      expect('${target.webUrl(central, webApp: 'apps.rasq.example')}', startsWith('https://rasq.example/app/open#'));
+    });
+
     test('ユーザー', () {
       const u = UserSummary(id: 'u', account: AccountId(kind: SnsKind.misskey, instance: 'remote.example', handle: 'taro'), displayName: 'た');
       final t = RasqOpenTarget.ofUser(u)!;

@@ -6,7 +6,8 @@
 # - `flutter build web --release --base-href /app/`。出力は build/web。それを Central の `CENTRAL_WEB_APP_DIR` に置く
 #   (compose ならボリュームでマウント)。Central は `/app/` の下の無いパス(アプリの中の場所)を index.html に落とす。
 # - 接続先は env から `--dart-define` で焼き込む(空なら渡さない = 設定画面の「接続先」/ ORGATE の流用)。
-#   RASQ_CENTRAL_URL / ORGATE_BASE_URL / RASQ_ML_BASE_URL / RASQ_ADSENSE_CLIENT / RASQ_ADSENSE_SLOT。
+#   RASQ_CENTRAL_URL / ORGATE_BASE_URL / RASQ_WEB_APP_URL(Web 版の専用ホスト、D-871)/ RASQ_ML_BASE_URL / RASQ_ADSENSE_CLIENT / RASQ_ADSENSE_SLOT。
+# - 専用ホスト(rasq-central S-152 の CENTRAL_WEB_APP_URL)で配るときは BASE_HREF=/ と RASQ_WEB_APP_URL=https://apps.<domain>。
 # - BASE_HREF で `/app/` 以外にもできる(先頭と末尾の `/` が要る)。Central は `/app/` 固定なので、ふだんは変えない。
 # - 作ったあと、大きいテキストと wasm(.js / .mjs / .wasm / .json / .otf / .ttf など 1 KiB 以上)の隣に、前もって圧縮した
 #   `.gz`(と brotli があれば `.br`)を置く (D-860)。Central は Accept-Encoding が受ければそちらを返す(rasq-central S-151)。
@@ -22,7 +23,7 @@ case "$BASE_HREF" in
 esac
 
 defines=()
-for k in RASQ_CENTRAL_URL ORGATE_BASE_URL RASQ_ML_BASE_URL RASQ_ADSENSE_CLIENT RASQ_ADSENSE_SLOT; do
+for k in RASQ_CENTRAL_URL ORGATE_BASE_URL RASQ_WEB_APP_URL RASQ_ML_BASE_URL RASQ_ADSENSE_CLIENT RASQ_ADSENSE_SLOT; do
   v="${!k:-}"
   if [ -n "$v" ]; then defines+=("--dart-define=$k=$v"); fi
 done
