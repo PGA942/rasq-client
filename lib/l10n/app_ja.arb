@@ -4538,6 +4538,62 @@
   "@dmLastMessageHidden": {
     "description": "DM 一覧の最新の 1 行: 見守りで見せない本文の代わり"
   },
+  "emailLinkTitle": "メールの確認",
+  "@emailLinkTitle": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkInvalid": "このリンクは正しくありません。メールに書いてあるコードを、コードの欄に入力してください。",
+  "@emailLinkInvalid": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkVerifying": "メールを確認しています…",
+  "@emailLinkVerifying": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkVerified": "メールを確認しました。",
+  "@emailLinkVerified": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkSignedOut": "RASQ アカウントにログインしてから、もう一度リンクを開いてください。下のコードを、設定 → アカウントとセキュリティのコードの欄に貼り付けても確認できます。",
+  "@emailLinkSignedOut": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkFailed": "確認できませんでした。コードの期限が切れていたら、アプリからコードを送り直してください。",
+  "@emailLinkFailed": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkRetry": "もう一度試す",
+  "@emailLinkRetry": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkToSecurity": "アカウントとセキュリティへ",
+  "@emailLinkToSecurity": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkResetLead": "パスワードの再設定のコードです。再設定の画面に、メールとコードを入れて開きます。",
+  "@emailLinkResetLead": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkToReset": "パスワードの再設定へ",
+  "@emailLinkToReset": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkOtherLead": "このコードを、開いている画面のコードの欄に貼り付けてください。",
+  "@emailLinkOtherLead": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkCodeLabel": "コード(メールの短いコードの代わりに使えます)",
+  "@emailLinkCodeLabel": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkCopy": "コードをコピー",
+  "@emailLinkCopy": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
+  "emailLinkCopied": "コードをコピーしました",
+  "@emailLinkCopied": {
+    "description": "メールの確認リンクの画面 (D-856)"
+  },
   "exEditTitle": "ExEdit",
   "@exEditTitle": {
     "description": "ExEdit モードの見出し"
@@ -5263,6 +5319,23 @@
       }
     }
   },
+  "guestBundleEditTooltip": "名前とアイコンを変える",
+  "@guestBundleEditTooltip": {
+    "description": "この端末のみのアカウントバンドルのページの、名前とアイコンを変えるボタン (D-868)"
+  },
+  "guestBundleLookTitle": "名前とアイコン",
+  "@guestBundleLookTitle": {
+    "description": "この端末のみのアカウントバンドルの名前とアイコンを変えるシートの見出し (D-868)"
+  },
+  "guestBundleLookNameLabel": "名前",
+  "guestBundleLookNameHint": "空にすると、最初の SNS アカウントの名前",
+  "guestBundleLookIconChange": "アイコンを選ぶ",
+  "guestBundleLookIconRemove": "アイコンを外す",
+  "@guestBundleLookIconRemove": {
+    "description": "外すと最初の SNS アカウントのアイコンに戻る"
+  },
+  "guestBundleLookCaption": "この端末にだけ保存します(サーバーには送りません)。RASQ アカウントを作ると、そちらの名前とアイコンになります。",
+  "guestBundleLookIconFailed": "画像を読めませんでした。",
   "headerHintFromHeader": "ヘッダーから",
   "@headerHintFromHeader": {
     "description": "SNS のヘッダーの手がかりから読んだ RASQ アカウントのチップの補足"
@@ -16929,6 +17002,10 @@
       }
     }
   },
+  "settingsHomeSecurityKeywords": "メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会",
+  "@settingsHomeSecurityKeywords": {
+    "description": "設定の検索で「アカウントのセキュリティ」に当てる語(, 区切り。D-867)。"
+  },
   "settingsInvitesTitle": "招待コード",
   "@settingsInvitesTitle": {
     "description": "招待コードの画面の見出し / 設定の入口"
@@ -19072,6 +19149,10 @@
   "settingsSectionsGuidePlayPip": "小窓で手順を見る",
   "settingsSectionsGuideOpenSettings": "端末の設定を開く",
   "settingsSectionsGuidePipUnavailable": "小窓を開始できませんでした。端末の PiP 許可と動画の再生状態を確認してください。",
+  "settingsSectionsSnsRasqSecuritySubtitle": "RASQ アカウントのメールアドレス・パスワード・ログインの確認",
+  "@settingsSectionsSnsRasqSecuritySubtitle": {
+    "description": "設定の SNS の節の「アカウントのセキュリティ」の行の補足 (D-867)。メールの設定はこの画面"
+  },
   "settingsSecurityAgoJustNow": "たった今",
   "settingsSecurityAgoMinutes": "{count, plural, other{{count} 分前}}",
   "@settingsSecurityAgoMinutes": {

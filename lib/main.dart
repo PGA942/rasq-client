@@ -12,6 +12,7 @@ import 'backend/oauth_return.dart' show installOAuthReturnListener;
 import 'features/onboarding/onboarding_demo_art.dart' show registerOnboardingDemoArtLicense;
 import 'features/settings/nsfw_check.dart' show registerNsfwModelLicense;
 import 'features/post/open_link.dart' show captureOpenLinkFragment;
+import 'features/settings/email_link_screen.dart' show captureEmailLinkFragment;
 import 'features/plugins/svgz.dart' show installSvgzDecoder;
 import 'platform/device_overrides.dart';
 import 'session/session_storage.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
   // 端末では何もしない。
   // 共有リンクの `#` の後ろ (D-646) は、path の URL にすると失われるので先に控える。
   captureOpenLinkFragment();
+  captureEmailLinkFragment();
   usePathUrlStrategy();
   if (kDebugMode && _probeHost.isNotEmpty) await _probe(_probeHost);
   await prepareDeviceRuntime();

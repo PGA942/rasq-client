@@ -1,0 +1,16 @@
+{
+  "emailLinkTitle": "Email verification",
+  "emailLinkInvalid": "This link is not valid. Enter the code from the email in the code field.",
+  "emailLinkVerifying": "Verifying your email…",
+  "emailLinkVerified": "Your email is verified.",
+  "emailLinkSignedOut": "Sign in to your RASQ account, then open the link again. You can also paste the code below into the code field in Settings → Account & security.",
+  "emailLinkFailed": "Could not verify. If the code has expired, send a new one from the app.",
+  "emailLinkRetry": "Try again",
+  "emailLinkToSecurity": "Go to Account & security",
+  "emailLinkResetLead": "This is a password reset code. The reset screen opens with your email and the code filled in.",
+  "emailLinkToReset": "Reset password",
+  "emailLinkOtherLead": "Paste this code into the code field of the screen you have open.",
+  "emailLinkCodeLabel": "Code (works in place of the short code from the email)",
+  "emailLinkCopy": "Copy code",
+  "emailLinkCopied": "Code copied"
+}

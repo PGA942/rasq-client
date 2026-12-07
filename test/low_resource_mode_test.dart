@@ -23,6 +23,10 @@ void main() {
     expect(lowResourceDefaultFor(web: true, memoryGiB: 8), isFalse);
     expect(lowResourceDefaultFor(web: true), isFalse);
     expect(lowResourceDefaultFor(web: false, memoryGiB: 2), isFalse);
+    // D-859: iPhone / iPad の WebKit は deviceMemory を出さないが入れる。端末のアプリでは見ない。
+    expect(lowResourceDefaultFor(web: true, appleTouch: true), isTrue);
+    expect(lowResourceDefaultFor(web: true, memoryGiB: 8, appleTouch: true), isTrue);
+    expect(lowResourceDefaultFor(web: false, appleTouch: true), isFalse);
   });
 
   Future<ProviderContainer> pump(WidgetTester tester, {required bool deviceDefault, bool? saved}) async {

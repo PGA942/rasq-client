@@ -197,5 +197,7 @@
   "settingsSectionsGuidePause": "一時停止",
   "settingsSectionsGuidePlayPip": "小窓で手順を見る",
   "settingsSectionsGuideOpenSettings": "端末の設定を開く",
-  "settingsSectionsGuidePipUnavailable": "小窓を開始できませんでした。端末の PiP 許可と動画の再生状態を確認してください。"
+  "settingsSectionsGuidePipUnavailable": "小窓を開始できませんでした。端末の PiP 許可と動画の再生状態を確認してください。",
+  "settingsSectionsSnsRasqSecuritySubtitle": "RASQ アカウントのメールアドレス・パスワード・ログインの確認",
+  "@settingsSectionsSnsRasqSecuritySubtitle": {"description": "設定の SNS の節の「アカウントのセキュリティ」の行の補足 (D-867)。メールの設定はこの画面"}
 }

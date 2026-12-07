@@ -119,6 +119,7 @@ import '../features/settings/search_cdn_screen.dart';
 import '../features/settings/tokens_screen.dart';
 import '../features/settings/sns_diagnostics_screen.dart';
 import '../features/post/open_link.dart' show OpenLinkScreen, openLinkStartLocation;
+import '../features/settings/email_link_screen.dart' show EmailLinkScreen, emailLinkStartLocation;
 
 /// Route names (keep in sync with deep links: Push通知→投稿詳細, ブックマーク等).
 abstract final class Routes {
@@ -330,6 +331,9 @@ abstract final class Routes {
   /// 文字だけの共有のリンクの着地 (D-646): `/open#…`(Web クライアント `/app/open#…`、アプリ `rasq://open#…`)。
   static const openLink = '/open';
 
+  /// メールの確認リンクの着地 (D-856): `/auth/email#p=…&e=…&t=…`(Web 版 `/app/auth/email#…`、アプリ `rasq://auth/email?…`)。
+  static const emailLink = '/auth/email';
+
   /// Swing (D-377): 見る(全画面、作った人から)/ 作る。
   static String swing([String? author]) => author == null ? '/swing' : '/swing?author=${Uri.encodeQueryComponent(author)}';
   static const swingNew = '/swing/new';
@@ -422,6 +426,8 @@ String? entryRedirect({required String loc, required bool loggedIn, required Ras
     Routes.childSafeLogin,
     // 共有リンク (D-646): 受け取った人がログインしていなくても、元のサービスへは行ける。
     Routes.openLink,
+    // メールの確認リンク (D-856): パスワードの再設定はログインしていなくても使う。
+    Routes.emailLink,
   };
   if (loggedIn) return loc == Routes.onboarding ? Routes.home : null;
   // オンボーディング v2 のページと探す画面 (D-414) も。
@@ -469,6 +475,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (linked != null) return linked;
       if (state.uri.path == Routes.openLink) {
         if (openLinkStartLocation(state.uri) case final start?) return start;
+      }
+      if (state.uri.path == Routes.emailLink) {
+        if (emailLinkStartLocation(state.uri) case final start?) return start;
       }
       if (state.uri.scheme == childSafeLinkScheme) return childSafeDeepLinkLocation(state.uri) ?? Routes.home;
       final sessions = ref.read(sessionsProvider);
@@ -587,7 +596,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'invites', builder: (_, _) => const RasqInvitesScreen()),
                 GoRoute(path: 'account-login', builder: (_, _) => const AccountLoginScreen()),
                 // パスワードの再設定 (D-419)。`?email=` = ログインの画面で入れていたメール。閉じるとメールを返す。
-                GoRoute(path: 'account-reset', builder: (_, s) => AccountResetScreen(initialEmail: s.uri.queryParameters['email'])),
+                GoRoute(
+                    path: 'account-reset',
+                    builder: (_, s) => AccountResetScreen(initialEmail: s.uri.queryParameters['email'], initialCode: s.extra is AccountResetPrefill ? (s.extra! as AccountResetPrefill).code : null)),
                 GoRoute(path: 'learning', builder: (_, _) => const LearningScreen()),
                 GoRoute(path: 'emom', builder: (_, _) => const EmomThresholdScreen()),
                 GoRoute(path: 'columns', builder: (_, _) => const ColumnLayoutScreen()),
@@ -633,6 +644,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, s) => FollowsScreen(userId: s.pathParameters['id']!, initialFollowers: s.uri.queryParameters['tab'] == 'followers', user: s.extra is UserSummary ? s.extra as UserSummary : null, account: s.uri.queryParameters['account']),
             ),
           ]),
+          GoRoute(
+            path: Routes.emailLink,
+            parentNavigatorKey: appNavigatorKey,
+            builder: (_, s) => EmailLinkScreen(key: ValueKey(s.uri.fragment), fragment: s.uri.fragment),
+          ),
           GoRoute(
             path: Routes.openLink,
             parentNavigatorKey: appNavigatorKey,

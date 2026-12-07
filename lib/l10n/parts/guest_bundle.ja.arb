@@ -226,5 +226,16 @@
         "type": "int"
       }
     }
-  }
+  },
+  "guestBundleEditTooltip": "名前とアイコンを変える",
+  "@guestBundleEditTooltip": {"description": "この端末のみのアカウントバンドルのページの、名前とアイコンを変えるボタン (D-868)"},
+  "guestBundleLookTitle": "名前とアイコン",
+  "@guestBundleLookTitle": {"description": "この端末のみのアカウントバンドルの名前とアイコンを変えるシートの見出し (D-868)"},
+  "guestBundleLookNameLabel": "名前",
+  "guestBundleLookNameHint": "空にすると、最初の SNS アカウントの名前",
+  "guestBundleLookIconChange": "アイコンを選ぶ",
+  "guestBundleLookIconRemove": "アイコンを外す",
+  "@guestBundleLookIconRemove": {"description": "外すと最初の SNS アカウントのアイコンに戻る"},
+  "guestBundleLookCaption": "この端末にだけ保存します(サーバーには送りません)。RASQ アカウントを作ると、そちらの名前とアイコンになります。",
+  "guestBundleLookIconFailed": "画像を読めませんでした。"
 }

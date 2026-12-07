@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +15,7 @@ import 'search_cdn.dart';
 import 'search_recent_users.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/third_column.dart' show fowColumnOf;
+import '../trend/tendency_fows.dart' show openTendencyFow;
 
 /// 検索ボックス(一体型展開タイル, D-021 改)の配線。
 ///
@@ -178,7 +181,7 @@ class _SearchFilterBoxState extends ConsumerState<SearchFilterBox> {
                     borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
                     onTap: () {
                       final box = bctx.findRenderObject() as RenderBox;
-                      _withMenu(() => showSearchSettingsFow(ref, box.localToGlobal(Offset.zero) & box.size, column: fowColumnOf(context)));
+                      _withMenu(() => showSearchSettingsFow(ref, box.localToGlobal(Offset.zero) & box.size, column: fowColumnOf(context), context: context));
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.xs, vertical: 6),
@@ -359,14 +362,14 @@ class _SearchWords extends StatelessWidget {
   }
 }
 
-/// 検索の設定 FOW (D-608): 「検索の設定 ∨」の下に付けて出す。前の ⚙ の下からのシートの中身(傾向・トレンドのプラグイン・
+/// 検索の設定 FOW (D-608): 「検索の設定 ∨」の下に付けて出す。前の ⚙ の下からのシートの中身(傾向・トレンドのプラグイン(D-866 で画面へ)・
 /// キャッシュと通信・最近の検索を消す)に、最近の人を消すを足した。外を押すか、キャンセルで閉じる。
 const searchSettingsFowId = 'search.settings';
 
-Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor, {int column = 0}) {
+/// [context] = 検索欄の context(指向性 / 刺激性のシートの保存の知らせに使う。FOW の中の context は閉じると消える)。
+Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor, {int column = 0, BuildContext? context}) {
   final manager = ref.read(overlayManagerProvider);
   final l10n = appL10n;
-  Future<void> placeholder(String title) => manager.showAlert(id: 'search.settings.placeholder', title: title, message: l10n.searchSettingsComingSoon, confirmText: 'OK');
   return manager.showFow<void>(
     id: searchSettingsFowId,
     spec: FowSpec(
@@ -388,8 +391,25 @@ Future<void> showSearchSettingsFow(WidgetRef ref, Rect anchor, {int column = 0})
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          RasqWarningListTile(title: ctx.l10n.searchSettingsTendency, onTap: () => placeholder(ctx.l10n.searchSettingsTendency)),
-          RasqListTile(title: ctx.l10n.searchSettingsTrendPlugins, onTap: () => placeholder(ctx.l10n.searchSettingsTrendPlugins)),
+          // 前は「準備中」だった 2 行 (D-866): 指向性 / 刺激性 = トレンドと同じ指向性 / 刺激性のシート(設定の「トレンドの
+          // 指向性/刺激性」と同じもの、D-470)、トレンドのプラグイン = 設定の DSL の画面。
+          RasqWarningListTile(
+            key: const ValueKey('search.settings.tendency'),
+            title: ctx.l10n.searchSettingsTendency,
+            onTap: () {
+              final at = context != null && context.mounted ? context : ctx;
+              handle.close();
+              unawaited(openTendencyFow(at, ref));
+            },
+          ),
+          RasqListTile(
+            key: const ValueKey('search.settings.trendPlugins'),
+            title: ctx.l10n.searchSettingsTrendPlugins,
+            onTap: () {
+              handle.close();
+              ref.read(routerProvider).push('${Routes.settings}/dsl/plugins.trend');
+            },
+          ),
           // キャッシュネットワーク (D-620): 設定の CDN の画面へ。
             RasqListTile(
               key: const ValueKey('search.settings.cdn'),

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/l10n/l10n.dart' show appL10n;
 import 'package:rasq_client/features/home/post_row.dart';
 import 'package:rasq_client/features/search/search_filter.dart';
 import 'package:rasq_client/features/search/search_filter_bar_view.dart';
@@ -161,6 +163,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('search.settings.clearHistory')), findsNothing);
     expect(find.byKey(const ValueKey('search.settings')), findsOneWidget, reason: '閉じたあとも開いたまま');
+  });
+
+  testWidgets('D-866: 指向性 / 刺激性とトレンドのプラグインは「準備中」でなく、その設定へ', (tester) async {
+    // 指向性 / 刺激性: トレンドと同じシート(trend.tendency)。
+    var (c, _) = await pump(tester);
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('search.settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('search.settings.tendency')));
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.searchSettingsComingSoon), findsNothing);
+    expect(find.byKey(const ValueKey('search.settings.tendency')), findsNothing, reason: '押したら FOW を閉じる');
+    expect(find.byKey(const Key('trend.tendency.share')), findsOneWidget, reason: '指向性 / 刺激性のシート');
+    await tester.pumpWidget(const SizedBox());
+
+    // トレンドのプラグイン: 設定の DSL の画面へ。
+    (c, _) = await pump(tester);
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('search.settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('search.settings.trendPlugins')));
+    await tester.pumpAndSettle();
+    expect(find.text(appL10n.searchSettingsComingSoon), findsNothing);
+    expect(c.read(routerProvider).routeInformationProvider.value.uri.toString(), '${Routes.settings}/dsl/plugins.trend');
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('D-623: 履歴の言葉は横にスワイプで消える。トレンドの言葉は消せない', (tester) async {

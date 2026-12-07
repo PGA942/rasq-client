@@ -35,5 +35,6 @@
   "settingsHomeSaveFailed": "저장하지 못했습니다",
   "settingsHomeChildLocked": "보호 중이므로 여기는 변경할 수 없습니다(민감한 미디어는 항상 숨깁니다).",
   "settingsHomeTargetAccount": "설정할 계정",
-  "settingsHomeMissingSnsPage": "SNS 플러그인이 설정 페이지 \"{area}\"를 제공하지 않습니다"
+  "settingsHomeMissingSnsPage": "SNS 플러그인이 설정 페이지 \"{area}\"를 제공하지 않습니다",
+  "settingsHomeSecurityKeywords": "이메일,메일,이메일 주소,이메일 설정,email,비밀번호,확인 코드,2단계,로그인,보안,탈퇴"
 }

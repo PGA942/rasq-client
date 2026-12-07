@@ -646,13 +646,14 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
 
-    // プロフィール編集(ローカル): 表示名だけ変えられる → 顔が変わる。
+    // プロフィール編集(ローカル): 名前とアイコンのシート (D-868)。名前の欄は空(空 = 最初の SNS アカウントの名前を借りる)→ 入れると顔が変わる。
     // ↓ の操作は、タイルの下に折りたたみで出る (D-291)。一覧の中なので、画面内に送ってから押す。
     await tester.ensureVisible(find.text('プロフィール編集'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('プロフィール編集'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'tester').first, 'わたし');
+    expect(find.byKey(const ValueKey('guestLook.pick')), findsOneWidget, reason: 'アイコンも選べる');
+    await tester.enterText(find.descendant(of: find.byKey(const ValueKey('guestLook.name')), matching: find.byType(TextField)), 'わたし');
     await tester.tap(find.text('保存'));
     await tester.pumpAndSettle();
     expect(container.read(rasqAccountProvider).displayName, 'わたし');

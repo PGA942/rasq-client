@@ -1189,6 +1189,20 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'dmUserSearchHint': [],
     'dmUserSearchIntro': [],
     'dmYouPrefix': [],
+    'emailLinkCodeLabel': [],
+    'emailLinkCopied': [],
+    'emailLinkCopy': [],
+    'emailLinkFailed': [],
+    'emailLinkInvalid': [],
+    'emailLinkOtherLead': [],
+    'emailLinkResetLead': [],
+    'emailLinkRetry': [],
+    'emailLinkSignedOut': [],
+    'emailLinkTitle': [],
+    'emailLinkToReset': [],
+    'emailLinkToSecurity': [],
+    'emailLinkVerified': [],
+    'emailLinkVerifying': [],
     'exEditAddAudio': [],
     'exEditAddEffect': [],
     'exEditAddFilter': [],
@@ -1307,8 +1321,16 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'guestBundleCarryTitle': [],
     'guestBundleCarryTo': ['handle'],
     'guestBundleDefaultName': [],
+    'guestBundleEditTooltip': [],
     'guestBundleIntro': [],
     'guestBundleLocalBadge': [],
+    'guestBundleLookCaption': [],
+    'guestBundleLookIconChange': [],
+    'guestBundleLookIconFailed': [],
+    'guestBundleLookIconRemove': [],
+    'guestBundleLookNameHint': [],
+    'guestBundleLookNameLabel': [],
+    'guestBundleLookTitle': [],
     'guestBundleMemoCompose': [],
     'guestBundleMemoCwHide': [],
     'guestBundleMemoCwShow': [],
@@ -4400,6 +4422,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsHomeSearchError': [],
     'settingsHomeSearchHint': [],
     'settingsHomeSearchOperations': [],
+    'settingsHomeSecurityKeywords': [],
     'settingsHomeTargetAccount': [],
     'settingsHomeThemeKeywords': [],
     'settingsHomeThemeModeDark': [],
@@ -5107,6 +5130,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsSnsPluginButtonsTitle': [],
     'settingsSectionsSnsQuickEmojiSubtitle': [],
     'settingsSectionsSnsQuickEmojiTitle': [],
+    'settingsSectionsSnsRasqSecuritySubtitle': [],
     'settingsSectionsSnsReactionPredictSubtitle': [],
     'settingsSectionsSnsReactionPredictTitle': [],
     'settingsSectionsSnsResourcesTitle': [],
@@ -10325,6 +10349,48 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get dmYouPrefix => RasqLangOverride.text(localeName, domain, 'dmYouPrefix') ?? base.dmYouPrefix;
 
   @override
+  String get emailLinkCodeLabel => RasqLangOverride.text(localeName, domain, 'emailLinkCodeLabel') ?? base.emailLinkCodeLabel;
+
+  @override
+  String get emailLinkCopied => RasqLangOverride.text(localeName, domain, 'emailLinkCopied') ?? base.emailLinkCopied;
+
+  @override
+  String get emailLinkCopy => RasqLangOverride.text(localeName, domain, 'emailLinkCopy') ?? base.emailLinkCopy;
+
+  @override
+  String get emailLinkFailed => RasqLangOverride.text(localeName, domain, 'emailLinkFailed') ?? base.emailLinkFailed;
+
+  @override
+  String get emailLinkInvalid => RasqLangOverride.text(localeName, domain, 'emailLinkInvalid') ?? base.emailLinkInvalid;
+
+  @override
+  String get emailLinkOtherLead => RasqLangOverride.text(localeName, domain, 'emailLinkOtherLead') ?? base.emailLinkOtherLead;
+
+  @override
+  String get emailLinkResetLead => RasqLangOverride.text(localeName, domain, 'emailLinkResetLead') ?? base.emailLinkResetLead;
+
+  @override
+  String get emailLinkRetry => RasqLangOverride.text(localeName, domain, 'emailLinkRetry') ?? base.emailLinkRetry;
+
+  @override
+  String get emailLinkSignedOut => RasqLangOverride.text(localeName, domain, 'emailLinkSignedOut') ?? base.emailLinkSignedOut;
+
+  @override
+  String get emailLinkTitle => RasqLangOverride.text(localeName, domain, 'emailLinkTitle') ?? base.emailLinkTitle;
+
+  @override
+  String get emailLinkToReset => RasqLangOverride.text(localeName, domain, 'emailLinkToReset') ?? base.emailLinkToReset;
+
+  @override
+  String get emailLinkToSecurity => RasqLangOverride.text(localeName, domain, 'emailLinkToSecurity') ?? base.emailLinkToSecurity;
+
+  @override
+  String get emailLinkVerified => RasqLangOverride.text(localeName, domain, 'emailLinkVerified') ?? base.emailLinkVerified;
+
+  @override
+  String get emailLinkVerifying => RasqLangOverride.text(localeName, domain, 'emailLinkVerifying') ?? base.emailLinkVerifying;
+
+  @override
   String get exEditAddAudio => RasqLangOverride.text(localeName, domain, 'exEditAddAudio') ?? base.exEditAddAudio;
 
   @override
@@ -10679,10 +10745,34 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get guestBundleDefaultName => RasqLangOverride.text(localeName, domain, 'guestBundleDefaultName') ?? base.guestBundleDefaultName;
 
   @override
+  String get guestBundleEditTooltip => RasqLangOverride.text(localeName, domain, 'guestBundleEditTooltip') ?? base.guestBundleEditTooltip;
+
+  @override
   String get guestBundleIntro => RasqLangOverride.text(localeName, domain, 'guestBundleIntro') ?? base.guestBundleIntro;
 
   @override
   String get guestBundleLocalBadge => RasqLangOverride.text(localeName, domain, 'guestBundleLocalBadge') ?? base.guestBundleLocalBadge;
+
+  @override
+  String get guestBundleLookCaption => RasqLangOverride.text(localeName, domain, 'guestBundleLookCaption') ?? base.guestBundleLookCaption;
+
+  @override
+  String get guestBundleLookIconChange => RasqLangOverride.text(localeName, domain, 'guestBundleLookIconChange') ?? base.guestBundleLookIconChange;
+
+  @override
+  String get guestBundleLookIconFailed => RasqLangOverride.text(localeName, domain, 'guestBundleLookIconFailed') ?? base.guestBundleLookIconFailed;
+
+  @override
+  String get guestBundleLookIconRemove => RasqLangOverride.text(localeName, domain, 'guestBundleLookIconRemove') ?? base.guestBundleLookIconRemove;
+
+  @override
+  String get guestBundleLookNameHint => RasqLangOverride.text(localeName, domain, 'guestBundleLookNameHint') ?? base.guestBundleLookNameHint;
+
+  @override
+  String get guestBundleLookNameLabel => RasqLangOverride.text(localeName, domain, 'guestBundleLookNameLabel') ?? base.guestBundleLookNameLabel;
+
+  @override
+  String get guestBundleLookTitle => RasqLangOverride.text(localeName, domain, 'guestBundleLookTitle') ?? base.guestBundleLookTitle;
 
   @override
   String get guestBundleMemoCompose => RasqLangOverride.text(localeName, domain, 'guestBundleMemoCompose') ?? base.guestBundleMemoCompose;
@@ -19958,6 +20048,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsHomeSearchOperations => RasqLangOverride.text(localeName, domain, 'settingsHomeSearchOperations') ?? base.settingsHomeSearchOperations;
 
   @override
+  String get settingsHomeSecurityKeywords => RasqLangOverride.text(localeName, domain, 'settingsHomeSecurityKeywords') ?? base.settingsHomeSecurityKeywords;
+
+  @override
   String get settingsHomeTargetAccount => RasqLangOverride.text(localeName, domain, 'settingsHomeTargetAccount') ?? base.settingsHomeTargetAccount;
 
   @override
@@ -22077,6 +22170,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsSnsQuickEmojiTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsQuickEmojiTitle') ?? base.settingsSectionsSnsQuickEmojiTitle;
+
+  @override
+  String get settingsSectionsSnsRasqSecuritySubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsRasqSecuritySubtitle') ?? base.settingsSectionsSnsRasqSecuritySubtitle;
 
   @override
   String get settingsSectionsSnsReactionPredictSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsSnsReactionPredictSubtitle') ?? base.settingsSectionsSnsReactionPredictSubtitle;

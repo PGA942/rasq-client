@@ -13,24 +13,38 @@ import '../features/swing/p2p/swing_p2p.dart';
 import 'local_notifier.dart';
 import '../l10n/l10n.dart';
 
-/// Android のプッシュ通知 (D-449): Firebase Cloud Messaging で受ける。
+/// Android と iOS のプッシュ通知 (D-449、iOS は D-864): Firebase Cloud Messaging で受ける(iOS は FCM が APNs へ中継、ORGATE O-030)。
 ///
 /// - 送る側は ORGATE(`ORGATE_PUSH_MODE=fcm`、FCM HTTP v1)。端末は今までどおり `PUT /me/notify/devices` で登録し、
 ///   `pushToken` にダミーの代わりに **FCM の登録トークン**を入れる(トークンが変われば登録し直す)。
 /// - Firebase の設定は `google-services.json` / gradle のプラグインを使わず、ビルド時の `--dart-define` で渡す
-///   (`RASQ_FCM_API_KEY` / `RASQ_FCM_APP_ID_ANDROID` / `RASQ_FCM_SENDER_ID` / `RASQ_FCM_PROJECT_ID`)。どれかが無ければ使わない
-///   (今までどおりダミーのトークン = 受信箱だけ)。iOS(APNs)/ デスクトップ / Web はまだ使わない。
+///   (`RASQ_FCM_API_KEY` / `RASQ_FCM_APP_ID_ANDROID` / `RASQ_FCM_SENDER_ID` / `RASQ_FCM_PROJECT_ID`、iOS は
+///   `RASQ_FCM_APP_ID_IOS` と任意の `RASQ_FCM_IOS_BUNDLE_ID`)。どれかが無ければ使わない
+///   (今までどおりダミーのトークン = 受信箱だけ)。デスクトップ / Web はまだ使わない。
+/// - iOS で届くには、Xcode の Signing & Capabilities で Push Notifications を足し(`aps-environment`。無料の
+///   開発チームでは付けられないので、ここでは入れていない)、Firebase のプロジェクトに APNs の認証キーを登録する。
+///   どちらかが無ければ APNs のトークンが取れず、ダミーのトークン(受信箱だけ)に倒れる。
 /// - アプリを開いている間に届いたものは、端末の通知(チャンネル `rasq_default`)で出す(FCM は前面では出さない)。
 ///   通知を押すと通知のページへ。
 
-/// ビルド時の Firebase の設定(Android)。揃っていなければ null。
-FirebaseOptions? fcmOptionsFromEnvironment() {
+/// ビルド時の Firebase の設定(Android / iOS)。揃っていなければ null。ほかの端末も null。
+FirebaseOptions? fcmOptionsFromEnvironment(TargetPlatform platform) {
   const apiKey = String.fromEnvironment('RASQ_FCM_API_KEY');
-  const appId = String.fromEnvironment('RASQ_FCM_APP_ID_ANDROID');
   const sender = String.fromEnvironment('RASQ_FCM_SENDER_ID');
   const project = String.fromEnvironment('RASQ_FCM_PROJECT_ID');
-  if (apiKey.isEmpty || appId.isEmpty || sender.isEmpty || project.isEmpty) return null;
-  return const FirebaseOptions(apiKey: apiKey, appId: appId, messagingSenderId: sender, projectId: project);
+  const iosBundle = String.fromEnvironment('RASQ_FCM_IOS_BUNDLE_ID');
+  final appId = switch (platform) {
+    TargetPlatform.android => const String.fromEnvironment('RASQ_FCM_APP_ID_ANDROID'),
+    TargetPlatform.iOS => const String.fromEnvironment('RASQ_FCM_APP_ID_IOS'),
+    _ => '',
+  };
+  return fcmOptionsFrom(apiKey: apiKey, appId: appId, senderId: sender, projectId: project, iosBundleId: platform == TargetPlatform.iOS ? iosBundle : '');
+}
+
+/// 値から組む(テスト用に分けた)。どれかが空なら null。
+FirebaseOptions? fcmOptionsFrom({required String apiKey, required String appId, required String senderId, required String projectId, String iosBundleId = ''}) {
+  if (apiKey.isEmpty || appId.isEmpty || senderId.isEmpty || projectId.isEmpty) return null;
+  return FirebaseOptions(apiKey: apiKey, appId: appId, messagingSenderId: senderId, projectId: projectId, iosBundleId: iosBundleId.isEmpty ? null : iosBundleId);
 }
 
 /// プッシュの受け口(テストで差し替える)。
@@ -73,7 +87,20 @@ class FcmPushMessaging implements PushMessaging {
     final m = await _init();
     if (m == null) return null;
     try {
-      await m.requestPermission();
+      final perm = await m.requestPermission();
+      if (perm.authorizationStatus == AuthorizationStatus.denied) return null;
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        // iOS は APNs のトークンが先に要る(届くまで少しかかる。取れなければ Push Notifications の権限や APNs の鍵が無い)。
+        String? apns;
+        for (var i = 0; i < 10 && apns == null; i++) {
+          apns = await m.getAPNSToken();
+          if (apns == null) await Future<void>.delayed(const Duration(milliseconds: 500));
+        }
+        if (apns == null) {
+          debugPrint('fcm: no APNs token (Push Notifications capability / APNs key?)');
+          return null;
+        }
+      }
       return await m.getToken();
     } catch (e) {
       debugPrint('fcm: token: $e');
@@ -98,10 +125,10 @@ class FcmPushMessaging implements PushMessaging {
       });
 }
 
-/// この端末のプッシュの受け口。Android で Firebase の設定があるときだけ。
+/// この端末のプッシュの受け口。Android / iOS で Firebase の設定があるときだけ。
 final pushMessagingProvider = Provider<PushMessaging?>((ref) {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
-  final options = fcmOptionsFromEnvironment();
+  if (kIsWeb) return null;
+  final options = fcmOptionsFromEnvironment(defaultTargetPlatform);
   return options == null ? null : FcmPushMessaging(options);
 });
 

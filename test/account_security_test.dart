@@ -12,6 +12,8 @@ import 'package:rasq_client/backend/account_security_api.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/rasq_account.dart';
 import 'package:rasq_client/features/settings/account_security_screen.dart';
+import 'package:rasq_client/features/settings/email_link_screen.dart';
+import 'package:rasq_client/app/rasq_links.dart' show rasqDeepLinkLocation;
 import 'package:rasq_client/mock/mock_data.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_client/session/sns_share.dart';
@@ -608,5 +610,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(puts.last, {'enabled': true});
     expect(sw().value, isTrue);
+  });
+
+  group('メールの確認リンク (D-856〜D-858、ORGATE O-029)', () {
+    const token = '3mJr7AoUXx3mJr7AoUXx3mJr7AoUXx3mJr7AoUXx';
+    test('リンクの読み取り: rasq://auth/email → /auth/email#…(トークンはフラグメント)。形の合わないものは受けない', () {
+      final loc = rasqDeepLinkLocation(Uri.parse('rasq://auth/email?p=verify&e=a%40example.com&t=$token'))!;
+      expect(loc, startsWith('${Routes.emailLink}#'));
+      final link = EmailLink.parse(Uri.parse(loc).fragment)!;
+      expect((link.purpose, link.email, link.token), ('verify', 'a@example.com', token));
+      expect(rasqDeepLinkLocation(Uri.parse('rasq://auth/email?p=verify&e=a%40example.com&t=short')), '${Routes.settings}/security');
+      expect(rasqDeepLinkLocation(Uri.parse('rasq://auth/other')), Routes.home);
+      expect(EmailLink.parse('p=VERIFY!&e=a@example.com&t=$token'), isNull);
+      expect(EmailLink.parse('p=verify&e=no-at&t=$token'), isNull);
+    });
+
+    testWidgets('verify: ログインしていれば開いたときに確かめる。コードはコピーできる', (tester) async {
+      final verified = <String>[];
+      final mock = MockClient((req) async {
+        final path = req.url.path.replaceFirst('/api/v1', '');
+        if ('${req.method} $path' == 'GET /me') return json({'id': 'acc-1', 'handle': 'taro', 'displayName': 'タロ', 'hasPassword': true, 'emailVerified': false, 'roles': <String>[]});
+        if ('${req.method} $path' == 'POST /me/email/verify') {
+          verified.add((jsonDecode(req.body) as Map)['code'] as String);
+          return http.Response('', 204);
+        }
+        return err(404, 'not found');
+      });
+      final c = await pump(tester, mock);
+      c.read(routerProvider).go('${Routes.emailLink}#${EmailLink(purpose: 'verify', email: 'a@example.com', token: token).fragment}');
+      await tester.pumpAndSettle();
+      expect(verified, [token]);
+      expect(find.byKey(const ValueKey('emailLink.verified')), findsOneWidget);
+      expect(find.text(token), findsOneWidget);
+      expect(find.byKey(const ValueKey('emailLink.copy')), findsOneWidget);
+    });
+
+    testWidgets('verify: ログインしていなければ送らず、ログインを促してコードを見せる', (tester) async {
+      final calls = <String>[];
+      final mock = MockClient((req) async {
+        calls.add('${req.method} ${req.url.path}');
+        return err(404, 'not found');
+      });
+      final c = await pump(tester, mock, loggedIn: false);
+      c.read(routerProvider).go('${Routes.emailLink}#${EmailLink(purpose: 'verify', email: 'a@example.com', token: token).fragment}');
+      await tester.pumpAndSettle();
+      expect(calls.where((x) => x.contains('/me/email/verify')), isEmpty);
+      expect(find.byKey(const ValueKey('emailLink.signedOut')), findsOneWidget);
+      expect(find.text(token), findsOneWidget);
+    });
+
+    testWidgets('reset: 再設定の画面へ、メールとコードを入れて開く(コードは URL に載せない)', (tester) async {
+      final mock = MockClient((req) async => err(404, 'not found'));
+      final c = await pump(tester, mock, loggedIn: false);
+      c.read(routerProvider).go('${Routes.emailLink}#${EmailLink(purpose: 'reset', email: 'a@example.com', token: token).fragment}');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('emailLink.toReset')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AccountResetScreen), findsOneWidget);
+      final top = c.read(routerProvider).state.uri.toString();
+      expect(top, contains('account-reset'));
+      expect(top, isNot(contains(token)), reason: 'コードは再設定の画面の場所(Web 版のアドレス欄)に載せない');
+      final fields = tester.widgetList<TextField>(find.descendant(of: find.byType(AccountResetScreen), matching: find.byType(TextField))).map((f) => f.controller?.text).toList();
+      expect(fields, containsAll(['a@example.com', token]));
+    });
   });
 }

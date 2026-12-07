@@ -333,6 +333,28 @@ class RasqAccountsNotifier extends AsyncNotifier<RasqAccountsState> {
     ]));
   }
 
+  /// 「この端末のみ」の行の名前とアイコン (D-868)。[updateProfile] と違い、null / 空で**外せる**(外すと、所属する最初の
+  /// SNS アカウントの名前・アイコンを借りる)。Central の行は変えない(名前とアイコンはサーバーが正本)。
+  Future<void> setLocalLook(String id, {required String? displayName, required Uri? avatarUrl}) async {
+    final cur = _cur;
+    final rec = cur.accounts.where((a) => a.id == id).firstOrNull;
+    if (rec == null || rec.isCentral) return;
+    final name = displayName?.trim();
+    final updated = RasqAccountRecord(
+      id: rec.id,
+      kind: rec.kind,
+      handle: rec.handle,
+      displayName: name == null || name.isEmpty ? null : name,
+      avatarUrl: avatarUrl,
+      centralAccountId: rec.centralAccountId,
+      sessionKeys: rec.sessionKeys,
+      pruneBundle: rec.pruneBundle,
+      bundleRemovals: rec.bundleRemovals,
+      createdAt: rec.createdAt,
+    );
+    await _persist(cur.copyWith(accounts: [for (final a in cur.accounts) a.id == id ? updated : a]));
+  }
+
   /// SNS ログインが増えた: 現在の RASQ アカウントに所属させる。台帳が空なら
   /// 「この端末のみ」を作って入れる。
   Future<void> addSessionKey(String key) async {

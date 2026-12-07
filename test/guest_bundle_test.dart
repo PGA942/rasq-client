@@ -1,14 +1,20 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/rasq_account.dart';
 import 'package:rasq_client/features/guest/guest_bundle_page_screen.dart';
+import 'package:rasq_client/features/guest/local_bundle_look.dart';
+import 'package:rasq_client/l10n/l10n.dart' show appL10n;
+import 'package:rasq_design/rasq_design.dart' show rasqDataUriImage;
+import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_client/features/nodeprog/node_executor.dart';
 import 'package:rasq_client/features/nodeprog/node_graph.dart';
 import 'package:rasq_client/features/nodeprog/tl_components.dart';
@@ -114,6 +120,83 @@ void main() {
       expect(find.byKey(const ValueKey('guestPage.memos.empty')), findsOneWidget);
       expect(find.byKey(const ValueKey('guestPage.noAccounts')), findsOneWidget);
       expect(find.byKey(const ValueKey('guestPage.share')), findsNothing);
+    });
+  });
+
+  group('この端末のみのバンドルの名前とアイコン (D-868)', () {
+    test('アイコンは真ん中の正方形を 192px の JPEG の data: に。読めなければ null', () {
+      final png = Uint8List.fromList(img.encodePng(img.Image(width: 300, height: 200)));
+      final uri = encodeLocalBundleIcon(png)!;
+      expect(uri.scheme, 'data');
+      expect(uri.data!.mimeType, 'image/jpeg');
+      final back = img.decodeJpg(uri.data!.contentAsBytes())!;
+      expect((back.width, back.height), (localBundleIconSize, localBundleIconSize));
+      expect(encodeLocalBundleIcon(Uint8List.fromList([1, 2, 3])), isNull);
+      // 端末のアプリは data: の絵をそのまま読む(同じ URI は同じ絵 = キャッシュに当たる)。
+      expect(rasqDataUriImage(uri), same(rasqDataUriImage(uri)));
+      expect(rasqDataUriImage(Uri.parse('data:text/plain,hello')), isNull);
+    });
+
+    test('台帳: 名前とアイコンを入れ、空 / null で外せる。Central の行は変えない', () async {
+      final storage = MemorySessionStorage({
+        SessionsNotifier.storageKey: jsonEncode({'sessions': [_session(_snsA).toJson()], 'current': _snsA.key}),
+      });
+      final c = ProviderContainer(overrides: [sessionStorageProvider.overrideWithValue(storage)]);
+      addTearDown(c.dispose);
+      await c.read(sessionsProvider.future);
+      final ledger = c.read(rasqAccountsProvider.notifier);
+      await c.read(rasqAccountsProvider.future);
+      final icon = Uri.parse('data:image/jpeg;base64,AAAA');
+      await ledger.setLocalLook(RasqAccountsNotifier.localId, displayName: ' 旅行用 ', avatarUrl: icon);
+      var rec = c.read(rasqAccountsProvider).value!.current!;
+      expect((rec.displayName, rec.avatarUrl), ('旅行用', icon));
+      expect(c.read(rasqAccountProvider).displayName, '旅行用');
+      expect(c.read(rasqAccountProvider).avatarUrl, icon);
+      await ledger.setLocalLook(RasqAccountsNotifier.localId, displayName: '  ', avatarUrl: null);
+      rec = c.read(rasqAccountsProvider).value!.current!;
+      expect((rec.displayName, rec.avatarUrl), (null, null));
+      expect(c.read(rasqAccountProvider).displayName, 'alice_sns', reason: '外すと最初の SNS アカウントを借りる');
+    });
+
+    testWidgets('仮のアカウントページの鉛筆 → 画像を選ぶ → 名前を入れて保存 → ページに出る', (tester) async {
+      tester.view.physicalSize = const Size(420, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final manager = OverlayManager();
+      final png = Uint8List.fromList(img.encodePng(img.Image(width: 64, height: 64)));
+      final storage = MemorySessionStorage({
+        SessionsNotifier.storageKey: jsonEncode({'sessions': [_session(_snsA).toJson()], 'current': _snsA.key}),
+      });
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          sessionStorageProvider.overrideWithValue(storage),
+          overlayManagerProvider.overrideWithValue(manager),
+          localBundleIconPickerProvider.overrideWithValue(() async => png),
+          pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => const []))),
+        ],
+        child: MaterialApp(home: OverlayHost(manager: manager, child: const GuestBundlePageScreen())),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('alice_sns'), findsWidgets);
+      await tester.tap(find.byKey(const ValueKey('guestPage.edit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('guestLook.removeIcon')), findsNothing, reason: 'まだアイコンは無い');
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const ValueKey('guestLook.pick')));
+        for (var i = 0; i < 100 && find.byKey(const ValueKey('guestLook.removeIcon')).evaluate().isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('guestLook.removeIcon')), findsOneWidget, reason: '選んだら外せる');
+      await tester.enterText(find.byKey(const ValueKey('guestLook.name')), '旅行用');
+      await tester.tap(find.text(appL10n.shellAccountProfileSaveButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('guestLook.name')), findsNothing, reason: 'シートは閉じる');
+      expect(tester.widget<Text>(find.byKey(const ValueKey('guestPage.name'))).data, '旅行用');
+      final c = ProviderScope.containerOf(tester.element(find.byType(GuestBundlePageScreen)));
+      expect(c.read(rasqAccountsProvider).value!.current!.avatarUrl?.scheme, 'data');
     });
   });
 

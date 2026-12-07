@@ -171,5 +171,6 @@
   "settingsSectionsGuidePause": "暫停影片",
   "settingsSectionsGuidePlayPip": "以子母畫面觀看",
   "settingsSectionsGuideOpenSettings": "開啟裝置設定",
-  "settingsSectionsGuidePipUnavailable": "無法啟動子母畫面。請檢查權限及影片播放狀態。"
+  "settingsSectionsGuidePipUnavailable": "無法啟動子母畫面。請檢查權限及影片播放狀態。",
+  "settingsSectionsSnsRasqSecuritySubtitle": "RASQ 帳號的電子郵件地址、密碼與登入確認"
 }

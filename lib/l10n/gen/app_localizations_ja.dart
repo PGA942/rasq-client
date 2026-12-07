@@ -4289,6 +4289,49 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dmLastMessageHidden => 'このメッセージは表示できません';
 
   @override
+  String get emailLinkTitle => 'メールの確認';
+
+  @override
+  String get emailLinkInvalid => 'このリンクは正しくありません。メールに書いてあるコードを、コードの欄に入力してください。';
+
+  @override
+  String get emailLinkVerifying => 'メールを確認しています…';
+
+  @override
+  String get emailLinkVerified => 'メールを確認しました。';
+
+  @override
+  String get emailLinkSignedOut =>
+      'RASQ アカウントにログインしてから、もう一度リンクを開いてください。下のコードを、設定 → アカウントとセキュリティのコードの欄に貼り付けても確認できます。';
+
+  @override
+  String get emailLinkFailed => '確認できませんでした。コードの期限が切れていたら、アプリからコードを送り直してください。';
+
+  @override
+  String get emailLinkRetry => 'もう一度試す';
+
+  @override
+  String get emailLinkToSecurity => 'アカウントとセキュリティへ';
+
+  @override
+  String get emailLinkResetLead => 'パスワードの再設定のコードです。再設定の画面に、メールとコードを入れて開きます。';
+
+  @override
+  String get emailLinkToReset => 'パスワードの再設定へ';
+
+  @override
+  String get emailLinkOtherLead => 'このコードを、開いている画面のコードの欄に貼り付けてください。';
+
+  @override
+  String get emailLinkCodeLabel => 'コード(メールの短いコードの代わりに使えます)';
+
+  @override
+  String get emailLinkCopy => 'コードをコピー';
+
+  @override
+  String get emailLinkCopied => 'コードをコピーしました';
+
+  @override
   String get exEditTitle => 'ExEdit';
 
   @override
@@ -4815,6 +4858,31 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$tl・$_temp0';
   }
+
+  @override
+  String get guestBundleEditTooltip => '名前とアイコンを変える';
+
+  @override
+  String get guestBundleLookTitle => '名前とアイコン';
+
+  @override
+  String get guestBundleLookNameLabel => '名前';
+
+  @override
+  String get guestBundleLookNameHint => '空にすると、最初の SNS アカウントの名前';
+
+  @override
+  String get guestBundleLookIconChange => 'アイコンを選ぶ';
+
+  @override
+  String get guestBundleLookIconRemove => 'アイコンを外す';
+
+  @override
+  String get guestBundleLookCaption =>
+      'この端末にだけ保存します(サーバーには送りません)。RASQ アカウントを作ると、そちらの名前とアイコンになります。';
+
+  @override
+  String get guestBundleLookIconFailed => '画像を読めませんでした。';
 
   @override
   String get headerHintFromHeader => 'ヘッダーから';
@@ -15980,6 +16048,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settingsHomeSecurityKeywords =>
+      'メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会';
+
+  @override
   String get settingsInvitesTitle => '招待コード';
 
   @override
@@ -18438,6 +18510,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsSectionsGuidePipUnavailable =>
       '小窓を開始できませんでした。端末の PiP 許可と動画の再生状態を確認してください。';
+
+  @override
+  String get settingsSectionsSnsRasqSecuritySubtitle =>
+      'RASQ アカウントのメールアドレス・パスワード・ログインの確認';
 
   @override
   String get settingsSecurityAgoJustNow => 'たった今';

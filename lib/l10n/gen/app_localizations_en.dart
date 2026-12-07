@@ -4509,6 +4509,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dmLastMessageHidden => 'This message can\'t be shown';
 
   @override
+  String get emailLinkTitle => 'Email verification';
+
+  @override
+  String get emailLinkInvalid =>
+      'This link is not valid. Enter the code from the email in the code field.';
+
+  @override
+  String get emailLinkVerifying => 'Verifying your email…';
+
+  @override
+  String get emailLinkVerified => 'Your email is verified.';
+
+  @override
+  String get emailLinkSignedOut =>
+      'Sign in to your RASQ account, then open the link again. You can also paste the code below into the code field in Settings → Account & security.';
+
+  @override
+  String get emailLinkFailed =>
+      'Could not verify. If the code has expired, send a new one from the app.';
+
+  @override
+  String get emailLinkRetry => 'Try again';
+
+  @override
+  String get emailLinkToSecurity => 'Go to Account & security';
+
+  @override
+  String get emailLinkResetLead =>
+      'This is a password reset code. The reset screen opens with your email and the code filled in.';
+
+  @override
+  String get emailLinkToReset => 'Reset password';
+
+  @override
+  String get emailLinkOtherLead =>
+      'Paste this code into the code field of the screen you have open.';
+
+  @override
+  String get emailLinkCodeLabel =>
+      'Code (works in place of the short code from the email)';
+
+  @override
+  String get emailLinkCopy => 'Copy code';
+
+  @override
+  String get emailLinkCopied => 'Code copied';
+
+  @override
   String get exEditTitle => 'ExEdit';
 
   @override
@@ -5048,6 +5096,32 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$tl · $_temp0';
   }
+
+  @override
+  String get guestBundleEditTooltip => 'Change name and icon';
+
+  @override
+  String get guestBundleLookTitle => 'Name and icon';
+
+  @override
+  String get guestBundleLookNameLabel => 'Name';
+
+  @override
+  String get guestBundleLookNameHint =>
+      'Leave empty to use your first SNS account\'s name';
+
+  @override
+  String get guestBundleLookIconChange => 'Choose icon';
+
+  @override
+  String get guestBundleLookIconRemove => 'Remove icon';
+
+  @override
+  String get guestBundleLookCaption =>
+      'Saved only on this device (not sent to any server). When you create a RASQ account, that account\'s name and icon are used instead.';
+
+  @override
+  String get guestBundleLookIconFailed => 'Couldn\'t read that image.';
 
   @override
   String get headerHintFromHeader => 'from header';
@@ -16641,6 +16715,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsHomeSecurityKeywords =>
+      'email,mail,email address,email settings,verify email,password,confirmation code,two-step,2fa,sign in,security,delete account';
+
+  @override
   String get settingsInvitesTitle => 'Invite codes';
 
   @override
@@ -19237,6 +19315,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSectionsGuidePipUnavailable =>
       'Could not start picture-in-picture. Check the device’s PiP permission and video playback.';
+
+  @override
+  String get settingsSectionsSnsRasqSecuritySubtitle =>
+      'Your RASQ account\'s email address, password and sign-in checks';
 
   @override
   String get settingsSecurityAgoJustNow => 'Just now';

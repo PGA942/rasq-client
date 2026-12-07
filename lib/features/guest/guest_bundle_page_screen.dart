@@ -23,6 +23,7 @@ import '../profile/rasq_account_page_screen.dart' show RasqSnsTileChip;
 import '../web/tile_link.dart';
 import 'bundle_qr.dart';
 import 'bundle_qr_share.dart';
+import 'local_bundle_look.dart';
 
 /// 未ログインのアカウントバンドルの仮のアカウントページ (D-836)。
 ///
@@ -54,6 +55,14 @@ class GuestBundlePageScreen extends ConsumerWidget {
       appBar: RasqPageHeader(
         title: l10n.guestBundleTitle,
         actions: [
+          // 名前とアイコン (D-868)。
+          if (record != null && !record.isCentral)
+            IconButton(
+              key: const ValueKey('guestPage.edit'),
+              tooltip: l10n.guestBundleEditTooltip,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => openLocalBundleLookSheet(context, ref, recordId: recordId),
+            ),
           if (sessions.isNotEmpty)
             IconButton(
               key: const ValueKey('guestPage.share'),

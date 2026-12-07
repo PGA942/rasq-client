@@ -16,6 +16,7 @@ import '../backend/staff_pii/staff_pii_keys.dart' show staffPiiErrorText;
 import '../session/rasq_account_logout.dart';
 import '../session/sanctions.dart';
 import '../features/guest/guest_bundle_page_screen.dart' show openGuestBundlePage;
+import '../features/guest/local_bundle_look.dart' show openLocalBundleLookSheet;
 import '../features/onboarding/rasq_register_screen.dart' show openRasqAccountCreation;
 import '../features/notifications/notifications_screen.dart';
 import '../features/plugins/slot_plugins.dart' show rootMessengerKeyProvider;
@@ -463,7 +464,7 @@ class RasqAccountPanel extends ConsumerWidget {
 }
 
 /// プロフィール編集シート: 表示名(+ Central はハンドル)。Central は
-/// `PATCH /me` の結果を台帳へ写す。ローカルは台帳が正本。
+/// `PATCH /me` の結果を台帳へ写す。ローカルは台帳が正本で、名前とアイコンのシート([openLocalBundleLookSheet]、D-868)。
 /// [beforeNavigate] = 画面へ移る前に呼ぶ(FOW を閉じる。FOW は画面より前に出るので、開いたままだと編集画面を覆う)。
 Future<void> openRasqProfileSheet(BuildContext context, WidgetRef ref, {required RasqAccountRecord record, VoidCallback? beforeNavigate}) async {
   // Central のアカウントは、SNS のプロフィール編集と同じ作りの画面で (D-269)。この端末だけのアカウントは、表示名だけのシート。
@@ -471,6 +472,12 @@ Future<void> openRasqProfileSheet(BuildContext context, WidgetRef ref, {required
     final router = GoRouter.of(context);
     beforeNavigate?.call();
     await router.push('${Routes.settings}/rasq-profile');
+    return;
+  }
+  // この端末だけのアカウントは、名前とアイコンのシート (D-868)。
+  if (!record.isCentral) {
+    final saved = await openLocalBundleLookSheet(context, ref, recordId: record.id);
+    if (saved && context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.shellAccountProfileSavedSnack)));
     return;
   }
   final manager = ref.read(overlayManagerProvider);

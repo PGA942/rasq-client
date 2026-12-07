@@ -43,5 +43,13 @@
   "guestBundleNodeTitle": "Timeline bundle",
   "guestBundleNodeDescription": "Fetches the timelines of every SNS account in the bundle",
   "guestBundleNodeDetail": "When you add or remove accounts, the per-account fetch nodes are rearranged automatically.",
-  "guestBundleNodeSummary": "{tl} · {count, plural, =1{1 account} other{{count} accounts}}"
+  "guestBundleNodeSummary": "{tl} · {count, plural, =1{1 account} other{{count} accounts}}",
+  "guestBundleEditTooltip": "Change name and icon",
+  "guestBundleLookTitle": "Name and icon",
+  "guestBundleLookNameLabel": "Name",
+  "guestBundleLookNameHint": "Leave empty to use your first SNS account's name",
+  "guestBundleLookIconChange": "Choose icon",
+  "guestBundleLookIconRemove": "Remove icon",
+  "guestBundleLookCaption": "Saved only on this device (not sent to any server). When you create a RASQ account, that account's name and icon are used instead.",
+  "guestBundleLookIconFailed": "Couldn't read that image."
 }

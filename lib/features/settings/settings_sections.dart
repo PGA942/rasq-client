@@ -8,7 +8,7 @@ import 'nsfw_check.dart' show nsfwSettingsArea;
 /// 設定第一階層 (テキストベース仕様 — UI_status「設定第2階層以降はテキストベースで仕様を決める方針」).
 /// Wireframe P7: 各セクションの項目名。この画面群は M4 で FOW/DSL 描画に置き換わる。
 class SettingsRow {
-  const SettingsRow(this.title, {this.subtitle, this.detail, this.warning = false, this.external = false, this.route});
+  const SettingsRow(this.title, {this.subtitle, this.detail, this.warning = false, this.external = false, this.route, this.keywords = const []});
   final String title;
   final String? subtitle;
 
@@ -19,7 +19,13 @@ class SettingsRow {
 
   /// Internal route to push when tapped (null = placeholder).
   final String? route;
+
+  /// 設定の検索で当てるほかの語 (D-867。画面には出さない)。
+  final List<String> keywords;
 }
+
+/// `,` 区切りの語(全角の `，` / `、` も区切りにする)。
+List<String> settingsWords(String s) => [for (final w in s.split(RegExp('[,，、]'))) if (w.trim().isNotEmpty) w.trim()];
 
 class SettingsSection {
   const SettingsSection(this.title, this.rows, {this.note, this.noteDetail});
@@ -49,6 +55,9 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
   'sns': SettingsSection(l.settingsSectionsSnsTitle, [
     // 第二階層 = プラグイン提供の設定 DSL ページ (D-044, `sns.<短area>`)。
     SettingsRow(l.settingsSectionsSnsAccountTitle, route: '/settings/dsl/sns.account'),
+    // RASQ アカウントのセキュリティ (D-867): メールアドレス・パスワード・ログインの確認・退会。前はアカウントの FOW からしか
+    // 入れず、設定の一覧と検索に出なかった(「メール」で探しても当たらない)。
+    SettingsRow(l.settingsSecurityTitle, subtitle: l.settingsSectionsSnsRasqSecuritySubtitle, route: '${Routes.settings}/security', keywords: settingsWords(l.settingsHomeSecurityKeywords)),
     SettingsRow(l.settingsSectionsSnsTimelineTitle, route: '/settings/dsl/sns.timeline'),
     SettingsRow(l.settingsSectionsSnsSecurityTitle, route: '/settings/dsl/sns.security'),
     SettingsRow(l.settingsSectionsSnsSafetyTitle, route: '/settings/dsl/sns.safety'),
