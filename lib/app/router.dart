@@ -464,7 +464,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       RasqShell(navigationShell: shell);
   final branches = [
     StatefulShellBranch(routes: [
-      GoRoute(path: Routes.home, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.home, child: HomeScreen()), routes: [
+      GoRoute(path: Routes.home, builder: (_, state) => ScrollToTopScope(
+        tab: RasqNavTab.home,
+        child: HomeScreen(timelineId: rasqUltraLowResource ? state.uri.queryParameters['tl'] : null),
+      ), routes: [
         _postRoute,
         _userRoute,
         _rasqAccountRoute,

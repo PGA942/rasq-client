@@ -63,6 +63,34 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
 
       final router = container.read(routerProvider);
+      final home = timelineProvider(TimelineKind.home);
+      final social = timelineProvider(TimelineKind.social);
+      final socialRow = find.byKey(
+        const ValueKey('tl.view.social'),
+        skipOffstage: false,
+      );
+      expect(find.byType(TabBarView), findsNothing);
+      expect(container.exists(home), isTrue);
+      expect(container.exists(social), isFalse);
+
+      final tabBar = find.descendant(
+        of: find.byKey(const ValueKey('home.timeline.tabs')),
+        matching: find.byType(Tab),
+      );
+      await tester.tap(tabBar.first);
+      await tester.pumpAndSettle();
+      expect(
+        router.routerDelegate.currentConfiguration.uri.queryParameters['tl'],
+        TimelineKind.social.id,
+      );
+      expect(socialRow, findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('tl.view.home'), skipOffstage: false),
+        findsNothing,
+      );
+      expect(container.exists(home), isFalse);
+      expect(container.exists(social), isTrue);
+
       final post = MockData.timeline(session.account).first;
       tester.element(find.byType(HomeScreen)).pushPost(post);
       await tester.pumpAndSettle();
@@ -73,6 +101,16 @@ void main() {
       );
       router.pop();
       await tester.pumpAndSettle();
+      expect(socialRow, findsOneWidget);
+      router.go('${Routes.home}?tl=nonexistent');
+      await tester.pumpAndSettle();
+      expect(container.exists(home), isTrue);
+      expect(container.exists(social), isFalse);
+      router.go('${Routes.home}?tl=social');
+      await tester.pumpAndSettle();
+      expect(container.exists(home), isFalse);
+      expect(socialRow, findsOneWidget);
+
       router.go(Routes.notifications);
       await tester.pumpAndSettle();
       expect(find.byType(HomeScreen, skipOffstage: false), findsNothing);

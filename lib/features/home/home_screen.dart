@@ -48,7 +48,10 @@ final homeTimelineFowScope = ValueNotifier<String?>(null);
 /// ホームTL. Tabs = おすすめ(social) / フォロー中(home) + plugin timelines
 /// (ローカル/グローバル…) + 関連(リレーショナルTL, 保留 D-011).
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.timelineId});
+
+  /// 極低リソース版の /home?tl=… で選ばれているタイムライン。
+  final String? timelineId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,6 +109,8 @@ class HomeScreen extends ConsumerWidget {
         ? const RelationalTimelineView(key: ValueKey('tl.view.relational'))
         : _TimelineView(key: ValueKey('tl.view.${k.id}'), kind: k);
     final initial = kinds.indexOf(bundle ? TimelineKind.bundle : TimelineKind.home).clamp(0, kinds.length - 1);
+    final requested = rasqUltraLowResource ? kinds.indexWhere((kind) => kind.id == timelineId) : -1;
+    final selected = requested < 0 ? initial : requested;
     // ヘッダー (D-377): 右上の ↑ でしまう(バーとタブ行を無くし、アイコン・新着だけを浮かべる。D-410: アイコンで戻す)。
     final collapsed = ref.watch(homeHeaderCollapsedProvider);
     final astellInHeader = !(settingValue(ref, 'astell.tiles', 'headerStrip', true) == false || window || !gate.featureAllowed('astell.join'));
@@ -113,9 +118,10 @@ class HomeScreen extends ConsumerWidget {
 
     return DefaultTabController(
       // タブの数が変わる(見守りの時間の出入り)と作り直す。
-      key: ValueKey('home.tabs.$window'),
+      key: ValueKey((window, rasqUltraLowResource ? kinds[selected].id : null)),
       length: tabs.length,
-      initialIndex: initial,
+      initialIndex: selected,
+      animationDuration: rasqUltraLowResource ? Duration.zero : null,
       // 開いているタブを並べ替え / 一時変更 FOW と揃える。
       child: _TabFollower(ids: [for (final k in kinds) k.id], child: Scaffold(
         // フォロー中のホストの AsTell (D-163) と Swing (D-377) のバンドルをヘッダーに並べる。しまっていればバーは無し。
@@ -140,6 +146,13 @@ class HomeScreen extends ConsumerWidget {
                 child: RasqTabs(
                   key: const ValueKey('home.timeline.tabs'),
                   items: tabs,
+                  onTap: rasqUltraLowResource
+                      ? (i) {
+                          if (i != selected) {
+                            context.go(Uri(path: Routes.home, queryParameters: {'tl': kinds[i].id}).toString());
+                          }
+                        }
+                      : null,
                   // RAi の案内が指す名前 (D-384): 選んでいるタブの ∨ = タイムラインを一時変更。
                   chevronTooltip: context.l10n.homeTimelineTemp,
                   onSelectedTabTap: (i, _) => showTimelineTempFow(
@@ -175,10 +188,12 @@ class HomeScreen extends ConsumerWidget {
                 ? _TimelineDeck(kinds: kinds, width: (width ?? 360).toDouble(), buildTimeline: timeline)
                 : Align(child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: width?.toDouble() ?? double.infinity),
-                    child: TabBarView(children: [
-                      for (final (i, k) in kinds.indexed)
-                        VisibleTabPage(key: ValueKey('tl.page.${k.id}'), index: i, child: timeline(k)),
-                    ]),
+                    child: rasqUltraLowResource
+                        ? timeline(kinds[selected])
+                        : TabBarView(children: [
+                            for (final (i, k) in kinds.indexed)
+                              VisibleTabPage(key: ValueKey('tl.page.${k.id}'), index: i, child: timeline(k)),
+                          ]),
                   )),
           ),
           ]),

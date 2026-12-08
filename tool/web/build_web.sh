@@ -39,6 +39,15 @@ if [ "$with_tiny" = 1 ] && [ "$ultra_low_resource" = true ]; then
   echo "RASQ_WEB_TINY=1 は通常版に同梱するときに使います(RASQ_ULTRA_LOW_RESOURCE=true と一緒には使えません)" >&2
   exit 1
 fi
+tiny_wasm="${RASQ_WEB_TINY_WASM:-0}"
+case "$tiny_wasm" in
+  0 | 1) ;;
+  *) echo "RASQ_WEB_TINY_WASM は 0 または 1 を指定してください" >&2; exit 1 ;;
+esac
+if [ "$tiny_wasm" = 1 ] && [ "$with_tiny" = 0 ] && [ "$ultra_low_resource" = false ]; then
+  echo "RASQ_WEB_TINY_WASM=1 には RASQ_WEB_TINY=1 または RASQ_ULTRA_LOW_RESOURCE=true が必要です" >&2
+  exit 1
+fi
 defines=()
 for k in RASQ_CENTRAL_URL ORGATE_BASE_URL RASQ_WEB_APP_URL RASQ_ML_BASE_URL RASQ_ADSENSE_CLIENT RASQ_ADSENSE_SLOT; do
   v="${!k:-}"
@@ -49,6 +58,7 @@ cd "$HERE"
 build() { # $1 = true / false(極低リソース版か)、残りは flutter build web へ
   local ultra="$1"
   shift
+  if [ "$ultra" = true ] && [ "$tiny_wasm" = 1 ]; then set -- "$@" --wasm; fi
   flutter build web --release --base-href "$BASE_HREF" ${defines[@]+"${defines[@]}"} "--dart-define=RASQ_ULTRA_LOW_RESOURCE=$ultra" "$@"
 }
 
@@ -59,11 +69,27 @@ mark() { # $1 = ファイル、$2 = "full" / "tiny"、$3 = true / false
   grep -q "^var rasqBuild = \"$2\";" "$1" && grep -q "^var rasqHasTiny = $3;" "$1" || { echo "$1 の印を書き換えられませんでした" >&2; exit 1; }
 }
 
+# 通常版と極低リソース版は別々のビルド構成を使う。Flutter が生成した tiny の構成に
+# Wasm の入口と JS フォールバックが含まれるとき、ローダーがブラウザに合う方を選ぶ。
+embed_tiny_config() {
+  local tiny_config
+  tiny_config="$(sed -n 's/^_flutter\.buildConfig = /var rasqTinyConfig = /p' "$1")"
+  [ -n "$tiny_config" ] || { echo "極低リソース版の Flutter ビルド構成が見つかりません" >&2; exit 1; }
+  awk '
+    FNR == NR { config = $0; next }
+    /^var rasqTinyConfig = null;/ { print config; embedded = 1; next }
+    { print }
+    END { if (!embedded) exit 1 }
+  ' <(printf '%s\n' "$tiny_config") "$2" > "$2.tmp"
+  mv "$2.tmp" "$2"
+}
+
 if [ "$with_tiny" = 1 ]; then
   # 先に極低リソース版を別の置き場へ(通常版のビルドは build/web を作り直すので)。
   rm -rf build/web-tiny
   build true --output "$HERE/build/web-tiny" "$@"
   build false "$@"
+  embed_tiny_config build/web-tiny/flutter_bootstrap.js build/web/flutter_bootstrap.js
   # 読み込みは通常版の index.html / flutter_bootstrap.js から(極低リソース版の入口は要らない)。
   rm -f build/web-tiny/index.html build/web-tiny/flutter_bootstrap.js
   rm -rf build/web/tiny
