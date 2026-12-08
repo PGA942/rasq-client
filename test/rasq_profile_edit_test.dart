@@ -11,6 +11,8 @@ import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/rasq_account.dart';
 import 'package:rasq_client/features/profile/rasq_profile_edit_screen.dart';
+import 'package:rasq_client/features/profile/profile_image_flow.dart';
+import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource;
 import 'package:rasq_client/mock/mock_data.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_models/rasq_models.dart';
@@ -41,9 +43,16 @@ void main() {
     addTearDown(tester.view.reset);
     final me = <String, Object?>{'id': 'acc-1', 'handle': 'taro', 'displayName': 'タロ', 'bio': '前の自己紹介', 'location': '大阪', 'birthday': '1990-04-01', 'links': [{'label': '旧サイト', 'url': 'https://old.example/'}], 'createdAt': '2026-09-01T00:00:00Z'};
     final patches = <Map<String, Object?>>[];
+    final png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR4nGP4z8AAQv8BD/kD/YURmXYAAAAASUVORK5CYII=');
+    final uploaded = <List<int>>[];
     final mock = MockClient((req) async {
       final path = req.url.path.replaceFirst('/api/v1', '');
       if (req.method == 'GET' && path == '/me') return json(me);
+      if (req.method == 'PUT' && path == '/me/avatar') {
+        expect(req.headers['content-type'], 'image/png');
+        uploaded.add(req.bodyBytes);
+        return json(me);
+      }
       if (req.method == 'PATCH' && path == '/me') {
         final body = (jsonDecode(req.body) as Map).cast<String, Object?>();
         patches.add(body);
@@ -60,6 +69,10 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         sessionStorageProvider.overrideWithValue(storage),
+        if (rasqUltraLowResource) ...[
+          profileImagePickerProvider.overrideWithValue(() async => (bytes: png, name: 'avatar.png', mime: 'image/png')),
+          profileImageEditorProvider.overrideWithValue((_, _, _) async => throw StateError('The tiny build must skip the editor')),
+        ],
         pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: MockData.timeline))),
         orgateClientProvider.overrideWith((ref) => OrgateClient(baseUrl: Uri.parse('https://central.test'), httpClient: mock, tokenProvider: () => ref.read(orgateTokenHolderProvider).token)),
         centralBaseUrlProvider.overrideWithValue(Uri.parse('https://central.test')),
@@ -104,10 +117,23 @@ void main() {
     await tester.enterText(linkLabel, 'サイト');
     await revealSettingsControl(tester, RasqProfileEditScreen, linkUrl);
     await tester.enterText(linkUrl, 'https://example.com/');
+    if (rasqUltraLowResource) {
+      final changeAvatar = find.byKey(const ValueKey('rasqProfile.avatar.change'));
+      await revealSettingsControl(tester, RasqProfileEditScreen, changeAvatar, delta: -180);
+      await tester.tap(changeAvatar);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('rasqProfile.avatar.theme')), findsNothing);
+    }
     await tester.tap(find.byKey(const ValueKey('rasqProfile.save')));
     await tester.pumpAndSettle();
     expect(patches.last, {'displayName': 'タロ', 'bio': '前の自己紹介', 'location': '東京', 'birthday': '', 'links': [{'label': 'サイト', 'url': 'https://example.com/'}]});
     expect(find.byType(RasqProfileEditScreen), findsNothing);
     expect(c.read(orgateAccountProvider).value!.location, '東京');
+    if (rasqUltraLowResource) {
+      expect(uploaded.single, orderedEquals(png));
+      await tester.pumpWidget(const SizedBox.shrink());
+      // ブラウザのテストには WASM Worker の初期化スクリプトがない。
+      await tester.pump(const Duration(seconds: 16));
+    }
   });
 }

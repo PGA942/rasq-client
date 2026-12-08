@@ -162,10 +162,25 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
   /// アイコン / ヘッダーの変更 (D-587): 画像を選ぶ → 全画面の加工画面 → 決めたものを使う(どちらかでやめたら何も変えない)。
   Future<void> _change(bool banner) async {
     // 切り抜きの比率 (D-598): アイコン 1:1、RASQ アカウントのヘッダー 3:1。
-    final x = await pickAndEditProfileImage(ref, context, cropAspectRatio: banner ? profileHeaderAspectOf(null) : profileAvatarAspect);
+    final ProfileImagePick? x;
+    try {
+      x = rasqUltraLowResource
+          ? await ref.read(profileImagePickerProvider)()
+          : await pickAndEditProfileImage(ref, context, cropAspectRatio: banner ? profileHeaderAspectOf(null) : profileAvatarAspect);
+    } catch (_) {
+      if (mounted) setState(() => _error = appL10n.profileEditErrorImage);
+      return;
+    }
     if (x == null || !mounted) return;
     final v = (bytes: x.bytes, contentType: profileImageContentType(x.name, x.mime));
+    if (rasqUltraLowResource &&
+        (x.bytes.isEmpty || x.bytes.lengthInBytes > rasqProfileImageMaxBytes ||
+            !const {'image/png', 'image/jpeg', 'image/webp', 'image/gif'}.contains(v.contentType))) {
+      setState(() => _error = appL10n.profileEditErrorImage);
+      return;
+    }
     setState(() {
+      _error = null;
       if (banner) {
         _banner = v;
         _removeBanner = false;
@@ -270,11 +285,12 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
               ProfileEditBanner(
                 keyPrefix: 'rasqProfile',
                 image: _banner != null
-                      ? Image.memory(_banner!.bytes, fit: BoxFit.cover)
+                      ? Image.memory(_banner!.bytes, fit: BoxFit.cover, cacheHeight: rasqUltraLowResource ? 240 : null)
                       : (a.bannerUrl == null || _removeBanner ? ColoredBox(color: scheme.surfaceContainerHighest) : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, a.bannerUrl.toString(), fit: BoxFit.cover, errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest))),
                 onChange: () => _change(true),
                 buttons: [
-                  _RoundButton(key: const ValueKey('rasqProfile.banner.theme'), icon: Icons.palette_outlined, tooltip: l10n.iconThemeEmbedTooltip, onTap: () => _embedTheme(a.avatarUrl)),
+                  if (!rasqUltraLowResource)
+                    _RoundButton(key: const ValueKey('rasqProfile.banner.theme'), icon: Icons.palette_outlined, tooltip: l10n.iconThemeEmbedTooltip, onTap: () => _embedTheme(a.avatarUrl)),
                   if (_banner != null || (a.bannerUrl != null && !_removeBanner))
                     _RoundButton(key: const ValueKey('rasqProfile.banner.remove'), icon: Icons.delete_outline, tooltip: l10n.profileEditBannerRemove, onTap: () => setState(() {
                           _banner = null;
@@ -285,10 +301,10 @@ class _RasqProfileEditScreenState extends ConsumerState<RasqProfileEditScreen> {
               ProfileEditAvatarRow(
                 keyPrefix: 'rasqProfile',
                 avatar: _avatar != null
-                        ? ClipOval(child: Image.memory(_avatar!.bytes, width: ProfileEditAvatarRow.avatarSize, height: ProfileEditAvatarRow.avatarSize, fit: BoxFit.cover))
+                        ? ClipOval(child: Image.memory(_avatar!.bytes, width: ProfileEditAvatarRow.avatarSize, height: ProfileEditAvatarRow.avatarSize, fit: BoxFit.cover, cacheWidth: rasqUltraLowResource ? 192 : null))
                         : RasqAvatar(imageUrl: _removeAvatar ? null : a.avatarUrl, size: ProfileEditAvatarRow.avatarSize, fallbackLabel: a.displayName.isEmpty ? a.handle : a.displayName),
                 onChange: () => _change(false),
-                onEmbedTheme: () => _embedTheme(a.avatarUrl),
+                onEmbedTheme: rasqUltraLowResource ? null : () => _embedTheme(a.avatarUrl),
                 onRemove: _avatar != null || (a.avatarUrl != null && !_removeAvatar)
                     ? () => setState(() {
                           _avatar = null;

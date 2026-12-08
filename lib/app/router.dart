@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource;
 import 'package:rasq_models/rasq_models.dart';
+import 'package:rasq_plugin_api/rasq_plugin_api.dart' show TimelineKind;
 
 import '../backend/rasq_account.dart' show centralSignedInAccountIdsProvider;
 import '../features/catalog/catalog_screen.dart';
@@ -23,6 +24,7 @@ import '../features/login/sns_login_screen.dart';
 import '../features/nodeprog/composer_config_screen.dart';
 import '../features/nodeprog/node_editor_screen.dart';
 import '../features/nodeprog/timeline_config_screen.dart';
+import '../features/nodeprog/tiny_timeline_config.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/post/post_detail_screen.dart';
 import '../features/post/reactions_screen.dart';
@@ -218,6 +220,7 @@ abstract final class Routes {
 
   /// タイムラインのカスタマイズ(簡略版, D-121)。`/tlconfig/<scope>`。
   static String tlConfig(String scope) => '/tlconfig/${Uri.encodeComponent(scope)}';
+  static String tinyTlConfig(String id) => '/tlconfig/tiny/${Uri.encodeComponent(id)}';
 
   /// カスタムフィードの TL (D-195: Bluesky のフィードジェネレーター)。
   static String feed(String uri) => '/feeds/${Uri.encodeComponent(uri)}';
@@ -672,6 +675,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           // TL カスタマイズの簡略版 (D-121): コンポーネント積み → グラフに
           // コンパイル。TL の歯車はこちらへ(キャンバスは一旦無効化)。
           GoRoute(path: '/tlconfig/:scope', parentNavigatorKey: appNavigatorKey, builder: (_, s) => TimelineConfigScreen(scope: Uri.decodeComponent(s.pathParameters['scope']!))),
+          if (rasqUltraLowResource)
+            GoRoute(path: '/tlconfig/tiny/:id', parentNavigatorKey: appNavigatorKey, builder: (_, s) {
+              final id = s.pathParameters['id']!;
+              return TinyTimelineConfigScreen(kind: s.extra is TimelineKind ? s.extra! as TimelineKind : TimelineKind(id, id));
+            }),
           // 投稿先のカスタマイズ (D-126): 完全に別ページ(戻るで 1 つ前へ)。
           GoRoute(path: Routes.composerConfig, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ComposerConfigScreen()),
           GoRoute(path: '/clips/detail', parentNavigatorKey: appNavigatorKey, builder: (_, state) => ClipTimelineScreen(clip: state.extra! as ClipInfo)),
