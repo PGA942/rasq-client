@@ -8,6 +8,7 @@ import '../../backend/rasq_collections_api.dart';
 import '../nodeprog/tl_components.dart' show compileTlConfig, rasqListKindPrefix, rasqPostsKind, rasqSearchKindPrefix, trendTodayScope;
 import '../nodeprog/tl_config_store.dart' show tlTemporaryConfigsProvider, tlViewConfigProvider;
 import 'account_affinity.dart';
+import '../nodeprog/tiny_timeline_config.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -237,7 +238,12 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
   @override
   Future<TimelineState> build() async => _bounded(await _buildTimeline());
 
+  TinyTimelineSource? _tinySource;
+  int _buildVersion = 0;
+
   Future<TimelineState> _buildTimeline() async {
+    final version = ++_buildVersion;
+    _tinySource = null;
     // 見えている間だけ動かす (D-508)。作り直しでも、隠れたままなら止めたまま。
     ref.onCancel(_pause);
     ref.onResume(_resume);
@@ -265,6 +271,18 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       _clockTimer = null;
       _clockInterval = null;
     });
+    if (rasqUltraLowResource && accountKey == null && (kind == TimelineKind.bundle || (_session?.timelines.contains(kind) ?? false))) {
+      if (kind == TimelineKind.bundle) ref.watch(sessionsProvider.select((s) => s.value?.sessions.map((x) => x.account.key).join('|')));
+      final source = await ref.watch(tinyTimelineSourceProvider((kind, ref.read(currentAccountProvider)?.key)).future);
+      if (!ref.mounted || version != _buildVersion) return const TimelineState();
+      final current = _session;
+      final fallback = current?.timelines.where((t) => t == TimelineKind.home).firstOrNull ?? current?.timelines.firstOrNull;
+      _tinySource = source ?? (kind == TimelineKind.bundle && current != null && fallback != null
+          ? (accountKey: current.account.key, kindId: fallback.id)
+          : null);
+      if (_tinySource case final selected?) return _latestTiny(selected);
+      if (kind == TimelineKind.bundle) return const TimelineState();
+    }
     if (kind == TimelineKind.bundle) {
       // 総合TL (D-088): アカウントの増減で作り直す。
       ref.watch(sessionsProvider.select((s) => s.value?.sessions.length ?? 0));
@@ -499,6 +517,35 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     return (Page(items: out, nextCursor: next.isEmpty ? null : 'bundle'), states, const TimelineDecorations());
   }
 
+  Future<(Page<Post>, Map<String, Map<String, ActionResult>>, TimelineDecorations)> _fetchTinySource(TinyTimelineSource source, String? cursor) async {
+    final gate = ref.read(childGateProvider);
+    final session = ref.read(sessionForAccountProvider(source.accountKey));
+    final timeline = session?.timelines.where((t) => t.id == source.kindId).firstOrNull;
+    if (gate.inTimeWindow || gate.timelineKindBlockReason(source.kindId) != null ||
+        session == null || session.account.key != source.accountKey || timeline == null) {
+      return (Page<Post>(items: const []), <String, Map<String, ActionResult>>{}, const TimelineDecorations());
+    }
+    if (cursor == null) _markFetched();
+    final version = _buildVersion;
+    final (page, states) = await _fetchPage(session, timeline, cursor);
+    if (!ref.mounted || version != _buildVersion) {
+      return (Page<Post>(items: const []), <String, Map<String, ActionResult>>{}, const TimelineDecorations());
+    }
+    final posts = ref.read(blockedWordMatcherProvider).filter(ref.read(childGateProvider).filterPosts(page.items));
+    _applyStates(posts, states, sourceSession: session);
+    ref.read(emojiCacheProvider.notifier).request({
+      for (final p in posts) ...InlineSpans.emojiShortcodes(p.body),
+      for (final p in posts) ...InlineSpans.emojiShortcodes(p.author.displayName),
+    });
+    return (Page(items: posts, nextCursor: page.nextCursor), states, const TimelineDecorations());
+  }
+
+  Future<(Page<Post>, Map<String, Map<String, ActionResult>>)> _fetchPage(SnsSession session, TimelineKind timeline, String? cursor) async {
+    if (session is MisskeySession) return session.timelineWithStates(timeline, cursor: cursor);
+    final page = await session.timeline(timeline, cursor: cursor);
+    return (page, await session.actionStates(page.items));
+  }
+
   Future<(Page<Post>, Map<String, Map<String, ActionResult>>, TimelineDecorations)> _fetch(SnsSession session, String? cursor) async {
     if (cursor == null) _markFetched();
     // DM / チャットの TL ([21]): 続き読み / 取り直しでも、DM を止めていれば取らない。
@@ -526,11 +573,8 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       // ノードTLタブ (D-101): 基礎 TL なし — 中身はグラフの取得ノードが全て。
       page = Page(items: const []);
       states = {};
-    } else if (session is MisskeySession) {
-      (page, states) = await session.timelineWithStates(kind, cursor: cursor);
     } else {
-      page = await session.timeline(kind, cursor: cursor);
-      states = await session.actionStates(page.items);
+      (page, states) = await _fetchPage(session, kind, cursor);
     }
     // 投稿加工プラグイン (D-083): 通常 TL でも表示前に本文加工を通す
     // (v1 は wasm セッション自身のモジュール。独立プラグインはストア統合後)。
@@ -650,10 +694,11 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     return (page, states, const TimelineDecorations());
   }
 
-  void _applyStates(List<Post> posts, Map<String, Map<String, ActionResult>> states) {
+  void _applyStates(List<Post> posts, Map<String, Map<String, ActionResult>> states, {SnsSession? sourceSession}) {
     final store = ref.read(actionStateProvider.notifier);
     final batch = <ActionKey, ActionState>{};
-    final descriptors = {for (final a in _session?.actions ?? const <ActionDescriptor>[]) a.id: a};
+    final session = sourceSession ?? _session;
+    final descriptors = {for (final a in session?.actions ?? const <ActionDescriptor>[]) a.id: a};
     for (final p in posts) {
       final s = states[p.id];
       if (s == null) continue;
@@ -663,24 +708,31 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
         batch[(postKey: p.key, actionId: e.key)] = ActionState(done: e.value.done, count: e.value.count, iconUrl: allowIcon ? e.value.icon?.url : null, iconText: allowIcon ? e.value.icon?.text : null);
       }
     }
-    final session = _session;
     store.applyAll(session == null ? batch : keepKnownBookmarks(store, session, batch));
   }
 
   Future<void> refresh() async {
+    if (rasqUltraLowResource && state.isLoading) return;
     final session = _session;
-    if (session == null) return;
+    if (session == null && _tinySource == null) return;
+    final version = _buildVersion;
     try {
-      final latest = await _latest(session);
-      if (ref.mounted) state = AsyncData(_bounded(latest));
+      final source = _tinySource;
+      final latest = source == null ? await _latest(session!) : await _latestTiny(source);
+      if (ref.mounted && version == _buildVersion) state = AsyncData(_bounded(latest));
     } catch (e, st) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || version != _buildVersion) return;
       if (state.value == null || state.value!.posts.isEmpty) {
         state = AsyncError(e, st);
       } else {
         state = AsyncData(state.value!.copyWith(error: e));
       }
     }
+  }
+
+  Future<TimelineState> _latestTiny(TinyTimelineSource source) async {
+    final (page, _, _) = await _fetchTinySource(source, null);
+    return TimelineState(posts: page.items, cursor: page.nextCursor);
   }
 
   /// 最新の 1 ページ(state には書かない)。総合 TL はカーソルを作り直す。
@@ -761,20 +813,25 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
   }
 
   Future<void> loadMore() async {
+    if (rasqUltraLowResource && state.isLoading) return;
     final cur = state.value;
     final session = _session;
-    if (cur == null || session == null || !cur.hasMore || cur.loadingMore) return;
+    final source = _tinySource;
+    if (cur == null || (session == null && source == null) || !cur.hasMore || cur.loadingMore) return;
+    final version = _buildVersion;
     state = AsyncData(cur.copyWith(loadingMore: true, clearError: true));
     try {
-      final (page, _, deco) = kind == TimelineKind.bundle
-          ? (_bundleGraphActive ? await _bundleGraphMore() : await _fetchBundle(first: false))
-          : await _fetch(session, cur.cursor);
-      if (!ref.mounted) return;
+      final (page, _, deco) = source != null
+          ? await _fetchTinySource(source, cur.cursor)
+          : kind == TimelineKind.bundle
+              ? (_bundleGraphActive ? await _bundleGraphMore() : await _fetchBundle(first: false))
+              : await _fetch(session!, cur.cursor);
+      if (!ref.mounted || version != _buildVersion) return;
       final seen = {for (final p in cur.posts) p.id};
       final merged = [...cur.posts, ...page.items.where((p) => !seen.contains(p.id))];
       state = AsyncData(_bounded(cur.copyWith(posts: merged, cursor: page.nextCursor, clearCursor: page.nextCursor == null, loadingMore: false, customTiles: {...cur.customTiles, ...deco.tiles}, badges: {...cur.badges, ...deco.badges})));
     } catch (e) {
-      if (ref.mounted) state = AsyncData(cur.copyWith(loadingMore: false, error: e));
+      if (ref.mounted && version == _buildVersion) state = AsyncData(cur.copyWith(loadingMore: false, error: e));
     }
   }
 

@@ -13,10 +13,15 @@ import '../../l10n/l10n.dart';
 /// プロフィールの画像(アイコン / ヘッダー)1 枚。
 typedef ProfileImagePick = ({Uint8List bytes, String name, String? mime});
 
+const rasqProfileImageMaxBytes = 8 * 1024 * 1024;
+
 /// 画像を選ぶ口(テストで差し替える)。null = やめた。
 final profileImagePickerProvider = Provider<Future<ProfileImagePick?> Function()>((ref) => () async {
       final x = await ImagePicker().pickImage(source: ImageSource.gallery);
       if (x == null) return null;
+      if (rasqUltraLowResource && await x.length() > rasqProfileImageMaxBytes) {
+        throw const FormatException('Profile image exceeds 8 MiB');
+      }
       return (bytes: await x.readAsBytes(), name: x.name, mime: x.mimeType);
     });
 
@@ -60,7 +65,7 @@ class ProfileEditAvatarRow extends StatelessWidget {
   /// [avatarSize] の丸いアイコン。
   final Widget avatar;
   final VoidCallback onChange;
-  final VoidCallback onEmbedTheme;
+  final VoidCallback? onEmbedTheme;
 
   /// アイコンを外す(RASQ アカウントだけ)。null = 出さない。
   final VoidCallback? onRemove;
@@ -119,12 +124,13 @@ class ProfileEditAvatarRow extends StatelessWidget {
               label: Text(l.profileEditAvatarChange),
               onPressed: onChange,
             ),
-            OutlinedButton.icon(
-              key: ValueKey('$keyPrefix.avatar.theme'),
-              icon: const Icon(Icons.palette_outlined, size: 18),
-              label: Text(l.profileEditAvatarEmbedTheme),
-              onPressed: onEmbedTheme,
-            ),
+            if (onEmbedTheme != null)
+              OutlinedButton.icon(
+                key: ValueKey('$keyPrefix.avatar.theme'),
+                icon: const Icon(Icons.palette_outlined, size: 18),
+                label: Text(l.profileEditAvatarEmbedTheme),
+                onPressed: onEmbedTheme,
+              ),
           ]),
         ),
       ]),

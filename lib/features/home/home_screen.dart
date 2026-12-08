@@ -168,14 +168,20 @@ class HomeScreen extends ConsumerWidget {
               // タイムライン設定 (D-090/D-121): 簡略版のカスタマイズ画面へ
               // (SNSタイムライン + アルゴリズムのコンポーネント積み。
               // 自由形ノードキャンバスは一旦無効化)。
-              if (!rasqUltraLowResource && !window) Builder(builder: (ctx) {
+              if (!window && kinds.isNotEmpty) Builder(builder: (ctx) {
                 return RasqIconButton(
+                  key: const ValueKey('home.timeline.settings'),
                   icon: Icons.settings,
                   size: 20,
                   tooltip: context.l10n.homeTimelineSettings,
                   onPressed: () {
-                    final i = DefaultTabController.of(ctx).index.clamp(0, kinds.length - 1);
-                    ctx.push(Routes.tlConfig('tl.${kinds[i].id}'));
+                    final i = rasqUltraLowResource ? selected : DefaultTabController.of(ctx).index.clamp(0, kinds.length - 1);
+                    final kind = kinds[i];
+                    if (rasqUltraLowResource) {
+                      ctx.push(Routes.tinyTlConfig(kind.id), extra: kind);
+                    } else {
+                      ctx.push(Routes.tlConfig('tl.${kind.id}'));
+                    }
                   },
                 );
               }),

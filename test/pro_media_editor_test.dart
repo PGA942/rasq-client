@@ -133,6 +133,32 @@ void main() {
     expect(utf8.decode(result.bytes.take(3).toList()), 'GIF');
   });
 
+  testWidgets('通常Web版で画像に文字を重ねてPNGで書き出す', (tester) async {
+    final c = await pump(tester);
+    final source = img.encodePng(img.Image(width: 120, height: 80)..clear(img.ColorRgb8(0, 0, 255)));
+    final result = c.read(routerProvider).push<MediaEditResult>(
+      Routes.mediaEditorPro,
+      extra: ProMediaEditorArgs(bytes: source, name: 'source.png', mimeType: 'image/png'),
+    );
+    await settle(tester);
+    final editor = tester.state<ProImageEditorState>(find.byType(ProImageEditor));
+    editor.addLayer(TextLayer(text: 'A'));
+    await settle(tester);
+    editor.doneEditing();
+    for (var i = 0; i < 6 && find.byType(ProImageEditor).evaluate().isNotEmpty; i++) {
+      await settle(tester);
+    }
+    expect(find.byType(ProImageEditor), findsNothing);
+    final edited = (await result)!;
+    expect(edited.mimeType, 'image/png');
+    expect(img.decodePng(edited.bytes), isNotNull);
+    expect(listEquals(edited.bytes, source), isFalse);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    // ブラウザのテストには WASM Worker の初期化スクリプトがない。
+    await tester.pump(const Duration(seconds: 16));
+  }, skip: !kIsWeb);
+
   test('動画のビットレートとGIFの出力', () {
     const options = MediaExportOptions(MediaExportFormat.mp4, 40);
     expect(options.videoBitrate(1000000), 600000);

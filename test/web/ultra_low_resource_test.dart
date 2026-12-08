@@ -14,6 +14,7 @@ import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/features/home/home_screen.dart';
 import 'package:rasq_client/features/home/timeline_providers.dart';
+import 'package:rasq_client/features/nodeprog/tiny_timeline_config.dart';
 import 'package:rasq_client/features/settings/low_resource_mode.dart';
 import 'package:rasq_client/mock/mock_data.dart';
 import 'package:rasq_client/session/session_storage.dart';
@@ -31,6 +32,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final session = fakeSession();
+      final plugin = FakeSnsPlugin(posts: (_) => const []);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -46,7 +48,7 @@ void main() {
               }),
             ),
             pluginRegistryProvider.overrideWithValue(
-              PluginRegistry()..register(FakeSnsPlugin(posts: (_) => const [])),
+              PluginRegistry()..register(plugin),
             ),
           ],
           child: const RasqApp(),
@@ -71,6 +73,58 @@ void main() {
       );
       expect(find.byType(TabBarView), findsNothing);
       expect(container.exists(home), isTrue);
+      expect(container.exists(social), isFalse);
+
+      await tester.tap(find.byKey(const ValueKey('home.timeline.settings')));
+      await tester.pumpAndSettle();
+      final config = find.byType(TinyTimelineConfigScreen);
+      expect(config, findsOneWidget);
+      expect(tester.widget<TinyTimelineConfigScreen>(config).kind.id, TimelineKind.home.id);
+      final algorithmButton = tester.widget<TextButton>(
+        find.byKey(const ValueKey('tiny.tl.addAlgorithm')),
+      );
+      expect(algorithmButton.onPressed, isNull);
+      final source = find.byKey(const ValueKey('tiny.tl.source'));
+      final addSource = find.byKey(const ValueKey('tiny.tl.addSource'));
+      final calls = plugin.opened.expand((s) => s.timelineKindsFetched).length;
+      for (final (index, kind) in [
+        (1, TimelineKind.social),
+        (0, TimelineKind.home),
+        (1, TimelineKind.social),
+      ]) {
+        await tester.tap(addSource);
+        await tester.pumpAndSettle();
+        final options = find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(ListTile),
+        );
+        await tester.tap(options.at(index));
+        await tester.pumpAndSettle();
+        expect(source, findsOneWidget);
+        expect(
+          (tester.widget<ListTile>(source).title! as Text).data,
+          kind.label,
+        );
+        expect(
+          container
+              .read(
+                tinyTimelineSourceProvider((
+                  TimelineKind.home,
+                  session.account.key,
+                )),
+              )
+              .value
+              ?.kindId,
+          kind.id,
+        );
+      }
+      router.pop();
+      await tester.pumpAndSettle();
+      final newCalls = plugin.opened
+          .expand((s) => s.timelineKindsFetched)
+          .skip(calls);
+      expect(newCalls, isNotEmpty);
+      expect(newCalls.last, TimelineKind.social.id);
       expect(container.exists(social), isFalse);
 
       final tabBar = find.descendant(

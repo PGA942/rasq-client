@@ -5,7 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show ValueListenable, compute;
+import 'package:flutter/foundation.dart' show ValueListenable, compute, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -807,7 +807,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       _overlay.setFowSuspend(_suspendAll);
     });
     // 書き出しの記録 (D-765 / D-778): 音声の変換も ExEdit と同じ exedit_export.log へ。
-    unawaited(getTemporaryDirectory().then((d) => exEditLogFile ??= File('${d.path}/exedit_export.log'), onError: (_) => null));
+    if (!kIsWeb) {
+      unawaited(getTemporaryDirectory().then((d) => exEditLogFile ??= File('${d.path}/exedit_export.log'), onError: (_) => null));
+    }
     if (_isVideo) _initVideo();
   }
 
@@ -2120,6 +2122,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         // 出力は PNG(バイパスの往復で劣化させない。添付の差し替えも PNG)。
         imageGeneration: ImageGenerationConfigs(
           outputFormat: OutputFormat.png,
+          // 配信パスや Worker の可否によらず、Web でも編集結果を返す。
+          enableIsolateGeneration: !kIsWeb,
+          enableBackgroundGeneration: !kIsWeb,
           allowEmptyEditingCompletion: _exportOptions != null,
         ),
         // 比率の指定 (D-598): 初期比率にして、選択肢をその 1 つに(比率の道具は出さない)。

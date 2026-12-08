@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
@@ -535,7 +536,7 @@ Future<Uint8List> renderAudioFramePng({required List<double> spectrum, required 
 }
 
 /// この端末で変換できるか(pro_video_editor の 音声の取り出し / StopMotion は Android / iOS / macOS)。
-bool get audioVideoSupported => debugAudioVideoSupportedOverride ?? (Platform.isAndroid || Platform.isIOS || Platform.isMacOS);
+bool get audioVideoSupported => debugAudioVideoSupportedOverride ?? (!kIsWeb && (Platform.isAndroid || Platform.isIOS || Platform.isMacOS));
 
 /// テストで [audioVideoSupported] を決め打ちにする(null = 動かしている OS で決める)。`flutter test` は開発の Mac でも
 /// CI の Linux でも動くが、OS で分かれると Mac では変換を始めようとして待ち続け、同じテストが Mac でだけ落ちる。
