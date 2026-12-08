@@ -136,8 +136,17 @@ class FeatureTourNotifier extends AsyncNotifier<FeatureTourDevice> {
         await _write(storage, device);
       }
     }
+    // 読み込みの途中で、すでにあるアカウントにログインした (D-874)。
+    if (_skipOnLoad && device.pending) {
+      device = device.copyWith(pending: false);
+      await _write(storage, device);
+    }
+    _skipOnLoad = false;
     return device;
   }
+
+  /// [skipForExistingAccount] が、印を読み終える前に呼ばれた。
+  bool _skipOnLoad = false;
 
   static Future<String?> _read(SessionStorage storage) async {
     try {
@@ -170,6 +179,22 @@ class FeatureTourNotifier extends AsyncNotifier<FeatureTourDevice> {
       debugPrint('feature tour: account flag unavailable: $e');
       return null;
     }
+  }
+
+  /// すでにある RASQ アカウントにログインした (D-874、ユーザー決定 2026-12-08): 入れて最初のログインでも、ログインのあとの
+  /// オンボーディング(好みの設定 D-831〜D-835・ツアー)は出さない。出すのは新規登録のときだけ。`seen` は変えない
+  /// (版を上げたときの「もう一度」は今まで通り)。シェルが出る前に呼ぶ(出たあとだと [FeatureTourListener] が先に読む)。
+  Future<void> skipForExistingAccount() async {
+    final cur = state.value;
+    // 印の読み込みが終わっていなければ待たない(ログインを止めない)。読み終えたところで下ろす([build] の最後)。
+    if (cur == null) {
+      _skipOnLoad = true;
+      return;
+    }
+    if (!cur.pending) return;
+    final next = cur.copyWith(pending: false);
+    state = AsyncData(next);
+    await _write(ref.read(sessionStorageProvider), next);
   }
 
   /// 見終えた / スキップした: 端末の `pending` を下ろして `seen` を今の版に。RASQ アカウントがあれば、そちらにも残す。

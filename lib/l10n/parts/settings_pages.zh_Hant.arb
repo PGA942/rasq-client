@@ -68,7 +68,7 @@
   "settingsPagesAppearanceMotionLowResourceSection": "低資源模式",
   "settingsPagesAppearanceMotionLowResourceTitle": "低資源模式",
   "settingsPagesAppearanceMotionLowResourceSubtitle": "以較小尺寸載入圖片並停止動畫，減輕記憶體與繪製負擔",
-  "settingsPagesAppearanceMotionLowResourceDetail": "依顯示尺寸解碼圖片(網頁版也是)，GIF 與動態表情只顯示第一格。圖片快取上限為 32 MiB。隱藏的時間軸分頁會被丟棄，返回時從同一位置重建。同時啟用減少動態效果(MFM 動畫、畫面切換，RAi 為 2D)。影片不自動播放。網頁版在 navigator.deviceMemory 為 4 以下時預設開啟",
+  "settingsPagesAppearanceMotionLowResourceDetail": "依顯示尺寸解碼圖片(網頁版也是)，GIF 與動態表情只顯示第一格。圖片快取上限為 32 MiB。隱藏的時間軸分頁會被丟棄，返回時從同一位置重建。同時啟用減少動態效果(MFM 動畫、畫面切換，RAi 為 2D)。影片不自動播放。網頁版預設開啟",
   "settingsPagesAppearanceNotificationsTitle": "通知顯示樣式",
   "settingsPagesAppearanceNotificationsSection1Title": "通知頁面",
   "settingsPagesAppearanceNotificationsDefaultTabAllTitle": "從「全部」開啟",
