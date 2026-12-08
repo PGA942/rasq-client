@@ -14,6 +14,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:plugin_runtime/plugin_runtime.dart';
+import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource;
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:rasq_store/rasq_store.dart';
@@ -69,6 +70,18 @@ class TimelineState {
   final Map<String, TimelineBadge> badges;
   bool get hasMore => cursor != null;
 
+  TimelineState withPostLimit(int limit) {
+    if (posts.length < limit) return this;
+    final visible = posts.take(limit).toList(growable: false);
+    final ids = visible.map((p) => p.id).toSet();
+    return copyWith(
+      posts: visible,
+      clearCursor: true,
+      customTiles: Map.fromEntries(customTiles.entries.where((e) => ids.contains(e.key))),
+      badges: Map.fromEntries(badges.entries.where((e) => ids.contains(e.key))),
+    );
+  }
+
   TimelineState copyWith({List<Post>? posts, String? cursor, bool clearCursor = false, bool? loadingMore, Object? error, bool clearError = false, Map<String, RrlNode>? customTiles, Map<String, TimelineBadge>? badges}) => TimelineState(
         posts: posts ?? this.posts,
         cursor: clearCursor ? null : (cursor ?? this.cursor),
@@ -83,6 +96,9 @@ class TimelineState {
 /// states → Store (状態はDSLの外) → rows receive props.
 class TimelineNotifier extends AsyncNotifier<TimelineState> {
   TimelineNotifier(this.kind, [this.accountKey]);
+  static const ultraLowPostLimit = 60;
+
+  TimelineState _bounded(TimelineState value) => rasqUltraLowResource ? value.withPostLimit(ultraLowPostLimit) : value;
   final TimelineKind kind;
 
   /// このアカウント(`AccountId.key`)のセッションで読む (D-397: トレンドを出したアカウントで開く)。null = 現在のアカウント。
@@ -219,7 +235,9 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
   }
 
   @override
-  Future<TimelineState> build() async {
+  Future<TimelineState> build() async => _bounded(await _buildTimeline());
+
+  Future<TimelineState> _buildTimeline() async {
     // 見えている間だけ動かす (D-508)。作り直しでも、隠れたままなら止めたまま。
     ref.onCancel(_pause);
     ref.onResume(_resume);
@@ -237,9 +255,9 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     if (ref.watch(childGateProvider.select((g) => g.timelineKindBlockReason(kind.id))) != null) return const TimelineState();
     if (kind == childSafeWindowKind) return TimelineState(posts: await _fetchChildWindow());
     // 一時変更 (D-338): タブの ↓ の FOW で変えた構成が入れ替わったら取り直す。
-    ref.watch(tlTemporaryConfigsProvider.select((m) => m[_graphScope]));
+    if (!rasqUltraLowResource) ref.watch(tlTemporaryConfigsProvider.select((m) => m[_graphScope]));
     // タイムラインバンドル (D-840) を置いた TL は、バンドルのアカウントが増えた / 減ったら取り直す(取得ノードを並べ直して)。
-    if (kind != TimelineKind.bundle && (ref.read(tlViewConfigProvider(_graphScope))?.sources.any((s) => s.isBundle) ?? false)) {
+    if (!rasqUltraLowResource && kind != TimelineKind.bundle && (ref.read(tlViewConfigProvider(_graphScope))?.sources.any((s) => s.isBundle) ?? false)) {
       ref.watch(sessionsProvider.select((s) => [for (final x in s.value?.sessions ?? const <AccountSession>[]) x.account.key].join('|')));
     }
     ref.onDispose(() {
@@ -255,7 +273,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       // ノードグラフ経由 (D-114): 自動構成(アカウント追加でマージ段を更新)
       // を済ませてから実行。鎖が無ければ従来の合流へフォールバック。
       try {
-        final result = await _runBundleGraph();
+        final result = rasqUltraLowResource ? null : await _runBundleGraph();
         if (result != null) {
           _bundleGraphActive = true;
           return TimelineState(posts: result, cursor: _nodeHasMore ? 'node' : null);
@@ -401,7 +419,9 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       out.add(p);
     }
     if (dropped.isNotEmpty) {
-      Future.microtask(() => ref.read(postAlternatesProvider.notifier).recordAll(dropped));
+      Future.microtask(() {
+        if (ref.mounted) ref.read(postAlternatesProvider.notifier).recordAll(dropped);
+      });
     }
     return out;
   }
@@ -460,7 +480,9 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       }
     }
     if (dropped.isNotEmpty) {
-      Future.microtask(() => ref.read(postAlternatesProvider.notifier).recordAll(dropped));
+      Future.microtask(() {
+        if (ref.mounted) ref.read(postAlternatesProvider.notifier).recordAll(dropped);
+      });
     }
     _bundleCursors = next;
     out.sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -512,17 +534,17 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     }
     // 投稿加工プラグイン (D-083): 通常 TL でも表示前に本文加工を通す
     // (v1 は wasm セッション自身のモジュール。独立プラグインはストア統合後)。
-    if (session is WasmSnsSession && !kind.id.startsWith('node:')) {
+    if (!rasqUltraLowResource && session is WasmSnsSession && !kind.id.startsWith('node:')) {
       page = Page(items: await session.timelinePlugin.transform(page.items), nextCursor: page.nextCursor);
     }
     // 投稿加工のスロットプラグイン (D-167): 全 TL 共通。
-    if (!kind.id.startsWith('node:') && ref.read(slotPluginsForProvider(SlotIds.postTransform)).isNotEmpty) {
+    if (!rasqUltraLowResource && !kind.id.startsWith('node:') && ref.read(slotPluginsForProvider(SlotIds.postTransform)).isNotEmpty) {
       page = Page(items: await ref.read(slotPluginsProvider.notifier).transform(page.items), nextCursor: page.nextCursor);
     }
     // ノードグラフ実行 (D-094): この TL のスコープ(tl.<id>)に
     // 「タイムライン取得 → 加工 → タイムライン」の完成した鎖があれば通す。
     // トレンド/タグ TL (D-102) は `trend`、Today(featured)は `trend.today`(D-431)。
-    if (!kind.id.startsWith('custom:')) {
+    if (!rasqUltraLowResource && !kind.id.startsWith('custom:')) {
       final scope = _graphScope;
       Duration? clock;
       try {
@@ -649,8 +671,10 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     final session = _session;
     if (session == null) return;
     try {
-      state = AsyncData(await _latest(session));
+      final latest = await _latest(session);
+      if (ref.mounted) state = AsyncData(_bounded(latest));
     } catch (e, st) {
+      if (!ref.mounted) return;
       if (state.value == null || state.value!.posts.isEmpty) {
         state = AsyncError(e, st);
       } else {
@@ -668,7 +692,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       // リフレッシュ(プル更新/クロック)もグラフ経由 (D-117): 以前はここが
       // 旧合流へ直行していて、更新のたびに総合グラフの加工が消えていた。
       try {
-        final result = await _runBundleGraph();
+        final result = rasqUltraLowResource ? null : await _runBundleGraph();
         if (result != null) {
           _bundleGraphActive = true;
           return TimelineState(posts: result, cursor: _nodeHasMore ? 'node' : null);
@@ -687,6 +711,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
   /// 上の更新タイル (D-298) からの更新: **読み込んである投稿は残したまま、新しいぶんを上に足す**(引っ張って更新 = [refresh] は、最新の 1 ページに置き換える)。
   /// 新しいページが手元の投稿とつながらない(間が空いた)ときと、総合 TL(カーソルを作り直す)は、[refresh] と同じ置き換えになる。
   Future<void> refreshNewer() async {
+    if (rasqUltraLowResource) return refresh();
     final before = state.value;
     await refresh();
     final after = state.value;
@@ -701,6 +726,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
   /// 自動更新 (D-379): **手元の投稿はそのまま、新しいものだけを上に足す**(間が空いていても足す)。続きのカーソルも変えない。
   /// 見ている位置は動かない(TL は中心より上に足す)。全体を取り直すのは「新しい投稿を読み込む」/ 引っ張って更新 = [refresh]。
   Future<void> prependNewer() async {
+    if (rasqUltraLowResource) return refresh();
     final before = state.value;
     final session = _session;
     if (session == null) return;
@@ -743,11 +769,12 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       final (page, _, deco) = kind == TimelineKind.bundle
           ? (_bundleGraphActive ? await _bundleGraphMore() : await _fetchBundle(first: false))
           : await _fetch(session, cur.cursor);
+      if (!ref.mounted) return;
       final seen = {for (final p in cur.posts) p.id};
       final merged = [...cur.posts, ...page.items.where((p) => !seen.contains(p.id))];
-      state = AsyncData(cur.copyWith(posts: merged, cursor: page.nextCursor, clearCursor: page.nextCursor == null, loadingMore: false, customTiles: {...cur.customTiles, ...deco.tiles}, badges: {...cur.badges, ...deco.badges}));
+      state = AsyncData(_bounded(cur.copyWith(posts: merged, cursor: page.nextCursor, clearCursor: page.nextCursor == null, loadingMore: false, customTiles: {...cur.customTiles, ...deco.tiles}, badges: {...cur.badges, ...deco.badges})));
     } catch (e) {
-      state = AsyncData(cur.copyWith(loadingMore: false, error: e));
+      if (ref.mounted) state = AsyncData(cur.copyWith(loadingMore: false, error: e));
     }
   }
 
@@ -812,12 +839,12 @@ class _LazyEmbedders {
   }
 }
 
-final timelineProvider = AsyncNotifierProvider.family<TimelineNotifier, TimelineState, TimelineKind>(TimelineNotifier.new);
+final timelineProvider = AsyncNotifierProvider.family<TimelineNotifier, TimelineState, TimelineKind>(TimelineNotifier.new, isAutoDispose: rasqUltraLowResource);
 
 /// アカウントを決めた TL (D-397): トレンドを出したアカウント / 選んだアカウントでトレンドを開くとき。
 /// [account] が null なら [timelineProvider] と同じく現在のアカウント。
 typedef AccountTimeline = ({String? account, TimelineKind kind});
-final accountTimelineProvider = AsyncNotifierProvider.family<TimelineNotifier, TimelineState, AccountTimeline>((a) => TimelineNotifier(a.kind, a.account));
+final accountTimelineProvider = AsyncNotifierProvider.family<TimelineNotifier, TimelineState, AccountTimeline>((a) => TimelineNotifier(a.kind, a.account), isAutoDispose: rasqUltraLowResource);
 
 /// [account] の TL。null なら現在のアカウントの TL([timelineProvider])をそのまま使う。
 AsyncNotifierProvider<TimelineNotifier, TimelineState> timelineFor(TimelineKind kind, {String? account}) => account == null ? timelineProvider(kind) : accountTimelineProvider((account: account, kind: kind));

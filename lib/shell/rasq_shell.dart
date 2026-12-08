@@ -54,20 +54,21 @@ class RasqShell extends ConsumerWidget {
     // 接続先が未設定なら何もしない。
     ref.watch(orgateBundleSyncProvider);
     // 自分の開発者鍵の指紋 (D-306) を起動時から取っておく(サイドロードの段を決める。変わってもシェルは作り直さない)。
-    ref.listen(ownDevKeyFingerprintsProvider, (_, _) {});
+    if (!rasqUltraLowResource) ref.listen(ownDevKeyFingerprintsProvider, (_, _) {});
     // SNS のアクセストークンの端末間共有 (D-319): 起動から見回りを続ける(新しい端末の承認の問い / 本体との同期)。
     ref.listen(snsShareProvider, (_, _) {});
     // タイルから登録した人に、最初のオンボーディングのあとで RASQ アカウントを聞く (D-413)。
     // 入れてから最初のログインのあと(ほかのオンボーディングが済んでから)RASQ の機能の紹介を開く (D-471)。
-    return FeatureTourListener(
-      child: RasqAccountNudgeListener(
-        child: LayoutBuilder(builder: (context, constraints) {
-          final tablet = constraints.maxWidth >= RasqSizes.tabletBreakpoint;
-          return ScrollConfiguration(behavior: const RasqPaneScrollBehavior(),
-              child: tablet ? _TabletLayout(shell: navigationShell) : _MobileLayout(shell: navigationShell));
-        }),
-      ),
+    final shell = RasqAccountNudgeListener(
+      child: LayoutBuilder(builder: (context, constraints) {
+        final tablet = usesTabletShell(constraints.maxWidth);
+        return ScrollConfiguration(
+          behavior: const RasqPaneScrollBehavior(),
+          child: tablet ? _TabletLayout(shell: navigationShell) : _MobileLayout(shell: navigationShell),
+        );
+      }),
     );
+    return rasqUltraLowResource ? shell : FeatureTourListener(child: shell);
   }
 
   static void openSidebar(BuildContext context, WidgetRef ref) {
@@ -118,7 +119,7 @@ class _MobileLayout extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     // 幅の広い画面で足したカラム (D-472) が開いたまま狭くなったら、全画面に重ねて出す(中身はそのまま移す)。
-    final extra = ref.watch(extraColumnProvider);
+    final extra = rasqUltraLowResource ? null : ref.watch(extraColumnProvider);
     // ヘッダーをしまっている間は下のタブの行もしまう (D-625、狭い画面だけ)。戻すのはヘッダーと同じ、左上に浮かべたアイコン。
     final footerHidden = extra == null && headerCollapsedOn(ref, RasqNavTab.values[shell.currentIndex]);
     return Scaffold(

@@ -21,7 +21,7 @@ bool _inSettings(String path) => path == Routes.settings || path.startsWith('${R
 /// 幅が広くレールを表示する場合や、フッターのないアプリ直下ページでは持ち上げない。
 /// 高さ段階の実測(コンポーザーの「全部ピッタリ」計算)も同じ値を使う。
 double fowDockInsetOf(BuildContext ctx, GoRouter router) {
-  if (MediaQuery.sizeOf(ctx).width >= RasqSizes.tabletBreakpoint) return 0;
+  if (usesTabletShell(MediaQuery.sizeOf(ctx).width)) return 0;
   final config = router.routerDelegate.currentConfiguration;
   final loc = config.uri.path;
   final inSettings = _inSettings(visibleLocationOf(config));
@@ -39,7 +39,7 @@ double fowTopInsetOf(BuildContext ctx) => MediaQuery.paddingOf(ctx).top + RasqSi
 /// RAi の入力タイルのカラム移動 (D-233) も同じスロットを使う。幅はシェルと同じ [splitColumns] (D-320)。
 List<FowColumnSlot> fowColumnSlotsOf(BuildContext ctx, {required bool thirdColumnOccupied, required ColumnLayout layout}) {
   final total = MediaQuery.sizeOf(ctx).width;
-  if (total < RasqSizes.tabletBreakpoint) return const <FowColumnSlot>[];
+  if (!usesTabletShell(total)) return const <FowColumnSlot>[];
   final content = total - rasqNavRailWidth;
   final split = splitColumns(content, layout);
   final col2W = thirdColumnOccupied ? split.small : split.large;
@@ -101,7 +101,7 @@ class AppOverlayRoot extends ConsumerWidget {
         columnThemes.values.where((e) => e.column == column).lastOrNull?.data;
     host = FowPanelSkin(color: fowSkin.color, decorate: fowSkin.decorate, theme: fowSkin.theme, columnTheme: columnThemes.isEmpty ? null : columnTheme, child: host);
     // 何も開いていないときに画面の共有を始めたら、使い道を選ぶ窓 (2026-11-23)。
-    host = ScreenShareChooserHost(child: host);
+    if (!rasqUltraLowResource) host = ScreenShareChooserHost(child: host);
     return OverlayScope(
       manager: manager,
       child: CallbackShortcuts(
@@ -119,6 +119,6 @@ class AppOverlayRoot extends ConsumerWidget {
 /// 壁付けピンの幅 = 小型カラムの幅 (D-320)。840px 未満はこれまでの検索ホーム幅。
 double _pinnedWidth(BuildContext context, ColumnLayout layout) {
   final total = MediaQuery.sizeOf(context).width;
-  if (total < RasqSizes.tabletBreakpoint) return kSearchHomeColumnWidth;
+  if (!usesTabletShell(total)) return kSearchHomeColumnWidth;
   return splitColumns(total - rasqNavRailWidth, layout).small;
 }

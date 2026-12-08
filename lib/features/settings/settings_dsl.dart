@@ -359,6 +359,8 @@ class SettingsDslScreen extends ConsumerWidget {
     // チャイルドセーフ (D-307): 見守り中の「プライバシーとセーフモード」は読むだけ(閲覧注意のメディアは必ず隠す)。
     final childLocked = area == 'sns.safety' && ref.watch(childGateProvider).supervised;
     if (childLocked) values = {...values, 'sensitiveMedia': 'hide'};
+    final lockedLowResource = rasqUltraLowResource && area == lowResourceArea;
+    if (lockedLowResource) values = {...values, lowResourceKey: true};
     // 疑似 instanceScope: ホスト自身の静的ページ(プラグイン非経由)。
     final l = context.l10n;
     final permissions = <String, ({String scope, String title, String? detail})>{};
@@ -382,7 +384,12 @@ class SettingsDslScreen extends ConsumerWidget {
       permissions[key] = (scope: scope, title: title, detail: detail is String ? detail : null);
       return RrlNode(t: node.t, k: key, p: {...node.p, 'title': title}, on: const {'tap': 'permission.detail'});
     }
-    final root = area == 'sns.security' ? withPermissionDetails(s.root) : s.root;
+    RrlNode lockLowResourceSwitch(RrlNode node) => node.k == lowResourceKey
+        ? node.copyWith(p: {...node.p, 'enabled': false})
+        : node.c.isEmpty ? node : node.copyWith(c: node.c.map(lockLowResourceSwitch).toList());
+    final root = lockedLowResource
+        ? lockLowResourceSwitch(s.root)
+        : area == 'sns.security' ? withPermissionDetails(s.root) : s.root;
     final instanceScope = 'rasq.host.settings:-:0:$area';
     final host = RrlHost(
       instanceScope: instanceScope,
@@ -398,7 +405,7 @@ class SettingsDslScreen extends ConsumerWidget {
         final key = nodeId.startsWith('$instanceScope:') ? nodeId.substring(instanceScope.length + 1) : nodeId.split(':').last;
         // 値: 設定タイルの change は payload.value、文字の欄(Input)の submit は payload.text (D-482)。
         final value = payload.containsKey('value') ? payload['value'] : payload['text'];
-        if (childLocked && fn == 'settings.set') return;
+        if ((childLocked || (lockedLowResource && key == lowResourceKey)) && fn == 'settings.set') return;
         switch (fn) {
           case 'permission.detail':
             final permission = permissions[key];

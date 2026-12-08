@@ -11,6 +11,7 @@ import '../features/relational/relational_event_screen.dart';
 import '../features/trend/trend_screen.dart';
 import '../features/users/follows_screen.dart';
 import '../features/users/user_page_screen.dart';
+import '../shell/nav.dart' show usesTabletShell;
 import '../shell/third_column.dart';
 import '../backend/rasq_account_page_api.dart';
 import 'router.dart';
@@ -219,7 +220,7 @@ int? overTabPagesToClose(RouteMatchList config) {
 /// 狭い画面・タブまで戻れない(設定などの上)なら false(呼び出し側が今までどおり全画面で開く)。
 /// [open] には入れ物と、戻ったタブの場所の頭(`/home` など)を渡す。
 bool openOverFullScreen(BuildContext context, void Function(ProviderContainer container, String tabBase) open) {
-  if (MediaQuery.sizeOf(context).width < 840) return false;
+  if (!usesTabletShell(MediaQuery.sizeOf(context).width)) return false;
   final router = GoRouter.of(context);
   final config = router.routerDelegate.currentConfiguration;
   final close = overTabPagesToClose(config);

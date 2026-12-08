@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource;
 import 'package:rasq_plugin_api/rasq_plugin_api.dart' show devSnsBaseFor;
 
 import '../features/demo/demo_backend.dart';
@@ -52,5 +53,5 @@ class _RasqAppHostState extends ConsumerState<RasqAppHost> {
 
   @override
   Widget build(BuildContext context) =>
-      _demo ?? RecordingLaunch(start: _startDemo, child: const RasqApp());
+      rasqUltraLowResource ? const RasqApp() : _demo ?? RecordingLaunch(start: _startDemo, child: const RasqApp());
 }

@@ -65,7 +65,7 @@ class _RasqAppState extends ConsumerState<RasqApp> {
       // Central の受信箱 (D-309): 起動 / アプリへ戻ったとき / ログインの変化で 1 回ずつ読み、`child_safe` などを受け手へ。
       ref.watch(centralInboxProvider);
       // プラグインのアップデート (D-356): 起動後に 1 回、設定どおりに。
-      ref.watch(pluginAutoUpdateProvider);
+      if (!rasqUltraLowResource) ref.watch(pluginAutoUpdateProvider);
       // テスト用の接続先 (D-360): 設定を SNS の接続先の差し替えに反映。
       ref.watch(testEndpointsSyncProvider);
       // 端末の通知のタップ (D-415): 画面の読み取りの通知 → 探す画面で 3 秒読み取る。
@@ -77,9 +77,9 @@ class _RasqAppState extends ConsumerState<RasqApp> {
       // ほかのアプリからの共有 (D-698)。
       ref.watch(shareInProvider);
       // タイムラインのアルゴリズム改良 (D-363): 同意しているあいだ束 / RAi のやりとりを集めて送る(状態の変化でアプリは建て直さない)。
-      ref.listen(contributionProvider, (_, _) {});
+      if (!rasqUltraLowResource) ref.listen(contributionProvider, (_, _) {});
       // RASQ の機能の紹介 (D-471): 起動したときに「入れて最初の起動か」を見て、端末の印を立てておく(ログインより前に)。
-      ref.listen(featureTourProvider, (_, _) {});
+      if (!rasqUltraLowResource) ref.listen(featureTourProvider, (_, _) {});
       // 同意待ちの RASQ アカウント (D-371 / S-053): いまの版の利用規約を承諾していなければ、1 度だけ承諾のシート。
       ref.listen(orgateAccountProvider, (_, next) => _termsPrompt.onAccount(ref, next.value));
     }
@@ -90,7 +90,7 @@ class _RasqAppState extends ConsumerState<RasqApp> {
     if (!recording) ref.watch(localeSyncProvider);
     final developerMode = ref.watch(developerModeProvider);
     final mode = ref.watch(themeModeProvider);
-    final skin = ref.watch(activeSkinProvider);
+    final skin = rasqUltraLowResource ? null : ref.watch(activeSkinProvider);
     // DSL 設定の実適用 (D-031): 表示サイズ / モーション抑制。
     // reduceMotion は MediaQuery.disableAnimations に流す — MFM の
     // spin/rainbow 等は既にこれを見て静止画に縮退する。

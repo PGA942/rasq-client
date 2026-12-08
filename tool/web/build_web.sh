@@ -12,6 +12,7 @@
 # - 作ったあと、大きいテキストと wasm(.js / .mjs / .wasm / .json / .otf / .ttf など 1 KiB 以上)の隣に、前もって圧縮した
 #   `.gz`(と brotli があれば `.br`)を置く (D-860)。Central は Accept-Encoding が受ければそちらを返す(rasq-central S-151)。
 #   main.dart.js は 20 MB 近くあり、圧縮なしでは iPad の Safari が読み込み終える前に落ちることがあった。PRECOMPRESS=0 で作らない。
+# - このブランチは RASQ_ULTRA_LOW_RESOURCE=true (既定) で極低リソース版を作る。通常版は false を渡す。
 # - 開発用の http の Central を指すときは、ブラウザの安全なコンテキストの制限(localStorage へ逃がす保存、D-295)に注意。
 set -euo pipefail
 
@@ -22,6 +23,11 @@ case "$BASE_HREF" in
   *) echo "BASE_HREF は / で始まり / で終わる形に(今: $BASE_HREF)" >&2; exit 1 ;;
 esac
 
+ultra_low_resource="${RASQ_ULTRA_LOW_RESOURCE:-true}"
+case "$ultra_low_resource" in
+  true | false) ;;
+  *) echo "RASQ_ULTRA_LOW_RESOURCE は true または false を指定してください" >&2; exit 1 ;;
+esac
 defines=()
 for k in RASQ_CENTRAL_URL ORGATE_BASE_URL RASQ_WEB_APP_URL RASQ_ML_BASE_URL RASQ_ADSENSE_CLIENT RASQ_ADSENSE_SLOT; do
   v="${!k:-}"
@@ -29,7 +35,13 @@ for k in RASQ_CENTRAL_URL ORGATE_BASE_URL RASQ_WEB_APP_URL RASQ_ML_BASE_URL RASQ
 done
 
 cd "$HERE"
-flutter build web --release --base-href "$BASE_HREF" ${defines[@]+"${defines[@]}"} "$@"
+flutter build web --release --base-href "$BASE_HREF" ${defines[@]+"${defines[@]}"} "$@" "--dart-define=RASQ_ULTRA_LOW_RESOURCE=$ultra_low_resource"
+
+if [ "$ultra_low_resource" = true ]; then
+  # RAi 3D 用のスクリプトをブラウザが起動時に読まないようにする。
+  sed '/<script src="vendor\/flutter_angle\/gles_bindings.js"><\/script>/d' build/web/index.html > build/web/index.html.tmp
+  mv build/web/index.html.tmp build/web/index.html
+fi
 
 if [ "${PRECOMPRESS:-1}" != 0 ]; then
   has_brotli=0

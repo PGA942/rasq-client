@@ -172,8 +172,8 @@ web:
     - export CHROME_EXECUTABLE=/usr/bin/google-chrome
   script:
     - flutter pub get
-    - flutter build web --no-tree-shake-icons
-    - flutter test --platform chrome test/web
+    - BASE_HREF=/ PRECOMPRESS=0 tool/web/build_web.sh --no-tree-shake-icons
+    - flutter test --platform chrome --dart-define=RASQ_ULTRA_LOW_RESOURCE=true test/web
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH

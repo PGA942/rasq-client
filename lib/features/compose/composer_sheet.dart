@@ -2920,7 +2920,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                               onRemove: () => setState(() => _files.remove(a)),
                               onToggleSensitive: () => setState(() => a.sensitive = !a.sensitive),
                               // プラグインで加工 (D-167): スロット `composer.media` の登録があるときだけ。
-                              onEdit: () => _editAttachment(a),
+                              onEdit: rasqUltraLowResource ? null : () => _editAttachment(a),
                             ),
                     );
                     return reorderDragListener(key: ObjectKey(a), index: i, child: tile);

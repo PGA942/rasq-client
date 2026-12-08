@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
-import 'package:rasq_design/rasq_design.dart' show registerRasqBrandLicenses;
+import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource, registerRasqBrandLicenses;
 import 'package:sns_misskey/sns_misskey.dart';
 
 import 'app/app_host.dart';
@@ -10,6 +10,7 @@ import 'app/error_journal.dart';
 import 'app/share_in.dart' show installShareInListener;
 import 'backend/oauth_return.dart' show installOAuthReturnListener;
 import 'features/onboarding/onboarding_demo_art.dart' show registerOnboardingDemoArtLicense;
+import 'features/settings/low_resource_mode.dart';
 import 'features/settings/nsfw_check.dart' show registerNsfwModelLicense;
 import 'features/post/open_link.dart' show captureOpenLinkFragment;
 import 'features/settings/email_link_screen.dart' show captureEmailLinkFragment;
@@ -34,6 +35,7 @@ Future<void> main() async {
   captureEmailLinkFragment();
   usePathUrlStrategy();
   if (kDebugMode && _probeHost.isNotEmpty) await _probe(_probeHost);
+  if (rasqUltraLowResource) applyLowResourceImageCache(true);
   await prepareDeviceRuntime();
   // 落書きの zstd の SVG(契約 v0.23、D-472)を RRL の Image / 編集画面で読めるように。
   installSvgzDecoder();

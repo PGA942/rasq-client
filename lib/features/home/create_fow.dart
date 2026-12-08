@@ -232,6 +232,10 @@ Future<void> runCreateAction(BuildContext context, WidgetRef ref, String id, {St
     case 'astell':
       await openAstellCreateFow(context, ref);
     case 'swing':
+      if (rasqUltraLowResource) {
+        await ref.read(routerProvider).push<void>(Routes.swingNew);
+        return;
+      }
       // 作る画面 (D-410)。幅の広い画面では、押したカラム(ホーム / 第3カラム)を置き換えて開く (D-413)。
       await openSwingComposer(context);
   }

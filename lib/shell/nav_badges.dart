@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource;
 
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../features/dm/dm_providers.dart' show dmRoomsProvider;
@@ -56,7 +57,7 @@ class RasqNavBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final badge = blocked ? null : ref.watch(navBadgeProvider(tab));
+    final badge = blocked || rasqUltraLowResource ? null : ref.watch(navBadgeProvider(tab));
     if (badge == null) return child;
     final scheme = Theme.of(context).colorScheme;
     return Semantics(

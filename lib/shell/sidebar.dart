@@ -188,7 +188,7 @@ class RasqSidebar extends ConsumerWidget {
                 RasqListTile(title: context.l10n.shellSidebarAllSettings, leading: const Icon(Icons.settings_outlined), chevron: false, onTap: () => go(Routes.settings)),
                 RasqListTile(title: context.l10n.shellSidebarHelp, leading: const Icon(Icons.help_outline), chevron: false, onTap: () {}),
                 // RAi ホーム (D-179): サイドメニューの下部。
-                RasqListTile(key: const ValueKey('sidebar.rai'), title: 'RAi', leading: Container(
+                if (!rasqUltraLowResource) RasqListTile(key: const ValueKey('sidebar.rai'), title: 'RAi', leading: Container(
                   width: 28,
                   height: 28,
                   padding: const EdgeInsets.all(2),

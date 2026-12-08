@@ -30,7 +30,16 @@ ImageProvider rasqMediaImage(BuildContext context, Uri url, {double? decodeWidth
   } else {
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0;
     int? px(double? v) => v == null || !v.isFinite || v <= 0 ? null : (v * dpr).ceil();
-    sized = ResizeImage.resizeIfNeeded(px(decodeWidth), px(decodeHeight), image);
+    if (rasqUltraLowResource && decodeWidth != null && decodeHeight != null) {
+      sized = ResizeImage(
+        image,
+        width: px(decodeWidth)?.clamp(1, 960),
+        height: px(decodeHeight)?.clamp(1, 960),
+        policy: ResizeImagePolicy.fit,
+      );
+    } else {
+      sized = ResizeImage.resizeIfNeeded(px(decodeWidth), px(decodeHeight), image);
+    }
   }
   return low ? RasqStillImage(sized) : sized;
 }

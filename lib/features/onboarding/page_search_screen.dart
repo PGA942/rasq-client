@@ -34,6 +34,7 @@ import 'web_snapshot.dart';
 typedef PageRegionImageEditor = Future<Uint8List?> Function(BuildContext context, Uint8List png);
 
 final pageRegionImageEditorProvider = Provider<PageRegionImageEditor>((ref) => (context, png) async {
+      if (rasqUltraLowResource) return null;
       final r = await Navigator.of(context).push<MediaEditResult>(MaterialPageRoute(
         fullscreenDialog: true,
         builder: (_) => ProMediaEditorScreen(args: ProMediaEditorArgs(bytes: png, name: 'region.png', mimeType: 'image/png')),
