@@ -4,6 +4,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+/// Web 専用の配布プロファイル。コンパイル時に分岐し、未使用の機能をビルドから落とせる。
+const rasqUltraLowResource = kIsWeb && bool.fromEnvironment('RASQ_ULTRA_LOW_RESOURCE');
+
 /// 低リソースモード (rasq-client D-827 / D-829)。アプリが一番上に置き、画像を出す部品([rasqMediaImage])が読む。
 /// 切り替えると、読んでいる部品は作り直される(見えている画像も次の組み立てで縮んだ / 止まった絵に替わる)。
 class RasqLowResourceScope extends InheritedWidget {

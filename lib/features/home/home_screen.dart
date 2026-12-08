@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_runtime/plugin_runtime.dart' show CustomTimelineSpec, WasmSnsSession;
@@ -57,10 +58,10 @@ class HomeScreen extends ConsumerWidget {
     final me = bundle ? ref.watch(rasqAccountProvider) : ref.watch(currentUserProvider);
     final session = ref.watch(currentSnsSessionProvider);
     // カスタム TL (M5e / D-080): TL プラグインの宣言をタブに足す。
-    final customs = ref.watch(customTimelinesProvider).value ?? const <CustomTimelineSpec>[];
+    final customs = rasqUltraLowResource ? const <CustomTimelineSpec>[] : ref.watch(customTimelinesProvider).value ?? const <CustomTimelineSpec>[];
     // ノードTLタブ (D-101): ノードエディタの「+」で作ったタブ。総合表示では
     // **全アカウント分を集合表示** (D-108、… メニューの設定でオフにできる)。
-    final nodeTabs = ref.watch(nodeTabsProvider);
+    final nodeTabs = rasqUltraLowResource ? const <NodeTab>[] : ref.watch(nodeTabsProvider);
     // チャイルドセーフ (D-307): 見守りの時間は、全アカウントのグローバル TL を 1 本に合流した TL だけ
     // (フォロー中 / AsTell もここへ畳む)。AsTell を止めていればヘッダーの AsTell も出さない。
     final gate = ref.watch(childGateProvider);
@@ -69,19 +70,22 @@ class HomeScreen extends ConsumerWidget {
     final order = ref.watch(tlTabOrderProvider);
     // 一時的にしまった TL (2026-11-26) はタブに出さない。
     final hidden = ref.watch(hiddenTimelinesProvider);
-    final kinds = window
+    final visibleKinds = window
         ? [childSafeWindowKind]
         : withoutHidden(applyTlTabOrder(
             bundle
                 ? [
                     TimelineKind.bundle,
-                    TimelineKind.relational,
-                    if (ref.watch(bundleNodeTabsVisibleProvider))
+                    if (!rasqUltraLowResource) TimelineKind.relational,
+                    if (!rasqUltraLowResource && ref.watch(bundleNodeTabsVisibleProvider))
                       for (final (_, t) in ref.watch(allNodeTabsProvider)) TimelineKind(t.id, t.label),
                   ]
                 : _tabKinds(session, customs, nodeTabs),
             (k) => 'tl.${k.id}',
             order), (k) => k.id, hidden);
+    final kinds = rasqUltraLowResource && visibleKinds.isEmpty
+        ? [bundle ? TimelineKind.bundle : session?.timelines.firstOrNull ?? TimelineKind.home]
+        : visibleKinds;
     // `↓{タイムライン名}` (D-338): 選んでいるタブをもう一度押すと、タイムライン一時変更 FOW。関連(ルールベースの別の画面)と
     // 見守りの時間の TL は構成を持たないので出さない。一時変更中 / 探している TL はタブの名前の右肩に点。
     final temporary = ref.watch(tlTemporaryConfigsProvider);
@@ -96,7 +100,7 @@ class HomeScreen extends ConsumerWidget {
         ),
     ];
     final layout = ref.watch(settingsAreaProvider(columnLayoutArea)).value;
-    final deck = !window && layout?['timelineDeck'] == true && kinds.length > 1;
+    final deck = !rasqUltraLowResource && !window && layout?['timelineDeck'] == true && kinds.length > 1;
     final width = validColumnPx(layout?['timelineWidth']);
     Widget timeline(TimelineKind k) => k == TimelineKind.relational
         ? const RelationalTimelineView(key: ValueKey('tl.view.relational'))
@@ -121,7 +125,7 @@ class HomeScreen extends ConsumerWidget {
                 me: me,
                 onAvatarTap: openSidebar,
                 // Tell タイル (D-238、設定 `astell.tiles`): 出す / 出さないと並べる数。
-                vcWidget: HomeHeaderStrip(astell: astellInHeader, max: ((settingValue(ref, 'astell.tiles', 'headerMax', 4) as num).round()).clamp(1, 8)),
+                vcWidget: rasqUltraLowResource ? null : HomeHeaderStrip(astell: astellInHeader, max: ((settingValue(ref, 'astell.tiles', 'headerMax', 4) as num).round()).clamp(1, 8)),
                 trailingIcon: Icons.keyboard_arrow_up,
                 trailingTooltip: context.l10n.homeHeaderCollapse,
                 trailingKey: const ValueKey('home.header.collapse'),
@@ -151,7 +155,7 @@ class HomeScreen extends ConsumerWidget {
               // タイムライン設定 (D-090/D-121): 簡略版のカスタマイズ画面へ
               // (SNSタイムライン + アルゴリズムのコンポーネント積み。
               // 自由形ノードキャンバスは一旦無効化)。
-              if (!window) Builder(builder: (ctx) {
+              if (!rasqUltraLowResource && !window) Builder(builder: (ctx) {
                 return RasqIconButton(
                   icon: Icons.settings,
                   size: 20,
@@ -188,7 +192,7 @@ class HomeScreen extends ConsumerWidget {
                 key: const ValueKey('home.header.floating'),
                 me: me,
                 // D-410: しまっている間は、アイコンを押すとヘッダーを戻す(↓ は無くした)。
-                arrivals: HomeHeaderArrivals(astell: astellInHeader),
+                arrivals: rasqUltraLowResource ? null : HomeHeaderArrivals(astell: astellInHeader),
                 onExpand: () => setHomeHeaderCollapsed(ref, false),
               ),
             ),
@@ -202,14 +206,14 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  static bool _hasTempFow(TimelineKind k) => k != TimelineKind.relational && k != childSafeWindowKind;
+  static bool _hasTempFow(TimelineKind k) => !rasqUltraLowResource && k != TimelineKind.relational && k != childSafeWindowKind;
 
   static List<TimelineKind> _tabKinds(SnsSession? session, List<CustomTimelineSpec> customs, List<NodeTab> nodeTabs) {
     final supported = session?.timelines ?? const [TimelineKind.home];
     final out = <TimelineKind>[];
     if (supported.contains(TimelineKind.social)) out.add(TimelineKind.social);
     if (supported.contains(TimelineKind.home)) out.add(TimelineKind.home);
-    out.add(TimelineKind.relational);
+    if (!rasqUltraLowResource) out.add(TimelineKind.relational);
     for (final k in supported) {
       if (!out.contains(k)) out.add(k);
     }
@@ -438,7 +442,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
     _scroll = RememberedScrollController(memory: memory, id: () => _memoryId, anchor: () => _baseKey);
     _ownSeq = ref.read(ownPostsProvider)?.seq ?? 0;
     _scroll.addListener(() {
-      if (_scroll.position.extentAfter < 600) ref.read(timelineProvider(widget.kind).notifier).loadMore();
+      if (!rasqUltraLowResource && _scroll.position.extentAfter < 600) ref.read(timelineProvider(widget.kind).notifier).loadMore();
       // いちばん上まで送ったら、「新しい投稿」は消す (D-506)。
       if (_pill.showing && _atTop) _pill.hide();
     });
@@ -505,7 +509,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
     super.build(context);
     final visible = TickerMode.valuesOf(context).enabled;
     // 隠れていたタブが見えた (D-508): しばらく取っていなければ上に足す(隠れている間は読み直さない)。
-    if (visible && !_visible) {
+    if (!rasqUltraLowResource && visible && !_visible) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) ref.read(timelineProvider(widget.kind).notifier).refreshIfStale();
       });
@@ -532,7 +536,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
     final notifier = ref.read(timelineProvider(widget.kind).notifier);
     final actions = session?.actions ?? const <ActionDescriptor>[];
     // 上下の「投稿を読み込む」(D-298)。電話のアプリは既定で出さない(引っ張って更新 / スクロールで続きを読む。D-316)。
-    final edgeTiles = ref.watch(timelineEdgeTilesProvider);
+    final edgeTiles = rasqUltraLowResource || ref.watch(timelineEdgeTilesProvider);
     // タイムライン本体から探す (D-341): TL は絞らず、一時変更 FOW の ↑↓ で合う投稿へ飛ぶ。
     ref.listen(timelineSearchNavProvider, (prev, next) {
       if (next == null || next.timelineId != widget.kind.id || next.seq == prev?.seq) return;
@@ -542,7 +546,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
 
     // 画面の並び (D-442): 構成の「SNSタイムライン」の順に、セクション / ブロックと本体の TL(表示モード D-439)。
     final scope = 'tl.${widget.kind.id}';
-    final view = ref.watch(tlViewConfigProvider(scope));
+    final view = rasqUltraLowResource ? null : ref.watch(tlViewConfigProvider(scope));
     final layout = tlPageLayout(view);
     final sections = TlBlocks(key: ValueKey('tl.blocks.before.$scope'), nodes: layout.before);
     final after = TlBlocks(key: ValueKey('tl.blocks.after.$scope'), nodes: layout.after);
@@ -598,7 +602,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
         // 投稿の間の広告 (D-433、AdMob): もとの投稿の並びに [timelineAdEvery] 件ごと。危ない投稿(CW / センシティブ)の隣には置かない
         // ([adGaps] / [postAdSafe]、Swing と同じ決まり)。設定「リソースと広告」で消せる。子のアカウントと、出せない端末では出ない。
         // D-438: 置き場所と中身(Misskey のサーバーの広告と交互)は TL 系で共通 ([timelineAdGaps] / [TimelineAdSlot])。
-        final adGapsSet = timelineAdGaps(ref, base);
+        final adGapsSet = rasqUltraLowResource ? const <int>{} : timelineAdGaps(ref, base);
         final adOrdinal = {for (final (n, g) in (adGapsSet.toList()..sort()).indexed) g: n};
         Widget row(Post p) => TimelineSearchRow(
               key: ValueKey('tl.row.${p.key}'),
@@ -610,6 +614,7 @@ class _TimelineViewState extends ConsumerState<_TimelineView> with AutomaticKeep
           onRefresh: refresh,
           child: RasqSlideBar(controller: _scroll, child: CustomScrollView(
             controller: _scroll,
+            scrollCacheExtent: rasqUltraLowResource ? const ScrollCacheExtent.pixels(0) : null,
             center: _centerKey,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
@@ -756,6 +761,7 @@ class _TimelineEdgeTileState extends State<TimelineEdgeTile> {
   @override
   void initState() {
     super.initState();
+    if (rasqUltraLowResource) return;
     widget.scroll.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
@@ -763,7 +769,7 @@ class _TimelineEdgeTileState extends State<TimelineEdgeTile> {
   @override
   void didUpdateWidget(TimelineEdgeTile old) {
     super.didUpdateWidget(old);
-    if (old.scroll != widget.scroll) {
+    if (!rasqUltraLowResource && old.scroll != widget.scroll) {
       old.scroll.removeListener(_onScroll);
       widget.scroll.addListener(_onScroll);
     }

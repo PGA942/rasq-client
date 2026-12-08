@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rasq_design/rasq_design.dart' show RasqSizes, rasqUltraLowResource;
 
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../l10n/l10n.dart';
@@ -8,6 +9,8 @@ import '../session/session_providers.dart' show sessionsProvider;
 /// カラム幅と FOW の表示位置を計算するときも、ナビゲーションの実寸を使う。
 const rasqNavRailWidth = 72.0;
 const rasqNavFooterBorder = 1.2;
+
+bool usesTabletShell(double width) => !rasqUltraLowResource && width >= RasqSizes.tabletBreakpoint;
 
 final settingsNavigationVisibleProvider = Provider<bool>((ref) =>
     !ref.watch(childGateProvider).locked &&

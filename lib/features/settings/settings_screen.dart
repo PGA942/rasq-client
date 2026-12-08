@@ -72,6 +72,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _onQuery() {
     setState(() {});
     // 操作リファレンスは埋め込みを使うので、打ち終わるのを少し待つ。
+    if (rasqUltraLowResource) return;
     _opsTimer?.cancel();
     final q = _query.text.trim();
     if (q.isEmpty) {
@@ -178,7 +179,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   }
                 },
               ),
-            if (_ops.isNotEmpty) ...[
+            if (!rasqUltraLowResource && _ops.isNotEmpty) ...[
               RasqSectionHeader(title: l.settingsHomeSearchOperations),
               for (final o in _ops)
                 RasqListTile(
@@ -234,7 +235,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         RasqListTile(title: l.settingsSectionsAstellTitle, onTap: () => _openRoute('/settings/section/astell')),
         RasqListTile(title: l.settingsSectionsRelationalTitle, onTap: () => _openRoute('/settings/section/relational')),
         RasqListTile(title: l.settingsSectionsTrendTitle, onTap: () => _openRoute('/settings/section/trend')),
-        RasqListTile(title: l.settingsSectionsRaiTitle, onTap: () => _openRoute('/settings/section/rai')),
+        if (!rasqUltraLowResource) RasqListTile(title: l.settingsSectionsRaiTitle, onTap: () => _openRoute('/settings/section/rai')),
         RasqListTile(title: l.settingsSectionsNotificationsTitle, onTap: () => _openRoute('/settings/section/notifications')),
         RasqListTile(title: l.settingsSectionsAboutTitle, onTap: () => _openRoute('/settings/section/about')),
         RasqListTile(title: l.settingsSectionsSnsMuteBlockTitle, onTap: () => context.pushMuteBlock()),
@@ -293,7 +294,7 @@ class SettingsNavigationShell extends ConsumerWidget {
     return ScrollConfiguration(
       behavior: const RasqPaneScrollBehavior(),
       child: LayoutBuilder(builder: (context, constraints) {
-        final wide = constraints.maxWidth >= RasqSizes.tabletBreakpoint;
+        final wide = usesTabletShell(constraints.maxWidth);
         final navigation = _SettingsPaneLayout(wide: wide, child: child);
         if (!wide) {
           return Scaffold(

@@ -40,6 +40,21 @@ RASQ_CENTRAL_URL=https://central.example ORGATE_BASE_URL=https://orgate.example 
 # → build/web を Central の CENTRAL_WEB_APP_DIR に置く(rasq-central docs/API.md 4c')
 ```
 
+### 極低リソース版 (iPad・スマートフォン向け、D-875)
+
+本番に配る Web 版は、通常版に極低リソース版を `tiny/` として同梱して作ります(ビルドは 2 回)。
+
+```sh
+RASQ_WEB_TINY=1 BASE_HREF=/ RASQ_CENTRAL_URL=… ORGATE_BASE_URL=… RASQ_WEB_APP_URL=… tool/web/build_web.sh
+```
+
+どちらを読むかは、読み込みの段(`web/flutter_bootstrap.js`)が開いた端末で決めます。iPhone / iPad / Android は極低リソース版、ほかは通常版です。ホストも画面の場所(`/home` など)も同じなので、ログインと保存は共有されます。`?build=tiny` / `?build=full` を付けて開くとそのブラウザで覚え、`?build=auto` で端末任せに戻ります。極低リソース版だけを比べる用に作るときは `RASQ_ULTRA_LOW_RESOURCE=true` を付けます(`RASQ_WEB_TINY` なしで)。
+
+- 画面は単一カラムで表示し、別のナビゲーションタブへ移ると前のタブの画面を破棄します。
+- ホームのタイムラインは一度に最大 60 件まで保持します。新着の更新と古い投稿の読み込みは手動です。関連 TL、ノードで構成した TL、ホームの Swing / AsTell のプレビュー、未読バッジは省きます。
+- 投稿の添付はボタンから開きます。画像ビューアーはサムネイルを優先します。Flutter の画像キャッシュは 8 MiB / 48 件で、動画・音声は手動再生です。この上限はブラウザ全体の使用メモリとは別です。
+- RAi、ブラウザ内の埋め込みモデル、画像・動画エディター、Swing の作成、着せ替えの適用、プラグインの自動更新を省きます。SNS のログイン、閲覧、投稿、通知、DM、既存のセーフモードは利用できます。
+
 プラグインのサイドロード(「WASMプラグイン試験 (dev)」から読み込む / スロットに登録する)は、**自分の開発者鍵で署名した
 `.rasqpkg`(`rasq build` が隣に `.sig.json` を出す)とアプリ同梱のものだけフル機能**、ほかは**制限モード**
 (通信 / GPU / `storage.unsafe` / interstitial・system の FOW / `composer.open`・`astell.share`・`mute.add`・`url.open` が閉、fuel は半分)。

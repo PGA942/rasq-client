@@ -12,6 +12,9 @@
 # - 作ったあと、大きいテキストと wasm(.js / .mjs / .wasm / .json / .otf / .ttf など 1 KiB 以上)の隣に、前もって圧縮した
 #   `.gz`(と brotli があれば `.br`)を置く (D-860)。Central は Accept-Encoding が受ければそちらを返す(rasq-central S-151)。
 #   main.dart.js は 20 MB 近くあり、圧縮なしでは iPad の Safari が読み込み終える前に落ちることがあった。PRECOMPRESS=0 で作らない。
+# - RASQ_WEB_TINY=1 で、通常版に極低リソース版(RASQ_ULTRA_LOW_RESOURCE、iPad / スマートフォン向け)を `tiny/` として同梱する
+#   (D-875)。どちらを読むかは flutter_bootstrap.js(web/ の雛形)が開いた端末で決める(`?build=tiny|full|auto` で選べる)。
+#   ビルドは 2 回になる。RASQ_ULTRA_LOW_RESOURCE=true だけなら、極低リソース版だけを作る(比べる用)。
 # - 開発用の http の Central を指すときは、ブラウザの安全なコンテキストの制限(localStorage へ逃がす保存、D-295)に注意。
 set -euo pipefail
 
@@ -22,6 +25,20 @@ case "$BASE_HREF" in
   *) echo "BASE_HREF は / で始まり / で終わる形に(今: $BASE_HREF)" >&2; exit 1 ;;
 esac
 
+ultra_low_resource="${RASQ_ULTRA_LOW_RESOURCE:-false}"
+case "$ultra_low_resource" in
+  true | false) ;;
+  *) echo "RASQ_ULTRA_LOW_RESOURCE は true または false を指定してください" >&2; exit 1 ;;
+esac
+with_tiny="${RASQ_WEB_TINY:-0}"
+case "$with_tiny" in
+  0 | 1) ;;
+  *) echo "RASQ_WEB_TINY は 0 または 1 を指定してください" >&2; exit 1 ;;
+esac
+if [ "$with_tiny" = 1 ] && [ "$ultra_low_resource" = true ]; then
+  echo "RASQ_WEB_TINY=1 は通常版に同梱するときに使います(RASQ_ULTRA_LOW_RESOURCE=true と一緒には使えません)" >&2
+  exit 1
+fi
 defines=()
 for k in RASQ_CENTRAL_URL ORGATE_BASE_URL RASQ_WEB_APP_URL RASQ_ML_BASE_URL RASQ_ADSENSE_CLIENT RASQ_ADSENSE_SLOT; do
   v="${!k:-}"
@@ -29,7 +46,35 @@ for k in RASQ_CENTRAL_URL ORGATE_BASE_URL RASQ_WEB_APP_URL RASQ_ML_BASE_URL RASQ
 done
 
 cd "$HERE"
-flutter build web --release --base-href "$BASE_HREF" ${defines[@]+"${defines[@]}"} "$@"
+build() { # $1 = true / false(極低リソース版か)、残りは flutter build web へ
+  local ultra="$1"
+  shift
+  flutter build web --release --base-href "$BASE_HREF" ${defines[@]+"${defines[@]}"} "--dart-define=RASQ_ULTRA_LOW_RESOURCE=$ultra" "$@"
+}
+
+# flutter_bootstrap.js の印(web/flutter_bootstrap.js の rasqBuild / rasqHasTiny)を書き換える。
+mark() { # $1 = ファイル、$2 = "full" / "tiny"、$3 = true / false
+  sed -e "s/^var rasqBuild = \"full\";/var rasqBuild = \"$2\";/" -e "s/^var rasqHasTiny = false;/var rasqHasTiny = $3;/" "$1" > "$1.tmp"
+  mv "$1.tmp" "$1"
+  grep -q "^var rasqBuild = \"$2\";" "$1" && grep -q "^var rasqHasTiny = $3;" "$1" || { echo "$1 の印を書き換えられませんでした" >&2; exit 1; }
+}
+
+if [ "$with_tiny" = 1 ]; then
+  # 先に極低リソース版を別の置き場へ(通常版のビルドは build/web を作り直すので)。
+  rm -rf build/web-tiny
+  build true --output "$HERE/build/web-tiny" "$@"
+  build false "$@"
+  # 読み込みは通常版の index.html / flutter_bootstrap.js から(極低リソース版の入口は要らない)。
+  rm -f build/web-tiny/index.html build/web-tiny/flutter_bootstrap.js
+  rm -rf build/web/tiny
+  mv build/web-tiny build/web/tiny
+  mark build/web/flutter_bootstrap.js full true
+elif [ "$ultra_low_resource" = true ]; then
+  build true "$@"
+  mark build/web/flutter_bootstrap.js tiny false
+else
+  build false "$@"
+fi
 
 if [ "${PRECOMPRESS:-1}" != 0 ]; then
   has_brotli=0

@@ -79,6 +79,7 @@ class _RasqMediaGridState extends State<RasqMediaGrid> {
   Widget build(BuildContext context) {
     final items = widget.items;
     if (items.isEmpty) return const SizedBox.shrink();
+    if (rasqUltraLowResource) return _attachmentButtons(context, items);
     final radius = BorderRadius.circular(widget.borderRadius);
 
     final visible = items.length > widget.maxVisible ? widget.maxVisible : items.length;
@@ -136,6 +137,32 @@ class _RasqMediaGridState extends State<RasqMediaGrid> {
     };
     final capped = widget.maxHeight == null ? body : ConstrainedBox(constraints: BoxConstraints(maxHeight: widget.maxHeight!), child: body);
     return ClipRRect(borderRadius: radius, child: capped);
+  }
+
+  Widget _attachmentButtons(BuildContext context, List<MediaItem> items) {
+    final onTap = widget.onTapTile;
+    if (onTap == null) return const SizedBox.shrink();
+    final l10n = context.designL10n;
+    return Wrap(
+      spacing: RasqSpacing.xs,
+      children: [
+        for (final (index, item) in items.take(widget.maxVisible).indexed)
+          if (rasqMediaAllowed(context, item.url))
+            TextButton.icon(
+              key: ValueKey('media.open.${item.id}'),
+              icon: Icon(item.sensitive ? Icons.visibility_off_outlined : Icons.attach_file),
+              label: Text(items.length == 1 ? l10n.designMediaReveal : '${l10n.designMediaReveal} ${index + 1}'),
+              onPressed: () {
+                if (item.sensitive && !(widget.revealed ?? _revealed).contains(item.id)) {
+                  if (widget.revealed == null) setState(() => _revealed.add(item.id));
+                  widget.onReveal?.call(item.id);
+                  return;
+                }
+                onTap(index);
+              },
+            ),
+      ],
+    );
   }
 }
 

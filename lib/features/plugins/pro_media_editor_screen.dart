@@ -669,6 +669,7 @@ const svgPaintTakeoverId = 'media.svg.editor';
 /// - **狭い画面**と、**カラムの外の全画面のルート**(全画面を選んだ / 全画面を指定したプラグインの Swing のビューワー `/swing`、
 ///   `/custom/page/…`)は全画面のルート。D-468: 全画面のルートはカラムの上に被さっているので、カラムに出すと編集画面がその下に隠れる。
 ({Future<SvgPaintResult?> result, VoidCallback close}) openSvgPaintEditor(BuildContext context, {required String aspect, String? svg, String? title}) {
+  if (rasqUltraLowResource) return (result: Future.value(null), close: () {});
   final args = ProMediaEditorArgs.svg(aspect: aspect, svg: svg, title: title);
   final host = context.findAncestorWidgetOfExactType<ColumnTakeoverHost>();
   if (MediaQuery.sizeOf(context).width >= RasqSizes.tabletBreakpoint && host != null && _shownInShell(context)) {

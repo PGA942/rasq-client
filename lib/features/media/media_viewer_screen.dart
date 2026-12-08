@@ -97,7 +97,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
   late final ValueNotifier<int> _page = ValueNotifier(_startPage);
 
   List<ViewerSlide> _initialSlides() {
-    final seq = widget.sequence;
+    final seq = rasqUltraLowResource ? null : widget.sequence;
     final slides = seq == null ? null : buildViewerSlides(seq.posts(), widget.post, visibleMedia: _visibleMedia);
     // 並びが無い / 開いた 1 枚が並びに無い: これまでどおり、この投稿の添付だけ。
     if (slides == null || !slides.any((x) => x.post.key == widget.post.key && x.media == widget.initialIndex)) {
@@ -121,7 +121,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
   /// 読み込み済みの最後から [viewerLoadMoreAhead] 枚以内に来たら、並びの続きを足す。TL がもう読んでいればそれを、無ければ
   /// TL の「続きを読む」を呼ぶ(メディアの無いページだけが返ってきたら、もう少し読む。3 回まで)。上の端では何もしない。
   Future<void> _maybeExtend(int i) async {
-    final seq = widget.sequence;
+    final seq = rasqUltraLowResource ? null : widget.sequence;
     if (seq == null || _extending || i < _slides.length - 1 - viewerLoadMoreAhead) return;
     if (!_slides.any((x) => x.post.key != widget.post.key) && !seq.posts().any((p) => p.key == widget.post.key)) return; // 並びに無い投稿で開いた
     if (_appendFrom(seq.posts())) return;
@@ -150,7 +150,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
   /// 動画のセッション(ページごと、D-201)。ページを離れると一時停止、開くと自動再生 (D-202)。
   final _sessions = <int, VideoSession>{};
   VideoSession _session(int i) => _sessions.putIfAbsent(i, () {
-        final s = VideoSession(_mediaAt(i), autoplay: true);
+        final s = VideoSession(_mediaAt(i), autoplay: !rasqUltraLowResource);
         // クッションの下では再生しない(開いたら [_reveal] が外す)。
         if (_gate(i) != _ViewerGate.open) s.hold = true;
         return s;
@@ -174,7 +174,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
     ref.read(mediaRevealProvider.notifier).reveal(post, m.id);
     _sessions[i]?.hold = false;
     _askOverlay(i);
-    if (i == _page.value && (m.type == MediaType.video || isAudioMedia(m))) _session(i).play();
+    if (!rasqUltraLowResource && i == _page.value && (m.type == MediaType.video || isAudioMedia(m))) _session(i).play();
     _manager?.requestRebuild();
     if (mounted) setState(() {});
   }
@@ -688,7 +688,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
   Widget _cushionPage(int i, MediaItem m, {required bool locked}) {
     final thumb = m.thumbnailUrl ?? (m.type == MediaType.image || m.type == MediaType.gif ? m.url : null);
     return Stack(key: ValueKey('viewer.cushion.${m.id}'), fit: StackFit.expand, children: [
-      if (!locked && thumb != null) RasqBlurredImage(url: thumb, fit: BoxFit.contain),
+      if (!rasqUltraLowResource && !locked && thumb != null) RasqBlurredImage(url: thumb, fit: BoxFit.contain),
       Positioned.fill(child: RasqSensitiveCushion(large: true, onReveal: locked ? null : () => _reveal(i))),
     ]);
   }
@@ -699,6 +699,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
   }
 
   void _askOverlay(int i) {
+    if (rasqUltraLowResource) return;
     if (i < 0 || i >= _slides.length) return;
     // クッションの下の 1 枚はプラグインへ渡さない(開いたら渡す、D-510)。
     if (_gate(i) != _ViewerGate.open) return;
@@ -783,7 +784,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
                       _askOverlay(i);
                       final m = _mediaAt(i);
                       // 動画と音声は開くと自動再生 (D-326)。クッションの下では押すまで再生しない (D-510)。
-                      if ((m.type == MediaType.video || isAudioMedia(m)) && _gate(i) == _ViewerGate.open) _session(i).play();
+                      if (!rasqUltraLowResource && (m.type == MediaType.video || isAudioMedia(m)) && _gate(i) == _ViewerGate.open) _session(i).play();
                       // 読み込み済みの端に近づいたら続きを (D-565)。
                       unawaited(_maybeExtend(i));
                     },
@@ -819,7 +820,14 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
                                   : m.type == MediaType.video
                                       // 動画 (D-200 → D-201): 面はタップで再生 / 一時停止。操作は下側の FOW。
                                       ? RasqVideoView(key: ValueKey('viewer.video.${m.id}'), session: _session(i), tapToggles: false)
-                                      : _overlays.wrap(i, Image.network(webHtmlElementStrategy: rasqWebImageStrategy, m.url.toString(), fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.white, size: 48))),
+                                      : rasqUltraLowResource
+                                          ? Image(
+                                              image: rasqMediaImage(context, m.thumbnailUrl ?? m.url, decodeWidth: 480, decodeHeight: 480),
+                                              semanticLabel: m.alt,
+                                              fit: BoxFit.contain,
+                                              errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.white, size: 48),
+                                            )
+                                          : _overlays.wrap(i, Image.network(webHtmlElementStrategy: rasqWebImageStrategy, m.url.toString(), fit: BoxFit.contain, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: Colors.white, size: 48))),
                         ),
                       ));
                     },

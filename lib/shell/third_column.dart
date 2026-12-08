@@ -100,7 +100,7 @@ bool openPageInPanes(
   Object? extra,
   required WidgetBuilder builder,
 }) {
-  if (MediaQuery.sizeOf(context).width < 840) return false;
+  if (!usesTabletShell(MediaQuery.sizeOf(context).width)) return false;
   final container = ProviderScope.containerOf(context, listen: false);
   if (_paneBlocked(container, location)) return true;
   final store = container.read(thirdColumnProvider.notifier);

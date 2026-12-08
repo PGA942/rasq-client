@@ -172,8 +172,11 @@ web:
     - export CHROME_EXECUTABLE=/usr/bin/google-chrome
   script:
     - flutter pub get
-    - flutter build web --no-tree-shake-icons
+    # 通常版が組めるかを見る(配るものは極低リソース版を tiny/ に同梱して作る: RASQ_WEB_TINY=1、D-875)。
+    - BASE_HREF=/ PRECOMPRESS=0 tool/web/build_web.sh --no-tree-shake-icons
     - flutter test --platform chrome test/web
+    # 極低リソース版 (D-875) のテストは、その印を立てたときだけ走る。
+    - flutter test --platform chrome --dart-define=RASQ_ULTRA_LOW_RESOURCE=true test/web/ultra_low_resource_test.dart
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH

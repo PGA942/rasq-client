@@ -33,6 +33,7 @@ const raiMascotOverlayId = 'rai.mascot';
 
 /// RAi を出す(既に出ていればモードだけ合わせる)。
 void showRai(WidgetRef ref, {RaiMode? mode, bool asking = false}) {
+  if (rasqUltraLowResource) return;
   final manager = ref.read(overlayManagerProvider);
   ref.read(raiProvider.notifier).open(mode: mode, asking: asking);
   if (manager.contains(raiBarOverlayId)) return;

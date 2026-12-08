@@ -85,7 +85,7 @@ class LoginScreen extends ConsumerWidget {
               child: Text(context.l10n.loginDiscover),
             ),
             const Spacer(),
-            OutlinedButton.icon(
+            if (!rasqUltraLowResource) OutlinedButton.icon(
               // RAi インストラクション (D-179): 入力欄付きのバーを出す(このページのまま)。
               onPressed: () => showRai(ref, mode: RaiMode.instruction, asking: true),
               icon: const Icon(Icons.smart_toy_outlined),

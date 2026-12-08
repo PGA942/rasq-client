@@ -3,6 +3,7 @@ import '../features/rai/rai_providers.dart' show RaiMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource;
 import 'package:rasq_models/rasq_models.dart';
 
 import '../backend/rasq_account.dart' show centralSignedInAccountIdsProvider;
@@ -459,6 +460,44 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(childGateProvider, (_, _) => refresh.refresh());
   ref.onDispose(refresh.dispose);
 
+  Widget buildTabs(BuildContext context, GoRouterState state, StatefulNavigationShell shell) =>
+      RasqShell(navigationShell: shell);
+  final branches = [
+    StatefulShellBranch(routes: [
+      GoRoute(path: Routes.home, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.home, child: HomeScreen()), routes: [
+        _postRoute,
+        _userRoute,
+        _rasqAccountRoute,
+        _relationalEventRoute,
+        _webColumnRoute,
+        // 第3カラムのビューワーが第2カラムへ移るとき (D-413)。
+        GoRoute(path: 'swing', builder: (_, s) => SwingViewerScreen(startAuthor: s.uri.queryParameters['author'], mine: s.uri.queryParameters['mine'] == '1')),
+      ]),
+    ]),
+    StatefulShellBranch(routes: [
+      GoRoute(path: Routes.search, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.search, child: SearchScreen()), routes: [
+        GoRoute(path: 'trend/:tag', builder: (_, s) => TrendScreen(tag: s.pathParameters['tag']!, account: s.uri.queryParameters['account'])),
+        _postRoute,
+        _userRoute,
+        _rasqAccountRoute,
+        _relationalEventRoute,
+        _webColumnRoute,
+      ]),
+    ]),
+    StatefulShellBranch(routes: [GoRoute(path: Routes.vc, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.vc, child: VcScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, _webColumnRoute])]),
+    StatefulShellBranch(routes: [GoRoute(path: Routes.notifications, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.notifications, child: NotificationsScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, _webColumnRoute, GoRoute(path: 'requests', builder: (_, _) => const FollowRequestsScreen())])]),
+    StatefulShellBranch(routes: [
+      GoRoute(path: Routes.dm, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.dm, child: DmScreen()), routes: [
+        GoRoute(path: 'room/:peerId', builder: (_, s) => DmRoomScreen(peerId: s.pathParameters['peerId']!, room: s.extra is DmRoom ? s.extra as DmRoom : null)),
+        _postRoute,
+        _userRoute,
+        _rasqAccountRoute,
+        _relationalEventRoute,
+        _webColumnRoute,
+      ]),
+    ]),
+  ];
+
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: Routes.home,
@@ -511,45 +550,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         navigatorKey: appNavigatorKey,
         builder: (context, state, child) => AppOverlayRoot(child: child),
         routes: [
-          StatefulShellRoute.indexedStack(
-            key: tabsKey,
-            builder: (context, state, navigationShell) => RasqShell(navigationShell: navigationShell),
-            branches: [
-              StatefulShellBranch(routes: [
-                GoRoute(path: Routes.home, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.home, child: HomeScreen()), routes: [
-                  _postRoute,
-                  _userRoute,
-                  _rasqAccountRoute,
-                  _relationalEventRoute,
-                  _webColumnRoute,
-                  // 第3カラムのビューワーが第2カラムへ移るとき (D-413)。
-                  GoRoute(path: 'swing', builder: (_, s) => SwingViewerScreen(startAuthor: s.uri.queryParameters['author'], mine: s.uri.queryParameters['mine'] == '1')),
-                ]),
-              ]),
-              StatefulShellBranch(routes: [
-                GoRoute(path: Routes.search, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.search, child: SearchScreen()), routes: [
-                  GoRoute(path: 'trend/:tag', builder: (_, s) => TrendScreen(tag: s.pathParameters['tag']!, account: s.uri.queryParameters['account'])),
-                  _postRoute,
-                  _userRoute,
-                  _rasqAccountRoute,
-                  _relationalEventRoute,
-                  _webColumnRoute,
-                ]),
-              ]),
-              StatefulShellBranch(routes: [GoRoute(path: Routes.vc, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.vc, child: VcScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, _webColumnRoute])]),
-              StatefulShellBranch(routes: [GoRoute(path: Routes.notifications, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.notifications, child: NotificationsScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, _webColumnRoute, GoRoute(path: 'requests', builder: (_, _) => const FollowRequestsScreen())])]),
-              StatefulShellBranch(routes: [
-                GoRoute(path: Routes.dm, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.dm, child: DmScreen()), routes: [
-                  GoRoute(path: 'room/:peerId', builder: (_, s) => DmRoomScreen(peerId: s.pathParameters['peerId']!, room: s.extra is DmRoom ? s.extra as DmRoom : null)),
-                  _postRoute,
-                  _userRoute,
-                  _rasqAccountRoute,
-                  _relationalEventRoute,
-                  _webColumnRoute,
-                ]),
-              ]),
-            ],
-          ),
+          if (rasqUltraLowResource)
+            StatefulShellRoute(
+              key: tabsKey,
+              builder: buildTabs,
+              branches: branches,
+              navigatorContainerBuilder: (_, shell, children) => children[shell.currentIndex],
+            )
+          else
+            StatefulShellRoute.indexedStack(key: tabsKey, builder: buildTabs, branches: branches),
           // Full-screen pages above the tab shell (ページヘッダー: 戻る＋タイトル＋…),
           // still below the OverlayHost.
           ShellRoute(
@@ -621,12 +630,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: Routes.bundleQr, parentNavigatorKey: appNavigatorKey, builder: (_, s) => BundleQrScreen(accounts: bundleAccountsOfQr(Uri(scheme: 'rasq', host: bundleQrLinkHost, queryParameters: {'a': s.uri.queryParametersAll['a'] ?? const <String>[]}).toString()))),
           GoRoute(path: '/rasq-collections/:ref', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqCollectionScreen(idOrCode: s.pathParameters['ref']!)),
           GoRoute(path: Routes.profileEdit, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const ProfileEditScreen()),
-          GoRoute(path: Routes.rai, parentNavigatorKey: appNavigatorKey, builder: (_, s) => RaiHomeScreen(ask: s.uri.queryParameters['ask'] == '1',
+          GoRoute(path: Routes.rai, parentNavigatorKey: appNavigatorKey, builder: (_, s) => rasqUltraLowResource ? const _UltraLowUnavailable() : RaiHomeScreen(ask: s.uri.queryParameters['ask'] == '1',
             mode: s.uri.queryParameters['mode'] == 'instruction' ? RaiMode.instruction : RaiMode.assistant,
             launch: s.extra is RaiLaunch ? s.extra as RaiLaunch : switch (s.uri.queryParameters['text']) {
               final String t when t.isNotEmpty && t.length <= raiRedirectLimit => RaiLaunch(t), _ => null,
             }), routes: [
-            GoRoute(path: 'achievements', parentNavigatorKey: appNavigatorKey, builder: (_, _) => const RaiAchievementsScreen()),
+            GoRoute(path: 'achievements', parentNavigatorKey: appNavigatorKey, builder: (_, _) => rasqUltraLowResource ? const _UltraLowUnavailable() : const RaiAchievementsScreen()),
           ]),
           GoRoute(path: Routes.bookmarks, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const BookmarksScreen()),
           GoRoute(path: Routes.devicePlans, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const DevicePlansScreen()),
@@ -695,9 +704,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: Routes.mediaEditorPro,
             parentNavigatorKey: appNavigatorKey,
-            pageBuilder: (_, s) => CustomTransitionPage(child: ProMediaEditorScreen(args: s.extra! as ProMediaEditorArgs), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child)),
+            pageBuilder: (_, s) => CustomTransitionPage(child: rasqUltraLowResource ? const _UltraLowUnavailable() : ProMediaEditorScreen(args: s.extra! as ProMediaEditorArgs), transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child)),
           ),
           GoRoute(path: Routes.exEdit, parentNavigatorKey: appNavigatorKey, builder: (_, s) {
+            if (rasqUltraLowResource) return const _UltraLowUnavailable();
             final a = s.extra as ExEditArgs?;
             return ExEditScreen(bytes: a?.bytes, name: a?.name ?? 'video.mp4', project: a?.project, deferExport: a?.defer ?? false, importLayers: a?.layers ?? const [], importReference: a?.reference, importOverlay: a?.overlay, backToEditor: a?.backToEditor ?? false);
           }),
@@ -718,7 +728,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               // 入れ物を取る関数などを持つ引数は extra で(RASQ のページの自作プラグイン、D-446)。
               builder: (_, s) => CustomPageScreen(key: ValueKey(s.uri.toString()), args: s.extra is CustomPageArgs ? s.extra as CustomPageArgs : CustomPageArgs.fromState(Uri.decodeComponent(s.pathParameters['id']!), s.uri.queryParameters))),
           GoRoute(path: '/swing', parentNavigatorKey: appNavigatorKey, builder: (_, s) => SwingViewerScreen(startAuthor: s.uri.queryParameters['author'], mine: s.uri.queryParameters['mine'] == '1')),
-          GoRoute(path: Routes.swingNew, parentNavigatorKey: appNavigatorKey, builder: (_, s) => SwingComposerScreen(draft: s.extra is SwingDraft ? s.extra as SwingDraft : null)),
+          GoRoute(path: Routes.swingNew, parentNavigatorKey: appNavigatorKey, builder: (_, s) => rasqUltraLowResource ? const _UltraLowUnavailable() : SwingComposerScreen(draft: s.extra is SwingDraft ? s.extra as SwingDraft : null)),
           GoRoute(path: '/custom/invite/:code', parentNavigatorKey: appNavigatorKey, builder: (_, s) => CustomInviteScreen(code: Uri.decodeComponent(s.pathParameters['code']!))),
           GoRoute(path: '/astell/:ref', parentNavigatorKey: appNavigatorKey, builder: (_, s) => AstellOpenScreen(roomRef: s.pathParameters['ref']!)),
           GoRoute(
@@ -810,3 +820,28 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// 古いブックマークや既存のメニューから来ても、その場から戻れるようにする。
+class _UltraLowUnavailable extends StatelessWidget {
+  const _UltraLowUnavailable();
+
+  @override
+  Widget build(BuildContext context) {
+    final japanese = Localizations.localeOf(context).languageCode == 'ja';
+    return Scaffold(
+      appBar: AppBar(leading: BackButton(onPressed: () {
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(Routes.home);
+        }
+      })),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(japanese ? '極低リソース版ではこの機能を利用できません。' : 'This feature is unavailable in RASQ Lite.'),
+        ),
+      ),
+    );
+  }
+}
