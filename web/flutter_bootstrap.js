@@ -6,6 +6,7 @@
 // (D-871)も重いほうを開く)。下の 2 行は tool/web/build_web.sh が書き換える。
 var rasqBuild = "full"; // このビルド自身: "full" / "tiny"
 var rasqHasTiny = false; // tiny/ に極低リソース版を同梱しているか
+var rasqTinyConfig = null; // 同梱した極低リソース版の Flutter ビルド構成
 
 (function () {
   var KEY = "rasq.webBuild";
@@ -40,6 +41,17 @@ var rasqHasTiny = false; // tiny/ に極低リソース版を同梱している�
   if (tiny && rasqBuild !== "tiny") {
     var base = new URL("tiny/", document.baseURI).pathname;
     config = { entrypointBaseUrl: base, assetBase: base };
+    _flutter.buildConfig = rasqTinyConfig;
+  }
+  if (tiny) {
+    // ピン留め中の Flutter は WebKit を既定の許可リストに含めない。
+    // Wasm を同梱した試験ビルドでだけ候補に足し、WasmGC / WebGL の判定は Flutter に任せる。
+    if (_flutter.buildConfig.builds.some(function (build) { return build.compileTarget === "dart2wasm"; })) {
+      config.wasmAllowList = { webkit: true };
+    }
+    if (new URL(location.href).searchParams.get("wasm") === "0") {
+      config.renderer = "canvaskit";
+    }
   }
 
   function start() {
