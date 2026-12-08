@@ -17811,7 +17811,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceMotionLowResourceDetail =>
-      'Decodes images at their display size (on the web too) and shows only the first frame of GIFs and animated emoji. The image cache is capped at 32 MiB. Hidden timeline tabs are discarded and rebuilt at the same position when you return. Reduce motion is also applied (MFM animations, screen transitions, RAi in 2D). Videos do not autoplay. On the web it starts on when navigator.deviceMemory is 4 or less';
+      'Decodes images at their display size (on the web too) and shows only the first frame of GIFs and animated emoji. The image cache is capped at 32 MiB. Hidden timeline tabs are discarded and rebuilt at the same position when you return. Reduce motion is also applied (MFM animations, screen transitions, RAi in 2D). Videos do not autoplay. On the web it starts on';
 
   @override
   String get settingsPagesAppearanceNotificationsTitle => 'Notification style';

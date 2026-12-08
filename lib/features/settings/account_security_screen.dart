@@ -12,6 +12,7 @@ import '../../backend/orgate_client.dart';
 import '../../backend/rasq_account.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
+import '../onboarding/feature_tour.dart' show featureTourProvider;
 import '../onboarding/password_strength.dart' show PasswordWeakness, WeakPasswordNotice, passwordWeaknesses;
 import '../onboarding/rasq_register_screen.dart' show rasqPasswordMinChars, rasqPasswordProblem;
 import '../plugins/slot_plugins.dart' show rootMessengerKeyProvider;
@@ -579,8 +580,12 @@ class _AccountLoginScreenState extends ConsumerState<AccountLoginScreen> {
   Future<void> _adopt(Map<String, Object?> res) async {
     final accounts = ref.read(orgateAccountProvider.notifier);
     final messenger = ref.read(rootMessengerKeyProvider);
+    final tour = ref.read(featureTourProvider.notifier);
     if (mounted) context.pop();
     await WidgetsBinding.instance.endOfFrame;
+    // すでにあるアカウントへのログインでは、ログインのあとのオンボーディング(好みの設定・ツアー)を出さない (D-874)。
+    // 台帳に載せる(= SNS が戻ってシェルが出る)より前に下ろす。
+    await tour.skipForExistingAccount();
     final account = await accounts.adoptLogin(res);
     if (account == null) {
       messenger.currentState?.showSnackBar(SnackBar(content: Text(appL10n.settingsSecurityLoginFailed)));

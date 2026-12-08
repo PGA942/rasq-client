@@ -16923,7 +16923,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceMotionLowResourceDetail =>
-      '按显示尺寸解码图片(网页版也是)，GIF 和动态表情只显示第一帧。图片缓存上限为 32 MiB。隐藏的时间线标签页会被丢弃，返回时从同一位置重建。同时启用减少动态效果(MFM 动画、画面切换，RAi 为 2D)。视频不自动播放。网页版在 navigator.deviceMemory 为 4 以下时默认开启';
+      '按显示尺寸解码图片(网页版也是)，GIF 和动态表情只显示第一帧。图片缓存上限为 32 MiB。隐藏的时间线标签页会被丢弃，返回时从同一位置重建。同时启用减少动态效果(MFM 动画、画面切换，RAi 为 2D)。视频不自动播放。网页版默认开启';
 
   @override
   String get settingsPagesAppearanceNotificationsTitle => '通知显示样式';
@@ -40132,7 +40132,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesAppearanceMotionLowResourceDetail =>
-      '依顯示尺寸解碼圖片(網頁版也是)，GIF 與動態表情只顯示第一格。圖片快取上限為 32 MiB。隱藏的時間軸分頁會被丟棄，返回時從同一位置重建。同時啟用減少動態效果(MFM 動畫、畫面切換，RAi 為 2D)。影片不自動播放。網頁版在 navigator.deviceMemory 為 4 以下時預設開啟';
+      '依顯示尺寸解碼圖片(網頁版也是)，GIF 與動態表情只顯示第一格。圖片快取上限為 32 MiB。隱藏的時間軸分頁會被丟棄，返回時從同一位置重建。同時啟用減少動態效果(MFM 動畫、畫面切換，RAi 為 2D)。影片不自動播放。網頁版預設開啟';
 
   @override
   String get settingsPagesAppearanceNotificationsTitle => '通知顯示樣式';

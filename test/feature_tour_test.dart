@@ -137,6 +137,18 @@ void main() {
       expect(find.byType(FeatureTourScreen), findsOneWidget);
     });
 
+    testWidgets('すでにある RASQ アカウントにログインした (D-874): 入れて最初のログインでも、好みの設定もツアーも出さない', (tester) async {
+      final storage = MemorySessionStorage();
+      final c = await pump(tester, storage: storage, personalize: true);
+      expect((await device(storage)).pending, isTrue);
+      await c.read(featureTourProvider.notifier).skipForExistingAccount();
+      await login(tester, c);
+      expect(find.byType(OnboardingPersonalizeScreen), findsNothing);
+      expect(find.byType(FeatureTourScreen), findsNothing);
+      final d = await device(storage);
+      expect((d.pending, d.seen), (false, 0));
+    });
+
     testWidgets('同じ端末の 2 回目以降のログインでは出さない(起動し直しても)', (tester) async {
       final storage = MemorySessionStorage({featureTourDeviceKey: const FeatureTourDevice(seen: 1).encode()});
       var c = await pump(tester, storage: storage, fresh: false);

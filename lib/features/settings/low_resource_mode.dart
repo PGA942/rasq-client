@@ -2,25 +2,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../platform/device_memory.dart';
 import 'settings_dsl.dart';
 
 /// 低リソースモード (D-829)。Web 版がメモリーと描画で重い(ユーザー報告 2026-12-06)ので、効き目を測って選んだものだけを
 /// まとめて切る(測った数字は台帳 D-826、中身は D-827 / D-828)。
 ///
 /// 置き場は「モーションの抑制」のページ(`appearance.motion` の `lowResource`)。保存が無ければ端末で決める
-/// ([lowResourceDeviceDefaultProvider]: Web で `navigator.deviceMemory` が 4 GiB 以下か、iPhone / iPad の WebKit なら入れる)。一度でも切り替えたら、
+/// ([lowResourceDeviceDefaultProvider]: Web 版なら入れる。D-873)。一度でも切り替えたら、
 /// その値を守る(端末の既定は見ない)。端末のアプリでも選べる(既定は切)。
 const lowResourceArea = 'appearance.motion';
 const lowResourceKey = 'lowResource';
 
 /// 保存が無いときの既定(端末で見る)。
-final lowResourceDeviceDefaultProvider = Provider<bool>((ref) => lowResourceDefaultFor(web: kIsWeb, memoryGiB: deviceMemoryGiB(), appleTouch: kIsWeb && appleTouchWebKit()));
+final lowResourceDeviceDefaultProvider = Provider<bool>((ref) => lowResourceDefaultFor(web: kIsWeb));
 
-/// Web で、メモリーの量が分かり 4 GiB 以下なら入れる。iPhone / iPad の WebKit も入れる (D-859): `deviceMemory` を出さず、
-/// タブのメモリーの上限が小さく、iPad の Safari が読み込みの途中で落ちることがあった(ユーザー報告 2026-12-06〜07)。
-/// ほかの分からないブラウザ(Mac の Safari / Firefox)と端末のアプリは切。
-bool lowResourceDefaultFor({required bool web, double? memoryGiB, bool appleTouch = false}) => web && (appleTouch || (memoryGiB != null && memoryGiB <= 4));
+/// Web 版は入れる (D-873、ユーザー決定 2026-12-08)。前はメモリーが 4 GiB 以下か iPhone / iPad の WebKit だけ(D-829 / D-859)
+/// だったが、メモリーを出さないブラウザ(Mac の Safari / Firefox)でも重いので、Web 版はまとめて入れる。端末のアプリは切。
+bool lowResourceDefaultFor({required bool web}) => web;
 
 /// いま低リソースモードか。
 final lowResourceModeProvider = Provider<bool>((ref) {

@@ -17157,7 +17157,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceMotionLowResourceDetail =>
-      '이미지를 표시 크기로 디코딩하고(Web 버전도) GIF·움직이는 이모지는 첫 프레임만 표시합니다. 이미지 캐시는 32 MiB까지입니다. 숨겨진 타임라인 탭은 버리고, 돌아오면 같은 위치에서 다시 만듭니다. 모션 줄이기도 적용됩니다(MFM 애니메이션·화면 전환, RAi는 2D). 동영상은 자동 재생하지 않습니다. Web 버전에서 navigator.deviceMemory가 4 이하이면 처음부터 켜집니다';
+      '이미지를 표시 크기로 디코딩하고(Web 버전도) GIF·움직이는 이모지는 첫 프레임만 표시합니다. 이미지 캐시는 32 MiB까지입니다. 숨겨진 타임라인 탭은 버리고, 돌아오면 같은 위치에서 다시 만듭니다. 모션 줄이기도 적용됩니다(MFM 애니메이션·화면 전환, RAi는 2D). 동영상은 자동 재생하지 않습니다. Web 버전은 처음부터 켜집니다';
 
   @override
   String get settingsPagesAppearanceNotificationsTitle => '알림 표시 형식';

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -11,6 +12,8 @@ import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/backend/account_security_api.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/rasq_account.dart';
+import 'package:rasq_client/features/onboarding/feature_tour.dart' show FeatureTourDevice, FeatureTourInstallMarker, featureTourDeviceKey, featureTourInstallMarkerProvider, featureTourProvider;
+import 'package:rasq_client/features/onboarding/feature_tour_screen.dart' show FeatureTourScreen;
 import 'package:rasq_client/features/settings/account_security_screen.dart';
 import 'package:rasq_client/features/settings/email_link_screen.dart';
 import 'package:rasq_client/app/rasq_links.dart' show rasqDeepLinkLocation;
@@ -39,7 +42,7 @@ void main() {
   http.Response json(Object body, [int code = 200]) => http.Response.bytes(utf8.encode(jsonEncode(body)), code, headers: {'content-type': 'application/json'});
   http.Response err(int code, String message) => json({'error': {'code': '$code', 'message': message}}, code);
 
-  Future<ProviderContainer> pump(WidgetTester tester, MockClient mock, {bool loggedIn = true, Map<String, String> stored = const {}}) async {
+  Future<ProviderContainer> pump(WidgetTester tester, MockClient mock, {bool loggedIn = true, Map<String, String> stored = const {}, List<Override> overrides = const []}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -55,6 +58,7 @@ void main() {
         orgateClientProvider.overrideWith((ref) => OrgateClient(baseUrl: Uri.parse('https://central.test'), httpClient: mock, tokenProvider: () => ref.read(orgateTokenHolderProvider).token)),
         centralBaseUrlProvider.overrideWithValue(Uri.parse('https://central.test')),
         orgateBaseUrlProvider.overrideWithValue(Uri.parse('https://central.test')),
+        ...overrides,
       ],
       child: const RasqApp(),
     ));
@@ -414,6 +418,23 @@ void main() {
     expect(find.byType(AccountLoginScreen), findsNothing);
   });
 
+  testWidgets('D-874: すでにあるアカウントへのログインでは、入れて最初のログインでもログインのあとのオンボーディング(好みの設定・ツアー)を出さない', (tester) async {
+    final f = fakeLogin(secondFactor: false);
+    final c = await pump(tester, f.mock, loggedIn: false, stored: {
+      featureTourDeviceKey: const FeatureTourDevice(pending: true).encode(),
+    }, overrides: [featureTourInstallMarkerProvider.overrideWithValue(const _NotFresh())]);
+    expect(c.read(featureTourProvider).value?.pending, isTrue);
+    c.read(routerProvider).push('${Routes.settings}/account-login');
+    await tester.pumpAndSettle();
+    await typeLogin(tester, 'hanako', 'correct horse battery');
+    await tester.tap(find.byKey(const ValueKey('rasqLogin.carry.none')));
+    await tester.pumpAndSettle();
+    expect(c.read(orgateAccountProvider).value?.handle, 'hanako');
+    final d = c.read(featureTourProvider).value!;
+    expect((d.pending, d.seen), (false, 0), reason: '待ちを下ろすだけ(見たことにはしない)');
+    expect(find.byType(FeatureTourScreen), findsNothing);
+  });
+
   testWidgets('D-547 (#17): この端末がそのアカウントの共有の署名鍵を持っていれば、ログインにチャレンジへの署名(所持の証明)を付ける', (tester) async {
     final f = fakeLogin();
     final seed = List<int>.filled(32, 9);
@@ -674,4 +695,11 @@ void main() {
       expect(fields, containsAll(['a@example.com', token]));
     });
   });
+}
+
+/// 入れて最初の起動かを見ない(印は保存のとおり)。
+class _NotFresh implements FeatureTourInstallMarker {
+  const _NotFresh();
+  @override
+  Future<bool?> checkAndMark(SessionStorage storage) async => false;
 }

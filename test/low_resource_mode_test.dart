@@ -17,16 +17,9 @@ import 'support/fakes.dart';
 
 /// 低リソースモード (D-827〜D-829)。
 void main() {
-  test('既定: Web でメモリーが 4 GiB 以下なら入。分からないブラウザ・端末のアプリは切', () {
-    expect(lowResourceDefaultFor(web: true, memoryGiB: 2), isTrue);
-    expect(lowResourceDefaultFor(web: true, memoryGiB: 4), isTrue);
-    expect(lowResourceDefaultFor(web: true, memoryGiB: 8), isFalse);
-    expect(lowResourceDefaultFor(web: true), isFalse);
-    expect(lowResourceDefaultFor(web: false, memoryGiB: 2), isFalse);
-    // D-859: iPhone / iPad の WebKit は deviceMemory を出さないが入れる。端末のアプリでは見ない。
-    expect(lowResourceDefaultFor(web: true, appleTouch: true), isTrue);
-    expect(lowResourceDefaultFor(web: true, memoryGiB: 8, appleTouch: true), isTrue);
-    expect(lowResourceDefaultFor(web: false, appleTouch: true), isFalse);
+  test('既定: Web 版は入 (D-873)。端末のアプリは切', () {
+    expect(lowResourceDefaultFor(web: true), isTrue);
+    expect(lowResourceDefaultFor(web: false), isFalse);
   });
 
   Future<ProviderContainer> pump(WidgetTester tester, {required bool deviceDefault, bool? saved}) async {
