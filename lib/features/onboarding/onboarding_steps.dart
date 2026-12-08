@@ -203,7 +203,11 @@ class _OnboardingAccountStepState extends ConsumerState<OnboardingAccountStep> {
   Future<void> _next() async {
     final invite = _invite.text.trim();
     final draft = OnboardingDraft(handle: _handle.text, password: _password.text, age: _age!, standalone: widget.standalone, attempt: _attempt, region: _region, inviteCode: invite.isEmpty ? null : invite);
-    final result = await context.push<Object>(Routes.onboardingTerms, extra: draft);
+    // ② はルーターを通さずに開く (D-872): go_router は `refreshListenable` で場所を決め直すとき、push した画面を
+    // ブラウザの履歴へ書いた形から作り直す。そのとき `extra`(この下書き)と push の Future が落ちる(flutter/flutter#128122)。
+    // 登録の途中でログインの状態が変わる(= 決め直しが走る)ので、② が空になり、ユーザー名を断られても ① に知らせが届かず、
+    // 黙って ① に戻ったように見えていた。ページを持たない画面なら、決め直しのあとも同じ画面・同じ Future のまま残る。
+    final result = await Navigator.of(context).push<Object>(MaterialPageRoute(builder: (_) => OnboardingTermsScreen(draft: draft)));
     if (!mounted) return;
     // 文字列 = ユーザー名を断られた(① でやり直す)。[RasqCreateRequest] = オンボーディングの外から (D-419): 閉じてから登録する。
     if (result is String) setState(() => _handleRejected = result);
@@ -412,21 +416,25 @@ class _OnboardingTermsScreenState extends ConsumerState<OnboardingTermsScreen> {
     try {
       final choice = RasqRegisterChoice(age: d.age, replaceBundle: _keepsCurrentBundle ? false : (_snsCount > 0 ? _replace : true), password: d.password, region: d.region, inviteCode: d.inviteCode);
       // オンボーディングの外から (D-419): ここでは送らず、選んだ内容を ① へ返す(① も閉じ、元の画面へ戻ってから登録する)。
-      if (d.standalone) return context.pop(RasqCreateRequest(handle: d.handle, choice: choice));
+      if (d.standalone) return Navigator.of(context).pop(RasqCreateRequest(handle: d.handle, choice: choice));
       final rec = await completeRasqRegistration(ref.read, choice, handle: d.handle, attempt: d.attempt, onMessage: _toast);
       if (rec == null || !mounted) return;
       await ref.read(rasqAccountsProvider.notifier).completeOnboarding();
       // 年齢と地域を端末に控える (D-832): ログインのあとの Anti-Carry Mode の既定に使う。
       await ref.read(onboardingProfileProvider.notifier).save(age: d.age, region: d.region);
-      if (mounted) context.go(Routes.onboardingSns);
+      if (!mounted) return;
+      // ② は ① の上のページを持たない画面なので、閉じてから ③ へ(残すと ③ の「戻る」で ② が出る)。
+      final router = GoRouter.of(context);
+      Navigator.of(context).pop();
+      router.go(Routes.onboardingSns);
     } on RasqHandleRejected catch (e) {
       // アカウントはできている。ユーザー名を変えて、もう一度(① へ戻る)。
-      if (mounted) context.pop(e.message);
+      if (mounted) Navigator.of(context).pop(e.message);
     } on RasqRegionNotServed catch (e) {
       // 提供していない地域 (D-542 / ORGATE O-018)。アカウントは作られていない。進めない画面を出し、戻ったら ① へ(地域は空に)。
       if (!mounted) return;
       await showRegionUnavailable(Navigator.of(context), e.region);
-      if (mounted) context.pop(e);
+      if (mounted) Navigator.of(context).pop(e);
     } on OrgateException catch (e) {
       if (mounted) _toast(context.l10n.onboardingCreateFailed(e.message));
     } finally {
@@ -451,7 +459,7 @@ class _OnboardingTermsScreenState extends ConsumerState<OnboardingTermsScreen> {
         );
     return OnboardingFrame(
       builder: (context, narrow) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        OnboardingStepHeader(step: 2, total: (d?.standalone ?? false) ? 2 : 3, title: context.l10n.onboardingTermsTitle, onBack: _busy ? null : () => context.pop()),
+        OnboardingStepHeader(step: 2, total: (d?.standalone ?? false) ? 2 : 3, title: context.l10n.onboardingTermsTitle, onBack: _busy ? null : () => Navigator.of(context).maybePop()),
         if (d == null)
           Expanded(child: Center(child: Text(context.l10n.onboardingTermsNoDraft, style: caption)))
         else

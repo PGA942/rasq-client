@@ -241,6 +241,26 @@ void main() {
       expect(central.handle, 'free_name');
     });
 
+    testWidgets('② 開いている間にルーターが場所を決め直しても、下書きと ① への知らせは残る (D-872)', (tester) async {
+      final central = _FakeCentral(takenHandles: {'taken_name'});
+      final c = await _pump(tester, central);
+      await fillStep1(tester, handle: 'taken_name');
+      await tester.tap(find.byKey(const ValueKey('onb.next')));
+      await tester.pumpAndSettle();
+      // 登録の途中でログインの状態が変わったときと同じ(go_router は push した画面を作り直し、extra と Future を落とす)。
+      c.read(routerProvider).refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('onb.agree')), findsOneWidget, reason: '② が空(「先に ① で…」)にならない');
+      await tester.tap(find.byKey(const ValueKey('onb.agree')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('onb.register')));
+      await tester.pumpAndSettle();
+      c.read(routerProvider).refresh();
+      await tester.pumpAndSettle();
+      expect(find.byType(OnboardingTermsScreen), findsNothing);
+      expect(find.text('このユーザー名はもう使われています'), findsOneWidget, reason: '断られた理由が ① に届く');
+    });
+
     testWidgets('② 18 歳未満: チャイルドセーフの案内と保護者の同意(無いと登録できない)、保護者からのコードでログインもできる', (tester) async {
       final central = _FakeCentral();
       await _pump(tester, central);

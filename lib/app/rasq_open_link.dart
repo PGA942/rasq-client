@@ -12,6 +12,23 @@ import '../features/vc/astell_post_share.dart' show parseSnsPostUrl;
 /// - ユーザー: `u/<misskey|mastodon>/<host>/<名前>`、`u/bluesky/bsky.app/<did かハンドル>`
 const openLinkHost = 'open';
 const openLinkWebPath = '/app/open';
+
+/// Web クライアントの専用ホスト (D-871 / rasq-central S-152、`--dart-define=RASQ_WEB_APP_URL=https://apps.rasq.io`)。
+/// あれば共有のリンクを `{これ}/open#…` で作る(Central の `/app/open` も転送で届くが、アドレスに api. が出る)。
+/// 空なら今までどおり `<Central>/app/open#…`。
+const webAppUrlDefine = String.fromEnvironment('RASQ_WEB_APP_URL');
+
+/// 専用ホストの Web クライアントの中の共有のリンクの場所(ルートから配るので `/app` が付かない)。
+const openLinkWebAppPath = '/open';
+
+/// [raw] を Web クライアントの起点(scheme・ホスト・ポートだけ)に。使えなければ null。
+Uri? webAppOrigin(String raw) {
+  final u = raw.isEmpty ? null : Uri.tryParse(raw.trim());
+  if (u == null || !(u.scheme == 'https' || u.scheme == 'http') || u.host.isEmpty) return null;
+  return Uri(scheme: u.scheme, host: u.host, port: u.hasPort ? u.port : null);
+}
+
+bool _sameOrigin(Uri a, Uri b) => a.scheme == b.scheme && a.host.toLowerCase() == b.host.toLowerCase() && a.port == b.port;
 const _blueskyHost = 'bsky.app';
 
 final _host = RegExp(r'^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$');
@@ -109,15 +126,22 @@ class RasqOpenTarget {
         _ => 'https://$host/@$name${isPost ? '/$id' : ''}',
       });
 
-  /// Web クライアントのリンク([central] の起点のパスは捨てて、オリジンの直下)。
-  Uri webUrl(Uri central) =>
-      Uri(scheme: central.scheme, host: central.host, port: central.hasPort ? central.port : null, path: openLinkWebPath, fragment: fragment);
+  /// Web クライアントのリンク。専用ホスト([webApp]、D-871)があればその `/open`、無ければ [central] のオリジンの `/app/open`
+  /// ([central] の起点のパスは捨てる)。
+  Uri webUrl(Uri central, {String webApp = webAppUrlDefine}) {
+    final web = webAppOrigin(webApp);
+    if (web != null) return web.replace(path: openLinkWebAppPath, fragment: fragment);
+    return Uri(scheme: central.scheme, host: central.host, port: central.hasPort ? central.port : null, path: openLinkWebPath, fragment: fragment);
+  }
 
   Uri get appUrl => Uri.parse('rasq://$openLinkHost#$fragment');
 }
 
-/// [url] がこの Central の Web クライアントの共有リンクなら、その中身。
-RasqOpenTarget? rasqOpenTargetIn(Uri url, Uri? central) {
-  if (central == null || url.scheme != central.scheme || url.host.toLowerCase() != central.host.toLowerCase() || url.port != central.port) return null;
+/// [url] がこの Central の Web クライアント(Central の `/app/open`、または専用ホスト [webApp] の `/open`、D-871)の
+/// 共有リンクなら、その中身。
+RasqOpenTarget? rasqOpenTargetIn(Uri url, Uri? central, {String webApp = webAppUrlDefine}) {
+  final web = webAppOrigin(webApp);
+  if (web != null && _sameOrigin(url, web) && url.path == openLinkWebAppPath) return RasqOpenTarget.parse(url.fragment);
+  if (central == null || !_sameOrigin(url, central)) return null;
   return url.path == openLinkWebPath ? RasqOpenTarget.parse(url.fragment) : null;
 }
