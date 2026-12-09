@@ -40,6 +40,7 @@ void main() {
         sessionStorageProvider.overrideWithValue(storage),
         pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => const []))),
         centralBaseUrlProvider.overrideWithValue(Uri.parse('https://central.test')),
+        centralClientProvider.overrideWithValue(null),
         orgateBaseUrlProvider.overrideWithValue(null),
         rasqAccountPageProvider('taro').overrideWith((_) async => (
           profile: RasqPublicProfile.fromJson({'id': 'a', 'handle': 'taro', 'displayName': 'タロ'}),
