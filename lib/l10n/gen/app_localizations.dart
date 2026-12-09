@@ -38122,6 +38122,78 @@ abstract class AppLocalizations {
   /// **'引用ノート'**
   String get userPageViewShowQuotes;
 
+  /// No description provided for @userPageViewShowReposts.
+  ///
+  /// In ja, this message translates to:
+  /// **'リポスト'**
+  String get userPageViewShowReposts;
+
+  /// No description provided for @userPageViewShowAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて表示'**
+  String get userPageViewShowAll;
+
+  /// No description provided for @userPageViewShowRelated.
+  ///
+  /// In ja, this message translates to:
+  /// **'前後の投稿に関連するものだけ'**
+  String get userPageViewShowRelated;
+
+  /// No description provided for @userPageViewHide.
+  ///
+  /// In ja, this message translates to:
+  /// **'非表示'**
+  String get userPageViewHide;
+
+  /// No description provided for @userPageViewShowMedia.
+  ///
+  /// In ja, this message translates to:
+  /// **'メディア'**
+  String get userPageViewShowMedia;
+
+  /// No description provided for @userPageViewMediaOff.
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで絞り込まない'**
+  String get userPageViewMediaOff;
+
+  /// No description provided for @userPageViewMediaAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべての形式'**
+  String get userPageViewMediaAll;
+
+  /// No description provided for @userPageViewMediaVideo.
+  ///
+  /// In ja, this message translates to:
+  /// **'動画'**
+  String get userPageViewMediaVideo;
+
+  /// No description provided for @userPageViewMediaImage.
+  ///
+  /// In ja, this message translates to:
+  /// **'画像'**
+  String get userPageViewMediaImage;
+
+  /// No description provided for @userPageViewMediaAudio.
+  ///
+  /// In ja, this message translates to:
+  /// **'音声'**
+  String get userPageViewMediaAudio;
+
+  /// No description provided for @userPageViewMediaLong.
+  ///
+  /// In ja, this message translates to:
+  /// **'長尺メディア（PDFなど）'**
+  String get userPageViewMediaLong;
+
+  /// No description provided for @userPageViewMediaOther.
+  ///
+  /// In ja, this message translates to:
+  /// **'その他'**
+  String get userPageViewMediaOther;
+
   /// No description provided for @userPageViewShowDigest.
   ///
   /// In ja, this message translates to:
@@ -38173,7 +38245,7 @@ abstract class AppLocalizations {
   /// No description provided for @userPageViewEmptyHint.
   ///
   /// In ja, this message translates to:
-  /// **'タブをもう一度押して、表示の設定を変えるかリセットしてください'**
+  /// **'タブを長押しして、表示の設定を変えるかリセットしてください'**
   String get userPageViewEmptyHint;
 
   /// No description provided for @usersMenuShareExternal.

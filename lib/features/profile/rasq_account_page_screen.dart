@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_design/rasq_design.dart' as design show RasqNotice;
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+import 'package:rasq_overlay/rasq_overlay.dart' show OverlayPresets, RasqDropdownItem;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/navigation.dart';
@@ -19,7 +21,6 @@ import '../../shell/headers.dart';
 import '../../text/inline_spans.dart';
 import '../users/open_mention.dart';
 import '../../shell/third_column.dart' show fowColumnOf;
-import '../../session/session_providers.dart';
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
 import '../home/post_row.dart';
@@ -67,6 +68,24 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
     if (mounted) ref.invalidate(rasqAccountPageProvider(widget.handle));
   }
 
+  Future<void> _showMenu(BuildContext anchor) async {
+    final url = TileLink.rasqAccount(ref, widget.handle).url;
+    if (url == null) return;
+    final box = anchor.findRenderObject()! as RenderBox;
+    final l = context.l10n;
+    final choice = await ref.read(overlayManagerProvider).showDropdown<String>(
+      id: 'rasqPage.menu',
+      anchor: box.localToGlobal(Offset.zero) & box.size,
+      items: [
+        RasqDropdownItem(l.usersMenuCopyLink, 'copy'),
+        RasqDropdownItem(l.profilePageLinkExternalBrowser, 'browser'),
+      ],
+    );
+    if (!mounted) return;
+    if (choice == 'copy') await Clipboard.setData(ClipboardData(text: url.toString()));
+    if (choice == 'browser') await launchUrl(url, mode: LaunchMode.externalApplication);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -84,10 +103,19 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
       child: Scaffold(
       appBar: RasqPageHeader(
         title: '@${widget.handle}',
-        actions: [if (isMine) TextButton(key: const ValueKey('rasqPage.edit'), onPressed: () async {
-          await context.push('${Routes.settings}/rasq-profile');
-          ref.invalidate(rasqAccountPageProvider(widget.handle));
-        }, child: Text(l10n.profilePageEdit))],
+        actions: [
+          if (isMine) TextButton(key: const ValueKey('rasqPage.edit'), onPressed: () async {
+            await context.push('${Routes.settings}/rasq-profile');
+            if (mounted) ref.invalidate(rasqAccountPageProvider(widget.handle));
+          }, child: Text(l10n.profilePageEdit)),
+          if (ref.watch(centralBaseUrlProvider) != null)
+            Builder(builder: (anchor) => RasqIconButton(
+              key: const ValueKey('rasqPage.more'),
+              icon: Icons.more_horiz,
+              tooltip: MaterialLocalizations.of(anchor).moreButtonTooltip,
+              onPressed: () => _showMenu(anchor),
+            )),
+        ],
       ),
       floatingActionButton: isMine && page.hasValue
           ? FloatingActionButton.extended(key: const ValueKey('rasqPage.compose'), heroTag: 'fab.rasqPage', onPressed: () => _compose(page.value!.posts), icon: const Icon(Icons.edit_outlined), label: Text(l10n.profilePageCompose))
@@ -217,7 +245,12 @@ class _Header extends ConsumerWidget {
         SizedBox(
           height: 120,
           width: double.infinity,
-          child: p.bannerUrl == null ? ColoredBox(color: scheme.surfaceContainerHighest) : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, p.bannerUrl.toString(), fit: BoxFit.cover, errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest)),
+          child: p.bannerUrl == null
+              ? ColoredBox(color: scheme.surfaceContainerHighest)
+              : InkWell(
+                  onTap: () => context.openImage(p.bannerUrl!, title: p.displayName.isEmpty ? p.handle : p.displayName),
+                  child: Image.network(webHtmlElementStrategy: rasqWebImageStrategy, p.bannerUrl.toString(), fit: BoxFit.cover, errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest)),
+                ),
         ),
         Positioned(
           left: RasqSpacing.page,

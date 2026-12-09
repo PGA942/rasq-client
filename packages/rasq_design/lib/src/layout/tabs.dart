@@ -42,6 +42,7 @@ class RasqTabs extends StatefulWidget implements PreferredSizeWidget {
     this.onTap,
     this.showChevron = true,
     this.onSelectedTabTap,
+    this.onTabLongPress,
     this.chevronTooltip,
   }) : items = mode == RasqTabsMode.extensible ? items.take(maxExtensible).toList() : items;
 
@@ -57,6 +58,9 @@ class RasqTabs extends StatefulWidget implements PreferredSizeWidget {
   /// Tap on the already-selected tab (the one with the `∨`): opens the
   /// sort/filter dropdown. Receives the tab's global rect as anchor.
   final void Function(int index, Rect anchor)? onSelectedTabTap;
+
+  /// Long press on a tab with settings. Does not select or scroll the tab.
+  final ValueChanged<int>? onTabLongPress;
 
   /// 選んでいるタブの `∨` の名前(RAi の案内が指す、D-384)。
   final String? chevronTooltip;
@@ -95,6 +99,19 @@ class _RasqTabsState extends State<RasqTabs> {
   void Function(int index, Rect anchor)? get onSelectedTabTap => widget.onSelectedTabTap;
   TabController? get controller => widget.controller;
 
+  Widget _tabWithLongPress(int i, Tab tab) {
+    final onLongPress = widget.onTabLongPress;
+    if (onLongPress == null || !items[i].chevron) return tab;
+    return PreferredSize(
+      preferredSize: tab.preferredSize,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onLongPress: () => onLongPress(i),
+        child: tab,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ctrl = controller ?? DefaultTabController.of(context);
@@ -119,7 +136,7 @@ class _RasqTabsState extends State<RasqTabs> {
           labelPadding: const EdgeInsets.symmetric(horizontal: 8),
           tabs: [
             for (var i = 0; i < items.length; i++)
-              Tab(
+              _tabWithLongPress(i, Tab(
                 key: _keys[i],
                 height: RasqSizes.minTap,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -136,7 +153,7 @@ class _RasqTabsState extends State<RasqTabs> {
                     ]),
                   ),
                 ]),
-              ),
+              )),
           ],
         );
       },

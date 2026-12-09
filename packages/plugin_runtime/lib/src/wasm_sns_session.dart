@@ -130,12 +130,20 @@ class WasmSnsSession extends SnsSessionBase implements AchievementSession {
     try {
       final value = await _call('sns.actions', const {});
       _actions = [
-        for (final a in (value['actions'] as List? ?? const [])) ActionDescriptor.fromJson((a as Map).cast<String, Object?>()),
+        for (final a in (value['actions'] as List? ?? const [])) _parseAction((a as Map).cast<String, Object?>()),
       ];
     } on SnsApiException catch (e) {
       if (e.code.code != 'C01') rethrow;
       _actions = const [];
     }
+  }
+
+  ActionDescriptor _parseAction(Map<String, Object?> json) {
+    // Older Misskey builds accept args.reaction but omit this capability in sns.actions.
+    if (account.kind == SnsKind.misskey && json['id'] == 'reaction' && json['genreTag'] == 'Reaction' && !json.containsKey('iconPerPost')) {
+      return ActionDescriptor.fromJson({...json, 'iconPerPost': true});
+    }
+    return ActionDescriptor.fromJson(json);
   }
 
   /// ローカル保存の設定ページ (D-044) の値。area → 値マップ。

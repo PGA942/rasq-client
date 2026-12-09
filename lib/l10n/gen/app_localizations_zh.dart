@@ -22673,6 +22673,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get userPageViewShowQuotes => '引用帖子';
 
   @override
+  String get userPageViewShowReposts => '转发';
+
+  @override
+  String get userPageViewShowAll => '显示全部';
+
+  @override
+  String get userPageViewShowRelated => '仅显示与前后帖子相关的内容';
+
+  @override
+  String get userPageViewHide => '隐藏';
+
+  @override
+  String get userPageViewShowMedia => '媒体';
+
+  @override
+  String get userPageViewMediaOff => '不按媒体筛选';
+
+  @override
+  String get userPageViewMediaAll => '所有格式';
+
+  @override
+  String get userPageViewMediaVideo => '视频';
+
+  @override
+  String get userPageViewMediaImage => '图片';
+
+  @override
+  String get userPageViewMediaAudio => '音频';
+
+  @override
+  String get userPageViewMediaLong => '长篇媒体（PDF 等）';
+
+  @override
+  String get userPageViewMediaOther => '其他格式';
+
+  @override
   String get userPageViewShowDigest => '摘要';
 
   @override
@@ -45655,6 +45691,42 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get userPageViewShowQuotes => '引用貼文';
+
+  @override
+  String get userPageViewShowReposts => '轉發';
+
+  @override
+  String get userPageViewShowAll => '顯示全部';
+
+  @override
+  String get userPageViewShowRelated => '只顯示與前後貼文相關的內容';
+
+  @override
+  String get userPageViewHide => '隱藏';
+
+  @override
+  String get userPageViewShowMedia => '媒體';
+
+  @override
+  String get userPageViewMediaOff => '不依媒體篩選';
+
+  @override
+  String get userPageViewMediaAll => '所有格式';
+
+  @override
+  String get userPageViewMediaVideo => '影片';
+
+  @override
+  String get userPageViewMediaImage => '圖片';
+
+  @override
+  String get userPageViewMediaAudio => '音訊';
+
+  @override
+  String get userPageViewMediaLong => '長篇媒體（PDF 等）';
+
+  @override
+  String get userPageViewMediaOther => '其他格式';
 
   @override
   String get userPageViewShowDigest => '摘要';

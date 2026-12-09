@@ -11,6 +11,7 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart' show routerProvider;
 import '../../l10n/l10n.dart';
+import '../relational/relational_engine.dart';
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../trend/tendency_controls.dart';
 import '../trend/tendency_profile.dart';
@@ -45,14 +46,46 @@ enum UserTabSort {
       };
 }
 
+enum UserTabMedia {
+  video, image, audio, longMedia, other;
+
+  String label(AppLocalizations l) => switch (this) {
+    video => l.userPageViewMediaVideo,
+    image => l.userPageViewMediaImage,
+    audio => l.userPageViewMediaAudio,
+    longMedia => l.userPageViewMediaLong,
+    other => l.userPageViewMediaOther,
+  };
+
+  static UserTabMedia of(MediaItem m) {
+    final mime = (m.mimeType ?? '').toLowerCase();
+    if (mime.startsWith('audio/')) return audio;
+    if (mime.startsWith('video/')) return video;
+    if (mime.startsWith('image/')) return image;
+    return switch (m.type) {
+      MediaType.image || MediaType.gif => image,
+      MediaType.video => video,
+      MediaType.file => switch (m.fileKind) {
+        MediaFileKind.audio => audio,
+        MediaFileKind.pdf => longMedia,
+        _ => m.fileExtension == 'epub' || mime.startsWith('application/epub+zip') ? longMedia : other,
+      },
+    };
+  }
+}
+
 /// 1 つのタブの表示の設定 (D-514)。既定 = 今までの表示(SNS の並び・全部出す・絞らない)。
 @immutable
 class UserTabView {
   const UserTabView({
     this.sort = UserTabSort.newest,
     this.pinned = true,
+    this.pinLimit = 0,
     this.renotes = true,
     this.quotes = true,
+    this.relatedRenotes = false,
+    this.relatedQuotes = false,
+    this.media = const {},
     this.digest = false,
     this.directionality = 1.0,
     this.stimulus = const {},
@@ -62,12 +95,21 @@ class UserTabView {
 
   /// ピン留めを上に出す(ノートのタブだけ)。
   final bool pinned;
+  final int pinLimit;
+
+  List<Post> visiblePins(List<Post> posts) =>
+      !pinned ? const [] : pinLimit > 0 ? posts.take(pinLimit).toList(growable: false) : posts;
 
   /// リノート(`repostedBy` のある投稿)を出す。
   final bool renotes;
 
   /// 引用ノート(`quote` のある投稿)を出す。
   final bool quotes;
+  final bool relatedRenotes;
+  final bool relatedQuotes;
+
+  /// An empty set leaves posts with and without attachments visible.
+  final Set<UserTabMedia> media;
 
   /// ダイジェスト = 小表示(D-156 のインラインフレーム: 本文 3 行 + サムネイル)で並べる。
   final bool digest;
@@ -88,11 +130,15 @@ class UserTabView {
   bool get limitsStimulus => stimulus.values.any((v) => v < 1.0);
   bool get limitsDirection => directionality < 1.0;
 
-  UserTabView copyWith({UserTabSort? sort, bool? pinned, bool? renotes, bool? quotes, bool? digest, double? directionality, Map<String, double>? stimulus}) => UserTabView(
+  UserTabView copyWith({UserTabSort? sort, bool? pinned, int? pinLimit, bool? renotes, bool? quotes, bool? relatedRenotes, bool? relatedQuotes, Set<UserTabMedia>? media, bool? digest, double? directionality, Map<String, double>? stimulus}) => UserTabView(
         sort: sort ?? this.sort,
         pinned: pinned ?? this.pinned,
+        pinLimit: pinLimit ?? this.pinLimit,
         renotes: renotes ?? this.renotes,
         quotes: quotes ?? this.quotes,
+        relatedRenotes: relatedRenotes ?? this.relatedRenotes,
+        relatedQuotes: relatedQuotes ?? this.relatedQuotes,
+        media: media ?? this.media,
         digest: digest ?? this.digest,
         directionality: directionality ?? this.directionality,
         stimulus: stimulus ?? this.stimulus,
@@ -104,8 +150,12 @@ class UserTabView {
   Map<String, Object?> toJson() => {
         if (sort != UserTabSort.newest) 'sort': sort.name,
         if (!pinned) 'pinned': false,
+        if (pinLimit > 0) 'pinLimit': pinLimit,
         if (!renotes) 'renotes': false,
         if (!quotes) 'quotes': false,
+        if (relatedRenotes) 'relatedRenotes': true,
+        if (relatedQuotes) 'relatedQuotes': true,
+        if (media.isNotEmpty) 'media': [for (final m in UserTabMedia.values) if (media.contains(m)) m.name],
         if (digest) 'digest': true,
         if (directionality < 1.0) 'directionality': directionality,
         if (limitsStimulus) 'stimulus': {for (final e in stimulus.entries) if (e.value < 1.0) e.key: e.value},
@@ -114,11 +164,17 @@ class UserTabView {
   static UserTabView fromJson(Object? raw) {
     if (raw is! Map) return defaults;
     final st = raw['stimulus'];
+    final media = raw['media'];
+    final pinLimit = raw['pinLimit'];
     return UserTabView(
       sort: UserTabSort.byName(raw['sort']),
       pinned: raw['pinned'] != false,
+      pinLimit: pinLimit is int && pinLimit > 0 ? pinLimit : 0,
       renotes: raw['renotes'] != false,
       quotes: raw['quotes'] != false,
+      relatedRenotes: raw['relatedRenotes'] == true,
+      relatedQuotes: raw['relatedQuotes'] == true,
+      media: {if (media is List) for (final m in UserTabMedia.values) if (media.contains(m.name)) m},
       digest: raw['digest'] == true,
       directionality: ((raw['directionality'] as num?) ?? 1.0).toDouble().clamp(0.0, 1.0),
       stimulus: st is Map ? {for (final e in st.entries) if (e.value is num) '${e.key}': (e.value as num).toDouble().clamp(0.0, 1.0)} : const {},
@@ -130,14 +186,18 @@ class UserTabView {
       other is UserTabView &&
       other.sort == sort &&
       other.pinned == pinned &&
+      other.pinLimit == pinLimit &&
       other.renotes == renotes &&
       other.quotes == quotes &&
+      other.relatedRenotes == relatedRenotes &&
+      other.relatedQuotes == relatedQuotes &&
+      setEquals(other.media, media) &&
       other.digest == digest &&
       other.directionality == directionality &&
       mapEquals({for (final e in stimulus.entries) if (e.value < 1.0) e.key: e.value}, {for (final e in other.stimulus.entries) if (e.value < 1.0) e.key: e.value});
 
   @override
-  int get hashCode => Object.hash(sort, pinned, renotes, quotes, digest, directionality, Object.hashAllUnordered([for (final e in stimulus.entries) if (e.value < 1.0) '${e.key}=${e.value}']));
+  int get hashCode => Object.hash(sort, pinned, pinLimit, renotes, quotes, relatedRenotes, relatedQuotes, Object.hashAllUnordered(media), digest, directionality, Object.hashAllUnordered([for (final e in stimulus.entries) if (e.value < 1.0) '${e.key}=${e.value}']));
 }
 
 /// 検索の語に合うか(空白で区切った語を全部含む。本文 / CW / 引用の本文 / 添付の説明)。大文字小文字は見ない。
@@ -153,10 +213,21 @@ bool userPostMatches(Post p, String query) {
 List<Post> applyUserTabView(List<Post> posts, UserTabView v, {String query = '', TendencyProfile? base, bool sorted = true}) {
   final needsProfile = v.limitsStimulus || v.limitsDirection || v.sort == UserTabSort.tendency;
   final profile = needsProfile ? v.profileOn(base) : null;
-  bool keep(Post p) {
+  final engine = v.relatedRenotes || v.relatedQuotes ? ConversationEngine() : null;
+  final comparison = engine == null ? posts : [
+    for (final p in posts) p.quote == null ? p : p.copyWith(body: '${p.body} ${p.quote!.body}'),
+  ];
+
+  bool keep(int i, Post p) {
     if (!v.renotes && p.repostedBy != null) return false;
     if (!v.quotes && p.quote != null) return false;
     if (!userPostMatches(p, query)) return false;
+    if (v.media.isNotEmpty && ![...p.media, ...?p.quote?.media].any((m) => v.media.contains(UserTabMedia.of(m)))) return false;
+    if (engine != null && ((v.relatedRenotes && p.repostedBy != null) || (v.relatedQuotes && p.quote != null))) {
+      final related = (i > 0 && engine.linksNeighbours(comparison[i], comparison[i - 1])) ||
+          (i + 1 < posts.length && engine.linksNeighbours(comparison[i], comparison[i + 1]));
+      if (!related) return false;
+    }
     // 刺激性: 上限を超えたぶんの合計が TL と同じ境目以上なら隠す (D-518。D-514 では 1 つでも超えたら隠していたが、トレンドの
     // 指向性 / 刺激性と同じ部品にしたので、同じレーダーの形が同じ投稿を隠すように揃えた)。
     if (v.limitsStimulus && tendencyScorer.stimulusPenaltyOf(p, profile!) >= tendencyStimulusHideAt) return false;
@@ -165,7 +236,7 @@ List<Post> applyUserTabView(List<Post> posts, UserTabView v, {String query = '',
     return true;
   }
 
-  final kept = [for (final p in posts) if (keep(p)) p];
+  final kept = [for (final (i, p) in posts.indexed) if (keep(i, p)) p];
   if (!sorted) return kept;
   List<Post> byScore(double Function(Post) score) {
     final scored = [for (final (i, p) in kept.indexed) (i, p, score(p))];
@@ -236,6 +307,7 @@ Future<void> showUserTabViewPanel(
   required ({String id, UserPostsFilter filter, String? account}) postsKey,
   int column = 0,
   bool hasPinned = false,
+  bool usesRenoteLabel = true,
 }) async {
   final manager = ref.read(overlayManagerProvider);
   if (manager.contains(userTabViewPanelId)) {
@@ -281,7 +353,7 @@ Future<void> showUserTabViewPanel(
       ),
       builder: (_, _) => SingleChildScrollView(
         key: const ValueKey('user.tabView.panel'),
-        child: UserTabViewPanelBody(tab: tab, tabLabel: tabLabel, search: search, query: query, chartHeld: chartHeld, postsKey: postsKey, hasPinned: hasPinned),
+        child: UserTabViewPanelBody(tab: tab, tabLabel: tabLabel, search: search, query: query, chartHeld: chartHeld, postsKey: postsKey, hasPinned: hasPinned, usesRenoteLabel: usesRenoteLabel),
       ),
     );
   } finally {
@@ -309,7 +381,7 @@ Future<void> showUserTabViewPanel(
 
 /// パネルの中身(テストとプレビューからも組める)。
 class UserTabViewPanelBody extends ConsumerWidget {
-  const UserTabViewPanelBody({super.key, required this.tab, required this.tabLabel, required this.search, required this.query, required this.chartHeld, required this.postsKey, this.hasPinned = false});
+  const UserTabViewPanelBody({super.key, required this.tab, required this.tabLabel, required this.search, required this.query, required this.chartHeld, required this.postsKey, this.hasPinned = false, this.usesRenoteLabel = true});
   final UserPostsFilter tab;
   final String tabLabel;
   final TextEditingController search;
@@ -317,6 +389,7 @@ class UserTabViewPanelBody extends ConsumerWidget {
   final ValueNotifier<bool> chartHeld;
   final ({String id, UserPostsFilter filter, String? account}) postsKey;
   final bool hasPinned;
+  final bool usesRenoteLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -326,6 +399,21 @@ class UserTabViewPanelBody extends ConsumerWidget {
     final base = ref.watch(tendencyProfileProvider).value;
     void set(UserTabView next) => saveUserTabView(ref, tab, next);
     Widget chip(String key, String text, bool selected, VoidCallback onTap) => RasqFilterChip(key: ValueKey('user.tabView.$key'), item: RasqFilterChipItem(label: text, selected: selected, onTap: onTap));
+    Widget dropdown<T>(String key, String label, bool active, List<RasqDropdownItem<T>> items, ValueChanged<T> onSelect) =>
+        RasqFilterChip(
+          key: ValueKey('user.tabView.$key'),
+          item: RasqFilterChipItem(label: label, selected: active, dropdown: true, onAnchorTap: (anchor) async {
+            final choice = await ref.read(overlayManagerProvider).showDropdown<T>(
+              id: '$userTabViewPanelId.$key', ownerId: userTabViewPanelId, anchor: anchor, items: items, dense: true,
+            );
+            if (choice != null && context.mounted) onSelect(choice);
+          }),
+        );
+    List<RasqDropdownItem<String>> repostOptions(bool shown, bool related) => [
+      RasqDropdownItem(l.userPageViewShowAll, 'all', checked: shown && !related),
+      RasqDropdownItem(l.userPageViewShowRelated, 'related', checked: shown && related),
+      RasqDropdownItem(l.userPageViewHide, 'hide', checked: !shown),
+    ];
     Widget chips(List<Widget> children) => Padding(
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0),
           child: Wrap(spacing: RasqSpacing.xs, runSpacing: RasqSpacing.xs, children: children),
@@ -384,10 +472,33 @@ class UserTabViewPanelBody extends ConsumerWidget {
       ]),
       RasqSectionHeader(title: l.userPageViewShowLabel, topMargin: RasqSpacing.sm),
       chips([
-        if (hasPinned) chip('pinned', l.userPageViewShowPinned, v.pinned, () => set(v.copyWith(pinned: !v.pinned))),
-        chip('renotes', l.userPageViewShowRenotes, v.renotes, () => set(v.copyWith(renotes: !v.renotes))),
-        // 引用のタブは全部が引用ノートなので出さない。
-        if (tab != UserPostsFilter.quotes) chip('quotes', l.userPageViewShowQuotes, v.quotes, () => set(v.copyWith(quotes: !v.quotes))),
+        if (hasPinned)
+          dropdown('pinned', l.userPageViewShowPinned, v.pinned, [
+            RasqDropdownItem(l.userPageViewShowAll, 0, checked: v.pinned && v.pinLimit == 0),
+            for (final n in [1, 2, 3, 4, 5, 10]) RasqDropdownItem('$n', n, checked: v.pinned && v.pinLimit == n),
+            RasqDropdownItem(l.userPageViewHide, -1, checked: !v.pinned),
+          ], (n) => set(v.copyWith(pinned: n >= 0, pinLimit: n < 0 ? 0 : n))),
+        dropdown('renotes', usesRenoteLabel ? l.userPageViewShowRenotes : l.userPageViewShowReposts,
+          v.renotes, repostOptions(v.renotes, v.relatedRenotes),
+          (choice) => set(v.copyWith(renotes: choice != 'hide', relatedRenotes: choice == 'related'))),
+        dropdown('quotes', l.userPageViewShowQuotes, v.quotes, repostOptions(v.quotes, v.relatedQuotes),
+          (choice) => set(v.copyWith(quotes: choice != 'hide', relatedQuotes: choice == 'related'))),
+        dropdown('media', l.userPageViewShowMedia, v.media.isNotEmpty, [
+          RasqDropdownItem(l.userPageViewMediaOff, 'off', checked: v.media.isEmpty),
+          RasqDropdownItem(l.userPageViewMediaAll, 'all', checked: v.media.length == UserTabMedia.values.length),
+          for (final m in UserTabMedia.values) RasqDropdownItem(m.label(l), m.name, checked: v.media.contains(m)),
+        ], (choice) {
+          final selected = switch (choice) {
+            'off' => <UserTabMedia>{},
+            'all' => UserTabMedia.values.toSet(),
+            _ => {...v.media},
+          };
+          if (choice != 'off' && choice != 'all') {
+            final format = UserTabMedia.values.byName(choice);
+            if (!selected.remove(format)) selected.add(format);
+          }
+          set(v.copyWith(media: selected));
+        }),
         chip('digest', l.userPageViewShowDigest, v.digest, () => set(v.copyWith(digest: !v.digest))),
       ]),
       RasqSectionHeader(title: l.userPageViewTendencyLabel, topMargin: RasqSpacing.sm),

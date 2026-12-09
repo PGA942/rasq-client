@@ -23,6 +23,53 @@ class ProfileImageViewerScreen extends ConsumerStatefulWidget {
 
 class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScreen> {
   bool _chrome = true;
+  final _viewportKey = GlobalKey();
+  final _imageKey = GlobalKey();
+  Rect? _previousBounds;
+  bool _pinching = false;
+  bool? _horizontalDrag;
+  double _edgeTravel = 0;
+
+  Rect? _imageBounds(RenderBox viewport) {
+    final image = _imageKey.currentContext?.findRenderObject();
+    if (image is! RenderBox || !image.hasSize || image.size.isEmpty) return null;
+    return MatrixUtils.transformRect(image.getTransformTo(viewport), Offset.zero & image.size);
+  }
+
+  void _onInteractionStart(ScaleStartDetails details) {
+    _edgeTravel = 0;
+    _horizontalDrag = null;
+    _pinching = details.pointerCount != 1;
+    final viewport = _viewportKey.currentContext?.findRenderObject();
+    _previousBounds = viewport is RenderBox ? _imageBounds(viewport) : null;
+  }
+
+  void _onInteractionUpdate(ScaleUpdateDetails details) {
+    _pinching = _pinching || details.pointerCount != 1;
+    if (_pinching) return;
+    final viewport = _viewportKey.currentContext?.findRenderObject();
+    if (viewport is! RenderBox || !viewport.hasSize) return;
+    final bounds = _previousBounds;
+    _previousBounds = _imageBounds(viewport);
+    final delta = details.focalPointDelta;
+    if (bounds == null || delta == Offset.zero) return;
+
+    final horizontal = _horizontalDrag ??= delta.dx.abs() > delta.dy.abs();
+    final distance = horizontal ? delta.dx : delta.dy;
+    final leading = horizontal ? bounds.left : bounds.top;
+    final trailing = horizontal ? bounds.right : bounds.bottom;
+    final extent = horizontal ? viewport.size.width : viewport.size.height;
+    // Count motion only once the visible image has reached its edge.
+    final outward = distance > 0 ? leading >= -2 : trailing <= extent + 2;
+    if (!outward || distance.sign != _edgeTravel.sign) _edgeTravel = 0;
+    if (outward) _edgeTravel += distance;
+  }
+
+  void _onInteractionEnd(ScaleEndDetails details) {
+    if (_pinching || _edgeTravel.abs() < 56 || ModalRoute.of(context)?.isCurrent != true) return;
+    Navigator.of(context).maybePop();
+  }
+
   late final ViewerPluginOverlays _overlays = ViewerPluginOverlays(ref, onChanged: () {
     if (mounted) setState(() {});
   });
@@ -49,24 +96,26 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
     final spec = ref.watch(iconThemeProvider(widget.url.toString())).value;
     final Widget picture = spec == null
         ? image
-        : Center(
-            child: AspectRatio(
+        : AspectRatio(
               key: ValueKey('imageViewer.iconMask.${spec.ext != null && !(spec.basic.hints?.roundedFrame ?? false) ? 'circle' : 'rounded'}'),
               aspectRatio: 1,
               child: spec.ext != null && !(spec.basic.hints?.roundedFrame ?? false)
                   ? ClipOval(child: image)
                   : LayoutBuilder(builder: (_, c) => ClipRRect(borderRadius: BorderRadius.circular(c.maxWidth * 0.2), child: image)),
-            ),
           );
     final content = Stack(children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _chrome = !_chrome),
           child: InteractiveViewer(
+            key: _viewportKey,
+            onInteractionStart: _onInteractionStart,
+            onInteractionUpdate: _onInteractionUpdate,
+            onInteractionEnd: _onInteractionEnd,
             minScale: 1,
             maxScale: 5,
             child: Center(
-              child: _overlays.wrap(0, picture),
+              child: _overlays.wrap(0, KeyedSubtree(key: _imageKey, child: picture)),
             ),
           ),
         ),

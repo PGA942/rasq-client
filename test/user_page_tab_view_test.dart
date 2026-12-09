@@ -27,8 +27,8 @@ void main() {
   const acc = AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'tester');
   const alice = UserSummary(id: 'u-alice', account: AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'alice'), displayName: 'アリス');
   const bob = UserSummary(id: 'u-bob', account: AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'bob'), displayName: 'ボブ');
-  Post post(String id, String body, {int day = 1, Map<String, int> reactions = const {}, UserSummary? repostedBy, Post? quote}) =>
-      Post(id: id, account: acc, author: alice, createdAt: DateTime(2026, 10, day), body: body, reactions: reactions, repostedBy: repostedBy, quote: quote);
+  Post post(String id, String body, {int day = 1, Map<String, int> reactions = const {}, UserSummary? repostedBy, Post? quote, List<MediaItem> media = const []}) =>
+      Post(id: id, account: acc, author: alice, createdAt: DateTime(2026, 10, day), body: body, reactions: reactions, repostedBy: repostedBy, quote: quote, media: media);
 
   final curry = post('a1', '今日の晩ごはんはカレー', day: 4, reactions: {'👍': 1});
   final angry = post('a2', 'ふざけるな、許せない。むかつく', day: 3, reactions: {'👍': 5});
@@ -37,6 +37,24 @@ void main() {
   final quote = post('a5', '', quote: post('q', '引用元'));
 
   group('applyUserTabView (純関数)', () {
+    test('ピン数、関連する前後の投稿、添付メディアの形式で絞り込める', () {
+      final topic = post('topic', '望遠鏡で土星の環を観測した');
+      final related = post('related', topic.body, repostedBy: bob);
+      final quoted = post('quoted', '', quote: post('original', topic.body));
+      final unrelated = post('unrelated', 'カレーを作った', repostedBy: bob);
+      final plain = post('plain', '明日は雨です');
+      expect(
+        applyUserTabView([topic, related, quoted, unrelated, plain], const UserTabView(relatedRenotes: true, relatedQuotes: true)),
+        [topic, related, quoted, plain],
+      );
+      final pdf = post('pdf', '', media: [MediaItem(id: 'pdf', type: MediaType.file, url: Uri.parse('https://example.test/paper.pdf'))]);
+      final audio = post('audio', '', media: [MediaItem(id: 'audio', type: MediaType.file, url: Uri.parse('https://example.test/song'), mimeType: 'audio/mpeg')]);
+      const view = UserTabView(pinLimit: 1, relatedQuotes: true, media: {UserTabMedia.longMedia, UserTabMedia.audio});
+      expect(view.visiblePins([topic, plain]), [topic]);
+      expect(applyUserTabView([plain, pdf, audio], view), [pdf, audio]);
+      expect(UserTabView.fromJson(jsonDecode(jsonEncode(view.toJson()))), view);
+    });
+
     final posts = [curry, angry, renote, rocket, quote];
     List<String> ids(List<Post> ps) => [for (final p in ps) p.id];
 
@@ -230,6 +248,8 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('user.tabView.renotes')));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('dropdown.user.tabView.renotes.2')));
+      await tester.pumpAndSettle();
       expect(shownBodies(tester), [angry.body, rocket.body, curry.body]);
       expect(find.text('4 件中 3 件'), findsOneWidget);
 
@@ -291,6 +311,8 @@ void main() {
       await tester.tap(tab('ノート'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('user.tabView.renotes')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('dropdown.user.tabView.renotes.2')));
       await tester.pumpAndSettle();
       expect(shownBodies(tester), isNot(before));
       await tester.tap(tab('ノート'));
@@ -365,6 +387,13 @@ void main() {
       await tester.pumpAndSettle();
       final nested = tester.state<NestedScrollViewState>(find.byType(NestedScrollView));
       expect(nested.innerController.offset, greaterThan(0));
+      final offset = nested.innerController.offset;
+      await tester.longPress(tab('ノート'));
+      await tester.pumpAndSettle();
+      expect(panel, findsOneWidget);
+      expect(nested.innerController.offset, closeTo(offset, 1));
+      await tester.tap(find.byKey(const ValueKey('user.tabView.cancel')));
+      await tester.pumpAndSettle();
 
       await tester.tap(tab('ノート'));
       await tester.pumpAndSettle();

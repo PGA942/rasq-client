@@ -22783,6 +22783,18 @@
   "userPageViewShowPinned": "ピン留め",
   "userPageViewShowRenotes": "リノート",
   "userPageViewShowQuotes": "引用ノート",
+  "userPageViewShowReposts": "リポスト",
+  "userPageViewShowAll": "すべて表示",
+  "userPageViewShowRelated": "前後の投稿に関連するものだけ",
+  "userPageViewHide": "非表示",
+  "userPageViewShowMedia": "メディア",
+  "userPageViewMediaOff": "メディアで絞り込まない",
+  "userPageViewMediaAll": "すべての形式",
+  "userPageViewMediaVideo": "動画",
+  "userPageViewMediaImage": "画像",
+  "userPageViewMediaAudio": "音声",
+  "userPageViewMediaLong": "長尺メディア（PDFなど）",
+  "userPageViewMediaOther": "その他",
   "userPageViewShowDigest": "ダイジェスト",
   "userPageViewTendencyLabel": "指向性 / 刺激性",
   "@userPageViewTendencyLabel": {
@@ -22814,7 +22826,7 @@
     }
   },
   "userPageViewEmptyTitle": "条件に合う投稿はありません",
-  "userPageViewEmptyHint": "タブをもう一度押して、表示の設定を変えるかリセットしてください",
+  "userPageViewEmptyHint": "タブを長押しして、表示の設定を変えるかリセットしてください",
   "usersMenuShareExternal": "他のアプリで共有",
   "usersImageViewerBack": "戻る",
   "@usersImageViewerBack": {
