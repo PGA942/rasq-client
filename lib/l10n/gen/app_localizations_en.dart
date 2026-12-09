@@ -23930,6 +23930,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get userPageViewShowQuotes => 'Quote notes';
 
   @override
+  String get userPageViewShowReposts => 'Reposts';
+
+  @override
+  String get userPageViewShowAll => 'Show all';
+
+  @override
+  String get userPageViewShowRelated => 'Only items related to adjacent posts';
+
+  @override
+  String get userPageViewHide => 'Hide';
+
+  @override
+  String get userPageViewShowMedia => 'Media';
+
+  @override
+  String get userPageViewMediaOff => 'Do not filter by media';
+
+  @override
+  String get userPageViewMediaAll => 'All formats';
+
+  @override
+  String get userPageViewMediaVideo => 'Video';
+
+  @override
+  String get userPageViewMediaImage => 'Images';
+
+  @override
+  String get userPageViewMediaAudio => 'Audio';
+
+  @override
+  String get userPageViewMediaLong => 'Long-form media (PDF, etc.)';
+
+  @override
+  String get userPageViewMediaOther => 'Other formats';
+
+  @override
   String get userPageViewShowDigest => 'Digest';
 
   @override

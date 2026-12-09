@@ -581,6 +581,19 @@ class ConversationEngine {
     return (w.content * content + w.entity * entityScore + w.time * timeDecay + w.affinity * aff + w.turn * turn + w.anchor * anchor + hardBonus + prior).clamp(0.0, 1.0);
   }
 
+  /// Compare neighbouring posts using the same anchors and score as the timeline.
+  /// Profile filters run locally without building a conversation or loading ML.
+  bool linksNeighbours(Post a, Post b) {
+    if (a.key == b.key) return false;
+    if (a.replyToId == b.id || b.replyToId == a.id || a.quote?.key == b.key || b.quote?.key == a.key) return true;
+    final (earlier, later) = a.createdAt.isAfter(b.createdAt) ? (b, a) : (a, b);
+    final event = ConversationEvent.root(earlier);
+    final hard = hardAnchors(later).any(event.hardAnchorSet.contains);
+    if (!hard && later.createdAt.difference(earlier.createdAt) > Duration(minutes: settings.candidateWindowMinutes)) return false;
+    final anchor = hard || strongAnchors(later).any(event.anchors.contains);
+    return linkScore(later, event, UserPairAffinity(), anchorMatch: anchor, hardMatch: hard) >= thresholdFor(null);
+  }
+
   /// フォロイーの投稿列から会話イベントを組む(仮 ROOT 含む全イベント)。
   /// GTL/トレンド候補の連結は v1 で**廃止**(人気話題が複数コミュニティを
   /// 誤結合するハブになるため。残すなら確定後の背景情報検索に分離する)。

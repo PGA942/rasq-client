@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/app/navigation.dart';
 import 'package:rasq_client/features/media/viewer_plugin_overlay.dart';
 import 'package:rasq_client/features/plugins/slot_plugins.dart';
 import 'package:rasq_client/features/users/profile_image_viewer.dart';
@@ -96,6 +98,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ProfileImageViewerScreen), findsNothing);
     expect(find.byType(UserPageScreen), findsOneWidget);
+  });
+
+  testWidgets('全画面の拡大中はパンでき、画像の端から外へスワイプすると閉じる', (tester) async {
+    await pump(tester, (_) => []);
+    final url = Uri.parse('https://example.test/swipe.png');
+    final image = await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawColor(Colors.blue, BlendMode.src);
+      final picture = recorder.endRecording();
+      final frame = await picture.toImage(640, 640);
+      picture.dispose();
+      return frame;
+    });
+    final provider = NetworkImage(url.toString());
+    PaintingBinding.instance.imageCache.putIfAbsent(
+      provider, () => OneFrameImageStreamCompleter(Future.value(ImageInfo(image: image!))),
+    );
+    addTearDown(() => PaintingBinding.instance.imageCache.evict(provider, includeLive: true));
+    tester.element(find.byType(RasqAvatar).first).openImage(url);
+    await tester.pumpAndSettle();
+    final viewer = find.byType(ProfileImageViewerScreen);
+    final center = tester.getCenter(find.descendant(of: viewer, matching: find.byType(InteractiveViewer)));
+    final a = await tester.startGesture(center - const Offset(50, 0), pointer: 1);
+    final b = await tester.startGesture(center + const Offset(50, 0), pointer: 2);
+    await a.moveTo(center - const Offset(100, 0));
+    await b.moveTo(center + const Offset(100, 0));
+    await tester.pump();
+    await a.moveTo(center - const Offset(150, 0));
+    await b.moveTo(center + const Offset(150, 0));
+    await tester.pump();
+    await a.up();
+    await b.up();
+    await tester.pumpAndSettle();
+    expect(viewer, findsOneWidget);
+    await tester.timedDragFrom(center, const Offset(85, 0), const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(viewer, findsOneWidget);
+
+    for (var i = 0; i < 6 && viewer.evaluate().isNotEmpty; i++) {
+      await tester.timedDragFrom(center, const Offset(150, 0), const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+    }
+    expect(viewer, findsNothing);
   });
 
   testWidgets('バナーのタップも全画面表示(タイル単体)', (tester) async {

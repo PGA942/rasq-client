@@ -6337,13 +6337,25 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'userPageViewDirectivityTitle': [],
     'userPageViewEmptyHint': [],
     'userPageViewEmptyTitle': [],
+    'userPageViewHide': [],
+    'userPageViewMediaAll': [],
+    'userPageViewMediaAudio': [],
+    'userPageViewMediaImage': [],
+    'userPageViewMediaLong': [],
+    'userPageViewMediaOff': [],
+    'userPageViewMediaOther': [],
+    'userPageViewMediaVideo': [],
     'userPageViewReset': [],
     'userPageViewSearchHint': ['tab'],
+    'userPageViewShowAll': [],
     'userPageViewShowDigest': [],
     'userPageViewShowLabel': [],
+    'userPageViewShowMedia': [],
     'userPageViewShowPinned': [],
     'userPageViewShowQuotes': [],
+    'userPageViewShowRelated': [],
     'userPageViewShowRenotes': [],
+    'userPageViewShowReposts': [],
     'userPageViewSortLabel': [],
     'userPageViewSortNewest': [],
     'userPageViewSortOldest': [],
@@ -25793,10 +25805,37 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get userPageViewEmptyTitle => RasqLangOverride.text(localeName, domain, 'userPageViewEmptyTitle') ?? base.userPageViewEmptyTitle;
 
   @override
+  String get userPageViewHide => RasqLangOverride.text(localeName, domain, 'userPageViewHide') ?? base.userPageViewHide;
+
+  @override
+  String get userPageViewMediaAll => RasqLangOverride.text(localeName, domain, 'userPageViewMediaAll') ?? base.userPageViewMediaAll;
+
+  @override
+  String get userPageViewMediaAudio => RasqLangOverride.text(localeName, domain, 'userPageViewMediaAudio') ?? base.userPageViewMediaAudio;
+
+  @override
+  String get userPageViewMediaImage => RasqLangOverride.text(localeName, domain, 'userPageViewMediaImage') ?? base.userPageViewMediaImage;
+
+  @override
+  String get userPageViewMediaLong => RasqLangOverride.text(localeName, domain, 'userPageViewMediaLong') ?? base.userPageViewMediaLong;
+
+  @override
+  String get userPageViewMediaOff => RasqLangOverride.text(localeName, domain, 'userPageViewMediaOff') ?? base.userPageViewMediaOff;
+
+  @override
+  String get userPageViewMediaOther => RasqLangOverride.text(localeName, domain, 'userPageViewMediaOther') ?? base.userPageViewMediaOther;
+
+  @override
+  String get userPageViewMediaVideo => RasqLangOverride.text(localeName, domain, 'userPageViewMediaVideo') ?? base.userPageViewMediaVideo;
+
+  @override
   String get userPageViewReset => RasqLangOverride.text(localeName, domain, 'userPageViewReset') ?? base.userPageViewReset;
 
   @override
   String userPageViewSearchHint(String tab) => RasqLangOverride.text(localeName, domain, 'userPageViewSearchHint', {'tab': tab}) ?? base.userPageViewSearchHint(tab);
+
+  @override
+  String get userPageViewShowAll => RasqLangOverride.text(localeName, domain, 'userPageViewShowAll') ?? base.userPageViewShowAll;
 
   @override
   String get userPageViewShowDigest => RasqLangOverride.text(localeName, domain, 'userPageViewShowDigest') ?? base.userPageViewShowDigest;
@@ -25805,13 +25844,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get userPageViewShowLabel => RasqLangOverride.text(localeName, domain, 'userPageViewShowLabel') ?? base.userPageViewShowLabel;
 
   @override
+  String get userPageViewShowMedia => RasqLangOverride.text(localeName, domain, 'userPageViewShowMedia') ?? base.userPageViewShowMedia;
+
+  @override
   String get userPageViewShowPinned => RasqLangOverride.text(localeName, domain, 'userPageViewShowPinned') ?? base.userPageViewShowPinned;
 
   @override
   String get userPageViewShowQuotes => RasqLangOverride.text(localeName, domain, 'userPageViewShowQuotes') ?? base.userPageViewShowQuotes;
 
   @override
+  String get userPageViewShowRelated => RasqLangOverride.text(localeName, domain, 'userPageViewShowRelated') ?? base.userPageViewShowRelated;
+
+  @override
   String get userPageViewShowRenotes => RasqLangOverride.text(localeName, domain, 'userPageViewShowRenotes') ?? base.userPageViewShowRenotes;
+
+  @override
+  String get userPageViewShowReposts => RasqLangOverride.text(localeName, domain, 'userPageViewShowReposts') ?? base.userPageViewShowReposts;
 
   @override
   String get userPageViewSortLabel => RasqLangOverride.text(localeName, domain, 'userPageViewSortLabel') ?? base.userPageViewSortLabel;

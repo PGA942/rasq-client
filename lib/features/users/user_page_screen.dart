@@ -185,6 +185,11 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
       await inner.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
       return;
     }
+    await _openTabView(i, p, label);
+  }
+
+  Future<void> _openTabView(int i, UserProfile p, String label) async {
+    if (i >= _postTabs.length) return;
     if (_panel != null) {
       _manager.close(userTabViewPanelId);
       return;
@@ -201,6 +206,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
       postsKey: (id: p.summary.id, filter: f, account: _acct),
       column: fowColumnOf(context),
       hasPinned: f == UserPostsFilter.posts && p.pinnedPosts.isNotEmpty,
+      usesRenoteLabel: p.summary.account.kind == SnsKind.misskey,
     );
     _panel = panel;
     await panel;
@@ -324,7 +330,11 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
               // この人の RASQ アカウントと、ほかにつないでいるアカウント (D-312)。制限中 / 凍結中は出さない。
               if (!restricted && !p.isSuspended) RasqLinksOnSnsProfile(profile: p),
             ]),
-            tabs: RasqTabs(items: tabs, onSelectedTabTap: restricted ? null : (i, _) => _onSelectedTabTap(i, p, labels[i])),
+            tabs: RasqTabs(
+              items: tabs,
+              onSelectedTabTap: restricted ? null : (i, _) => _onSelectedTabTap(i, p, labels[i]),
+              onTabLongPress: restricted ? null : (i) => _openTabView(i, p, labels[i]),
+            ),
             tabViews: restricted
                 ? [for (final _ in tabs) RasqEmptyView(title: context.l10n.usersRestrictedTitle, hint: context.l10n.usersRestrictedHint)]
                 : [
@@ -486,7 +496,7 @@ class _UserPosts extends ConsumerWidget {
         // 並べ替え・絞り込み (D-514): ピン留めは絞るだけで上に(並べ替えない)、残りに並べ替えも掛ける。
         final rest = [...p.items, ...more.items].where((x) => !pinned.any((pin) => pin.id == x.id)).toList();
         if (pinned.isEmpty && rest.isEmpty) return RasqEmptyView(title: context.l10n.usersPostsEmpty);
-        final shownPinned = view.pinned ? applyUserTabView(pinned, view, query: q, base: base, sorted: false) : const <Post>[];
+        final shownPinned = view.visiblePins(applyUserTabView(pinned, view, query: q, base: base, sorted: false));
         final items = [...shownPinned, ...applyUserTabView(rest, view, query: q, base: base)];
         if (items.isEmpty) return RasqEmptyView(key: const ValueKey('user.tabView.empty'), title: context.l10n.userPageViewEmptyTitle, hint: context.l10n.userPageViewEmptyHint);
         final pinnedCount = shownPinned.length;

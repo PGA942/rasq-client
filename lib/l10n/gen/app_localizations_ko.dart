@@ -23017,6 +23017,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get userPageViewShowQuotes => '인용 노트';
 
   @override
+  String get userPageViewShowReposts => '리포스트';
+
+  @override
+  String get userPageViewShowAll => '모두 표시';
+
+  @override
+  String get userPageViewShowRelated => '앞뒤 게시물과 관련된 항목만';
+
+  @override
+  String get userPageViewHide => '숨기기';
+
+  @override
+  String get userPageViewShowMedia => '미디어';
+
+  @override
+  String get userPageViewMediaOff => '미디어로 필터링하지 않음';
+
+  @override
+  String get userPageViewMediaAll => '모든 형식';
+
+  @override
+  String get userPageViewMediaVideo => '동영상';
+
+  @override
+  String get userPageViewMediaImage => '이미지';
+
+  @override
+  String get userPageViewMediaAudio => '오디오';
+
+  @override
+  String get userPageViewMediaLong => '장문 미디어(PDF 등)';
+
+  @override
+  String get userPageViewMediaOther => '기타 형식';
+
+  @override
   String get userPageViewShowDigest => '다이제스트';
 
   @override

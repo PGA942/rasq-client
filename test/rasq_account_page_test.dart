@@ -31,6 +31,35 @@ import 'support/fakes.dart';
 void main() {
   http.Response json(Object body, [int code = 200]) => http.Response.bytes(utf8.encode(jsonEncode(body)), code, headers: {'content-type': 'application/json'});
 
+  testWidgets('RASQアカウントの…から公開ページのメニューを開く', (tester) async {
+    final storage = MemorySessionStorage({
+      SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key}),
+    });
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        sessionStorageProvider.overrideWithValue(storage),
+        pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => const []))),
+        centralBaseUrlProvider.overrideWithValue(Uri.parse('https://central.test')),
+        orgateBaseUrlProvider.overrideWithValue(null),
+        rasqAccountPageProvider('taro').overrideWith((_) async => (
+          profile: RasqPublicProfile.fromJson({'id': 'a', 'handle': 'taro', 'displayName': 'タロ'}),
+          posts: const RasqPostList(posts: [], limit: 3, source: 'rasq'),
+        )),
+      ],
+      child: const RasqApp(),
+    ));
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    c.read(routerProvider).push(Routes.rasqAccount('taro'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('rasqPage.more')));
+    await tester.pumpAndSettle();
+    expect(find.text('リンクをコピー'), findsOneWidget);
+    expect(find.byKey(const ValueKey('dropdown.rasqPage.menu.1')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 16));
+  });
+
   test('自動の判定: 鍵アカウント / 直近の公開範囲がフォロワーのみ寄りなら出さない', () {
     expect(snsAutoVisible(isLocked: true, recentVisibilities: const ['public']), isFalse);
     expect(snsAutoVisible(isLocked: false, recentVisibilities: const []), isTrue);

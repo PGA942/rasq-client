@@ -22938,6 +22938,42 @@ class AppLocalizationsJa extends AppLocalizations {
   String get userPageViewShowQuotes => '引用ノート';
 
   @override
+  String get userPageViewShowReposts => 'リポスト';
+
+  @override
+  String get userPageViewShowAll => 'すべて表示';
+
+  @override
+  String get userPageViewShowRelated => '前後の投稿に関連するものだけ';
+
+  @override
+  String get userPageViewHide => '非表示';
+
+  @override
+  String get userPageViewShowMedia => 'メディア';
+
+  @override
+  String get userPageViewMediaOff => 'メディアで絞り込まない';
+
+  @override
+  String get userPageViewMediaAll => 'すべての形式';
+
+  @override
+  String get userPageViewMediaVideo => '動画';
+
+  @override
+  String get userPageViewMediaImage => '画像';
+
+  @override
+  String get userPageViewMediaAudio => '音声';
+
+  @override
+  String get userPageViewMediaLong => '長尺メディア（PDFなど）';
+
+  @override
+  String get userPageViewMediaOther => 'その他';
+
+  @override
   String get userPageViewShowDigest => 'ダイジェスト';
 
   @override
@@ -22969,7 +23005,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get userPageViewEmptyTitle => '条件に合う投稿はありません';
 
   @override
-  String get userPageViewEmptyHint => 'タブをもう一度押して、表示の設定を変えるかリセットしてください';
+  String get userPageViewEmptyHint => 'タブを長押しして、表示の設定を変えるかリセットしてください';
 
   @override
   String get usersMenuShareExternal => '他のアプリで共有';
