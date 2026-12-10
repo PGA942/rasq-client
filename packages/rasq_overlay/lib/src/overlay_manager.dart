@@ -169,7 +169,7 @@ class OverlayManager extends ChangeNotifier {
   }
 
   /// [filter] がいまの退避なら外す (D-743)。画面が閉じるときはこちらを使う: 閉じる動きの間に次の画面が自分の退避を掛けて
-  /// いれば、それを外さない(加工の画面 → ExEdit のように、閉じた画面の dispose が次の画面より後に来る)。
+  /// いれば、それを外さない(加工の画面 → PlusEdit のように、閉じた画面の dispose が次の画面より後に来る)。
   void releaseFowSuspend(bool Function(RasqOverlayEntry entry) filter) {
     if (_fowSuspend == filter) setFowSuspend(null);
   }

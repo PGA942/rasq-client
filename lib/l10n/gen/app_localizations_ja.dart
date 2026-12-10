@@ -4332,356 +4332,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get emailLinkCopied => 'コードをコピーしました';
 
   @override
-  String get exEditTitle => 'ExEdit';
-
-  @override
-  String get exEditExport => '書き出す';
-
-  @override
-  String get exEditOpenFailed => '動画を開けませんでした';
-
-  @override
-  String get exEditNeedVideo => '動画のオブジェクトが 1 つ以上要ります';
-
-  @override
-  String exEditExportFailed(String error) {
-    return '書き出せませんでした: $error';
-  }
-
-  @override
-  String get exEditPlay => '再生 / 一時停止';
-
-  @override
-  String get exEditAddVideo => '動画を追加';
-
-  @override
-  String get exEditAddAudio => '音声を追加';
-
-  @override
-  String get exEditAddFilter => 'フィルタを追加';
-
-  @override
-  String get exEditFilter => '色の補正';
-
-  @override
-  String get exEditSceneBlur => 'シーン全体のぼかし';
-
-  @override
-  String get exEditBlurOff => 'なし';
-
-  @override
-  String get exEditZoomIn => 'タイムラインを広げる';
-
-  @override
-  String get exEditZoomOut => 'タイムラインを縮める';
-
-  @override
-  String exEditLayer(int n) {
-    return 'レイヤー$n';
-  }
-
-  @override
-  String get exEditSplitAudio => '音声を分離';
-
-  @override
-  String get exEditDelete => 'オブジェクトを消す';
-
-  @override
-  String get exEditLength => '長さ(秒)';
-
-  @override
-  String get exEditSourceIn => '素材の開始(秒)';
-
-  @override
-  String get exEditOpacity => '透明度';
-
-  @override
-  String get exEditScale => '拡大率';
-
-  @override
-  String get exEditX => 'X 座標';
-
-  @override
-  String get exEditY => 'Y 座標';
-
-  @override
-  String get exEditChromaKey => 'クロマキー(緑を抜く)';
-
-  @override
-  String get exEditVolume => '音量';
-
-  @override
-  String get exEditBrightness => '明るさ';
-
-  @override
-  String get exEditContrast => 'コントラスト';
-
-  @override
-  String get exEditSaturation => '彩度';
-
-  @override
-  String get exEditSpeed => '再生速度';
-
-  @override
-  String get exEditAddShape => '図形を追加';
-
-  @override
-  String get exEditAddGroup => 'グループ制御を追加';
-
-  @override
-  String get exEditShape => '図形';
-
-  @override
-  String get exEditGroup => 'グループ制御';
-
-  @override
-  String get exEditGroupLayers => 'かけるレイヤーの数';
-
-  @override
-  String get exEditEffects => '効果';
-
-  @override
-  String get exEditAddEffect => '効果を追加';
-
-  @override
-  String get exEditAnimate => '変化させる(始め → 終わり)';
-
-  @override
-  String get exEditEnd => '終わり';
-
-  @override
-  String get exEditCurve => '変化のしかた';
-
-  @override
-  String get exEditCurveLinear => '直線移動';
-
-  @override
-  String get exEditCurveAccel => '加速度移動';
-
-  @override
-  String get exEditCurveDecel => '減速移動';
-
-  @override
-  String get exEditCurveEaseIn => 'イーズイン';
-
-  @override
-  String get exEditCurveEaseOut => 'イーズアウト';
-
-  @override
-  String get exEditCurveEaseInOut => 'イーズインアウト';
-
-  @override
-  String get exEditFps => '書き出しの fps';
-
-  @override
-  String get exEditTooLong => '効果つきで書き出せるのは 5 分までです';
-
-  @override
-  String get exEditOpenFromEditor => 'ExEdit で編集';
-
-  @override
-  String get exEditObjectPanel => 'オブジェクト';
-
-  @override
-  String get exEditCancel => 'キャンセル';
-
-  @override
-  String get exEditOk => 'OK';
-
-  @override
-  String get exEditEffectsOrder => '上から順にかかります';
-
-  @override
-  String get exEditMoveUp => '上へ';
-
-  @override
-  String get exEditMoveDown => '下へ';
-
-  @override
-  String get exEditGenreMedia => '素材';
-
-  @override
-  String get exEditGenreObject => 'オブジェクト';
-
-  @override
-  String get exEditGenreScene => '画面';
-
-  @override
-  String get exEditGenreView => '表示';
-
-  @override
-  String get exEditEffectSearchHint => '効果を探す';
-
-  @override
-  String get exEditEffectAll => 'すべて';
-
-  @override
-  String get exEditEffectKindTransform => '変形';
-
-  @override
-  String get exEditEffectKindPixel => '画面効果';
-
-  @override
-  String get exEditEffectKindShape => '図形';
-
-  @override
-  String get exEditEffectKindPlugin => 'プラグイン';
-
-  @override
-  String get exEditEffectNone => '見つかりません';
-
-  @override
-  String get exEditValue => '値';
-
-  @override
-  String get exEditStart => '始め';
-
-  @override
-  String exEditSegmentShort(int n) {
-    return '区間 $n';
-  }
-
-  @override
-  String exEditSegment(int n, int count, int from, int to) {
-    return '区間 $n / $count($from% 〜 $to%)';
-  }
-
-  @override
-  String get exEditFrom => '始まりの値';
-
-  @override
-  String get exEditTo => '終わりの値';
-
-  @override
-  String get exEditBoundary => '区切りの位置(%)';
-
-  @override
-  String get exEditAddMid => '中間点を追加';
-
-  @override
-  String get exEditSplitSegment => 'この区間を半分に分ける';
-
-  @override
-  String get exEditRemoveMid => '区間の終わりの中間点を削除';
-
-  @override
-  String get exEditCurveSearchHint => '変化のしかたを探す';
-
-  @override
-  String get exEditPointAdd => '制御点を追加(再生位置)';
-
-  @override
-  String get exEditPointRemove => '制御点を削除(再生位置)';
-
-  @override
-  String get exEditCopy => 'コピー';
-
-  @override
-  String get exEditDuplicate => '複製';
-
-  @override
-  String get exEditPaste => '貼り付け';
-
-  @override
-  String get exEditKindVideo => '動画';
-
-  @override
-  String get exEditKindAudio => '音声';
-
-  @override
-  String get exEditKindFilter => 'フィルタ';
-
-  @override
-  String get exEditKindShape => '図形';
-
-  @override
-  String get exEditKindImage => '絵';
-
-  @override
-  String get exEditKindSequence => '通常の編集の重ね';
-
-  @override
-  String get exEditRotation => '向き(度)';
-
-  @override
-  String get exEditKindPaint => 'ペイント';
-
-  @override
-  String get exEditKindText => 'テキスト';
-
-  @override
-  String get exEditBackToEditor => '通常の編集に戻る';
-
-  @override
-  String get exEditAddPreset => 'テキスト・ステッカー';
-
-  @override
-  String get exEditPresetPlace => 'ExEdit に置く';
-
-  @override
-  String get exEditKindGroup => 'グループ制御';
-
-  @override
-  String exEditObjectTitle(String name, String kind) {
-    return '$name($kind)';
-  }
-
-  @override
-  String exEditRegion(int n, int count) {
-    return '区間 $n/$count';
-  }
-
-  @override
-  String get exEditRegionPrev => '前の区間';
-
-  @override
-  String get exEditRegionNext => '次の区間';
-
-  @override
-  String get exEditTransition => 'トランジション';
-
-  @override
-  String get exEditTransitionPick => 'トランジションを選択';
-
-  @override
-  String get exEditNoTransition => '変化なし';
-
-  @override
-  String get exEditNoTransitionDesc => 'ずっと同じ値です';
-
-  @override
-  String get exEditCurveDescLinear => '一定の速さで変わります';
-
-  @override
-  String get exEditCurveDescAccel => 'だんだん速く変わります';
-
-  @override
-  String get exEditCurveDescDecel => 'だんだんゆっくり変わります';
-
-  @override
-  String get exEditCurveDescEaseIn => 'ゆっくり始まり、最後に速く';
-
-  @override
-  String get exEditCurveDescEaseOut => '速く始まり、ゆっくり止まります';
-
-  @override
-  String get exEditCurveDescEaseInOut => 'ゆっくり始まり、ゆっくり止まります';
-
-  @override
-  String get exEditMore => 'その他';
-
-  @override
-  String get exEditRemove => '削除';
-
-  @override
-  String get exEditSpeedAnimatedNoAudio => '速さを変化させている間、このオブジェクトの音は書き出しません';
-
-  @override
-  String exEditTypedRange(String limit) {
-    return '手で打つと ±$limit まで';
-  }
-
-  @override
   String get guestBundleTitle => 'この端末のバンドル';
 
   @override
@@ -11339,7 +10989,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginsMediaLayerFilter => 'フィルター';
 
   @override
-  String get pluginsMediaLayerOverlay => 'ExEdit の重ね';
+  String get pluginsMediaLayerOverlay => 'PlusEdit の重ね';
 
   @override
   String get pluginsMediaLayerHidden => '隠しています(書き出しには入りません)';
@@ -11683,6 +11333,356 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pluginsPaintNibBrush => 'ブラシニブ';
+
+  @override
+  String get plusEditTitle => 'PlusEdit';
+
+  @override
+  String get plusEditExport => '書き出す';
+
+  @override
+  String get plusEditOpenFailed => '動画を開けませんでした';
+
+  @override
+  String get plusEditNeedVideo => '動画のオブジェクトが 1 つ以上要ります';
+
+  @override
+  String plusEditExportFailed(String error) {
+    return '書き出せませんでした: $error';
+  }
+
+  @override
+  String get plusEditPlay => '再生 / 一時停止';
+
+  @override
+  String get plusEditAddVideo => '動画を追加';
+
+  @override
+  String get plusEditAddAudio => '音声を追加';
+
+  @override
+  String get plusEditAddFilter => 'フィルタを追加';
+
+  @override
+  String get plusEditFilter => '色の補正';
+
+  @override
+  String get plusEditSceneBlur => 'シーン全体のぼかし';
+
+  @override
+  String get plusEditBlurOff => 'なし';
+
+  @override
+  String get plusEditZoomIn => 'タイムラインを広げる';
+
+  @override
+  String get plusEditZoomOut => 'タイムラインを縮める';
+
+  @override
+  String plusEditLayer(int n) {
+    return 'レイヤー$n';
+  }
+
+  @override
+  String get plusEditSplitAudio => '音声を分離';
+
+  @override
+  String get plusEditDelete => 'オブジェクトを消す';
+
+  @override
+  String get plusEditLength => '長さ(秒)';
+
+  @override
+  String get plusEditSourceIn => '素材の開始(秒)';
+
+  @override
+  String get plusEditOpacity => '透明度';
+
+  @override
+  String get plusEditScale => '拡大率';
+
+  @override
+  String get plusEditX => 'X 座標';
+
+  @override
+  String get plusEditY => 'Y 座標';
+
+  @override
+  String get plusEditChromaKey => 'クロマキー(緑を抜く)';
+
+  @override
+  String get plusEditVolume => '音量';
+
+  @override
+  String get plusEditBrightness => '明るさ';
+
+  @override
+  String get plusEditContrast => 'コントラスト';
+
+  @override
+  String get plusEditSaturation => '彩度';
+
+  @override
+  String get plusEditSpeed => '再生速度';
+
+  @override
+  String get plusEditAddShape => '図形を追加';
+
+  @override
+  String get plusEditAddGroup => 'グループ制御を追加';
+
+  @override
+  String get plusEditShape => '図形';
+
+  @override
+  String get plusEditGroup => 'グループ制御';
+
+  @override
+  String get plusEditGroupLayers => 'かけるレイヤーの数';
+
+  @override
+  String get plusEditEffects => '効果';
+
+  @override
+  String get plusEditAddEffect => '効果を追加';
+
+  @override
+  String get plusEditAnimate => '変化させる(始め → 終わり)';
+
+  @override
+  String get plusEditEnd => '終わり';
+
+  @override
+  String get plusEditCurve => '変化のしかた';
+
+  @override
+  String get plusEditCurveLinear => '直線移動';
+
+  @override
+  String get plusEditCurveAccel => '加速度移動';
+
+  @override
+  String get plusEditCurveDecel => '減速移動';
+
+  @override
+  String get plusEditCurveEaseIn => 'イーズイン';
+
+  @override
+  String get plusEditCurveEaseOut => 'イーズアウト';
+
+  @override
+  String get plusEditCurveEaseInOut => 'イーズインアウト';
+
+  @override
+  String get plusEditFps => '書き出しの fps';
+
+  @override
+  String get plusEditTooLong => '効果つきで書き出せるのは 5 分までです';
+
+  @override
+  String get plusEditOpenFromEditor => 'PlusEdit で編集';
+
+  @override
+  String get plusEditObjectPanel => 'オブジェクト';
+
+  @override
+  String get plusEditCancel => 'キャンセル';
+
+  @override
+  String get plusEditOk => 'OK';
+
+  @override
+  String get plusEditEffectsOrder => '上から順にかかります';
+
+  @override
+  String get plusEditMoveUp => '上へ';
+
+  @override
+  String get plusEditMoveDown => '下へ';
+
+  @override
+  String get plusEditGenreMedia => '素材';
+
+  @override
+  String get plusEditGenreObject => 'オブジェクト';
+
+  @override
+  String get plusEditGenreScene => '画面';
+
+  @override
+  String get plusEditGenreView => '表示';
+
+  @override
+  String get plusEditEffectSearchHint => '効果を探す';
+
+  @override
+  String get plusEditEffectAll => 'すべて';
+
+  @override
+  String get plusEditEffectKindTransform => '変形';
+
+  @override
+  String get plusEditEffectKindPixel => '画面効果';
+
+  @override
+  String get plusEditEffectKindShape => '図形';
+
+  @override
+  String get plusEditEffectKindPlugin => 'プラグイン';
+
+  @override
+  String get plusEditEffectNone => '見つかりません';
+
+  @override
+  String get plusEditValue => '値';
+
+  @override
+  String get plusEditStart => '始め';
+
+  @override
+  String plusEditSegmentShort(int n) {
+    return '区間 $n';
+  }
+
+  @override
+  String plusEditSegment(int n, int count, int from, int to) {
+    return '区間 $n / $count($from% 〜 $to%)';
+  }
+
+  @override
+  String get plusEditFrom => '始まりの値';
+
+  @override
+  String get plusEditTo => '終わりの値';
+
+  @override
+  String get plusEditBoundary => '区切りの位置(%)';
+
+  @override
+  String get plusEditAddMid => '中間点を追加';
+
+  @override
+  String get plusEditSplitSegment => 'この区間を半分に分ける';
+
+  @override
+  String get plusEditRemoveMid => '区間の終わりの中間点を削除';
+
+  @override
+  String get plusEditCurveSearchHint => '変化のしかたを探す';
+
+  @override
+  String get plusEditPointAdd => '制御点を追加(再生位置)';
+
+  @override
+  String get plusEditPointRemove => '制御点を削除(再生位置)';
+
+  @override
+  String get plusEditCopy => 'コピー';
+
+  @override
+  String get plusEditDuplicate => '複製';
+
+  @override
+  String get plusEditPaste => '貼り付け';
+
+  @override
+  String get plusEditKindVideo => '動画';
+
+  @override
+  String get plusEditKindAudio => '音声';
+
+  @override
+  String get plusEditKindFilter => 'フィルタ';
+
+  @override
+  String get plusEditKindShape => '図形';
+
+  @override
+  String get plusEditKindImage => '絵';
+
+  @override
+  String get plusEditKindSequence => '通常の編集の重ね';
+
+  @override
+  String get plusEditRotation => '向き(度)';
+
+  @override
+  String get plusEditKindPaint => 'ペイント';
+
+  @override
+  String get plusEditKindText => 'テキスト';
+
+  @override
+  String get plusEditBackToEditor => '通常の編集に戻る';
+
+  @override
+  String get plusEditAddPreset => 'テキスト・ステッカー';
+
+  @override
+  String get plusEditPresetPlace => 'PlusEdit に置く';
+
+  @override
+  String get plusEditKindGroup => 'グループ制御';
+
+  @override
+  String plusEditObjectTitle(String name, String kind) {
+    return '$name($kind)';
+  }
+
+  @override
+  String plusEditRegion(int n, int count) {
+    return '区間 $n/$count';
+  }
+
+  @override
+  String get plusEditRegionPrev => '前の区間';
+
+  @override
+  String get plusEditRegionNext => '次の区間';
+
+  @override
+  String get plusEditTransition => 'トランジション';
+
+  @override
+  String get plusEditTransitionPick => 'トランジションを選択';
+
+  @override
+  String get plusEditNoTransition => '変化なし';
+
+  @override
+  String get plusEditNoTransitionDesc => 'ずっと同じ値です';
+
+  @override
+  String get plusEditCurveDescLinear => '一定の速さで変わります';
+
+  @override
+  String get plusEditCurveDescAccel => 'だんだん速く変わります';
+
+  @override
+  String get plusEditCurveDescDecel => 'だんだんゆっくり変わります';
+
+  @override
+  String get plusEditCurveDescEaseIn => 'ゆっくり始まり、最後に速く';
+
+  @override
+  String get plusEditCurveDescEaseOut => '速く始まり、ゆっくり止まります';
+
+  @override
+  String get plusEditCurveDescEaseInOut => 'ゆっくり始まり、ゆっくり止まります';
+
+  @override
+  String get plusEditMore => 'その他';
+
+  @override
+  String get plusEditRemove => '削除';
+
+  @override
+  String get plusEditSpeedAnimatedNoAudio => '速さを変化させている間、このオブジェクトの音は書き出しません';
+
+  @override
+  String plusEditTypedRange(String limit) {
+    return '手で打つと ±$limit まで';
+  }
 
   @override
   String postShareExtUses(String name, String service) {
@@ -14372,10 +14372,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raiFunctionsHeadActions => 'アクション';
 
   @override
-  String get raiFunctionsExEditUnavailable => '先に ExEdit の編集画面を開いてください';
+  String get raiFunctionsPlusEditUnavailable => '先に PlusEdit の編集画面を開いてください';
 
   @override
-  String get raiFunctionsExEditInvalid => '指定したオブジェクト、時刻、レイヤーでは操作できません';
+  String get raiFunctionsPlusEditInvalid => '指定したオブジェクト、時刻、レイヤーでは操作できません';
 
   @override
   String get raiModelsTitle => 'モデル';
@@ -21367,18 +21367,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeCatalogPostShareName => '共有テンプレート';
 
   @override
-  String get storeCatalogExEditName => 'ExE サンプル';
+  String get storeCatalogPlusEditName => 'ExE サンプル';
 
   @override
-  String get storeCatalogExEditSummary =>
-      'ExEdit の効果の見本: トランジション・3D 回転・エッジ抽出・ノイズ・扇形';
+  String get storeCatalogPlusEditSummary =>
+      'PlusEdit の効果の見本: トランジション・3D 回転・エッジ抽出・ノイズ・扇形';
 
   @override
-  String get storeCatalogExEditDescription =>
-      '動画編集の ExEdit モードで、オブジェクトやグループの配下に置く効果の見本です。トランジション(直線移動・加速度移動・イージング・はずむ・ばね)はパラメーターの変化に、3D 回転は変形に、エッジ抽出とノイズは画面効果(組み込みのシェーダー)に、扇形は図形のオブジェクトに使えます。wasm でフレームを加工するノイズ(B の口)も入っています。';
+  String get storeCatalogPlusEditDescription =>
+      '動画編集の PlusEdit モードで、オブジェクトやグループの配下に置く効果の見本です。トランジション(直線移動・加速度移動・イージング・はずむ・ばね)はパラメーターの変化に、3D 回転は変形に、エッジ抽出とノイズは画面効果(組み込みのシェーダー)に、扇形は図形のオブジェクトに使えます。wasm でフレームを加工するノイズ(B の口)も入っています。';
 
   @override
-  String get storeCatalogFeatureExEdit => 'ExEdit の効果';
+  String get storeCatalogFeaturePlusEdit => 'PlusEdit の効果';
 
   @override
   String get storeCatalogPostShareSummary =>

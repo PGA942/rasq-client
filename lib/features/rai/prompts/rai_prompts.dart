@@ -76,8 +76,8 @@ abstract class RaiPrompts {
   /// 関数の一覧(system に出す 1 行ずつ)。行の形と関数名・引数名は全言語で同じ。
   List<String> get functionUsage;
 
-  /// ExEdit の編集中だけ出す関数。
-  String get exEditUsage;
+  /// PlusEdit の編集中だけ出す関数。
+  String get plusEditUsage;
 
   /// web 検索の行 (D-228)。
   String get webSearchUsage;
@@ -169,7 +169,7 @@ class TableRaiPrompts extends RaiPrompts {
   List<String> get functionUsage => _t('functionUsage').split('\n');
 
   @override
-  String get exEditUsage => _t('exEditUsage');
+  String get plusEditUsage => _t('plusEditUsage');
 
   @override
   String get webSearchUsage => _t('webSearchUsage');

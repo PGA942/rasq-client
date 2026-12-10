@@ -166,7 +166,7 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
   /// タイトルの代わりに真ん中に置く部品(Web カラムの操作欄、D-801)。[title] は使わない。
   final Widget? titleWidget;
 
-  /// 戻るを × で出す (D-772: ExEdit など、閉じると編集をやめる画面)。動きは戻ると同じ。
+  /// 戻るを × で出す (D-772: PlusEdit など、閉じると編集をやめる画面)。動きは戻ると同じ。
   final bool closeIcon;
   final bool showBack;
 

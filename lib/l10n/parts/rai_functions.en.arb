@@ -145,6 +145,6 @@
   "raiFunctionsHeadWeb": "Web \"{query}\"",
   "raiFunctionsNotAutomatableMark": "(can't be automated)",
   "raiFunctionsHeadActions": "Actions",
-  "raiFunctionsExEditUnavailable": "Open the ExEdit editor first",
-  "raiFunctionsExEditInvalid": "The object, time or layer is invalid for this operation"
+  "raiFunctionsPlusEditUnavailable": "Open the PlusEdit editor first",
+  "raiFunctionsPlusEditInvalid": "The object, time or layer is invalid for this operation"
 }

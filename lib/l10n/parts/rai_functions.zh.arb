@@ -145,6 +145,6 @@
   "raiFunctionsHeadWeb": "网页“{query}”",
   "raiFunctionsNotAutomatableMark": "（无法自动化）",
   "raiFunctionsHeadActions": "操作",
-  "raiFunctionsExEditUnavailable": "请先打开 ExEdit 编辑器",
-  "raiFunctionsExEditInvalid": "指定的对象、时间或图层无法用于此操作"
+  "raiFunctionsPlusEditUnavailable": "请先打开 PlusEdit 编辑器",
+  "raiFunctionsPlusEditInvalid": "指定的对象、时间或图层无法用于此操作"
 }

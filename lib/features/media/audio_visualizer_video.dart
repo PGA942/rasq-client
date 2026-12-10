@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
 import '../../l10n/l10n.dart';
-import 'exedit/exedit_export.dart' show exEditLog;
+import 'plusedit/plusedit_export.dart' show plusEditLog;
 import 'foreground_retry.dart';
 
 /// 音声だけのファイルを動画にする (D-250 → D-251)。
@@ -697,14 +697,14 @@ Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm p
     }
     final silent = '${dir.path}/silent.mp4';
     // 裏に回っている間に落ちたら、前に戻ってからやり直す (D-778)。
-    exEditLog('audio: encode ${plan.frames} frames');
+    plusEditLog('audio: encode ${plan.frames} frames');
     await runInForeground(() => pve.ProVideoEditor.instance.renderStopMotionToFile(silent, // 1 回目(無音の動画)は**描いた大きさのまま**エンコードする (D-254): 2560×1440 のエンコードを 2 回やらない。
         // 拡大は 2 回目(音声と左の絵を重ねる回)に任せる。中間なのでビットレートは高め。
-        pve.StopMotionRenderData(id: 'rasq-audio-$id', frames: [for (final f in frames) f!], frameRate: plan.fps, resolution: config.paintSize, fit: pve.StopMotionFit.stretch, outputFormat: pve.VideoOutputFormat.mp4, bitrate: 12000000)), log: (m) => exEditLog('audio encode: $m'));
+        pve.StopMotionRenderData(id: 'rasq-audio-$id', frames: [for (final f in frames) f!], frameRate: plan.fps, resolution: config.paintSize, fit: pve.StopMotionFit.stretch, outputFormat: pve.VideoOutputFormat.mp4, bitrate: 12000000)), log: (m) => plusEditLog('audio encode: $m'));
     final encodeTime = clock.elapsed - framesTime;
     onProgress?.call(0.88);
     final out = '${workDir.path}/rasq_audio_$id.mp4';
-    exEditLog('audio: mux');
+    plusEditLog('audio: mux');
     await runInForeground(() => pve.ProVideoEditor.instance.renderVideoToFile(
       out,
       pve.VideoRenderData(
@@ -723,8 +723,8 @@ Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm p
         // 出力の大きさ = 2560×1440(custom の resolution は「その大きさのキャンバスに収めて出す」指定)。
         qualityConfig: const pve.VideoQualityConfig(bitrate: audioVideoBitrate, resolution: audioVideoSize, preset: pve.VideoQualityPreset.custom),
       ),
-    ), log: (m) => exEditLog('audio mux: $m'));
-    exEditLog('audio: done');
+    ), log: (m) => plusEditLog('audio mux: $m'));
+    plusEditLog('audio: done');
     onProgress?.call(1);
     final timings = AudioBuildTimings(frameCount: plan.frames, frames: framesTime, encode: encodeTime, mux: clock.elapsed - framesTime - encodeTime);
     debugPrint('audio visualizer: $timings');

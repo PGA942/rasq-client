@@ -43,7 +43,7 @@ import 'media_export_options.dart';
 import 'media_filter.dart';
 import 'media_filter_fow.dart';
 import 'media_object_fow.dart';
-import '../media/exedit/exedit_export.dart' show exEditCompositeSequence, exEditLog, exEditLogFile;
+import '../media/plusedit/plusedit_export.dart' show plusEditCompositeSequence, plusEditLog, plusEditLogFile;
 import '../media/foreground_retry.dart';
 import 'editor_layers_fow.dart';
 import 'editor_marks.dart';
@@ -126,11 +126,11 @@ class ProMediaEditorArgs {
   /// アイコン 1:1 / ヘッダー = SNS の既定)。null = 今まで通り(自由)。
   final double? cropAspectRatio;
 
-  /// 動画の上に重ねる透明なコマ (D-770、ExEdit の「通常の編集に戻る」): 再生に合わせて見せ、書き出しで重ねる。
+  /// 動画の上に重ねる透明なコマ (D-770、PlusEdit の「通常の編集に戻る」): 再生に合わせて見せ、書き出しで重ねる。
   final MediaEditorOverlay? overlay;
 }
 
-/// 動画の切り出しの帯の見た目 (D-784): ExEdit の動画の帯(`0xFF4A7BD6`、角丸 6)に揃え、つまみの当たりを広く。
+/// 動画の切り出しの帯の見た目 (D-784): PlusEdit の動画の帯(`0xFF4A7BD6`、角丸 6)に揃え、つまみの当たりを広く。
 const proVideoTrimStyle = VideoEditorStyle(
   trimBarBackground: Color(0xFF4A7BD6),
   trimBarColor: Color(0xFFFFFFFF),
@@ -172,7 +172,7 @@ abstract class ProEditorHandle {
   /// 何も返さずに閉じる。
   void close();
 
-  /// 置いたレイヤーを 1 つずつ絵にする (D-767、ExEdit へ持っていく): 回転・大きさ・反転は絵に焼き込み、位置は中心からのずれ。
+  /// 置いたレイヤーを 1 つずつ絵にする (D-767、PlusEdit へ持っていく): 回転・大きさ・反転は絵に焼き込み、位置は中心からのずれ。
   /// [reference] = レイヤーの座標の基準(編集の画面で絵 / 動画が出ている大きさ)。
   Future<({List<ProEditorLayerExport> layers, Size reference})> captureLayers();
 }
@@ -806,9 +806,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       // 下の FOW(コンポーザー等)は退避 (D-174): エディターの前に出ないように。State は保持される。
       _overlay.setFowSuspend(_suspendAll);
     });
-    // 書き出しの記録 (D-765 / D-778): 音声の変換も ExEdit と同じ exedit_export.log へ。
+    // 書き出しの記録 (D-765 / D-778): 音声の変換も PlusEdit と同じ exedit_export.log へ。
     if (!kIsWeb) {
-      unawaited(getTemporaryDirectory().then((d) => exEditLogFile ??= File('${d.path}/exedit_export.log'), onError: (_) => null));
+      unawaited(getTemporaryDirectory().then((d) => plusEditLogFile ??= File('${d.path}/exedit_export.log'), onError: (_) => null));
     }
     if (_isVideo) _initVideo();
   }
@@ -1106,7 +1106,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       await base.writeAsBytes(bytes, flush: true);
       try {
         final l = seqLayer;
-        return await exEditCompositeSequence(
+        return await plusEditCompositeSequence(
           video: base,
           dir: overlay.dir,
           fps: overlay.fps,
@@ -1155,7 +1155,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
             bitrate: options.videoBitrate(m.bitrate),
           );
           cancel?.onCancel(() => unawaited(pve.ProVideoEditor.instance.cancel(data.id).then((_) {}, onError: (_) {})));
-          return await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: exEditLog);
+          return await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: plusEditLog);
         }
         final duration = (await pve.ProVideoEditor.instance.getMetadata(video)).duration;
         final delay = (duration.inMilliseconds / 1200).ceil().clamp(10, 65535);
@@ -1195,7 +1195,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
             try {
               sub = data.progressStream.listen((e) => onProgress(e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
             } catch (_) {}
-            var bytes = await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: exEditLog);
+            var bytes = await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: plusEditLog);
             if (cancel.cancelled) throw const MediaExportCancelled();
             if (useOverlay) {
               await sub?.cancel();
@@ -1224,7 +1224,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         } catch (_) {
           progress = null; // 進み具合が取れない端末でも書き出しは続ける
         }
-        bytes = await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: exEditLog);
+        bytes = await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: plusEditLog);
       } finally {
         await progress?.cancel();
       }
@@ -1336,7 +1336,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
 
   @override
   void dispose() {
-    // 自分の退避だけ外す (D-743): 「ExEdit で編集」で閉じたとき、この dispose は ExEdit が開いて退避を掛けたあとに来る。
+    // 自分の退避だけ外す (D-743): 「PlusEdit で編集」で閉じたとき、この dispose は PlusEdit が開いて退避を掛けたあとに来る。
     _overlay.releaseFowSuspend(_suspendAll);
     _barScroll.dispose();
     _player?.removeListener(_onPlayerTick);
@@ -1674,10 +1674,10 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         },
       );
 
-  /// ExEdit から戻した透明なコマを置いたか (D-773)。
+  /// PlusEdit から戻した透明なコマを置いたか (D-773)。
   bool _overlayPlaced = false;
 
-  /// ExEdit から戻した透明なコマ (D-770 → D-773、ユーザー指定 2026-11-30「通常編集画面に移行したときに、サイズや角度の変えられる
+  /// PlusEdit から戻した透明なコマ (D-770 → D-773、ユーザー指定 2026-11-30「通常編集画面に移行したときに、サイズや角度の変えられる
   /// オブジェクト扱いにする」): 動画と同じ大きさのオブジェクト(レイヤー)として真ん中に置く。動かす・拡縮・回転・反転・削除は
   /// pro_image_editor。再生に合わせてコマを替え、完了の写しには入れない(書き出しで、置いた所に重ねる)。
   void _placeOverlay(ProImageEditorState editor) {
@@ -2230,8 +2230,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           initialPlay: false,
           isAudioSupported: false,
           minTrimDuration: Duration(seconds: 1),
-          // 切り出しの帯 (D-784、ユーザー指定 2026-11-30「帯のデザインを ExEdit と揃える。帯のサイズ変更判定を少し広く」):
-          // ExEdit の動画の帯と同じ青い枠・角丸・白いつまみ。つまみの当たりを 24 → 32 に。
+          // 切り出しの帯 (D-784、ユーザー指定 2026-11-30「帯のデザインを PlusEdit と揃える。帯のサイズ変更判定を少し広く」):
+          // PlusEdit の動画の帯と同じ青い枠・角丸・白いつまみ。つまみの当たりを 24 → 32 に。
           style: proVideoTrimStyle,
         ),
         mainEditor: MainEditorConfigs(

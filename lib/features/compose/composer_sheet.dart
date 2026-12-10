@@ -878,11 +878,11 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     if (!_files.contains(a)) return;
     // 加工 (D-173): 基本動作は pro_image_editor、プラグイン(wasm / ONNX / アセットに無いフィルター)は
     // その下段バーからメディアエディター (D-169) へバイパス。結果(本サイズ)で添付を差し替える。
-    // 動画は ExEdit モード (D-713) へも: 加工の画面の「ExEdit で編集」で閉じて、レイヤーのタイムラインで編集する。
+    // 動画は PlusEdit モード (D-713) へも: 加工の画面の「PlusEdit で編集」で閉じて、レイヤーのタイムラインで編集する。
     final isVideo = (a.mimeType ?? '').startsWith('video/');
     // 動画 / 音声の加工では、書き出しの始めの全画面の広告を読んでおく (D-747)。
     if (isVideo || (a.mimeType ?? '').startsWith('audio/')) _preloadExportAd();
-    // 通常の編集 ⇄ ExEdit (D-767 / D-770): 「ExEdit で編集」で置いたレイヤーを持って ExEdit へ、ExEdit の「通常の編集に戻る」で
+    // 通常の編集 ⇄ PlusEdit (D-767 / D-770): 「PlusEdit で編集」で置いたレイヤーを持って PlusEdit へ、PlusEdit の「通常の編集に戻る」で
     // 焼き込んだ動画と透明なコマを持って通常の編集へ、を何度でも。
     var bytes = a.bytes;
     var name = a.name;
@@ -890,22 +890,22 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     MediaEditorOverlay? overlay;
     MediaEditResult? result;
     while (true) {
-      var toExEdit = false;
+      var toPlusEdit = false;
       ({List<ProEditorLayerExport> layers, Size reference})? carried;
       result = await context.pushProMediaEditor(bytes: bytes, name: name, mimeType: mime, deferVideo: true, overlay: overlay, extraActions: [
         if (isVideo)
-          ProEditorExtraAction(id: 'exedit', label: context.l10n.exEditOpenFromEditor, icon: Icons.view_timeline_outlined, onTap: (editor) async {
+          ProEditorExtraAction(id: 'exedit', label: context.l10n.plusEditOpenFromEditor, icon: Icons.view_timeline_outlined, onTap: (editor) async {
             try {
               carried = await editor.captureLayers();
             } catch (e) {
               debugPrint('composer: capture layers $e');
             }
-            toExEdit = true;
+            toPlusEdit = true;
             editor.close();
           }),
       ]);
-      if (!toExEdit || !mounted) break;
-      result = await context.pushExEdit(bytes: bytes, name: name, defer: true, layers: carried?.layers ?? const [], reference: carried?.reference, overlay: overlay, backToEditor: true);
+      if (!toPlusEdit || !mounted) break;
+      result = await context.pushPlusEdit(bytes: bytes, name: name, defer: true, layers: carried?.layers ?? const [], reference: carried?.reference, overlay: overlay, backToEditor: true);
       if (!mounted || result == null || !result.backToEditor) break;
       bytes = result.bytes;
       name = result.name ?? name;

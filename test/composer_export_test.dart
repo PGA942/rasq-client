@@ -10,8 +10,8 @@ import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/compose/compose_target.dart';
 import 'package:rasq_client/features/compose/composer_sheet.dart';
-import 'package:rasq_client/features/media/exedit/exedit_model.dart';
-import 'package:rasq_client/features/media/exedit/exedit_screen.dart';
+import 'package:rasq_client/features/media/plusedit/plusedit_model.dart';
+import 'package:rasq_client/features/media/plusedit/plusedit_screen.dart';
 import 'package:rasq_client/features/plugins/media_plugin_panel.dart';
 import 'package:rasq_client/features/post/share_out.dart';
 import 'package:rasq_client/features/vc/astell_post_share.dart' show postWebUrl;
@@ -117,7 +117,7 @@ void main() {
     expect(find.byKey(const ValueKey('composer.cancel')), findsOneWidget);
   });
 
-  testWidgets('ExEdit をコンポーザーから開いたとき(defer): 「書き出す」で待たずに閉じ、あとで書き出す結果を返す', (tester) async {
+  testWidgets('PlusEdit をコンポーザーから開いたとき(defer): 「書き出す」で待たずに閉じ、あとで書き出す結果を返す', (tester) async {
     tester.view.physicalSize = const Size(1200, 2000);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -135,10 +135,10 @@ void main() {
           child: Builder(
             builder: (ctx) => TextButton(
               onPressed: () async => got = await Navigator.of(ctx).push<MediaEditResult>(MaterialPageRoute(
-                builder: (_) => ExEditScreen(
+                builder: (_) => PlusEditScreen(
                   deferExport: true,
-                  project: const ExEditProject(canvas: Size(1280, 720), objects: [
-                    ExEditObject(id: 'v1', kind: ExEditKind.video, layer: 0, start: Duration.zero, length: Duration(seconds: 2), path: '/tmp/v1.mp4', name: 'v1.mp4', sourceLength: Duration(seconds: 2)),
+                  project: const PlusEditProject(canvas: Size(1280, 720), objects: [
+                    PlusEditObject(id: 'v1', kind: PlusEditKind.video, layer: 0, start: Duration.zero, length: Duration(seconds: 2), path: '/tmp/v1.mp4', name: 'v1.mp4', sourceLength: Duration(seconds: 2)),
                   ]),
                   preview: (_, _, _) => const SizedBox(),
                 ),
@@ -153,7 +153,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('exedit.export')));
     await tester.pumpAndSettle();
-    expect(find.byType(ExEditScreen), findsNothing, reason: '待たずに閉じる');
+    expect(find.byType(PlusEditScreen), findsNothing, reason: '待たずに閉じる');
     expect(got?.isDeferred, isTrue);
     expect(got?.mimeType, 'video/mp4');
   });

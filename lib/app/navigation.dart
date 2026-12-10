@@ -17,7 +17,7 @@ import '../backend/rasq_account_page_api.dart';
 import 'router.dart';
 import '../features/media/viewer_sequence.dart';
 import '../features/plugins/media_plugin_panel.dart';
-import '../features/media/exedit/exedit_screen.dart' show ExEditArgs;
+import '../features/media/plusedit/plusedit_screen.dart' show PlusEditArgs;
 import '../features/plugins/pro_media_editor_screen.dart';
 import '../features/web/web_column.dart';
 import 'dart:typed_data';
@@ -151,12 +151,12 @@ extension RasqNavigation on BuildContext {
   Future<MediaEditResult?> pushProMediaEditor({required Uint8List bytes, required String name, required String mimeType, List<ProEditorExtraAction> extraActions = const [], double? cropAspectRatio, bool deferVideo = false, MediaEditorOverlay? overlay}) =>
       push<MediaEditResult>(Routes.mediaEditorPro, extra: ProMediaEditorArgs(bytes: bytes, name: name, mimeType: mimeType, extraActions: extraActions, cropAspectRatio: cropAspectRatio, deferVideo: deferVideo, overlay: overlay));
 
-  /// ExEdit モード (D-713)。アプリのナビゲーターに積む(ルートに積むと FOW が画面の裏に出る、D-728)。
+  /// PlusEdit モード (D-713)。アプリのナビゲーターに積む(ルートに積むと FOW が画面の裏に出る、D-728)。
   /// [defer] (D-742) = 書き出しは呼んだ側で裏で(結果は [MediaEditResult.deferred])。
   /// [layers] / [reference] (D-767) = 通常の編集で置いたレイヤー(絵のオブジェクトとして持ってくる)。
   /// [overlay] / [backToEditor] (D-770) = 通常の編集で重ねていた透明なコマ / 「通常の編集に戻る」を出す。
-  Future<MediaEditResult?> pushExEdit({required Uint8List bytes, required String name, bool defer = false, List<ProEditorLayerExport> layers = const [], Size? reference, MediaEditorOverlay? overlay, bool backToEditor = false}) =>
-      push<MediaEditResult>(Routes.exEdit, extra: ExEditArgs(bytes: bytes, name: name, defer: defer, layers: layers, reference: reference, overlay: overlay, backToEditor: backToEditor));
+  Future<MediaEditResult?> pushPlusEdit({required Uint8List bytes, required String name, bool defer = false, List<ProEditorLayerExport> layers = const [], Size? reference, MediaEditorOverlay? overlay, bool backToEditor = false}) =>
+      push<MediaEditResult>(Routes.plusEdit, extra: PlusEditArgs(bytes: bytes, name: name, defer: defer, layers: layers, reference: reference, overlay: overlay, backToEditor: backToEditor));
 
   /// トレンドTL。[account] (D-397) = そのアカウント(`AccountId.key`)で開く(トレンドを出したアカウント /
   /// 「別のアカウントで開く」)。null = 現在のアカウント。
