@@ -15,7 +15,7 @@ import 'package:rasq_client/backend/server_info_api.dart';
 import 'package:rasq_client/features/clips/host_clips.dart';
 import 'package:rasq_client/features/collections/rasq_collection_screen.dart';
 import 'package:rasq_client/session/session_storage.dart';
-import 'package:rasq_design/rasq_design.dart' show RasqBrandIcon, RasqSnsPill;
+import 'package:rasq_design/rasq_design.dart' show RasqBrandIcon, RasqGlyph, RasqGlyphIcon, RasqSnsPill;
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:rasq_store/rasq_store.dart';
@@ -137,7 +137,7 @@ void main() {
     await tester.pumpAndSettle();
     final button = find.byKey(const ValueKey('post.detail.bookmark'));
     expect(button, findsOneWidget);
-    expect(find.descendant(of: button, matching: find.byIcon(Icons.bookmark_border)), findsOneWidget);
+    expect(find.descendant(of: button, matching: find.byWidgetPredicate((w) => w is RasqGlyphIcon && w.glyph == RasqGlyph.bookmark && !w.selected)), findsOneWidget);
 
     // 短押し = その SNS のブックマーク(クリップには入れない)。
     await tester.tap(button);
@@ -145,7 +145,7 @@ void main() {
     final session = (c.read(pluginRegistryProvider).plugins.whereType<FakeSnsPlugin>().single).opened.last;
     expect(session.performed.last, 'favorite:p1:false');
     expect(c.read(actionStateProvider.notifier).of(p.key, 'favorite').done, isTrue);
-    expect(find.descendant(of: button, matching: find.byIcon(Icons.bookmark)), findsOneWidget);
+    expect(find.descendant(of: button, matching: find.byWidgetPredicate((w) => w is RasqGlyphIcon && w.glyph == RasqGlyph.bookmark && w.selected)), findsOneWidget);
     expect(find.text('ブックマークしました'), findsOneWidget);
     // もう一度 = 解除。
     tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).clearSnackBars();

@@ -254,8 +254,8 @@ class NodeCard extends StatelessWidget {
               child: Row(children: [
                 // アイコン = クロックの繋ぎ先 (D-095)。接続中はクロック色で塗り、タップで切断。
                 clockConnected
-                    ? GestureDetector(behavior: HitTestBehavior.opaque, onTap: interactive ? onTapIcon : null, child: Icon(icon, size: 15, color: nodeTypeColor('クロック')))
-                    : Icon(icon, size: 15, color: scheme.onSurfaceVariant),
+                    ? GestureDetector(behavior: HitTestBehavior.opaque, onTap: interactive ? onTapIcon : null, child: RasqSkinIcon(icon, size: 15, color: nodeTypeColor('クロック')))
+                    : RasqSkinIcon(icon, size: 15, color: scheme.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Expanded(child: Text(node.title, style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)),
                 if (badge != null) ...[const SizedBox(width: 4), badge!],

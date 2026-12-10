@@ -294,7 +294,7 @@ class _CandidateCard extends StatelessWidget {
           InlinePostFrame(post: c.posts.first, maxLines: 3, onTap: onTap, badge: c.posts.length > 1 ? RasqPill(label: context.l10n.trendExamplesMorePosts(c.posts.length - 1), color: RasqColors.sub, textColor: Colors.white) : null)
         else ...[
           Row(children: [
-            Icon(_icons[kind], size: 18, color: scheme.onSurfaceVariant),
+            RasqSkinIcon(_icons[kind]!, size: 18, color: scheme.onSurfaceVariant),
             const SizedBox(width: RasqSpacing.xs),
             Expanded(child: Text(c.title.isEmpty ? c.example.shortLabel : c.title, style: RasqTypography.displayName, maxLines: 1, overflow: TextOverflow.ellipsis)),
             RasqPill(label: kind.label, color: scheme.surfaceContainerHighest, textColor: scheme.onSurface),

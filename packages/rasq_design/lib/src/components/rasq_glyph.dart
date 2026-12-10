@@ -83,6 +83,26 @@ class RasqGlyphIcon extends StatelessWidget {
     RasqGlyph.automation: [(6, 1, 4, 2), (7, 6, 5, 5), (7, 8, 4, 7), (7, 8, 4, 7)], // RAi の色: アンテナの青、コーンの橙。イチョウは葉も軸も金色
   };
 
+  /// Material のアイコン → 独自のアイコンと「選ばれている」(D-886)。[RasqSkinIcon] がこれで差し替える
+  /// (ボタン・投稿の操作の列など、Material のアイコンを渡している所がそのまま独自のアイコンになる)。
+  /// 塗りつぶしの Material(ブックマーク済みなど)は選ばれた形(色つきならグラデーション)。
+  static final Map<int, (RasqGlyph, bool)> fromMaterial = {
+    for (final e in <(IconData, RasqGlyph, bool)>[
+      (Icons.bookmark_border, RasqGlyph.bookmark, false),
+      (Icons.bookmark_outline, RasqGlyph.bookmark, false),
+      (Icons.bookmarks_outlined, RasqGlyph.bookmark, false),
+      (Icons.bookmark, RasqGlyph.bookmark, true),
+      (Icons.bookmarks, RasqGlyph.bookmark, true),
+      (Icons.calendar_month_outlined, RasqGlyph.calendar, false),
+      (Icons.calendar_today_outlined, RasqGlyph.calendar, false),
+      (Icons.calendar_month, RasqGlyph.calendar, true),
+      (Icons.calendar_today, RasqGlyph.calendar, true),
+      (Icons.list_alt_outlined, RasqGlyph.lists, false),
+      (Icons.list_alt, RasqGlyph.lists, true),
+    ])
+      e.$1.codePoint: (e.$2, e.$3),
+  };
+
   /// 元の Material のアイコン(ふだん, 選ばれている)。[RasqIconStyle.legacy] で使う。
   static const legacyIcons = <RasqGlyph, (IconData, IconData)>{
     RasqGlyph.home: (Icons.home_outlined, Icons.home),

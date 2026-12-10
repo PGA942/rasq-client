@@ -767,7 +767,7 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.page, RasqSpacing.page),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+              RasqSkinIcon(icon, size: 18, color: scheme.onSurfaceVariant),
               const SizedBox(width: 6),
               Text(ctx.l10n.nodeprogTimelineInfoProvider(subtitle), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
             ]),
@@ -1189,7 +1189,7 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
         child: Opacity(
           opacity: c.enabled ? 1 : 0.5,
           child: RasqPluginTile(
-            leading: Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+            leading: RasqSkinIcon(icon, size: 18, color: scheme.onSurfaceVariant),
             title: title,
             subtitle: meta,
             description: description,
@@ -1359,7 +1359,7 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
     return Row(children: [
       Expanded(
         child: RasqPluginTile(
-          leading: Icon(icon, size: 22, color: enabled ? null : scheme.onSurfaceVariant.withValues(alpha: 0.5)),
+          leading: RasqSkinIcon(icon, size: 22, color: enabled ? null : scheme.onSurfaceVariant.withValues(alpha: 0.5)),
           title: title,
           subtitle: enabled ? subtitle : subtitle + context.l10n.nodeprogTimelineDisabledSuffix,
           description: description,
@@ -2364,7 +2364,7 @@ class _ReorderSheetBodyState extends State<_ReorderSheetBody> {
         key: ValueKey('reorder$i'),
         title: title,
         subtitle: subtitle,
-        leading: Icon(icon, size: 22, color: enabled ? scheme.onSurface : scheme.onSurfaceVariant),
+        leading: RasqSkinIcon(icon, size: 22, color: enabled ? scheme.onSurface : scheme.onSurfaceVariant),
         chevron: false,
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           RasqIconButton(

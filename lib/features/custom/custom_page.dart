@@ -875,7 +875,7 @@ class _Banner extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.xs),
           child: Row(children: [
-            Icon(icon, size: 18),
+            RasqSkinIcon(icon, size: 18),
             const SizedBox(width: RasqSpacing.xs),
             Expanded(child: Text(text, style: RasqTypography.caption)),
             if (onClose != null) IconButton(icon: const Icon(Icons.close, size: 16), onPressed: onClose, visualDensity: VisualDensity.compact),

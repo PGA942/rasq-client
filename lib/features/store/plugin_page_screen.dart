@@ -554,7 +554,7 @@ class _BookmarkButton extends ConsumerWidget {
     final marked = ref.watch(storeBookmarksProvider).value?.contains(pluginId) ?? false;
     return IconButton(
       tooltip: marked ? context.l10n.storePageBookmarkRemove : context.l10n.storePageBookmarkAdd,
-      icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border),
+      icon: RasqSkinIcon(marked ? Icons.bookmark : Icons.bookmark_border),
       onPressed: () => ref.read(storeBookmarksProvider.notifier).toggle(pluginId).catchError((Object e) {
         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.storePageBookmarkFailed('$e'))));
       }),

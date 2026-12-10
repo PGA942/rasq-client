@@ -2732,7 +2732,7 @@ class _CreateBodyState extends ConsumerState<_CreateBody> {
             Padding(
               padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.page, RasqSpacing.xs),
               child: Row(children: [
-                Expanded(child: OutlinedButton.icon(key: const ValueKey('astell.create.date'), onPressed: () => _pickSchedule(date: true), icon: const Icon(Icons.calendar_today, size: 16), label: Text('${_scheduledAt!.year}/${_scheduledAt!.month}/${_scheduledAt!.day}'))),
+                Expanded(child: OutlinedButton.icon(key: const ValueKey('astell.create.date'), onPressed: () => _pickSchedule(date: true), icon: RasqSkinIcon(Icons.calendar_today, size: 16), label: Text('${_scheduledAt!.year}/${_scheduledAt!.month}/${_scheduledAt!.day}'))),
                 const SizedBox(width: RasqSpacing.xs),
                 Expanded(child: OutlinedButton.icon(key: const ValueKey('astell.create.time'), onPressed: () => _pickSchedule(date: false), icon: const Icon(Icons.schedule, size: 16), label: Text(formatAstellSchedule(_scheduledAt!).split(' ').last))),
               ]),
