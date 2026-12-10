@@ -35,20 +35,21 @@ class RasqGlyphIcon extends StatelessWidget {
   ];
 
   /// 領域ごとのグラデーション: (始まりの段, 列, 終わりの段, 列)。[grid] の升目で、段は 1〜4、列は 1〜3(端は反対へ回り込む)ずらす。
+  /// 上の 4 段(白〜黒と暗い 3 段)は使わない(4〜9 段)。明るい段(左上)から暗い段(右下)へ。色合いは Microsoft の製品の色を手本にする。
   /// 近くの領域どうしは、どちらの端も 1 升ぶんしか違わない色にしない。領域の順に使い、足りない分は最後のものを使う
   /// (設定の 4 つの三角は同じ色)。プラグインの十字・マクロの葉の軸は、領域の後ろの番号。
   static const gradients = <RasqGlyph, List<(int, int, int, int)>>{
-    RasqGlyph.home: [(7, 4, 3, 5), (4, 7, 5, 6), (4, 0, 6, 10)],
-    RasqGlyph.notify: [(3, 7, 2, 6), (6, 0, 8, 1), (3, 9, 5, 7)],
-    RasqGlyph.dm: [(7, 7, 8, 6), (7, 2, 8, 3)],
-    RasqGlyph.bookmark: [(5, 1, 2, 11), (5, 4, 2, 6)],
-    RasqGlyph.calendar: [(5, 7, 4, 8), (5, 1, 8, 10), (3, 3, 7, 2), (5, 10, 4, 11)],
-    RasqGlyph.lists: [(5, 10, 7, 7), (7, 4, 3, 3)],
-    RasqGlyph.plugin: [(3, 5, 2, 8), (4, 9, 6, 10), (4, 3, 8, 2), (5, 6, 8, 8)],
-    RasqGlyph.settings: [(5, 2, 2, 11), (3, 7, 5, 4), (4, 10, 5, 9)],
-    RasqGlyph.help: [(4, 6, 6, 7), (5, 10, 3, 9), (5, 3, 6, 4), (3, 0, 7, 11)],
-    RasqGlyph.plusEdit: [(3, 9, 6, 7), (7, 11, 3, 2)],
-    RasqGlyph.automation: [(4, 3, 5, 4), (6, 9, 7, 8), (6, 0, 2, 11), (5, 7, 6, 6)],
+    RasqGlyph.home: [(7, 0, 4, 1), (7, 10, 4, 11), (9, 1, 6, 2)], // Edge
+    RasqGlyph.notify: [(7, 8, 4, 7), (8, 6, 6, 5), (8, 4, 4, 5)], // Office の橙
+    RasqGlyph.dm: [(8, 1, 6, 2), (6, 0, 4, 1)], // Outlook
+    RasqGlyph.bookmark: [(8, 3, 6, 2), (6, 4, 4, 3)], // OneNote
+    RasqGlyph.calendar: [(8, 1, 4, 3), (6, 0, 4, 1), (8, 3, 6, 2), (7, 6, 4, 5)], // Outlook の予定表
+    RasqGlyph.lists: [(7, 11, 4, 10), (7, 3, 4, 4)], // Planner / Loop
+    RasqGlyph.plugin: [(7, 5, 4, 6), (7, 11, 4, 10), (7, 1, 4, 0), (8, 8, 6, 7)], // Microsoft のロゴの 4 色
+    RasqGlyph.settings: [(8, 2, 6, 1), (8, 0, 4, 1), (7, 8, 4, 7)], // 藍の星・水色の四角・山吹の三角
+    RasqGlyph.help: [(8, 0, 4, 1), (6, 1, 4, 3), (7, 6, 4, 5), (8, 2, 6, 3)], // Edge の水色と青、橙の点
+    RasqGlyph.plusEdit: [(7, 3, 4, 4), (8, 6, 6, 5)], // Clipchamp
+    RasqGlyph.automation: [(7, 1, 4, 2), (9, 2, 6, 3), (8, 11, 4, 10), (8, 9, 6, 10)], // Power Automate、葉は緑
   };
 
   @override
