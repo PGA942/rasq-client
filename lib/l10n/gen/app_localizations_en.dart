@@ -18711,6 +18711,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'The same trimming as the ultra-low-resource web build (RASQ_ULTRA_LOW_RESOURCE), selectable in the phone / tablet app. Single column, up to 60 posts per timeline, an 8 MiB / 48-image cache, no RAi, PlusEdit, Swing creation or plugin auto-update, and no on-device models (RAi LLM, embeddings, NSFW check). Low-resource mode stays on. Read at launch, so the change applies from the next launch';
 
   @override
+  String get settingsPagesAppearanceIconsTitle => 'Icons';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleSection => 'Icon style';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColor => 'Colour';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColorSubtitle =>
+      'RASQ icons, filled with gradients when selected';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMono => 'Monochrome';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMonoSubtitle =>
+      'RASQ icons in shades of the colour chosen below';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacy => 'Legacy';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacySubtitle =>
+      'The Material icons used up to β.1 (search and ASTell too)';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoSection => 'Monochrome colour';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoTheme => 'Theme colour';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoCyan => 'Cyan';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoBlue => 'Blue';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoPurple => 'Purple';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoRed => 'Red';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoOrange => 'Orange';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoYellow => 'Yellow';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGreen => 'Green';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGrey => 'Grey';
+
+  @override
   String get settingsSearchCdnTitle => 'Cache network';
 
   @override
@@ -19351,6 +19408,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSectionsSnsRasqSecuritySubtitle =>
       'Your RASQ account\'s email address, password and sign-in checks';
+
+  @override
+  String get settingsSectionsAppearanceIconsTitle => 'Icons';
+
+  @override
+  String get settingsSectionsAppearanceIconsSubtitle =>
+      'Colour, monochrome or legacy (Material)';
 
   @override
   String get settingsSecurityAgoJustNow => 'Just now';

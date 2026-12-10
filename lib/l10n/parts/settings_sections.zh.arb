@@ -172,5 +172,7 @@
   "settingsSectionsGuidePlayPip": "在画中画中观看",
   "settingsSectionsGuideOpenSettings": "打开设备设置",
   "settingsSectionsGuidePipUnavailable": "无法启动画中画。请检查画中画权限和视频播放状态。",
-  "settingsSectionsSnsRasqSecuritySubtitle": "RASQ 账号的邮箱地址、密码和登录确认"
+  "settingsSectionsSnsRasqSecuritySubtitle": "RASQ 账号的邮箱地址、密码和登录确认",
+  "settingsSectionsAppearanceIconsTitle": "图标",
+  "settingsSectionsAppearanceIconsSubtitle": "彩色、单色或旧版（Material）"
 }

@@ -7,6 +7,37 @@ import 'package:flutter/material.dart';
 /// 24×24 の升目に、いくつかの領域(閉じた形)で描く(領域どうしの境目が仕切りの線になる)。色と大きさは [IconTheme] に従う([Icon] と同じ使い方)。
 enum RasqGlyph { home, notify, dm, bookmark, calendar, lists, plugin, settings, help, plusEdit, automation }
 
+/// アイコンの見た目 (D-885)。
+/// - [color]: 独自のアイコンを色つき(選ばれていると領域ごとのグラデーション)。
+/// - [mono]: 独自のアイコンを 1 色(指定の色の濃淡)で。検索・ASTell の画像もその色に染める。
+/// - [legacy]: 元の Material のアイコン(β.1.11 まで)。検索・ASTell もそれに近い Material のアイコン。
+enum RasqIconStyle {
+  color,
+  mono,
+  legacy;
+
+  static RasqIconStyle byName(Object? v) => values.firstWhere((e) => e.name == v, orElse: () => color);
+}
+
+/// アプリ全体のアイコンの見た目([RasqIconStyle])と、モノクロの色。包みが無ければ色つき。
+class RasqIconStyleScope extends InheritedWidget {
+  const RasqIconStyleScope({super.key, required this.style, this.monoColor, required super.child});
+
+  final RasqIconStyle style;
+
+  /// モノクロの色。null ならテーマの primary。
+  final Color? monoColor;
+
+  static RasqIconStyleScope? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<RasqIconStyleScope>();
+  static RasqIconStyle styleOf(BuildContext context) => maybeOf(context)?.style ?? RasqIconStyle.color;
+
+  /// モノクロの色(テーマの primary が既定)。
+  static Color monoColorOf(BuildContext context) => maybeOf(context)?.monoColor ?? Theme.of(context).colorScheme.primary;
+
+  @override
+  bool updateShouldNotify(RasqIconStyleScope old) => style != old.style || monoColor != old.monoColor;
+}
+
 class RasqGlyphIcon extends StatelessWidget {
   const RasqGlyphIcon(this.glyph, {super.key, this.size, this.color, this.selected = false, this.semanticLabel});
 
@@ -49,7 +80,22 @@ class RasqGlyphIcon extends StatelessWidget {
     RasqGlyph.settings: [(8, 2, 6, 1), (8, 0, 4, 1), (7, 8, 4, 7)], // 藍の星・白(暗いテーマでは黒)の四角・山吹の三角
     RasqGlyph.help: [(8, 0, 4, 1), (6, 1, 4, 3), (7, 6, 4, 5), (8, 2, 6, 3)], // Edge の水色と青、橙の点
     RasqGlyph.plusEdit: [(7, 3, 4, 4), (8, 6, 6, 5)], // Clipchamp
-    RasqGlyph.automation: [(6, 1, 4, 2), (7, 6, 5, 5), (8, 9, 5, 8), (7, 1, 5, 2)], // RAi の色: アンテナの青、コーンの橙、台の黄
+    RasqGlyph.automation: [(6, 1, 4, 2), (7, 6, 5, 5), (7, 8, 4, 7), (7, 8, 4, 7)], // RAi の色: アンテナの青、コーンの橙。イチョウは葉も軸も金色
+  };
+
+  /// 元の Material のアイコン(ふだん, 選ばれている)。[RasqIconStyle.legacy] で使う。
+  static const legacyIcons = <RasqGlyph, (IconData, IconData)>{
+    RasqGlyph.home: (Icons.home_outlined, Icons.home),
+    RasqGlyph.notify: (Icons.notifications_none, Icons.notifications),
+    RasqGlyph.dm: (Icons.mail_outline, Icons.mail),
+    RasqGlyph.bookmark: (Icons.bookmark_border, Icons.bookmark),
+    RasqGlyph.calendar: (Icons.calendar_month_outlined, Icons.calendar_month),
+    RasqGlyph.lists: (Icons.list_alt_outlined, Icons.list_alt),
+    RasqGlyph.plugin: (Icons.extension_outlined, Icons.extension),
+    RasqGlyph.settings: (Icons.settings_outlined, Icons.settings),
+    RasqGlyph.help: (Icons.help_outline, Icons.help),
+    RasqGlyph.plusEdit: (Icons.auto_fix_high_outlined, Icons.auto_fix_high),
+    RasqGlyph.automation: (Icons.auto_awesome_outlined, Icons.auto_awesome),
   };
 
   @override
@@ -57,12 +103,18 @@ class RasqGlyphIcon extends StatelessWidget {
     final theme = IconTheme.of(context);
     final s = size ?? theme.size ?? 24;
     final c = color ?? theme.color ?? Theme.of(context).colorScheme.onSurface;
+    final style = RasqIconStyleScope.styleOf(context);
+    if (style == RasqIconStyle.legacy) {
+      final (outline, filled) = legacyIcons[glyph]!;
+      return Icon(selected ? filled : outline, size: s, color: color, semanticLabel: semanticLabel);
+    }
+    final mono = style == RasqIconStyle.mono ? RasqIconStyleScope.monoColorOf(context) : null;
     return Semantics(
       label: semanticLabel,
       excludeSemantics: semanticLabel == null,
       child: SizedBox.square(
         dimension: s,
-        child: CustomPaint(painter: _GlyphPainter(glyph, c, selected, Theme.of(context).brightness == Brightness.dark)),
+        child: CustomPaint(painter: _GlyphPainter(glyph, c, selected, Theme.of(context).brightness == Brightness.dark, mono)),
       ),
     );
   }
@@ -295,12 +347,15 @@ _Shape _shapeOf(RasqGlyph glyph) {
 }
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.glyph, this.color, this.selected, this.dark);
+  _GlyphPainter(this.glyph, this.color, this.selected, this.dark, this.mono);
 
   final RasqGlyph glyph;
   final Color color;
   final bool selected;
   final bool dark;
+
+  /// モノクロの色(null なら色つき)。
+  final Color? mono;
 
   static const _full = Rect.fromLTWH(-2, -2, 28, 28);
 
@@ -329,9 +384,18 @@ class _GlyphPainter extends CustomPainter {
     } else {
       // 線を消し、領域ごとにグラデーション。つながっている領域は、すき間を入れずに色の違いで分ける。
       final table = RasqGlyphIcon.gradients[glyph]!;
+      // モノクロ: 指定の色を、領域ごとに明るさを変えた 2 色に(隣の領域と見分けられるように、番号ごとに明暗を交互に)。
+      List<Color> monoColors(int i) {
+        final h = HSLColor.fromColor(mono!);
+        double l(double v) => v.clamp(0.12, 0.88);
+        const steps = [0.0, 0.16, -0.14, 0.28, -0.24];
+        final base = h.lightness + steps[i % steps.length];
+        return [h.withLightness(l(base + 0.1)).toColor(), h.withLightness(l(base - 0.1)).toColor()];
+      }
+
       Shader shader(int i, Rect b) {
         final (r1, c1, r2, c2) = table[math.min(i, table.length - 1)];
-        final colors = [RasqGlyphIcon.grid[r1][c1], RasqGlyphIcon.grid[r2][c2]];
+        final colors = mono != null ? monoColors(math.min(i, table.length - 1)) : [RasqGlyphIcon.grid[r1][c1], RasqGlyphIcon.grid[r2][c2]];
         return LinearGradient(colors: colors, begin: Alignment.topLeft, end: Alignment.bottomRight).createShader(b);
       }
 
@@ -359,5 +423,5 @@ class _GlyphPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlyphPainter old) => old.glyph != glyph || old.color != color || old.selected != selected || old.dark != dark;
+  bool shouldRepaint(_GlyphPainter old) => old.glyph != glyph || old.color != color || old.selected != selected || old.dark != dark || old.mono != mono;
 }

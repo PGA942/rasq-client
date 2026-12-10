@@ -106,6 +106,10 @@ class _RasqAppState extends ConsumerState<RasqApp> {
     ReactionPrefs.predictWhenEmpty = settingValue(ref, reactionSettingsArea, 'predictWhenEmpty', false) == true;
     VideoPrefs.autoplay = !lowResource && settingValue(ref, 'appearance.video', 'autoplay', true) != false;
     VideoPrefs.defaultSpeed = double.tryParse('${settingValue(ref, 'appearance.video', 'defaultSpeed', '1.0')}') ?? 1.0;
+    // アイコンの見た目 (D-885): カラー / モノクロ(色は選べる、空ならテーマの色)/ レガシー(元の Material)。
+    final iconStyle = RasqIconStyle.byName(settingValue(ref, 'appearance.icons', 'style', 'color'));
+    final monoHex = '${settingValue(ref, 'appearance.icons', 'monoColor', '')}';
+    final monoColor = int.tryParse(monoHex, radix: 16) == null || monoHex.length != 6 ? null : Color(0xFF000000 | int.parse(monoHex, radix: 16));
     VideoPrefs.pipKeepPosition = settingValue(ref, 'appearance.video', 'pipKeepPosition', true) != false;
     return MaterialApp.router(
       title: 'RASQ',
@@ -153,7 +157,7 @@ class _RasqAppState extends ConsumerState<RasqApp> {
               value: rasqStatusBarStyle(Theme.of(context).brightness),
               child: RasqLowResourceScope(
                 enabled: lowResource,
-                child: RasqSkinScope(skin: skin, child: RasqSkinned(surface: RasqSkinSurfaceId.app, stable: true, child: child!)),
+                child: RasqIconStyleScope(style: iconStyle, monoColor: monoColor, child: RasqSkinScope(skin: skin, child: RasqSkinned(surface: RasqSkinSurfaceId.app, stable: true, child: child!))),
               ),
             ),
           ),

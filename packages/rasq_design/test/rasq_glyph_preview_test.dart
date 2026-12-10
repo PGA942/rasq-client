@@ -9,7 +9,7 @@ import 'package:rasq_design/rasq_design.dart';
 void main() {
   testWidgets('glyph preview', (tester) async {
     final key = GlobalKey();
-    tester.view.physicalSize = const Size(1300, 500);
+    tester.view.physicalSize = const Size(1300, 620);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
@@ -23,6 +23,14 @@ void main() {
               Row(mainAxisSize: MainAxisSize.min, children: [
                 for (final g in RasqGlyph.values) Padding(padding: const EdgeInsets.all(4), child: RasqGlyphIcon(g, size: 96, color: Colors.black, selected: sel)),
               ]),
+            // monoRow: モノクロ(赤)。
+            RasqIconStyleScope(
+              style: RasqIconStyle.mono,
+              monoColor: const Color(0xFFEC6C58),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                for (final g in RasqGlyph.values) Padding(padding: const EdgeInsets.all(4), child: RasqGlyphIcon(g, size: 96, selected: true)),
+              ]),
+            ),
             // darkRow: 暗いテーマの選ばれた形。
             Theme(
               data: ThemeData(brightness: Brightness.dark),

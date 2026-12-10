@@ -18865,6 +18865,78 @@
   "@settingsPagesAppearanceMotionUltraLowDetail": {
     "description": "極低リソースモードのスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない"
   },
+  "settingsPagesAppearanceIconsTitle": "アイコン",
+  "@settingsPagesAppearanceIconsTitle": {
+    "description": "設定のページ「アイコン」: 設定のページ「アイコン」の見出し(設定の一覧の行の名前と揃える)"
+  },
+  "settingsPagesAppearanceIconsStyleSection": "アイコンの見た目",
+  "@settingsPagesAppearanceIconsStyleSection": {
+    "description": "設定のページ「アイコン」: 節の見出し"
+  },
+  "settingsPagesAppearanceIconsStyleColor": "カラー",
+  "@settingsPagesAppearanceIconsStyleColor": {
+    "description": "設定のページ「アイコン」: 選択肢: 独自アイコンを色つきで"
+  },
+  "settingsPagesAppearanceIconsStyleColorSubtitle": "RASQ のアイコン。選ばれているとグラデーションで塗ります",
+  "@settingsPagesAppearanceIconsStyleColorSubtitle": {
+    "description": "設定のページ「アイコン」: 選択肢「カラー」の補足"
+  },
+  "settingsPagesAppearanceIconsStyleMono": "モノクロ",
+  "@settingsPagesAppearanceIconsStyleMono": {
+    "description": "設定のページ「アイコン」: 選択肢: 独自アイコンを 1 色で"
+  },
+  "settingsPagesAppearanceIconsStyleMonoSubtitle": "RASQ のアイコンを、下で選んだ色の濃淡だけで",
+  "@settingsPagesAppearanceIconsStyleMonoSubtitle": {
+    "description": "設定のページ「アイコン」: 選択肢「モノクロ」の補足"
+  },
+  "settingsPagesAppearanceIconsStyleLegacy": "レガシー",
+  "@settingsPagesAppearanceIconsStyleLegacy": {
+    "description": "設定のページ「アイコン」: 選択肢: 元の Material のアイコン"
+  },
+  "settingsPagesAppearanceIconsStyleLegacySubtitle": "β.1 までの Material のアイコン(検索・ASTell も)",
+  "@settingsPagesAppearanceIconsStyleLegacySubtitle": {
+    "description": "設定のページ「アイコン」: 選択肢「レガシー」の補足"
+  },
+  "settingsPagesAppearanceIconsMonoSection": "モノクロの色",
+  "@settingsPagesAppearanceIconsMonoSection": {
+    "description": "設定のページ「アイコン」: 節の見出し: モノクロのときの色"
+  },
+  "settingsPagesAppearanceIconsMonoTheme": "テーマの色",
+  "@settingsPagesAppearanceIconsMonoTheme": {
+    "description": "設定のページ「アイコン」: 色の選択肢"
+  },
+  "settingsPagesAppearanceIconsMonoCyan": "水色",
+  "@settingsPagesAppearanceIconsMonoCyan": {
+    "description": "設定のページ「アイコン」: 色の選択肢"
+  },
+  "settingsPagesAppearanceIconsMonoBlue": "青",
+  "@settingsPagesAppearanceIconsMonoBlue": {
+    "description": "設定のページ「アイコン」: 色の選択肢"
+  },
+  "settingsPagesAppearanceIconsMonoPurple": "紫",
+  "@settingsPagesAppearanceIconsMonoPurple": {
+    "description": "設定のページ「アイコン」: 色の選択肢"
+  },
+  "settingsPagesAppearanceIconsMonoRed": "赤",
+  "@settingsPagesAppearanceIconsMonoRed": {
+    "description": "設定のページ「アイコン」: 色の選択肢"
+  },
+  "settingsPagesAppearanceIconsMonoOrange": "橙",
+  "@settingsPagesAppearanceIconsMonoOrange": {
+    "description": "設定のページ「アイコン」: 色の選択肢"
+  },
+  "settingsPagesAppearanceIconsMonoYellow": "黄",
+  "@settingsPagesAppearanceIconsMonoYellow": {
+    "description": "設定のページ「アイコン」: 色の選択肢"
+  },
+  "settingsPagesAppearanceIconsMonoGreen": "緑",
+  "@settingsPagesAppearanceIconsMonoGreen": {
+    "description": "設定のページ「アイコン」: 色の選択肢"
+  },
+  "settingsPagesAppearanceIconsMonoGrey": "灰色",
+  "@settingsPagesAppearanceIconsMonoGrey": {
+    "description": "設定のページ「アイコン」: 色の選択肢"
+  },
   "settingsSearchCdnTitle": "キャッシュネットワークの設定",
   "@settingsSearchCdnTitle": {
     "description": "設定: 検索 / トレンドの CDN (D-620)"
@@ -19188,6 +19260,14 @@
   "settingsSectionsSnsRasqSecuritySubtitle": "RASQ アカウントのメールアドレス・パスワード・ログインの確認",
   "@settingsSectionsSnsRasqSecuritySubtitle": {
     "description": "設定の SNS の節の「アカウントのセキュリティ」の行の補足 (D-867)。メールの設定はこの画面"
+  },
+  "settingsSectionsAppearanceIconsTitle": "アイコン",
+  "@settingsSectionsAppearanceIconsTitle": {
+    "description": "設定の一覧の行「アイコン」"
+  },
+  "settingsSectionsAppearanceIconsSubtitle": "カラー・モノクロ・レガシー(Material)",
+  "@settingsSectionsAppearanceIconsSubtitle": {
+    "description": "設定の一覧の行「アイコン」の補足"
   },
   "settingsSecurityAgoJustNow": "たった今",
   "settingsSecurityAgoMinutes": "{count, plural, other{{count} 分前}}",

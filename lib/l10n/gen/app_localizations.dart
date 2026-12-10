@@ -29879,6 +29879,114 @@ abstract class AppLocalizations {
   /// **'Web の極低リソース版(RASQ_ULTRA_LOW_RESOURCE)と同じ削り方を、電話 / タブレットのアプリで選べるようにしたもの。一列の画面、TL は 60 件まで、画像のキャッシュは 8 MiB / 48 枚、RAi・PlusEdit・Swing の作成・プラグインの自動更新を外し、端末内のモデル(RAi の LLM・埋め込み・閲覧注意の判定)も読みません。低リソースモードも入ったままになります。起動のときに読むので、切り替えは次の起動から'**
   String get settingsPagesAppearanceMotionUltraLowDetail;
 
+  /// 設定のページ「アイコン」: 設定のページ「アイコン」の見出し(設定の一覧の行の名前と揃える)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコン'**
+  String get settingsPagesAppearanceIconsTitle;
+
+  /// 設定のページ「アイコン」: 節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンの見た目'**
+  String get settingsPagesAppearanceIconsStyleSection;
+
+  /// 設定のページ「アイコン」: 選択肢: 独自アイコンを色つきで
+  ///
+  /// In ja, this message translates to:
+  /// **'カラー'**
+  String get settingsPagesAppearanceIconsStyleColor;
+
+  /// 設定のページ「アイコン」: 選択肢「カラー」の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ のアイコン。選ばれているとグラデーションで塗ります'**
+  String get settingsPagesAppearanceIconsStyleColorSubtitle;
+
+  /// 設定のページ「アイコン」: 選択肢: 独自アイコンを 1 色で
+  ///
+  /// In ja, this message translates to:
+  /// **'モノクロ'**
+  String get settingsPagesAppearanceIconsStyleMono;
+
+  /// 設定のページ「アイコン」: 選択肢「モノクロ」の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ のアイコンを、下で選んだ色の濃淡だけで'**
+  String get settingsPagesAppearanceIconsStyleMonoSubtitle;
+
+  /// 設定のページ「アイコン」: 選択肢: 元の Material のアイコン
+  ///
+  /// In ja, this message translates to:
+  /// **'レガシー'**
+  String get settingsPagesAppearanceIconsStyleLegacy;
+
+  /// 設定のページ「アイコン」: 選択肢「レガシー」の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'β.1 までの Material のアイコン(検索・ASTell も)'**
+  String get settingsPagesAppearanceIconsStyleLegacySubtitle;
+
+  /// 設定のページ「アイコン」: 節の見出し: モノクロのときの色
+  ///
+  /// In ja, this message translates to:
+  /// **'モノクロの色'**
+  String get settingsPagesAppearanceIconsMonoSection;
+
+  /// 設定のページ「アイコン」: 色の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'テーマの色'**
+  String get settingsPagesAppearanceIconsMonoTheme;
+
+  /// 設定のページ「アイコン」: 色の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'水色'**
+  String get settingsPagesAppearanceIconsMonoCyan;
+
+  /// 設定のページ「アイコン」: 色の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'青'**
+  String get settingsPagesAppearanceIconsMonoBlue;
+
+  /// 設定のページ「アイコン」: 色の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'紫'**
+  String get settingsPagesAppearanceIconsMonoPurple;
+
+  /// 設定のページ「アイコン」: 色の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'赤'**
+  String get settingsPagesAppearanceIconsMonoRed;
+
+  /// 設定のページ「アイコン」: 色の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'橙'**
+  String get settingsPagesAppearanceIconsMonoOrange;
+
+  /// 設定のページ「アイコン」: 色の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'黄'**
+  String get settingsPagesAppearanceIconsMonoYellow;
+
+  /// 設定のページ「アイコン」: 色の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'緑'**
+  String get settingsPagesAppearanceIconsMonoGreen;
+
+  /// 設定のページ「アイコン」: 色の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'灰色'**
+  String get settingsPagesAppearanceIconsMonoGrey;
+
   /// 設定: 検索 / トレンドの CDN (D-620)
   ///
   /// In ja, this message translates to:
@@ -30988,6 +31096,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'RASQ アカウントのメールアドレス・パスワード・ログインの確認'**
   String get settingsSectionsSnsRasqSecuritySubtitle;
+
+  /// 設定の一覧の行「アイコン」
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコン'**
+  String get settingsSectionsAppearanceIconsTitle;
+
+  /// 設定の一覧の行「アイコン」の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'カラー・モノクロ・レガシー(Material)'**
+  String get settingsSectionsAppearanceIconsSubtitle;
 
   /// No description provided for @settingsSecurityAgoJustNow.
   ///
