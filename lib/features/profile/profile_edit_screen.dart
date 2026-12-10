@@ -284,7 +284,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                       Expanded(child: RasqInput(key: const ValueKey('profileEdit.birthday'), controller: _birthday, hintText: l10n.profileEditBirthdayHintSns, keyboardType: TextInputType.datetime)),
                       const SizedBox(width: 12),
                     ],
-                    const Icon(Icons.calendar_today_outlined, size: 16),
+                    RasqSkinIcon(Icons.calendar_today_outlined, size: 16),
                     const SizedBox(width: 4),
                     Text(p.createdAt == null ? '' : RasqDateFormat.yearMonth(p.createdAt!), style: RasqTypography.bodySmall),
                   ]),

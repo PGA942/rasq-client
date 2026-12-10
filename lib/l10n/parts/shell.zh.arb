@@ -41,7 +41,6 @@
   "shellSidebarCalendar": "日历",
   "shellSidebarLists": "列表",
   "shellSidebarPlugins": "插件",
-  "shellSidebarCustomPlugins": "自定义插件",
   "shellSidebarAllSettings": "全部设置",
   "shellSidebarHelp": "帮助",
   "shellSidebarDevCatalog": "组件目录 (dev)",
@@ -52,5 +51,6 @@
   "shellSidebarLogoLongPressHint": "查看版本名称",
   "shellSidebarAccountActionsTooltip": "账号操作",
   "shellSidebarShowAccountMenu": "查看此账号",
-  "shellSidebarLogoutMenu": "退出登录"
+  "shellSidebarLogoutMenu": "退出登录",
+  "shellSidebarHelpNoCentral": "尚未设置 Central，无法打开帮助"
 }

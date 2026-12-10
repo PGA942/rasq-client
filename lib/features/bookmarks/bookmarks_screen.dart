@@ -85,7 +85,7 @@ class BookmarksScreen extends ConsumerWidget {
       appBar: RasqPageHeader(title: context.l10n.bookmarksTitle, actions: [
         IconButton(
           key: const ValueKey('bookmarks.devicePlans'),
-          icon: const Icon(Icons.calendar_month_outlined),
+          icon: RasqSkinIcon(Icons.calendar_month_outlined),
           tooltip: context.l10n.devicePlansTitle,
           onPressed: () => context.push(Routes.devicePlans),
         ),

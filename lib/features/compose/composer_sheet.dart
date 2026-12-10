@@ -894,7 +894,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       ({List<ProEditorLayerExport> layers, Size reference})? carried;
       result = await context.pushProMediaEditor(bytes: bytes, name: name, mimeType: mime, deferVideo: true, overlay: overlay, extraActions: [
         if (isVideo)
-          ProEditorExtraAction(id: 'exedit', label: context.l10n.plusEditOpenFromEditor, icon: Icons.view_timeline_outlined, onTap: (editor) async {
+          ProEditorExtraAction(id: 'exedit', label: context.l10n.plusEditOpenFromEditor, icon: Icons.view_timeline_outlined, glyph: RasqGlyph.plusEdit, onTap: (editor) async {
             try {
               carried = await editor.captureLayers();
             } catch (e) {

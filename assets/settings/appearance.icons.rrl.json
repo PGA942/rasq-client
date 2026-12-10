@@ -1,0 +1,173 @@
+{
+  "schema": "rasq.settings-page/1",
+  "area": "appearance.icons",
+  "title": "@l10n:settingsPagesAppearanceIconsTitle",
+  "defaults": {
+    "style": "color",
+    "monoColor": ""
+  },
+  "root": {
+    "t": "Column",
+    "c": [
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsStyleSection"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "style",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsStyleColor",
+          "subtitle": "@l10n:settingsPagesAppearanceIconsStyleColorSubtitle",
+          "value": "color",
+          "group": "$.settings.style"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "style",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsStyleMono",
+          "subtitle": "@l10n:settingsPagesAppearanceIconsStyleMonoSubtitle",
+          "value": "mono",
+          "group": "$.settings.style"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "style",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsStyleLegacy",
+          "subtitle": "@l10n:settingsPagesAppearanceIconsStyleLegacySubtitle",
+          "value": "legacy",
+          "group": "$.settings.style"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoSection"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "monoColor",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoTheme",
+          "value": "",
+          "group": "$.settings.monoColor"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "monoColor",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoCyan",
+          "value": "5AC4F6",
+          "group": "$.settings.monoColor"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "monoColor",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoBlue",
+          "value": "4F85F5",
+          "group": "$.settings.monoColor"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "monoColor",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoPurple",
+          "value": "AF42EA",
+          "group": "$.settings.monoColor"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "monoColor",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoRed",
+          "value": "EC6C58",
+          "group": "$.settings.monoColor"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "monoColor",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoOrange",
+          "value": "EF8C56",
+          "group": "$.settings.monoColor"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "monoColor",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoYellow",
+          "value": "F5CD5B",
+          "group": "$.settings.monoColor"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "monoColor",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoGreen",
+          "value": "A3D16E",
+          "group": "$.settings.monoColor"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "RadioListTile",
+        "k": "monoColor",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceIconsMonoGrey",
+          "value": "707070",
+          "group": "$.settings.monoColor"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      }
+    ]
+  }
+}

@@ -17748,6 +17748,63 @@ class AppLocalizationsZh extends AppLocalizations {
       '将网页极低资源版(RASQ_ULTRA_LOW_RESOURCE)的精简方式用于手机 / 平板应用。单列界面,时间线最多 60 条,图片缓存 8 MiB / 48 张,关闭 RAi、PlusEdit、Swing 创建和插件自动更新,也不加载设备端模型(RAi LLM、嵌入、敏感内容判定)。低资源模式保持开启。启动时读取,因此切换在下次启动时生效';
 
   @override
+  String get settingsPagesAppearanceIconsTitle => '图标';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleSection => '图标样式';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColor => '彩色';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColorSubtitle =>
+      'RASQ 图标，选中时以渐变填充';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMono => '单色';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMonoSubtitle =>
+      'RASQ 图标，仅用下方所选颜色的深浅';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacy => '旧版';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacySubtitle =>
+      'β.1 之前的 Material 图标（含搜索与 ASTell）';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoSection => '单色的颜色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoTheme => '主题色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoCyan => '青色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoBlue => '蓝色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoPurple => '紫色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoRed => '红色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoOrange => '橙色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoYellow => '黄色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGreen => '绿色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGrey => '灰色';
+
+  @override
   String get settingsSearchCdnTitle => '缓存网络设置';
 
   @override
@@ -18325,6 +18382,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSectionsSnsRasqSecuritySubtitle => 'RASQ 账号的邮箱地址、密码和登录确认';
+
+  @override
+  String get settingsSectionsAppearanceIconsTitle => '图标';
+
+  @override
+  String get settingsSectionsAppearanceIconsSubtitle => '彩色、单色或旧版（Material）';
 
   @override
   String get settingsSecurityAgoJustNow => '刚刚';
@@ -19300,9 +19363,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shellSidebarPlugins => '插件';
 
   @override
-  String get shellSidebarCustomPlugins => '自定义插件';
-
-  @override
   String get shellSidebarAllSettings => '全部设置';
 
   @override
@@ -19334,6 +19394,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shellSidebarLogoutMenu => '退出登录';
+
+  @override
+  String get shellSidebarHelpNoCentral => '尚未设置 Central，无法打开帮助';
 
   @override
   String get shellAccountHeaderPickTooltip => '选择账号';
@@ -21002,6 +21065,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String storeScopeWebFillHost(String host) {
     return '填写 $host 的输入栏';
   }
+
+  @override
+  String get storeHomeCustomPlugins => '自定义插件';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 连接器';
@@ -41049,6 +41115,63 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '將網頁極低資源版(RASQ_ULTRA_LOW_RESOURCE)的精簡方式用於手機 / 平板應用程式。單欄畫面,時間軸最多 60 則,圖片快取 8 MiB / 48 張,關閉 RAi、PlusEdit、Swing 建立和外掛自動更新,也不載入裝置端模型(RAi LLM、嵌入、敏感內容判定)。低資源模式保持開啟。啟動時讀取,因此切換在下次啟動時生效';
 
   @override
+  String get settingsPagesAppearanceIconsTitle => '圖示';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleSection => '圖示樣式';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColor => '彩色';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColorSubtitle =>
+      'RASQ 圖示，選取時以漸層填色';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMono => '單色';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMonoSubtitle =>
+      'RASQ 圖示，僅用下方所選顏色的深淺';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacy => '舊版';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacySubtitle =>
+      'β.1 之前的 Material 圖示（含搜尋與 ASTell）';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoSection => '單色的顏色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoTheme => '主題色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoCyan => '青色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoBlue => '藍色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoPurple => '紫色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoRed => '紅色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoOrange => '橙色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoYellow => '黃色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGreen => '綠色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGrey => '灰色';
+
+  @override
   String get settingsSearchCdnTitle => '快取網路設定';
 
   @override
@@ -41627,6 +41750,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsSectionsSnsRasqSecuritySubtitle =>
       'RASQ 帳號的電子郵件地址、密碼與登入確認';
+
+  @override
+  String get settingsSectionsAppearanceIconsTitle => '圖示';
+
+  @override
+  String get settingsSectionsAppearanceIconsSubtitle => '彩色、單色或舊版（Material）';
 
   @override
   String get settingsSecurityAgoJustNow => '剛剛';
@@ -42441,9 +42570,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get shellSidebarPlugins => '外掛';
 
   @override
-  String get shellSidebarCustomPlugins => '自訂外掛';
-
-  @override
   String get shellSidebarAllSettings => '所有設定';
 
   @override
@@ -42475,6 +42601,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shellSidebarLogoutMenu => '登出';
+
+  @override
+  String get shellSidebarHelpNoCentral => '尚未設定 Central，無法開啟說明';
 
   @override
   String get shellAccountHeaderPickTooltip => '選擇帳號';
@@ -44144,6 +44273,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String storeScopeWebFillHost(String host) {
     return '填寫 $host 的輸入欄';
   }
+
+  @override
+  String get storeHomeCustomPlugins => '自訂外掛';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 連接器';

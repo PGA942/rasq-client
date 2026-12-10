@@ -64,7 +64,6 @@
   "shellSidebarCalendar": "カレンダー",
   "shellSidebarLists": "リスト",
   "shellSidebarPlugins": "プラグイン",
-  "shellSidebarCustomPlugins": "カスタムプラグイン",
   "shellSidebarAllSettings": "全ての設定",
   "shellSidebarHelp": "ヘルプ",
   "shellSidebarDevCatalog": "コンポーネントカタログ (dev)",
@@ -78,5 +77,7 @@
   "@shellSidebarLogoLongPressHint": {"description": "サイドバーの 📡RASQ の長押しの読み上げ。版の名前のチップを出す (D-624)"},
   "shellSidebarAccountActionsTooltip": "アカウントの操作",
   "shellSidebarShowAccountMenu": "このアカウントを表示",
-  "shellSidebarLogoutMenu": "ログアウト"
+  "shellSidebarLogoutMenu": "ログアウト",
+  "shellSidebarHelpNoCentral": "Central が設定されていないので、ヘルプを開けません",
+  "@shellSidebarHelpNoCentral": {"description": "サイドバーのヘルプを押したが、接続先の Central が無いとき (D-887)"}
 }

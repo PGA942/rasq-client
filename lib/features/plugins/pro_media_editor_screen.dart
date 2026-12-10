@@ -145,13 +145,16 @@ const proVideoTrimStyle = VideoEditorStyle(
 
 /// 下段バーに足すボタン。キーは `media.pro.bar.extra:<id>`。
 class ProEditorExtraAction {
-  const ProEditorExtraAction({required this.id, required this.label, required this.icon, required this.onTap, this.onLongPress, this.liveLabel});
+  const ProEditorExtraAction({required this.id, required this.label, required this.icon, required this.onTap, this.onLongPress, this.liveLabel, this.glyph});
   final String id;
   final String label;
 
   /// 変わる名前(Swing の「24 時間で消える」など、D-410)。あれば [label] の代わりに出し、変わったら描き直す。
   final ValueListenable<String>? liveLabel;
   final IconData icon;
+
+  /// RASQ 独自のアイコン。あれば [icon] の代わりに出す(PlusEdit、2026-12-10)。
+  final RasqGlyph? glyph;
   final void Function(ProEditorHandle editor) onTap;
 
   /// 長押し(無ければ長押しでは何もしない)。
@@ -2017,7 +2020,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
   Widget _bar(ProImageEditorState editor, Key key) {
     _imageEditor = editor;
     _placeOverlay(editor);
-    Widget extra(ProEditorExtraAction x, String label) => EditorActionBar.item('extra:${x.id}', label, Icon(x.icon, size: 22, color: RasqColors.accent), (_) => x.onTap(_ProEditorHandle(editor, context, _isVideo)),
+    Widget extra(ProEditorExtraAction x, String label) => EditorActionBar.item('extra:${x.id}', label, x.glyph != null ? RasqGlyphIcon(x.glyph!, size: 22, color: RasqColors.accent) : Icon(x.icon, size: 22, color: RasqColors.accent), (_) => x.onTap(_ProEditorHandle(editor, context, _isVideo)),
         color: RasqColors.accent, onLongPress: x.onLongPress == null ? null : (_) => x.onLongPress!(_ProEditorHandle(editor, context, _isVideo)));
     final plugins = _pluginActions;
     _applyAutoFilters(editor, plugins);

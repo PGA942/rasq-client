@@ -41,7 +41,6 @@
   "shellSidebarCalendar": "캘린더",
   "shellSidebarLists": "리스트",
   "shellSidebarPlugins": "플러그인",
-  "shellSidebarCustomPlugins": "커스텀 플러그인",
   "shellSidebarAllSettings": "모든 설정",
   "shellSidebarHelp": "도움말",
   "shellSidebarDevCatalog": "컴포넌트 카탈로그 (dev)",
@@ -52,5 +51,6 @@
   "shellSidebarLogoLongPressHint": "버전 이름 보기",
   "shellSidebarAccountActionsTooltip": "계정 작업",
   "shellSidebarShowAccountMenu": "이 계정 보기",
-  "shellSidebarLogoutMenu": "로그아웃"
+  "shellSidebarLogoutMenu": "로그아웃",
+  "shellSidebarHelpNoCentral": "Central이 설정되어 있지 않아 도움말을 열 수 없습니다"
 }

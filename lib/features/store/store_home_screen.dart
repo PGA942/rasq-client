@@ -100,6 +100,8 @@ class _StoreHomeScreenState extends ConsumerState<StoreHomeScreen> {
         // … の代わりに歯車 (D-353)。
         showMore: false,
         actions: [
+          // カスタムプラグイン (D-357): インストール済みのページ型を開く / 招待コードで参加。サイドバーから移した (2026-12-10)。
+          RasqIconButton(key: const ValueKey('store.home.custom'), icon: Icons.dashboard_customize_outlined, tooltip: context.l10n.storeHomeCustomPlugins, onPressed: () => context.push(Routes.customPlugins)),
           RasqIconButton(key: const ValueKey('store.home.manage'), icon: Icons.settings_outlined, tooltip: context.l10n.storeManageTitle, onPressed: () => context.push(Routes.storeManage)),
         ],
       ),

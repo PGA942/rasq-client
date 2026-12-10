@@ -41,7 +41,6 @@
   "shellSidebarCalendar": "行事曆",
   "shellSidebarLists": "清單",
   "shellSidebarPlugins": "外掛",
-  "shellSidebarCustomPlugins": "自訂外掛",
   "shellSidebarAllSettings": "所有設定",
   "shellSidebarHelp": "說明",
   "shellSidebarDevCatalog": "元件目錄 (dev)",
@@ -52,5 +51,6 @@
   "shellSidebarLogoLongPressHint": "查看版本名稱",
   "shellSidebarAccountActionsTooltip": "帳號操作",
   "shellSidebarShowAccountMenu": "查看此帳號",
-  "shellSidebarLogoutMenu": "登出"
+  "shellSidebarLogoutMenu": "登出",
+  "shellSidebarHelpNoCentral": "尚未設定 Central，無法開啟說明"
 }

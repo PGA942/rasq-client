@@ -18017,6 +18017,63 @@ class AppLocalizationsKo extends AppLocalizations {
       '웹 초저자원판(RASQ_ULTRA_LOW_RESOURCE)과 같은 축소를 휴대폰 / 태블릿 앱에서 고를 수 있게 한 것. 한 열 화면, 타임라인은 60개까지, 이미지 캐시 8 MiB / 48장, RAi·PlusEdit·Swing 만들기·플러그인 자동 업데이트를 끄고, 기기 내 모델(RAi LLM·임베딩·열람 주의 판정)도 읽지 않습니다. 저자원 모드도 켜진 채입니다. 실행할 때 읽으므로 전환은 다음 실행부터';
 
   @override
+  String get settingsPagesAppearanceIconsTitle => '아이콘';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleSection => '아이콘 스타일';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColor => '컬러';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColorSubtitle =>
+      'RASQ 아이콘. 선택되면 그라데이션으로 칠합니다';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMono => '모노크롬';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMonoSubtitle =>
+      'RASQ 아이콘을 아래에서 고른 색의 농담으로만';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacy => '레거시';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacySubtitle =>
+      'β.1까지의 Material 아이콘(검색・ASTell 포함)';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoSection => '모노크롬 색';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoTheme => '테마 색';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoCyan => '하늘색';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoBlue => '파랑';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoPurple => '보라';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoRed => '빨강';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoOrange => '주황';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoYellow => '노랑';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGreen => '초록';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGrey => '회색';
+
+  @override
   String get settingsSearchCdnTitle => '캐시 네트워크 설정';
 
   @override
@@ -18608,6 +18665,12 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsSectionsSnsRasqSecuritySubtitle =>
       'RASQ 계정의 이메일 주소·비밀번호·로그인 확인';
+
+  @override
+  String get settingsSectionsAppearanceIconsTitle => '아이콘';
+
+  @override
+  String get settingsSectionsAppearanceIconsSubtitle => '컬러・모노크롬・레거시(Material)';
 
   @override
   String get settingsSecurityAgoJustNow => '방금';
@@ -19600,9 +19663,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shellSidebarPlugins => '플러그인';
 
   @override
-  String get shellSidebarCustomPlugins => '커스텀 플러그인';
-
-  @override
   String get shellSidebarAllSettings => '모든 설정';
 
   @override
@@ -19635,6 +19695,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shellSidebarLogoutMenu => '로그아웃';
+
+  @override
+  String get shellSidebarHelpNoCentral => 'Central이 설정되어 있지 않아 도움말을 열 수 없습니다';
 
   @override
   String get shellAccountHeaderPickTooltip => '계정 선택';
@@ -21326,6 +21389,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String storeScopeWebFillHost(String host) {
     return '$host의 입력란에 쓰기';
   }
+
+  @override
+  String get storeHomeCustomPlugins => '커스텀 플러그인';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 커넥터';

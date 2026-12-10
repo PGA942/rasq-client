@@ -686,7 +686,7 @@ class _TimerTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(Icons.bookmark, color: RasqColors.accent, size: 24),
+      RasqSkinIcon(Icons.bookmark, color: RasqColors.accent, size: 24),
       const SizedBox(width: RasqSpacing.md),
       Expanded(child: Text(item.kind == NotificationKind.vc ? context.l10n.notificationsTimerAstell : context.l10n.notificationsTimerBookmark, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurface))),
     ]);

@@ -799,7 +799,7 @@ class SwingAudienceFowBody extends ConsumerWidget {
         for (final l in lists)
           RasqSwitchListTile(
             key: ValueKey('swing.audience.list.${l.id}'),
-            leading: const Icon(Icons.list_alt_outlined),
+            leading: RasqSkinIcon(Icons.list_alt_outlined),
             title: l.name,
             subtitle: context.l10n.swingAudienceList,
             value: selection.lists.contains(l.id),

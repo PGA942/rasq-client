@@ -175,6 +175,7 @@ class RasqNavFooter extends ConsumerWidget {
 Widget _navIcon(RasqNavTab tab, {required bool selected}) => switch (tab) {
       RasqNavTab.search => RasqSearchIcon(size: 31.2, selected: selected),
       RasqNavTab.vc => RasqAsTellIcon(size: 26, selected: selected),
+      _ when tab.glyph != null => RasqGlyphIcon(tab.glyph!, selected: selected),
       _ => Icon(selected ? tab.selectedIcon : tab.icon),
     };
 

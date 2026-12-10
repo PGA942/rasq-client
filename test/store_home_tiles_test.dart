@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/features/custom/custom_plugins_screen.dart' show CustomPluginsScreen;
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
@@ -126,5 +127,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('store.tile.action.$id')));
     await tester.pumpAndSettle();
     expect(find.byType(InstalledPluginScreen), findsOneWidget);
+  });
+
+  testWidgets('カスタムプラグインはストアのページの見出しから開く (2026-12-10、サイドバーから移した)', (tester) async {
+    final c = await pump(tester, const []);
+    c.read(routerProvider).push(Routes.store);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('store.home.custom')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomPluginsScreen), findsOneWidget);
   });
 }

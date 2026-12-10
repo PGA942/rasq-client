@@ -4721,6 +4721,24 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceFabSection2Title': [],
     'settingsPagesAppearanceFabSection3Title': [],
     'settingsPagesAppearanceFabTitle': [],
+    'settingsPagesAppearanceIconsMonoBlue': [],
+    'settingsPagesAppearanceIconsMonoCyan': [],
+    'settingsPagesAppearanceIconsMonoGreen': [],
+    'settingsPagesAppearanceIconsMonoGrey': [],
+    'settingsPagesAppearanceIconsMonoOrange': [],
+    'settingsPagesAppearanceIconsMonoPurple': [],
+    'settingsPagesAppearanceIconsMonoRed': [],
+    'settingsPagesAppearanceIconsMonoSection': [],
+    'settingsPagesAppearanceIconsMonoTheme': [],
+    'settingsPagesAppearanceIconsMonoYellow': [],
+    'settingsPagesAppearanceIconsStyleColor': [],
+    'settingsPagesAppearanceIconsStyleColorSubtitle': [],
+    'settingsPagesAppearanceIconsStyleLegacy': [],
+    'settingsPagesAppearanceIconsStyleLegacySubtitle': [],
+    'settingsPagesAppearanceIconsStyleMono': [],
+    'settingsPagesAppearanceIconsStyleMonoSubtitle': [],
+    'settingsPagesAppearanceIconsStyleSection': [],
+    'settingsPagesAppearanceIconsTitle': [],
     'settingsPagesAppearanceMfmAnimationsDetail': [],
     'settingsPagesAppearanceMfmAnimationsSubtitle': [],
     'settingsPagesAppearanceMfmAnimationsTitle': [],
@@ -5016,6 +5034,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsSectionsAppearanceFabSubtitle': [],
     'settingsSectionsAppearanceFabTitle': [],
     'settingsSectionsAppearanceHomeHeaderTitle': [],
+    'settingsSectionsAppearanceIconsSubtitle': [],
+    'settingsSectionsAppearanceIconsTitle': [],
     'settingsSectionsAppearanceMediaSaveSubtitle': [],
     'settingsSectionsAppearanceMediaSaveTitle': [],
     'settingsSectionsAppearanceMotionTitle': [],
@@ -5498,10 +5518,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellSidebarAllSettings': [],
     'shellSidebarBookmarks': [],
     'shellSidebarCalendar': [],
-    'shellSidebarCustomPlugins': [],
     'shellSidebarDevCatalog': [],
     'shellSidebarDevWasmPlugin': [],
     'shellSidebarHelp': [],
+    'shellSidebarHelpNoCentral': [],
     'shellSidebarHideAccountsTooltip': [],
     'shellSidebarLists': [],
     'shellSidebarLogoLongPressHint': [],
@@ -5659,6 +5679,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeFilterVerified': [],
     'storeFree': [],
     'storeHasAds': [],
+    'storeHomeCustomPlugins': [],
     'storeHomeOffline': [],
     'storeHomeOfflineDetail': [],
     'storeHomeRecent': [],
@@ -20977,6 +20998,60 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsPagesAppearanceFabTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceFabTitle') ?? base.settingsPagesAppearanceFabTitle;
 
   @override
+  String get settingsPagesAppearanceIconsMonoBlue => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoBlue') ?? base.settingsPagesAppearanceIconsMonoBlue;
+
+  @override
+  String get settingsPagesAppearanceIconsMonoCyan => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoCyan') ?? base.settingsPagesAppearanceIconsMonoCyan;
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGreen => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoGreen') ?? base.settingsPagesAppearanceIconsMonoGreen;
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGrey => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoGrey') ?? base.settingsPagesAppearanceIconsMonoGrey;
+
+  @override
+  String get settingsPagesAppearanceIconsMonoOrange => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoOrange') ?? base.settingsPagesAppearanceIconsMonoOrange;
+
+  @override
+  String get settingsPagesAppearanceIconsMonoPurple => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoPurple') ?? base.settingsPagesAppearanceIconsMonoPurple;
+
+  @override
+  String get settingsPagesAppearanceIconsMonoRed => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoRed') ?? base.settingsPagesAppearanceIconsMonoRed;
+
+  @override
+  String get settingsPagesAppearanceIconsMonoSection => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoSection') ?? base.settingsPagesAppearanceIconsMonoSection;
+
+  @override
+  String get settingsPagesAppearanceIconsMonoTheme => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoTheme') ?? base.settingsPagesAppearanceIconsMonoTheme;
+
+  @override
+  String get settingsPagesAppearanceIconsMonoYellow => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsMonoYellow') ?? base.settingsPagesAppearanceIconsMonoYellow;
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColor => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsStyleColor') ?? base.settingsPagesAppearanceIconsStyleColor;
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColorSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsStyleColorSubtitle') ?? base.settingsPagesAppearanceIconsStyleColorSubtitle;
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacy => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsStyleLegacy') ?? base.settingsPagesAppearanceIconsStyleLegacy;
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacySubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsStyleLegacySubtitle') ?? base.settingsPagesAppearanceIconsStyleLegacySubtitle;
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMono => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsStyleMono') ?? base.settingsPagesAppearanceIconsStyleMono;
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMonoSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsStyleMonoSubtitle') ?? base.settingsPagesAppearanceIconsStyleMonoSubtitle;
+
+  @override
+  String get settingsPagesAppearanceIconsStyleSection => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsStyleSection') ?? base.settingsPagesAppearanceIconsStyleSection;
+
+  @override
+  String get settingsPagesAppearanceIconsTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceIconsTitle') ?? base.settingsPagesAppearanceIconsTitle;
+
+  @override
   String get settingsPagesAppearanceMfmAnimationsDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMfmAnimationsDetail') ?? base.settingsPagesAppearanceMfmAnimationsDetail;
 
   @override
@@ -21860,6 +21935,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsSectionsAppearanceHomeHeaderTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceHomeHeaderTitle') ?? base.settingsSectionsAppearanceHomeHeaderTitle;
+
+  @override
+  String get settingsSectionsAppearanceIconsSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceIconsSubtitle') ?? base.settingsSectionsAppearanceIconsSubtitle;
+
+  @override
+  String get settingsSectionsAppearanceIconsTitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceIconsTitle') ?? base.settingsSectionsAppearanceIconsTitle;
 
   @override
   String get settingsSectionsAppearanceMediaSaveSubtitle => RasqLangOverride.text(localeName, domain, 'settingsSectionsAppearanceMediaSaveSubtitle') ?? base.settingsSectionsAppearanceMediaSaveSubtitle;
@@ -23308,9 +23389,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get shellSidebarCalendar => RasqLangOverride.text(localeName, domain, 'shellSidebarCalendar') ?? base.shellSidebarCalendar;
 
   @override
-  String get shellSidebarCustomPlugins => RasqLangOverride.text(localeName, domain, 'shellSidebarCustomPlugins') ?? base.shellSidebarCustomPlugins;
-
-  @override
   String get shellSidebarDevCatalog => RasqLangOverride.text(localeName, domain, 'shellSidebarDevCatalog') ?? base.shellSidebarDevCatalog;
 
   @override
@@ -23318,6 +23396,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get shellSidebarHelp => RasqLangOverride.text(localeName, domain, 'shellSidebarHelp') ?? base.shellSidebarHelp;
+
+  @override
+  String get shellSidebarHelpNoCentral => RasqLangOverride.text(localeName, domain, 'shellSidebarHelpNoCentral') ?? base.shellSidebarHelpNoCentral;
 
   @override
   String get shellSidebarHideAccountsTooltip => RasqLangOverride.text(localeName, domain, 'shellSidebarHideAccountsTooltip') ?? base.shellSidebarHideAccountsTooltip;
@@ -23789,6 +23870,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get storeHasAds => RasqLangOverride.text(localeName, domain, 'storeHasAds') ?? base.storeHasAds;
+
+  @override
+  String get storeHomeCustomPlugins => RasqLangOverride.text(localeName, domain, 'storeHomeCustomPlugins') ?? base.storeHomeCustomPlugins;
 
   @override
   String get storeHomeOffline => RasqLangOverride.text(localeName, domain, 'storeHomeOffline') ?? base.storeHomeOffline;

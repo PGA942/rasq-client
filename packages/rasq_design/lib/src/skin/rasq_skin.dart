@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../components/rasq_glyph.dart' show RasqGlyphIcon, RasqIconStyle, RasqIconStyleScope;
 import '../theme/rasq_theme.dart';
 
 /// 着せ替え (D-335、契約 v0.16 §2.12 `kind: "theme"`)。
@@ -332,6 +333,12 @@ class RasqSkinIcon extends StatelessWidget {
     final spec = RasqSkinScope.of(context)?.iconFor(icon);
     final s = size ?? IconTheme.of(context).size ?? 24;
     if (spec?.image case final img?) return SizedBox.square(dimension: s, child: Image(image: img, fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => Icon(icon, size: s, color: color)));
+    // ブックマーク・カレンダー・リストは独自のアイコンに (D-886)。着せ替えの差し替えが先、レガシーなら元の Material のまま。
+    if (spec == null && icon.fontFamily == 'MaterialIcons') {
+      if (RasqGlyphIcon.fromMaterial[icon.codePoint] case (final g, final sel)) {
+        if (RasqIconStyleScope.styleOf(context) != RasqIconStyle.legacy) return RasqGlyphIcon(g, size: s, color: color, selected: sel);
+      }
+    }
     return Icon(spec?.icon ?? icon, size: size, color: color);
   }
 }

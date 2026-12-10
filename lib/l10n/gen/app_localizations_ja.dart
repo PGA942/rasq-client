@@ -17951,6 +17951,63 @@ class AppLocalizationsJa extends AppLocalizations {
       'Web の極低リソース版(RASQ_ULTRA_LOW_RESOURCE)と同じ削り方を、電話 / タブレットのアプリで選べるようにしたもの。一列の画面、TL は 60 件まで、画像のキャッシュは 8 MiB / 48 枚、RAi・PlusEdit・Swing の作成・プラグインの自動更新を外し、端末内のモデル(RAi の LLM・埋め込み・閲覧注意の判定)も読みません。低リソースモードも入ったままになります。起動のときに読むので、切り替えは次の起動から';
 
   @override
+  String get settingsPagesAppearanceIconsTitle => 'アイコン';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleSection => 'アイコンの見た目';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColor => 'カラー';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleColorSubtitle =>
+      'RASQ のアイコン。選ばれているとグラデーションで塗ります';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMono => 'モノクロ';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleMonoSubtitle =>
+      'RASQ のアイコンを、下で選んだ色の濃淡だけで';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacy => 'レガシー';
+
+  @override
+  String get settingsPagesAppearanceIconsStyleLegacySubtitle =>
+      'β.1 までの Material のアイコン(検索・ASTell も)';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoSection => 'モノクロの色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoTheme => 'テーマの色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoCyan => '水色';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoBlue => '青';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoPurple => '紫';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoRed => '赤';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoOrange => '橙';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoYellow => '黄';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGreen => '緑';
+
+  @override
+  String get settingsPagesAppearanceIconsMonoGrey => '灰色';
+
+  @override
   String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';
 
   @override
@@ -18544,6 +18601,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsSectionsSnsRasqSecuritySubtitle =>
       'RASQ アカウントのメールアドレス・パスワード・ログインの確認';
+
+  @override
+  String get settingsSectionsAppearanceIconsTitle => 'アイコン';
+
+  @override
+  String get settingsSectionsAppearanceIconsSubtitle =>
+      'カラー・モノクロ・レガシー(Material)';
 
   @override
   String get settingsSecurityAgoJustNow => 'たった今';
@@ -19535,9 +19599,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shellSidebarPlugins => 'プラグイン';
 
   @override
-  String get shellSidebarCustomPlugins => 'カスタムプラグイン';
-
-  @override
   String get shellSidebarAllSettings => '全ての設定';
 
   @override
@@ -19570,6 +19631,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shellSidebarLogoutMenu => 'ログアウト';
+
+  @override
+  String get shellSidebarHelpNoCentral => 'Central が設定されていないので、ヘルプを開けません';
 
   @override
   String get shellAccountHeaderPickTooltip => 'アカウントを選ぶ';
@@ -21253,6 +21317,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String storeScopeWebFillHost(String host) {
     return '書き込む入力欄のドメイン $host';
   }
+
+  @override
+  String get storeHomeCustomPlugins => 'カスタムプラグイン';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey コネクタ';

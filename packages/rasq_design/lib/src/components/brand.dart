@@ -4,6 +4,7 @@ import 'package:rasq_models/rasq_models.dart';
 
 import '../tokens/sizes.dart';
 import '../l10n/design_l10n.dart';
+import 'rasq_glyph.dart' show RasqIconStyle, RasqIconStyleScope;
 import 'sns_pill.dart' show RasqSnsPill;
 
 /// Brand assets shipped with the design system (原典: 特殊なコンポーネント置き場).
@@ -161,16 +162,23 @@ class RasqSearchIcon extends StatelessWidget {
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    selected ? RasqBrandAssets.search : RasqBrandAssets.searchOutline,
-    package: RasqBrandAssets.package,
-    width: size,
-    height: size,
-    fit: BoxFit.contain,
-    excludeFromSemantics: true,
-    filterQuality: FilterQuality.medium,
-    color: selected ? null : Theme.of(context).colorScheme.onSurfaceVariant,
-  );
+  Widget build(BuildContext context) {
+    // アイコンの見た目 (D-885): 元のアイコンなら Material の地球と虫めがね、モノクロなら選ばれた画像をその色に。
+    final style = RasqIconStyleScope.styleOf(context);
+    if (style == RasqIconStyle.legacy) {
+      return Icon(selected ? Icons.travel_explore : Icons.travel_explore_outlined, size: size * 0.8);
+    }
+    return Image.asset(
+      selected ? RasqBrandAssets.search : RasqBrandAssets.searchOutline,
+      package: RasqBrandAssets.package,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+      filterQuality: FilterQuality.medium,
+      color: !selected ? Theme.of(context).colorScheme.onSurfaceVariant : (style == RasqIconStyle.mono ? RasqIconStyleScope.monoColorOf(context) : null),
+    );
+  }
 }
 
 /// Full RASQ word-mark. Black glyphs on a transparent background; in dark
@@ -248,6 +256,11 @@ class RasqAsTellIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    // アイコンの見た目 (D-885): 元のアイコンなら Material のアンテナ、モノクロなら選ばれた画像をその色に。
+    final style = RasqIconStyleScope.styleOf(context);
+    if (style == RasqIconStyle.legacy) {
+      return Icon(selected ? Icons.settings_input_antenna : Icons.settings_input_antenna_outlined, size: size, semanticLabel: semanticsLabel);
+    }
     return Image.asset(
       selected ? (dark ? RasqBrandAssets.asTellLight : RasqBrandAssets.asTellDark) : RasqBrandAssets.asTellOutline,
       package: RasqBrandAssets.package,
@@ -256,7 +269,7 @@ class RasqAsTellIcon extends StatelessWidget {
       fit: BoxFit.contain,
       semanticLabel: semanticsLabel,
       filterQuality: FilterQuality.medium,
-      color: selected ? null : Theme.of(context).colorScheme.onSurfaceVariant,
+      color: !selected ? Theme.of(context).colorScheme.onSurfaceVariant : (style == RasqIconStyle.mono ? RasqIconStyleScope.monoColorOf(context) : null),
     );
   }
 }

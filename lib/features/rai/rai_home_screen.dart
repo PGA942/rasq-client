@@ -330,7 +330,7 @@ class RaiSidebar extends ConsumerWidget {
               key: const ValueKey('rai.sidebar.macros'),
               title: context.l10n.raiHomeMacro,
               subtitle: context.l10n.raiHomeMacroSoon,
-              leading: Icon(Icons.auto_awesome_outlined, size: 20, color: scheme.onSurfaceVariant),
+              leading: RasqGlyphIcon(RasqGlyph.automation, size: 20, color: scheme.onSurfaceVariant),
               chevron: false,
               enabled: false,
             ),

@@ -82,6 +82,8 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
     SettingsRow(l.settingsSectionsAppearanceDisplayTitle, route: '/settings/dsl/appearance.display'),
     SettingsRow(l.settingsPagesTileLinksTitle, route: '/settings/dsl/appearance.tileLinks'),
     SettingsRow(l.settingsSectionsAppearanceThemeTitle, subtitle: l.settingsSectionsAppearanceThemeSubtitle, route: Routes.settingsTheme),
+    // アイコンの見た目 (D-885): カラー / モノクロ / レガシー。
+    SettingsRow(l.settingsSectionsAppearanceIconsTitle, subtitle: l.settingsSectionsAppearanceIconsSubtitle, route: '/settings/dsl/appearance.icons'),
     // コミュハッシュタグのテーマ (D-583): フラグが立っているときだけ。
     if (flags.communityTagThemes) SettingsRow(l.communityTagTitle, subtitle: l.communityTagRowSubtitle, route: Routes.settingsCommunityTags),
     SettingsRow(l.settingsSectionsAppearanceColumnsTitle, subtitle: l.settingsSectionsAppearanceColumnsSubtitle, detail: l.settingsSectionsAppearanceColumnsDetail, route: Routes.settingsColumns),

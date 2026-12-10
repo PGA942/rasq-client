@@ -41,7 +41,6 @@
   "shellSidebarCalendar": "Calendar",
   "shellSidebarLists": "Lists",
   "shellSidebarPlugins": "Plugins",
-  "shellSidebarCustomPlugins": "Custom plugins",
   "shellSidebarAllSettings": "All settings",
   "shellSidebarHelp": "Help",
   "shellSidebarDevCatalog": "Component catalog (dev)",
@@ -52,5 +51,6 @@
   "shellSidebarLogoLongPressHint": "show the release name",
   "shellSidebarAccountActionsTooltip": "Account actions",
   "shellSidebarShowAccountMenu": "View this account",
-  "shellSidebarLogoutMenu": "Log out"
+  "shellSidebarLogoutMenu": "Log out",
+  "shellSidebarHelpNoCentral": "No Central is set, so the help page can't be opened"
 }

@@ -172,5 +172,7 @@
   "settingsSectionsGuidePlayPip": "작은 창에서 보기",
   "settingsSectionsGuideOpenSettings": "기기 설정 열기",
   "settingsSectionsGuidePipUnavailable": "작은 창을 열 수 없습니다. 기기의 PiP 권한과 재생 상태를 확인하세요.",
-  "settingsSectionsSnsRasqSecuritySubtitle": "RASQ 계정의 이메일 주소·비밀번호·로그인 확인"
+  "settingsSectionsSnsRasqSecuritySubtitle": "RASQ 계정의 이메일 주소·비밀번호·로그인 확인",
+  "settingsSectionsAppearanceIconsTitle": "아이콘",
+  "settingsSectionsAppearanceIconsSubtitle": "컬러・모노크롬・레거시(Material)"
 }
