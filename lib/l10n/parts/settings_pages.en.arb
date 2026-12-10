@@ -314,7 +314,5 @@
   "settingsPagesTileLinksWebFirst": "Prefer the web browser",
   "settingsPagesAppearanceMotionUltraLowTitle": "Ultra-low-resource mode",
   "settingsPagesAppearanceMotionUltraLowSubtitle": "Single column, and heavy features such as RAi, PlusEdit and on-device models are turned off (from the next launch)",
-  "settingsPagesAppearanceMotionUltraLowDetail": "The same trimming as the ultra-low-resource web build (RASQ_ULTRA_LOW_RESOURCE), selectable in the phone / tablet app. Single column, up to 60 posts per timeline, an 8 MiB / 48-image cache, no RAi, PlusEdit, Swing creation or plugin auto-update, and no on-device models (RAi LLM, embeddings, NSFW check). Low-resource mode stays on. Read at launch, so the change applies from the next launch",
-  "settingsPagesAppearanceMotionUltraLowRestartTitle": "Applies from the next launch",
-  "settingsPagesAppearanceMotionUltraLowRestartMessage": "Close and reopen the app to switch ultra-low-resource mode."
+  "settingsPagesAppearanceMotionUltraLowDetail": "The same trimming as the ultra-low-resource web build (RASQ_ULTRA_LOW_RESOURCE), selectable in the phone / tablet app. Single column, up to 60 posts per timeline, an 8 MiB / 48-image cache, no RAi, PlusEdit, Swing creation or plugin auto-update, and no on-device models (RAi LLM, embeddings, NSFW check). Low-resource mode stays on. Read at launch, so the change applies from the next launch"
 }

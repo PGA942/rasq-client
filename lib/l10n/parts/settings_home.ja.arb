@@ -41,5 +41,9 @@
   "settingsHomeMissingSnsPage": "SNS プラグインが設定ページ \"{area}\" を提供していません",
   "@settingsHomeMissingSnsPage": {"placeholders": {"area": {"type": "String"}}},
   "settingsHomeSecurityKeywords": "メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会",
-  "@settingsHomeSecurityKeywords": {"description": "設定の検索で「アカウントのセキュリティ」に当てる語(, 区切り。D-867)。"}
+  "@settingsHomeSecurityKeywords": {"description": "設定の検索で「アカウントのセキュリティ」に当てる語(, 区切り。D-867)。"},
+  "settingsHomeUltraLowRestartTitle": "次の起動から切り替わります",
+  "@settingsHomeUltraLowRestartTitle": {"description": "極低リソースモードを切り替えたときの知らせの題"},
+  "settingsHomeUltraLowRestartMessage": "アプリを閉じて開き直すと、極低リソースモードが切り替わります。",
+  "@settingsHomeUltraLowRestartMessage": {"description": "極低リソースモードを切り替えたときの知らせの本文"}
 }

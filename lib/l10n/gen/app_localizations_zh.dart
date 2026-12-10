@@ -12820,6 +12820,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profilePageHiddenFollowSettings => '前往设置';
 
   @override
+  String get profilePageMenuSendLink => '发送链接';
+
+  @override
+  String get profilePageMenuSendDm => '通过私信发送';
+
+  @override
+  String get profilePageMenuSendCompose => '贴到帖子里';
+
+  @override
+  String get profilePageMenuLinkCopied => '已复制链接';
+
+  @override
   String get profilePostLoginToUse => '登录 RASQ 账号后即可使用';
 
   @override
@@ -15898,6 +15910,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '邮箱,邮件,邮箱地址,邮箱设置,email,密码,验证码,两步验证,登录,安全,注销';
 
   @override
+  String get settingsHomeUltraLowRestartTitle => '下次启动起生效';
+
+  @override
+  String get settingsHomeUltraLowRestartMessage => '关闭并重新打开应用后,极低资源模式会切换。';
+
+  @override
   String get settingsInvitesTitle => '邀请码';
 
   @override
@@ -17728,13 +17746,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsPagesAppearanceMotionUltraLowDetail =>
       '将网页极低资源版(RASQ_ULTRA_LOW_RESOURCE)的精简方式用于手机 / 平板应用。单列界面,时间线最多 60 条,图片缓存 8 MiB / 48 张,关闭 RAi、PlusEdit、Swing 创建和插件自动更新,也不加载设备端模型(RAi LLM、嵌入、敏感内容判定)。低资源模式保持开启。启动时读取,因此切换在下次启动时生效';
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartTitle => '下次启动起生效';
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartMessage =>
-      '关闭并重新打开应用后,极低资源模式会切换。';
 
   @override
   String get settingsSearchCdnTitle => '缓存网络设置';
@@ -36143,6 +36154,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get profilePageHiddenFollowSettings => '前往設定';
 
   @override
+  String get profilePageMenuSendLink => '傳送連結';
+
+  @override
+  String get profilePageMenuSendDm => '透過私訊傳送';
+
+  @override
+  String get profilePageMenuSendCompose => '貼到貼文中';
+
+  @override
+  String get profilePageMenuLinkCopied => '已複製連結';
+
+  @override
   String get profilePostLoginToUse => '登入 RASQ 帳號後即可使用';
 
   @override
@@ -39199,6 +39222,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '電子郵件,郵件,電子郵件地址,郵件設定,email,密碼,驗證碼,兩步驟驗證,登入,安全,刪除帳號';
 
   @override
+  String get settingsHomeUltraLowRestartTitle => '下次啟動起生效';
+
+  @override
+  String get settingsHomeUltraLowRestartMessage => '關閉並重新開啟應用程式後,極低資源模式會切換。';
+
+  @override
   String get settingsInvitesTitle => '邀請碼';
 
   @override
@@ -41018,13 +41047,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsPagesAppearanceMotionUltraLowDetail =>
       '將網頁極低資源版(RASQ_ULTRA_LOW_RESOURCE)的精簡方式用於手機 / 平板應用程式。單欄畫面,時間軸最多 60 則,圖片快取 8 MiB / 48 張,關閉 RAi、PlusEdit、Swing 建立和外掛自動更新,也不載入裝置端模型(RAi LLM、嵌入、敏感內容判定)。低資源模式保持開啟。啟動時讀取,因此切換在下次啟動時生效';
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartTitle => '下次啟動起生效';
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartMessage =>
-      '關閉並重新開啟應用程式後,極低資源模式會切換。';
 
   @override
   String get settingsSearchCdnTitle => '快取網路設定';

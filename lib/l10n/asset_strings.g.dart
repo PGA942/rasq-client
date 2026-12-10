@@ -89,8 +89,6 @@ String? appAssetString(AppLocalizations l, String key, [Map<String, Object?> arg
       'settingsPagesAppearanceMotionSection1Title' => l.settingsPagesAppearanceMotionSection1Title,
       'settingsPagesAppearanceMotionTitle' => l.settingsPagesAppearanceMotionTitle,
       'settingsPagesAppearanceMotionUltraLowDetail' => l.settingsPagesAppearanceMotionUltraLowDetail,
-      'settingsPagesAppearanceMotionUltraLowRestartMessage' => l.settingsPagesAppearanceMotionUltraLowRestartMessage,
-      'settingsPagesAppearanceMotionUltraLowRestartTitle' => l.settingsPagesAppearanceMotionUltraLowRestartTitle,
       'settingsPagesAppearanceMotionUltraLowSubtitle' => l.settingsPagesAppearanceMotionUltraLowSubtitle,
       'settingsPagesAppearanceMotionUltraLowTitle' => l.settingsPagesAppearanceMotionUltraLowTitle,
       'settingsPagesAppearanceNotificationsDefaultTabAllTitle' => l.settingsPagesAppearanceNotificationsDefaultTabAllTitle,

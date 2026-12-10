@@ -13009,6 +13009,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profilePageHiddenFollowSettings => '설정으로 이동';
 
   @override
+  String get profilePageMenuSendLink => '링크 보내기';
+
+  @override
+  String get profilePageMenuSendDm => 'DM으로 보내기';
+
+  @override
+  String get profilePageMenuSendCompose => '게시물에 붙이기';
+
+  @override
+  String get profilePageMenuLinkCopied => '링크를 복사했습니다';
+
+  @override
   String get profilePostLoginToUse => 'RASQ 계정에 로그인하면 사용할 수 있습니다';
 
   @override
@@ -16109,6 +16121,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '이메일,메일,이메일 주소,이메일 설정,email,비밀번호,확인 코드,2단계,로그인,보안,탈퇴';
 
   @override
+  String get settingsHomeUltraLowRestartTitle => '다음 실행부터 적용됩니다';
+
+  @override
+  String get settingsHomeUltraLowRestartMessage =>
+      '앱을 닫았다가 다시 열면 초저자원 모드가 전환됩니다.';
+
+  @override
   String get settingsInvitesTitle => '초대 코드';
 
   @override
@@ -17996,14 +18015,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAppearanceMotionUltraLowDetail =>
       '웹 초저자원판(RASQ_ULTRA_LOW_RESOURCE)과 같은 축소를 휴대폰 / 태블릿 앱에서 고를 수 있게 한 것. 한 열 화면, 타임라인은 60개까지, 이미지 캐시 8 MiB / 48장, RAi·PlusEdit·Swing 만들기·플러그인 자동 업데이트를 끄고, 기기 내 모델(RAi LLM·임베딩·열람 주의 판정)도 읽지 않습니다. 저자원 모드도 켜진 채입니다. 실행할 때 읽으므로 전환은 다음 실행부터';
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartTitle =>
-      '다음 실행부터 적용됩니다';
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartMessage =>
-      '앱을 닫았다가 다시 열면 초저자원 모드가 전환됩니다.';
 
   @override
   String get settingsSearchCdnTitle => '캐시 네트워크 설정';

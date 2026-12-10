@@ -383,7 +383,8 @@ Future<void> showUserTabViewPanel(
   required String tabLabel,
   required ValueNotifier<String> query,
   required ValueNotifier<bool> chartHeld,
-  required ({String id, UserPostsFilter filter, String? account}) postsKey,
+  ({String id, UserPostsFilter filter, String? account})? postsKey,
+  List<Post> Function()? posts,
   int column = 0,
   bool hasPinned = false,
   bool usesRenoteLabel = true,
@@ -428,7 +429,7 @@ Future<void> showUserTabViewPanel(
         maxHeightFactor: 0.92,
         dockAboveFooter: true,
         columnIndex: column,
-        footer: UserTabViewPanelFooter(tab: tab, query: query, postsKey: postsKey),
+        footer: UserTabViewPanelFooter(tab: tab, query: query, postsKey: postsKey, posts: posts),
       ),
       builder: (_, _) => SingleChildScrollView(
         key: const ValueKey('user.tabView.panel'),
@@ -460,7 +461,7 @@ Future<void> showUserTabViewPanel(
 
 /// パネルの中身(テストとプレビューからも組める)。
 class UserTabViewPanelBody extends ConsumerWidget {
-  const UserTabViewPanelBody({super.key, required this.tab, required this.tabLabel, required this.search, required this.query, required this.chartHeld, required this.postsKey, this.hasPinned = false, this.usesRenoteLabel = true, this.column = 0});
+  const UserTabViewPanelBody({super.key, required this.tab, required this.tabLabel, required this.search, required this.query, required this.chartHeld, this.postsKey, this.hasPinned = false, this.usesRenoteLabel = true, this.column = 0});
 
   /// 開いたカラム(ピン留め / メディアの FOW も同じカラムに、D-877)。
   final int column;
@@ -469,7 +470,7 @@ class UserTabViewPanelBody extends ConsumerWidget {
   final TextEditingController search;
   final ValueNotifier<String> query;
   final ValueNotifier<bool> chartHeld;
-  final ({String id, UserPostsFilter filter, String? account}) postsKey;
+  final ({String id, UserPostsFilter filter, String? account})? postsKey;
   final bool hasPinned;
   final bool usesRenoteLabel;
 
@@ -781,17 +782,20 @@ extension on Set<UserTabMedia> {
 /// パネルのフッター (D-517): 件数(読み込んだうち表示している数)。FOW の標準のフッター([FowFooter])。
 /// リセットは検索欄の横、閉じる(決定 / キャンセル)は見出しへ移した (D-557)。
 class UserTabViewPanelFooter extends ConsumerWidget {
-  const UserTabViewPanelFooter({super.key, required this.tab, required this.query, required this.postsKey});
+  const UserTabViewPanelFooter({super.key, required this.tab, required this.query, this.postsKey, this.posts});
   final UserPostsFilter tab;
   final ValueNotifier<String> query;
-  final ({String id, UserPostsFilter filter, String? account}) postsKey;
+  final ({String id, UserPostsFilter filter, String? account})? postsKey;
+
+  /// 数える投稿(RASQ アカウントページ、D-878: SNS の口ではなく、ページが読んだ投稿)。無ければ [postsKey] の SNS の投稿。
+  final List<Post> Function()? posts;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final v = watchUserTabView(ref, tab);
     final base = ref.watch(tendencyProfileProvider).value;
-    final posts = ref.watch(userPostsProvider(postsKey)).value?.items;
+    final posts = this.posts?.call() ?? (postsKey == null ? null : ref.watch(userPostsProvider(postsKey!)).value?.items);
     return ValueListenableBuilder<String>(
       valueListenable: query,
       builder: (_, q, _) => FowFooter(

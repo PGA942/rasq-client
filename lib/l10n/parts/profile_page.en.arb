@@ -90,5 +90,9 @@
   "profilePageHiddenFollowersFollowersOnly": "This user shows their followers to followers only",
   "profilePageHiddenFollowingMisskey": "On Misskey, you can make your following list private.",
   "profilePageHiddenFollowersMisskey": "On Misskey, you can make your followers list private.",
-  "profilePageHiddenFollowSettings": "Go to settings"
+  "profilePageHiddenFollowSettings": "Go to settings",
+  "profilePageMenuSendLink": "Send link",
+  "profilePageMenuSendDm": "Send by DM",
+  "profilePageMenuSendCompose": "Put in a post",
+  "profilePageMenuLinkCopied": "Link copied"
 }

@@ -30,13 +30,13 @@ import '../../text/inline_spans.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../clips/clip_providers.dart';
 import '../collections/rasq_collections.dart';
-import '../servers/server_info_tile.dart';
 import '../profile/rasq_links_on_sns_profile.dart';
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
 import '../trend/tendency_profile.dart';
 import 'hidden_follow_fow.dart';
 import 'user_list.dart';
+import 'user_menu_actions.dart';
 import 'user_providers.dart';
 import 'user_tab_view.dart';
 import '../ads/timeline_ads.dart';
@@ -379,7 +379,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
       RasqDropdownItem(l10n.usersMenuCopyLink, 'copy'),
       // DM・リスト・アンテナ・リノートのミュート (2026-11-26)。SNS ができるものだけ。
       if (_canDm(u)) RasqDropdownItem(l10n.usersMenuDm, 'dm'),
-      if (snsSession != null && _supportsLists(snsSession)) RasqDropdownItem(l10n.usersMenuAddToList, 'list'),
+      if (snsSession != null && snsSupportsLists(snsSession)) RasqDropdownItem(l10n.usersMenuAddToList, 'list'),
       if (snsSession?.supportsAntennas ?? false) RasqDropdownItem(l10n.usersMenuAddToAntenna, 'antenna'),
       if (snsSession?.supportsRenoteMute ?? false) RasqDropdownItem(l10n.usersMenuRenoteMute, 'renoteMute'),
       if (p != null) RasqDropdownItem(l10n.usersMenuShareExternal, 'shareExternal'),
@@ -392,60 +392,23 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
       if (theme != null) RasqDropdownItem(l10n.themeMuteThis, 'muteTheme', destructive: true),
     ]);
     if (pick == 'muteTheme' && theme != null) return muteTheme(ref, theme, ThemeOrigin.icon);
-    // SNS の操作ではないもの (D-343 / D-345)。
-    if (pick == 'rasqList' && via != null) return showAddToRasqListSheet(ref, u, via: via);
-    if (pick == 'server') return showServerInfoFow(ref, u.account.instance);
     if (pick == 'dm') return _openDm(u);
     // 他のアプリで共有 (D-603 / D-604): プロフィールのタイル + 帯。文面の 3 行目なし。
     if (pick == 'shareExternal' && p != null) {
       final rounded = readAvatarRounded(ref, p.summary.avatarUrl);
       return showExternalProfileShare(ref, p, viewer: viewer, avatarRounded: rounded);
     }
-    final s = ref.read(sessionForAccountProvider(acct));
-    if (pick == null || s == null || viewer == null) return;
-    final store = ref.read(followStateProvider.notifier);
-    final key = followUserKey(viewer, u.id);
-    switch (pick) {
-      case 'copy':
-        await Clipboard.setData(ClipboardData(text: (p?.profileUrl ?? Uri.https(u.account.instance, '/@${u.handle}')).toString()));
-      case 'mute':
-        store.apply(viewer.key, key, await s.setMuted(u.id, !st.muted));
-      case 'block':
-        final ok = st.blocked || await manager.showAlert(id: 'user.block', title: l10n.usersBlockConfirmTitle(u.displayName), message: l10n.usersBlockConfirmMessage, confirmText: l10n.usersMenuBlock, cancelText: l10n.usersCancel, destructive: true);
-        if (ok) store.apply(viewer.key, key, await s.setBlocked(u.id, !st.blocked));
-      case 'report':
-        final ok = await manager.showAlert(id: 'user.report', title: l10n.usersReportConfirmTitle(u.displayName), message: l10n.usersReportConfirmMessage, confirmText: l10n.usersMenuReport, cancelText: l10n.usersCancel, destructive: true);
-        if (ok) await s.reportUser(u.id, 'Reported from RASQ');
-      case 'renoteMute':
-        await s.setRenoteMuted(u.id, true);
-        _toast(l10n.usersMenuRenoteMuted);
-      case 'list':
-        final lists = await s.lists();
-        final id = lists.isEmpty
-            ? null
-            : await manager.showDropdown<String>(id: 'user.menu.list', anchor: anchor, items: [for (final x in lists) RasqDropdownItem(x.name, x.id)]);
-        if (lists.isEmpty) _toast(l10n.usersMenuNoLists);
-        if (id == null) return;
-        await s.addToList(id, u.id);
-        _toast(l10n.usersMenuAdded(lists.firstWhere((x) => x.id == id).name));
-      case 'antenna':
-        final antennas = await s.antennas();
-        final id = antennas.isEmpty
-            ? null
-            : await manager.showDropdown<String>(id: 'user.menu.antenna', anchor: anchor, items: [for (final x in antennas) RasqDropdownItem(x.name, x.id)]);
-        if (antennas.isEmpty) _toast(l10n.usersMenuNoLists);
-        if (id == null) return;
-        await s.addToAntenna(id, u);
-        _toast(l10n.usersMenuAdded(antennas.firstWhere((x) => x.id == id).name));
+    if (pick == 'copy') {
+      await Clipboard.setData(ClipboardData(text: (p?.profileUrl ?? Uri.https(u.account.instance, '/@${u.handle}')).toString()));
+      return;
     }
+    // SNS の操作と、RASQ リスト / サーバー情報 (D-343 / D-345)。RASQ アカウントページの「…」と同じ処理 (D-878)。
+    if (pick != null && snsUserMenuActions.contains(pick)) await runSnsUserAction(ref, action: pick, u: u, acct: acct, anchor: anchor, toast: _toast);
   }
 
   void _toast(String m) {
     if (mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(m)));
   }
-
-  /// リストを持てる SNS か(Bluesky のリストは別の画面、Mastodon / Misskey は SNS のリスト)。
-  bool _supportsLists(SnsSession s) => s.account.kind == SnsKind.misskey || s.account.kind == SnsKind.mastodon;
 
   /// DM を送れるか: 自分ではなく、DM のある SNS(Bluesky 以外)。
   bool _canDm(UserSummary? u) {

@@ -441,7 +441,7 @@ class SettingsDslScreen extends ConsumerWidget {
             local?.set(key, value);
             // 極低リソースモード (D-876) は起動のときに読むので、次の起動から。
             if (area == lowResourceArea && key == ultraLowResourceKey) {
-              ref.read(overlayManagerProvider).showAlert(id: 'settings.ultraLow.restart', title: l.settingsPagesAppearanceMotionUltraLowRestartTitle, message: l.settingsPagesAppearanceMotionUltraLowRestartMessage, confirmText: l.settingsHomeOk);
+              ref.read(overlayManagerProvider).showAlert(id: 'settings.ultraLow.restart', title: l.settingsHomeUltraLowRestartTitle, message: l.settingsHomeUltraLowRestartMessage, confirmText: l.settingsHomeOk);
             }
           case 'web.open':
             // `https://` の URL はそのまま(Bluesky の bsky.app のように、設定の web がアカウントの接続先と別、D-482)。

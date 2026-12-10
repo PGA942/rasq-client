@@ -90,5 +90,9 @@
   "profilePageHiddenFollowersFollowersOnly": "이 사용자는 팔로워 목록을 팔로워에게만 공개하고 있습니다",
   "profilePageHiddenFollowingMisskey": "Misskey에서는 팔로우 목록을 비공개로 할 수 있습니다.",
   "profilePageHiddenFollowersMisskey": "Misskey에서는 팔로워 목록을 비공개로 할 수 있습니다.",
-  "profilePageHiddenFollowSettings": "설정으로 이동"
+  "profilePageHiddenFollowSettings": "설정으로 이동",
+  "profilePageMenuSendLink": "링크 보내기",
+  "profilePageMenuSendDm": "DM으로 보내기",
+  "profilePageMenuSendCompose": "게시물에 붙이기",
+  "profilePageMenuLinkCopied": "링크를 복사했습니다"
 }

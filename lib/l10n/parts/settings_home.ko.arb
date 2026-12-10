@@ -36,5 +36,7 @@
   "settingsHomeChildLocked": "보호 중이므로 여기는 변경할 수 없습니다(민감한 미디어는 항상 숨깁니다).",
   "settingsHomeTargetAccount": "설정할 계정",
   "settingsHomeMissingSnsPage": "SNS 플러그인이 설정 페이지 \"{area}\"를 제공하지 않습니다",
-  "settingsHomeSecurityKeywords": "이메일,메일,이메일 주소,이메일 설정,email,비밀번호,확인 코드,2단계,로그인,보안,탈퇴"
+  "settingsHomeSecurityKeywords": "이메일,메일,이메일 주소,이메일 설정,email,비밀번호,확인 코드,2단계,로그인,보안,탈퇴",
+  "settingsHomeUltraLowRestartTitle": "다음 실행부터 적용됩니다",
+  "settingsHomeUltraLowRestartMessage": "앱을 닫았다가 다시 열면 초저자원 모드가 전환됩니다."
 }

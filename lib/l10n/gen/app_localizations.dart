@@ -21752,6 +21752,30 @@ abstract class AppLocalizations {
   /// **'設定へ移動'**
   String get profilePageHiddenFollowSettings;
 
+  /// RASQ アカウントページの「…」のメニュー: リンクのコピー / DM / 投稿 / ブラウザを選ぶ
+  ///
+  /// In ja, this message translates to:
+  /// **'リンクを送る'**
+  String get profilePageMenuSendLink;
+
+  /// 「リンクを送る」の中: DM のルームを選んでリンクを送る
+  ///
+  /// In ja, this message translates to:
+  /// **'DM で送る'**
+  String get profilePageMenuSendDm;
+
+  /// 「リンクを送る」の中: リンクを入れた投稿のコンポーザーを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿に貼る'**
+  String get profilePageMenuSendCompose;
+
+  /// RASQ アカウントページのリンクをコピーしたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'リンクをコピーしました'**
+  String get profilePageMenuLinkCopied;
+
   /// No description provided for @profilePostLoginToUse.
   ///
   /// In ja, this message translates to:
@@ -26616,6 +26640,18 @@ abstract class AppLocalizations {
   /// **'メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会'**
   String get settingsHomeSecurityKeywords;
 
+  /// 極低リソースモードを切り替えたときの知らせの題
+  ///
+  /// In ja, this message translates to:
+  /// **'次の起動から切り替わります'**
+  String get settingsHomeUltraLowRestartTitle;
+
+  /// 極低リソースモードを切り替えたときの知らせの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリを閉じて開き直すと、極低リソースモードが切り替わります。'**
+  String get settingsHomeUltraLowRestartMessage;
+
   /// 招待コードの画面の見出し / 設定の入口
   ///
   /// In ja, this message translates to:
@@ -29842,18 +29878,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'Web の極低リソース版(RASQ_ULTRA_LOW_RESOURCE)と同じ削り方を、電話 / タブレットのアプリで選べるようにしたもの。一列の画面、TL は 60 件まで、画像のキャッシュは 8 MiB / 48 枚、RAi・PlusEdit・Swing の作成・プラグインの自動更新を外し、端末内のモデル(RAi の LLM・埋め込み・閲覧注意の判定)も読みません。低リソースモードも入ったままになります。起動のときに読むので、切り替えは次の起動から'**
   String get settingsPagesAppearanceMotionUltraLowDetail;
-
-  /// 極低リソースモードを切り替えたときの知らせの題
-  ///
-  /// In ja, this message translates to:
-  /// **'次の起動から切り替わります'**
-  String get settingsPagesAppearanceMotionUltraLowRestartTitle;
-
-  /// 極低リソースモードを切り替えたときの知らせの本文
-  ///
-  /// In ja, this message translates to:
-  /// **'アプリを閉じて開き直すと、極低リソースモードが切り替わります。'**
-  String get settingsPagesAppearanceMotionUltraLowRestartMessage;
 
   /// 設定: 検索 / トレンドの CDN (D-620)
   ///

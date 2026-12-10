@@ -90,5 +90,9 @@
   "profilePageHiddenFollowersFollowersOnly": "该用户的粉丝列表仅对粉丝公开",
   "profilePageHiddenFollowingMisskey": "在 Misskey 中可以将关注列表设为不公开。",
   "profilePageHiddenFollowersMisskey": "在 Misskey 中可以将粉丝列表设为不公开。",
-  "profilePageHiddenFollowSettings": "前往设置"
+  "profilePageHiddenFollowSettings": "前往设置",
+  "profilePageMenuSendLink": "发送链接",
+  "profilePageMenuSendDm": "通过私信发送",
+  "profilePageMenuSendCompose": "贴到帖子里",
+  "profilePageMenuLinkCopied": "已复制链接"
 }

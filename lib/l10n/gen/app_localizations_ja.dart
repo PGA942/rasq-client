@@ -12961,6 +12961,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profilePageHiddenFollowSettings => '設定へ移動';
 
   @override
+  String get profilePageMenuSendLink => 'リンクを送る';
+
+  @override
+  String get profilePageMenuSendDm => 'DM で送る';
+
+  @override
+  String get profilePageMenuSendCompose => '投稿に貼る';
+
+  @override
+  String get profilePageMenuLinkCopied => 'リンクをコピーしました';
+
+  @override
   String get profilePostLoginToUse => 'RASQ アカウントにログインすると使えます';
 
   @override
@@ -16052,6 +16064,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会';
 
   @override
+  String get settingsHomeUltraLowRestartTitle => '次の起動から切り替わります';
+
+  @override
+  String get settingsHomeUltraLowRestartMessage =>
+      'アプリを閉じて開き直すと、極低リソースモードが切り替わります。';
+
+  @override
   String get settingsInvitesTitle => '招待コード';
 
   @override
@@ -17930,14 +17949,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAppearanceMotionUltraLowDetail =>
       'Web の極低リソース版(RASQ_ULTRA_LOW_RESOURCE)と同じ削り方を、電話 / タブレットのアプリで選べるようにしたもの。一列の画面、TL は 60 件まで、画像のキャッシュは 8 MiB / 48 枚、RAi・PlusEdit・Swing の作成・プラグインの自動更新を外し、端末内のモデル(RAi の LLM・埋め込み・閲覧注意の判定)も読みません。低リソースモードも入ったままになります。起動のときに読むので、切り替えは次の起動から';
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartTitle =>
-      '次の起動から切り替わります';
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartMessage =>
-      'アプリを閉じて開き直すと、極低リソースモードが切り替わります。';
 
   @override
   String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';

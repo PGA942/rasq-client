@@ -3592,6 +3592,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePageMdToolSmall': [],
     'profilePageMdToolSpin': [],
     'profilePageMdWrite': [],
+    'profilePageMenuLinkCopied': [],
+    'profilePageMenuSendCompose': [],
+    'profilePageMenuSendDm': [],
+    'profilePageMenuSendLink': [],
     'profilePageNoMediaYet': [],
     'profilePageNoPluginsPublished': [],
     'profilePageNoPostsYet': [],
@@ -4429,6 +4433,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsHomeThemeModeLight': [],
     'settingsHomeThemeModeSystem': [],
     'settingsHomeTitle': [],
+    'settingsHomeUltraLowRestartMessage': [],
+    'settingsHomeUltraLowRestartTitle': [],
     'settingsHomeUnknownSection': [],
     'settingsInvitesCaption': [],
     'settingsInvitesCopied': [],
@@ -4734,8 +4740,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceMotionSection1Title': [],
     'settingsPagesAppearanceMotionTitle': [],
     'settingsPagesAppearanceMotionUltraLowDetail': [],
-    'settingsPagesAppearanceMotionUltraLowRestartMessage': [],
-    'settingsPagesAppearanceMotionUltraLowRestartTitle': [],
     'settingsPagesAppearanceMotionUltraLowSubtitle': [],
     'settingsPagesAppearanceMotionUltraLowTitle': [],
     'settingsPagesAppearanceNotificationsDefaultTabAllTitle': [],
@@ -17586,6 +17590,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get profilePageMdWrite => RasqLangOverride.text(localeName, domain, 'profilePageMdWrite') ?? base.profilePageMdWrite;
 
   @override
+  String get profilePageMenuLinkCopied => RasqLangOverride.text(localeName, domain, 'profilePageMenuLinkCopied') ?? base.profilePageMenuLinkCopied;
+
+  @override
+  String get profilePageMenuSendCompose => RasqLangOverride.text(localeName, domain, 'profilePageMenuSendCompose') ?? base.profilePageMenuSendCompose;
+
+  @override
+  String get profilePageMenuSendDm => RasqLangOverride.text(localeName, domain, 'profilePageMenuSendDm') ?? base.profilePageMenuSendDm;
+
+  @override
+  String get profilePageMenuSendLink => RasqLangOverride.text(localeName, domain, 'profilePageMenuSendLink') ?? base.profilePageMenuSendLink;
+
+  @override
   String get profilePageNoMediaYet => RasqLangOverride.text(localeName, domain, 'profilePageNoMediaYet') ?? base.profilePageNoMediaYet;
 
   @override
@@ -20097,6 +20113,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get settingsHomeTitle => RasqLangOverride.text(localeName, domain, 'settingsHomeTitle') ?? base.settingsHomeTitle;
 
   @override
+  String get settingsHomeUltraLowRestartMessage => RasqLangOverride.text(localeName, domain, 'settingsHomeUltraLowRestartMessage') ?? base.settingsHomeUltraLowRestartMessage;
+
+  @override
+  String get settingsHomeUltraLowRestartTitle => RasqLangOverride.text(localeName, domain, 'settingsHomeUltraLowRestartTitle') ?? base.settingsHomeUltraLowRestartTitle;
+
+  @override
   String get settingsHomeUnknownSection => RasqLangOverride.text(localeName, domain, 'settingsHomeUnknownSection') ?? base.settingsHomeUnknownSection;
 
   @override
@@ -21010,12 +21032,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceMotionUltraLowDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionUltraLowDetail') ?? base.settingsPagesAppearanceMotionUltraLowDetail;
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartMessage => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionUltraLowRestartMessage') ?? base.settingsPagesAppearanceMotionUltraLowRestartMessage;
-
-  @override
-  String get settingsPagesAppearanceMotionUltraLowRestartTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionUltraLowRestartTitle') ?? base.settingsPagesAppearanceMotionUltraLowRestartTitle;
 
   @override
   String get settingsPagesAppearanceMotionUltraLowSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionUltraLowSubtitle') ?? base.settingsPagesAppearanceMotionUltraLowSubtitle;
