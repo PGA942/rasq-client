@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
-import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource, registerRasqBrandLicenses;
+import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource, registerRasqBrandLicenses, setRasqUltraLowResourceOnDevice;
 import 'package:sns_misskey/sns_misskey.dart';
 
 import 'app/app_host.dart';
@@ -35,6 +35,8 @@ Future<void> main() async {
   captureEmailLinkFragment();
   usePathUrlStrategy();
   if (kDebugMode && _probeHost.isNotEmpty) await _probe(_probeHost);
+  // 電話 / タブレットのアプリの極低リソースモード (D-876): 設定を先に読む(プロバイダーと端末の上書きの組み方が変わる)。
+  if (!kIsWeb) setRasqUltraLowResourceOnDevice(await readDeviceUltraLowResource(SecureSessionStorage()));
   if (rasqUltraLowResource) applyLowResourceImageCache(true);
   await prepareDeviceRuntime();
   // 落書きの zstd の SVG(契約 v0.23、D-472)を RRL の Image / 編集画面で読めるように。

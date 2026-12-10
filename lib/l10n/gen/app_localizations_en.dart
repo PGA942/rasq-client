@@ -18680,6 +18680,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPagesTileLinksWebFirst => 'Prefer the web browser';
 
   @override
+  String get settingsPagesAppearanceMotionUltraLowTitle =>
+      'Ultra-low-resource mode';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle =>
+      'Single column, and heavy features such as RAi, PlusEdit and on-device models are turned off (from the next launch)';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail =>
+      'The same trimming as the ultra-low-resource web build (RASQ_ULTRA_LOW_RESOURCE), selectable in the phone / tablet app. Single column, up to 60 posts per timeline, an 8 MiB / 48-image cache, no RAi, PlusEdit, Swing creation or plugin auto-update, and no on-device models (RAi LLM, embeddings, NSFW check). Low-resource mode stays on. Read at launch, so the change applies from the next launch';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartTitle =>
+      'Applies from the next launch';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartMessage =>
+      'Close and reopen the app to switch ultra-low-resource mode.';
+
+  @override
   String get settingsSearchCdnTitle => 'Cache network';
 
   @override

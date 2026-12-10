@@ -4,8 +4,21 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Web 専用の配布プロファイル。コンパイル時に分岐し、未使用の機能をビルドから落とせる。
-const rasqUltraLowResource = kIsWeb && bool.fromEnvironment('RASQ_ULTRA_LOW_RESOURCE');
+const _ultraLowBuild = bool.fromEnvironment('RASQ_ULTRA_LOW_RESOURCE');
+bool _ultraLowDevice = false;
+
+/// 極低リソース版か。
+///
+/// - Web 版: ビルドで決まる(`RASQ_ULTRA_LOW_RESOURCE`)。`kIsWeb` で定数に畳まれるので、使わない機能をビルドから落とせる (D-875)。
+/// - 端末のアプリ (D-876): ビルドの印か、電話 / タブレット(iOS / Android)の設定「極低リソースモード」。設定は起動のとき
+///   ([setRasqUltraLowResourceOnDevice]、`runApp` の前)に一度だけ読み、切り替えは次の起動から効く(プロバイダーの作り方や
+///   読み込む機能が起動のときに決まるため)。
+bool get rasqUltraLowResource => kIsWeb ? _ultraLowBuild : (_ultraLowBuild || _ultraLowDevice);
+
+/// 端末のアプリの極低リソースモードを決める (D-876)。`runApp` の前に一度だけ。Web 版では何もしない(ビルドで決まる)。
+void setRasqUltraLowResourceOnDevice(bool on) {
+  if (!kIsWeb) _ultraLowDevice = on;
+}
 
 /// 低リソースモード (rasq-client D-827 / D-829)。アプリが一番上に置き、画像を出す部品([rasqMediaImage])が読む。
 /// 切り替えると、読んでいる部品は作り直される(見えている画像も次の組み立てで縮んだ / 止まった絵に替わる)。

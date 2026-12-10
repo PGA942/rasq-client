@@ -17719,6 +17719,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPagesTileLinksWebFirst => '优先使用网页浏览器';
 
   @override
+  String get settingsPagesAppearanceMotionUltraLowTitle => '极低资源模式';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle =>
+      '单列界面,并关闭 RAi、PlusEdit、设备端模型等较重的功能(下次启动起生效)';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail =>
+      '将网页极低资源版(RASQ_ULTRA_LOW_RESOURCE)的精简方式用于手机 / 平板应用。单列界面,时间线最多 60 条,图片缓存 8 MiB / 48 张,关闭 RAi、PlusEdit、Swing 创建和插件自动更新,也不加载设备端模型(RAi LLM、嵌入、敏感内容判定)。低资源模式保持开启。启动时读取,因此切换在下次启动时生效';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartTitle => '下次启动起生效';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartMessage =>
+      '关闭并重新打开应用后,极低资源模式会切换。';
+
+  @override
   String get settingsSearchCdnTitle => '缓存网络设置';
 
   @override
@@ -40951,6 +40969,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesTileLinksWebFirst => '優先使用網頁瀏覽器';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowTitle => '極低資源模式';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle =>
+      '單欄畫面,並關閉 RAi、PlusEdit、裝置端模型等較重的功能(下次啟動起生效)';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail =>
+      '將網頁極低資源版(RASQ_ULTRA_LOW_RESOURCE)的精簡方式用於手機 / 平板應用程式。單欄畫面,時間軸最多 60 則,圖片快取 8 MiB / 48 張,關閉 RAi、PlusEdit、Swing 建立和外掛自動更新,也不載入裝置端模型(RAi LLM、嵌入、敏感內容判定)。低資源模式保持開啟。啟動時讀取,因此切換在下次啟動時生效';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartTitle => '下次啟動起生效';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartMessage =>
+      '關閉並重新開啟應用程式後,極低資源模式會切換。';
 
   @override
   String get settingsSearchCdnTitle => '快取網路設定';

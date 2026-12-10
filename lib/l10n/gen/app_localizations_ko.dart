@@ -17987,6 +17987,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsPagesTileLinksWebFirst => '웹 브라우저 우선';
 
   @override
+  String get settingsPagesAppearanceMotionUltraLowTitle => '초저자원 모드';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle =>
+      '한 열 화면으로 하고 RAi·PlusEdit·기기 내 모델 등 무거운 기능을 끕니다(다음 실행부터)';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail =>
+      '웹 초저자원판(RASQ_ULTRA_LOW_RESOURCE)과 같은 축소를 휴대폰 / 태블릿 앱에서 고를 수 있게 한 것. 한 열 화면, 타임라인은 60개까지, 이미지 캐시 8 MiB / 48장, RAi·PlusEdit·Swing 만들기·플러그인 자동 업데이트를 끄고, 기기 내 모델(RAi LLM·임베딩·열람 주의 판정)도 읽지 않습니다. 저자원 모드도 켜진 채입니다. 실행할 때 읽으므로 전환은 다음 실행부터';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartTitle =>
+      '다음 실행부터 적용됩니다';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartMessage =>
+      '앱을 닫았다가 다시 열면 초저자원 모드가 전환됩니다.';
+
+  @override
   String get settingsSearchCdnTitle => '캐시 네트워크 설정';
 
   @override

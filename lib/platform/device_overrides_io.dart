@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource;
 
 import '../features/emoji/emoji_image_embedder_onnx.dart';
 import '../features/emoji/emoji_index_providers.dart';
@@ -12,7 +13,8 @@ import '../features/settings/nsfw_tflite.dart';
 import '../backend/orgate_client.dart' show centralBaseUrlProvider;
 
 /// 端末の実装: RAi の端末内モデル (D-181) は flutter_gemma(LiteRT-LM)、埋め込みは onnxruntime。テストは既定(使えない骨格)か偽物。
-List<Override> deviceOverrides() => [
+/// 極低リソースモード (D-876) では端末内のモデルを載せない(既定の「使えない」のまま。Web 版の極低リソース版と同じ)。
+List<Override> deviceOverrides() => rasqUltraLowResource ? [deviceRamReaderProvider.overrideWithValue(deviceRamReader)] : [
       raiLlmProvider.overrideWith((_) => DeviceRaiLlm()),
       deviceRamReaderProvider.overrideWithValue(deviceRamReader),
       // RAi の検索と投稿の本文 (D-390): RASQ MiniLM。Central が配る。

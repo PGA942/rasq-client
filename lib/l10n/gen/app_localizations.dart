@@ -29825,6 +29825,36 @@ abstract class AppLocalizations {
   /// **'Webブラウザを優先'**
   String get settingsPagesTileLinksWebFirst;
 
+  /// 設定のページ「モーションの抑制」の、極低リソースモード(電話 / タブレットのアプリだけ)のスイッチの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'極低リソースモード'**
+  String get settingsPagesAppearanceMotionUltraLowTitle;
+
+  /// 極低リソースモードのスイッチの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'一列の画面にし、RAi・PlusEdit・端末内のモデルなど重い機能を外します(次の起動から)'**
+  String get settingsPagesAppearanceMotionUltraLowSubtitle;
+
+  /// 極低リソースモードのスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない
+  ///
+  /// In ja, this message translates to:
+  /// **'Web の極低リソース版(RASQ_ULTRA_LOW_RESOURCE)と同じ削り方を、電話 / タブレットのアプリで選べるようにしたもの。一列の画面、TL は 60 件まで、画像のキャッシュは 8 MiB / 48 枚、RAi・PlusEdit・Swing の作成・プラグインの自動更新を外し、端末内のモデル(RAi の LLM・埋め込み・閲覧注意の判定)も読みません。低リソースモードも入ったままになります。起動のときに読むので、切り替えは次の起動から'**
+  String get settingsPagesAppearanceMotionUltraLowDetail;
+
+  /// 極低リソースモードを切り替えたときの知らせの題
+  ///
+  /// In ja, this message translates to:
+  /// **'次の起動から切り替わります'**
+  String get settingsPagesAppearanceMotionUltraLowRestartTitle;
+
+  /// 極低リソースモードを切り替えたときの知らせの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリを閉じて開き直すと、極低リソースモードが切り替わります。'**
+  String get settingsPagesAppearanceMotionUltraLowRestartMessage;
+
   /// 設定: 検索 / トレンドの CDN (D-620)
   ///
   /// In ja, this message translates to:

@@ -17921,6 +17921,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsPagesTileLinksWebFirst => 'Webブラウザを優先';
 
   @override
+  String get settingsPagesAppearanceMotionUltraLowTitle => '極低リソースモード';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle =>
+      '一列の画面にし、RAi・PlusEdit・端末内のモデルなど重い機能を外します(次の起動から)';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail =>
+      'Web の極低リソース版(RASQ_ULTRA_LOW_RESOURCE)と同じ削り方を、電話 / タブレットのアプリで選べるようにしたもの。一列の画面、TL は 60 件まで、画像のキャッシュは 8 MiB / 48 枚、RAi・PlusEdit・Swing の作成・プラグインの自動更新を外し、端末内のモデル(RAi の LLM・埋め込み・閲覧注意の判定)も読みません。低リソースモードも入ったままになります。起動のときに読むので、切り替えは次の起動から';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartTitle =>
+      '次の起動から切り替わります';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartMessage =>
+      'アプリを閉じて開き直すと、極低リソースモードが切り替わります。';
+
+  @override
   String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';
 
   @override

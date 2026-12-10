@@ -4733,6 +4733,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceMotionReduceMotionTitle': [],
     'settingsPagesAppearanceMotionSection1Title': [],
     'settingsPagesAppearanceMotionTitle': [],
+    'settingsPagesAppearanceMotionUltraLowDetail': [],
+    'settingsPagesAppearanceMotionUltraLowRestartMessage': [],
+    'settingsPagesAppearanceMotionUltraLowRestartTitle': [],
+    'settingsPagesAppearanceMotionUltraLowSubtitle': [],
+    'settingsPagesAppearanceMotionUltraLowTitle': [],
     'settingsPagesAppearanceNotificationsDefaultTabAllTitle': [],
     'settingsPagesAppearanceNotificationsDefaultTabFollowingSubtitle': [],
     'settingsPagesAppearanceNotificationsDefaultTabFollowingTitle': [],
@@ -20991,6 +20996,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceMotionTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionTitle') ?? base.settingsPagesAppearanceMotionTitle;
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionUltraLowDetail') ?? base.settingsPagesAppearanceMotionUltraLowDetail;
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartMessage => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionUltraLowRestartMessage') ?? base.settingsPagesAppearanceMotionUltraLowRestartMessage;
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowRestartTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionUltraLowRestartTitle') ?? base.settingsPagesAppearanceMotionUltraLowRestartTitle;
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionUltraLowSubtitle') ?? base.settingsPagesAppearanceMotionUltraLowSubtitle;
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceMotionUltraLowTitle') ?? base.settingsPagesAppearanceMotionUltraLowTitle;
 
   @override
   String get settingsPagesAppearanceNotificationsDefaultTabAllTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceNotificationsDefaultTabAllTitle') ?? base.settingsPagesAppearanceNotificationsDefaultTabAllTitle;
