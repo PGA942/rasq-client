@@ -18,8 +18,12 @@ import '../../session/session_storage.dart';
 import '../orgate_client.dart';
 import 'staff_pii_seal.dart';
 
-/// アプリに焼き込む運営の署名の鍵(Ed25519 の公開鍵、標準の base64)。本番の鍵は運営が紙の控えで作ってから足す(まだ無い)。
-const List<String> staffPiiBuiltInRootKeys = [];
+/// アプリに焼き込む運営の署名の鍵(Ed25519 の公開鍵、標準の base64)。運営が Judge で作り、紙の控えだけに秘密鍵を残したもの。
+/// Central の `CENTRAL_STAFF_PII_ROOT_KEYS` と同じ値。入れ替えの間は新旧を 2 つ並べる (D-880)。
+const List<String> staffPiiBuiltInRootKeys = [
+  // 本番(2026-12-10、signer 765d95ec7e6e59b0)
+  'FKRT+x0ByeqrVmmzkS6Bi/4Y+sgKMlHa3tGn498mznw=',
+];
 
 /// 組み立てのときに足す署名の鍵: `--dart-define=RASQ_PII_ROOT_KEYS=<base64>,<base64>`(開発・検証の Central 用)。
 const String _rootKeysDefine = String.fromEnvironment('RASQ_PII_ROOT_KEYS');
