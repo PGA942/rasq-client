@@ -557,7 +557,7 @@ const raiPromptParams = <String, List<String>>{
   'instructionNearBlock': ['operations'],
   'instructionNearBlockEmpty': [],
   'functionUsage': [],
-  'exEditUsage': [],
+  'plusEditUsage': [],
   'webSearchUsage': [],
   'webAnswerQuestion': ['question'],
 };
