@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 /// RASQ 独自のアイコン (ユーザーの手描きの下絵 2026-12-10)。Material の仮のアイコンの置き換え。
 /// 24×24 の升目に線で描く。色と大きさは [IconTheme] に従う([Icon] と同じ使い方)。
-enum RasqGlyph { home, notify, dm, bookmark, calendar, lists, plugin, settings, help, plusEdit }
+enum RasqGlyph { home, notify, dm, bookmark, calendar, lists, plugin, settings, help, plusEdit, automation }
 
 class RasqGlyphIcon extends StatelessWidget {
   const RasqGlyphIcon(this.glyph, {super.key, this.size, this.color, this.selected = false, this.semanticLabel});
@@ -68,37 +68,40 @@ class _GlyphPainter extends CustomPainter {
 
     switch (glyph) {
       case RasqGlyph.home:
-        // 五角形の家。下に戸口の切り欠き、左の軒から戸口へ斜めの線、右に柱。
-        shape(poly(const [Offset(4, 10), Offset(12, 3), Offset(20, 10), Offset(20, 20), Offset(14.5, 20), Offset(11, 15.5), Offset(8, 20), Offset(4, 20)]));
-        canvas.drawLine(const Offset(4, 10), const Offset(11, 15.5), line);
-        canvas.drawLine(const Offset(16.5, 9.5), const Offset(16.5, 20), line);
+        // 五角形の家。下の辺は 3 等分して真ん中が戸口の切り欠き。左の軒から戸口へ斜めの線、
+        // 右の 3 分の 1 の左下から上の頂点へ弧。
+        shape(poly(const [Offset(4, 10), Offset(12, 3), Offset(20, 10), Offset(20, 20), Offset(14.67, 20), Offset(12, 15.5), Offset(9.33, 20), Offset(4, 20)]));
+        canvas.drawLine(const Offset(4, 10), const Offset(12, 15.5), line);
+        canvas.drawPath(Path()
+          ..moveTo(14.67, 20)
+          ..quadraticBezierTo(19, 10.5, 12, 3), line);
       case RasqGlyph.notify:
-        // 横から見た鐘(扇形)と、下の小さな丸。
+        // 鐘: 外側は深い放物線、下は弧。左下から放物線の右側の中ほどへ線。下に小さな丸。
         shape(Path()
-          ..moveTo(6, 4)
-          ..quadraticBezierTo(19, 5.5, 20.5, 16.5)
-          ..lineTo(5, 16.5)
+          ..moveTo(4, 17)
+          ..quadraticBezierTo(12, -11, 20, 17)
+          ..quadraticBezierTo(12, 20, 4, 17)
           ..close());
-        canvas.drawLine(const Offset(10.5, 6), const Offset(7.5, 14.5), line);
-        canvas.drawCircle(const Offset(12.5, 19.5), 1.6, line);
+        canvas.drawLine(const Offset(4, 17), const Offset(17.6, 10), line);
+        canvas.drawCircle(const Offset(12, 21), 1.4, line);
       case RasqGlyph.dm:
-        // 封筒: 左の縁と底、左上から右下への折り返し、右半分は丸い蓋。
+        // 封筒: 左の縁と底、左上から右下への折り返し、右半分は放物線の蓋。
         shape(Path()
           ..moveTo(3.5, 6.5)
           ..lineTo(3.5, 18)
           ..lineTo(20.5, 18)
-          ..arcToPoint(const Offset(11.5, 11.2), radius: const Radius.circular(5.2), clockwise: false)
+          ..quadraticBezierTo(22, 6.6, 11.5, 11.2)
           ..close());
         canvas.drawLine(const Offset(3.5, 6.5), const Offset(20.5, 18), line);
       case RasqGlyph.bookmark:
-        // 左は縦、右は弧、下は内側へ切れ込む。
+        // 左は縦、右は弧、下は内側へ切れ込む(左右非対称の ↑)。切れ込みの奥は、左上から引いた線の延長の上。
         shape(Path()
           ..moveTo(7, 3.5)
-          ..quadraticBezierTo(17.5, 5, 17.5, 20.5)
-          ..lineTo(12, 14.5)
+          ..quadraticBezierTo(18, 5, 18, 19)
+          ..lineTo(12.5, 15.6)
           ..lineTo(7, 20.5)
           ..close());
-        canvas.drawLine(const Offset(7, 3.5), const Offset(12, 14.5), line);
+        canvas.drawLine(const Offset(7, 3.5), const Offset(9.75, 9.55), line);
       case RasqGlyph.calendar:
         // めくりの紙: 上の綴じ輪、左下の三角、右下の折れ、真ん中に小さな「1」。
         shape(poly(const [Offset(6, 6), Offset(19, 6), Offset(19, 17), Offset(16, 20), Offset(6, 20)]));
@@ -107,14 +110,21 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawCircle(const Offset(12.5, 3.6), 1.4, line);
         canvas.drawPath(poly(const [Offset(11.2, 10.8), Offset(12.8, 9.6), Offset(12.8, 16)], close: false), line);
       case RasqGlyph.lists:
-        // 左上の丸と、そこから右上へ抜ける弧。右に短い枠と、下に長い枠。
-        canvas.drawCircle(const Offset(6, 8), 1.8, line);
-        canvas.drawPath(Path()
-          ..moveTo(4.5, 20.5)
-          ..quadraticBezierTo(6.5, 9.5, 19.5, 5.5), line);
-        canvas.drawLine(const Offset(6, 9.8), const Offset(5, 15), line);
-        shape(poly(const [Offset(12, 10), Offset(16.5, 10), Offset(16.5, 13.2), Offset(12, 13.2)]));
-        shape(poly(const [Offset(10, 16.5), Offset(20, 16.5), Offset(20, 19.5), Offset(10, 19.5)]));
+        // 中をくり抜いた涙の滴(下が尖る)と、その下に上下に潰した四芒のきらめき。
+        shape(Path()
+          ..fillType = PathFillType.evenOdd
+          ..moveTo(12, 14.5)
+          ..cubicTo(4.5, 10, 5, 2, 12, 2)
+          ..cubicTo(19, 2, 19.5, 10, 12, 14.5)
+          ..close()
+          ..addOval(Rect.fromCenter(center: const Offset(12, 7.6), width: 5.4, height: 7)));
+        shape(Path()
+          ..moveTo(12, 15.6)
+          ..quadraticBezierTo(13, 18.2, 19.5, 19)
+          ..quadraticBezierTo(13, 19.8, 12, 22.4)
+          ..quadraticBezierTo(11, 19.8, 4.5, 19)
+          ..quadraticBezierTo(11, 18.2, 12, 15.6)
+          ..close());
       case RasqGlyph.plugin:
         // 傾いた板と、内側の弧、右上の小さな横棒。
         shape(poly(const [Offset(2.5, 10.5), Offset(6, 7), Offset(21, 15.5), Offset(17.5, 19.5)]));
@@ -123,25 +133,42 @@ class _GlyphPainter extends CustomPainter {
           ..quadraticBezierTo(8.5, 16.5, 17.5, 19.5), line);
         shape(poly(const [Offset(12, 3.5), Offset(19.5, 3.5), Offset(19.5, 6), Offset(12, 6)]));
       case RasqGlyph.settings:
-        // 重ねた三角(六芒星)と、上下左右の小さな三角。
+        // 四芒星と、その中の四角。上下左右に小さな三角。
         Offset at(double r, double deg) => Offset(12 + r * math.cos(deg * math.pi / 180), 12 + r * math.sin(deg * math.pi / 180));
-        shape(poly([at(6.5, -90), at(6.5, 30), at(6.5, 150)]));
-        shape(poly([at(6.5, 90), at(6.5, 210), at(6.5, 330)]));
+        shape(poly([for (var k = 0; k < 8; k++) at(k.isEven ? 6.2 : 2.6, -90 + 45.0 * k)]));
+        canvas.drawPath(poly([at(2.6, -45), at(2.6, 45), at(2.6, 135), at(2.6, 225)]), line);
         for (final deg in const [-90.0, 0.0, 90.0, 180.0]) {
           final tip = at(10.8, deg);
           final l = at(9, deg - 9), r = at(9, deg + 9);
           canvas.drawPath(poly([tip, l, r]), line);
         }
       case RasqGlyph.help:
-        // 崩した「?」: 左上の鉤、丸、斜めの軸、右下の足。
-        shape(poly(const [Offset(3.5, 6.5), Offset(5.5, 3.5), Offset(9, 5), Offset(7, 8)]));
-        canvas.drawCircle(const Offset(12.5, 6), 1.4, line);
-        canvas.drawPath(poly(const [Offset(10, 10), Offset(13, 10), Offset(15, 17)]), line);
-        canvas.drawPath(poly(const [Offset(14.5, 18.5), Offset(18.5, 18.5), Offset(20.5, 15.5), Offset(19, 15)], close: false), line);
+        // 「?」: 六角形を小さな六角形でくり抜いた枠を、辺に垂直に切った欠片(左上と右下)。中に「i」(点と「1」)。
+        const c = Offset(12, 12);
+        const outerR = 10.0, innerR = 7.2;
+        Offset vtx(double r, int k) => c + Offset(r * math.cos(k * math.pi / 3), r * math.sin(k * math.pi / 3));
+        // 辺 k(頂点 k と k+1 の間)の上、頂点 k から割合 f の点。外の辺の点と、それに垂直な内の辺の点。
+        Offset onOuter(int k, double f) => Offset.lerp(vtx(outerR, k), vtx(outerR, k + 1), f)!;
+        Offset onInner(int k, double f) {
+          final n = (k * 60 + 30) * math.pi / 180;
+          final depth = (outerR - innerR) * math.cos(math.pi / 6);
+          return onOuter(k, f) - Offset(math.cos(n), math.sin(n)) * depth;
+        }
+        // 左上の辺 (k = 3: 180°→240°) の真ん中の欠片。
+        shape(poly([onOuter(3, 0.25), onOuter(3, 0.7), onInner(3, 0.7), onInner(3, 0.25)]));
+        // 右下の角 (頂点 1 = 60°) をまたぐ欠片: 右下の辺 (k = 0) の後ろと、下の辺 (k = 1) の前。
+        shape(poly([onOuter(0, 0.45), vtx(outerR, 1), onOuter(1, 0.45), onInner(1, 0.45), vtx(innerR, 1), onInner(0, 0.45)]));
+        canvas.drawCircle(const Offset(12, 6.8), 1.3, line);
+        canvas.drawPath(poly(const [Offset(10.6, 11.2), Offset(12.4, 9.9), Offset(12.4, 16.2)], close: false), line);
       case RasqGlyph.plusEdit:
         // 左上の L 字の枠と、右下の直角三角形。
         shape(poly(const [Offset(3.5, 4), Offset(18, 4), Offset(18, 7.5), Offset(7, 7.5), Offset(7, 15.5), Offset(3.5, 15.5)]));
         shape(poly(const [Offset(11.5, 20), Offset(20.5, 20), Offset(20.5, 12.5)]));
+      case RasqGlyph.automation:
+        // マクロ: 上に横棒と点、下に裾の割れた箱。
+        shape(poly(const [Offset(4, 4), Offset(15, 4), Offset(15, 7), Offset(4, 7)]));
+        canvas.drawCircle(const Offset(18.5, 5.5), 1.1, line);
+        shape(poly(const [Offset(4, 10), Offset(20, 10), Offset(19, 15), Offset(20, 20), Offset(16, 18), Offset(12, 20), Offset(8, 18), Offset(4, 20), Offset(5, 15)]));
     }
   }
 
