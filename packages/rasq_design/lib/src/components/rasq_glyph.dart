@@ -3,8 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../tokens/colors.dart';
-
 /// RASQ 独自のアイコン (ユーザーの手描きの下絵 2026-12-10)。Material の仮のアイコンの置き換え。
 /// 24×24 の升目に、いくつかの領域(閉じた形)で描く(領域どうしの境目が仕切りの線になる)。色と大きさは [IconTheme] に従う([Icon] と同じ使い方)。
 enum RasqGlyph { home, notify, dm, bookmark, calendar, lists, plugin, settings, help, plusEdit, automation }
@@ -18,19 +16,40 @@ class RasqGlyphIcon extends StatelessWidget {
   /// 線の色(選ばれていないとき)。
   final Color? color;
 
-  /// 選ばれている(下のタブなど): 線を消し、仕切られた領域ごとにグラデーションで塗る(領域の間はすき間で分ける)。
+  /// 選ばれている(下のタブなど): 線を消し、仕切られた領域ごとにグラデーションで塗る([gradients])。
   final bool selected;
   final String? semanticLabel;
 
-  /// 領域ごとのグラデーション(領域の順に使い、足りなければ繰り返す)。ブランドの色から。
-  static const palette = <List<Color>>[
-    [RasqColors.main, RasqColors.sub],
-    [RasqColors.accent, RasqColors.salmon],
-    [RasqColors.lightBlue, RasqColors.sub],
-    [RasqColors.yellow, RasqColors.accent],
-    [RasqColors.pink, RasqColors.lightBlue],
-    [RasqColors.sub, RasqColors.navy],
+  /// 色の表 (ユーザーのカラーパレット 2026-12-10、12 列 × 10 段。0 段目は白〜黒、1〜9 段目は暗い → 明るい)。
+  static const grid = <List<Color>>[
+    [Color(0xFFFFFFFF), Color(0xFFEBEBEB), Color(0xFFD6D6D6), Color(0xFFC2C2C2), Color(0xFFADADAD), Color(0xFF999999), Color(0xFF858585), Color(0xFF707070), Color(0xFF5C5C5C), Color(0xFF474747), Color(0xFF333333), Color(0xFF000000)],
+    [Color(0xFF143648), Color(0xFF081C53), Color(0xFF0F0538), Color(0xFF2A093A), Color(0xFF360C1B), Color(0xFF541107), Color(0xFF532008), Color(0xFF53350D), Color(0xFF523E0F), Color(0xFF65611B), Color(0xFF505518), Color(0xFF2B3D16)],
+    [Color(0xFF1E4C62), Color(0xFF102E76), Color(0xFF180B4E), Color(0xFF3F1255), Color(0xFF4E1629), Color(0xFF781E0E), Color(0xFF712F0F), Color(0xFF734C16), Color(0xFF73591A), Color(0xFF8B8629), Color(0xFF707625), Color(0xFF3F5623)],
+    [Color(0xFF2E6C8B), Color(0xFF1941A2), Color(0xFF280B72), Color(0xFF591E77), Color(0xFF6F223D), Color(0xFFA62C17), Color(0xFFA0451A), Color(0xFFA06B23), Color(0xFF9F7D28), Color(0xFFC2BC3C), Color(0xFF9DA436), Color(0xFF587934)],
+    [Color(0xFF3D8AB0), Color(0xFF2354CE), Color(0xFF331B8E), Color(0xFF702898), Color(0xFF8C2E4F), Color(0xFFCF3A20), Color(0xFFCA5A24), Color(0xFFC7862E), Color(0xFFC99F35), Color(0xFFF3EC4E), Color(0xFFC5D047), Color(0xFF729B44)],
+    [Color(0xFF479ED3), Color(0xFF285FF4), Color(0xFF4724AB), Color(0xFF8C33B5), Color(0xFFAA395D), Color(0xFFEB512E), Color(0xFFED732E), Color(0xFFF2AE3D), Color(0xFFF4C944), Color(0xFFFDFB67), Color(0xFFDCEB5C), Color(0xFF85B952)],
+    [Color(0xFF5AC4F6), Color(0xFF4F85F5), Color(0xFF5832E2), Color(0xFFAF42EA), Color(0xFFD44A7A), Color(0xFFEC6C58), Color(0xFFEF8C56), Color(0xFFF3B757), Color(0xFFF5CD5B), Color(0xFFFDF780), Color(0xFFE6EE7A), Color(0xFFA3D16E)],
+    [Color(0xFF78D3F7), Color(0xFF7FA5F8), Color(0xFF7E51F4), Color(0xFFC45FF5), Color(0xFFDE789D), Color(0xFFEF9286), Color(0xFFF2A984), Color(0xFFF6C983), Color(0xFFF8DA85), Color(0xFFFEF9A0), Color(0xFFEBF19B), Color(0xFFBADB93)],
+    [Color(0xFFA5E0F9), Color(0xFFADC5FA), Color(0xFFAB8DF6), Color(0xFFD695F7), Color(0xFFE8A7BF), Color(0xFFF4B8B1), Color(0xFFF6C7AF), Color(0xFFF8DAAE), Color(0xFFF9E4AF), Color(0xFFFEFBC0), Color(0xFFF2F6BD), Color(0xFFD2E7B9)],
+    [Color(0xFFD2EEFD), Color(0xFFD5E1FC), Color(0xFFD6C9FA), Color(0xFFE9CBFB), Color(0xFFF2D4DF), Color(0xFFF9DCD9), Color(0xFFFAE3D7), Color(0xFFFBECD6), Color(0xFFFCF2D8), Color(0xFFFDFCDF), Color(0xFFF7F9DE), Color(0xFFE1EDD6)],
   ];
+
+  /// 領域ごとのグラデーション: (始まりの段, 列, 終わりの段, 列)。[grid] の升目で、段は 1〜4、列は 1〜3(端は反対へ回り込む)ずらす。
+  /// 近くの領域どうしは、どちらの端も 1 升ぶんしか違わない色にしない。領域の順に使い、足りない分は最後のものを使う
+  /// (設定の 4 つの三角は同じ色)。プラグインの十字・マクロの葉の軸は、領域の後ろの番号。
+  static const gradients = <RasqGlyph, List<(int, int, int, int)>>{
+    RasqGlyph.home: [(7, 4, 3, 5), (4, 7, 5, 6), (4, 0, 6, 10)],
+    RasqGlyph.notify: [(3, 7, 2, 6), (6, 0, 8, 1), (3, 9, 5, 7)],
+    RasqGlyph.dm: [(7, 7, 8, 6), (7, 2, 8, 3)],
+    RasqGlyph.bookmark: [(5, 1, 2, 11), (5, 4, 2, 6)],
+    RasqGlyph.calendar: [(5, 7, 4, 8), (5, 1, 8, 10), (3, 3, 7, 2), (5, 10, 4, 11)],
+    RasqGlyph.lists: [(5, 10, 7, 7), (7, 4, 3, 3)],
+    RasqGlyph.plugin: [(3, 5, 2, 8), (4, 9, 6, 10), (4, 3, 8, 2), (5, 6, 8, 8)],
+    RasqGlyph.settings: [(5, 2, 2, 11), (3, 7, 5, 4), (4, 10, 5, 9)],
+    RasqGlyph.help: [(4, 6, 6, 7), (5, 10, 3, 9), (5, 3, 6, 4), (3, 0, 7, 11)],
+    RasqGlyph.plusEdit: [(3, 9, 6, 7), (7, 11, 3, 2)],
+    RasqGlyph.automation: [(4, 3, 5, 4), (6, 9, 7, 8), (6, 0, 2, 11), (5, 7, 6, 6)],
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +152,7 @@ _Shape _shapeOf(RasqGlyph glyph) {
               ..quadraticBezierTo(ci.dx, ci.dy, mid.dx, mid.dy)
               ..close())
             .transform(m),
-        (Path()..addOval(Rect.fromCircle(center: const Offset(12, 19.8), radius: 2))).transform(m),
+        (Path()..addOval(Rect.fromCircle(center: const Offset(12, 20.2), radius: 2.6))).transform(m),
       ]);
     case RasqGlyph.dm:
       // 封筒: 左の縁と底、左上から右下への折り返し、右半分は放物線の蓋(てっぺんは左の三角の高さに揃える)。
@@ -160,9 +179,9 @@ _Shape _shapeOf(RasqGlyph glyph) {
       // めくりの紙: 上の綴じ輪、左下の三角、右下の折れ、真ん中に小さな「1」。
       return _Shape(
         regions: [
-          _poly(const [Offset(6, 6), Offset(19, 6), Offset(19, 17), Offset(16, 20), Offset(6, 20)]),
-          _poly(const [Offset(6, 13), Offset(3, 20), Offset(6, 20)]),
-          _poly(const [Offset(16, 20), Offset(16, 17), Offset(19, 17)]),
+          _poly(const [Offset(6, 6), Offset(19, 6), Offset(19, 17.5), Offset(16, 20.5), Offset(6, 20.5)]),
+          _poly(const [Offset(6, 11), Offset(2, 20.5), Offset(6, 20.5)]),
+          _poly(const [Offset(16, 20.5), Offset(16, 17.5), Offset(19, 17.5)]),
           Path()..addOval(Rect.fromCircle(center: const Offset(12.5, 3.6), radius: 1.4)),
         ],
         cuts: [_poly(const [Offset(11.2, 10.8), Offset(12.8, 9.6), Offset(12.8, 16)], close: false)],
@@ -192,15 +211,15 @@ _Shape _shapeOf(RasqGlyph glyph) {
       // 前のカスタムプラグインのアイコン(β.1.11 の dashboard_customize)に倣う: 3 つの四角と十字。
       return _Shape(
         regions: [
-          for (final o in const [Offset(3.5, 3.5), Offset(13.5, 3.5), Offset(3.5, 13.5)])
-            Path()..addRRect(RRect.fromRectAndRadius(Rect.fromLTWH(o.dx, o.dy, 7, 7), const Radius.circular(1))),
+          for (final o in const [Offset(2.5, 2.5), Offset(13, 2.5), Offset(2.5, 13)])
+            Path()..addRRect(RRect.fromRectAndRadius(Rect.fromLTWH(o.dx, o.dy, 8.5, 8.5), const Radius.circular(1.2))),
         ],
         solid: [
           Path()
-            ..moveTo(17, 13.5)
-            ..lineTo(17, 20.5)
-            ..moveTo(13.5, 17)
-            ..lineTo(20.5, 17),
+            ..moveTo(17.25, 13.3)
+            ..lineTo(17.25, 21.2)
+            ..moveTo(13.3, 17.25)
+            ..lineTo(21.2, 17.25),
         ],
       );
     case RasqGlyph.settings:
@@ -209,10 +228,10 @@ _Shape _shapeOf(RasqGlyph glyph) {
       return _Shape(regions: [
         _poly([for (var k = 0; k < 8; k++) at(k.isEven ? 8.0 : 3.6, -45 + 45.0 * k)]),
         _poly([at(3.6, 0), at(3.6, 90), at(3.6, 180), at(3.6, 270)]),
-        for (final deg in const [-90.0, 0.0, 90.0, 180.0]) _poly([at(10.8, deg), at(8.6, deg - 10), at(8.6, deg + 10)]),
+        for (final deg in const [-90.0, 0.0, 90.0, 180.0]) _poly([at(11.8, deg), at(8.4, deg - 15), at(8.4, deg + 15)]),
       ]);
     case RasqGlyph.help:
-      // 〈 i 〉: 六角形を小さな六角形でくり抜いた枠の、左右の角の欠片を括弧に、中に「i」(点と輪郭の「1」)。
+      // 〈 i 〉: 六角形を小さな六角形でくり抜いた枠の、左右の角の欠片を括弧に、中に「i」(点と、直角に折れた太めの「1」)。
       const c = Offset(12, 12);
       const outerR = 10.5, innerR = 8.0;
       Offset vtx(double r, int k) => c + Offset(r * math.cos(k * math.pi / 3), r * math.sin(k * math.pi / 3));
@@ -229,8 +248,8 @@ _Shape _shapeOf(RasqGlyph glyph) {
       return _Shape(regions: [
         _poly([onOuter(5, near), vtx(outerR, 0), onOuter(0, far), onInner(0, far), vtx(innerR, 0), onInner(5, near)]),
         _poly([onOuter(2, near), vtx(outerR, 3), onOuter(3, far), onInner(3, far), vtx(innerR, 3), onInner(2, near)]),
-        Path()..addOval(Rect.fromCircle(center: const Offset(12.6, 4.7), radius: 1.6)),
-        _poly(const [Offset(11.9, 8), Offset(13.9, 8), Offset(13.9, 19), Offset(11.4, 19), Offset(11.4, 11.9), Offset(9.7, 12.9), Offset(8.9, 11)]),
+        Path()..addOval(Rect.fromCircle(center: const Offset(12.9, 4.6), radius: 1.7)),
+        _poly(const [Offset(9, 8), Offset(14.4, 8), Offset(14.4, 19), Offset(11.4, 19), Offset(11.4, 10.9), Offset(9, 10.9)]),
       ]);
     case RasqGlyph.plusEdit:
       // 左上の L 字の枠と、右下の直角三角形。
@@ -298,9 +317,11 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawPath(p, line);
       }
     } else {
-      // 線を消し、領域ごとにグラデーション。領域の間は、縁を細く抜いたすき間で分ける。
+      // 線を消し、領域ごとにグラデーション。つながっている領域は、すき間を入れずに色の違いで分ける。
+      final table = RasqGlyphIcon.gradients[glyph]!;
       Shader shader(int i, Rect b) {
-        final colors = RasqGlyphIcon.palette[i % RasqGlyphIcon.palette.length];
+        final (r1, c1, r2, c2) = table[math.min(i, table.length - 1)];
+        final colors = [RasqGlyphIcon.grid[r1][c1], RasqGlyphIcon.grid[r2][c2]];
         return LinearGradient(colors: colors, begin: Alignment.topLeft, end: Alignment.bottomRight).createShader(b);
       }
 
@@ -311,10 +332,6 @@ class _GlyphPainter extends CustomPainter {
       for (var i = 0; i < shape.solid.length; i++) {
         final p = shape.solid[i];
         canvas.drawPath(p, stroke(2.6)..shader = shader(shape.regions.length + i, p.getBounds().inflate(1.3)));
-      }
-      final gap = stroke(0.6)..blendMode = BlendMode.clear;
-      for (final r in shape.regions) {
-        canvas.drawPath(r, gap);
       }
       final cut = stroke(1.6)..blendMode = BlendMode.clear;
       for (final p in shape.cuts) {
