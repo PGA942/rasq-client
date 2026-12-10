@@ -151,6 +151,9 @@ deny:
 web:
   stage: test
   image: ghcr.io/cirruslabs/flutter:3.44.0
+  # dart2js は一つで数 GB 食う。別のパイプラインの web と重なると両方とも OOM で殺される
+  # (exit -9、#2007 と #2008)ので、web はパイプラインをまたいで一本ずつ。
+  resource_group: web-build
   cache:
     key: pub-$CI_COMMIT_REF_SLUG
     paths:
