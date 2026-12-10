@@ -39,17 +39,17 @@ class RasqGlyphIcon extends StatelessWidget {
   /// 近くの領域どうしは、どちらの端も 1 升ぶんしか違わない色にしない。領域の順に使い、足りない分は最後のものを使う
   /// (設定の 4 つの三角は同じ色)。プラグインの十字・マクロの葉の軸は、領域の後ろの番号。
   static const gradients = <RasqGlyph, List<(int, int, int, int)>>{
-    RasqGlyph.home: [(7, 0, 4, 1), (7, 10, 4, 11), (9, 1, 6, 2)], // Edge
-    RasqGlyph.notify: [(7, 8, 4, 7), (8, 6, 6, 5), (8, 4, 4, 5)], // Office の橙
-    RasqGlyph.dm: [(8, 1, 6, 2), (6, 0, 4, 1)], // Outlook
-    RasqGlyph.bookmark: [(8, 3, 6, 2), (6, 4, 4, 3)], // OneNote
-    RasqGlyph.calendar: [(8, 1, 4, 3), (6, 0, 4, 1), (8, 3, 6, 2), (7, 6, 4, 5)], // Outlook の予定表
-    RasqGlyph.lists: [(7, 11, 4, 10), (7, 3, 4, 4)], // Planner / Loop
+    RasqGlyph.home: [(7, 0, 4, 1), (7, 10, 4, 11), (8, 5, 5, 4)], // Edge の水色・緑に、赤
+    RasqGlyph.notify: [(7, 3, 4, 2), (8, 7, 5, 6), (8, 5, 7, 4)], // 上は紫、胴は Office の橙、丸は薄い赤(検索のアイコンの色)
+    RasqGlyph.dm: [(8, 5, 6, 4), (6, 0, 4, 1)], // 赤と、Outlook の水色の蓋
+    RasqGlyph.bookmark: [(8, 3, 6, 2), (5, 5, 4, 4)], // OneNote の紫と、上は鮮やかな赤
+    RasqGlyph.calendar: [(6, 1, 4, 2), (8, 0, 5, 11), (8, 4, 6, 3), (7, 6, 4, 5)], // 紙は白(暗いテーマでは黒)で、縁と「1」が青。水色の三角、折れ、橙の綴じ輪
+    RasqGlyph.lists: [(7, 9, 5, 8), (7, 5, 5, 4)], // 黄色の滴と赤のきらめき
     RasqGlyph.plugin: [(7, 5, 4, 6), (7, 11, 4, 10), (7, 1, 4, 0), (8, 8, 6, 7)], // Microsoft のロゴの 4 色
-    RasqGlyph.settings: [(8, 2, 6, 1), (8, 0, 4, 1), (7, 8, 4, 7)], // 藍の星・水色の四角・山吹の三角
+    RasqGlyph.settings: [(8, 2, 6, 1), (8, 0, 4, 1), (7, 8, 4, 7)], // 藍の星・白(暗いテーマでは黒)の四角・山吹の三角
     RasqGlyph.help: [(8, 0, 4, 1), (6, 1, 4, 3), (7, 6, 4, 5), (8, 2, 6, 3)], // Edge の水色と青、橙の点
     RasqGlyph.plusEdit: [(7, 3, 4, 4), (8, 6, 6, 5)], // Clipchamp
-    RasqGlyph.automation: [(7, 1, 4, 2), (9, 2, 6, 3), (8, 11, 4, 10), (8, 9, 6, 10)], // Power Automate、葉は緑
+    RasqGlyph.automation: [(6, 1, 4, 2), (7, 6, 5, 5), (8, 9, 5, 8), (7, 1, 5, 2)], // RAi の色: アンテナの青、コーンの橙、台の黄
   };
 
   @override
@@ -62,7 +62,7 @@ class RasqGlyphIcon extends StatelessWidget {
       excludeSemantics: semanticLabel == null,
       child: SizedBox.square(
         dimension: s,
-        child: CustomPaint(painter: _GlyphPainter(glyph, c, selected)),
+        child: CustomPaint(painter: _GlyphPainter(glyph, c, selected, Theme.of(context).brightness == Brightness.dark)),
       ),
     );
   }
@@ -73,10 +73,16 @@ class RasqGlyphIcon extends StatelessWidget {
 /// - [cuts]: 開いた線(カレンダーの「1」など)。選ばれていないと線、選ばれていると塗りから抜く。
 /// - [solid]: 開いた線のまま塗る部品(十字・葉の軸)。選ばれていると太い線をグラデーションで。
 class _Shape {
-  _Shape({this.regions = const [], this.cuts = const [], this.solid = const []});
+  _Shape({this.regions = const [], this.cuts = const [], this.solid = const [], this.plain = const {}, this.outlined = const {}});
   final List<Path> regions;
   final List<Path> cuts;
   final List<Path> solid;
+
+  /// 選ばれていても白(暗いテーマでは黒)で塗る領域の番号。
+  final Set<int> plain;
+
+  /// [plain] のうち、縁をその領域のグラデーションで描くもの。縁があると [cuts] も同じ色の線で描く。
+  final Set<int> outlined;
 }
 
 Path _poly(List<Offset> pts, {bool close = true}) {
@@ -181,10 +187,12 @@ _Shape _shapeOf(RasqGlyph glyph) {
       return _Shape(
         regions: [
           _poly(const [Offset(6, 6), Offset(19, 6), Offset(19, 17.5), Offset(16, 20.5), Offset(6, 20.5)]),
-          _poly(const [Offset(6, 11), Offset(2, 20.5), Offset(6, 20.5)]),
+          _poly(const [Offset(6, 9.5), Offset(1.5, 20.5), Offset(6, 20.5)]),
           _poly(const [Offset(16, 20.5), Offset(16, 17.5), Offset(19, 17.5)]),
-          Path()..addOval(Rect.fromCircle(center: const Offset(12.5, 3.6), radius: 1.4)),
+          Path()..addOval(Rect.fromCircle(center: const Offset(12.5, 3.4), radius: 2.0)),
         ],
+        plain: const {0},
+        outlined: const {0},
         cuts: [_poly(const [Offset(11.2, 10.8), Offset(12.8, 9.6), Offset(12.8, 16)], close: false)],
       );
     case RasqGlyph.lists:
@@ -230,7 +238,7 @@ _Shape _shapeOf(RasqGlyph glyph) {
         _poly([for (var k = 0; k < 8; k++) at(k.isEven ? 8.0 : 3.6, -45 + 45.0 * k)]),
         _poly([at(3.6, 0), at(3.6, 90), at(3.6, 180), at(3.6, 270)]),
         for (final deg in const [-90.0, 0.0, 90.0, 180.0]) _poly([at(11.8, deg), at(8.4, deg - 15), at(8.4, deg + 15)]),
-      ]);
+      ], plain: const {1});
     case RasqGlyph.help:
       // 〈 i 〉: 六角形を小さな六角形でくり抜いた枠の、左右の角の欠片を括弧に、中に「i」(点と、直角に折れた太めの「1」)。
       const c = Offset(12, 12);
@@ -287,11 +295,12 @@ _Shape _shapeOf(RasqGlyph glyph) {
 }
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.glyph, this.color, this.selected);
+  _GlyphPainter(this.glyph, this.color, this.selected, this.dark);
 
   final RasqGlyph glyph;
   final Color color;
   final bool selected;
+  final bool dark;
 
   static const _full = Rect.fromLTWH(-2, -2, 28, 28);
 
@@ -328,13 +337,20 @@ class _GlyphPainter extends CustomPainter {
 
       for (var i = 0; i < shape.regions.length; i++) {
         final r = shape.regions[i];
-        canvas.drawPath(r, Paint()..shader = shader(i, r.getBounds()));
+        if (shape.plain.contains(i)) {
+          canvas.drawPath(r, Paint()..color = dark ? Colors.black : Colors.white);
+          if (shape.outlined.contains(i)) canvas.drawPath(r, stroke(1.5)..shader = shader(i, r.getBounds()));
+        } else {
+          canvas.drawPath(r, Paint()..shader = shader(i, r.getBounds()));
+        }
       }
       for (var i = 0; i < shape.solid.length; i++) {
         final p = shape.solid[i];
         canvas.drawPath(p, stroke(2.6)..shader = shader(shape.regions.length + i, p.getBounds().inflate(1.3)));
       }
-      final cut = stroke(1.6)..blendMode = BlendMode.clear;
+      // 抜き(カレンダーの「1」)。縁つきの白い紙の上なら、縁と同じ色の線で描く。
+      final onPlain = shape.outlined.isNotEmpty;
+      final cut = onPlain ? (stroke(1.6)..shader = shader(shape.outlined.first, const Rect.fromLTWH(6, 6, 13, 14.5))) : (stroke(1.6)..blendMode = BlendMode.clear);
       for (final p in shape.cuts) {
         canvas.drawPath(p, cut);
       }
@@ -343,5 +359,5 @@ class _GlyphPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlyphPainter old) => old.glyph != glyph || old.color != color || old.selected != selected;
+  bool shouldRepaint(_GlyphPainter old) => old.glyph != glyph || old.color != color || old.selected != selected || old.dark != dark;
 }
