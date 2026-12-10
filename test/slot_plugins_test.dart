@@ -11,6 +11,8 @@ import 'package:rasq_client/features/plugins/media_plugin_panel.dart';
 import 'package:rasq_client/features/nodeprog/node_editor_screen.dart';
 import 'package:rasq_client/features/nodeprog/node_executor.dart' show pluginParamsOf;
 import 'package:rasq_client/features/nodeprog/node_graph.dart';
+import 'package:rasq_client/features/nodeprog/node_tabs.dart' show NodeTab, nodeprogAreaFor;
+import 'package:rasq_client/features/nodeprog/tl_config_store.dart' show writeTlConfig;
 import 'package:rasq_client/features/nodeprog/timeline_config_screen.dart';
 import 'package:rasq_client/features/nodeprog/tl_components.dart';
 import 'package:rasq_client/features/settings/settings_dsl.dart' show settingsAreaProvider;
@@ -119,6 +121,65 @@ void main() {
     fakes['bad'] = () => FakeSlotRuntime(manifest: const {}, handler: (_, fn, args) => null);
     expect(await c.read(slotPluginsProvider.notifier).register('fake:bad', bytes: Uint8List.fromList('bad'.codeUnits)), isNull);
     expect(c.read(slotPluginsNoticeProvider), contains('登録できませんでした'));
+  });
+
+  testWidgets('ノード TL は絞り込み後の投稿だけを加工し MFM の背景色を表示する', (tester) async {
+    const tab = NodeTab(id: 'node:disaster-test', label: 'Disaster');
+    var transformedIds = <String>[];
+    fakes['disaster-sort'] = () => FakeSlotRuntime(
+          manifest: manifest('t.disaster-sort', [SlotIds.tl]),
+          handler: (_, fn, args) {
+            if (fn != 'tl.sort') return null;
+            final posts = (args['posts'] as List).cast<Map>();
+            expect(posts.map((post) => post['id']), containsAll(['yellow', 'red', 'other']));
+            expect(posts.map((post) => post['body']), everyElement(isNot(contains(r'$[bg.'))));
+            return {'order': ['yellow', 'red']};
+          },
+        );
+    fakes['disaster-colors'] = () => FakeSlotRuntime(
+          manifest: manifest('t.disaster-colors', [SlotIds.postTransform]),
+          handler: (_, fn, args) {
+            if (fn != 'post.transform') return null;
+            final posts = (args['posts'] as List).cast<Map>();
+            final ids = [for (final post in posts) post['id'] as String];
+            if (ids.contains('other')) return null; // The bundle view loads before the custom tab.
+            transformedIds = ids;
+            return {
+              'posts': {
+                'yellow': {'body': r'$[bg.color=ffd54f 津波]による浸水被害'},
+                'red': {'body': r'$[bg.color=ff5252 地震]による建物の倒壊'},
+              },
+            };
+          },
+        );
+    final c = await pump(tester, posts: [
+      post('yellow', '津波による浸水被害'),
+      post('red', '地震による建物の倒壊'),
+      post('other', '災害と無関係な投稿'),
+    ]);
+    await register(c, 'disaster-sort');
+    await register(c, 'disaster-colors');
+    final owner = fakeSession().account.key;
+    await c.read(settingsAreaProvider(nodeprogAreaFor(owner, 'tabs')).notifier).set('list', jsonEncode([tab.toJson()]));
+    await writeTlConfig(
+      c,
+      owner,
+      'tl.${tab.id}',
+      const TlConfig(
+        sources: [TlSourceComponent()],
+        algorithms: [TlAlgorithmComponent(type: 'plugin:slot:t.disaster-sort:filter')],
+        clock: '',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Disaster'));
+    await tester.pumpAndSettle();
+
+    expect(transformedIds, ['yellow', 'red']);
+    expect(find.text('災害と無関係な投稿'), findsNothing);
+    final boxes = tester.widgetList<ColoredBox>(find.byType(ColoredBox));
+    expect(boxes.where((box) => box.color == const Color(0xffffd54f)), hasLength(1));
+    expect(boxes.where((box) => box.color == const Color(0xffff5252)), hasLength(1));
   });
 
   testWidgets('AsTell (§2.1): プラグインが宣言したボタン (D-328) → astell.open(room/peers/shares/action)→ FOW、astell.share/sound.play、共有の出来事は astell.event', (tester) async {

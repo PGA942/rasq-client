@@ -569,7 +569,9 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     }
     Page<Post> page;
     Map<String, Map<String, ActionResult>> states;
-    if (kind.id.startsWith('node:')) {
+    final isNodeTab = kind.id.startsWith('node:');
+    String? nodeAccountKey;
+    if (isNodeTab) {
       // ノードTLタブ (D-101): 基礎 TL なし — 中身はグラフの取得ノードが全て。
       page = Page(items: const []);
       states = {};
@@ -578,11 +580,11 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     }
     // 投稿加工プラグイン (D-083): 通常 TL でも表示前に本文加工を通す
     // (v1 は wasm セッション自身のモジュール。独立プラグインはストア統合後)。
-    if (!rasqUltraLowResource && session is WasmSnsSession && !kind.id.startsWith('node:')) {
+    if (!rasqUltraLowResource && session is WasmSnsSession && !isNodeTab) {
       page = Page(items: await session.timelinePlugin.transform(page.items), nextCursor: page.nextCursor);
     }
     // 投稿加工のスロットプラグイン (D-167): 全 TL 共通。
-    if (!rasqUltraLowResource && !kind.id.startsWith('node:') && ref.read(slotPluginsForProvider(SlotIds.postTransform)).isNotEmpty) {
+    if (!rasqUltraLowResource && !isNodeTab && ref.read(slotPluginsForProvider(SlotIds.postTransform)).isNotEmpty) {
       page = Page(items: await ref.read(slotPluginsProvider.notifier).transform(page.items), nextCursor: page.nextCursor);
     }
     // ノードグラフ実行 (D-094): この TL のスコープ(tl.<id>)に
@@ -597,7 +599,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
         // (バンドルの集合表示でも中身が持ち主のまま)。
         var graphAccKey = accountKey ?? ref.read(currentAccountProvider)?.key;
         var graphSession = session;
-        if (kind.id.startsWith('node:')) {
+        if (isNodeTab) {
           final owner = ref.read(allNodeTabsProvider).where((t) => t.$2.id == kind.id).firstOrNull;
           if (owner != null) {
             graphAccKey = owner.$1;
@@ -657,7 +659,8 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
           if (result != null) {
             // node: タブは基礎 TL のカーソルが無いので、枝に続きがある限り
             // 続き読みできる (D-117)。基礎 TL 有りのタブは基礎側のカーソル。
-            final nodeMore = kind.id.startsWith('node:') && _nodeHasMore;
+            final nodeMore = isNodeTab && _nodeHasMore;
+            nodeAccountKey = graphAccKey;
             page = Page(items: result, nextCursor: page.nextCursor ?? (nodeMore ? 'node' : null));
             states = await graphSession.actionStates(result); // 別 TL 由来の投稿の分を取り直す
             if (merged.isNotEmpty) {
@@ -689,6 +692,12 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
     // ブロックしたワード (D-615): 当たる投稿を落とす(全 TL 共通)。
     final words = ref.read(blockedWordMatcherProvider);
     if (!words.isEmpty) page = Page(items: words.filter(page.items), nextCursor: page.nextCursor);
+    // ノード TL は基礎ページを持たない。グラフの絞り込みと表示可否の判定を
+    // 終えた投稿にだけ独立スロットの本文加工を掛け、ソートは元の本文で行う。
+    if (!rasqUltraLowResource && isNodeTab && page.items.isNotEmpty) {
+      final items = await ref.read(slotPluginsProvider.notifier).transform(page.items, accountKey: nodeAccountKey);
+      page = Page(items: items, nextCursor: page.nextCursor);
+    }
     _applyStates(page.items, states);
     ref.read(emojiCacheProvider.notifier).request({for (final p in page.items) ...InlineSpans.emojiShortcodes(p.body), for (final p in page.items) ...InlineSpans.emojiShortcodes(p.author.displayName)});
     return (page, states, const TimelineDecorations());
