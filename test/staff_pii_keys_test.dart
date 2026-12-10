@@ -43,6 +43,15 @@ void main() {
       expect(staffPiiRootKeys(define: '', builtIn: const []), isEmpty);
       expect(staffPiiRootKeys(define: '$b, xx ,${base64.encode([1, 2, 3])}', builtIn: const []), [root]);
     });
+
+    test('本番の署名の鍵を焼き込んである (D-880)', () {
+      final keys = staffPiiRootKeys(define: '');
+      expect(keys, hasLength(staffPiiBuiltInRootKeys.length));
+      expect(keys, isNotEmpty);
+      for (final k in keys) {
+        expect(k, hasLength(32));
+      }
+    });
   });
 
   group('StaffPiiSealer (D-822)', () {
