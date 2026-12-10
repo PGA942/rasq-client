@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart' show rasqUltraLowResource;
+
+import '../../session/session_storage.dart';
 
 import 'settings_dsl.dart';
 
@@ -13,6 +17,29 @@ import 'settings_dsl.dart';
 /// その値を守る(端末の既定は見ない)。端末のアプリでも選べる(既定は切)。
 const lowResourceArea = 'appearance.motion';
 const lowResourceKey = 'lowResource';
+
+/// 極低リソースモード (D-876): 電話 / タブレットのアプリだけの設定(同じ「モーションの抑制」のページ)。Web 版は別のビルド(D-875)。
+/// 入れると、Web の極低リソース版と同じ削り方(一列の画面・RAi / PlusEdit / Swing の作成などを外す・TL は 60 件まで・
+/// 画像のキャッシュは 8 MiB)に、端末内のモデル(RAi の LLM・埋め込み・閲覧注意の判定)も読まない。起動のときに読むので、
+/// 切り替えは次の起動から。
+const ultraLowResourceKey = 'ultraLowResource';
+
+/// 極低リソースモードを選べる端末か(iOS / Android のアプリ)。
+bool get ultraLowResourceSelectable => !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android);
+
+/// 起動のとき (D-876): 保存した「極低リソースモード」を読む。選べない端末 / 読めなければ切。
+Future<bool> readDeviceUltraLowResource(SessionStorage storage) async {
+  if (!ultraLowResourceSelectable) return false;
+  try {
+    final raw = await storage.read('$lowResourceArea.v1');
+    if (raw == null) return false;
+    final v = jsonDecode(raw);
+    return v is Map && v[ultraLowResourceKey] == true;
+  } catch (e) {
+    debugPrint('ultra low resource: $e');
+    return false;
+  }
+}
 
 /// 保存が無いときの既定(端末で見る)。
 final lowResourceDeviceDefaultProvider = Provider<bool>((ref) => lowResourceDefaultFor(web: kIsWeb));

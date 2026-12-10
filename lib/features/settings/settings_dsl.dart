@@ -387,9 +387,12 @@ class SettingsDslScreen extends ConsumerWidget {
     RrlNode lockLowResourceSwitch(RrlNode node) => node.k == lowResourceKey
         ? node.copyWith(p: {...node.p, 'enabled': false})
         : node.c.isEmpty ? node : node.copyWith(c: node.c.map(lockLowResourceSwitch).toList());
+    // 極低リソースモード (D-876) は電話 / タブレットのアプリだけ。ほか(Web・デスクトップ)ではスイッチを出さない。
+    RrlNode dropUltraLowSwitch(RrlNode node) => node.c.isEmpty ? node : node.copyWith(c: [for (final c in node.c) if (c.k != ultraLowResourceKey) dropUltraLowSwitch(c)]);
+    final shown = area == lowResourceArea && !ultraLowResourceSelectable ? dropUltraLowSwitch(s.root) : s.root;
     final root = lockedLowResource
-        ? lockLowResourceSwitch(s.root)
-        : area == 'sns.security' ? withPermissionDetails(s.root) : s.root;
+        ? lockLowResourceSwitch(shown)
+        : area == 'sns.security' ? withPermissionDetails(shown) : shown;
     final instanceScope = 'rasq.host.settings:-:0:$area';
     final host = RrlHost(
       instanceScope: instanceScope,
@@ -436,6 +439,10 @@ class SettingsDslScreen extends ConsumerWidget {
             });
           case 'settings.set':
             local?.set(key, value);
+            // 極低リソースモード (D-876) は起動のときに読むので、次の起動から。
+            if (area == lowResourceArea && key == ultraLowResourceKey) {
+              ref.read(overlayManagerProvider).showAlert(id: 'settings.ultraLow.restart', title: l.settingsHomeUltraLowRestartTitle, message: l.settingsHomeUltraLowRestartMessage, confirmText: l.settingsHomeOk);
+            }
           case 'web.open':
             // `https://` の URL はそのまま(Bluesky の bsky.app のように、設定の web がアカウントの接続先と別、D-482)。
             // ほかは設定するアカウントのインスタンス上のパス。

@@ -1145,182 +1145,6 @@
   "emailLinkCodeLabel": "代码(可代替邮件中的短验证码)",
   "emailLinkCopy": "复制代码",
   "emailLinkCopied": "已复制代码",
-  "exEditTitle": "ExEdit",
-  "exEditExport": "导出",
-  "exEditOpenFailed": "无法打开视频",
-  "exEditNeedVideo": "至少需要一个视频对象",
-  "exEditExportFailed": "导出失败:{error}",
-  "@exEditExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "exEditPlay": "播放 / 暂停",
-  "exEditAddVideo": "添加视频",
-  "exEditAddAudio": "添加音频",
-  "exEditAddFilter": "添加滤镜",
-  "exEditFilter": "色彩校正",
-  "exEditSceneBlur": "整体模糊",
-  "exEditBlurOff": "无",
-  "exEditZoomIn": "放大时间轴",
-  "exEditZoomOut": "缩小时间轴",
-  "exEditLayer": "图层{n}",
-  "@exEditLayer": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditSplitAudio": "分离音频",
-  "exEditDelete": "删除对象",
-  "exEditLength": "长度(秒)",
-  "exEditSourceIn": "素材起点(秒)",
-  "exEditOpacity": "不透明度",
-  "exEditScale": "缩放",
-  "exEditX": "X 坐标",
-  "exEditY": "Y 坐标",
-  "exEditChromaKey": "色键(去除绿色)",
-  "exEditVolume": "音量",
-  "exEditBrightness": "亮度",
-  "exEditContrast": "对比度",
-  "exEditSaturation": "饱和度",
-  "exEditSpeed": "播放速度",
-  "exEditAddShape": "添加图形",
-  "exEditAddGroup": "添加组",
-  "exEditShape": "图形",
-  "exEditGroup": "组",
-  "exEditGroupLayers": "作用的图层数",
-  "exEditEffects": "效果",
-  "exEditAddEffect": "添加效果",
-  "exEditAnimate": "变化(开始 → 结束)",
-  "exEditEnd": "结束",
-  "exEditCurve": "变化方式",
-  "exEditCurveLinear": "直线",
-  "exEditCurveAccel": "加速",
-  "exEditCurveDecel": "减速",
-  "exEditCurveEaseIn": "缓入",
-  "exEditCurveEaseOut": "缓出",
-  "exEditCurveEaseInOut": "缓入缓出",
-  "exEditFps": "导出帧率",
-  "exEditTooLong": "带效果导出最长 5 分钟",
-  "exEditOpenFromEditor": "在 ExEdit 中编辑",
-  "exEditObjectPanel": "对象",
-  "exEditCancel": "取消",
-  "exEditOk": "确定",
-  "exEditEffectsOrder": "从上到下依次应用",
-  "exEditMoveUp": "上移",
-  "exEditMoveDown": "下移",
-  "exEditGenreMedia": "素材",
-  "exEditGenreObject": "对象",
-  "exEditGenreScene": "画面",
-  "exEditGenreView": "显示",
-  "exEditEffectSearchHint": "搜索效果",
-  "exEditEffectAll": "全部",
-  "exEditEffectKindTransform": "变形",
-  "exEditEffectKindPixel": "画面效果",
-  "exEditEffectKindShape": "图形",
-  "exEditEffectKindPlugin": "插件",
-  "exEditEffectNone": "未找到",
-  "exEditValue": "值",
-  "exEditStart": "开始",
-  "exEditSegmentShort": "区间 {n}",
-  "@exEditSegmentShort": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditSegment": "区间 {n} / {count}({from}% 〜 {to}%)",
-  "@exEditSegment": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      },
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditFrom": "起始值",
-  "exEditTo": "结束值",
-  "exEditBoundary": "分界位置(%)",
-  "exEditAddMid": "添加中间点",
-  "exEditSplitSegment": "将此区间一分为二",
-  "exEditRemoveMid": "删除此区间末尾的中间点",
-  "exEditCurveSearchHint": "搜索变化方式",
-  "exEditPointAdd": "添加控制点(播放位置)",
-  "exEditPointRemove": "删除控制点(播放位置)",
-  "exEditCopy": "复制",
-  "exEditDuplicate": "创建副本",
-  "exEditPaste": "粘贴",
-  "exEditKindVideo": "视频",
-  "exEditKindAudio": "音频",
-  "exEditKindFilter": "滤镜",
-  "exEditKindShape": "图形",
-  "exEditKindImage": "图片",
-  "exEditKindSequence": "普通编辑的叠加",
-  "exEditRotation": "方向（度）",
-  "exEditKindPaint": "绘画",
-  "exEditKindText": "文字",
-  "exEditBackToEditor": "返回普通编辑",
-  "exEditAddPreset": "文字·贴纸",
-  "exEditPresetPlace": "放到 ExEdit",
-  "exEditKindGroup": "组控制",
-  "exEditObjectTitle": "{name}({kind})",
-  "@exEditObjectTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "kind": {
-        "type": "String"
-      }
-    }
-  },
-  "exEditRegion": "区间 {n}/{count}",
-  "@exEditRegion": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditRegionPrev": "上一区间",
-  "exEditRegionNext": "下一区间",
-  "exEditTransition": "过渡",
-  "exEditTransitionPick": "选择过渡",
-  "exEditNoTransition": "不变化",
-  "exEditNoTransitionDesc": "始终保持同一个值",
-  "exEditCurveDescLinear": "以恒定速度变化",
-  "exEditCurveDescAccel": "逐渐加快变化",
-  "exEditCurveDescDecel": "逐渐放慢变化",
-  "exEditCurveDescEaseIn": "慢慢开始,最后变快",
-  "exEditCurveDescEaseOut": "快速开始,慢慢停下",
-  "exEditCurveDescEaseInOut": "慢慢开始,慢慢停下",
-  "exEditMore": "更多",
-  "exEditRemove": "删除",
-  "exEditSpeedAnimatedNoAudio": "速度变化期间,不导出此对象的声音",
-  "exEditTypedRange": "手动输入可达 ±{limit}",
-  "@exEditTypedRange": {
-    "placeholders": {
-      "limit": {
-        "type": "String"
-      }
-    }
-  },
   "headerHintFromHeader": "来自页眉",
   "headerHintUnlinkedTitle": "未关联你正在查看的 SNS 账号",
   "headerHintUnlinkedText": "{account} 的页眉写着此 RASQ 账号，但此账号并未关联 {account}。任何人都可以在页眉中写入用户名，因此不一定是本人。",
@@ -2914,7 +2738,7 @@
   "pluginsMediaLayerNote": "帖子",
   "pluginsMediaLayerSticker": "贴纸·图片",
   "pluginsMediaLayerFilter": "滤镜",
-  "pluginsMediaLayerOverlay": "ExEdit 叠加",
+  "pluginsMediaLayerOverlay": "PlusEdit 叠加",
   "pluginsMediaLayerHidden": "已隐藏（不会导出）",
   "pluginsMediaLayerHide": "隐藏",
   "pluginsMediaLayerShow": "显示",
@@ -3014,6 +2838,182 @@
   "pluginsPaintNibMili": "针管笔",
   "pluginsPaintNibKabura": "卡布拉笔",
   "pluginsPaintNibBrush": "毛笔笔尖",
+  "plusEditTitle": "PlusEdit",
+  "plusEditExport": "导出",
+  "plusEditOpenFailed": "无法打开视频",
+  "plusEditNeedVideo": "至少需要一个视频对象",
+  "plusEditExportFailed": "导出失败:{error}",
+  "@plusEditExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "plusEditPlay": "播放 / 暂停",
+  "plusEditAddVideo": "添加视频",
+  "plusEditAddAudio": "添加音频",
+  "plusEditAddFilter": "添加滤镜",
+  "plusEditFilter": "色彩校正",
+  "plusEditSceneBlur": "整体模糊",
+  "plusEditBlurOff": "无",
+  "plusEditZoomIn": "放大时间轴",
+  "plusEditZoomOut": "缩小时间轴",
+  "plusEditLayer": "图层{n}",
+  "@plusEditLayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditSplitAudio": "分离音频",
+  "plusEditDelete": "删除对象",
+  "plusEditLength": "长度(秒)",
+  "plusEditSourceIn": "素材起点(秒)",
+  "plusEditOpacity": "不透明度",
+  "plusEditScale": "缩放",
+  "plusEditX": "X 坐标",
+  "plusEditY": "Y 坐标",
+  "plusEditChromaKey": "色键(去除绿色)",
+  "plusEditVolume": "音量",
+  "plusEditBrightness": "亮度",
+  "plusEditContrast": "对比度",
+  "plusEditSaturation": "饱和度",
+  "plusEditSpeed": "播放速度",
+  "plusEditAddShape": "添加图形",
+  "plusEditAddGroup": "添加组",
+  "plusEditShape": "图形",
+  "plusEditGroup": "组",
+  "plusEditGroupLayers": "作用的图层数",
+  "plusEditEffects": "效果",
+  "plusEditAddEffect": "添加效果",
+  "plusEditAnimate": "变化(开始 → 结束)",
+  "plusEditEnd": "结束",
+  "plusEditCurve": "变化方式",
+  "plusEditCurveLinear": "直线",
+  "plusEditCurveAccel": "加速",
+  "plusEditCurveDecel": "减速",
+  "plusEditCurveEaseIn": "缓入",
+  "plusEditCurveEaseOut": "缓出",
+  "plusEditCurveEaseInOut": "缓入缓出",
+  "plusEditFps": "导出帧率",
+  "plusEditTooLong": "带效果导出最长 5 分钟",
+  "plusEditOpenFromEditor": "在 PlusEdit 中编辑",
+  "plusEditObjectPanel": "对象",
+  "plusEditCancel": "取消",
+  "plusEditOk": "确定",
+  "plusEditEffectsOrder": "从上到下依次应用",
+  "plusEditMoveUp": "上移",
+  "plusEditMoveDown": "下移",
+  "plusEditGenreMedia": "素材",
+  "plusEditGenreObject": "对象",
+  "plusEditGenreScene": "画面",
+  "plusEditGenreView": "显示",
+  "plusEditEffectSearchHint": "搜索效果",
+  "plusEditEffectAll": "全部",
+  "plusEditEffectKindTransform": "变形",
+  "plusEditEffectKindPixel": "画面效果",
+  "plusEditEffectKindShape": "图形",
+  "plusEditEffectKindPlugin": "插件",
+  "plusEditEffectNone": "未找到",
+  "plusEditValue": "值",
+  "plusEditStart": "开始",
+  "plusEditSegmentShort": "区间 {n}",
+  "@plusEditSegmentShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditSegment": "区间 {n} / {count}({from}% 〜 {to}%)",
+  "@plusEditSegment": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditFrom": "起始值",
+  "plusEditTo": "结束值",
+  "plusEditBoundary": "分界位置(%)",
+  "plusEditAddMid": "添加中间点",
+  "plusEditSplitSegment": "将此区间一分为二",
+  "plusEditRemoveMid": "删除此区间末尾的中间点",
+  "plusEditCurveSearchHint": "搜索变化方式",
+  "plusEditPointAdd": "添加控制点(播放位置)",
+  "plusEditPointRemove": "删除控制点(播放位置)",
+  "plusEditCopy": "复制",
+  "plusEditDuplicate": "创建副本",
+  "plusEditPaste": "粘贴",
+  "plusEditKindVideo": "视频",
+  "plusEditKindAudio": "音频",
+  "plusEditKindFilter": "滤镜",
+  "plusEditKindShape": "图形",
+  "plusEditKindImage": "图片",
+  "plusEditKindSequence": "普通编辑的叠加",
+  "plusEditRotation": "方向（度）",
+  "plusEditKindPaint": "绘画",
+  "plusEditKindText": "文字",
+  "plusEditBackToEditor": "返回普通编辑",
+  "plusEditAddPreset": "文字·贴纸",
+  "plusEditPresetPlace": "放到 PlusEdit",
+  "plusEditKindGroup": "组控制",
+  "plusEditObjectTitle": "{name}({kind})",
+  "@plusEditObjectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "plusEditRegion": "区间 {n}/{count}",
+  "@plusEditRegion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditRegionPrev": "上一区间",
+  "plusEditRegionNext": "下一区间",
+  "plusEditTransition": "过渡",
+  "plusEditTransitionPick": "选择过渡",
+  "plusEditNoTransition": "不变化",
+  "plusEditNoTransitionDesc": "始终保持同一个值",
+  "plusEditCurveDescLinear": "以恒定速度变化",
+  "plusEditCurveDescAccel": "逐渐加快变化",
+  "plusEditCurveDescDecel": "逐渐放慢变化",
+  "plusEditCurveDescEaseIn": "慢慢开始,最后变快",
+  "plusEditCurveDescEaseOut": "快速开始,慢慢停下",
+  "plusEditCurveDescEaseInOut": "慢慢开始,慢慢停下",
+  "plusEditMore": "更多",
+  "plusEditRemove": "删除",
+  "plusEditSpeedAnimatedNoAudio": "速度变化期间,不导出此对象的声音",
+  "plusEditTypedRange": "手动输入可达 ±{limit}",
+  "@plusEditTypedRange": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "postShareExtUses": "{name} 正在使用 {service}。",
   "postShareExtQuote": "“{body}”",
   "postShareExtTitle": "分享到其他应用",
@@ -3394,6 +3394,10 @@
   "profilePageHiddenFollowingMisskey": "在 Misskey 中可以将关注列表设为不公开。",
   "profilePageHiddenFollowersMisskey": "在 Misskey 中可以将粉丝列表设为不公开。",
   "profilePageHiddenFollowSettings": "前往设置",
+  "profilePageMenuSendLink": "发送链接",
+  "profilePageMenuSendDm": "通过私信发送",
+  "profilePageMenuSendCompose": "贴到帖子里",
+  "profilePageMenuLinkCopied": "已复制链接",
   "profilePostLoginToUse": "登录 RASQ 账号后即可使用",
   "profilePostLoginToReply": "登录 RASQ 账号后即可回复",
   "profilePostLoginToRebroad": "登录 RASQ 账号后即可转播",
@@ -3757,8 +3761,8 @@
   "raiFunctionsHeadWeb": "网页“{query}”",
   "raiFunctionsNotAutomatableMark": "（无法自动化）",
   "raiFunctionsHeadActions": "操作",
-  "raiFunctionsExEditUnavailable": "请先打开 ExEdit 编辑器",
-  "raiFunctionsExEditInvalid": "指定的对象、时间或图层无法用于此操作",
+  "raiFunctionsPlusEditUnavailable": "请先打开 PlusEdit 编辑器",
+  "raiFunctionsPlusEditInvalid": "指定的对象、时间或图层无法用于此操作",
   "raiModelsTitle": "模型",
   "raiModelsClose": "关闭",
   "raiModelsRamUnknown": "RAM:未知",
@@ -4203,6 +4207,8 @@
   "settingsHomeTargetAccount": "要设置的账号",
   "settingsHomeMissingSnsPage": "SNS 插件未提供设置页面“{area}”",
   "settingsHomeSecurityKeywords": "邮箱,邮件,邮箱地址,邮箱设置,email,密码,验证码,两步验证,登录,安全,注销",
+  "settingsHomeUltraLowRestartTitle": "下次启动起生效",
+  "settingsHomeUltraLowRestartMessage": "关闭并重新打开应用后,极低资源模式会切换。",
   "settingsInvitesTitle": "邀请码",
   "settingsInvitesEntrySubtitle": "生成邀请他人加入 RASQ 的邀请码",
   "settingsInvitesCaption": "收到邀请码的人在创建 RASQ 账号时输入即可进入审核。邀请码只在生成时显示，请当场复制并转交",
@@ -4733,6 +4739,9 @@
   "settingsPagesTileLinksPreview": "点按链接预览（OGP）",
   "settingsPagesTileLinksAppFirst": "优先在应用内打开",
   "settingsPagesTileLinksWebFirst": "优先使用网页浏览器",
+  "settingsPagesAppearanceMotionUltraLowTitle": "极低资源模式",
+  "settingsPagesAppearanceMotionUltraLowSubtitle": "单列界面,并关闭 RAi、PlusEdit、设备端模型等较重的功能(下次启动起生效)",
+  "settingsPagesAppearanceMotionUltraLowDetail": "将网页极低资源版(RASQ_ULTRA_LOW_RESOURCE)的精简方式用于手机 / 平板应用。单列界面,时间线最多 60 条,图片缓存 8 MiB / 48 张,关闭 RAi、PlusEdit、Swing 创建和插件自动更新,也不加载设备端模型(RAi LLM、嵌入、敏感内容判定)。低资源模式保持开启。启动时读取,因此切换在下次启动时生效",
   "settingsSearchCdnTitle": "缓存网络设置",
   "settingsSearchCdnCaption": "从 CDN(缓存网络)读取搜索和趋势。若 CDN 提供媒体搜索，可在搜索框的 + 中按图片、音频、视频搜索。不会向 CDN 发送是谁在搜索。",
   "settingsSearchCdnUrl": "CDN 网址",
@@ -5664,10 +5673,10 @@
   "storeCatalogTimelineDescription": "插槽 `tl`。接收基础时间线（首页），显示按正文 Unicode 码位升序重新排列的自定义标签页。",
   "storeCatalogFeatureTimelineSort": "时间线 (tl.sort)",
   "storeCatalogPostShareName": "分享模板",
-  "storeCatalogExEditName": "ExE 示例",
-  "storeCatalogExEditSummary": "ExEdit 效果示例:过渡、3D 旋转、边缘提取、噪点、扇形",
-  "storeCatalogExEditDescription": "视频编辑 ExEdit 模式中放在对象或组下的效果示例。过渡(直线、加速、缓动、弹跳、弹簧)用于参数变化,3D 旋转用于变形,边缘提取和噪点是画面效果(内置着色器),扇形是图形对象。还包含用 wasm 处理帧的噪点(B 路径)。",
-  "storeCatalogFeatureExEdit": "ExEdit 效果",
+  "storeCatalogPlusEditName": "ExE 示例",
+  "storeCatalogPlusEditSummary": "PlusEdit 效果示例:过渡、3D 旋转、边缘提取、噪点、扇形",
+  "storeCatalogPlusEditDescription": "视频编辑 PlusEdit 模式中放在对象或组下的效果示例。过渡(直线、加速、缓动、弹跳、弹簧)用于参数变化,3D 旋转用于变形,边缘提取和噪点是画面效果(内置着色器),扇形是图形对象。还包含用 wasm 处理帧的噪点(B 路径)。",
+  "storeCatalogFeaturePlusEdit": "PlusEdit 效果",
   "storeCatalogPostShareSummary": "在分享 FOW 中用模板（链接 / 引用 / 提及作者）整理帖子并送到编辑器。",
   "storeCatalogPostShareDescription": "插槽 `post.share`。自动排列在帖子分享 FOW 的“插件”部分，点按后在内嵌 FOW 中选择文案，并传给编辑器 / 复制 / 浏览器 / ASTell。",
   "storeCatalogFeaturePostShare": "帖子分享 (post.share)",
@@ -6084,6 +6093,17 @@
   "userPageViewCount": "{total, plural, other{{total} 条中显示 {shown} 条}}",
   "userPageViewEmptyTitle": "没有符合条件的帖子",
   "userPageViewEmptyHint": "再次点击标签页，更改或重置显示设置",
+  "userPageViewShowPinnedCount": "置顶 {count}",
+  "userPageViewShowMediaCount": "媒体 {count}",
+  "userPageViewPinsTitle": "置顶显示",
+  "userPageViewPinsCount": "显示数量",
+  "userPageViewPinsWhich": "显示哪些",
+  "userPageViewPinsReadable": "仅可阅读的",
+  "userPageViewPinsReadableHint": "不显示 Keybase 等所有权验证文字、密钥或签名、代码样式的内容",
+  "userPageViewPinsPlain": "仅无限制的",
+  "userPageViewPinsPlainHint": "不显示带有内容警告(CW)、敏感媒体或公开范围限制的帖子",
+  "userPageViewMediaTitle": "按媒体筛选",
+  "userPageViewMediaHint": "可多选。仅显示附有所选类型媒体的帖子",
   "usersMenuShareExternal": "分享到其他应用",
   "usersImageViewerBack": "返回",
   "usersFollowRequestsTabRelevance": "相关性",

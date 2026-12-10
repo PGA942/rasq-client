@@ -140,12 +140,12 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
-  # ExEdit の組み込みの画面効果 (D-716)。
+  # PlusEdit の組み込みの画面効果 (D-716)。
   shaders:
-    - shaders/exedit_edge.frag
-    - shaders/exedit_noise.frag
-    - shaders/exedit_chromatic.frag
-    - shaders/exedit_vignette.frag
+    - shaders/plusedit_edge.frag
+    - shaders/plusedit_noise.frag
+    - shaders/plusedit_chromatic.frag
+    - shaders/plusedit_vignette.frag
   uses-material-design: true
   # 文言の生成 (D-484): l10n.yaml → lib/l10n/gen(生成物もコミットする。手順は docs/I18N.md)。
   generate: true
@@ -195,7 +195,7 @@ flutter:
     - assets/plugins/bluesky_wasm.wasm
     - assets/plugins/mixi2_wasm.wasm
     - assets/plugins/hello_rasq_plugin.wasm
-    # ExEdit の ExE プラグインの見本 (D-720、rasq-sdk-sample rust/exedit-samples)。
+    # PlusEdit の ExE プラグインの見本 (D-720、rasq-sdk-sample rust/exedit-samples)。
     - assets/plugins/exedit_samples.wasm
     - assets/plugins/relational_wasm.wasm
     # スロットプラグインのサンプル (D-168: plugin-sample の各リポジトリ。ストアの同梱の掲載から

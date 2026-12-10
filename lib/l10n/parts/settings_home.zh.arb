@@ -36,5 +36,7 @@
   "settingsHomeChildLocked": "由于处于监护中，此处无法更改（敏感媒体始终隐藏）。",
   "settingsHomeTargetAccount": "要设置的账号",
   "settingsHomeMissingSnsPage": "SNS 插件未提供设置页面“{area}”",
-  "settingsHomeSecurityKeywords": "邮箱,邮件,邮箱地址,邮箱设置,email,密码,验证码,两步验证,登录,安全,注销"
+  "settingsHomeSecurityKeywords": "邮箱,邮件,邮箱地址,邮箱设置,email,密码,验证码,两步验证,登录,安全,注销",
+  "settingsHomeUltraLowRestartTitle": "下次启动起生效",
+  "settingsHomeUltraLowRestartMessage": "关闭并重新打开应用后,极低资源模式会切换。"
 }

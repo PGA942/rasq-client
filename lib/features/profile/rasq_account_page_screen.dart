@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,7 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_design/rasq_design.dart' as design show RasqNotice;
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
-import 'package:rasq_overlay/rasq_overlay.dart' show OverlayPresets, RasqDropdownItem;
+import 'package:rasq_models/rasq_models.dart';
+import 'package:rasq_overlay/rasq_overlay.dart' show OverlayManager, OverlayPresets, RasqDropdownItem;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/navigation.dart';
@@ -16,7 +18,14 @@ import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
-import '../theme/icon_theme/icon_hint_defaults.dart' show watchAvatarRounded;
+import '../theme/icon_theme/icon_hint_defaults.dart' show readAvatarRounded, watchAvatarRounded;
+import '../dm/dm_providers.dart' show dmRoomsProvider;
+import '../post/share_out.dart' show showExternalProfileShare;
+import '../servers/server_info_tile.dart' show showServerInfoFow;
+import '../settings/settings_dsl.dart' show settingsAreaProvider;
+import '../trend/tendency_profile.dart';
+import '../users/user_menu_actions.dart';
+import '../users/user_tab_view.dart';
 import '../../shell/headers.dart';
 import '../../text/inline_spans.dart';
 import '../users/open_mention.dart';
@@ -53,6 +62,45 @@ class RasqAccountPageScreen extends ConsumerStatefulWidget {
 }
 
 class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
+  /// 投稿のタブ (D-878、SNS のユーザーページと同じ並び・同じ表示の設定)。ページ / リスト / クリップ / プラグイン / レビューはこの後ろ。
+  static const _postTabs = [UserPostsFilter.posts, UserPostsFilter.replies, UserPostsFilter.quotes, UserPostsFilter.media];
+
+  /// タブの一覧の位置(選んでいるタブをもう一度押したとき、いちばん上か)。
+  final _nested = GlobalKey<NestedScrollViewState>();
+
+  /// 並べ替え・絞り込みのパネルの指向性 / 刺激性に指が触れている間(タブの横のスワイプと戻るを止める)。
+  final _chartHeld = ValueNotifier(false);
+
+  /// タブごとの検索の語(保存しない)。
+  final _queries = {for (final f in _postTabs) f: ValueNotifier('')};
+  Future<void>? _panel;
+  late final OverlayManager _manager;
+
+  @override
+  void initState() {
+    super.initState();
+    // dispose で ref を使わないよう、先に掴む。
+    _manager = ref.read(overlayManagerProvider);
+  }
+
+  @override
+  void dispose() {
+    void release() {
+      _chartHeld.dispose();
+      for (final q in _queries.values) {
+        q.dispose();
+      }
+    }
+
+    final panel = _panel;
+    if (panel == null) {
+      release();
+    } else {
+      _manager.close(userTabViewPanelId);
+      panel.whenComplete(release);
+    }
+    super.dispose();
+  }
 
   void _toast(String m) {
     if (!mounted) return;
@@ -68,22 +116,147 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
     if (mounted) ref.invalidate(rasqAccountPageProvider(widget.handle));
   }
 
-  Future<void> _showMenu(BuildContext anchor) async {
+  /// この人がつないでいる SNS アカウントのうち、見ている人のアカウントで操作できるもの (D-878)。同じ種類・同じサーバー
+  /// ([sessionServing]。Bluesky はサーバーを問わない)。
+  List<({RasqSnsTile tile, AccountSession session})> _targets(RasqPublicProfile? p) {
+    if (p == null) return const [];
+    final sessions = ref.read(usableSessionsProvider);
+    return [
+      for (final t in p.snsAccounts)
+        if (sessionServing(sessions, t.kind, t.instance, preferKey: null) case final s?) (tile: t, session: s),
+    ];
+  }
+
+  /// 「…」のメニュー (D-878、ユーザー指定 2026-12-10): SNS のユーザーページと同じ並び
+  /// 「リンクを送る / リストに追加 / リノートをミュート / 他のアプリで共有 / RASQ リストに追加 / サーバー情報 / ミュート / ブロック / 報告」。
+  /// RASQ アカウントそのものには SNS の操作が無いので、リスト・ミュートなどは**つないでいる SNS アカウント**に向ける
+  /// (見ている人のアカウントで届くものだけ。いくつかあれば、どれにするかを選ぶ)。自分のページでは SNS の操作を出さない。
+  Future<void> _showMenu(BuildContext anchor, RasqPublicProfile? profile, {required bool isMine}) async {
     final url = TileLink.rasqAccount(ref, widget.handle).url;
-    if (url == null) return;
     final box = anchor.findRenderObject()! as RenderBox;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
     final l = context.l10n;
-    final choice = await ref.read(overlayManagerProvider).showDropdown<String>(
+    final targets = isMine ? const <({RasqSnsTile tile, AccountSession session})>[] : _targets(profile);
+    final registry = ref.read(pluginRegistryProvider);
+    bool any(bool Function(SnsSession s) test) => targets.any((t) => test(registry.session(t.session)));
+    final servers = [for (final t in profile?.snsAccounts ?? const <RasqSnsTile>[]) if (t.kind != SnsKind.bluesky.name) t];
+    final choice = await _manager.showDropdown<String>(
       id: 'rasqPage.menu',
-      anchor: box.localToGlobal(Offset.zero) & box.size,
+      anchor: rect,
       items: [
-        RasqDropdownItem(l.usersMenuCopyLink, 'copy'),
-        RasqDropdownItem(l.profilePageLinkExternalBrowser, 'browser'),
+        if (url != null) RasqDropdownItem(l.profilePageMenuSendLink, 'send'),
+        if (any(snsSupportsLists)) RasqDropdownItem(l.usersMenuAddToList, 'list'),
+        if (any((s) => s.supportsRenoteMute)) RasqDropdownItem(l.usersMenuRenoteMute, 'renoteMute'),
+        if (profile != null && url != null) RasqDropdownItem(l.usersMenuShareExternal, 'shareExternal'),
+        if (targets.isNotEmpty && ref.read(hasRasqAccountProvider)) RasqDropdownItem(l.usersMenuAddToRasqList, 'rasqList'),
+        if (servers.isNotEmpty) RasqDropdownItem(l.usersMenuServerInfo, 'server'),
+        if (targets.isNotEmpty) ...[
+          RasqDropdownItem(l.usersMenuMute, 'mute', accent: true),
+          RasqDropdownItem(l.usersMenuBlock, 'block', destructive: true),
+          RasqDropdownItem(l.usersMenuReport, 'report', destructive: true),
+        ],
       ],
     );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case 'send':
+        return _sendLink(rect, url!);
+      case 'shareExternal':
+        return showExternalProfileShare(ref, rasqProfileAsUser(profile!, url: url!), column: fowColumnOf(context), avatarRounded: readAvatarRounded(ref, profile.avatarUrl));
+      case 'server':
+        final tile = await _pickTile(rect, servers);
+        if (tile != null) await showServerInfoFow(ref, tile.instance);
+        return;
+    }
+    // SNS の操作: できるアカウントだけから選び、そのサーバーでこの人を引いてから。
+    final able = [
+      for (final t in targets)
+        if (switch (choice) { 'list' => snsSupportsLists(registry.session(t.session)), 'renoteMute' => registry.session(t.session).supportsRenoteMute, _ => true }) t,
+    ];
+    final tile = await _pickTile(rect, [for (final t in able) t.tile]);
+    if (tile == null || !mounted) return;
+    final target = able.firstWhere((t) => t.tile == tile);
+    UserProfile? found;
+    try {
+      final host = tile.instance.toLowerCase() == target.session.account.instance.toLowerCase() ? null : tile.instance;
+      found = await registry.session(target.session).userByHandle(tile.handle, host: host);
+    } catch (e) {
+      debugPrint('rasq page menu $choice → ${tile.key}: $e');
+    }
     if (!mounted) return;
-    if (choice == 'copy') await Clipboard.setData(ClipboardData(text: url.toString()));
-    if (choice == 'browser') await launchUrl(url, mode: LaunchMode.externalApplication);
+    if (found == null) return _toast(l.usersNotFoundOnAccount('${target.session.account}'));
+    await runSnsUserAction(ref, action: choice, u: found.summary, acct: target.session.account.key, anchor: rect, toast: _toast);
+  }
+
+  /// つないでいる SNS アカウントから 1 つ(1 つだけならそれ)。
+  Future<RasqSnsTile?> _pickTile(Rect anchor, List<RasqSnsTile> tiles) async {
+    if (tiles.length <= 1) return tiles.firstOrNull;
+    final key = await _manager.showDropdown<String>(id: 'rasqPage.menu.account', anchor: anchor, items: [for (final t in tiles) RasqDropdownItem(_snsLabel(t.key), t.key)]);
+    return tiles.where((t) => t.key == key).firstOrNull;
+  }
+
+  /// リンクを送る (D-878): コピー / DM で送る / 投稿に貼る / ブラウザで開く。
+  Future<void> _sendLink(Rect anchor, Uri url) async {
+    final l = context.l10n;
+    final rooms = ref.read(dmRoomsProvider).value ?? const <DmRoom>[];
+    final how = await _manager.showDropdown<String>(id: 'rasqPage.menu.send', anchor: anchor, items: [
+      RasqDropdownItem(l.usersMenuCopyLink, 'copy'),
+      if (rooms.isNotEmpty) RasqDropdownItem(l.profilePageMenuSendDm, 'dm'),
+      RasqDropdownItem(l.profilePageMenuSendCompose, 'compose'),
+      RasqDropdownItem(l.profilePageLinkExternalBrowser, 'browser'),
+    ]);
+    if (!mounted || how == null) return;
+    final column = fowColumnOf(context);
+    switch (how) {
+      case 'copy':
+        await Clipboard.setData(ClipboardData(text: url.toString()));
+        _toast(l.profilePageMenuLinkCopied);
+      case 'browser':
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      case 'compose':
+        await showComposer(ref, const ComposeNormal(), initialText: '$url', column: column);
+      case 'dm':
+        final id = await _manager.showDropdown<String>(id: 'rasqPage.menu.send.dm', anchor: anchor, items: [for (final r in rooms) RasqDropdownItem(r.peer.displayName.isEmpty ? '@${r.peer.handle}' : r.peer.displayName, r.id)]);
+        final room = rooms.where((r) => r.id == id).firstOrNull;
+        if (room != null) await showComposer(ref, ComposeDm(room), initialText: '$url', column: column);
+    }
+  }
+
+  /// 選んでいるタブをもう一度押した: 一覧が下へ進んでいればいちばん上へ、上なら並べ替え・絞り込みの FOW (SNS のユーザーページと同じ)。
+  Future<void> _onSelectedTabTap(int i, String label, List<RasqPageEntry> entries, bool hasPins) async {
+    if (i >= _postTabs.length) return;
+    final inner = _nested.currentState?.innerController;
+    if (inner != null && inner.hasClients && inner.positions.any((x) => x.pixels > 0.5)) {
+      await inner.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+      return;
+    }
+    await _openTabView(i, label, entries, hasPins);
+  }
+
+  Future<void> _openTabView(int i, String label, List<RasqPageEntry> entries, bool hasPins) async {
+    if (i >= _postTabs.length) return;
+    if (_panel != null) {
+      _manager.close(userTabViewPanelId);
+      return;
+    }
+    final f = _postTabs[i];
+    final shown = [for (final e in entries) if (e.inTab(f)) e.post];
+    final panel = showUserTabViewPanel(
+      context,
+      ref,
+      tab: f,
+      tabLabel: label,
+      query: _queries[f]!,
+      chartHeld: _chartHeld,
+      posts: () => shown,
+      column: fowColumnOf(context),
+      hasPinned: f == UserPostsFilter.posts && hasPins,
+      // RASQ のリブロードと SNS のリノート / リポストが混ざるので、SNS に依らない呼び方。
+      usesRenoteLabel: false,
+    );
+    _panel = panel;
+    await panel;
+    _panel = null;
   }
 
   @override
@@ -97,6 +270,8 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
     final avatar = page.value?.profile.avatarUrl;
     final iconSpec = avatar == null ? null : ref.watch(iconThemeProvider(avatar.toString())).value;
     final pageTheme = iconSpec != null && watchThemeVisible(ref, origin: ThemeOrigin.icon, spec: iconSpec) ? iconSpec : null;
+    final central = ref.watch(centralBaseUrlProvider);
+    final sessions = ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[];
     return ThemedSurface(
       spec: pageTheme,
       followBrightness: ref.watch(themeFollowBrightnessProvider),
@@ -108,12 +283,12 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
             await context.push('${Routes.settings}/rasq-profile');
             if (mounted) ref.invalidate(rasqAccountPageProvider(widget.handle));
           }, child: Text(l10n.profilePageEdit)),
-          if (ref.watch(centralBaseUrlProvider) != null)
+          if (central != null)
             Builder(builder: (anchor) => RasqIconButton(
               key: const ValueKey('rasqPage.more'),
               icon: Icons.more_horiz,
               tooltip: MaterialLocalizations.of(anchor).moreButtonTooltip,
-              onPressed: () => _showMenu(anchor),
+              onPressed: () => _showMenu(anchor, page.value?.profile, isMine: isMine),
             )),
         ],
       ),
@@ -126,52 +301,147 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
           padding: const EdgeInsets.all(RasqSpacing.page),
           child: Text(e is OrgateException && e.code.code == '404' ? l10n.profilePageNotFound(widget.handle) : l10n.profilePageLoadFailed('${e is OrgateException ? e.message : e}'), style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
         ),
-        data: (d) => DefaultTabController(
-          length: 7,
-          child: NestedScrollView(
-            headerSliverBuilder: (_, _) => [
-              if (widget.fromSns != null && !d.profile.snsAccounts.any((t) => t.key.toLowerCase() == widget.fromSns!.toLowerCase()))
-                SliverToBoxAdapter(
-                  child: design.RasqNotice.warning(
-                    key: const ValueKey('rasqPage.headerHint.unlinked'),
-                    title: l10n.headerHintUnlinkedTitle,
-                    text: l10n.headerHintUnlinkedText(_snsLabel(widget.fromSns!)),
+        data: (d) {
+          final entries = rasqPageEntries(d.posts, central: central, sessions: sessions);
+          final hasPins = entries.any((e) => e.pinned);
+          final labels = [l10n.profilePageTabPosts, l10n.usersPageTabReplies, l10n.usersPageTabQuotes, l10n.profilePageTabMedia, l10n.profilePageTabPages, l10n.profilePageTabLists, l10n.profilePageTabClips, l10n.profilePageTabPlugins, l10n.profilePageTabReviews];
+          final views = ref.watch(settingsAreaProvider(userPageTabsKvArea)).value ?? const <String, Object?>{};
+          void reload() => ref.invalidate(rasqAccountPageProvider(widget.handle));
+          return ListenableBuilder(
+            listenable: Listenable.merge([_chartHeld, ..._queries.values]),
+            builder: (context, _) {
+              final held = _chartHeld.value;
+              // 選んでいるタブの ∨ = 並べ替え・絞り込み(投稿のタブだけ)。変えているタブは名前の右肩に点。
+              final tabs = [
+                for (final (i, f) in _postTabs.indexed) RasqTabItem(labels[i], dot: !UserTabView.fromJson(views[f.name]).isDefault || _queries[f]!.value.trim().isNotEmpty),
+                for (final label in labels.skip(_postTabs.length)) RasqTabItem(label, chevron: false),
+              ];
+              return PopScope(
+                canPop: !held,
+                child: RasqCollapsibleTabScaffold(
+                  nestedScrollKey: _nested,
+                  tabViewPhysics: held ? const NeverScrollableScrollPhysics() : null,
+                  header: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    if (widget.fromSns != null && !d.profile.snsAccounts.any((t) => t.key.toLowerCase() == widget.fromSns!.toLowerCase()))
+                      design.RasqNotice.warning(
+                        key: const ValueKey('rasqPage.headerHint.unlinked'),
+                        title: l10n.headerHintUnlinkedTitle,
+                        text: l10n.headerHintUnlinkedText(_snsLabel(widget.fromSns!)),
+                      ),
+                    _Header(profile: d.profile),
+                  ]),
+                  tabs: RasqTabs(
+                    items: tabs,
+                    onSelectedTabTap: (i, _) => _onSelectedTabTap(i, labels[i], entries, hasPins),
+                    onTabLongPress: (i) => _openTabView(i, labels[i], entries, hasPins),
                   ),
+                  tabViews: [
+                    for (final f in _postTabs)
+                      _RasqPostsTab(
+                        filter: f,
+                        posts: d.posts,
+                        entries: entries,
+                        query: _queries[f]!,
+                        isMine: isMine,
+                        snsLinked: d.profile.snsAccounts.isNotEmpty,
+                        onChanged: reload,
+                        onOpenSnsPostsSettings: () async {
+                          await context.push('${Routes.settings}/rasq-profile');
+                          reload();
+                        },
+                      ),
+                    // カスタムプラグイン (D-357): 置いたページ。
+                    CustomProfilePagesTab(handle: widget.handle, accountId: d.profile.id, isMine: isMine),
+                    _CollectionsTab(handle: widget.handle, kind: RasqCollectionKind.list, isMine: isMine),
+                    _CollectionsTab(handle: widget.handle, kind: RasqCollectionKind.clip, isMine: isMine),
+                    _PluginsTab(profile: d.profile, reviews: false),
+                    _PluginsTab(profile: d.profile, reviews: true),
+                  ],
                 ),
-              SliverToBoxAdapter(child: _Header(profile: d.profile)),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _TabBarDelegate(
-                  TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [Tab(text: l10n.profilePageTabPosts), Tab(text: l10n.profilePageTabMedia), Tab(text: l10n.profilePageTabPages), Tab(text: l10n.profilePageTabLists), Tab(text: l10n.profilePageTabClips), Tab(text: l10n.profilePageTabPlugins), Tab(text: l10n.profilePageTabReviews)]),
-                  scheme.surface,
-                ),
-              ),
-            ],
-            body: TabBarView(children: [
-              _PostsTab(
-                posts: d.posts,
-                isMine: isMine,
-                snsLinked: d.profile.snsAccounts.isNotEmpty,
-                onChanged: () => ref.invalidate(rasqAccountPageProvider(widget.handle)),
-                onOpenSnsPostsSettings: () async {
-                  await context.push('${Routes.settings}/rasq-profile');
-                  ref.invalidate(rasqAccountPageProvider(widget.handle));
-                },
-              ),
-              _MediaTab(posts: d.posts),
-              // カスタムプラグイン (D-357): 置いたページ。
-              CustomProfilePagesTab(handle: widget.handle, accountId: d.profile.id, isMine: isMine),
-              _CollectionsTab(handle: widget.handle, kind: RasqCollectionKind.list, isMine: isMine),
-              _CollectionsTab(handle: widget.handle, kind: RasqCollectionKind.clip, isMine: isMine),
-              _PluginsTab(profile: d.profile, reviews: false),
-              _PluginsTab(profile: d.profile, reviews: true),
-            ]),
-          ),
-        ),
+              );
+            },
+          );
+        },
       ),
     ),
     );
   }
+}
+
+/// RASQ アカウントを、SNS の人の形に(「他のアプリで共有」の見本と文面に使う、D-878)。プロフィールの URL はこのページ。
+UserProfile rasqProfileAsUser(RasqPublicProfile p, {required Uri url}) => UserProfile(
+      summary: UserSummary(
+        id: 'rasq:${p.id}',
+        account: AccountId(kind: SnsKind.other, instance: rasqPostInstance, handle: p.handle),
+        displayName: p.displayName.isEmpty ? p.handle : p.displayName,
+        avatarUrl: p.avatarUrl,
+      ),
+      bannerUrl: p.bannerUrl,
+      description: p.bio.isEmpty ? null : p.bio,
+      createdAt: p.createdAt,
+      profileUrl: url,
+    );
+
+/// ページの投稿 1 件 (D-878): RASQ の投稿か、つないでいる SNS アカウントの投稿(連動投稿、S-027)のどちらか。
+/// [post] = 絞り込み・並べ替え([applyUserTabView])と小表示に使う形。
+@immutable
+class RasqPageEntry {
+  const RasqPageEntry({this.rasq, this.sns, required this.pinned, required this.post});
+  final RasqAccountPost? rasq;
+  final RasqSnsPost? sns;
+  final bool pinned;
+  final Post post;
+
+  bool get isReply => rasq != null ? rasq!.isReply : post.replyToId != null;
+  bool get isQuote => rasq != null ? (rasq!.isQuote || rasq!.quote != null) : post.quote != null;
+  bool get hasMedia => rasq != null ? rasq!.images.isNotEmpty : post.media.isNotEmpty;
+
+  /// リブロード / リノート(ほかの人の投稿を流しているだけの行)。
+  bool get isRepost => rasq != null ? rasq!.rebroadedBy != null : post.repostedBy != null;
+
+  /// タブに入るか。SNS のユーザーページと同じ分け方 (D-069): 投稿 = 返信でも引用でもないもの(リブロード / リノートは残す)、
+  /// 返信 / 引用はそれぞれのタブ、メディア = 自分の投稿で添付のあるもの(リブロード / リノートした他人の投稿のメディアは並べない。
+  /// 前のメディアのグリッドと同じ)。RASQ の投稿も連動投稿も同じに分ける。
+  bool inTab(UserPostsFilter f) => switch (f) {
+        UserPostsFilter.posts => !isReply && !isQuote,
+        UserPostsFilter.replies || UserPostsFilter.withReplies => isReply,
+        UserPostsFilter.quotes => isQuote,
+        UserPostsFilter.media => hasMedia && !isRepost,
+      };
+}
+
+/// ページの投稿の並び([orderAccountPosts]: 固定 → 残りを新しい順)を、タブと表示の設定に掛けられる形に。
+List<RasqPageEntry> rasqPageEntries(RasqPostList list, {Uri? central, List<AccountSession> sessions = const []}) => [
+      for (final e in orderAccountPosts(list))
+        RasqPageEntry(
+          rasq: e.rasq,
+          sns: e.sns,
+          pinned: e.pinned,
+          post: e.rasq != null ? _rasqFilterPost(e.rasq!, central) : e.sns!.toPost(viewer: sessionServing(sessions, e.sns!.kind, e.sns!.instance, preferKey: e.sns!.accountKey)?.account),
+        ),
+    ];
+
+/// RASQ の投稿の、絞り込み用の形: リブロード(= リノートと同じ扱い)と引用元も写す。
+Post _rasqFilterPost(RasqAccountPost p, Uri? central) {
+  final base = p.toPost(central: central);
+  final by = p.rebroadedBy;
+  return Post(
+    id: base.id,
+    url: base.url,
+    account: base.account,
+    author: base.author,
+    createdAt: base.createdAt,
+    body: base.body,
+    contentWarning: base.contentWarning,
+    visibility: base.visibility,
+    reactions: base.reactions,
+    reactionAcceptance: base.reactionAcceptance,
+    counts: base.counts,
+    replyToId: base.replyToId,
+    media: base.media,
+    repostedBy: by == null ? null : UserSummary(id: 'rasq:${by.id}', account: AccountId(kind: SnsKind.other, instance: rasqPostInstance, handle: by.handle), displayName: by.label, avatarUrl: by.avatarUrl),
+    quote: p.quote?.toPost(central: central),
+  );
 }
 
 /// `kind:instance:handle` → 画面に出す `@handle@instance`。
@@ -216,20 +486,6 @@ class _CollectionsTab extends ConsumerWidget {
 
 Widget _message(BuildContext context, String text) => ListView(padding: const EdgeInsets.all(RasqSpacing.page), children: [Text(text, style: RasqTypography.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))]);
 
-class _TabBarDelegate extends SliverPersistentHeaderDelegate {
-  _TabBarDelegate(this.bar, this.color);
-  final TabBar bar;
-  final Color color;
-  @override
-  double get minExtent => bar.preferredSize.height;
-  @override
-  double get maxExtent => bar.preferredSize.height;
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => ColoredBox(color: color, child: bar);
-  @override
-  bool shouldRebuild(_TabBarDelegate old) => old.color != color;
-}
-
 class _Header extends ConsumerWidget {
   const _Header({required this.profile});
   final RasqPublicProfile profile;
@@ -241,26 +497,31 @@ class _Header extends ConsumerWidget {
     final p = profile;
     final muted = RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // アイコンはバナーの下に少しはみ出して見せるが、押せる範囲は Stack の中だけなので、Stack をアイコンの下まで広げる
+      // (D-878: 前はアイコンの下半分が押せず、全画面にならないことがあった)。
       Stack(clipBehavior: Clip.none, children: [
+        const SizedBox(height: 152, width: double.infinity),
         SizedBox(
           height: 120,
           width: double.infinity,
           child: p.bannerUrl == null
               ? ColoredBox(color: scheme.surfaceContainerHighest)
               : InkWell(
+                  key: const ValueKey('rasqPage.banner'),
                   onTap: () => context.openImage(p.bannerUrl!, title: p.displayName.isEmpty ? p.handle : p.displayName),
                   child: Image.network(webHtmlElementStrategy: rasqWebImageStrategy, p.bannerUrl.toString(), fit: BoxFit.cover, errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest)),
                 ),
         ),
         Positioned(
           left: RasqSpacing.page,
-          bottom: -32,
+          bottom: 0,
           child: DecoratedBox(
             // 縁の形もアイコンに合わせる(テーマの「角丸の枠」)。
             decoration: rounded
                 ? BoxDecoration(borderRadius: BorderRadius.circular(72 * 0.2 + 3), border: Border.all(color: scheme.surface, width: 3))
                 : BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scheme.surface, width: 3)),
             child: RasqAvatar(
+              key: const ValueKey('rasqPage.avatar'),
               imageUrl: p.avatarUrl,
               size: 72,
               rounded: rounded,
@@ -270,7 +531,7 @@ class _Header extends ConsumerWidget {
           ),
         ),
       ]),
-      const SizedBox(height: 40),
+      const SizedBox(height: 8),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -410,9 +671,14 @@ class RasqSnsTileChip extends ConsumerWidget {
   }
 }
 
-class _PostsTab extends ConsumerWidget {
-  const _PostsTab({required this.posts, required this.isMine, required this.onChanged, this.snsLinked = false, this.onOpenSnsPostsSettings});
+/// 投稿 / 返信 / 引用 / メディアのタブ (D-878)。RASQ の投稿と、つないでいる SNS アカウントの投稿(連動投稿)を混ぜて、
+/// SNS のユーザーページと同じ表示の設定(並べ替え・表示・指向性 / 刺激性・検索、D-514 / D-877)を掛ける。固定は投稿のタブの上に。
+class _RasqPostsTab extends ConsumerWidget {
+  const _RasqPostsTab({required this.filter, required this.posts, required this.entries, required this.query, required this.isMine, required this.onChanged, this.snsLinked = false, this.onOpenSnsPostsSettings});
+  final UserPostsFilter filter;
   final RasqPostList posts;
+  final List<RasqPageEntry> entries;
+  final ValueListenable<String> query;
   final bool isMine;
 
   /// ページに SNS アカウントのタイルが出ているか。
@@ -449,25 +715,27 @@ class _PostsTab extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final caption = RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant);
     final l10n = context.l10n;
-    final items = orderAccountPosts(posts);
     // 見ている人が、同じサーバーにアカウントを持っていれば、そのアカウントで SNS の投稿にリアクションなどができる (S-027)。
     final sessions = ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[];
-    // 固定された投稿の印。固定する / 外すは、投稿の … のメニュー (D-423。前は投稿の上の行のボタンだった)。
+    final view = watchUserTabView(ref, filter);
+    final base = view.limitsDirection || view.limitsStimulus || view.sort == UserTabSort.tendency ? ref.watch(tendencyProfileProvider).value : null;
+    final isPosts = filter == UserPostsFilter.posts;
+    // 固定された投稿の印。固定する / 外すは、投稿の … のメニュー (D-423)。
     Widget pinnedMark(RasqPin pin) => Padding(
           key: ValueKey('rasqPage.pinned.${pin.source}.${pin.ref}'),
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 6, RasqSpacing.page, 0),
           child: Row(children: [Icon(Icons.push_pin, size: 14, color: scheme.onSurfaceVariant), const SizedBox(width: 4), Text(l10n.profilePagePinned, style: caption)]),
         );
     Future<void> Function() toggle(RasqPin pin) => () => _togglePin(context, ref, pin);
-    return ListView(padding: const EdgeInsets.only(bottom: 96), children: [
-      if (isMine)
+    final intro = <Widget>[
+      if (isPosts && isMine)
         Padding(
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0),
           child: Text(rasqDetail(context, l10n.profilePagePostsNote(posts.limit, posts.posts.where((p) => p.rebroadedBy == null).length), l10n.profilePagePostsNoteDetail(posts.limit, posts.posts.where((p) => p.rebroadedBy == null).length)), key: const ValueKey('rasqPage.posts.note'), style: caption),
         ),
       // 自分のページで、SNS アカウントはつないであるのに、その投稿が 1 件も出ていない (D-316): トークンを預けていない
       // (か、取れていない)。「投稿が出ない」と見えるので、預ける画面への入口を出す。ほかの人が見るときは出さない。
-      if (isMine && snsLinked && posts.snsPosts.isEmpty)
+      if (isPosts && isMine && snsLinked && posts.snsPosts.isEmpty)
         Container(
           key: const ValueKey('rasqPage.posts.snsHint'),
           margin: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0),
@@ -488,24 +756,65 @@ class _PostsTab extends ConsumerWidget {
             ),
           ]),
         ),
-      if (items.isEmpty) Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: Text(l10n.profilePageNoPostsYet, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant))),
-      for (final e in items)
-        if (e.rasq != null) ...[
-          if (e.pinned) pinnedMark((source: 'rasq', ref: e.rasq!.id)),
-          RasqPostTileView(
-            post: e.rasq!,
-            onChanged: onChanged,
-            onOpen: () => context.push(Routes.rasqPost(e.rasq!.id)),
-            pinned: e.pinned,
-            // 固定できるのは、自分の投稿そのもの(リブロードとして出ている行は固定しない)。
-            onTogglePin: isMine && (e.pinned || (e.rasq!.rebroadedBy == null && !e.rasq!.isReply)) ? toggle((source: 'rasq', ref: e.rasq!.id)) : null,
-          ),
-        ] else ...[
-          if (e.pinned) pinnedMark(e.sns!.pin),
-          _SnsPostRow(key: ValueKey('rasqPage.sns.${e.sns!.pin.ref}'), post: e.sns!, sessions: sessions, menuPin: isMine ? (pinned: e.pinned, toggle: toggle(e.sns!.pin)) : null),
-          const Divider(),
-        ],
-    ]);
+    ];
+    void open(RasqPageEntry e) {
+      if (e.rasq != null) {
+        context.push(Routes.rasqPost(e.rasq!.id));
+        return;
+      }
+      final mine = sessionServing(sessions, e.sns!.kind, e.sns!.instance, preferKey: e.sns!.accountKey);
+      if (mine != null) {
+        context.pushPost(e.post);
+      } else if (e.post.url case final url?) {
+        launchUrl(url, mode: LaunchMode.externalApplication);
+      }
+    }
+
+    return ValueListenableBuilder<String>(
+      valueListenable: query,
+      builder: (context, q, _) {
+        // 固定は投稿のタブだけ、上に(絞るだけで並べ替えない)。残りはタブで分けてから、表示の設定を掛ける。
+        final pinnedEntries = isPosts ? [for (final e in entries) if (e.pinned) e] : const <RasqPageEntry>[];
+        final rest = [for (final e in entries) if (!(isPosts && e.pinned) && e.inTab(filter)) e];
+        final byPost = Map<Post, RasqPageEntry>.identity()..addAll({for (final e in [...pinnedEntries, ...rest]) e.post: e});
+        final shownPins = [for (final p in view.visiblePins(applyUserTabView([for (final e in pinnedEntries) e.post], view, query: q, base: base, sorted: false))) byPost[p]!];
+        final shown = [...shownPins, for (final p in applyUserTabView([for (final e in rest) e.post], view, query: q, base: base)) byPost[p]!];
+        final empty = pinnedEntries.isEmpty && rest.isEmpty;
+        return ListView(key: ValueKey('rasqPage.posts.${filter.name}'), padding: const EdgeInsets.only(bottom: 96), children: [
+          ...intro,
+          if (empty)
+            Padding(
+              padding: const EdgeInsets.all(RasqSpacing.page),
+              child: Text(switch (filter) { UserPostsFilter.posts => l10n.profilePageNoPostsYet, UserPostsFilter.media => l10n.profilePageNoMediaYet, _ => l10n.usersPostsEmpty }, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
+            )
+          else if (shown.isEmpty)
+            RasqEmptyView(key: const ValueKey('rasqPage.tabView.empty'), title: l10n.userPageViewEmptyTitle, hint: l10n.userPageViewEmptyHint),
+          for (final e in shown) ...[
+            if (isPosts && e.pinned) pinnedMark(e.rasq != null ? (source: 'rasq', ref: e.rasq!.id) : e.sns!.pin),
+            // ダイジェスト (D-514) = 小表示(D-156 のインラインフレーム)。
+            if (view.digest) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.xs),
+                child: InlinePostFrame(key: ValueKey('rasqPage.digest.${e.post.id}'), post: e.post, onTap: () => open(e)),
+              ),
+              const Divider(),
+            ] else if (e.rasq != null)
+              RasqPostTileView(
+                post: e.rasq!,
+                onChanged: onChanged,
+                onOpen: () => open(e),
+                pinned: isPosts && e.pinned,
+                // 固定できるのは、自分の投稿そのもの(リブロードとして出ている行は固定しない)。
+                onTogglePin: isMine && (e.pinned || (e.rasq!.rebroadedBy == null && !e.rasq!.isReply)) ? toggle((source: 'rasq', ref: e.rasq!.id)) : null,
+              )
+            else ...[
+              _SnsPostRow(key: ValueKey('rasqPage.sns.${filter.name}.${e.sns!.pin.ref}'), post: e.sns!, sessions: sessions, menuPin: isMine ? (pinned: e.pinned, toggle: toggle(e.sns!.pin)) : null),
+              const Divider(),
+            ],
+          ],
+        ]);
+      },
+    );
   }
 }
 
@@ -544,50 +853,6 @@ class _SnsPostRow extends ConsumerWidget {
               final url = p.url;
               if (url != null) launchUrl(url, mode: LaunchMode.externalApplication);
             },
-    );
-  }
-}
-
-class _MediaTab extends ConsumerWidget {
-  const _MediaTab({required this.posts});
-  final RasqPostList posts;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final central = ref.watch(centralBaseUrlProvider);
-    // 注釈つきの投稿のメディアは、ここには並べない(Web のページと同じ)。センシティブなものは伏せて出す。
-    final cells = [
-      for (final p in posts.posts)
-        if (p.cw.isEmpty && p.rebroadedBy == null)
-          for (var i = 0; i < p.images.length; i++) (post: p, index: i),
-    ];
-    if (cells.isEmpty) return _message(context, context.l10n.profilePageNoMediaYet);
-    return GridView.builder(
-      padding: const EdgeInsets.all(RasqSpacing.sm),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 160, mainAxisSpacing: 4, crossAxisSpacing: 4),
-      itemCount: cells.length,
-      itemBuilder: (_, n) {
-        final cell = cells[n];
-        final m = cell.post.images[cell.index];
-        final Widget face = switch (m.type) {
-          _ when m.sensitive => Container(color: scheme.surfaceContainerHighest, child: Icon(Icons.visibility_off_outlined, color: scheme.onSurfaceVariant)),
-          'image' => Image.network(webHtmlElementStrategy: rasqWebImageStrategy, m.url.toString(), fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink()),
-          'video' => Container(color: Colors.black, child: const Icon(Icons.play_circle_outline, color: Colors.white, size: 36)),
-          _ => Container(color: scheme.surfaceContainerHighest, child: Icon(Icons.audiotrack, color: scheme.onSurfaceVariant)),
-        };
-        // タップ = その投稿の全画面表示を、このメディアの位置で開く (D-277)。
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: ValueKey('rasqPage.media.${m.id}'),
-              onTap: () => context.openViewer(cell.post.toPost(central: central), cell.index),
-              child: face,
-            ),
-          ),
-        );
-      },
     );
   }
 }

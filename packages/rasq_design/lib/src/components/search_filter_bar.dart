@@ -25,9 +25,14 @@ class RasqFilterChipItem {
   final bool selected;
 
   /// Appends a `∨` and reports the anchor rect via [onAnchorTap].
+  ///
+  /// [onTap] と [onAnchorTap] を両方渡すと、押す場所で分かれる (rasq-client D-877): `∨` の部分 = [onAnchorTap](選ぶ)、
+  /// それ以外 = [onTap](前の選び方 / 出さない、の切り替えなど)。片方だけなら、どこを押してもそれ。
   final bool dropdown;
   final VoidCallback? onTap;
   final ValueChanged<Rect>? onAnchorTap;
+
+  bool get splitsChevron => dropdown && onTap != null && onAnchorTap != null;
 }
 
 /// スタジアム形(両端が丸い)フィルタチップ。展開タイルの中に**入れ子**で
@@ -51,7 +56,9 @@ class RasqFilterChip extends StatelessWidget {
           child: InkWell(
             customBorder: const StadiumBorder(),
             onTap: () {
-              if (item.onAnchorTap != null) {
+              if (item.splitsChevron) {
+                item.onTap!();
+              } else if (item.onAnchorTap != null) {
                 final box = ctx.findRenderObject() as RenderBox;
                 item.onAnchorTap!(box.localToGlobal(Offset.zero) & box.size);
               } else {
@@ -61,10 +68,25 @@ class RasqFilterChip extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 32, minWidth: RasqSizes.minTap),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.md, vertical: 6),
+                padding: EdgeInsets.only(left: RasqSpacing.md, right: item.splitsChevron ? 0 : RasqSpacing.md, top: 6, bottom: 6),
                 child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text(item.label, style: RasqTypography.count.copyWith(color: selected ? scheme.onPrimaryContainer : scheme.onSurface)),
-                  if (item.dropdown) Icon(Icons.keyboard_arrow_down, size: 16, color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant),
+                  if (item.splitsChevron)
+                    // `∨` だけを押す場所にする(チップの高さいっぱい、左右に少し広げる)。
+                    GestureDetector(
+                      key: const ValueKey('filterChip.chevron'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        final box = ctx.findRenderObject() as RenderBox;
+                        item.onAnchorTap!(box.localToGlobal(Offset.zero) & box.size);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 6, right: RasqSpacing.md),
+                        child: Icon(Icons.keyboard_arrow_down, size: 16, color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant),
+                      ),
+                    )
+                  else if (item.dropdown)
+                    Icon(Icons.keyboard_arrow_down, size: 16, color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant),
                 ]),
               ),
             ),

@@ -12,7 +12,7 @@ import '../../app/router.dart';
 import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../backend/rasq_collections_api.dart';
 import '../collections/rasq_list_picker.dart' show importRasqListToHomeWith;
-import '../media/exedit/exedit_rai.dart';
+import '../media/plusedit/plusedit_rai.dart';
 import '../lists/lists_screens.dart' show listsProvider, savedFeedsProvider;
 import '../trend/genre_topics.dart';
 import '../trend/tendency_profile.dart';
@@ -349,7 +349,7 @@ class RaiFunctionRunner {
         case 'exedit.select':
         case 'exedit.move':
         case 'exedit.trim':
-          return _exEdit(c);
+          return _plusEdit(c);
         case 'settings.get':
           return await _settingsGet(c);
         case 'settings.set':
@@ -410,12 +410,12 @@ class RaiFunctionRunner {
 
   /// ソート / 絞り込み (D-221): kind=home(既定)| search(keyword で検索)、keyword で本文を絞る、
   /// sort=new(既定)| reactions、limit(既定 5)。KV の 4% ぶんで打ち切る。
-  RaiFunctionResult _exEdit(RaiFunctionCall call) {
+  RaiFunctionResult _plusEdit(RaiFunctionCall call) {
     RaiFunctionResult result(String text, {bool ok = true, bool fetched = false}) =>
         RaiFunctionResult(name: call.name, text: text, ok: ok, fetched: fetched);
 
-    final editor = ref.read(exEditRaiEditorsProvider).current;
-    if (editor == null) return result(appL10n.raiFunctionsExEditUnavailable, ok: false);
+    final editor = ref.read(plusEditRaiEditorsProvider).current;
+    if (editor == null) return result(appL10n.raiFunctionsPlusEditUnavailable, ok: false);
     final project = editor.project;
     if (call.name == 'exedit.get') {
       final lines = [
@@ -436,21 +436,21 @@ class RaiFunctionRunner {
 
     if (call.name == 'exedit.seek') {
       final at = position('at_ms');
-      if (at == null || at > project.duration) return result(appL10n.raiFunctionsExEditInvalid, ok: false);
+      if (at == null || at > project.duration) return result(appL10n.raiFunctionsPlusEditInvalid, ok: false);
       editor.seek(at);
-      return result(appL10n.exEditOk);
+      return result(appL10n.plusEditOk);
     }
 
     final obj = project.byId(call.arg('id'));
-    if (obj == null) return result(appL10n.raiFunctionsExEditInvalid, ok: false);
+    if (obj == null) return result(appL10n.raiFunctionsPlusEditInvalid, ok: false);
     if (call.name == 'exedit.select') {
       editor.select(obj.id);
-      return result(appL10n.exEditOk);
+      return result(appL10n.plusEditOk);
     }
 
     final edge = call.arg('edge');
     final at = position('at_ms');
-    if (at == null) return result(appL10n.raiFunctionsExEditInvalid, ok: false);
+    if (at == null) return result(appL10n.raiFunctionsPlusEditInvalid, ok: false);
     final layer = int.tryParse(call.arg('layer'));
     final next = switch (call.name) {
       'exedit.move' when layer != null && layer > 0 && layer <= project.layerCount =>
@@ -463,9 +463,9 @@ class RaiFunctionRunner {
     final exact = call.name == 'exedit.move' || edge == 'start'
         ? changed?.start == at
         : changed?.end == at;
-    if (identical(next, project) || !exact) return result(appL10n.raiFunctionsExEditInvalid, ok: false);
+    if (identical(next, project) || !exact) return result(appL10n.raiFunctionsPlusEditInvalid, ok: false);
     editor.update(next);
-    return result(appL10n.exEditOk);
+    return result(appL10n.plusEditOk);
   }
 
   Future<RaiFunctionResult> _postsFetch(RaiFunctionCall c) async {

@@ -145,9 +145,9 @@ class DemoActions {
             result: (null as ThirdColumnEntry?,),
           );
         }
-      case DemoOperation.exEditTools:
+      case DemoOperation.plusEditTools:
         _press(page, 'exedit.genre.object');
-      case DemoOperation.exEditShape:
+      case DemoOperation.plusEditShape:
         _press(page, 'exedit.addShape');
       case DemoOperation.press ||
           DemoOperation.choose ||

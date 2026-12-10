@@ -1199,182 +1199,6 @@
   "emailLinkCodeLabel": "Code (works in place of the short code from the email)",
   "emailLinkCopy": "Copy code",
   "emailLinkCopied": "Code copied",
-  "exEditTitle": "ExEdit",
-  "exEditExport": "Export",
-  "exEditOpenFailed": "Couldn't open the video",
-  "exEditNeedVideo": "At least one video object is needed",
-  "exEditExportFailed": "Export failed: {error}",
-  "@exEditExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "exEditPlay": "Play / pause",
-  "exEditAddVideo": "Add video",
-  "exEditAddAudio": "Add audio",
-  "exEditAddFilter": "Add filter",
-  "exEditFilter": "Color correction",
-  "exEditSceneBlur": "Scene blur",
-  "exEditBlurOff": "None",
-  "exEditZoomIn": "Zoom in",
-  "exEditZoomOut": "Zoom out",
-  "exEditLayer": "Layer {n}",
-  "@exEditLayer": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditSplitAudio": "Split audio",
-  "exEditDelete": "Delete object",
-  "exEditLength": "Length (s)",
-  "exEditSourceIn": "Source in (s)",
-  "exEditOpacity": "Opacity",
-  "exEditScale": "Scale",
-  "exEditX": "X",
-  "exEditY": "Y",
-  "exEditChromaKey": "Chroma key (remove green)",
-  "exEditVolume": "Volume",
-  "exEditBrightness": "Brightness",
-  "exEditContrast": "Contrast",
-  "exEditSaturation": "Saturation",
-  "exEditSpeed": "Speed",
-  "exEditAddShape": "Add shape",
-  "exEditAddGroup": "Add group",
-  "exEditShape": "Shape",
-  "exEditGroup": "Group",
-  "exEditGroupLayers": "Layers affected",
-  "exEditEffects": "Effects",
-  "exEditAddEffect": "Add effect",
-  "exEditAnimate": "Animate (start → end)",
-  "exEditEnd": "End",
-  "exEditCurve": "Curve",
-  "exEditCurveLinear": "Linear",
-  "exEditCurveAccel": "Accelerate",
-  "exEditCurveDecel": "Decelerate",
-  "exEditCurveEaseIn": "Ease in",
-  "exEditCurveEaseOut": "Ease out",
-  "exEditCurveEaseInOut": "Ease in-out",
-  "exEditFps": "Export fps",
-  "exEditTooLong": "Exports with effects are limited to 5 minutes",
-  "exEditOpenFromEditor": "Edit in ExEdit",
-  "exEditObjectPanel": "Object",
-  "exEditCancel": "Cancel",
-  "exEditOk": "OK",
-  "exEditEffectsOrder": "Applied from top to bottom",
-  "exEditMoveUp": "Move up",
-  "exEditMoveDown": "Move down",
-  "exEditGenreMedia": "Media",
-  "exEditGenreObject": "Objects",
-  "exEditGenreScene": "Scene",
-  "exEditGenreView": "View",
-  "exEditEffectSearchHint": "Search effects",
-  "exEditEffectAll": "All",
-  "exEditEffectKindTransform": "Transform",
-  "exEditEffectKindPixel": "Visual effect",
-  "exEditEffectKindShape": "Shape",
-  "exEditEffectKindPlugin": "Plugins",
-  "exEditEffectNone": "No matches",
-  "exEditValue": "Value",
-  "exEditStart": "Start",
-  "exEditSegmentShort": "Part {n}",
-  "@exEditSegmentShort": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditSegment": "Part {n} of {count} ({from}% – {to}%)",
-  "@exEditSegment": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      },
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditFrom": "From",
-  "exEditTo": "To",
-  "exEditBoundary": "Split point (%)",
-  "exEditAddMid": "Add a midpoint",
-  "exEditSplitSegment": "Split this part in half",
-  "exEditRemoveMid": "Remove the midpoint at the end of this part",
-  "exEditCurveSearchHint": "Search curves",
-  "exEditPointAdd": "Add a control point (at playhead)",
-  "exEditPointRemove": "Remove the control point (at playhead)",
-  "exEditCopy": "Copy",
-  "exEditDuplicate": "Duplicate",
-  "exEditPaste": "Paste",
-  "exEditKindVideo": "Video",
-  "exEditKindAudio": "Audio",
-  "exEditKindFilter": "Filter",
-  "exEditKindShape": "Shape",
-  "exEditKindImage": "Image",
-  "exEditKindSequence": "Editor overlay",
-  "exEditRotation": "Rotation (deg)",
-  "exEditKindPaint": "Paint",
-  "exEditKindText": "Text",
-  "exEditBackToEditor": "Back to the editor",
-  "exEditAddPreset": "Text & stickers",
-  "exEditPresetPlace": "Place in ExEdit",
-  "exEditKindGroup": "Group control",
-  "exEditObjectTitle": "{name} ({kind})",
-  "@exEditObjectTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "kind": {
-        "type": "String"
-      }
-    }
-  },
-  "exEditRegion": "Part {n}/{count}",
-  "@exEditRegion": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditRegionPrev": "Previous part",
-  "exEditRegionNext": "Next part",
-  "exEditTransition": "Transition",
-  "exEditTransitionPick": "Choose a transition",
-  "exEditNoTransition": "No change",
-  "exEditNoTransitionDesc": "Keeps the same value",
-  "exEditCurveDescLinear": "Changes at a constant speed",
-  "exEditCurveDescAccel": "Speeds up as it goes",
-  "exEditCurveDescDecel": "Slows down as it goes",
-  "exEditCurveDescEaseIn": "Starts slow, ends fast",
-  "exEditCurveDescEaseOut": "Starts fast, settles slowly",
-  "exEditCurveDescEaseInOut": "Starts and ends slowly",
-  "exEditMore": "More",
-  "exEditRemove": "Delete",
-  "exEditSpeedAnimatedNoAudio": "While the speed changes, this object's audio isn't exported",
-  "exEditTypedRange": "Typed values up to ±{limit}",
-  "@exEditTypedRange": {
-    "placeholders": {
-      "limit": {
-        "type": "String"
-      }
-    }
-  },
   "guestBundleTitle": "Bundle on this device",
   "guestBundleDefaultName": "Bundle on this device",
   "guestBundleLocalBadge": "This device only",
@@ -3277,7 +3101,7 @@
   "pluginsMediaLayerNote": "Note",
   "pluginsMediaLayerSticker": "Sticker / image",
   "pluginsMediaLayerFilter": "Filter",
-  "pluginsMediaLayerOverlay": "ExEdit overlay",
+  "pluginsMediaLayerOverlay": "PlusEdit overlay",
   "pluginsMediaLayerHidden": "Hidden (not included in the export)",
   "pluginsMediaLayerHide": "Hide",
   "pluginsMediaLayerShow": "Show",
@@ -3377,6 +3201,182 @@
   "pluginsPaintNibMili": "Fineliner",
   "pluginsPaintNibKabura": "Kabura pen",
   "pluginsPaintNibBrush": "Brush nib",
+  "plusEditTitle": "PlusEdit",
+  "plusEditExport": "Export",
+  "plusEditOpenFailed": "Couldn't open the video",
+  "plusEditNeedVideo": "At least one video object is needed",
+  "plusEditExportFailed": "Export failed: {error}",
+  "@plusEditExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "plusEditPlay": "Play / pause",
+  "plusEditAddVideo": "Add video",
+  "plusEditAddAudio": "Add audio",
+  "plusEditAddFilter": "Add filter",
+  "plusEditFilter": "Color correction",
+  "plusEditSceneBlur": "Scene blur",
+  "plusEditBlurOff": "None",
+  "plusEditZoomIn": "Zoom in",
+  "plusEditZoomOut": "Zoom out",
+  "plusEditLayer": "Layer {n}",
+  "@plusEditLayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditSplitAudio": "Split audio",
+  "plusEditDelete": "Delete object",
+  "plusEditLength": "Length (s)",
+  "plusEditSourceIn": "Source in (s)",
+  "plusEditOpacity": "Opacity",
+  "plusEditScale": "Scale",
+  "plusEditX": "X",
+  "plusEditY": "Y",
+  "plusEditChromaKey": "Chroma key (remove green)",
+  "plusEditVolume": "Volume",
+  "plusEditBrightness": "Brightness",
+  "plusEditContrast": "Contrast",
+  "plusEditSaturation": "Saturation",
+  "plusEditSpeed": "Speed",
+  "plusEditAddShape": "Add shape",
+  "plusEditAddGroup": "Add group",
+  "plusEditShape": "Shape",
+  "plusEditGroup": "Group",
+  "plusEditGroupLayers": "Layers affected",
+  "plusEditEffects": "Effects",
+  "plusEditAddEffect": "Add effect",
+  "plusEditAnimate": "Animate (start → end)",
+  "plusEditEnd": "End",
+  "plusEditCurve": "Curve",
+  "plusEditCurveLinear": "Linear",
+  "plusEditCurveAccel": "Accelerate",
+  "plusEditCurveDecel": "Decelerate",
+  "plusEditCurveEaseIn": "Ease in",
+  "plusEditCurveEaseOut": "Ease out",
+  "plusEditCurveEaseInOut": "Ease in-out",
+  "plusEditFps": "Export fps",
+  "plusEditTooLong": "Exports with effects are limited to 5 minutes",
+  "plusEditOpenFromEditor": "Edit in PlusEdit",
+  "plusEditObjectPanel": "Object",
+  "plusEditCancel": "Cancel",
+  "plusEditOk": "OK",
+  "plusEditEffectsOrder": "Applied from top to bottom",
+  "plusEditMoveUp": "Move up",
+  "plusEditMoveDown": "Move down",
+  "plusEditGenreMedia": "Media",
+  "plusEditGenreObject": "Objects",
+  "plusEditGenreScene": "Scene",
+  "plusEditGenreView": "View",
+  "plusEditEffectSearchHint": "Search effects",
+  "plusEditEffectAll": "All",
+  "plusEditEffectKindTransform": "Transform",
+  "plusEditEffectKindPixel": "Visual effect",
+  "plusEditEffectKindShape": "Shape",
+  "plusEditEffectKindPlugin": "Plugins",
+  "plusEditEffectNone": "No matches",
+  "plusEditValue": "Value",
+  "plusEditStart": "Start",
+  "plusEditSegmentShort": "Part {n}",
+  "@plusEditSegmentShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditSegment": "Part {n} of {count} ({from}% – {to}%)",
+  "@plusEditSegment": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditFrom": "From",
+  "plusEditTo": "To",
+  "plusEditBoundary": "Split point (%)",
+  "plusEditAddMid": "Add a midpoint",
+  "plusEditSplitSegment": "Split this part in half",
+  "plusEditRemoveMid": "Remove the midpoint at the end of this part",
+  "plusEditCurveSearchHint": "Search curves",
+  "plusEditPointAdd": "Add a control point (at playhead)",
+  "plusEditPointRemove": "Remove the control point (at playhead)",
+  "plusEditCopy": "Copy",
+  "plusEditDuplicate": "Duplicate",
+  "plusEditPaste": "Paste",
+  "plusEditKindVideo": "Video",
+  "plusEditKindAudio": "Audio",
+  "plusEditKindFilter": "Filter",
+  "plusEditKindShape": "Shape",
+  "plusEditKindImage": "Image",
+  "plusEditKindSequence": "Editor overlay",
+  "plusEditRotation": "Rotation (deg)",
+  "plusEditKindPaint": "Paint",
+  "plusEditKindText": "Text",
+  "plusEditBackToEditor": "Back to the editor",
+  "plusEditAddPreset": "Text & stickers",
+  "plusEditPresetPlace": "Place in PlusEdit",
+  "plusEditKindGroup": "Group control",
+  "plusEditObjectTitle": "{name} ({kind})",
+  "@plusEditObjectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "plusEditRegion": "Part {n}/{count}",
+  "@plusEditRegion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditRegionPrev": "Previous part",
+  "plusEditRegionNext": "Next part",
+  "plusEditTransition": "Transition",
+  "plusEditTransitionPick": "Choose a transition",
+  "plusEditNoTransition": "No change",
+  "plusEditNoTransitionDesc": "Keeps the same value",
+  "plusEditCurveDescLinear": "Changes at a constant speed",
+  "plusEditCurveDescAccel": "Speeds up as it goes",
+  "plusEditCurveDescDecel": "Slows down as it goes",
+  "plusEditCurveDescEaseIn": "Starts slow, ends fast",
+  "plusEditCurveDescEaseOut": "Starts fast, settles slowly",
+  "plusEditCurveDescEaseInOut": "Starts and ends slowly",
+  "plusEditMore": "More",
+  "plusEditRemove": "Delete",
+  "plusEditSpeedAnimatedNoAudio": "While the speed changes, this object's audio isn't exported",
+  "plusEditTypedRange": "Typed values up to ±{limit}",
+  "@plusEditTypedRange": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "postShareExtUses": "{name} is on {service}.",
   "postShareExtQuote": "\"{body}\"",
   "postShareExtTitle": "Share to other apps",
@@ -3760,6 +3760,10 @@
   "profilePageHiddenFollowingMisskey": "On Misskey, you can make your following list private.",
   "profilePageHiddenFollowersMisskey": "On Misskey, you can make your followers list private.",
   "profilePageHiddenFollowSettings": "Go to settings",
+  "profilePageMenuSendLink": "Send link",
+  "profilePageMenuSendDm": "Send by DM",
+  "profilePageMenuSendCompose": "Put in a post",
+  "profilePageMenuLinkCopied": "Link copied",
   "profilePostLoginToUse": "Log in to your RASQ account to use this",
   "profilePostLoginToReply": "Log in to your RASQ account to reply",
   "profilePostLoginToRebroad": "Log in to your RASQ account to Rebroad",
@@ -4123,8 +4127,8 @@
   "raiFunctionsHeadWeb": "Web \"{query}\"",
   "raiFunctionsNotAutomatableMark": "(can't be automated)",
   "raiFunctionsHeadActions": "Actions",
-  "raiFunctionsExEditUnavailable": "Open the ExEdit editor first",
-  "raiFunctionsExEditInvalid": "The object, time or layer is invalid for this operation",
+  "raiFunctionsPlusEditUnavailable": "Open the PlusEdit editor first",
+  "raiFunctionsPlusEditInvalid": "The object, time or layer is invalid for this operation",
   "raiModelsTitle": "Models",
   "raiModelsClose": "Close",
   "raiModelsRamUnknown": "RAM: unknown",
@@ -4575,6 +4579,8 @@
   "settingsHomeTargetAccount": "Account to configure",
   "settingsHomeMissingSnsPage": "The SNS plugin doesn't provide the settings page \"{area}\"",
   "settingsHomeSecurityKeywords": "email,mail,email address,email settings,verify email,password,confirmation code,two-step,2fa,sign in,security,delete account",
+  "settingsHomeUltraLowRestartTitle": "Applies from the next launch",
+  "settingsHomeUltraLowRestartMessage": "Close and reopen the app to switch ultra-low-resource mode.",
   "settingsInvitesTitle": "Invite codes",
   "settingsInvitesEntrySubtitle": "Issue codes that invite people to RASQ",
   "settingsInvitesCaption": "People you give a code to can enter it when creating their RASQ account to move on to review. A code is shown only when you issue it, so copy it and pass it on right away",
@@ -5108,6 +5114,9 @@
   "settingsPagesTileLinksPreview": "Tap a link preview (OGP)",
   "settingsPagesTileLinksAppFirst": "Prefer the app",
   "settingsPagesTileLinksWebFirst": "Prefer the web browser",
+  "settingsPagesAppearanceMotionUltraLowTitle": "Ultra-low-resource mode",
+  "settingsPagesAppearanceMotionUltraLowSubtitle": "Single column, and heavy features such as RAi, PlusEdit and on-device models are turned off (from the next launch)",
+  "settingsPagesAppearanceMotionUltraLowDetail": "The same trimming as the ultra-low-resource web build (RASQ_ULTRA_LOW_RESOURCE), selectable in the phone / tablet app. Single column, up to 60 posts per timeline, an 8 MiB / 48-image cache, no RAi, PlusEdit, Swing creation or plugin auto-update, and no on-device models (RAi LLM, embeddings, NSFW check). Low-resource mode stays on. Read at launch, so the change applies from the next launch",
   "settingsSearchCdnTitle": "Cache network",
   "settingsSearchCdnCaption": "Read search and trends from a CDN (cache network). If the CDN offers media search, you can also search by image, audio or video from the + in the search box. Who searched is never sent to the CDN.",
   "settingsSearchCdnUrl": "CDN URL",
@@ -6083,10 +6092,10 @@
   "storeCatalogTimelineDescription": "Slot `tl`. Takes the base timeline (Home) and shows a custom tab sorted by the Unicode code points of the text in ascending order.",
   "storeCatalogFeatureTimelineSort": "Timeline (tl.sort)",
   "storeCatalogPostShareName": "Share templates",
-  "storeCatalogExEditName": "ExE samples",
-  "storeCatalogExEditSummary": "ExEdit effect samples: transitions, 3D rotate, edge detect, noise, fan",
-  "storeCatalogExEditDescription": "Samples of effects to place under objects and groups in the ExEdit video mode. Transitions (linear, accelerate, easing, bounce, elastic) animate parameters, 3D rotate transforms, edge detect and noise are screen effects (built-in shaders), and fan is a shape object. It also includes a noise that processes frames in wasm (path B).",
-  "storeCatalogFeatureExEdit": "ExEdit effects",
+  "storeCatalogPlusEditName": "ExE samples",
+  "storeCatalogPlusEditSummary": "PlusEdit effect samples: transitions, 3D rotate, edge detect, noise, fan",
+  "storeCatalogPlusEditDescription": "Samples of effects to place under objects and groups in the PlusEdit video mode. Transitions (linear, accelerate, easing, bounce, elastic) animate parameters, 3D rotate transforms, edge detect and noise are screen effects (built-in shaders), and fan is a shape object. It also includes a noise that processes frames in wasm (path B).",
+  "storeCatalogFeaturePlusEdit": "PlusEdit effects",
   "storeCatalogPostShareSummary": "Formats a post with a template (link / quote / mention the author) from the share FOW and sends it to the composer.",
   "storeCatalogPostShareDescription": "Slot `post.share`. Appears automatically in the \"Plugins\" section of a post's share FOW; tapping it opens an inline FOW to pick the wording and pass it to the composer / copy / browser / ASTell.",
   "storeCatalogFeaturePostShare": "Post sharing (post.share)",
@@ -6526,6 +6535,17 @@
   "userPageViewCount": "{total, plural, =1{{shown} of 1} other{{shown} of {total}}}",
   "userPageViewEmptyTitle": "No posts match",
   "userPageViewEmptyHint": "Tap the tab again to change or reset the view settings",
+  "userPageViewShowPinnedCount": "Pinned {count}",
+  "userPageViewShowMediaCount": "Media {count}",
+  "userPageViewPinsTitle": "Pinned posts",
+  "userPageViewPinsCount": "How many",
+  "userPageViewPinsWhich": "Which ones",
+  "userPageViewPinsReadable": "Readable ones only",
+  "userPageViewPinsReadableHint": "Hides ownership proofs such as Keybase, keys and signatures, and code-like text",
+  "userPageViewPinsPlain": "Unrestricted ones only",
+  "userPageViewPinsPlainHint": "Hides posts with a content warning, sensitive media or limited visibility",
+  "userPageViewMediaTitle": "Filter by media",
+  "userPageViewMediaHint": "Pick any number. Only posts with the chosen kinds of media are shown",
   "usersMenuShareExternal": "Share to other apps",
   "usersImageViewerBack": "Back",
   "usersFollowRequestsTabRelevance": "Relevance",

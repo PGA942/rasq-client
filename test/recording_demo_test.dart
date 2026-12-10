@@ -90,7 +90,7 @@ void main() {
             container.read(thirdColumnProvider)?.location,
             startsWith('/home/user/'),
           );
-        } else if (operation == DemoOperation.exEditShape) {
+        } else if (operation == DemoOperation.plusEditShape) {
           await tester.tap(chip);
           await tester.pump();
           expect(find.text(cue.label), findsOneWidget);

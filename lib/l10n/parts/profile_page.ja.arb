@@ -116,5 +116,13 @@
   "profilePageHiddenFollowersMisskey": "Misskey ではフォロワーリストを非公開にすることができます。",
   "@profilePageHiddenFollowersMisskey": {"description": "太字の下の説明(D-791)"},
   "profilePageHiddenFollowSettings": "設定へ移動",
-  "@profilePageHiddenFollowSettings": {"description": "SNS のアカウントの設定(公開範囲)へ(D-791)"}
+  "@profilePageHiddenFollowSettings": {"description": "SNS のアカウントの設定(公開範囲)へ(D-791)"},
+  "profilePageMenuSendLink": "リンクを送る",
+  "@profilePageMenuSendLink": {"description": "RASQ アカウントページの「…」のメニュー: リンクのコピー / DM / 投稿 / ブラウザを選ぶ"},
+  "profilePageMenuSendDm": "DM で送る",
+  "@profilePageMenuSendDm": {"description": "「リンクを送る」の中: DM のルームを選んでリンクを送る"},
+  "profilePageMenuSendCompose": "投稿に貼る",
+  "@profilePageMenuSendCompose": {"description": "「リンクを送る」の中: リンクを入れた投稿のコンポーザーを開く"},
+  "profilePageMenuLinkCopied": "リンクをコピーしました",
+  "@profilePageMenuLinkCopied": {"description": "RASQ アカウントページのリンクをコピーしたときの知らせ"}
 }

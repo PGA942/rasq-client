@@ -4300,356 +4300,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emailLinkCopied => '已复制代码';
 
   @override
-  String get exEditTitle => 'ExEdit';
-
-  @override
-  String get exEditExport => '导出';
-
-  @override
-  String get exEditOpenFailed => '无法打开视频';
-
-  @override
-  String get exEditNeedVideo => '至少需要一个视频对象';
-
-  @override
-  String exEditExportFailed(String error) {
-    return '导出失败:$error';
-  }
-
-  @override
-  String get exEditPlay => '播放 / 暂停';
-
-  @override
-  String get exEditAddVideo => '添加视频';
-
-  @override
-  String get exEditAddAudio => '添加音频';
-
-  @override
-  String get exEditAddFilter => '添加滤镜';
-
-  @override
-  String get exEditFilter => '色彩校正';
-
-  @override
-  String get exEditSceneBlur => '整体模糊';
-
-  @override
-  String get exEditBlurOff => '无';
-
-  @override
-  String get exEditZoomIn => '放大时间轴';
-
-  @override
-  String get exEditZoomOut => '缩小时间轴';
-
-  @override
-  String exEditLayer(int n) {
-    return '图层$n';
-  }
-
-  @override
-  String get exEditSplitAudio => '分离音频';
-
-  @override
-  String get exEditDelete => '删除对象';
-
-  @override
-  String get exEditLength => '长度(秒)';
-
-  @override
-  String get exEditSourceIn => '素材起点(秒)';
-
-  @override
-  String get exEditOpacity => '不透明度';
-
-  @override
-  String get exEditScale => '缩放';
-
-  @override
-  String get exEditX => 'X 坐标';
-
-  @override
-  String get exEditY => 'Y 坐标';
-
-  @override
-  String get exEditChromaKey => '色键(去除绿色)';
-
-  @override
-  String get exEditVolume => '音量';
-
-  @override
-  String get exEditBrightness => '亮度';
-
-  @override
-  String get exEditContrast => '对比度';
-
-  @override
-  String get exEditSaturation => '饱和度';
-
-  @override
-  String get exEditSpeed => '播放速度';
-
-  @override
-  String get exEditAddShape => '添加图形';
-
-  @override
-  String get exEditAddGroup => '添加组';
-
-  @override
-  String get exEditShape => '图形';
-
-  @override
-  String get exEditGroup => '组';
-
-  @override
-  String get exEditGroupLayers => '作用的图层数';
-
-  @override
-  String get exEditEffects => '效果';
-
-  @override
-  String get exEditAddEffect => '添加效果';
-
-  @override
-  String get exEditAnimate => '变化(开始 → 结束)';
-
-  @override
-  String get exEditEnd => '结束';
-
-  @override
-  String get exEditCurve => '变化方式';
-
-  @override
-  String get exEditCurveLinear => '直线';
-
-  @override
-  String get exEditCurveAccel => '加速';
-
-  @override
-  String get exEditCurveDecel => '减速';
-
-  @override
-  String get exEditCurveEaseIn => '缓入';
-
-  @override
-  String get exEditCurveEaseOut => '缓出';
-
-  @override
-  String get exEditCurveEaseInOut => '缓入缓出';
-
-  @override
-  String get exEditFps => '导出帧率';
-
-  @override
-  String get exEditTooLong => '带效果导出最长 5 分钟';
-
-  @override
-  String get exEditOpenFromEditor => '在 ExEdit 中编辑';
-
-  @override
-  String get exEditObjectPanel => '对象';
-
-  @override
-  String get exEditCancel => '取消';
-
-  @override
-  String get exEditOk => '确定';
-
-  @override
-  String get exEditEffectsOrder => '从上到下依次应用';
-
-  @override
-  String get exEditMoveUp => '上移';
-
-  @override
-  String get exEditMoveDown => '下移';
-
-  @override
-  String get exEditGenreMedia => '素材';
-
-  @override
-  String get exEditGenreObject => '对象';
-
-  @override
-  String get exEditGenreScene => '画面';
-
-  @override
-  String get exEditGenreView => '显示';
-
-  @override
-  String get exEditEffectSearchHint => '搜索效果';
-
-  @override
-  String get exEditEffectAll => '全部';
-
-  @override
-  String get exEditEffectKindTransform => '变形';
-
-  @override
-  String get exEditEffectKindPixel => '画面效果';
-
-  @override
-  String get exEditEffectKindShape => '图形';
-
-  @override
-  String get exEditEffectKindPlugin => '插件';
-
-  @override
-  String get exEditEffectNone => '未找到';
-
-  @override
-  String get exEditValue => '值';
-
-  @override
-  String get exEditStart => '开始';
-
-  @override
-  String exEditSegmentShort(int n) {
-    return '区间 $n';
-  }
-
-  @override
-  String exEditSegment(int n, int count, int from, int to) {
-    return '区间 $n / $count($from% 〜 $to%)';
-  }
-
-  @override
-  String get exEditFrom => '起始值';
-
-  @override
-  String get exEditTo => '结束值';
-
-  @override
-  String get exEditBoundary => '分界位置(%)';
-
-  @override
-  String get exEditAddMid => '添加中间点';
-
-  @override
-  String get exEditSplitSegment => '将此区间一分为二';
-
-  @override
-  String get exEditRemoveMid => '删除此区间末尾的中间点';
-
-  @override
-  String get exEditCurveSearchHint => '搜索变化方式';
-
-  @override
-  String get exEditPointAdd => '添加控制点(播放位置)';
-
-  @override
-  String get exEditPointRemove => '删除控制点(播放位置)';
-
-  @override
-  String get exEditCopy => '复制';
-
-  @override
-  String get exEditDuplicate => '创建副本';
-
-  @override
-  String get exEditPaste => '粘贴';
-
-  @override
-  String get exEditKindVideo => '视频';
-
-  @override
-  String get exEditKindAudio => '音频';
-
-  @override
-  String get exEditKindFilter => '滤镜';
-
-  @override
-  String get exEditKindShape => '图形';
-
-  @override
-  String get exEditKindImage => '图片';
-
-  @override
-  String get exEditKindSequence => '普通编辑的叠加';
-
-  @override
-  String get exEditRotation => '方向（度）';
-
-  @override
-  String get exEditKindPaint => '绘画';
-
-  @override
-  String get exEditKindText => '文字';
-
-  @override
-  String get exEditBackToEditor => '返回普通编辑';
-
-  @override
-  String get exEditAddPreset => '文字·贴纸';
-
-  @override
-  String get exEditPresetPlace => '放到 ExEdit';
-
-  @override
-  String get exEditKindGroup => '组控制';
-
-  @override
-  String exEditObjectTitle(String name, String kind) {
-    return '$name($kind)';
-  }
-
-  @override
-  String exEditRegion(int n, int count) {
-    return '区间 $n/$count';
-  }
-
-  @override
-  String get exEditRegionPrev => '上一区间';
-
-  @override
-  String get exEditRegionNext => '下一区间';
-
-  @override
-  String get exEditTransition => '过渡';
-
-  @override
-  String get exEditTransitionPick => '选择过渡';
-
-  @override
-  String get exEditNoTransition => '不变化';
-
-  @override
-  String get exEditNoTransitionDesc => '始终保持同一个值';
-
-  @override
-  String get exEditCurveDescLinear => '以恒定速度变化';
-
-  @override
-  String get exEditCurveDescAccel => '逐渐加快变化';
-
-  @override
-  String get exEditCurveDescDecel => '逐渐放慢变化';
-
-  @override
-  String get exEditCurveDescEaseIn => '慢慢开始,最后变快';
-
-  @override
-  String get exEditCurveDescEaseOut => '快速开始,慢慢停下';
-
-  @override
-  String get exEditCurveDescEaseInOut => '慢慢开始,慢慢停下';
-
-  @override
-  String get exEditMore => '更多';
-
-  @override
-  String get exEditRemove => '删除';
-
-  @override
-  String get exEditSpeedAnimatedNoAudio => '速度变化期间,不导出此对象的声音';
-
-  @override
-  String exEditTypedRange(String limit) {
-    return '手动输入可达 ±$limit';
-  }
-
-  @override
   String get guestBundleTitle => 'この端末のバンドル';
 
   @override
@@ -11228,7 +10878,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginsMediaLayerFilter => '滤镜';
 
   @override
-  String get pluginsMediaLayerOverlay => 'ExEdit 叠加';
+  String get pluginsMediaLayerOverlay => 'PlusEdit 叠加';
 
   @override
   String get pluginsMediaLayerHidden => '已隐藏（不会导出）';
@@ -11570,6 +11220,356 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginsPaintNibBrush => '毛笔笔尖';
+
+  @override
+  String get plusEditTitle => 'PlusEdit';
+
+  @override
+  String get plusEditExport => '导出';
+
+  @override
+  String get plusEditOpenFailed => '无法打开视频';
+
+  @override
+  String get plusEditNeedVideo => '至少需要一个视频对象';
+
+  @override
+  String plusEditExportFailed(String error) {
+    return '导出失败:$error';
+  }
+
+  @override
+  String get plusEditPlay => '播放 / 暂停';
+
+  @override
+  String get plusEditAddVideo => '添加视频';
+
+  @override
+  String get plusEditAddAudio => '添加音频';
+
+  @override
+  String get plusEditAddFilter => '添加滤镜';
+
+  @override
+  String get plusEditFilter => '色彩校正';
+
+  @override
+  String get plusEditSceneBlur => '整体模糊';
+
+  @override
+  String get plusEditBlurOff => '无';
+
+  @override
+  String get plusEditZoomIn => '放大时间轴';
+
+  @override
+  String get plusEditZoomOut => '缩小时间轴';
+
+  @override
+  String plusEditLayer(int n) {
+    return '图层$n';
+  }
+
+  @override
+  String get plusEditSplitAudio => '分离音频';
+
+  @override
+  String get plusEditDelete => '删除对象';
+
+  @override
+  String get plusEditLength => '长度(秒)';
+
+  @override
+  String get plusEditSourceIn => '素材起点(秒)';
+
+  @override
+  String get plusEditOpacity => '不透明度';
+
+  @override
+  String get plusEditScale => '缩放';
+
+  @override
+  String get plusEditX => 'X 坐标';
+
+  @override
+  String get plusEditY => 'Y 坐标';
+
+  @override
+  String get plusEditChromaKey => '色键(去除绿色)';
+
+  @override
+  String get plusEditVolume => '音量';
+
+  @override
+  String get plusEditBrightness => '亮度';
+
+  @override
+  String get plusEditContrast => '对比度';
+
+  @override
+  String get plusEditSaturation => '饱和度';
+
+  @override
+  String get plusEditSpeed => '播放速度';
+
+  @override
+  String get plusEditAddShape => '添加图形';
+
+  @override
+  String get plusEditAddGroup => '添加组';
+
+  @override
+  String get plusEditShape => '图形';
+
+  @override
+  String get plusEditGroup => '组';
+
+  @override
+  String get plusEditGroupLayers => '作用的图层数';
+
+  @override
+  String get plusEditEffects => '效果';
+
+  @override
+  String get plusEditAddEffect => '添加效果';
+
+  @override
+  String get plusEditAnimate => '变化(开始 → 结束)';
+
+  @override
+  String get plusEditEnd => '结束';
+
+  @override
+  String get plusEditCurve => '变化方式';
+
+  @override
+  String get plusEditCurveLinear => '直线';
+
+  @override
+  String get plusEditCurveAccel => '加速';
+
+  @override
+  String get plusEditCurveDecel => '减速';
+
+  @override
+  String get plusEditCurveEaseIn => '缓入';
+
+  @override
+  String get plusEditCurveEaseOut => '缓出';
+
+  @override
+  String get plusEditCurveEaseInOut => '缓入缓出';
+
+  @override
+  String get plusEditFps => '导出帧率';
+
+  @override
+  String get plusEditTooLong => '带效果导出最长 5 分钟';
+
+  @override
+  String get plusEditOpenFromEditor => '在 PlusEdit 中编辑';
+
+  @override
+  String get plusEditObjectPanel => '对象';
+
+  @override
+  String get plusEditCancel => '取消';
+
+  @override
+  String get plusEditOk => '确定';
+
+  @override
+  String get plusEditEffectsOrder => '从上到下依次应用';
+
+  @override
+  String get plusEditMoveUp => '上移';
+
+  @override
+  String get plusEditMoveDown => '下移';
+
+  @override
+  String get plusEditGenreMedia => '素材';
+
+  @override
+  String get plusEditGenreObject => '对象';
+
+  @override
+  String get plusEditGenreScene => '画面';
+
+  @override
+  String get plusEditGenreView => '显示';
+
+  @override
+  String get plusEditEffectSearchHint => '搜索效果';
+
+  @override
+  String get plusEditEffectAll => '全部';
+
+  @override
+  String get plusEditEffectKindTransform => '变形';
+
+  @override
+  String get plusEditEffectKindPixel => '画面效果';
+
+  @override
+  String get plusEditEffectKindShape => '图形';
+
+  @override
+  String get plusEditEffectKindPlugin => '插件';
+
+  @override
+  String get plusEditEffectNone => '未找到';
+
+  @override
+  String get plusEditValue => '值';
+
+  @override
+  String get plusEditStart => '开始';
+
+  @override
+  String plusEditSegmentShort(int n) {
+    return '区间 $n';
+  }
+
+  @override
+  String plusEditSegment(int n, int count, int from, int to) {
+    return '区间 $n / $count($from% 〜 $to%)';
+  }
+
+  @override
+  String get plusEditFrom => '起始值';
+
+  @override
+  String get plusEditTo => '结束值';
+
+  @override
+  String get plusEditBoundary => '分界位置(%)';
+
+  @override
+  String get plusEditAddMid => '添加中间点';
+
+  @override
+  String get plusEditSplitSegment => '将此区间一分为二';
+
+  @override
+  String get plusEditRemoveMid => '删除此区间末尾的中间点';
+
+  @override
+  String get plusEditCurveSearchHint => '搜索变化方式';
+
+  @override
+  String get plusEditPointAdd => '添加控制点(播放位置)';
+
+  @override
+  String get plusEditPointRemove => '删除控制点(播放位置)';
+
+  @override
+  String get plusEditCopy => '复制';
+
+  @override
+  String get plusEditDuplicate => '创建副本';
+
+  @override
+  String get plusEditPaste => '粘贴';
+
+  @override
+  String get plusEditKindVideo => '视频';
+
+  @override
+  String get plusEditKindAudio => '音频';
+
+  @override
+  String get plusEditKindFilter => '滤镜';
+
+  @override
+  String get plusEditKindShape => '图形';
+
+  @override
+  String get plusEditKindImage => '图片';
+
+  @override
+  String get plusEditKindSequence => '普通编辑的叠加';
+
+  @override
+  String get plusEditRotation => '方向（度）';
+
+  @override
+  String get plusEditKindPaint => '绘画';
+
+  @override
+  String get plusEditKindText => '文字';
+
+  @override
+  String get plusEditBackToEditor => '返回普通编辑';
+
+  @override
+  String get plusEditAddPreset => '文字·贴纸';
+
+  @override
+  String get plusEditPresetPlace => '放到 PlusEdit';
+
+  @override
+  String get plusEditKindGroup => '组控制';
+
+  @override
+  String plusEditObjectTitle(String name, String kind) {
+    return '$name($kind)';
+  }
+
+  @override
+  String plusEditRegion(int n, int count) {
+    return '区间 $n/$count';
+  }
+
+  @override
+  String get plusEditRegionPrev => '上一区间';
+
+  @override
+  String get plusEditRegionNext => '下一区间';
+
+  @override
+  String get plusEditTransition => '过渡';
+
+  @override
+  String get plusEditTransitionPick => '选择过渡';
+
+  @override
+  String get plusEditNoTransition => '不变化';
+
+  @override
+  String get plusEditNoTransitionDesc => '始终保持同一个值';
+
+  @override
+  String get plusEditCurveDescLinear => '以恒定速度变化';
+
+  @override
+  String get plusEditCurveDescAccel => '逐渐加快变化';
+
+  @override
+  String get plusEditCurveDescDecel => '逐渐放慢变化';
+
+  @override
+  String get plusEditCurveDescEaseIn => '慢慢开始,最后变快';
+
+  @override
+  String get plusEditCurveDescEaseOut => '快速开始,慢慢停下';
+
+  @override
+  String get plusEditCurveDescEaseInOut => '慢慢开始,慢慢停下';
+
+  @override
+  String get plusEditMore => '更多';
+
+  @override
+  String get plusEditRemove => '删除';
+
+  @override
+  String get plusEditSpeedAnimatedNoAudio => '速度变化期间,不导出此对象的声音';
+
+  @override
+  String plusEditTypedRange(String limit) {
+    return '手动输入可达 ±$limit';
+  }
 
   @override
   String postShareExtUses(String name, String service) {
@@ -12818,6 +12818,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profilePageHiddenFollowSettings => '前往设置';
+
+  @override
+  String get profilePageMenuSendLink => '发送链接';
+
+  @override
+  String get profilePageMenuSendDm => '通过私信发送';
+
+  @override
+  String get profilePageMenuSendCompose => '贴到帖子里';
+
+  @override
+  String get profilePageMenuLinkCopied => '已复制链接';
 
   @override
   String get profilePostLoginToUse => '登录 RASQ 账号后即可使用';
@@ -14229,10 +14241,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiFunctionsHeadActions => '操作';
 
   @override
-  String get raiFunctionsExEditUnavailable => '请先打开 ExEdit 编辑器';
+  String get raiFunctionsPlusEditUnavailable => '请先打开 PlusEdit 编辑器';
 
   @override
-  String get raiFunctionsExEditInvalid => '指定的对象、时间或图层无法用于此操作';
+  String get raiFunctionsPlusEditInvalid => '指定的对象、时间或图层无法用于此操作';
 
   @override
   String get raiModelsTitle => '模型';
@@ -15896,6 +15908,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsHomeSecurityKeywords =>
       '邮箱,邮件,邮箱地址,邮箱设置,email,密码,验证码,两步验证,登录,安全,注销';
+
+  @override
+  String get settingsHomeUltraLowRestartTitle => '下次启动起生效';
+
+  @override
+  String get settingsHomeUltraLowRestartMessage => '关闭并重新打开应用后,极低资源模式会切换。';
 
   @override
   String get settingsInvitesTitle => '邀请码';
@@ -17717,6 +17735,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPagesTileLinksWebFirst => '优先使用网页浏览器';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowTitle => '极低资源模式';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle =>
+      '单列界面,并关闭 RAi、PlusEdit、设备端模型等较重的功能(下次启动起生效)';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail =>
+      '将网页极低资源版(RASQ_ULTRA_LOW_RESOURCE)的精简方式用于手机 / 平板应用。单列界面,时间线最多 60 条,图片缓存 8 MiB / 48 张,关闭 RAi、PlusEdit、Swing 创建和插件自动更新,也不加载设备端模型(RAi LLM、嵌入、敏感内容判定)。低资源模式保持开启。启动时读取,因此切换在下次启动时生效';
 
   @override
   String get settingsSearchCdnTitle => '缓存网络设置';
@@ -21114,17 +21143,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeCatalogPostShareName => '分享模板';
 
   @override
-  String get storeCatalogExEditName => 'ExE 示例';
+  String get storeCatalogPlusEditName => 'ExE 示例';
 
   @override
-  String get storeCatalogExEditSummary => 'ExEdit 效果示例:过渡、3D 旋转、边缘提取、噪点、扇形';
+  String get storeCatalogPlusEditSummary => 'PlusEdit 效果示例:过渡、3D 旋转、边缘提取、噪点、扇形';
 
   @override
-  String get storeCatalogExEditDescription =>
-      '视频编辑 ExEdit 模式中放在对象或组下的效果示例。过渡(直线、加速、缓动、弹跳、弹簧)用于参数变化,3D 旋转用于变形,边缘提取和噪点是画面效果(内置着色器),扇形是图形对象。还包含用 wasm 处理帧的噪点(B 路径)。';
+  String get storeCatalogPlusEditDescription =>
+      '视频编辑 PlusEdit 模式中放在对象或组下的效果示例。过渡(直线、加速、缓动、弹跳、弹簧)用于参数变化,3D 旋转用于变形,边缘提取和噪点是画面效果(内置着色器),扇形是图形对象。还包含用 wasm 处理帧的噪点(B 路径)。';
 
   @override
-  String get storeCatalogFeatureExEdit => 'ExEdit 效果';
+  String get storeCatalogFeaturePlusEdit => 'PlusEdit 效果';
 
   @override
   String get storeCatalogPostShareSummary =>
@@ -22741,6 +22770,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get userPageViewEmptyHint => '再次点击标签页，更改或重置显示设置';
+
+  @override
+  String userPageViewShowPinnedCount(int count) {
+    return '置顶 $count';
+  }
+
+  @override
+  String userPageViewShowMediaCount(int count) {
+    return '媒体 $count';
+  }
+
+  @override
+  String get userPageViewPinsTitle => '置顶显示';
+
+  @override
+  String get userPageViewPinsCount => '显示数量';
+
+  @override
+  String get userPageViewPinsWhich => '显示哪些';
+
+  @override
+  String get userPageViewPinsReadable => '仅可阅读的';
+
+  @override
+  String get userPageViewPinsReadableHint =>
+      '不显示 Keybase 等所有权验证文字、密钥或签名、代码样式的内容';
+
+  @override
+  String get userPageViewPinsPlain => '仅无限制的';
+
+  @override
+  String get userPageViewPinsPlainHint => '不显示带有内容警告(CW)、敏感媒体或公开范围限制的帖子';
+
+  @override
+  String get userPageViewMediaTitle => '按媒体筛选';
+
+  @override
+  String get userPageViewMediaHint => '可多选。仅显示附有所选类型媒体的帖子';
 
   @override
   String get usersMenuShareExternal => '分享到其他应用';
@@ -28569,356 +28636,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get emailLinkCopied => '已複製代碼';
 
   @override
-  String get exEditTitle => 'ExEdit';
-
-  @override
-  String get exEditExport => '匯出';
-
-  @override
-  String get exEditOpenFailed => '無法開啟影片';
-
-  @override
-  String get exEditNeedVideo => '至少需要一個影片物件';
-
-  @override
-  String exEditExportFailed(String error) {
-    return '匯出失敗:$error';
-  }
-
-  @override
-  String get exEditPlay => '播放 / 暫停';
-
-  @override
-  String get exEditAddVideo => '新增影片';
-
-  @override
-  String get exEditAddAudio => '新增音訊';
-
-  @override
-  String get exEditAddFilter => '新增濾鏡';
-
-  @override
-  String get exEditFilter => '色彩校正';
-
-  @override
-  String get exEditSceneBlur => '整體模糊';
-
-  @override
-  String get exEditBlurOff => '無';
-
-  @override
-  String get exEditZoomIn => '放大時間軸';
-
-  @override
-  String get exEditZoomOut => '縮小時間軸';
-
-  @override
-  String exEditLayer(int n) {
-    return '圖層$n';
-  }
-
-  @override
-  String get exEditSplitAudio => '分離音訊';
-
-  @override
-  String get exEditDelete => '刪除物件';
-
-  @override
-  String get exEditLength => '長度(秒)';
-
-  @override
-  String get exEditSourceIn => '素材起點(秒)';
-
-  @override
-  String get exEditOpacity => '不透明度';
-
-  @override
-  String get exEditScale => '縮放';
-
-  @override
-  String get exEditX => 'X 座標';
-
-  @override
-  String get exEditY => 'Y 座標';
-
-  @override
-  String get exEditChromaKey => '色鍵(去除綠色)';
-
-  @override
-  String get exEditVolume => '音量';
-
-  @override
-  String get exEditBrightness => '亮度';
-
-  @override
-  String get exEditContrast => '對比度';
-
-  @override
-  String get exEditSaturation => '飽和度';
-
-  @override
-  String get exEditSpeed => '播放速度';
-
-  @override
-  String get exEditAddShape => '新增圖形';
-
-  @override
-  String get exEditAddGroup => '新增群組';
-
-  @override
-  String get exEditShape => '圖形';
-
-  @override
-  String get exEditGroup => '群組';
-
-  @override
-  String get exEditGroupLayers => '作用的圖層數';
-
-  @override
-  String get exEditEffects => '效果';
-
-  @override
-  String get exEditAddEffect => '新增效果';
-
-  @override
-  String get exEditAnimate => '變化(開始 → 結束)';
-
-  @override
-  String get exEditEnd => '結束';
-
-  @override
-  String get exEditCurve => '變化方式';
-
-  @override
-  String get exEditCurveLinear => '直線';
-
-  @override
-  String get exEditCurveAccel => '加速';
-
-  @override
-  String get exEditCurveDecel => '減速';
-
-  @override
-  String get exEditCurveEaseIn => '緩入';
-
-  @override
-  String get exEditCurveEaseOut => '緩出';
-
-  @override
-  String get exEditCurveEaseInOut => '緩入緩出';
-
-  @override
-  String get exEditFps => '匯出幀率';
-
-  @override
-  String get exEditTooLong => '帶效果匯出最長 5 分鐘';
-
-  @override
-  String get exEditOpenFromEditor => '在 ExEdit 中編輯';
-
-  @override
-  String get exEditObjectPanel => '物件';
-
-  @override
-  String get exEditCancel => '取消';
-
-  @override
-  String get exEditOk => '確定';
-
-  @override
-  String get exEditEffectsOrder => '由上而下依序套用';
-
-  @override
-  String get exEditMoveUp => '上移';
-
-  @override
-  String get exEditMoveDown => '下移';
-
-  @override
-  String get exEditGenreMedia => '素材';
-
-  @override
-  String get exEditGenreObject => '物件';
-
-  @override
-  String get exEditGenreScene => '畫面';
-
-  @override
-  String get exEditGenreView => '顯示';
-
-  @override
-  String get exEditEffectSearchHint => '搜尋效果';
-
-  @override
-  String get exEditEffectAll => '全部';
-
-  @override
-  String get exEditEffectKindTransform => '變形';
-
-  @override
-  String get exEditEffectKindPixel => '畫面效果';
-
-  @override
-  String get exEditEffectKindShape => '圖形';
-
-  @override
-  String get exEditEffectKindPlugin => '外掛';
-
-  @override
-  String get exEditEffectNone => '找不到';
-
-  @override
-  String get exEditValue => '值';
-
-  @override
-  String get exEditStart => '開始';
-
-  @override
-  String exEditSegmentShort(int n) {
-    return '區間 $n';
-  }
-
-  @override
-  String exEditSegment(int n, int count, int from, int to) {
-    return '區間 $n / $count($from% 〜 $to%)';
-  }
-
-  @override
-  String get exEditFrom => '起始值';
-
-  @override
-  String get exEditTo => '結束值';
-
-  @override
-  String get exEditBoundary => '分界位置(%)';
-
-  @override
-  String get exEditAddMid => '新增中間點';
-
-  @override
-  String get exEditSplitSegment => '將此區間一分為二';
-
-  @override
-  String get exEditRemoveMid => '刪除此區間結尾的中間點';
-
-  @override
-  String get exEditCurveSearchHint => '搜尋變化方式';
-
-  @override
-  String get exEditPointAdd => '新增控制點(播放位置)';
-
-  @override
-  String get exEditPointRemove => '刪除控制點(播放位置)';
-
-  @override
-  String get exEditCopy => '複製';
-
-  @override
-  String get exEditDuplicate => '建立副本';
-
-  @override
-  String get exEditPaste => '貼上';
-
-  @override
-  String get exEditKindVideo => '影片';
-
-  @override
-  String get exEditKindAudio => '音訊';
-
-  @override
-  String get exEditKindFilter => '濾鏡';
-
-  @override
-  String get exEditKindShape => '圖形';
-
-  @override
-  String get exEditKindImage => '圖片';
-
-  @override
-  String get exEditKindSequence => '一般編輯的疊加';
-
-  @override
-  String get exEditRotation => '方向（度）';
-
-  @override
-  String get exEditKindPaint => '繪畫';
-
-  @override
-  String get exEditKindText => '文字';
-
-  @override
-  String get exEditBackToEditor => '返回一般編輯';
-
-  @override
-  String get exEditAddPreset => '文字·貼紙';
-
-  @override
-  String get exEditPresetPlace => '放到 ExEdit';
-
-  @override
-  String get exEditKindGroup => '群組控制';
-
-  @override
-  String exEditObjectTitle(String name, String kind) {
-    return '$name($kind)';
-  }
-
-  @override
-  String exEditRegion(int n, int count) {
-    return '區間 $n/$count';
-  }
-
-  @override
-  String get exEditRegionPrev => '上一區間';
-
-  @override
-  String get exEditRegionNext => '下一區間';
-
-  @override
-  String get exEditTransition => '轉場';
-
-  @override
-  String get exEditTransitionPick => '選擇轉場';
-
-  @override
-  String get exEditNoTransition => '不變化';
-
-  @override
-  String get exEditNoTransitionDesc => '始終保持同一個值';
-
-  @override
-  String get exEditCurveDescLinear => '以固定速度變化';
-
-  @override
-  String get exEditCurveDescAccel => '逐漸加快變化';
-
-  @override
-  String get exEditCurveDescDecel => '逐漸放慢變化';
-
-  @override
-  String get exEditCurveDescEaseIn => '慢慢開始,最後變快';
-
-  @override
-  String get exEditCurveDescEaseOut => '快速開始,慢慢停下';
-
-  @override
-  String get exEditCurveDescEaseInOut => '慢慢開始,慢慢停下';
-
-  @override
-  String get exEditMore => '更多';
-
-  @override
-  String get exEditRemove => '刪除';
-
-  @override
-  String get exEditSpeedAnimatedNoAudio => '速度變化期間,不匯出此物件的聲音';
-
-  @override
-  String exEditTypedRange(String limit) {
-    return '手動輸入可達 ±$limit';
-  }
-
-  @override
   String get headerHintFromHeader => '來自橫幅';
 
   @override
@@ -34505,7 +34222,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginsMediaLayerFilter => '濾鏡';
 
   @override
-  String get pluginsMediaLayerOverlay => 'ExEdit 疊加';
+  String get pluginsMediaLayerOverlay => 'PlusEdit 疊加';
 
   @override
   String get pluginsMediaLayerHidden => '已隱藏（不會匯出）';
@@ -34847,6 +34564,356 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginsPaintNibBrush => '毛筆筆尖';
+
+  @override
+  String get plusEditTitle => 'PlusEdit';
+
+  @override
+  String get plusEditExport => '匯出';
+
+  @override
+  String get plusEditOpenFailed => '無法開啟影片';
+
+  @override
+  String get plusEditNeedVideo => '至少需要一個影片物件';
+
+  @override
+  String plusEditExportFailed(String error) {
+    return '匯出失敗:$error';
+  }
+
+  @override
+  String get plusEditPlay => '播放 / 暫停';
+
+  @override
+  String get plusEditAddVideo => '新增影片';
+
+  @override
+  String get plusEditAddAudio => '新增音訊';
+
+  @override
+  String get plusEditAddFilter => '新增濾鏡';
+
+  @override
+  String get plusEditFilter => '色彩校正';
+
+  @override
+  String get plusEditSceneBlur => '整體模糊';
+
+  @override
+  String get plusEditBlurOff => '無';
+
+  @override
+  String get plusEditZoomIn => '放大時間軸';
+
+  @override
+  String get plusEditZoomOut => '縮小時間軸';
+
+  @override
+  String plusEditLayer(int n) {
+    return '圖層$n';
+  }
+
+  @override
+  String get plusEditSplitAudio => '分離音訊';
+
+  @override
+  String get plusEditDelete => '刪除物件';
+
+  @override
+  String get plusEditLength => '長度(秒)';
+
+  @override
+  String get plusEditSourceIn => '素材起點(秒)';
+
+  @override
+  String get plusEditOpacity => '不透明度';
+
+  @override
+  String get plusEditScale => '縮放';
+
+  @override
+  String get plusEditX => 'X 座標';
+
+  @override
+  String get plusEditY => 'Y 座標';
+
+  @override
+  String get plusEditChromaKey => '色鍵(去除綠色)';
+
+  @override
+  String get plusEditVolume => '音量';
+
+  @override
+  String get plusEditBrightness => '亮度';
+
+  @override
+  String get plusEditContrast => '對比度';
+
+  @override
+  String get plusEditSaturation => '飽和度';
+
+  @override
+  String get plusEditSpeed => '播放速度';
+
+  @override
+  String get plusEditAddShape => '新增圖形';
+
+  @override
+  String get plusEditAddGroup => '新增群組';
+
+  @override
+  String get plusEditShape => '圖形';
+
+  @override
+  String get plusEditGroup => '群組';
+
+  @override
+  String get plusEditGroupLayers => '作用的圖層數';
+
+  @override
+  String get plusEditEffects => '效果';
+
+  @override
+  String get plusEditAddEffect => '新增效果';
+
+  @override
+  String get plusEditAnimate => '變化(開始 → 結束)';
+
+  @override
+  String get plusEditEnd => '結束';
+
+  @override
+  String get plusEditCurve => '變化方式';
+
+  @override
+  String get plusEditCurveLinear => '直線';
+
+  @override
+  String get plusEditCurveAccel => '加速';
+
+  @override
+  String get plusEditCurveDecel => '減速';
+
+  @override
+  String get plusEditCurveEaseIn => '緩入';
+
+  @override
+  String get plusEditCurveEaseOut => '緩出';
+
+  @override
+  String get plusEditCurveEaseInOut => '緩入緩出';
+
+  @override
+  String get plusEditFps => '匯出幀率';
+
+  @override
+  String get plusEditTooLong => '帶效果匯出最長 5 分鐘';
+
+  @override
+  String get plusEditOpenFromEditor => '在 PlusEdit 中編輯';
+
+  @override
+  String get plusEditObjectPanel => '物件';
+
+  @override
+  String get plusEditCancel => '取消';
+
+  @override
+  String get plusEditOk => '確定';
+
+  @override
+  String get plusEditEffectsOrder => '由上而下依序套用';
+
+  @override
+  String get plusEditMoveUp => '上移';
+
+  @override
+  String get plusEditMoveDown => '下移';
+
+  @override
+  String get plusEditGenreMedia => '素材';
+
+  @override
+  String get plusEditGenreObject => '物件';
+
+  @override
+  String get plusEditGenreScene => '畫面';
+
+  @override
+  String get plusEditGenreView => '顯示';
+
+  @override
+  String get plusEditEffectSearchHint => '搜尋效果';
+
+  @override
+  String get plusEditEffectAll => '全部';
+
+  @override
+  String get plusEditEffectKindTransform => '變形';
+
+  @override
+  String get plusEditEffectKindPixel => '畫面效果';
+
+  @override
+  String get plusEditEffectKindShape => '圖形';
+
+  @override
+  String get plusEditEffectKindPlugin => '外掛';
+
+  @override
+  String get plusEditEffectNone => '找不到';
+
+  @override
+  String get plusEditValue => '值';
+
+  @override
+  String get plusEditStart => '開始';
+
+  @override
+  String plusEditSegmentShort(int n) {
+    return '區間 $n';
+  }
+
+  @override
+  String plusEditSegment(int n, int count, int from, int to) {
+    return '區間 $n / $count($from% 〜 $to%)';
+  }
+
+  @override
+  String get plusEditFrom => '起始值';
+
+  @override
+  String get plusEditTo => '結束值';
+
+  @override
+  String get plusEditBoundary => '分界位置(%)';
+
+  @override
+  String get plusEditAddMid => '新增中間點';
+
+  @override
+  String get plusEditSplitSegment => '將此區間一分為二';
+
+  @override
+  String get plusEditRemoveMid => '刪除此區間結尾的中間點';
+
+  @override
+  String get plusEditCurveSearchHint => '搜尋變化方式';
+
+  @override
+  String get plusEditPointAdd => '新增控制點(播放位置)';
+
+  @override
+  String get plusEditPointRemove => '刪除控制點(播放位置)';
+
+  @override
+  String get plusEditCopy => '複製';
+
+  @override
+  String get plusEditDuplicate => '建立副本';
+
+  @override
+  String get plusEditPaste => '貼上';
+
+  @override
+  String get plusEditKindVideo => '影片';
+
+  @override
+  String get plusEditKindAudio => '音訊';
+
+  @override
+  String get plusEditKindFilter => '濾鏡';
+
+  @override
+  String get plusEditKindShape => '圖形';
+
+  @override
+  String get plusEditKindImage => '圖片';
+
+  @override
+  String get plusEditKindSequence => '一般編輯的疊加';
+
+  @override
+  String get plusEditRotation => '方向（度）';
+
+  @override
+  String get plusEditKindPaint => '繪畫';
+
+  @override
+  String get plusEditKindText => '文字';
+
+  @override
+  String get plusEditBackToEditor => '返回一般編輯';
+
+  @override
+  String get plusEditAddPreset => '文字·貼紙';
+
+  @override
+  String get plusEditPresetPlace => '放到 PlusEdit';
+
+  @override
+  String get plusEditKindGroup => '群組控制';
+
+  @override
+  String plusEditObjectTitle(String name, String kind) {
+    return '$name($kind)';
+  }
+
+  @override
+  String plusEditRegion(int n, int count) {
+    return '區間 $n/$count';
+  }
+
+  @override
+  String get plusEditRegionPrev => '上一區間';
+
+  @override
+  String get plusEditRegionNext => '下一區間';
+
+  @override
+  String get plusEditTransition => '轉場';
+
+  @override
+  String get plusEditTransitionPick => '選擇轉場';
+
+  @override
+  String get plusEditNoTransition => '不變化';
+
+  @override
+  String get plusEditNoTransitionDesc => '始終保持同一個值';
+
+  @override
+  String get plusEditCurveDescLinear => '以固定速度變化';
+
+  @override
+  String get plusEditCurveDescAccel => '逐漸加快變化';
+
+  @override
+  String get plusEditCurveDescDecel => '逐漸放慢變化';
+
+  @override
+  String get plusEditCurveDescEaseIn => '慢慢開始,最後變快';
+
+  @override
+  String get plusEditCurveDescEaseOut => '快速開始,慢慢停下';
+
+  @override
+  String get plusEditCurveDescEaseInOut => '慢慢開始,慢慢停下';
+
+  @override
+  String get plusEditMore => '更多';
+
+  @override
+  String get plusEditRemove => '刪除';
+
+  @override
+  String get plusEditSpeedAnimatedNoAudio => '速度變化期間,不匯出此物件的聲音';
+
+  @override
+  String plusEditTypedRange(String limit) {
+    return '手動輸入可達 ±$limit';
+  }
 
   @override
   String postShareExtUses(String name, String service) {
@@ -36085,6 +36152,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get profilePageHiddenFollowSettings => '前往設定';
+
+  @override
+  String get profilePageMenuSendLink => '傳送連結';
+
+  @override
+  String get profilePageMenuSendDm => '透過私訊傳送';
+
+  @override
+  String get profilePageMenuSendCompose => '貼到貼文中';
+
+  @override
+  String get profilePageMenuLinkCopied => '已複製連結';
 
   @override
   String get profilePostLoginToUse => '登入 RASQ 帳號後即可使用';
@@ -37496,10 +37575,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get raiFunctionsHeadActions => '動作';
 
   @override
-  String get raiFunctionsExEditUnavailable => '請先開啟 ExEdit 編輯器';
+  String get raiFunctionsPlusEditUnavailable => '請先開啟 PlusEdit 編輯器';
 
   @override
-  String get raiFunctionsExEditInvalid => '指定的物件、時間或圖層無法用於此操作';
+  String get raiFunctionsPlusEditInvalid => '指定的物件、時間或圖層無法用於此操作';
 
   @override
   String get raiModelsTitle => '模型';
@@ -39141,6 +39220,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsHomeSecurityKeywords =>
       '電子郵件,郵件,電子郵件地址,郵件設定,email,密碼,驗證碼,兩步驟驗證,登入,安全,刪除帳號';
+
+  @override
+  String get settingsHomeUltraLowRestartTitle => '下次啟動起生效';
+
+  @override
+  String get settingsHomeUltraLowRestartMessage => '關閉並重新開啟應用程式後,極低資源模式會切換。';
 
   @override
   String get settingsInvitesTitle => '邀請碼';
@@ -40951,6 +41036,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesTileLinksWebFirst => '優先使用網頁瀏覽器';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowTitle => '極低資源模式';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle =>
+      '單欄畫面,並關閉 RAi、PlusEdit、裝置端模型等較重的功能(下次啟動起生效)';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail =>
+      '將網頁極低資源版(RASQ_ULTRA_LOW_RESOURCE)的精簡方式用於手機 / 平板應用程式。單欄畫面,時間軸最多 60 則,圖片快取 8 MiB / 48 張,關閉 RAi、PlusEdit、Swing 建立和外掛自動更新,也不載入裝置端模型(RAi LLM、嵌入、敏感內容判定)。低資源模式保持開啟。啟動時讀取,因此切換在下次啟動時生效';
 
   @override
   String get settingsSearchCdnTitle => '快取網路設定';
@@ -44189,17 +44285,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get storeCatalogPostShareName => '分享範本';
 
   @override
-  String get storeCatalogExEditName => 'ExE 範例';
+  String get storeCatalogPlusEditName => 'ExE 範例';
 
   @override
-  String get storeCatalogExEditSummary => 'ExEdit 效果範例:轉場、3D 旋轉、邊緣擷取、雜訊、扇形';
+  String get storeCatalogPlusEditSummary => 'PlusEdit 效果範例:轉場、3D 旋轉、邊緣擷取、雜訊、扇形';
 
   @override
-  String get storeCatalogExEditDescription =>
-      '影片編輯 ExEdit 模式中放在物件或群組下的效果範例。轉場(直線、加速、緩動、彈跳、彈簧)用於參數變化,3D 旋轉用於變形,邊緣擷取和雜訊是畫面效果(內建著色器),扇形是圖形物件。也包含以 wasm 處理影格的雜訊(B 路徑)。';
+  String get storeCatalogPlusEditDescription =>
+      '影片編輯 PlusEdit 模式中放在物件或群組下的效果範例。轉場(直線、加速、緩動、彈跳、彈簧)用於參數變化,3D 旋轉用於變形,邊緣擷取和雜訊是畫面效果(內建著色器),扇形是圖形物件。也包含以 wasm 處理影格的雜訊(B 路徑)。';
 
   @override
-  String get storeCatalogFeatureExEdit => 'ExEdit 效果';
+  String get storeCatalogFeaturePlusEdit => 'PlusEdit 效果';
 
   @override
   String get storeCatalogPostShareSummary =>
@@ -45761,6 +45857,44 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get userPageViewEmptyHint => '再次點擊分頁，變更或重設顯示設定';
+
+  @override
+  String userPageViewShowPinnedCount(int count) {
+    return '置頂 $count';
+  }
+
+  @override
+  String userPageViewShowMediaCount(int count) {
+    return '媒體 $count';
+  }
+
+  @override
+  String get userPageViewPinsTitle => '置頂顯示';
+
+  @override
+  String get userPageViewPinsCount => '顯示數量';
+
+  @override
+  String get userPageViewPinsWhich => '顯示哪些';
+
+  @override
+  String get userPageViewPinsReadable => '僅可閱讀的';
+
+  @override
+  String get userPageViewPinsReadableHint =>
+      '不顯示 Keybase 等所有權驗證文字、金鑰或簽章、程式碼樣式的內容';
+
+  @override
+  String get userPageViewPinsPlain => '僅無限制的';
+
+  @override
+  String get userPageViewPinsPlainHint => '不顯示帶有內容警告(CW)、敏感媒體或公開範圍限制的貼文';
+
+  @override
+  String get userPageViewMediaTitle => '依媒體篩選';
+
+  @override
+  String get userPageViewMediaHint => '可多選。僅顯示附有所選類型媒體的貼文';
 
   @override
   String get usersMenuShareExternal => '分享到其他 App';

@@ -145,6 +145,6 @@
   "raiFunctionsHeadWeb": "웹 '{query}'",
   "raiFunctionsNotAutomatableMark": "(자동화 불가)",
   "raiFunctionsHeadActions": "액션",
-  "raiFunctionsExEditUnavailable": "먼저 ExEdit 편집 화면을 여세요",
-  "raiFunctionsExEditInvalid": "지정한 오브젝트, 시간 또는 레이어로는 작업할 수 없습니다"
+  "raiFunctionsPlusEditUnavailable": "먼저 PlusEdit 편집 화면을 여세요",
+  "raiFunctionsPlusEditInvalid": "지정한 오브젝트, 시간 또는 레이어로는 작업할 수 없습니다"
 }

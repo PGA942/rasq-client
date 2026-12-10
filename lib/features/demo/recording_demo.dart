@@ -10,8 +10,8 @@ import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/recording_mode.dart';
 import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
-import 'package:rasq_client/features/media/exedit/exedit_model.dart';
-import 'package:rasq_client/features/media/exedit/exedit_screen.dart';
+import 'package:rasq_client/features/media/plusedit/plusedit_model.dart';
+import 'package:rasq_client/features/media/plusedit/plusedit_screen.dart';
 import 'package:rasq_client/features/onboarding/feature_tour.dart';
 import 'package:rasq_client/features/vc/astell_providers.dart';
 import 'package:rasq_client/l10n/l10n.dart';
@@ -174,10 +174,10 @@ class _DemoTourState extends ConsumerState<_DemoTour> {
     _location = location;
     _router!.go(
       location,
-      extra: location == Routes.exEdit
-          ? const ExEditArgs(
-              name: 'ExEdit demo',
-              project: ExEditProject(canvas: Size(1280, 720)),
+      extra: location == Routes.plusEdit
+          ? const PlusEditArgs(
+              name: 'PlusEdit demo',
+              project: PlusEditProject(canvas: Size(1280, 720)),
             )
           : null,
     );

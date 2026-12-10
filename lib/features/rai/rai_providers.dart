@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../media/exedit/exedit_rai.dart';
+import '../media/plusedit/plusedit_rai.dart';
 import '../learning/contribution.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
@@ -865,7 +865,7 @@ class RaiController extends Notifier<RaiState> {
     final ctx = referenceContext(withIds: true, max: raiPlanMax + 2);
     final planText = plan.isEmpty ? '' : raiPrompts.planLine(plan);
     if (ctx.isEmpty) {
-      return '$_assistantSystem$planText${_exEditAvailable ? _functionsHint() : ""}';
+      return '$_assistantSystem$planText${_plusEditAvailable ? _functionsHint() : ""}';
     }
     return '$_assistantSystem$planText${raiPrompts.operationsBlock(ctx)}${_functionsHint()}';
   }
@@ -878,14 +878,14 @@ class RaiController extends Notifier<RaiState> {
     return raiPrompts.functionsBlock([
       ...raiFunctionUsageFor(ref.read(childGateProvider)),
       if (web) raiWebSearchUsage,
-      if (_exEditAvailable) raiPrompts.exEditUsage,
+      if (_plusEditAvailable) raiPrompts.plusEditUsage,
     ]);
   }
-  bool get _exEditAvailable {
+  bool get _plusEditAvailable {
     final gate = ref.read(childGateProvider);
     const functions = ['exedit.get', 'exedit.seek', 'exedit.select', 'exedit.move', 'exedit.trim'];
     return functions.every((name) => gate.raiBlockReason(name) == null) &&
-        ref.read(exEditRaiEditorsProvider).current != null;
+        ref.read(plusEditRaiEditorsProvider).current != null;
   }
 
   static String get _instructionSystem => raiPrompts.instructionSystem;

@@ -7218,678 +7218,6 @@ abstract class AppLocalizations {
   /// **'コードをコピーしました'**
   String get emailLinkCopied;
 
-  /// ExEdit モードの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'ExEdit'**
-  String get exEditTitle;
-
-  /// 書き出しのボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'書き出す'**
-  String get exEditExport;
-
-  /// 開けないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'動画を開けませんでした'**
-  String get exEditOpenFailed;
-
-  /// 動画が無いとき
-  ///
-  /// In ja, this message translates to:
-  /// **'動画のオブジェクトが 1 つ以上要ります'**
-  String get exEditNeedVideo;
-
-  /// 書き出しの失敗
-  ///
-  /// In ja, this message translates to:
-  /// **'書き出せませんでした: {error}'**
-  String exEditExportFailed(String error);
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'再生 / 一時停止'**
-  String get exEditPlay;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'動画を追加'**
-  String get exEditAddVideo;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'音声を追加'**
-  String get exEditAddAudio;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'フィルタを追加'**
-  String get exEditAddFilter;
-
-  /// フィルタのオブジェクトの名前
-  ///
-  /// In ja, this message translates to:
-  /// **'色の補正'**
-  String get exEditFilter;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'シーン全体のぼかし'**
-  String get exEditSceneBlur;
-
-  /// ぼかしなし
-  ///
-  /// In ja, this message translates to:
-  /// **'なし'**
-  String get exEditBlurOff;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'タイムラインを広げる'**
-  String get exEditZoomIn;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'タイムラインを縮める'**
-  String get exEditZoomOut;
-
-  /// レイヤーの番号
-  ///
-  /// In ja, this message translates to:
-  /// **'レイヤー{n}'**
-  String exEditLayer(int n);
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'音声を分離'**
-  String get exEditSplitAudio;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'オブジェクトを消す'**
-  String get exEditDelete;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'長さ(秒)'**
-  String get exEditLength;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'素材の開始(秒)'**
-  String get exEditSourceIn;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'透明度'**
-  String get exEditOpacity;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'拡大率'**
-  String get exEditScale;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'X 座標'**
-  String get exEditX;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'Y 座標'**
-  String get exEditY;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'クロマキー(緑を抜く)'**
-  String get exEditChromaKey;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'音量'**
-  String get exEditVolume;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'明るさ'**
-  String get exEditBrightness;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'コントラスト'**
-  String get exEditContrast;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'彩度'**
-  String get exEditSaturation;
-
-  /// 効果
-  ///
-  /// In ja, this message translates to:
-  /// **'再生速度'**
-  String get exEditSpeed;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'図形を追加'**
-  String get exEditAddShape;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'グループ制御を追加'**
-  String get exEditAddGroup;
-
-  /// 図形のオブジェクトの名前
-  ///
-  /// In ja, this message translates to:
-  /// **'図形'**
-  String get exEditShape;
-
-  /// グループのオブジェクトの名前
-  ///
-  /// In ja, this message translates to:
-  /// **'グループ制御'**
-  String get exEditGroup;
-
-  /// グループの設定
-  ///
-  /// In ja, this message translates to:
-  /// **'かけるレイヤーの数'**
-  String get exEditGroupLayers;
-
-  /// 効果の節
-  ///
-  /// In ja, this message translates to:
-  /// **'効果'**
-  String get exEditEffects;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'効果を追加'**
-  String get exEditAddEffect;
-
-  /// ボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'変化させる(始め → 終わり)'**
-  String get exEditAnimate;
-
-  /// 変化の終わりの値
-  ///
-  /// In ja, this message translates to:
-  /// **'終わり'**
-  String get exEditEnd;
-
-  /// カーブの選択
-  ///
-  /// In ja, this message translates to:
-  /// **'変化のしかた'**
-  String get exEditCurve;
-
-  /// カーブ
-  ///
-  /// In ja, this message translates to:
-  /// **'直線移動'**
-  String get exEditCurveLinear;
-
-  /// カーブ
-  ///
-  /// In ja, this message translates to:
-  /// **'加速度移動'**
-  String get exEditCurveAccel;
-
-  /// カーブ
-  ///
-  /// In ja, this message translates to:
-  /// **'減速移動'**
-  String get exEditCurveDecel;
-
-  /// カーブ
-  ///
-  /// In ja, this message translates to:
-  /// **'イーズイン'**
-  String get exEditCurveEaseIn;
-
-  /// カーブ
-  ///
-  /// In ja, this message translates to:
-  /// **'イーズアウト'**
-  String get exEditCurveEaseOut;
-
-  /// カーブ
-  ///
-  /// In ja, this message translates to:
-  /// **'イーズインアウト'**
-  String get exEditCurveEaseInOut;
-
-  /// fps の選択
-  ///
-  /// In ja, this message translates to:
-  /// **'書き出しの fps'**
-  String get exEditFps;
-
-  /// 長すぎるとき
-  ///
-  /// In ja, this message translates to:
-  /// **'効果つきで書き出せるのは 5 分までです'**
-  String get exEditTooLong;
-
-  /// 動画の加工の画面のボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'ExEdit で編集'**
-  String get exEditOpenFromEditor;
-
-  /// ExEdit のオブジェクトの FOW の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'オブジェクト'**
-  String get exEditObjectPanel;
-
-  /// FOW の左上(開いたときに戻す)
-  ///
-  /// In ja, this message translates to:
-  /// **'キャンセル'**
-  String get exEditCancel;
-
-  /// FOW の右上(そのまま)
-  ///
-  /// In ja, this message translates to:
-  /// **'OK'**
-  String get exEditOk;
-
-  /// 効果のノードの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'上から順にかかります'**
-  String get exEditEffectsOrder;
-
-  /// 効果のノードの入れ替え
-  ///
-  /// In ja, this message translates to:
-  /// **'上へ'**
-  String get exEditMoveUp;
-
-  /// 効果のノードの入れ替え
-  ///
-  /// In ja, this message translates to:
-  /// **'下へ'**
-  String get exEditMoveDown;
-
-  /// 道具の種類
-  ///
-  /// In ja, this message translates to:
-  /// **'素材'**
-  String get exEditGenreMedia;
-
-  /// 道具の種類
-  ///
-  /// In ja, this message translates to:
-  /// **'オブジェクト'**
-  String get exEditGenreObject;
-
-  /// 道具の種類
-  ///
-  /// In ja, this message translates to:
-  /// **'画面'**
-  String get exEditGenreScene;
-
-  /// 道具の種類
-  ///
-  /// In ja, this message translates to:
-  /// **'表示'**
-  String get exEditGenreView;
-
-  /// 効果の検索 FOW の欄
-  ///
-  /// In ja, this message translates to:
-  /// **'効果を探す'**
-  String get exEditEffectSearchHint;
-
-  /// 効果の種類の絞り込み
-  ///
-  /// In ja, this message translates to:
-  /// **'すべて'**
-  String get exEditEffectAll;
-
-  /// 効果の種類
-  ///
-  /// In ja, this message translates to:
-  /// **'変形'**
-  String get exEditEffectKindTransform;
-
-  /// 効果の種類
-  ///
-  /// In ja, this message translates to:
-  /// **'画面効果'**
-  String get exEditEffectKindPixel;
-
-  /// 効果の種類
-  ///
-  /// In ja, this message translates to:
-  /// **'図形'**
-  String get exEditEffectKindShape;
-
-  /// 効果の種類
-  ///
-  /// In ja, this message translates to:
-  /// **'プラグイン'**
-  String get exEditEffectKindPlugin;
-
-  /// 効果の検索の結果なし
-  ///
-  /// In ja, this message translates to:
-  /// **'見つかりません'**
-  String get exEditEffectNone;
-
-  /// 変化させないパラメーター
-  ///
-  /// In ja, this message translates to:
-  /// **'値'**
-  String get exEditValue;
-
-  /// 変化させるパラメーターの最初の値
-  ///
-  /// In ja, this message translates to:
-  /// **'始め'**
-  String get exEditStart;
-
-  /// 区間のスライダーの名前
-  ///
-  /// In ja, this message translates to:
-  /// **'区間 {n}'**
-  String exEditSegmentShort(int n);
-
-  /// 値の FOW の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'区間 {n} / {count}({from}% 〜 {to}%)'**
-  String exEditSegment(int n, int count, int from, int to);
-
-  /// 値の FOW
-  ///
-  /// In ja, this message translates to:
-  /// **'始まりの値'**
-  String get exEditFrom;
-
-  /// 値の FOW
-  ///
-  /// In ja, this message translates to:
-  /// **'終わりの値'**
-  String get exEditTo;
-
-  /// 値の FOW: 区間の終わりの中間点の位置
-  ///
-  /// In ja, this message translates to:
-  /// **'区切りの位置(%)'**
-  String get exEditBoundary;
-
-  /// パラメーターの見出しのボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'中間点を追加'**
-  String get exEditAddMid;
-
-  /// 値の FOW
-  ///
-  /// In ja, this message translates to:
-  /// **'この区間を半分に分ける'**
-  String get exEditSplitSegment;
-
-  /// 値の FOW
-  ///
-  /// In ja, this message translates to:
-  /// **'区間の終わりの中間点を削除'**
-  String get exEditRemoveMid;
-
-  /// 値の FOW の検索欄
-  ///
-  /// In ja, this message translates to:
-  /// **'変化のしかたを探す'**
-  String get exEditCurveSearchHint;
-
-  /// 帯の長押しのメニュー
-  ///
-  /// In ja, this message translates to:
-  /// **'制御点を追加(再生位置)'**
-  String get exEditPointAdd;
-
-  /// 帯の長押しのメニュー
-  ///
-  /// In ja, this message translates to:
-  /// **'制御点を削除(再生位置)'**
-  String get exEditPointRemove;
-
-  /// 帯の長押しのメニュー
-  ///
-  /// In ja, this message translates to:
-  /// **'コピー'**
-  String get exEditCopy;
-
-  /// 帯 / 効果のメニュー
-  ///
-  /// In ja, this message translates to:
-  /// **'複製'**
-  String get exEditDuplicate;
-
-  /// 空いた所の長押しのメニュー
-  ///
-  /// In ja, this message translates to:
-  /// **'貼り付け'**
-  String get exEditPaste;
-
-  /// オブジェクトの種類
-  ///
-  /// In ja, this message translates to:
-  /// **'動画'**
-  String get exEditKindVideo;
-
-  /// オブジェクトの種類
-  ///
-  /// In ja, this message translates to:
-  /// **'音声'**
-  String get exEditKindAudio;
-
-  /// オブジェクトの種類
-  ///
-  /// In ja, this message translates to:
-  /// **'フィルタ'**
-  String get exEditKindFilter;
-
-  /// オブジェクトの種類
-  ///
-  /// In ja, this message translates to:
-  /// **'図形'**
-  String get exEditKindShape;
-
-  /// ExEdit のオブジェクトの種類: 絵(通常の編集のテキスト・ステッカーなど、D-767)
-  ///
-  /// In ja, this message translates to:
-  /// **'絵'**
-  String get exEditKindImage;
-
-  /// ExEdit に持ってきた、通常の編集で重ねていた透明なコマのオブジェクトの名前(D-770)
-  ///
-  /// In ja, this message translates to:
-  /// **'通常の編集の重ね'**
-  String get exEditKindSequence;
-
-  /// ExEdit の絵・ベクターのオブジェクトの既定のパラメーター: 向き(D-773)
-  ///
-  /// In ja, this message translates to:
-  /// **'向き(度)'**
-  String get exEditRotation;
-
-  /// ExEdit のオブジェクトの種類: 通常の編集で描いた線など(ベクターのまま、D-774)
-  ///
-  /// In ja, this message translates to:
-  /// **'ペイント'**
-  String get exEditKindPaint;
-
-  /// ExEdit のオブジェクトの種類: 通常の編集のテキスト・絵文字(文字のまま、D-774)
-  ///
-  /// In ja, this message translates to:
-  /// **'テキスト'**
-  String get exEditKindText;
-
-  /// ExEdit の見出しのボタン: 図形などを透明なコマに焼き込んで通常の編集に戻る(D-770)
-  ///
-  /// In ja, this message translates to:
-  /// **'通常の編集に戻る'**
-  String get exEditBackToEditor;
-
-  /// ExEdit の素材の道具: 通常の編集でテキスト・ステッカー・ノート・絵文字を作って置く(D-768)
-  ///
-  /// In ja, this message translates to:
-  /// **'テキスト・ステッカー'**
-  String get exEditAddPreset;
-
-  /// 通常の編集の画面のボタン: 置いたレイヤーを ExEdit の絵のオブジェクトにして戻る(D-768)
-  ///
-  /// In ja, this message translates to:
-  /// **'ExEdit に置く'**
-  String get exEditPresetPlace;
-
-  /// オブジェクトの種類
-  ///
-  /// In ja, this message translates to:
-  /// **'グループ制御'**
-  String get exEditKindGroup;
-
-  /// オブジェクトの FOW の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}({kind})'**
-  String exEditObjectTitle(String name, String kind);
-
-  /// 制御点で分けた区間
-  ///
-  /// In ja, this message translates to:
-  /// **'区間 {n}/{count}'**
-  String exEditRegion(int n, int count);
-
-  /// 区間の移動
-  ///
-  /// In ja, this message translates to:
-  /// **'前の区間'**
-  String get exEditRegionPrev;
-
-  /// 区間の移動
-  ///
-  /// In ja, this message translates to:
-  /// **'次の区間'**
-  String get exEditRegionNext;
-
-  /// 値の FOW の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'トランジション'**
-  String get exEditTransition;
-
-  /// 値の FOW のボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'トランジションを選択'**
-  String get exEditTransitionPick;
-
-  /// トランジションの一覧の先頭
-  ///
-  /// In ja, this message translates to:
-  /// **'変化なし'**
-  String get exEditNoTransition;
-
-  /// 変化なしの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'ずっと同じ値です'**
-  String get exEditNoTransitionDesc;
-
-  /// トランジションの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'一定の速さで変わります'**
-  String get exEditCurveDescLinear;
-
-  /// トランジションの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'だんだん速く変わります'**
-  String get exEditCurveDescAccel;
-
-  /// トランジションの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'だんだんゆっくり変わります'**
-  String get exEditCurveDescDecel;
-
-  /// トランジションの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'ゆっくり始まり、最後に速く'**
-  String get exEditCurveDescEaseIn;
-
-  /// トランジションの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'速く始まり、ゆっくり止まります'**
-  String get exEditCurveDescEaseOut;
-
-  /// トランジションの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'ゆっくり始まり、ゆっくり止まります'**
-  String get exEditCurveDescEaseInOut;
-
-  /// 効果のノードの「…」
-  ///
-  /// In ja, this message translates to:
-  /// **'その他'**
-  String get exEditMore;
-
-  /// 帯 / 効果のメニュー
-  ///
-  /// In ja, this message translates to:
-  /// **'削除'**
-  String get exEditRemove;
-
-  /// 再生速度にトランジションを付けたときの注意
-  ///
-  /// In ja, this message translates to:
-  /// **'速さを変化させている間、このオブジェクトの音は書き出しません'**
-  String get exEditSpeedAnimatedNoAudio;
-
-  /// 値の FOW: 角度などは手で打てばスライダーの範囲を超えられる
-  ///
-  /// In ja, this message translates to:
-  /// **'手で打つと ±{limit} まで'**
-  String exEditTypedRange(String limit);
-
   /// 未ログインのアカウントバンドルの仮のアカウントページの見出し (D-836)
   ///
   /// In ja, this message translates to:
@@ -19022,10 +18350,10 @@ abstract class AppLocalizations {
   /// **'フィルター'**
   String get pluginsMediaLayerFilter;
 
-  /// レイヤーの種類: ExEdit から戻した透明なコマ(D-783)
+  /// レイヤーの種類: PlusEdit から戻した透明なコマ(D-783)
   ///
   /// In ja, this message translates to:
-  /// **'ExEdit の重ね'**
+  /// **'PlusEdit の重ね'**
   String get pluginsMediaLayerOverlay;
 
   /// レイヤーの FOW: 隠しているもの(D-783)
@@ -19621,6 +18949,678 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ブラシニブ'**
   String get pluginsPaintNibBrush;
+
+  /// PlusEdit モードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'PlusEdit'**
+  String get plusEditTitle;
+
+  /// 書き出しのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出す'**
+  String get plusEditExport;
+
+  /// 開けないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を開けませんでした'**
+  String get plusEditOpenFailed;
+
+  /// 動画が無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'動画のオブジェクトが 1 つ以上要ります'**
+  String get plusEditNeedVideo;
+
+  /// 書き出しの失敗
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出せませんでした: {error}'**
+  String plusEditExportFailed(String error);
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'再生 / 一時停止'**
+  String get plusEditPlay;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'動画を追加'**
+  String get plusEditAddVideo;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'音声を追加'**
+  String get plusEditAddAudio;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'フィルタを追加'**
+  String get plusEditAddFilter;
+
+  /// フィルタのオブジェクトの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'色の補正'**
+  String get plusEditFilter;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'シーン全体のぼかし'**
+  String get plusEditSceneBlur;
+
+  /// ぼかしなし
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get plusEditBlurOff;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインを広げる'**
+  String get plusEditZoomIn;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインを縮める'**
+  String get plusEditZoomOut;
+
+  /// レイヤーの番号
+  ///
+  /// In ja, this message translates to:
+  /// **'レイヤー{n}'**
+  String plusEditLayer(int n);
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'音声を分離'**
+  String get plusEditSplitAudio;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'オブジェクトを消す'**
+  String get plusEditDelete;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'長さ(秒)'**
+  String get plusEditLength;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'素材の開始(秒)'**
+  String get plusEditSourceIn;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'透明度'**
+  String get plusEditOpacity;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'拡大率'**
+  String get plusEditScale;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'X 座標'**
+  String get plusEditX;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'Y 座標'**
+  String get plusEditY;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'クロマキー(緑を抜く)'**
+  String get plusEditChromaKey;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'音量'**
+  String get plusEditVolume;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'明るさ'**
+  String get plusEditBrightness;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'コントラスト'**
+  String get plusEditContrast;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'彩度'**
+  String get plusEditSaturation;
+
+  /// 効果
+  ///
+  /// In ja, this message translates to:
+  /// **'再生速度'**
+  String get plusEditSpeed;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'図形を追加'**
+  String get plusEditAddShape;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'グループ制御を追加'**
+  String get plusEditAddGroup;
+
+  /// 図形のオブジェクトの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'図形'**
+  String get plusEditShape;
+
+  /// グループのオブジェクトの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'グループ制御'**
+  String get plusEditGroup;
+
+  /// グループの設定
+  ///
+  /// In ja, this message translates to:
+  /// **'かけるレイヤーの数'**
+  String get plusEditGroupLayers;
+
+  /// 効果の節
+  ///
+  /// In ja, this message translates to:
+  /// **'効果'**
+  String get plusEditEffects;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'効果を追加'**
+  String get plusEditAddEffect;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'変化させる(始め → 終わり)'**
+  String get plusEditAnimate;
+
+  /// 変化の終わりの値
+  ///
+  /// In ja, this message translates to:
+  /// **'終わり'**
+  String get plusEditEnd;
+
+  /// カーブの選択
+  ///
+  /// In ja, this message translates to:
+  /// **'変化のしかた'**
+  String get plusEditCurve;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'直線移動'**
+  String get plusEditCurveLinear;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'加速度移動'**
+  String get plusEditCurveAccel;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'減速移動'**
+  String get plusEditCurveDecel;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'イーズイン'**
+  String get plusEditCurveEaseIn;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'イーズアウト'**
+  String get plusEditCurveEaseOut;
+
+  /// カーブ
+  ///
+  /// In ja, this message translates to:
+  /// **'イーズインアウト'**
+  String get plusEditCurveEaseInOut;
+
+  /// fps の選択
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しの fps'**
+  String get plusEditFps;
+
+  /// 長すぎるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'効果つきで書き出せるのは 5 分までです'**
+  String get plusEditTooLong;
+
+  /// 動画の加工の画面のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'PlusEdit で編集'**
+  String get plusEditOpenFromEditor;
+
+  /// PlusEdit のオブジェクトの FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'オブジェクト'**
+  String get plusEditObjectPanel;
+
+  /// FOW の左上(開いたときに戻す)
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get plusEditCancel;
+
+  /// FOW の右上(そのまま)
+  ///
+  /// In ja, this message translates to:
+  /// **'OK'**
+  String get plusEditOk;
+
+  /// 効果のノードの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'上から順にかかります'**
+  String get plusEditEffectsOrder;
+
+  /// 効果のノードの入れ替え
+  ///
+  /// In ja, this message translates to:
+  /// **'上へ'**
+  String get plusEditMoveUp;
+
+  /// 効果のノードの入れ替え
+  ///
+  /// In ja, this message translates to:
+  /// **'下へ'**
+  String get plusEditMoveDown;
+
+  /// 道具の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'素材'**
+  String get plusEditGenreMedia;
+
+  /// 道具の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'オブジェクト'**
+  String get plusEditGenreObject;
+
+  /// 道具の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'画面'**
+  String get plusEditGenreScene;
+
+  /// 道具の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'表示'**
+  String get plusEditGenreView;
+
+  /// 効果の検索 FOW の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'効果を探す'**
+  String get plusEditEffectSearchHint;
+
+  /// 効果の種類の絞り込み
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get plusEditEffectAll;
+
+  /// 効果の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'変形'**
+  String get plusEditEffectKindTransform;
+
+  /// 効果の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'画面効果'**
+  String get plusEditEffectKindPixel;
+
+  /// 効果の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'図形'**
+  String get plusEditEffectKindShape;
+
+  /// 効果の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグイン'**
+  String get plusEditEffectKindPlugin;
+
+  /// 効果の検索の結果なし
+  ///
+  /// In ja, this message translates to:
+  /// **'見つかりません'**
+  String get plusEditEffectNone;
+
+  /// 変化させないパラメーター
+  ///
+  /// In ja, this message translates to:
+  /// **'値'**
+  String get plusEditValue;
+
+  /// 変化させるパラメーターの最初の値
+  ///
+  /// In ja, this message translates to:
+  /// **'始め'**
+  String get plusEditStart;
+
+  /// 区間のスライダーの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'区間 {n}'**
+  String plusEditSegmentShort(int n);
+
+  /// 値の FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'区間 {n} / {count}({from}% 〜 {to}%)'**
+  String plusEditSegment(int n, int count, int from, int to);
+
+  /// 値の FOW
+  ///
+  /// In ja, this message translates to:
+  /// **'始まりの値'**
+  String get plusEditFrom;
+
+  /// 値の FOW
+  ///
+  /// In ja, this message translates to:
+  /// **'終わりの値'**
+  String get plusEditTo;
+
+  /// 値の FOW: 区間の終わりの中間点の位置
+  ///
+  /// In ja, this message translates to:
+  /// **'区切りの位置(%)'**
+  String get plusEditBoundary;
+
+  /// パラメーターの見出しのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'中間点を追加'**
+  String get plusEditAddMid;
+
+  /// 値の FOW
+  ///
+  /// In ja, this message translates to:
+  /// **'この区間を半分に分ける'**
+  String get plusEditSplitSegment;
+
+  /// 値の FOW
+  ///
+  /// In ja, this message translates to:
+  /// **'区間の終わりの中間点を削除'**
+  String get plusEditRemoveMid;
+
+  /// 値の FOW の検索欄
+  ///
+  /// In ja, this message translates to:
+  /// **'変化のしかたを探す'**
+  String get plusEditCurveSearchHint;
+
+  /// 帯の長押しのメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'制御点を追加(再生位置)'**
+  String get plusEditPointAdd;
+
+  /// 帯の長押しのメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'制御点を削除(再生位置)'**
+  String get plusEditPointRemove;
+
+  /// 帯の長押しのメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'コピー'**
+  String get plusEditCopy;
+
+  /// 帯 / 効果のメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'複製'**
+  String get plusEditDuplicate;
+
+  /// 空いた所の長押しのメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'貼り付け'**
+  String get plusEditPaste;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'動画'**
+  String get plusEditKindVideo;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'音声'**
+  String get plusEditKindAudio;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'フィルタ'**
+  String get plusEditKindFilter;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'図形'**
+  String get plusEditKindShape;
+
+  /// PlusEdit のオブジェクトの種類: 絵(通常の編集のテキスト・ステッカーなど、D-767)
+  ///
+  /// In ja, this message translates to:
+  /// **'絵'**
+  String get plusEditKindImage;
+
+  /// PlusEdit に持ってきた、通常の編集で重ねていた透明なコマのオブジェクトの名前(D-770)
+  ///
+  /// In ja, this message translates to:
+  /// **'通常の編集の重ね'**
+  String get plusEditKindSequence;
+
+  /// PlusEdit の絵・ベクターのオブジェクトの既定のパラメーター: 向き(D-773)
+  ///
+  /// In ja, this message translates to:
+  /// **'向き(度)'**
+  String get plusEditRotation;
+
+  /// PlusEdit のオブジェクトの種類: 通常の編集で描いた線など(ベクターのまま、D-774)
+  ///
+  /// In ja, this message translates to:
+  /// **'ペイント'**
+  String get plusEditKindPaint;
+
+  /// PlusEdit のオブジェクトの種類: 通常の編集のテキスト・絵文字(文字のまま、D-774)
+  ///
+  /// In ja, this message translates to:
+  /// **'テキスト'**
+  String get plusEditKindText;
+
+  /// PlusEdit の見出しのボタン: 図形などを透明なコマに焼き込んで通常の編集に戻る(D-770)
+  ///
+  /// In ja, this message translates to:
+  /// **'通常の編集に戻る'**
+  String get plusEditBackToEditor;
+
+  /// PlusEdit の素材の道具: 通常の編集でテキスト・ステッカー・ノート・絵文字を作って置く(D-768)
+  ///
+  /// In ja, this message translates to:
+  /// **'テキスト・ステッカー'**
+  String get plusEditAddPreset;
+
+  /// 通常の編集の画面のボタン: 置いたレイヤーを PlusEdit の絵のオブジェクトにして戻る(D-768)
+  ///
+  /// In ja, this message translates to:
+  /// **'PlusEdit に置く'**
+  String get plusEditPresetPlace;
+
+  /// オブジェクトの種類
+  ///
+  /// In ja, this message translates to:
+  /// **'グループ制御'**
+  String get plusEditKindGroup;
+
+  /// オブジェクトの FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}({kind})'**
+  String plusEditObjectTitle(String name, String kind);
+
+  /// 制御点で分けた区間
+  ///
+  /// In ja, this message translates to:
+  /// **'区間 {n}/{count}'**
+  String plusEditRegion(int n, int count);
+
+  /// 区間の移動
+  ///
+  /// In ja, this message translates to:
+  /// **'前の区間'**
+  String get plusEditRegionPrev;
+
+  /// 区間の移動
+  ///
+  /// In ja, this message translates to:
+  /// **'次の区間'**
+  String get plusEditRegionNext;
+
+  /// 値の FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'トランジション'**
+  String get plusEditTransition;
+
+  /// 値の FOW のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'トランジションを選択'**
+  String get plusEditTransitionPick;
+
+  /// トランジションの一覧の先頭
+  ///
+  /// In ja, this message translates to:
+  /// **'変化なし'**
+  String get plusEditNoTransition;
+
+  /// 変化なしの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ずっと同じ値です'**
+  String get plusEditNoTransitionDesc;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'一定の速さで変わります'**
+  String get plusEditCurveDescLinear;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'だんだん速く変わります'**
+  String get plusEditCurveDescAccel;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'だんだんゆっくり変わります'**
+  String get plusEditCurveDescDecel;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ゆっくり始まり、最後に速く'**
+  String get plusEditCurveDescEaseIn;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'速く始まり、ゆっくり止まります'**
+  String get plusEditCurveDescEaseOut;
+
+  /// トランジションの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ゆっくり始まり、ゆっくり止まります'**
+  String get plusEditCurveDescEaseInOut;
+
+  /// 効果のノードの「…」
+  ///
+  /// In ja, this message translates to:
+  /// **'その他'**
+  String get plusEditMore;
+
+  /// 帯 / 効果のメニュー
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get plusEditRemove;
+
+  /// 再生速度にトランジションを付けたときの注意
+  ///
+  /// In ja, this message translates to:
+  /// **'速さを変化させている間、このオブジェクトの音は書き出しません'**
+  String get plusEditSpeedAnimatedNoAudio;
+
+  /// 値の FOW: 角度などは手で打てばスライダーの範囲を超えられる
+  ///
+  /// In ja, this message translates to:
+  /// **'手で打つと ±{limit} まで'**
+  String plusEditTypedRange(String limit);
 
   /// 他のアプリへ共有する文面の 2 行目(ユーザー指定の形)。name は表示名、service は SNS の種類
   ///
@@ -21751,6 +21751,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'設定へ移動'**
   String get profilePageHiddenFollowSettings;
+
+  /// RASQ アカウントページの「…」のメニュー: リンクのコピー / DM / 投稿 / ブラウザを選ぶ
+  ///
+  /// In ja, this message translates to:
+  /// **'リンクを送る'**
+  String get profilePageMenuSendLink;
+
+  /// 「リンクを送る」の中: DM のルームを選んでリンクを送る
+  ///
+  /// In ja, this message translates to:
+  /// **'DM で送る'**
+  String get profilePageMenuSendDm;
+
+  /// 「リンクを送る」の中: リンクを入れた投稿のコンポーザーを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'投稿に貼る'**
+  String get profilePageMenuSendCompose;
+
+  /// RASQ アカウントページのリンクをコピーしたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'リンクをコピーしました'**
+  String get profilePageMenuLinkCopied;
 
   /// No description provided for @profilePostLoginToUse.
   ///
@@ -23894,17 +23918,17 @@ abstract class AppLocalizations {
   /// **'アクション'**
   String get raiFunctionsHeadActions;
 
-  /// No description provided for @raiFunctionsExEditUnavailable.
+  /// No description provided for @raiFunctionsPlusEditUnavailable.
   ///
   /// In ja, this message translates to:
-  /// **'先に ExEdit の編集画面を開いてください'**
-  String get raiFunctionsExEditUnavailable;
+  /// **'先に PlusEdit の編集画面を開いてください'**
+  String get raiFunctionsPlusEditUnavailable;
 
-  /// No description provided for @raiFunctionsExEditInvalid.
+  /// No description provided for @raiFunctionsPlusEditInvalid.
   ///
   /// In ja, this message translates to:
   /// **'指定したオブジェクト、時刻、レイヤーでは操作できません'**
-  String get raiFunctionsExEditInvalid;
+  String get raiFunctionsPlusEditInvalid;
 
   /// RAi のモデルを選ぶ FOW の題
   ///
@@ -26615,6 +26639,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'メール,メールアドレス,メール設定,メールの確認,Eメール,email,mail,パスワード,確認コード,2 段階,二段階,ログイン,セキュリティ,退会'**
   String get settingsHomeSecurityKeywords;
+
+  /// 極低リソースモードを切り替えたときの知らせの題
+  ///
+  /// In ja, this message translates to:
+  /// **'次の起動から切り替わります'**
+  String get settingsHomeUltraLowRestartTitle;
+
+  /// 極低リソースモードを切り替えたときの知らせの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリを閉じて開き直すと、極低リソースモードが切り替わります。'**
+  String get settingsHomeUltraLowRestartMessage;
 
   /// 招待コードの画面の見出し / 設定の入口
   ///
@@ -29824,6 +29860,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'Webブラウザを優先'**
   String get settingsPagesTileLinksWebFirst;
+
+  /// 設定のページ「モーションの抑制」の、極低リソースモード(電話 / タブレットのアプリだけ)のスイッチの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'極低リソースモード'**
+  String get settingsPagesAppearanceMotionUltraLowTitle;
+
+  /// 極低リソースモードのスイッチの補足
+  ///
+  /// In ja, this message translates to:
+  /// **'一列の画面にし、RAi・PlusEdit・端末内のモデルなど重い機能を外します(次の起動から)'**
+  String get settingsPagesAppearanceMotionUltraLowSubtitle;
+
+  /// 極低リソースモードのスイッチの、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない
+  ///
+  /// In ja, this message translates to:
+  /// **'Web の極低リソース版(RASQ_ULTRA_LOW_RESOURCE)と同じ削り方を、電話 / タブレットのアプリで選べるようにしたもの。一列の画面、TL は 60 件まで、画像のキャッシュは 8 MiB / 48 枚、RAi・PlusEdit・Swing の作成・プラグインの自動更新を外し、端末内のモデル(RAi の LLM・埋め込み・閲覧注意の判定)も読みません。低リソースモードも入ったままになります。起動のときに読むので、切り替えは次の起動から'**
+  String get settingsPagesAppearanceMotionUltraLowDetail;
 
   /// 設定: 検索 / トレンドの CDN (D-620)
   ///
@@ -35619,25 +35673,25 @@ abstract class AppLocalizations {
   ///
   /// In ja, this message translates to:
   /// **'ExE サンプル'**
-  String get storeCatalogExEditName;
+  String get storeCatalogPlusEditName;
 
   /// ストアのサンプルの要約
   ///
   /// In ja, this message translates to:
-  /// **'ExEdit の効果の見本: トランジション・3D 回転・エッジ抽出・ノイズ・扇形'**
-  String get storeCatalogExEditSummary;
+  /// **'PlusEdit の効果の見本: トランジション・3D 回転・エッジ抽出・ノイズ・扇形'**
+  String get storeCatalogPlusEditSummary;
 
   /// ストアのサンプルの説明
   ///
   /// In ja, this message translates to:
-  /// **'動画編集の ExEdit モードで、オブジェクトやグループの配下に置く効果の見本です。トランジション(直線移動・加速度移動・イージング・はずむ・ばね)はパラメーターの変化に、3D 回転は変形に、エッジ抽出とノイズは画面効果(組み込みのシェーダー)に、扇形は図形のオブジェクトに使えます。wasm でフレームを加工するノイズ(B の口)も入っています。'**
-  String get storeCatalogExEditDescription;
+  /// **'動画編集の PlusEdit モードで、オブジェクトやグループの配下に置く効果の見本です。トランジション(直線移動・加速度移動・イージング・はずむ・ばね)はパラメーターの変化に、3D 回転は変形に、エッジ抽出とノイズは画面効果(組み込みのシェーダー)に、扇形は図形のオブジェクトに使えます。wasm でフレームを加工するノイズ(B の口)も入っています。'**
+  String get storeCatalogPlusEditDescription;
 
   /// ストアの機能の札
   ///
   /// In ja, this message translates to:
-  /// **'ExEdit の効果'**
-  String get storeCatalogFeatureExEdit;
+  /// **'PlusEdit の効果'**
+  String get storeCatalogFeaturePlusEdit;
 
   /// No description provided for @storeCatalogPostShareSummary.
   ///
@@ -38247,6 +38301,72 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'タブを長押しして、表示の設定を変えるかリセットしてください'**
   String get userPageViewEmptyHint;
+
+  /// 表示の欄のピン留めのチップ(出す数を決めているとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'ピン留め {count}'**
+  String userPageViewShowPinnedCount(int count);
+
+  /// 表示の欄のメディアのチップ(種類で絞り込んでいるとき。count = 選んだ種類の数)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディア {count}'**
+  String userPageViewShowMediaCount(int count);
+
+  /// ピン留めの表示を選ぶ FOW の題
+  ///
+  /// In ja, this message translates to:
+  /// **'ピン留めの表示'**
+  String get userPageViewPinsTitle;
+
+  /// ピン留めの FOW の、数を選ぶ節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'出す数'**
+  String get userPageViewPinsCount;
+
+  /// ピン留めの FOW の、出すものを絞る節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'出すもの'**
+  String get userPageViewPinsWhich;
+
+  /// ピン留めの FOW のスイッチ: 確認の文やコードのようなものを外す
+  ///
+  /// In ja, this message translates to:
+  /// **'読めるものだけ'**
+  String get userPageViewPinsReadable;
+
+  /// 「読めるものだけ」の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'Keybase などの持ち主の確認の文・鍵や署名・コードのような表記のものは出しません'**
+  String get userPageViewPinsReadableHint;
+
+  /// ピン留めの FOW のスイッチ: CW・閲覧注意・公開範囲の制限が付いたものを外す
+  ///
+  /// In ja, this message translates to:
+  /// **'制限の無いものだけ'**
+  String get userPageViewPinsPlain;
+
+  /// 「制限の無いものだけ」の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'注釈(CW)・閲覧注意・公開範囲の制限が付いたものは出しません'**
+  String get userPageViewPinsPlainHint;
+
+  /// メディアの種類を選ぶ FOW の題
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで絞り込む'**
+  String get userPageViewMediaTitle;
+
+  /// メディアの FOW の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'いくつでも選べます。選んだ種類のメディアが付いた投稿だけを出します'**
+  String get userPageViewMediaHint;
 
   /// No description provided for @usersMenuShareExternal.
   ///

@@ -1,0 +1,294 @@
+{
+  "plusEditTitle": "PlusEdit",
+  "@plusEditTitle": {
+    "description": "PlusEdit モードの見出し"
+  },
+  "plusEditExport": "書き出す",
+  "@plusEditExport": {
+    "description": "書き出しのボタン"
+  },
+  "plusEditOpenFailed": "動画を開けませんでした",
+  "@plusEditOpenFailed": {
+    "description": "開けないとき"
+  },
+  "plusEditNeedVideo": "動画のオブジェクトが 1 つ以上要ります",
+  "@plusEditNeedVideo": {
+    "description": "動画が無いとき"
+  },
+  "plusEditExportFailed": "書き出せませんでした: {error}",
+  "@plusEditExportFailed": {
+    "description": "書き出しの失敗",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "plusEditPlay": "再生 / 一時停止",
+  "@plusEditPlay": {
+    "description": "ボタン"
+  },
+  "plusEditAddVideo": "動画を追加",
+  "@plusEditAddVideo": {
+    "description": "ボタン"
+  },
+  "plusEditAddAudio": "音声を追加",
+  "@plusEditAddAudio": {
+    "description": "ボタン"
+  },
+  "plusEditAddFilter": "フィルタを追加",
+  "@plusEditAddFilter": {
+    "description": "ボタン"
+  },
+  "plusEditFilter": "色の補正",
+  "@plusEditFilter": {
+    "description": "フィルタのオブジェクトの名前"
+  },
+  "plusEditSceneBlur": "シーン全体のぼかし",
+  "@plusEditSceneBlur": {
+    "description": "ボタン"
+  },
+  "plusEditBlurOff": "なし",
+  "@plusEditBlurOff": {
+    "description": "ぼかしなし"
+  },
+  "plusEditZoomIn": "タイムラインを広げる",
+  "@plusEditZoomIn": {
+    "description": "ボタン"
+  },
+  "plusEditZoomOut": "タイムラインを縮める",
+  "@plusEditZoomOut": {
+    "description": "ボタン"
+  },
+  "plusEditLayer": "レイヤー{n}",
+  "@plusEditLayer": {
+    "description": "レイヤーの番号",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditSplitAudio": "音声を分離",
+  "@plusEditSplitAudio": {
+    "description": "ボタン"
+  },
+  "plusEditDelete": "オブジェクトを消す",
+  "@plusEditDelete": {
+    "description": "ボタン"
+  },
+  "plusEditLength": "長さ(秒)",
+  "@plusEditLength": {
+    "description": "効果"
+  },
+  "plusEditSourceIn": "素材の開始(秒)",
+  "@plusEditSourceIn": {
+    "description": "効果"
+  },
+  "plusEditOpacity": "透明度",
+  "@plusEditOpacity": {
+    "description": "効果"
+  },
+  "plusEditScale": "拡大率",
+  "@plusEditScale": {
+    "description": "効果"
+  },
+  "plusEditX": "X 座標",
+  "@plusEditX": {
+    "description": "効果"
+  },
+  "plusEditY": "Y 座標",
+  "@plusEditY": {
+    "description": "効果"
+  },
+  "plusEditChromaKey": "クロマキー(緑を抜く)",
+  "@plusEditChromaKey": {
+    "description": "効果"
+  },
+  "plusEditVolume": "音量",
+  "@plusEditVolume": {
+    "description": "効果"
+  },
+  "plusEditBrightness": "明るさ",
+  "@plusEditBrightness": {
+    "description": "効果"
+  },
+  "plusEditContrast": "コントラスト",
+  "@plusEditContrast": {
+    "description": "効果"
+  },
+  "plusEditSaturation": "彩度",
+  "@plusEditSaturation": {
+    "description": "効果"
+  },
+  "plusEditSpeed": "再生速度",
+  "@plusEditSpeed": {"description": "効果"},
+  "plusEditAddShape": "図形を追加",
+  "@plusEditAddShape": {"description": "ボタン"},
+  "plusEditAddGroup": "グループ制御を追加",
+  "@plusEditAddGroup": {"description": "ボタン"},
+  "plusEditShape": "図形",
+  "@plusEditShape": {"description": "図形のオブジェクトの名前"},
+  "plusEditGroup": "グループ制御",
+  "@plusEditGroup": {"description": "グループのオブジェクトの名前"},
+  "plusEditGroupLayers": "かけるレイヤーの数",
+  "@plusEditGroupLayers": {"description": "グループの設定"},
+  "plusEditEffects": "効果",
+  "@plusEditEffects": {"description": "効果の節"},
+  "plusEditAddEffect": "効果を追加",
+  "@plusEditAddEffect": {"description": "ボタン"},
+  "plusEditAnimate": "変化させる(始め → 終わり)",
+  "@plusEditAnimate": {"description": "ボタン"},
+  "plusEditEnd": "終わり",
+  "@plusEditEnd": {"description": "変化の終わりの値"},
+  "plusEditCurve": "変化のしかた",
+  "@plusEditCurve": {"description": "カーブの選択"},
+  "plusEditCurveLinear": "直線移動",
+  "@plusEditCurveLinear": {"description": "カーブ"},
+  "plusEditCurveAccel": "加速度移動",
+  "@plusEditCurveAccel": {"description": "カーブ"},
+  "plusEditCurveDecel": "減速移動",
+  "@plusEditCurveDecel": {"description": "カーブ"},
+  "plusEditCurveEaseIn": "イーズイン",
+  "@plusEditCurveEaseIn": {"description": "カーブ"},
+  "plusEditCurveEaseOut": "イーズアウト",
+  "@plusEditCurveEaseOut": {"description": "カーブ"},
+  "plusEditCurveEaseInOut": "イーズインアウト",
+  "@plusEditCurveEaseInOut": {"description": "カーブ"},
+  "plusEditFps": "書き出しの fps",
+  "@plusEditFps": {"description": "fps の選択"},
+  "plusEditTooLong": "効果つきで書き出せるのは 5 分までです",
+  "@plusEditTooLong": {"description": "長すぎるとき"},
+  "plusEditOpenFromEditor": "PlusEdit で編集",
+  "@plusEditOpenFromEditor": {
+    "description": "動画の加工の画面のボタン"
+  },
+  "plusEditObjectPanel": "オブジェクト",
+  "@plusEditObjectPanel": {"description": "PlusEdit のオブジェクトの FOW の見出し"},
+  "plusEditCancel": "キャンセル",
+  "@plusEditCancel": {"description": "FOW の左上(開いたときに戻す)"},
+  "plusEditOk": "OK",
+  "@plusEditOk": {"description": "FOW の右上(そのまま)"},
+  "plusEditEffectsOrder": "上から順にかかります",
+  "@plusEditEffectsOrder": {"description": "効果のノードの説明"},
+  "plusEditMoveUp": "上へ",
+  "@plusEditMoveUp": {"description": "効果のノードの入れ替え"},
+  "plusEditMoveDown": "下へ",
+  "@plusEditMoveDown": {"description": "効果のノードの入れ替え"},
+  "plusEditGenreMedia": "素材",
+  "@plusEditGenreMedia": {"description": "道具の種類"},
+  "plusEditGenreObject": "オブジェクト",
+  "@plusEditGenreObject": {"description": "道具の種類"},
+  "plusEditGenreScene": "画面",
+  "@plusEditGenreScene": {"description": "道具の種類"},
+  "plusEditGenreView": "表示",
+  "@plusEditGenreView": {"description": "道具の種類"},
+  "plusEditEffectSearchHint": "効果を探す",
+  "@plusEditEffectSearchHint": {"description": "効果の検索 FOW の欄"},
+  "plusEditEffectAll": "すべて",
+  "@plusEditEffectAll": {"description": "効果の種類の絞り込み"},
+  "plusEditEffectKindTransform": "変形",
+  "@plusEditEffectKindTransform": {"description": "効果の種類"},
+  "plusEditEffectKindPixel": "画面効果",
+  "@plusEditEffectKindPixel": {"description": "効果の種類"},
+  "plusEditEffectKindShape": "図形",
+  "@plusEditEffectKindShape": {"description": "効果の種類"},
+  "plusEditEffectKindPlugin": "プラグイン",
+  "@plusEditEffectKindPlugin": {"description": "効果の種類"},
+  "plusEditEffectNone": "見つかりません",
+  "@plusEditEffectNone": {"description": "効果の検索の結果なし"},
+  "plusEditValue": "値",
+  "@plusEditValue": {"description": "変化させないパラメーター"},
+  "plusEditStart": "始め",
+  "@plusEditStart": {"description": "変化させるパラメーターの最初の値"},
+  "plusEditSegmentShort": "区間 {n}",
+  "@plusEditSegmentShort": {"description": "区間のスライダーの名前", "placeholders": {"n": {"type": "int"}}},
+  "plusEditSegment": "区間 {n} / {count}({from}% 〜 {to}%)",
+  "@plusEditSegment": {"description": "値の FOW の見出し", "placeholders": {"n": {"type": "int"}, "count": {"type": "int"}, "from": {"type": "int"}, "to": {"type": "int"}}},
+  "plusEditFrom": "始まりの値",
+  "@plusEditFrom": {"description": "値の FOW"},
+  "plusEditTo": "終わりの値",
+  "@plusEditTo": {"description": "値の FOW"},
+  "plusEditBoundary": "区切りの位置(%)",
+  "@plusEditBoundary": {"description": "値の FOW: 区間の終わりの中間点の位置"},
+  "plusEditAddMid": "中間点を追加",
+  "@plusEditAddMid": {"description": "パラメーターの見出しのボタン"},
+  "plusEditSplitSegment": "この区間を半分に分ける",
+  "@plusEditSplitSegment": {"description": "値の FOW"},
+  "plusEditRemoveMid": "区間の終わりの中間点を削除",
+  "@plusEditRemoveMid": {"description": "値の FOW"},
+  "plusEditCurveSearchHint": "変化のしかたを探す",
+  "@plusEditCurveSearchHint": {"description": "値の FOW の検索欄"},
+  "plusEditPointAdd": "制御点を追加(再生位置)",
+  "@plusEditPointAdd": {"description": "帯の長押しのメニュー"},
+  "plusEditPointRemove": "制御点を削除(再生位置)",
+  "@plusEditPointRemove": {"description": "帯の長押しのメニュー"},
+  "plusEditCopy": "コピー",
+  "@plusEditCopy": {"description": "帯の長押しのメニュー"},
+  "plusEditDuplicate": "複製",
+  "@plusEditDuplicate": {"description": "帯 / 効果のメニュー"},
+  "plusEditPaste": "貼り付け",
+  "@plusEditPaste": {"description": "空いた所の長押しのメニュー"},
+  "plusEditKindVideo": "動画",
+  "@plusEditKindVideo": {"description": "オブジェクトの種類"},
+  "plusEditKindAudio": "音声",
+  "@plusEditKindAudio": {"description": "オブジェクトの種類"},
+  "plusEditKindFilter": "フィルタ",
+  "@plusEditKindFilter": {"description": "オブジェクトの種類"},
+  "plusEditKindShape": "図形",
+  "@plusEditKindShape": {"description": "オブジェクトの種類"},
+  "plusEditKindImage": "絵",
+  "@plusEditKindImage": {"description": "PlusEdit のオブジェクトの種類: 絵(通常の編集のテキスト・ステッカーなど、D-767)"},
+  "plusEditKindSequence": "通常の編集の重ね",
+  "@plusEditKindSequence": {"description": "PlusEdit に持ってきた、通常の編集で重ねていた透明なコマのオブジェクトの名前(D-770)"},
+  "plusEditRotation": "向き(度)",
+  "@plusEditRotation": {"description": "PlusEdit の絵・ベクターのオブジェクトの既定のパラメーター: 向き(D-773)"},
+  "plusEditKindPaint": "ペイント",
+  "@plusEditKindPaint": {"description": "PlusEdit のオブジェクトの種類: 通常の編集で描いた線など(ベクターのまま、D-774)"},
+  "plusEditKindText": "テキスト",
+  "@plusEditKindText": {"description": "PlusEdit のオブジェクトの種類: 通常の編集のテキスト・絵文字(文字のまま、D-774)"},
+  "plusEditBackToEditor": "通常の編集に戻る",
+  "@plusEditBackToEditor": {"description": "PlusEdit の見出しのボタン: 図形などを透明なコマに焼き込んで通常の編集に戻る(D-770)"},
+  "plusEditAddPreset": "テキスト・ステッカー",
+  "@plusEditAddPreset": {"description": "PlusEdit の素材の道具: 通常の編集でテキスト・ステッカー・ノート・絵文字を作って置く(D-768)"},
+  "plusEditPresetPlace": "PlusEdit に置く",
+  "@plusEditPresetPlace": {"description": "通常の編集の画面のボタン: 置いたレイヤーを PlusEdit の絵のオブジェクトにして戻る(D-768)"},
+  "plusEditKindGroup": "グループ制御",
+  "@plusEditKindGroup": {"description": "オブジェクトの種類"},
+  "plusEditObjectTitle": "{name}({kind})",
+  "@plusEditObjectTitle": {"description": "オブジェクトの FOW の見出し", "placeholders": {"name": {"type": "String"}, "kind": {"type": "String"}}},
+  "plusEditRegion": "区間 {n}/{count}",
+  "@plusEditRegion": {"description": "制御点で分けた区間", "placeholders": {"n": {"type": "int"}, "count": {"type": "int"}}},
+  "plusEditRegionPrev": "前の区間",
+  "@plusEditRegionPrev": {"description": "区間の移動"},
+  "plusEditRegionNext": "次の区間",
+  "@plusEditRegionNext": {"description": "区間の移動"},
+  "plusEditTransition": "トランジション",
+  "@plusEditTransition": {"description": "値の FOW の見出し"},
+  "plusEditTransitionPick": "トランジションを選択",
+  "@plusEditTransitionPick": {"description": "値の FOW のボタン"},
+  "plusEditNoTransition": "変化なし",
+  "@plusEditNoTransition": {"description": "トランジションの一覧の先頭"},
+  "plusEditNoTransitionDesc": "ずっと同じ値です",
+  "@plusEditNoTransitionDesc": {"description": "変化なしの説明"},
+  "plusEditCurveDescLinear": "一定の速さで変わります",
+  "@plusEditCurveDescLinear": {"description": "トランジションの説明"},
+  "plusEditCurveDescAccel": "だんだん速く変わります",
+  "@plusEditCurveDescAccel": {"description": "トランジションの説明"},
+  "plusEditCurveDescDecel": "だんだんゆっくり変わります",
+  "@plusEditCurveDescDecel": {"description": "トランジションの説明"},
+  "plusEditCurveDescEaseIn": "ゆっくり始まり、最後に速く",
+  "@plusEditCurveDescEaseIn": {"description": "トランジションの説明"},
+  "plusEditCurveDescEaseOut": "速く始まり、ゆっくり止まります",
+  "@plusEditCurveDescEaseOut": {"description": "トランジションの説明"},
+  "plusEditCurveDescEaseInOut": "ゆっくり始まり、ゆっくり止まります",
+  "@plusEditCurveDescEaseInOut": {"description": "トランジションの説明"},
+  "plusEditMore": "その他",
+  "@plusEditMore": {"description": "効果のノードの「…」"},
+  "plusEditRemove": "削除",
+  "@plusEditRemove": {"description": "帯 / 効果のメニュー"},
+  "plusEditSpeedAnimatedNoAudio": "速さを変化させている間、このオブジェクトの音は書き出しません",
+  "@plusEditSpeedAnimatedNoAudio": {"description": "再生速度にトランジションを付けたときの注意"},
+  "plusEditTypedRange": "手で打つと ±{limit} まで",
+  "@plusEditTypedRange": {"description": "値の FOW: 角度などは手で打てばスライダーの範囲を超えられる", "placeholders": {"limit": {"type": "String"}}}
+}

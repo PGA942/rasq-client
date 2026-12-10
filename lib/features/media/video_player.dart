@@ -223,7 +223,7 @@ class RasqVideoView extends StatelessWidget {
         final face = Stack(alignment: Alignment.center, fit: StackFit.expand, children: [
           Center(child: AspectRatio(aspectRatio: c.value.aspectRatio == 0 ? 16 / 9 : c.value.aspectRatio, child: VideoPlayer(c))),
           if (!c.value.isPlaying) const Icon(Icons.play_circle_fill, color: Colors.white70, size: 72),
-          // 右下に「いま / 全体」(D-735、ExEdit の見本と同じ)。
+          // 右下に「いま / 全体」(D-735、PlusEdit の見本と同じ)。
           if (showTime)
             Positioned(
               right: 8,

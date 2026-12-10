@@ -4359,356 +4359,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get emailLinkCopied => '코드를 복사했습니다';
 
   @override
-  String get exEditTitle => 'ExEdit';
-
-  @override
-  String get exEditExport => '내보내기';
-
-  @override
-  String get exEditOpenFailed => '동영상을 열 수 없습니다';
-
-  @override
-  String get exEditNeedVideo => '동영상 오브젝트가 하나 이상 필요합니다';
-
-  @override
-  String exEditExportFailed(String error) {
-    return '내보내지 못했습니다: $error';
-  }
-
-  @override
-  String get exEditPlay => '재생 / 일시정지';
-
-  @override
-  String get exEditAddVideo => '동영상 추가';
-
-  @override
-  String get exEditAddAudio => '오디오 추가';
-
-  @override
-  String get exEditAddFilter => '필터 추가';
-
-  @override
-  String get exEditFilter => '색 보정';
-
-  @override
-  String get exEditSceneBlur => '장면 전체 흐림';
-
-  @override
-  String get exEditBlurOff => '없음';
-
-  @override
-  String get exEditZoomIn => '타임라인 확대';
-
-  @override
-  String get exEditZoomOut => '타임라인 축소';
-
-  @override
-  String exEditLayer(int n) {
-    return '레이어$n';
-  }
-
-  @override
-  String get exEditSplitAudio => '오디오 분리';
-
-  @override
-  String get exEditDelete => '오브젝트 삭제';
-
-  @override
-  String get exEditLength => '길이(초)';
-
-  @override
-  String get exEditSourceIn => '소재 시작(초)';
-
-  @override
-  String get exEditOpacity => '불투명도';
-
-  @override
-  String get exEditScale => '확대율';
-
-  @override
-  String get exEditX => 'X 좌표';
-
-  @override
-  String get exEditY => 'Y 좌표';
-
-  @override
-  String get exEditChromaKey => '크로마키(녹색 제거)';
-
-  @override
-  String get exEditVolume => '음량';
-
-  @override
-  String get exEditBrightness => '밝기';
-
-  @override
-  String get exEditContrast => '대비';
-
-  @override
-  String get exEditSaturation => '채도';
-
-  @override
-  String get exEditSpeed => '재생 속도';
-
-  @override
-  String get exEditAddShape => '도형 추가';
-
-  @override
-  String get exEditAddGroup => '그룹 추가';
-
-  @override
-  String get exEditShape => '도형';
-
-  @override
-  String get exEditGroup => '그룹';
-
-  @override
-  String get exEditGroupLayers => '적용할 레이어 수';
-
-  @override
-  String get exEditEffects => '효과';
-
-  @override
-  String get exEditAddEffect => '효과 추가';
-
-  @override
-  String get exEditAnimate => '변화시키기(시작 → 끝)';
-
-  @override
-  String get exEditEnd => '끝';
-
-  @override
-  String get exEditCurve => '변화 방식';
-
-  @override
-  String get exEditCurveLinear => '직선 이동';
-
-  @override
-  String get exEditCurveAccel => '가속 이동';
-
-  @override
-  String get exEditCurveDecel => '감속 이동';
-
-  @override
-  String get exEditCurveEaseIn => '이즈 인';
-
-  @override
-  String get exEditCurveEaseOut => '이즈 아웃';
-
-  @override
-  String get exEditCurveEaseInOut => '이즈 인아웃';
-
-  @override
-  String get exEditFps => '내보내기 fps';
-
-  @override
-  String get exEditTooLong => '효과를 넣어 내보낼 수 있는 길이는 5분까지입니다';
-
-  @override
-  String get exEditOpenFromEditor => 'ExEdit에서 편집';
-
-  @override
-  String get exEditObjectPanel => '오브젝트';
-
-  @override
-  String get exEditCancel => '취소';
-
-  @override
-  String get exEditOk => '확인';
-
-  @override
-  String get exEditEffectsOrder => '위에서부터 순서대로 적용됩니다';
-
-  @override
-  String get exEditMoveUp => '위로';
-
-  @override
-  String get exEditMoveDown => '아래로';
-
-  @override
-  String get exEditGenreMedia => '소재';
-
-  @override
-  String get exEditGenreObject => '오브젝트';
-
-  @override
-  String get exEditGenreScene => '화면';
-
-  @override
-  String get exEditGenreView => '보기';
-
-  @override
-  String get exEditEffectSearchHint => '효과 검색';
-
-  @override
-  String get exEditEffectAll => '전체';
-
-  @override
-  String get exEditEffectKindTransform => '변형';
-
-  @override
-  String get exEditEffectKindPixel => '화면 효과';
-
-  @override
-  String get exEditEffectKindShape => '도형';
-
-  @override
-  String get exEditEffectKindPlugin => '플러그인';
-
-  @override
-  String get exEditEffectNone => '찾을 수 없습니다';
-
-  @override
-  String get exEditValue => '값';
-
-  @override
-  String get exEditStart => '시작';
-
-  @override
-  String exEditSegmentShort(int n) {
-    return '구간 $n';
-  }
-
-  @override
-  String exEditSegment(int n, int count, int from, int to) {
-    return '구간 $n / $count($from% ~ $to%)';
-  }
-
-  @override
-  String get exEditFrom => '시작 값';
-
-  @override
-  String get exEditTo => '끝 값';
-
-  @override
-  String get exEditBoundary => '구분 위치(%)';
-
-  @override
-  String get exEditAddMid => '중간점 추가';
-
-  @override
-  String get exEditSplitSegment => '이 구간을 반으로 나누기';
-
-  @override
-  String get exEditRemoveMid => '구간 끝의 중간점 삭제';
-
-  @override
-  String get exEditCurveSearchHint => '변화 방식 검색';
-
-  @override
-  String get exEditPointAdd => '제어점 추가(재생 위치)';
-
-  @override
-  String get exEditPointRemove => '제어점 삭제(재생 위치)';
-
-  @override
-  String get exEditCopy => '복사';
-
-  @override
-  String get exEditDuplicate => '복제';
-
-  @override
-  String get exEditPaste => '붙여넣기';
-
-  @override
-  String get exEditKindVideo => '동영상';
-
-  @override
-  String get exEditKindAudio => '음성';
-
-  @override
-  String get exEditKindFilter => '필터';
-
-  @override
-  String get exEditKindShape => '도형';
-
-  @override
-  String get exEditKindImage => '이미지';
-
-  @override
-  String get exEditKindSequence => '일반 편집 오버레이';
-
-  @override
-  String get exEditRotation => '방향(도)';
-
-  @override
-  String get exEditKindPaint => '페인트';
-
-  @override
-  String get exEditKindText => '텍스트';
-
-  @override
-  String get exEditBackToEditor => '일반 편집으로 돌아가기';
-
-  @override
-  String get exEditAddPreset => '텍스트·스티커';
-
-  @override
-  String get exEditPresetPlace => 'ExEdit에 배치';
-
-  @override
-  String get exEditKindGroup => '그룹 제어';
-
-  @override
-  String exEditObjectTitle(String name, String kind) {
-    return '$name($kind)';
-  }
-
-  @override
-  String exEditRegion(int n, int count) {
-    return '구간 $n/$count';
-  }
-
-  @override
-  String get exEditRegionPrev => '이전 구간';
-
-  @override
-  String get exEditRegionNext => '다음 구간';
-
-  @override
-  String get exEditTransition => '트랜지션';
-
-  @override
-  String get exEditTransitionPick => '트랜지션 선택';
-
-  @override
-  String get exEditNoTransition => '변화 없음';
-
-  @override
-  String get exEditNoTransitionDesc => '계속 같은 값입니다';
-
-  @override
-  String get exEditCurveDescLinear => '일정한 속도로 변합니다';
-
-  @override
-  String get exEditCurveDescAccel => '점점 빠르게 변합니다';
-
-  @override
-  String get exEditCurveDescDecel => '점점 느리게 변합니다';
-
-  @override
-  String get exEditCurveDescEaseIn => '천천히 시작해 마지막에 빠르게';
-
-  @override
-  String get exEditCurveDescEaseOut => '빠르게 시작해 천천히 멈춥니다';
-
-  @override
-  String get exEditCurveDescEaseInOut => '천천히 시작해 천천히 멈춥니다';
-
-  @override
-  String get exEditMore => '더 보기';
-
-  @override
-  String get exEditRemove => '삭제';
-
-  @override
-  String get exEditSpeedAnimatedNoAudio => '속도를 변화시키는 동안 이 오브젝트의 소리는 내보내지 않습니다';
-
-  @override
-  String exEditTypedRange(String limit) {
-    return '직접 입력하면 ±$limit까지';
-  }
-
-  @override
   String get guestBundleTitle => 'この端末のバンドル';
 
   @override
@@ -11381,7 +11031,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginsMediaLayerFilter => '필터';
 
   @override
-  String get pluginsMediaLayerOverlay => 'ExEdit 오버레이';
+  String get pluginsMediaLayerOverlay => 'PlusEdit 오버레이';
 
   @override
   String get pluginsMediaLayerHidden => '숨김(내보내기에 포함되지 않음)';
@@ -11726,6 +11376,357 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pluginsPaintNibBrush => '브러시 닙';
+
+  @override
+  String get plusEditTitle => 'PlusEdit';
+
+  @override
+  String get plusEditExport => '내보내기';
+
+  @override
+  String get plusEditOpenFailed => '동영상을 열 수 없습니다';
+
+  @override
+  String get plusEditNeedVideo => '동영상 오브젝트가 하나 이상 필요합니다';
+
+  @override
+  String plusEditExportFailed(String error) {
+    return '내보내지 못했습니다: $error';
+  }
+
+  @override
+  String get plusEditPlay => '재생 / 일시정지';
+
+  @override
+  String get plusEditAddVideo => '동영상 추가';
+
+  @override
+  String get plusEditAddAudio => '오디오 추가';
+
+  @override
+  String get plusEditAddFilter => '필터 추가';
+
+  @override
+  String get plusEditFilter => '색 보정';
+
+  @override
+  String get plusEditSceneBlur => '장면 전체 흐림';
+
+  @override
+  String get plusEditBlurOff => '없음';
+
+  @override
+  String get plusEditZoomIn => '타임라인 확대';
+
+  @override
+  String get plusEditZoomOut => '타임라인 축소';
+
+  @override
+  String plusEditLayer(int n) {
+    return '레이어$n';
+  }
+
+  @override
+  String get plusEditSplitAudio => '오디오 분리';
+
+  @override
+  String get plusEditDelete => '오브젝트 삭제';
+
+  @override
+  String get plusEditLength => '길이(초)';
+
+  @override
+  String get plusEditSourceIn => '소재 시작(초)';
+
+  @override
+  String get plusEditOpacity => '불투명도';
+
+  @override
+  String get plusEditScale => '확대율';
+
+  @override
+  String get plusEditX => 'X 좌표';
+
+  @override
+  String get plusEditY => 'Y 좌표';
+
+  @override
+  String get plusEditChromaKey => '크로마키(녹색 제거)';
+
+  @override
+  String get plusEditVolume => '음량';
+
+  @override
+  String get plusEditBrightness => '밝기';
+
+  @override
+  String get plusEditContrast => '대비';
+
+  @override
+  String get plusEditSaturation => '채도';
+
+  @override
+  String get plusEditSpeed => '재생 속도';
+
+  @override
+  String get plusEditAddShape => '도형 추가';
+
+  @override
+  String get plusEditAddGroup => '그룹 추가';
+
+  @override
+  String get plusEditShape => '도형';
+
+  @override
+  String get plusEditGroup => '그룹';
+
+  @override
+  String get plusEditGroupLayers => '적용할 레이어 수';
+
+  @override
+  String get plusEditEffects => '효과';
+
+  @override
+  String get plusEditAddEffect => '효과 추가';
+
+  @override
+  String get plusEditAnimate => '변화시키기(시작 → 끝)';
+
+  @override
+  String get plusEditEnd => '끝';
+
+  @override
+  String get plusEditCurve => '변화 방식';
+
+  @override
+  String get plusEditCurveLinear => '직선 이동';
+
+  @override
+  String get plusEditCurveAccel => '가속 이동';
+
+  @override
+  String get plusEditCurveDecel => '감속 이동';
+
+  @override
+  String get plusEditCurveEaseIn => '이즈 인';
+
+  @override
+  String get plusEditCurveEaseOut => '이즈 아웃';
+
+  @override
+  String get plusEditCurveEaseInOut => '이즈 인아웃';
+
+  @override
+  String get plusEditFps => '내보내기 fps';
+
+  @override
+  String get plusEditTooLong => '효과를 넣어 내보낼 수 있는 길이는 5분까지입니다';
+
+  @override
+  String get plusEditOpenFromEditor => 'PlusEdit에서 편집';
+
+  @override
+  String get plusEditObjectPanel => '오브젝트';
+
+  @override
+  String get plusEditCancel => '취소';
+
+  @override
+  String get plusEditOk => '확인';
+
+  @override
+  String get plusEditEffectsOrder => '위에서부터 순서대로 적용됩니다';
+
+  @override
+  String get plusEditMoveUp => '위로';
+
+  @override
+  String get plusEditMoveDown => '아래로';
+
+  @override
+  String get plusEditGenreMedia => '소재';
+
+  @override
+  String get plusEditGenreObject => '오브젝트';
+
+  @override
+  String get plusEditGenreScene => '화면';
+
+  @override
+  String get plusEditGenreView => '보기';
+
+  @override
+  String get plusEditEffectSearchHint => '효과 검색';
+
+  @override
+  String get plusEditEffectAll => '전체';
+
+  @override
+  String get plusEditEffectKindTransform => '변형';
+
+  @override
+  String get plusEditEffectKindPixel => '화면 효과';
+
+  @override
+  String get plusEditEffectKindShape => '도형';
+
+  @override
+  String get plusEditEffectKindPlugin => '플러그인';
+
+  @override
+  String get plusEditEffectNone => '찾을 수 없습니다';
+
+  @override
+  String get plusEditValue => '값';
+
+  @override
+  String get plusEditStart => '시작';
+
+  @override
+  String plusEditSegmentShort(int n) {
+    return '구간 $n';
+  }
+
+  @override
+  String plusEditSegment(int n, int count, int from, int to) {
+    return '구간 $n / $count($from% ~ $to%)';
+  }
+
+  @override
+  String get plusEditFrom => '시작 값';
+
+  @override
+  String get plusEditTo => '끝 값';
+
+  @override
+  String get plusEditBoundary => '구분 위치(%)';
+
+  @override
+  String get plusEditAddMid => '중간점 추가';
+
+  @override
+  String get plusEditSplitSegment => '이 구간을 반으로 나누기';
+
+  @override
+  String get plusEditRemoveMid => '구간 끝의 중간점 삭제';
+
+  @override
+  String get plusEditCurveSearchHint => '변화 방식 검색';
+
+  @override
+  String get plusEditPointAdd => '제어점 추가(재생 위치)';
+
+  @override
+  String get plusEditPointRemove => '제어점 삭제(재생 위치)';
+
+  @override
+  String get plusEditCopy => '복사';
+
+  @override
+  String get plusEditDuplicate => '복제';
+
+  @override
+  String get plusEditPaste => '붙여넣기';
+
+  @override
+  String get plusEditKindVideo => '동영상';
+
+  @override
+  String get plusEditKindAudio => '음성';
+
+  @override
+  String get plusEditKindFilter => '필터';
+
+  @override
+  String get plusEditKindShape => '도형';
+
+  @override
+  String get plusEditKindImage => '이미지';
+
+  @override
+  String get plusEditKindSequence => '일반 편집 오버레이';
+
+  @override
+  String get plusEditRotation => '방향(도)';
+
+  @override
+  String get plusEditKindPaint => '페인트';
+
+  @override
+  String get plusEditKindText => '텍스트';
+
+  @override
+  String get plusEditBackToEditor => '일반 편집으로 돌아가기';
+
+  @override
+  String get plusEditAddPreset => '텍스트·스티커';
+
+  @override
+  String get plusEditPresetPlace => 'PlusEdit에 배치';
+
+  @override
+  String get plusEditKindGroup => '그룹 제어';
+
+  @override
+  String plusEditObjectTitle(String name, String kind) {
+    return '$name($kind)';
+  }
+
+  @override
+  String plusEditRegion(int n, int count) {
+    return '구간 $n/$count';
+  }
+
+  @override
+  String get plusEditRegionPrev => '이전 구간';
+
+  @override
+  String get plusEditRegionNext => '다음 구간';
+
+  @override
+  String get plusEditTransition => '트랜지션';
+
+  @override
+  String get plusEditTransitionPick => '트랜지션 선택';
+
+  @override
+  String get plusEditNoTransition => '변화 없음';
+
+  @override
+  String get plusEditNoTransitionDesc => '계속 같은 값입니다';
+
+  @override
+  String get plusEditCurveDescLinear => '일정한 속도로 변합니다';
+
+  @override
+  String get plusEditCurveDescAccel => '점점 빠르게 변합니다';
+
+  @override
+  String get plusEditCurveDescDecel => '점점 느리게 변합니다';
+
+  @override
+  String get plusEditCurveDescEaseIn => '천천히 시작해 마지막에 빠르게';
+
+  @override
+  String get plusEditCurveDescEaseOut => '빠르게 시작해 천천히 멈춥니다';
+
+  @override
+  String get plusEditCurveDescEaseInOut => '천천히 시작해 천천히 멈춥니다';
+
+  @override
+  String get plusEditMore => '더 보기';
+
+  @override
+  String get plusEditRemove => '삭제';
+
+  @override
+  String get plusEditSpeedAnimatedNoAudio =>
+      '속도를 변화시키는 동안 이 오브젝트의 소리는 내보내지 않습니다';
+
+  @override
+  String plusEditTypedRange(String limit) {
+    return '직접 입력하면 ±$limit까지';
+  }
 
   @override
   String postShareExtUses(String name, String service) {
@@ -13006,6 +13007,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profilePageHiddenFollowSettings => '설정으로 이동';
+
+  @override
+  String get profilePageMenuSendLink => '링크 보내기';
+
+  @override
+  String get profilePageMenuSendDm => 'DM으로 보내기';
+
+  @override
+  String get profilePageMenuSendCompose => '게시물에 붙이기';
+
+  @override
+  String get profilePageMenuLinkCopied => '링크를 복사했습니다';
 
   @override
   String get profilePostLoginToUse => 'RASQ 계정에 로그인하면 사용할 수 있습니다';
@@ -14418,10 +14431,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiFunctionsHeadActions => '액션';
 
   @override
-  String get raiFunctionsExEditUnavailable => '먼저 ExEdit 편집 화면을 여세요';
+  String get raiFunctionsPlusEditUnavailable => '먼저 PlusEdit 편집 화면을 여세요';
 
   @override
-  String get raiFunctionsExEditInvalid => '지정한 오브젝트, 시간 또는 레이어로는 작업할 수 없습니다';
+  String get raiFunctionsPlusEditInvalid => '지정한 오브젝트, 시간 또는 레이어로는 작업할 수 없습니다';
 
   @override
   String get raiModelsTitle => '모델';
@@ -16106,6 +16119,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsHomeSecurityKeywords =>
       '이메일,메일,이메일 주소,이메일 설정,email,비밀번호,확인 코드,2단계,로그인,보안,탈퇴';
+
+  @override
+  String get settingsHomeUltraLowRestartTitle => '다음 실행부터 적용됩니다';
+
+  @override
+  String get settingsHomeUltraLowRestartMessage =>
+      '앱을 닫았다가 다시 열면 초저자원 모드가 전환됩니다.';
 
   @override
   String get settingsInvitesTitle => '초대 코드';
@@ -17984,6 +18004,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsPagesTileLinksWebFirst => '웹 브라우저 우선';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowTitle => '초저자원 모드';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle =>
+      '한 열 화면으로 하고 RAi·PlusEdit·기기 내 모델 등 무거운 기능을 끕니다(다음 실행부터)';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail =>
+      '웹 초저자원판(RASQ_ULTRA_LOW_RESOURCE)과 같은 축소를 휴대폰 / 태블릿 앱에서 고를 수 있게 한 것. 한 열 화면, 타임라인은 60개까지, 이미지 캐시 8 MiB / 48장, RAi·PlusEdit·Swing 만들기·플러그인 자동 업데이트를 끄고, 기기 내 모델(RAi LLM·임베딩·열람 주의 판정)도 읽지 않습니다. 저자원 모드도 켜진 채입니다. 실행할 때 읽으므로 전환은 다음 실행부터';
 
   @override
   String get settingsSearchCdnTitle => '캐시 네트워크 설정';
@@ -21443,18 +21474,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storeCatalogPostShareName => '공유 템플릿';
 
   @override
-  String get storeCatalogExEditName => 'ExE 샘플';
+  String get storeCatalogPlusEditName => 'ExE 샘플';
 
   @override
-  String get storeCatalogExEditSummary =>
-      'ExEdit 효과 샘플: 트랜지션·3D 회전·에지 추출·노이즈·부채꼴';
+  String get storeCatalogPlusEditSummary =>
+      'PlusEdit 효과 샘플: 트랜지션·3D 회전·에지 추출·노이즈·부채꼴';
 
   @override
-  String get storeCatalogExEditDescription =>
-      '동영상 편집 ExEdit 모드에서 오브젝트나 그룹 아래에 두는 효과의 샘플입니다. 트랜지션(직선·가속·이징·튀기기·스프링)은 파라미터 변화에, 3D 회전은 변형에, 에지 추출과 노이즈는 화면 효과(내장 셰이더)에, 부채꼴은 도형 오브젝트에 쓸 수 있습니다. wasm으로 프레임을 가공하는 노이즈(B 경로)도 들어 있습니다.';
+  String get storeCatalogPlusEditDescription =>
+      '동영상 편집 PlusEdit 모드에서 오브젝트나 그룹 아래에 두는 효과의 샘플입니다. 트랜지션(직선·가속·이징·튀기기·스프링)은 파라미터 변화에, 3D 회전은 변형에, 에지 추출과 노이즈는 화면 효과(내장 셰이더)에, 부채꼴은 도형 오브젝트에 쓸 수 있습니다. wasm으로 프레임을 가공하는 노이즈(B 경로)도 들어 있습니다.';
 
   @override
-  String get storeCatalogFeatureExEdit => 'ExEdit 효과';
+  String get storeCatalogFeaturePlusEdit => 'PlusEdit 효과';
 
   @override
   String get storeCatalogPostShareSummary =>
@@ -23085,6 +23116,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get userPageViewEmptyHint => '탭을 다시 눌러 표시 설정을 변경하거나 초기화하세요';
+
+  @override
+  String userPageViewShowPinnedCount(int count) {
+    return '고정 $count';
+  }
+
+  @override
+  String userPageViewShowMediaCount(int count) {
+    return '미디어 $count';
+  }
+
+  @override
+  String get userPageViewPinsTitle => '고정 게시물 표시';
+
+  @override
+  String get userPageViewPinsCount => '표시할 수';
+
+  @override
+  String get userPageViewPinsWhich => '표시할 것';
+
+  @override
+  String get userPageViewPinsReadable => '읽을 수 있는 것만';
+
+  @override
+  String get userPageViewPinsReadableHint =>
+      'Keybase 등 소유 확인 문구, 키나 서명, 코드 같은 표기는 표시하지 않습니다';
+
+  @override
+  String get userPageViewPinsPlain => '제한 없는 것만';
+
+  @override
+  String get userPageViewPinsPlainHint =>
+      '주석(CW)·열람 주의·공개 범위 제한이 있는 것은 표시하지 않습니다';
+
+  @override
+  String get userPageViewMediaTitle => '미디어로 필터';
+
+  @override
+  String get userPageViewMediaHint =>
+      '여러 개 고를 수 있습니다. 고른 종류의 미디어가 붙은 게시물만 표시합니다';
 
   @override
   String get usersMenuShareExternal => '다른 앱으로 공유';

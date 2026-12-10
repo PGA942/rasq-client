@@ -36,5 +36,7 @@
   "settingsHomeChildLocked": "This can't be changed while supervised (sensitive media is always hidden).",
   "settingsHomeTargetAccount": "Account to configure",
   "settingsHomeMissingSnsPage": "The SNS plugin doesn't provide the settings page \"{area}\"",
-  "settingsHomeSecurityKeywords": "email,mail,email address,email settings,verify email,password,confirmation code,two-step,2fa,sign in,security,delete account"
+  "settingsHomeSecurityKeywords": "email,mail,email address,email settings,verify email,password,confirmation code,two-step,2fa,sign in,security,delete account",
+  "settingsHomeUltraLowRestartTitle": "Applies from the next launch",
+  "settingsHomeUltraLowRestartMessage": "Close and reopen the app to switch ultra-low-resource mode."
 }

@@ -4557,357 +4557,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailLinkCopied => 'Code copied';
 
   @override
-  String get exEditTitle => 'ExEdit';
-
-  @override
-  String get exEditExport => 'Export';
-
-  @override
-  String get exEditOpenFailed => 'Couldn\'t open the video';
-
-  @override
-  String get exEditNeedVideo => 'At least one video object is needed';
-
-  @override
-  String exEditExportFailed(String error) {
-    return 'Export failed: $error';
-  }
-
-  @override
-  String get exEditPlay => 'Play / pause';
-
-  @override
-  String get exEditAddVideo => 'Add video';
-
-  @override
-  String get exEditAddAudio => 'Add audio';
-
-  @override
-  String get exEditAddFilter => 'Add filter';
-
-  @override
-  String get exEditFilter => 'Color correction';
-
-  @override
-  String get exEditSceneBlur => 'Scene blur';
-
-  @override
-  String get exEditBlurOff => 'None';
-
-  @override
-  String get exEditZoomIn => 'Zoom in';
-
-  @override
-  String get exEditZoomOut => 'Zoom out';
-
-  @override
-  String exEditLayer(int n) {
-    return 'Layer $n';
-  }
-
-  @override
-  String get exEditSplitAudio => 'Split audio';
-
-  @override
-  String get exEditDelete => 'Delete object';
-
-  @override
-  String get exEditLength => 'Length (s)';
-
-  @override
-  String get exEditSourceIn => 'Source in (s)';
-
-  @override
-  String get exEditOpacity => 'Opacity';
-
-  @override
-  String get exEditScale => 'Scale';
-
-  @override
-  String get exEditX => 'X';
-
-  @override
-  String get exEditY => 'Y';
-
-  @override
-  String get exEditChromaKey => 'Chroma key (remove green)';
-
-  @override
-  String get exEditVolume => 'Volume';
-
-  @override
-  String get exEditBrightness => 'Brightness';
-
-  @override
-  String get exEditContrast => 'Contrast';
-
-  @override
-  String get exEditSaturation => 'Saturation';
-
-  @override
-  String get exEditSpeed => 'Speed';
-
-  @override
-  String get exEditAddShape => 'Add shape';
-
-  @override
-  String get exEditAddGroup => 'Add group';
-
-  @override
-  String get exEditShape => 'Shape';
-
-  @override
-  String get exEditGroup => 'Group';
-
-  @override
-  String get exEditGroupLayers => 'Layers affected';
-
-  @override
-  String get exEditEffects => 'Effects';
-
-  @override
-  String get exEditAddEffect => 'Add effect';
-
-  @override
-  String get exEditAnimate => 'Animate (start → end)';
-
-  @override
-  String get exEditEnd => 'End';
-
-  @override
-  String get exEditCurve => 'Curve';
-
-  @override
-  String get exEditCurveLinear => 'Linear';
-
-  @override
-  String get exEditCurveAccel => 'Accelerate';
-
-  @override
-  String get exEditCurveDecel => 'Decelerate';
-
-  @override
-  String get exEditCurveEaseIn => 'Ease in';
-
-  @override
-  String get exEditCurveEaseOut => 'Ease out';
-
-  @override
-  String get exEditCurveEaseInOut => 'Ease in-out';
-
-  @override
-  String get exEditFps => 'Export fps';
-
-  @override
-  String get exEditTooLong => 'Exports with effects are limited to 5 minutes';
-
-  @override
-  String get exEditOpenFromEditor => 'Edit in ExEdit';
-
-  @override
-  String get exEditObjectPanel => 'Object';
-
-  @override
-  String get exEditCancel => 'Cancel';
-
-  @override
-  String get exEditOk => 'OK';
-
-  @override
-  String get exEditEffectsOrder => 'Applied from top to bottom';
-
-  @override
-  String get exEditMoveUp => 'Move up';
-
-  @override
-  String get exEditMoveDown => 'Move down';
-
-  @override
-  String get exEditGenreMedia => 'Media';
-
-  @override
-  String get exEditGenreObject => 'Objects';
-
-  @override
-  String get exEditGenreScene => 'Scene';
-
-  @override
-  String get exEditGenreView => 'View';
-
-  @override
-  String get exEditEffectSearchHint => 'Search effects';
-
-  @override
-  String get exEditEffectAll => 'All';
-
-  @override
-  String get exEditEffectKindTransform => 'Transform';
-
-  @override
-  String get exEditEffectKindPixel => 'Visual effect';
-
-  @override
-  String get exEditEffectKindShape => 'Shape';
-
-  @override
-  String get exEditEffectKindPlugin => 'Plugins';
-
-  @override
-  String get exEditEffectNone => 'No matches';
-
-  @override
-  String get exEditValue => 'Value';
-
-  @override
-  String get exEditStart => 'Start';
-
-  @override
-  String exEditSegmentShort(int n) {
-    return 'Part $n';
-  }
-
-  @override
-  String exEditSegment(int n, int count, int from, int to) {
-    return 'Part $n of $count ($from% – $to%)';
-  }
-
-  @override
-  String get exEditFrom => 'From';
-
-  @override
-  String get exEditTo => 'To';
-
-  @override
-  String get exEditBoundary => 'Split point (%)';
-
-  @override
-  String get exEditAddMid => 'Add a midpoint';
-
-  @override
-  String get exEditSplitSegment => 'Split this part in half';
-
-  @override
-  String get exEditRemoveMid => 'Remove the midpoint at the end of this part';
-
-  @override
-  String get exEditCurveSearchHint => 'Search curves';
-
-  @override
-  String get exEditPointAdd => 'Add a control point (at playhead)';
-
-  @override
-  String get exEditPointRemove => 'Remove the control point (at playhead)';
-
-  @override
-  String get exEditCopy => 'Copy';
-
-  @override
-  String get exEditDuplicate => 'Duplicate';
-
-  @override
-  String get exEditPaste => 'Paste';
-
-  @override
-  String get exEditKindVideo => 'Video';
-
-  @override
-  String get exEditKindAudio => 'Audio';
-
-  @override
-  String get exEditKindFilter => 'Filter';
-
-  @override
-  String get exEditKindShape => 'Shape';
-
-  @override
-  String get exEditKindImage => 'Image';
-
-  @override
-  String get exEditKindSequence => 'Editor overlay';
-
-  @override
-  String get exEditRotation => 'Rotation (deg)';
-
-  @override
-  String get exEditKindPaint => 'Paint';
-
-  @override
-  String get exEditKindText => 'Text';
-
-  @override
-  String get exEditBackToEditor => 'Back to the editor';
-
-  @override
-  String get exEditAddPreset => 'Text & stickers';
-
-  @override
-  String get exEditPresetPlace => 'Place in ExEdit';
-
-  @override
-  String get exEditKindGroup => 'Group control';
-
-  @override
-  String exEditObjectTitle(String name, String kind) {
-    return '$name ($kind)';
-  }
-
-  @override
-  String exEditRegion(int n, int count) {
-    return 'Part $n/$count';
-  }
-
-  @override
-  String get exEditRegionPrev => 'Previous part';
-
-  @override
-  String get exEditRegionNext => 'Next part';
-
-  @override
-  String get exEditTransition => 'Transition';
-
-  @override
-  String get exEditTransitionPick => 'Choose a transition';
-
-  @override
-  String get exEditNoTransition => 'No change';
-
-  @override
-  String get exEditNoTransitionDesc => 'Keeps the same value';
-
-  @override
-  String get exEditCurveDescLinear => 'Changes at a constant speed';
-
-  @override
-  String get exEditCurveDescAccel => 'Speeds up as it goes';
-
-  @override
-  String get exEditCurveDescDecel => 'Slows down as it goes';
-
-  @override
-  String get exEditCurveDescEaseIn => 'Starts slow, ends fast';
-
-  @override
-  String get exEditCurveDescEaseOut => 'Starts fast, settles slowly';
-
-  @override
-  String get exEditCurveDescEaseInOut => 'Starts and ends slowly';
-
-  @override
-  String get exEditMore => 'More';
-
-  @override
-  String get exEditRemove => 'Delete';
-
-  @override
-  String get exEditSpeedAnimatedNoAudio =>
-      'While the speed changes, this object\'s audio isn\'t exported';
-
-  @override
-  String exEditTypedRange(String limit) {
-    return 'Typed values up to ±$limit';
-  }
-
-  @override
   String get guestBundleTitle => 'Bundle on this device';
 
   @override
@@ -11826,7 +11475,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginsMediaLayerFilter => 'Filter';
 
   @override
-  String get pluginsMediaLayerOverlay => 'ExEdit overlay';
+  String get pluginsMediaLayerOverlay => 'PlusEdit overlay';
 
   @override
   String get pluginsMediaLayerHidden => 'Hidden (not included in the export)';
@@ -12181,6 +11830,357 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pluginsPaintNibBrush => 'Brush nib';
+
+  @override
+  String get plusEditTitle => 'PlusEdit';
+
+  @override
+  String get plusEditExport => 'Export';
+
+  @override
+  String get plusEditOpenFailed => 'Couldn\'t open the video';
+
+  @override
+  String get plusEditNeedVideo => 'At least one video object is needed';
+
+  @override
+  String plusEditExportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get plusEditPlay => 'Play / pause';
+
+  @override
+  String get plusEditAddVideo => 'Add video';
+
+  @override
+  String get plusEditAddAudio => 'Add audio';
+
+  @override
+  String get plusEditAddFilter => 'Add filter';
+
+  @override
+  String get plusEditFilter => 'Color correction';
+
+  @override
+  String get plusEditSceneBlur => 'Scene blur';
+
+  @override
+  String get plusEditBlurOff => 'None';
+
+  @override
+  String get plusEditZoomIn => 'Zoom in';
+
+  @override
+  String get plusEditZoomOut => 'Zoom out';
+
+  @override
+  String plusEditLayer(int n) {
+    return 'Layer $n';
+  }
+
+  @override
+  String get plusEditSplitAudio => 'Split audio';
+
+  @override
+  String get plusEditDelete => 'Delete object';
+
+  @override
+  String get plusEditLength => 'Length (s)';
+
+  @override
+  String get plusEditSourceIn => 'Source in (s)';
+
+  @override
+  String get plusEditOpacity => 'Opacity';
+
+  @override
+  String get plusEditScale => 'Scale';
+
+  @override
+  String get plusEditX => 'X';
+
+  @override
+  String get plusEditY => 'Y';
+
+  @override
+  String get plusEditChromaKey => 'Chroma key (remove green)';
+
+  @override
+  String get plusEditVolume => 'Volume';
+
+  @override
+  String get plusEditBrightness => 'Brightness';
+
+  @override
+  String get plusEditContrast => 'Contrast';
+
+  @override
+  String get plusEditSaturation => 'Saturation';
+
+  @override
+  String get plusEditSpeed => 'Speed';
+
+  @override
+  String get plusEditAddShape => 'Add shape';
+
+  @override
+  String get plusEditAddGroup => 'Add group';
+
+  @override
+  String get plusEditShape => 'Shape';
+
+  @override
+  String get plusEditGroup => 'Group';
+
+  @override
+  String get plusEditGroupLayers => 'Layers affected';
+
+  @override
+  String get plusEditEffects => 'Effects';
+
+  @override
+  String get plusEditAddEffect => 'Add effect';
+
+  @override
+  String get plusEditAnimate => 'Animate (start → end)';
+
+  @override
+  String get plusEditEnd => 'End';
+
+  @override
+  String get plusEditCurve => 'Curve';
+
+  @override
+  String get plusEditCurveLinear => 'Linear';
+
+  @override
+  String get plusEditCurveAccel => 'Accelerate';
+
+  @override
+  String get plusEditCurveDecel => 'Decelerate';
+
+  @override
+  String get plusEditCurveEaseIn => 'Ease in';
+
+  @override
+  String get plusEditCurveEaseOut => 'Ease out';
+
+  @override
+  String get plusEditCurveEaseInOut => 'Ease in-out';
+
+  @override
+  String get plusEditFps => 'Export fps';
+
+  @override
+  String get plusEditTooLong => 'Exports with effects are limited to 5 minutes';
+
+  @override
+  String get plusEditOpenFromEditor => 'Edit in PlusEdit';
+
+  @override
+  String get plusEditObjectPanel => 'Object';
+
+  @override
+  String get plusEditCancel => 'Cancel';
+
+  @override
+  String get plusEditOk => 'OK';
+
+  @override
+  String get plusEditEffectsOrder => 'Applied from top to bottom';
+
+  @override
+  String get plusEditMoveUp => 'Move up';
+
+  @override
+  String get plusEditMoveDown => 'Move down';
+
+  @override
+  String get plusEditGenreMedia => 'Media';
+
+  @override
+  String get plusEditGenreObject => 'Objects';
+
+  @override
+  String get plusEditGenreScene => 'Scene';
+
+  @override
+  String get plusEditGenreView => 'View';
+
+  @override
+  String get plusEditEffectSearchHint => 'Search effects';
+
+  @override
+  String get plusEditEffectAll => 'All';
+
+  @override
+  String get plusEditEffectKindTransform => 'Transform';
+
+  @override
+  String get plusEditEffectKindPixel => 'Visual effect';
+
+  @override
+  String get plusEditEffectKindShape => 'Shape';
+
+  @override
+  String get plusEditEffectKindPlugin => 'Plugins';
+
+  @override
+  String get plusEditEffectNone => 'No matches';
+
+  @override
+  String get plusEditValue => 'Value';
+
+  @override
+  String get plusEditStart => 'Start';
+
+  @override
+  String plusEditSegmentShort(int n) {
+    return 'Part $n';
+  }
+
+  @override
+  String plusEditSegment(int n, int count, int from, int to) {
+    return 'Part $n of $count ($from% – $to%)';
+  }
+
+  @override
+  String get plusEditFrom => 'From';
+
+  @override
+  String get plusEditTo => 'To';
+
+  @override
+  String get plusEditBoundary => 'Split point (%)';
+
+  @override
+  String get plusEditAddMid => 'Add a midpoint';
+
+  @override
+  String get plusEditSplitSegment => 'Split this part in half';
+
+  @override
+  String get plusEditRemoveMid => 'Remove the midpoint at the end of this part';
+
+  @override
+  String get plusEditCurveSearchHint => 'Search curves';
+
+  @override
+  String get plusEditPointAdd => 'Add a control point (at playhead)';
+
+  @override
+  String get plusEditPointRemove => 'Remove the control point (at playhead)';
+
+  @override
+  String get plusEditCopy => 'Copy';
+
+  @override
+  String get plusEditDuplicate => 'Duplicate';
+
+  @override
+  String get plusEditPaste => 'Paste';
+
+  @override
+  String get plusEditKindVideo => 'Video';
+
+  @override
+  String get plusEditKindAudio => 'Audio';
+
+  @override
+  String get plusEditKindFilter => 'Filter';
+
+  @override
+  String get plusEditKindShape => 'Shape';
+
+  @override
+  String get plusEditKindImage => 'Image';
+
+  @override
+  String get plusEditKindSequence => 'Editor overlay';
+
+  @override
+  String get plusEditRotation => 'Rotation (deg)';
+
+  @override
+  String get plusEditKindPaint => 'Paint';
+
+  @override
+  String get plusEditKindText => 'Text';
+
+  @override
+  String get plusEditBackToEditor => 'Back to the editor';
+
+  @override
+  String get plusEditAddPreset => 'Text & stickers';
+
+  @override
+  String get plusEditPresetPlace => 'Place in PlusEdit';
+
+  @override
+  String get plusEditKindGroup => 'Group control';
+
+  @override
+  String plusEditObjectTitle(String name, String kind) {
+    return '$name ($kind)';
+  }
+
+  @override
+  String plusEditRegion(int n, int count) {
+    return 'Part $n/$count';
+  }
+
+  @override
+  String get plusEditRegionPrev => 'Previous part';
+
+  @override
+  String get plusEditRegionNext => 'Next part';
+
+  @override
+  String get plusEditTransition => 'Transition';
+
+  @override
+  String get plusEditTransitionPick => 'Choose a transition';
+
+  @override
+  String get plusEditNoTransition => 'No change';
+
+  @override
+  String get plusEditNoTransitionDesc => 'Keeps the same value';
+
+  @override
+  String get plusEditCurveDescLinear => 'Changes at a constant speed';
+
+  @override
+  String get plusEditCurveDescAccel => 'Speeds up as it goes';
+
+  @override
+  String get plusEditCurveDescDecel => 'Slows down as it goes';
+
+  @override
+  String get plusEditCurveDescEaseIn => 'Starts slow, ends fast';
+
+  @override
+  String get plusEditCurveDescEaseOut => 'Starts fast, settles slowly';
+
+  @override
+  String get plusEditCurveDescEaseInOut => 'Starts and ends slowly';
+
+  @override
+  String get plusEditMore => 'More';
+
+  @override
+  String get plusEditRemove => 'Delete';
+
+  @override
+  String get plusEditSpeedAnimatedNoAudio =>
+      'While the speed changes, this object\'s audio isn\'t exported';
+
+  @override
+  String plusEditTypedRange(String limit) {
+    return 'Typed values up to ±$limit';
+  }
 
   @override
   String postShareExtUses(String name, String service) {
@@ -13504,6 +13504,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePageHiddenFollowSettings => 'Go to settings';
+
+  @override
+  String get profilePageMenuSendLink => 'Send link';
+
+  @override
+  String get profilePageMenuSendDm => 'Send by DM';
+
+  @override
+  String get profilePageMenuSendCompose => 'Put in a post';
+
+  @override
+  String get profilePageMenuLinkCopied => 'Link copied';
 
   @override
   String get profilePostLoginToUse => 'Log in to your RASQ account to use this';
@@ -14956,10 +14968,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get raiFunctionsHeadActions => 'Actions';
 
   @override
-  String get raiFunctionsExEditUnavailable => 'Open the ExEdit editor first';
+  String get raiFunctionsPlusEditUnavailable =>
+      'Open the PlusEdit editor first';
 
   @override
-  String get raiFunctionsExEditInvalid =>
+  String get raiFunctionsPlusEditInvalid =>
       'The object, time or layer is invalid for this operation';
 
   @override
@@ -16717,6 +16730,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsHomeSecurityKeywords =>
       'email,mail,email address,email settings,verify email,password,confirmation code,two-step,2fa,sign in,security,delete account';
+
+  @override
+  String get settingsHomeUltraLowRestartTitle => 'Applies from the next launch';
+
+  @override
+  String get settingsHomeUltraLowRestartMessage =>
+      'Close and reopen the app to switch ultra-low-resource mode.';
 
   @override
   String get settingsInvitesTitle => 'Invite codes';
@@ -18677,6 +18697,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPagesTileLinksWebFirst => 'Prefer the web browser';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowTitle =>
+      'Ultra-low-resource mode';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowSubtitle =>
+      'Single column, and heavy features such as RAi, PlusEdit and on-device models are turned off (from the next launch)';
+
+  @override
+  String get settingsPagesAppearanceMotionUltraLowDetail =>
+      'The same trimming as the ultra-low-resource web build (RASQ_ULTRA_LOW_RESOURCE), selectable in the phone / tablet app. Single column, up to 60 posts per timeline, an 8 MiB / 48-image cache, no RAi, PlusEdit, Swing creation or plugin auto-update, and no on-device models (RAi LLM, embeddings, NSFW check). Low-resource mode stays on. Read at launch, so the change applies from the next launch';
 
   @override
   String get settingsSearchCdnTitle => 'Cache network';
@@ -22296,18 +22328,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeCatalogPostShareName => 'Share templates';
 
   @override
-  String get storeCatalogExEditName => 'ExE samples';
+  String get storeCatalogPlusEditName => 'ExE samples';
 
   @override
-  String get storeCatalogExEditSummary =>
-      'ExEdit effect samples: transitions, 3D rotate, edge detect, noise, fan';
+  String get storeCatalogPlusEditSummary =>
+      'PlusEdit effect samples: transitions, 3D rotate, edge detect, noise, fan';
 
   @override
-  String get storeCatalogExEditDescription =>
-      'Samples of effects to place under objects and groups in the ExEdit video mode. Transitions (linear, accelerate, easing, bounce, elastic) animate parameters, 3D rotate transforms, edge detect and noise are screen effects (built-in shaders), and fan is a shape object. It also includes a noise that processes frames in wasm (path B).';
+  String get storeCatalogPlusEditDescription =>
+      'Samples of effects to place under objects and groups in the PlusEdit video mode. Transitions (linear, accelerate, easing, bounce, elastic) animate parameters, 3D rotate transforms, edge detect and noise are screen effects (built-in shaders), and fan is a shape object. It also includes a noise that processes frames in wasm (path B).';
 
   @override
-  String get storeCatalogFeatureExEdit => 'ExEdit effects';
+  String get storeCatalogFeaturePlusEdit => 'PlusEdit effects';
 
   @override
   String get storeCatalogPostShareSummary =>
@@ -24001,6 +24033,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get userPageViewEmptyHint =>
       'Tap the tab again to change or reset the view settings';
+
+  @override
+  String userPageViewShowPinnedCount(int count) {
+    return 'Pinned $count';
+  }
+
+  @override
+  String userPageViewShowMediaCount(int count) {
+    return 'Media $count';
+  }
+
+  @override
+  String get userPageViewPinsTitle => 'Pinned posts';
+
+  @override
+  String get userPageViewPinsCount => 'How many';
+
+  @override
+  String get userPageViewPinsWhich => 'Which ones';
+
+  @override
+  String get userPageViewPinsReadable => 'Readable ones only';
+
+  @override
+  String get userPageViewPinsReadableHint =>
+      'Hides ownership proofs such as Keybase, keys and signatures, and code-like text';
+
+  @override
+  String get userPageViewPinsPlain => 'Unrestricted ones only';
+
+  @override
+  String get userPageViewPinsPlainHint =>
+      'Hides posts with a content warning, sensitive media or limited visibility';
+
+  @override
+  String get userPageViewMediaTitle => 'Filter by media';
+
+  @override
+  String get userPageViewMediaHint =>
+      'Pick any number. Only posts with the chosen kinds of media are shown';
 
   @override
   String get usersMenuShareExternal => 'Share to other apps';

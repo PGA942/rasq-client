@@ -1145,182 +1145,6 @@
   "emailLinkCodeLabel": "코드(이메일의 짧은 코드 대신 쓸 수 있습니다)",
   "emailLinkCopy": "코드 복사",
   "emailLinkCopied": "코드를 복사했습니다",
-  "exEditTitle": "ExEdit",
-  "exEditExport": "내보내기",
-  "exEditOpenFailed": "동영상을 열 수 없습니다",
-  "exEditNeedVideo": "동영상 오브젝트가 하나 이상 필요합니다",
-  "exEditExportFailed": "내보내지 못했습니다: {error}",
-  "@exEditExportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "exEditPlay": "재생 / 일시정지",
-  "exEditAddVideo": "동영상 추가",
-  "exEditAddAudio": "오디오 추가",
-  "exEditAddFilter": "필터 추가",
-  "exEditFilter": "색 보정",
-  "exEditSceneBlur": "장면 전체 흐림",
-  "exEditBlurOff": "없음",
-  "exEditZoomIn": "타임라인 확대",
-  "exEditZoomOut": "타임라인 축소",
-  "exEditLayer": "레이어{n}",
-  "@exEditLayer": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditSplitAudio": "오디오 분리",
-  "exEditDelete": "오브젝트 삭제",
-  "exEditLength": "길이(초)",
-  "exEditSourceIn": "소재 시작(초)",
-  "exEditOpacity": "불투명도",
-  "exEditScale": "확대율",
-  "exEditX": "X 좌표",
-  "exEditY": "Y 좌표",
-  "exEditChromaKey": "크로마키(녹색 제거)",
-  "exEditVolume": "음량",
-  "exEditBrightness": "밝기",
-  "exEditContrast": "대비",
-  "exEditSaturation": "채도",
-  "exEditSpeed": "재생 속도",
-  "exEditAddShape": "도형 추가",
-  "exEditAddGroup": "그룹 추가",
-  "exEditShape": "도형",
-  "exEditGroup": "그룹",
-  "exEditGroupLayers": "적용할 레이어 수",
-  "exEditEffects": "효과",
-  "exEditAddEffect": "효과 추가",
-  "exEditAnimate": "변화시키기(시작 → 끝)",
-  "exEditEnd": "끝",
-  "exEditCurve": "변화 방식",
-  "exEditCurveLinear": "직선 이동",
-  "exEditCurveAccel": "가속 이동",
-  "exEditCurveDecel": "감속 이동",
-  "exEditCurveEaseIn": "이즈 인",
-  "exEditCurveEaseOut": "이즈 아웃",
-  "exEditCurveEaseInOut": "이즈 인아웃",
-  "exEditFps": "내보내기 fps",
-  "exEditTooLong": "효과를 넣어 내보낼 수 있는 길이는 5분까지입니다",
-  "exEditOpenFromEditor": "ExEdit에서 편집",
-  "exEditObjectPanel": "오브젝트",
-  "exEditCancel": "취소",
-  "exEditOk": "확인",
-  "exEditEffectsOrder": "위에서부터 순서대로 적용됩니다",
-  "exEditMoveUp": "위로",
-  "exEditMoveDown": "아래로",
-  "exEditGenreMedia": "소재",
-  "exEditGenreObject": "오브젝트",
-  "exEditGenreScene": "화면",
-  "exEditGenreView": "보기",
-  "exEditEffectSearchHint": "효과 검색",
-  "exEditEffectAll": "전체",
-  "exEditEffectKindTransform": "변형",
-  "exEditEffectKindPixel": "화면 효과",
-  "exEditEffectKindShape": "도형",
-  "exEditEffectKindPlugin": "플러그인",
-  "exEditEffectNone": "찾을 수 없습니다",
-  "exEditValue": "값",
-  "exEditStart": "시작",
-  "exEditSegmentShort": "구간 {n}",
-  "@exEditSegmentShort": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditSegment": "구간 {n} / {count}({from}% ~ {to}%)",
-  "@exEditSegment": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      },
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditFrom": "시작 값",
-  "exEditTo": "끝 값",
-  "exEditBoundary": "구분 위치(%)",
-  "exEditAddMid": "중간점 추가",
-  "exEditSplitSegment": "이 구간을 반으로 나누기",
-  "exEditRemoveMid": "구간 끝의 중간점 삭제",
-  "exEditCurveSearchHint": "변화 방식 검색",
-  "exEditPointAdd": "제어점 추가(재생 위치)",
-  "exEditPointRemove": "제어점 삭제(재생 위치)",
-  "exEditCopy": "복사",
-  "exEditDuplicate": "복제",
-  "exEditPaste": "붙여넣기",
-  "exEditKindVideo": "동영상",
-  "exEditKindAudio": "음성",
-  "exEditKindFilter": "필터",
-  "exEditKindShape": "도형",
-  "exEditKindImage": "이미지",
-  "exEditKindSequence": "일반 편집 오버레이",
-  "exEditRotation": "방향(도)",
-  "exEditKindPaint": "페인트",
-  "exEditKindText": "텍스트",
-  "exEditBackToEditor": "일반 편집으로 돌아가기",
-  "exEditAddPreset": "텍스트·스티커",
-  "exEditPresetPlace": "ExEdit에 배치",
-  "exEditKindGroup": "그룹 제어",
-  "exEditObjectTitle": "{name}({kind})",
-  "@exEditObjectTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "kind": {
-        "type": "String"
-      }
-    }
-  },
-  "exEditRegion": "구간 {n}/{count}",
-  "@exEditRegion": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "exEditRegionPrev": "이전 구간",
-  "exEditRegionNext": "다음 구간",
-  "exEditTransition": "트랜지션",
-  "exEditTransitionPick": "트랜지션 선택",
-  "exEditNoTransition": "변화 없음",
-  "exEditNoTransitionDesc": "계속 같은 값입니다",
-  "exEditCurveDescLinear": "일정한 속도로 변합니다",
-  "exEditCurveDescAccel": "점점 빠르게 변합니다",
-  "exEditCurveDescDecel": "점점 느리게 변합니다",
-  "exEditCurveDescEaseIn": "천천히 시작해 마지막에 빠르게",
-  "exEditCurveDescEaseOut": "빠르게 시작해 천천히 멈춥니다",
-  "exEditCurveDescEaseInOut": "천천히 시작해 천천히 멈춥니다",
-  "exEditMore": "더 보기",
-  "exEditRemove": "삭제",
-  "exEditSpeedAnimatedNoAudio": "속도를 변화시키는 동안 이 오브젝트의 소리는 내보내지 않습니다",
-  "exEditTypedRange": "직접 입력하면 ±{limit}까지",
-  "@exEditTypedRange": {
-    "placeholders": {
-      "limit": {
-        "type": "String"
-      }
-    }
-  },
   "headerHintFromHeader": "헤더에서",
   "headerHintUnlinkedTitle": "보고 있던 SNS 계정과 연결되어 있지 않습니다",
   "headerHintUnlinkedText": "{account}의 헤더에 이 RASQ 계정이 적혀 있었지만, 이 계정은 {account}을(를) 연결하지 않았습니다. 헤더에는 누구나 핸들을 쓸 수 있으므로 본인의 것이 아닐 수 있습니다.",
@@ -2914,7 +2738,7 @@
   "pluginsMediaLayerNote": "노트",
   "pluginsMediaLayerSticker": "스티커·이미지",
   "pluginsMediaLayerFilter": "필터",
-  "pluginsMediaLayerOverlay": "ExEdit 오버레이",
+  "pluginsMediaLayerOverlay": "PlusEdit 오버레이",
   "pluginsMediaLayerHidden": "숨김(내보내기에 포함되지 않음)",
   "pluginsMediaLayerHide": "숨기기",
   "pluginsMediaLayerShow": "보이기",
@@ -3014,6 +2838,182 @@
   "pluginsPaintNibMili": "밀리펜",
   "pluginsPaintNibKabura": "카부라펜",
   "pluginsPaintNibBrush": "브러시 닙",
+  "plusEditTitle": "PlusEdit",
+  "plusEditExport": "내보내기",
+  "plusEditOpenFailed": "동영상을 열 수 없습니다",
+  "plusEditNeedVideo": "동영상 오브젝트가 하나 이상 필요합니다",
+  "plusEditExportFailed": "내보내지 못했습니다: {error}",
+  "@plusEditExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "plusEditPlay": "재생 / 일시정지",
+  "plusEditAddVideo": "동영상 추가",
+  "plusEditAddAudio": "오디오 추가",
+  "plusEditAddFilter": "필터 추가",
+  "plusEditFilter": "색 보정",
+  "plusEditSceneBlur": "장면 전체 흐림",
+  "plusEditBlurOff": "없음",
+  "plusEditZoomIn": "타임라인 확대",
+  "plusEditZoomOut": "타임라인 축소",
+  "plusEditLayer": "레이어{n}",
+  "@plusEditLayer": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditSplitAudio": "오디오 분리",
+  "plusEditDelete": "오브젝트 삭제",
+  "plusEditLength": "길이(초)",
+  "plusEditSourceIn": "소재 시작(초)",
+  "plusEditOpacity": "불투명도",
+  "plusEditScale": "확대율",
+  "plusEditX": "X 좌표",
+  "plusEditY": "Y 좌표",
+  "plusEditChromaKey": "크로마키(녹색 제거)",
+  "plusEditVolume": "음량",
+  "plusEditBrightness": "밝기",
+  "plusEditContrast": "대비",
+  "plusEditSaturation": "채도",
+  "plusEditSpeed": "재생 속도",
+  "plusEditAddShape": "도형 추가",
+  "plusEditAddGroup": "그룹 추가",
+  "plusEditShape": "도형",
+  "plusEditGroup": "그룹",
+  "plusEditGroupLayers": "적용할 레이어 수",
+  "plusEditEffects": "효과",
+  "plusEditAddEffect": "효과 추가",
+  "plusEditAnimate": "변화시키기(시작 → 끝)",
+  "plusEditEnd": "끝",
+  "plusEditCurve": "변화 방식",
+  "plusEditCurveLinear": "직선 이동",
+  "plusEditCurveAccel": "가속 이동",
+  "plusEditCurveDecel": "감속 이동",
+  "plusEditCurveEaseIn": "이즈 인",
+  "plusEditCurveEaseOut": "이즈 아웃",
+  "plusEditCurveEaseInOut": "이즈 인아웃",
+  "plusEditFps": "내보내기 fps",
+  "plusEditTooLong": "효과를 넣어 내보낼 수 있는 길이는 5분까지입니다",
+  "plusEditOpenFromEditor": "PlusEdit에서 편집",
+  "plusEditObjectPanel": "오브젝트",
+  "plusEditCancel": "취소",
+  "plusEditOk": "확인",
+  "plusEditEffectsOrder": "위에서부터 순서대로 적용됩니다",
+  "plusEditMoveUp": "위로",
+  "plusEditMoveDown": "아래로",
+  "plusEditGenreMedia": "소재",
+  "plusEditGenreObject": "오브젝트",
+  "plusEditGenreScene": "화면",
+  "plusEditGenreView": "보기",
+  "plusEditEffectSearchHint": "효과 검색",
+  "plusEditEffectAll": "전체",
+  "plusEditEffectKindTransform": "변형",
+  "plusEditEffectKindPixel": "화면 효과",
+  "plusEditEffectKindShape": "도형",
+  "plusEditEffectKindPlugin": "플러그인",
+  "plusEditEffectNone": "찾을 수 없습니다",
+  "plusEditValue": "값",
+  "plusEditStart": "시작",
+  "plusEditSegmentShort": "구간 {n}",
+  "@plusEditSegmentShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditSegment": "구간 {n} / {count}({from}% ~ {to}%)",
+  "@plusEditSegment": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditFrom": "시작 값",
+  "plusEditTo": "끝 값",
+  "plusEditBoundary": "구분 위치(%)",
+  "plusEditAddMid": "중간점 추가",
+  "plusEditSplitSegment": "이 구간을 반으로 나누기",
+  "plusEditRemoveMid": "구간 끝의 중간점 삭제",
+  "plusEditCurveSearchHint": "변화 방식 검색",
+  "plusEditPointAdd": "제어점 추가(재생 위치)",
+  "plusEditPointRemove": "제어점 삭제(재생 위치)",
+  "plusEditCopy": "복사",
+  "plusEditDuplicate": "복제",
+  "plusEditPaste": "붙여넣기",
+  "plusEditKindVideo": "동영상",
+  "plusEditKindAudio": "음성",
+  "plusEditKindFilter": "필터",
+  "plusEditKindShape": "도형",
+  "plusEditKindImage": "이미지",
+  "plusEditKindSequence": "일반 편집 오버레이",
+  "plusEditRotation": "방향(도)",
+  "plusEditKindPaint": "페인트",
+  "plusEditKindText": "텍스트",
+  "plusEditBackToEditor": "일반 편집으로 돌아가기",
+  "plusEditAddPreset": "텍스트·스티커",
+  "plusEditPresetPlace": "PlusEdit에 배치",
+  "plusEditKindGroup": "그룹 제어",
+  "plusEditObjectTitle": "{name}({kind})",
+  "@plusEditObjectTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "plusEditRegion": "구간 {n}/{count}",
+  "@plusEditRegion": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plusEditRegionPrev": "이전 구간",
+  "plusEditRegionNext": "다음 구간",
+  "plusEditTransition": "트랜지션",
+  "plusEditTransitionPick": "트랜지션 선택",
+  "plusEditNoTransition": "변화 없음",
+  "plusEditNoTransitionDesc": "계속 같은 값입니다",
+  "plusEditCurveDescLinear": "일정한 속도로 변합니다",
+  "plusEditCurveDescAccel": "점점 빠르게 변합니다",
+  "plusEditCurveDescDecel": "점점 느리게 변합니다",
+  "plusEditCurveDescEaseIn": "천천히 시작해 마지막에 빠르게",
+  "plusEditCurveDescEaseOut": "빠르게 시작해 천천히 멈춥니다",
+  "plusEditCurveDescEaseInOut": "천천히 시작해 천천히 멈춥니다",
+  "plusEditMore": "더 보기",
+  "plusEditRemove": "삭제",
+  "plusEditSpeedAnimatedNoAudio": "속도를 변화시키는 동안 이 오브젝트의 소리는 내보내지 않습니다",
+  "plusEditTypedRange": "직접 입력하면 ±{limit}까지",
+  "@plusEditTypedRange": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "postShareExtUses": "{name} 님은 {service}를 이용하고 있습니다.",
   "postShareExtQuote": "\"{body}\"",
   "postShareExtTitle": "다른 앱으로 공유",
@@ -3394,6 +3394,10 @@
   "profilePageHiddenFollowingMisskey": "Misskey에서는 팔로우 목록을 비공개로 할 수 있습니다.",
   "profilePageHiddenFollowersMisskey": "Misskey에서는 팔로워 목록을 비공개로 할 수 있습니다.",
   "profilePageHiddenFollowSettings": "설정으로 이동",
+  "profilePageMenuSendLink": "링크 보내기",
+  "profilePageMenuSendDm": "DM으로 보내기",
+  "profilePageMenuSendCompose": "게시물에 붙이기",
+  "profilePageMenuLinkCopied": "링크를 복사했습니다",
   "profilePostLoginToUse": "RASQ 계정에 로그인하면 사용할 수 있습니다",
   "profilePostLoginToReply": "RASQ 계정에 로그인하면 답글을 달 수 있습니다",
   "profilePostLoginToRebroad": "RASQ 계정에 로그인하면 리브로드할 수 있습니다",
@@ -3757,8 +3761,8 @@
   "raiFunctionsHeadWeb": "웹 '{query}'",
   "raiFunctionsNotAutomatableMark": "(자동화 불가)",
   "raiFunctionsHeadActions": "액션",
-  "raiFunctionsExEditUnavailable": "먼저 ExEdit 편집 화면을 여세요",
-  "raiFunctionsExEditInvalid": "지정한 오브젝트, 시간 또는 레이어로는 작업할 수 없습니다",
+  "raiFunctionsPlusEditUnavailable": "먼저 PlusEdit 편집 화면을 여세요",
+  "raiFunctionsPlusEditInvalid": "지정한 오브젝트, 시간 또는 레이어로는 작업할 수 없습니다",
   "raiModelsTitle": "모델",
   "raiModelsClose": "닫기",
   "raiModelsRamUnknown": "RAM: 알 수 없음",
@@ -4203,6 +4207,8 @@
   "settingsHomeTargetAccount": "설정할 계정",
   "settingsHomeMissingSnsPage": "SNS 플러그인이 설정 페이지 \"{area}\"를 제공하지 않습니다",
   "settingsHomeSecurityKeywords": "이메일,메일,이메일 주소,이메일 설정,email,비밀번호,확인 코드,2단계,로그인,보안,탈퇴",
+  "settingsHomeUltraLowRestartTitle": "다음 실행부터 적용됩니다",
+  "settingsHomeUltraLowRestartMessage": "앱을 닫았다가 다시 열면 초저자원 모드가 전환됩니다.",
   "settingsInvitesTitle": "초대 코드",
   "settingsInvitesEntrySubtitle": "RASQ에 사람을 초대하는 코드를 발급합니다",
   "settingsInvitesCaption": "코드를 받은 사람은 RASQ 계정을 만들 때 입력하면 심사로 넘어갈 수 있습니다. 코드는 발급할 때만 표시되므로 그 자리에서 복사해 전달해 주세요",
@@ -4733,6 +4739,9 @@
   "settingsPagesTileLinksPreview": "링크 미리보기(OGP)를 탭할 때",
   "settingsPagesTileLinksAppFirst": "앱 우선",
   "settingsPagesTileLinksWebFirst": "웹 브라우저 우선",
+  "settingsPagesAppearanceMotionUltraLowTitle": "초저자원 모드",
+  "settingsPagesAppearanceMotionUltraLowSubtitle": "한 열 화면으로 하고 RAi·PlusEdit·기기 내 모델 등 무거운 기능을 끕니다(다음 실행부터)",
+  "settingsPagesAppearanceMotionUltraLowDetail": "웹 초저자원판(RASQ_ULTRA_LOW_RESOURCE)과 같은 축소를 휴대폰 / 태블릿 앱에서 고를 수 있게 한 것. 한 열 화면, 타임라인은 60개까지, 이미지 캐시 8 MiB / 48장, RAi·PlusEdit·Swing 만들기·플러그인 자동 업데이트를 끄고, 기기 내 모델(RAi LLM·임베딩·열람 주의 판정)도 읽지 않습니다. 저자원 모드도 켜진 채입니다. 실행할 때 읽으므로 전환은 다음 실행부터",
   "settingsSearchCdnTitle": "캐시 네트워크 설정",
   "settingsSearchCdnCaption": "검색과 트렌드를 CDN(캐시 네트워크)에서 읽습니다. CDN에 미디어 검색이 있으면 검색창의 + 에서 이미지·음성·동영상으로도 찾을 수 있습니다. 누가 검색했는지는 CDN에 보내지 않습니다.",
   "settingsSearchCdnUrl": "CDN URL",
@@ -5664,10 +5673,10 @@
   "storeCatalogTimelineDescription": "슬롯 `tl`. 기본 타임라인(홈)을 받아 본문의 Unicode 코드 포인트 오름차순으로 정렬한 사용자 지정 탭을 표시합니다.",
   "storeCatalogFeatureTimelineSort": "타임라인 (tl.sort)",
   "storeCatalogPostShareName": "공유 템플릿",
-  "storeCatalogExEditName": "ExE 샘플",
-  "storeCatalogExEditSummary": "ExEdit 효과 샘플: 트랜지션·3D 회전·에지 추출·노이즈·부채꼴",
-  "storeCatalogExEditDescription": "동영상 편집 ExEdit 모드에서 오브젝트나 그룹 아래에 두는 효과의 샘플입니다. 트랜지션(직선·가속·이징·튀기기·스프링)은 파라미터 변화에, 3D 회전은 변형에, 에지 추출과 노이즈는 화면 효과(내장 셰이더)에, 부채꼴은 도형 오브젝트에 쓸 수 있습니다. wasm으로 프레임을 가공하는 노이즈(B 경로)도 들어 있습니다.",
-  "storeCatalogFeatureExEdit": "ExEdit 효과",
+  "storeCatalogPlusEditName": "ExE 샘플",
+  "storeCatalogPlusEditSummary": "PlusEdit 효과 샘플: 트랜지션·3D 회전·에지 추출·노이즈·부채꼴",
+  "storeCatalogPlusEditDescription": "동영상 편집 PlusEdit 모드에서 오브젝트나 그룹 아래에 두는 효과의 샘플입니다. 트랜지션(직선·가속·이징·튀기기·스프링)은 파라미터 변화에, 3D 회전은 변형에, 에지 추출과 노이즈는 화면 효과(내장 셰이더)에, 부채꼴은 도형 오브젝트에 쓸 수 있습니다. wasm으로 프레임을 가공하는 노이즈(B 경로)도 들어 있습니다.",
+  "storeCatalogFeaturePlusEdit": "PlusEdit 효과",
   "storeCatalogPostShareSummary": "공유 FOW에서 게시물을 템플릿(링크 / 인용 / 작성자 언급)으로 정리해 작성 화면으로 보냅니다.",
   "storeCatalogPostShareDescription": "슬롯 `post.share`. 게시물 공유 FOW의 '플러그인' 섹션에 자동으로 표시되며, 탭하면 인라인 FOW에서 문구를 골라 작성 화면 / 복사 / 브라우저 / ASTell로 넘깁니다.",
   "storeCatalogFeaturePostShare": "게시물 공유 (post.share)",
@@ -6084,6 +6093,17 @@
   "userPageViewCount": "{total, plural, other{{total}개 중 {shown}개}}",
   "userPageViewEmptyTitle": "조건에 맞는 게시물이 없습니다",
   "userPageViewEmptyHint": "탭을 다시 눌러 표시 설정을 변경하거나 초기화하세요",
+  "userPageViewShowPinnedCount": "고정 {count}",
+  "userPageViewShowMediaCount": "미디어 {count}",
+  "userPageViewPinsTitle": "고정 게시물 표시",
+  "userPageViewPinsCount": "표시할 수",
+  "userPageViewPinsWhich": "표시할 것",
+  "userPageViewPinsReadable": "읽을 수 있는 것만",
+  "userPageViewPinsReadableHint": "Keybase 등 소유 확인 문구, 키나 서명, 코드 같은 표기는 표시하지 않습니다",
+  "userPageViewPinsPlain": "제한 없는 것만",
+  "userPageViewPinsPlainHint": "주석(CW)·열람 주의·공개 범위 제한이 있는 것은 표시하지 않습니다",
+  "userPageViewMediaTitle": "미디어로 필터",
+  "userPageViewMediaHint": "여러 개 고를 수 있습니다. 고른 종류의 미디어가 붙은 게시물만 표시합니다",
   "usersMenuShareExternal": "다른 앱으로 공유",
   "usersImageViewerBack": "뒤로",
   "usersFollowRequestsTabRelevance": "관련성",

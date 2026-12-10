@@ -108,7 +108,7 @@ class SlotManifest {
   /// 埋め込みの宣言(`embeds`、契約 v0.27 §2.15、D-637)。権限 `web.embed` が無ければ空。
   final List<EmbedDecl> embeds;
 
-  /// ExEdit の効果の宣言(`exedit`、D-718)。読み方は features/media/exedit/exedit_plugins.dart。権限は要らない(計算だけ)。
+  /// PlusEdit の効果の宣言(`exedit`、D-718)。読み方は features/media/plusedit/plusedit_plugins.dart。権限は要らない(計算だけ)。
   final List<Map<String, Object?>> exedit;
 
   factory SlotManifest.fromJson(Map<String, Object?> j) => SlotManifest(

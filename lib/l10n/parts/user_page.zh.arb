@@ -33,5 +33,16 @@
   "userPageViewReset": "重置",
   "userPageViewCount": "{total, plural, other{{total} 条中显示 {shown} 条}}",
   "userPageViewEmptyTitle": "没有符合条件的帖子",
-  "userPageViewEmptyHint": "再次点击标签页，更改或重置显示设置"
+  "userPageViewEmptyHint": "再次点击标签页，更改或重置显示设置",
+  "userPageViewShowPinnedCount": "置顶 {count}",
+  "userPageViewShowMediaCount": "媒体 {count}",
+  "userPageViewPinsTitle": "置顶显示",
+  "userPageViewPinsCount": "显示数量",
+  "userPageViewPinsWhich": "显示哪些",
+  "userPageViewPinsReadable": "仅可阅读的",
+  "userPageViewPinsReadableHint": "不显示 Keybase 等所有权验证文字、密钥或签名、代码样式的内容",
+  "userPageViewPinsPlain": "仅无限制的",
+  "userPageViewPinsPlainHint": "不显示带有内容警告(CW)、敏感媒体或公开范围限制的帖子",
+  "userPageViewMediaTitle": "按媒体筛选",
+  "userPageViewMediaHint": "可多选。仅显示附有所选类型媒体的帖子"
 }

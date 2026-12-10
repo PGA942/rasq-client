@@ -145,6 +145,6 @@
   "raiFunctionsHeadWeb": "網頁「{query}」",
   "raiFunctionsNotAutomatableMark": "（無法自動化）",
   "raiFunctionsHeadActions": "動作",
-  "raiFunctionsExEditUnavailable": "請先開啟 ExEdit 編輯器",
-  "raiFunctionsExEditInvalid": "指定的物件、時間或圖層無法用於此操作"
+  "raiFunctionsPlusEditUnavailable": "請先開啟 PlusEdit 編輯器",
+  "raiFunctionsPlusEditInvalid": "指定的物件、時間或圖層無法用於此操作"
 }

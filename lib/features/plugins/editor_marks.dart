@@ -11,7 +11,7 @@ import '../../l10n/l10n.dart';
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 
 /// QR・透かしのオブジェクト (D-785 / D-786、ユーザー指定 2026-11-30「QR / 透かしオブジェクトを追加」): 通常の編集の下段バーから
-/// 置く(ExEdit へは、素材の「テキスト・ステッカー」で開く通常の編集から、ほかのオブジェクトと同じく持っていく)。選んだもの・
+/// 置く(PlusEdit へは、素材の「テキスト・ステッカー」で開く通常の編集から、ほかのオブジェクトと同じく持っていく)。選んだもの・
 /// 打ったものはこの置き場に残す(次に開いたときの既定)。
 const editorMarksArea = 'editor.marks';
 

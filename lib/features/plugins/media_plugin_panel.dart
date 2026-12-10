@@ -31,7 +31,7 @@ class MediaEditResult {
         overlay = null,
         backToEditor = false;
 
-  /// 通常の編集に戻す (D-770、ExEdit の「通常の編集に戻る」): [bytes] の動画を通常の編集で開き直し、[overlay](透明なコマ)を
+  /// 通常の編集に戻す (D-770、PlusEdit の「通常の編集に戻る」): [bytes] の動画を通常の編集で開き直し、[overlay](透明なコマ)を
   /// その上に重ねる。
   const MediaEditResult.backToEditor({required this.bytes, required this.mimeType, this.name, this.overlay})
       : job = null,

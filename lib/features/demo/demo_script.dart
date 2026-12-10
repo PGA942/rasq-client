@@ -5,8 +5,8 @@ import 'package:rasq_client/features/compose/emoji_picker_fow.dart';
 import 'package:rasq_client/features/compose/mfm_picker_fow.dart';
 import 'package:rasq_client/features/device_plans/device_plan_adjustment.dart';
 import 'package:rasq_client/features/home/action_bar_edit_sheet.dart';
-import 'package:rasq_client/features/media/exedit/exedit_shapes.dart'
-    show exEditShapeIds;
+import 'package:rasq_client/features/media/plusedit/plusedit_shapes.dart'
+    show plusEditShapeIds;
 import 'package:rasq_client/features/post/share_fow.dart';
 import 'package:rasq_client/features/vc/astell_fows.dart';
 import 'package:rasq_client/shell/rasq_account_fow.dart';
@@ -37,8 +37,8 @@ enum DemoOperation {
   paneHistory('右カラムの履歴を表示', 'thirdColumn.back'),
   backToTimeline('履歴からタイムラインに戻る'),
   avatarPreview('アイコンを長押し', 'accountPreview'),
-  exEditTools('ExEdit の道具を表示'),
-  exEditShape('ExEdit に図形を追加'),
+  plusEditTools('PlusEdit の道具を表示'),
+  plusEditShape('PlusEdit に図形を追加'),
   press('操作'),
   longPress('長押し'),
   back('戻る'),
@@ -201,9 +201,9 @@ final recordingScenes = <DemoScene>[
     DemoCue(16, DemoOperation.paneHistory),
     DemoCue(19, DemoOperation.backToTimeline),
   ]),
-  const DemoScene(Routes.exEdit, 34, 'ExEdit の道具とシーン設定を操作', [
-    DemoCue(2, DemoOperation.exEditTools),
-    DemoCue(5, DemoOperation.exEditShape),
+  const DemoScene(Routes.plusEdit, 34, 'PlusEdit の道具とシーン設定を操作', [
+    DemoCue(2, DemoOperation.plusEditTools),
+    DemoCue(5, DemoOperation.plusEditShape),
     DemoCue.press(7, 'exedit.tools.close', 'オブジェクトの道具をたたむ'),
     DemoCue.press(9, 'exedit.genre.scene', 'シーンの道具を開く'),
     DemoCue.press(10, 'exedit.blur', 'シーンのぼかしを開く'),
@@ -230,18 +230,18 @@ final recordingScenes = <DemoScene>[
   ]),
   const DemoScene(Routes.home, 3, 'ホームに戻る'),
   DemoScene(
-    Routes.exEdit,
-    exEditShapeIds.length * 2 + 12,
-    'ExEdit の図形の種類を切り替える',
+    Routes.plusEdit,
+    plusEditShapeIds.length * 2 + 12,
+    'PlusEdit の図形の種類を切り替える',
     [
-      const DemoCue(1, DemoOperation.exEditTools),
-      const DemoCue(3, DemoOperation.exEditShape),
+      const DemoCue(1, DemoOperation.plusEditTools),
+      const DemoCue(3, DemoOperation.plusEditShape),
       const DemoCue.press(5, 'exedit.object.*', '追加した図形の設定を開く'),
-      for (final (index, shape) in exEditShapeIds.indexed)
+      for (final (index, shape) in plusEditShapeIds.indexed)
         DemoCue.press(
           index * 2 + 7,
           'exedit.shapeType.$shape',
-          'ExEdit の図形を選ぶ · $shape',
+          'PlusEdit の図形を選ぶ · $shape',
         ),
     ],
   ),

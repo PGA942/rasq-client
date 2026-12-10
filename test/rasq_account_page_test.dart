@@ -14,7 +14,6 @@ import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/backend/rasq_account.dart';
 import 'package:rasq_client/backend/rasq_account_page_api.dart';
 import 'package:rasq_client/features/home/home_screen.dart';
-import 'package:rasq_client/features/media/media_viewer_screen.dart';
 import 'package:rasq_client/features/profile/rasq_account_page_screen.dart';
 import 'package:rasq_client/features/profile/rasq_profile_edit_screen.dart';
 import 'package:rasq_client/mock/mock_data.dart';
@@ -55,8 +54,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('rasqPage.more')));
     await tester.pumpAndSettle();
+    // リンクを送る (D-878): コピー / 投稿に貼る / ブラウザで開く(DM のルームがあれば DM で送る)。
+    expect(find.text('リンクを送る'), findsOneWidget);
+    expect(find.text('他のアプリで共有'), findsOneWidget);
+    expect(find.text('ミュート'), findsNothing, reason: 'つないでいる SNS アカウントが無い');
+    await tester.tap(find.text('リンクを送る'));
+    await tester.pumpAndSettle();
     expect(find.text('リンクをコピー'), findsOneWidget);
-    expect(find.byKey(const ValueKey('dropdown.rasqPage.menu.1')), findsOneWidget);
+    expect(find.text('投稿に貼る'), findsOneWidget);
+    expect(find.text('Webブラウザで開く'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 16));
   });
@@ -250,7 +256,7 @@ void main() {
     for (var n = 1; n <= 2; n++) {
       await tester.tap(find.descendant(of: p2, matching: find.byTooltip('リブロード')));
       await tester.pumpAndSettle();
-      expect(find.text('引用'), findsOneWidget);
+      expect(find.byKey(const ValueKey('actionbar.bundle.pick.quote')), findsOneWidget);
       expect(find.text('リブロードを取り消す'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('actionbar.bundle.pick.rebroad')));
       await tester.pumpAndSettle();
@@ -373,15 +379,15 @@ void main() {
     await tester.drag(find.byType(NestedScrollView), const Offset(0, 1200));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('rasqPage.tile.misskey:mk.example:kagi')), findsOneWidget);
-    // メディアのタブ: グリッドのタイルを押すと、その投稿の全画面表示が開く (D-277)。リブロードした他人の投稿のメディアは並べない。
-    await tester.ensureVisible(find.text('メディア'));
+    // メディアのタブ (D-878): SNS のユーザーページと同じく、添付のある投稿の一覧。リブロードした他人の投稿のメディアは並べない。
+    final mediaTab = find.descendant(of: find.byType(TabBar), matching: find.text('メディア'));
+    await tester.ensureVisible(mediaTab);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('メディア'));
+    await tester.tap(mediaTab);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('rasqPage.media.v9')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('rasqPage.media.v2')));
-    await tester.pumpAndSettle();
-    expect(find.byType(MediaViewerScreen), findsOneWidget);
+    final mediaList = find.byKey(const ValueKey('rasqPage.posts.media'));
+    expect(find.descendant(of: mediaList, matching: find.byKey(const ValueKey('rasqPost.p2'))), findsOneWidget);
+    expect(find.descendant(of: mediaList, matching: find.byKey(const ValueKey('rasqPost.p9'))), findsNothing);
   });
 
   /// カラム表示 (D-425): ユーザーページと同じく、幅の広い画面では第3カラムに開く。狭い画面とディープリンクは全画面のルート。
