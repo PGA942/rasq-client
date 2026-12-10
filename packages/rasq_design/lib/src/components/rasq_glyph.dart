@@ -69,9 +69,11 @@ class _GlyphPainter extends CustomPainter {
     switch (glyph) {
       case RasqGlyph.home:
         // 五角形の家。下の辺は 3 等分して真ん中が戸口の切り欠き。左の軒から戸口へ斜めの線、
-        // 右の 3 分の 1 の左下から上の頂点へ弧。左の軒は斜めの線が重なって低く見えるので、少しだけ上げて揃える。
-        shape(poly(const [Offset(4, 9.4), Offset(12, 3), Offset(20, 10), Offset(20, 20), Offset(14.67, 20), Offset(12, 15.5), Offset(9.33, 20), Offset(4, 20)]));
-        canvas.drawLine(const Offset(4, 9.4), const Offset(12, 15.5), line);
+        // 右の 3 分の 1 の左下から上の頂点へ弧。左の軒から戸口への線も弧にして、内側のずれを無くす。
+        shape(poly(const [Offset(4, 10), Offset(12, 3), Offset(20, 10), Offset(20, 20), Offset(14.67, 20), Offset(12, 15.5), Offset(9.33, 20), Offset(4, 20)]));
+        canvas.drawPath(Path()
+          ..moveTo(4, 10)
+          ..quadraticBezierTo(9.2, 10.4, 12, 15.5), line);
         canvas.drawPath(Path()
           ..moveTo(14.67, 20)
           ..quadraticBezierTo(19, 10.5, 12, 3), line);
@@ -91,7 +93,7 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawPath(Path()
           ..moveTo(4, 17)
           ..quadraticBezierTo(9.5, 10.5, 17.6, 10), line);
-        canvas.drawCircle(const Offset(12, 19.2), 1.4, line);
+        canvas.drawCircle(const Offset(12, 19.8), 2.0, line);
         canvas.restore();
       case RasqGlyph.dm:
         // 封筒: 左の縁と底、左上から右下への折り返し、右半分は放物線の蓋(てっぺんは左の三角の高さに揃える)。
@@ -103,16 +105,14 @@ class _GlyphPainter extends CustomPainter {
           ..close());
         canvas.drawLine(const Offset(3.5, 6.5), const Offset(20.5, 18), line);
       case RasqGlyph.bookmark:
-        // 左は縦、右は弧、下は内側へ切れ込む(左右非対称の ↑)。左上から切れ込みの奥まで、少し放物線ぎみの 1 本の線。
+        // 左は縦、右は上へ強く膨らむ放物線、下は内側へ切れ込む(左右非対称の ↑)。左上から切れ込みの奥まで 1 本の直線。
         shape(Path()
           ..moveTo(7, 3.5)
-          ..quadraticBezierTo(18, 5, 18, 19)
+          ..quadraticBezierTo(19.5, 1.2, 18, 19)
           ..lineTo(12.5, 15.6)
           ..lineTo(7, 20.5)
           ..close());
-        canvas.drawPath(Path()
-          ..moveTo(7, 3.5)
-          ..quadraticBezierTo(11.6, 7.8, 12.5, 15.6), line);
+        canvas.drawLine(const Offset(7, 3.5), const Offset(12.5, 15.6), line);
       case RasqGlyph.calendar:
         // めくりの紙: 上の綴じ輪、左下の三角、右下の折れ、真ん中に小さな「1」。
         shape(poly(const [Offset(6, 6), Offset(19, 6), Offset(19, 17), Offset(16, 20), Offset(6, 20)]));
@@ -177,21 +177,21 @@ class _GlyphPainter extends CustomPainter {
         shape(poly([onOuter(5, 0.5), vtx(outerR, 0), onOuter(0, 0.5), onInner(0, 0.5), vtx(innerR, 0), onInner(5, 0.5)]));
         shape(poly([onOuter(2, 0.5), vtx(outerR, 3), onOuter(3, 0.5), onInner(3, 0.5), vtx(innerR, 3), onInner(2, 0.5)]));
         canvas.drawCircle(const Offset(12, 6.6), 1.3, line);
-        canvas.drawPath(poly(const [Offset(10.6, 11), Offset(12.4, 9.7), Offset(12.4, 17)], close: false), line);
+        shape(poly(const [Offset(11.8, 9.4), Offset(13.4, 9.4), Offset(13.4, 17.4), Offset(11.4, 17.4), Offset(11.4, 12.2), Offset(10, 13), Offset(9.4, 11.5)]));
       case RasqGlyph.plusEdit:
         // 左上の L 字の枠と、右下の直角三角形。
         shape(poly(const [Offset(3.5, 4), Offset(18, 4), Offset(18, 7.5), Offset(7, 7.5), Offset(7, 15.5), Offset(3.5, 15.5)]));
         shape(poly(const [Offset(11.5, 20), Offset(20.5, 20), Offset(20.5, 12.5)]));
       case RasqGlyph.automation:
-        // マクロ: 長方形 2 つと、斜めにしたイチョウの葉。
-        shape(poly(const [Offset(3, 3.5), Offset(13.5, 3.5), Offset(13.5, 7), Offset(3, 7)]));
-        shape(poly(const [Offset(3, 9.5), Offset(9.5, 9.5), Offset(9.5, 13), Offset(3, 13)]));
+        // マクロ: 左上に横向きの長方形、右下に縦向きの長方形、左下に斜め下へ開くイチョウの葉。
+        shape(poly(const [Offset(3, 3), Offset(14, 3), Offset(14, 6.5), Offset(3, 6.5)]));
+        shape(poly(const [Offset(16.5, 10), Offset(20, 10), Offset(20, 21), Offset(16.5, 21)]));
         canvas.save();
-        canvas.translate(14.5, 21.5);
-        canvas.rotate(35 * math.pi / 180);
+        canvas.translate(14, 10);
+        canvas.rotate(-135 * math.pi / 180);
         // 根元 (0, 0) から上へ広がる扇。上の縁の真ん中に切れ込み、下に軸。
         Offset fan(double r, double deg) => Offset(r * math.sin(deg * math.pi / 180), -r * math.cos(deg * math.pi / 180));
-        const r = 7.8;
+        const r = 8.0;
         final leaf = Path()..moveTo(0, -1.5);
         leaf.lineTo(fan(r, -55).dx, fan(r, -55).dy - 1.5);
         leaf.arcTo(Rect.fromCircle(center: const Offset(0, -1.5), radius: r), (-90 - 55) * math.pi / 180, 50 * math.pi / 180, false);
