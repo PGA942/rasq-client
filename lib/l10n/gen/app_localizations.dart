@@ -38278,6 +38278,72 @@ abstract class AppLocalizations {
   /// **'タブを長押しして、表示の設定を変えるかリセットしてください'**
   String get userPageViewEmptyHint;
 
+  /// 表示の欄のピン留めのチップ(出す数を決めているとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'ピン留め {count}'**
+  String userPageViewShowPinnedCount(int count);
+
+  /// 表示の欄のメディアのチップ(種類で絞り込んでいるとき。count = 選んだ種類の数)
+  ///
+  /// In ja, this message translates to:
+  /// **'メディア {count}'**
+  String userPageViewShowMediaCount(int count);
+
+  /// ピン留めの表示を選ぶ FOW の題
+  ///
+  /// In ja, this message translates to:
+  /// **'ピン留めの表示'**
+  String get userPageViewPinsTitle;
+
+  /// ピン留めの FOW の、数を選ぶ節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'出す数'**
+  String get userPageViewPinsCount;
+
+  /// ピン留めの FOW の、出すものを絞る節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'出すもの'**
+  String get userPageViewPinsWhich;
+
+  /// ピン留めの FOW のスイッチ: 確認の文やコードのようなものを外す
+  ///
+  /// In ja, this message translates to:
+  /// **'読めるものだけ'**
+  String get userPageViewPinsReadable;
+
+  /// 「読めるものだけ」の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'Keybase などの持ち主の確認の文・鍵や署名・コードのような表記のものは出しません'**
+  String get userPageViewPinsReadableHint;
+
+  /// ピン留めの FOW のスイッチ: CW・閲覧注意・公開範囲の制限が付いたものを外す
+  ///
+  /// In ja, this message translates to:
+  /// **'制限の無いものだけ'**
+  String get userPageViewPinsPlain;
+
+  /// 「制限の無いものだけ」の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'注釈(CW)・閲覧注意・公開範囲の制限が付いたものは出しません'**
+  String get userPageViewPinsPlainHint;
+
+  /// メディアの種類を選ぶ FOW の題
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアで絞り込む'**
+  String get userPageViewMediaTitle;
+
+  /// メディアの FOW の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'いくつでも選べます。選んだ種類のメディアが付いた投稿だけを出します'**
+  String get userPageViewMediaHint;
+
   /// No description provided for @usersMenuShareExternal.
   ///
   /// In ja, this message translates to:

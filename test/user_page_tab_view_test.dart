@@ -55,6 +55,35 @@ void main() {
       expect(UserTabView.fromJson(jsonDecode(jsonEncode(view.toJson()))), view);
     });
 
+    test('チップで出さない / 絞り込まないにしても前の選び方を覚えている。見え方が既定なら既定 (D-877)', () {
+      const hidden = UserTabView(renotes: false, relatedRenotes: true, media: {UserTabMedia.image}, mediaOff: true);
+      expect(UserTabView.fromJson(jsonDecode(jsonEncode(hidden.toJson()))), hidden);
+      expect(hidden.filtersMedia, isFalse);
+      expect(const UserTabView(media: {UserTabMedia.image}, mediaOff: true).isDefault, isTrue, reason: '絞り込まないなら覚えている種類は見ない');
+      expect(const UserTabView(pinned: false, pinLimit: 3).isDefault, isFalse);
+      final img = post('img', '', media: [MediaItem(id: 'i', type: MediaType.image, url: Uri.parse('https://example.test/a.png'))]);
+      final text = post('text', '文だけ');
+      expect(applyUserTabView([img, text], hidden.copyWith(renotes: true)), [img, text]);
+      expect(applyUserTabView([img, text], hidden.copyWith(mediaOff: false)), [img]);
+    });
+
+    test('ピン留め: 読めるものだけ / 制限の無いものだけ / 数 (D-877)', () {
+      final hello = post('p1', 'はじめまして。写真と旅行の話をします');
+      final keybase = post('p2', 'Verifying myself: I am alice on Keybase.io. abcdefghijklmnopqrstuvwxyz0123456789 / https://keybase.io/alice/sigs/xyz');
+      final code = post('p3', '```\nflutter run --release\n```');
+      final fingerprint = post('p4', 'openpgp4fpr:0123456789ABCDEF0123456789ABCDEF01234567');
+      final token = post('p5', 'ZXhhbXBsZS10b2tlbi1mb3ItcmFzcS10ZXN0LTEyMzQ1Ng==');
+      final cw = Post(id: 'p6', account: acc, author: alice, createdAt: DateTime(2026, 10, 1), body: 'ネタバレ', contentWarning: '映画');
+      final followers = Post(id: 'p7', account: acc, author: alice, createdAt: DateTime(2026, 10, 1), body: 'フォロワーだけ', visibility: 'followers');
+      final sensitive = post('p8', '写真', media: [MediaItem(id: 's', type: MediaType.image, url: Uri.parse('https://example.test/s.png'), sensitive: true)]);
+      final pins = [hello, keybase, code, fingerprint, token, cw, followers, sensitive];
+      expect([for (final p in pins) if (isReadablePin(p)) p.id], ['p1', 'p6', 'p7', 'p8']);
+      expect([for (final p in pins) if (isPlainPin(p)) p.id], ['p1', 'p2', 'p3', 'p4', 'p5']);
+      expect(const UserTabView(pinReadable: true, pinPlain: true).visiblePins(pins), [hello]);
+      expect(const UserTabView(pinReadable: true, pinLimit: 2).visiblePins(pins).map((p) => p.id), ['p1', 'p6']);
+      expect(const UserTabView(pinned: false, pinReadable: true).visiblePins(pins), isEmpty);
+    });
+
     final posts = [curry, angry, renote, rocket, quote];
     List<String> ids(List<Post> ps) => [for (final p in ps) p.id];
 
@@ -246,9 +275,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(shownBodies(tester), [angry.body, rocket.body, curry.body, renote.body]);
 
+      // チップの ∨ 以外を押すと「出さない」(D-877)。
       await tester.tap(find.byKey(const ValueKey('user.tabView.renotes')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('dropdown.user.tabView.renotes.2')));
       await tester.pumpAndSettle();
       expect(shownBodies(tester), [angry.body, rocket.body, curry.body]);
       expect(find.text('4 件中 3 件'), findsOneWidget);
@@ -310,9 +338,8 @@ void main() {
       // タブのもう一度のタップで閉じても巻き戻す。
       await tester.tap(tab('ノート'));
       await tester.pumpAndSettle();
+      // チップの ∨ 以外を押すと「出さない」(D-877)。
       await tester.tap(find.byKey(const ValueKey('user.tabView.renotes')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('dropdown.user.tabView.renotes.2')));
       await tester.pumpAndSettle();
       expect(shownBodies(tester), isNot(before));
       await tester.tap(tab('ノート'));
@@ -403,6 +430,61 @@ void main() {
       await tester.tap(tab('ノート'));
       await tester.pumpAndSettle();
       expect(panel, findsOneWidget, reason: 'いちばん上ならパネル');
+    });
+
+    testWidgets('表示のチップ (D-877): ∨ 以外は前の選び方と出さないの切り替え、∨ は選ぶ。メディアは FOW で何種類でも', (tester) async {
+      final img = post('m1', '写真の投稿', day: 5, media: [MediaItem(id: 'i', type: MediaType.image, url: Uri.parse('https://example.test/a.png'))]);
+      final vid = post('m2', '動画の投稿', day: 5, media: [MediaItem(id: 'v', type: MediaType.video, url: Uri.parse('https://example.test/a.mp4'))]);
+      await pump(tester, posts: [img, vid, curry, renote]);
+      await tester.tap(tab('ノート'));
+      await tester.pumpAndSettle();
+      Finder chevron(String key) => find.descendant(of: find.byKey(ValueKey('user.tabView.$key')), matching: find.byKey(const ValueKey('filterChip.chevron')));
+
+      // リノート: ∨ で「関連だけ」を選んでから、チップで出さない → もう一度で「関連だけ」に戻る。
+      await tester.tap(chevron('renotes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('dropdown.user.tabView.renotes.1')));
+      await tester.pumpAndSettle();
+      Future<UserTabView> saved() async => UserTabView.fromJson((jsonDecode((await storage.read('userPageTabs.v1')) ?? '{}') as Map)['posts']);
+      expect((await saved()).relatedRenotes, isTrue);
+      await tester.tap(find.byKey(const ValueKey('user.tabView.renotes')));
+      await tester.pumpAndSettle();
+      expect(await saved(), isA<UserTabView>().having((v) => v.renotes, 'renotes', isFalse).having((v) => v.relatedRenotes, 'related', isTrue));
+      expect(shownBodies(tester), isNot(contains(renote.body)));
+      await tester.tap(find.byKey(const ValueKey('user.tabView.renotes')));
+      await tester.pumpAndSettle();
+      expect(await saved(), isA<UserTabView>().having((v) => v.renotes, 'renotes', isTrue).having((v) => v.relatedRenotes, 'related', isTrue));
+
+      // メディア: まだ選んでいなければチップで FOW。横に並んだ種類を 2 つ選ぶ。
+      await tester.tap(find.byKey(const ValueKey('user.tabView.media')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('user.tabView.media.list')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('user.tabView.media.image')));
+      await tester.pumpAndSettle();
+      expect(shownBodies(tester), [img.body]);
+      await tester.tap(find.byKey(const ValueKey('user.tabView.media.video')));
+      await tester.pumpAndSettle();
+      expect(shownBodies(tester), [img.body, vid.body]);
+      await tester.tap(find.byKey(const ValueKey('$userTabMediaFowId.confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('user.tabView.media.list')), findsNothing);
+      expect(find.text('メディア 2'), findsOneWidget);
+      // チップで絞り込まない ↔ 前の選び方。
+      await tester.tap(find.byKey(const ValueKey('user.tabView.media')));
+      await tester.pumpAndSettle();
+      expect(shownBodies(tester), [img.body, vid.body, curry.body], reason: 'リノートは関連だけ(前後に関連が無い)');
+      await tester.tap(find.byKey(const ValueKey('user.tabView.media')));
+      await tester.pumpAndSettle();
+      expect(shownBodies(tester), [img.body, vid.body]);
+      // FOW のキャンセルは開いたときへ巻き戻す。
+      await tester.tap(chevron('media'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('user.tabView.media.off')));
+      await tester.pumpAndSettle();
+      expect(shownBodies(tester), [img.body, vid.body, curry.body], reason: 'リノートは関連だけ(前後に関連が無い)');
+      await tester.tap(find.byKey(const ValueKey('$userTabMediaFowId.cancel')));
+      await tester.pumpAndSettle();
+      expect(shownBodies(tester), [img.body, vid.body]);
     });
   });
 }

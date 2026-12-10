@@ -22761,6 +22761,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get userPageViewEmptyHint => '再次点击标签页，更改或重置显示设置';
 
   @override
+  String userPageViewShowPinnedCount(int count) {
+    return '置顶 $count';
+  }
+
+  @override
+  String userPageViewShowMediaCount(int count) {
+    return '媒体 $count';
+  }
+
+  @override
+  String get userPageViewPinsTitle => '置顶显示';
+
+  @override
+  String get userPageViewPinsCount => '显示数量';
+
+  @override
+  String get userPageViewPinsWhich => '显示哪些';
+
+  @override
+  String get userPageViewPinsReadable => '仅可阅读的';
+
+  @override
+  String get userPageViewPinsReadableHint =>
+      '不显示 Keybase 等所有权验证文字、密钥或签名、代码样式的内容';
+
+  @override
+  String get userPageViewPinsPlain => '仅无限制的';
+
+  @override
+  String get userPageViewPinsPlainHint => '不显示带有内容警告(CW)、敏感媒体或公开范围限制的帖子';
+
+  @override
+  String get userPageViewMediaTitle => '按媒体筛选';
+
+  @override
+  String get userPageViewMediaHint => '可多选。仅显示附有所选类型媒体的帖子';
+
+  @override
   String get usersMenuShareExternal => '分享到其他应用';
 
   @override
@@ -45797,6 +45835,44 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get userPageViewEmptyHint => '再次點擊分頁，變更或重設顯示設定';
+
+  @override
+  String userPageViewShowPinnedCount(int count) {
+    return '置頂 $count';
+  }
+
+  @override
+  String userPageViewShowMediaCount(int count) {
+    return '媒體 $count';
+  }
+
+  @override
+  String get userPageViewPinsTitle => '置頂顯示';
+
+  @override
+  String get userPageViewPinsCount => '顯示數量';
+
+  @override
+  String get userPageViewPinsWhich => '顯示哪些';
+
+  @override
+  String get userPageViewPinsReadable => '僅可閱讀的';
+
+  @override
+  String get userPageViewPinsReadableHint =>
+      '不顯示 Keybase 等所有權驗證文字、金鑰或簽章、程式碼樣式的內容';
+
+  @override
+  String get userPageViewPinsPlain => '僅無限制的';
+
+  @override
+  String get userPageViewPinsPlainHint => '不顯示帶有內容警告(CW)、敏感媒體或公開範圍限制的貼文';
+
+  @override
+  String get userPageViewMediaTitle => '依媒體篩選';
+
+  @override
+  String get userPageViewMediaHint => '可多選。僅顯示附有所選類型媒體的貼文';
 
   @override
   String get usersMenuShareExternal => '分享到其他 App';

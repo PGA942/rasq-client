@@ -23027,6 +23027,44 @@ class AppLocalizationsJa extends AppLocalizations {
   String get userPageViewEmptyHint => 'タブを長押しして、表示の設定を変えるかリセットしてください';
 
   @override
+  String userPageViewShowPinnedCount(int count) {
+    return 'ピン留め $count';
+  }
+
+  @override
+  String userPageViewShowMediaCount(int count) {
+    return 'メディア $count';
+  }
+
+  @override
+  String get userPageViewPinsTitle => 'ピン留めの表示';
+
+  @override
+  String get userPageViewPinsCount => '出す数';
+
+  @override
+  String get userPageViewPinsWhich => '出すもの';
+
+  @override
+  String get userPageViewPinsReadable => '読めるものだけ';
+
+  @override
+  String get userPageViewPinsReadableHint =>
+      'Keybase などの持ち主の確認の文・鍵や署名・コードのような表記のものは出しません';
+
+  @override
+  String get userPageViewPinsPlain => '制限の無いものだけ';
+
+  @override
+  String get userPageViewPinsPlainHint => '注釈(CW)・閲覧注意・公開範囲の制限が付いたものは出しません';
+
+  @override
+  String get userPageViewMediaTitle => 'メディアで絞り込む';
+
+  @override
+  String get userPageViewMediaHint => 'いくつでも選べます。選んだ種類のメディアが付いた投稿だけを出します';
+
+  @override
   String get usersMenuShareExternal => '他のアプリで共有';
 
   @override

@@ -6345,18 +6345,29 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'userPageViewHide': [],
     'userPageViewMediaAll': [],
     'userPageViewMediaAudio': [],
+    'userPageViewMediaHint': [],
     'userPageViewMediaImage': [],
     'userPageViewMediaLong': [],
     'userPageViewMediaOff': [],
     'userPageViewMediaOther': [],
+    'userPageViewMediaTitle': [],
     'userPageViewMediaVideo': [],
+    'userPageViewPinsCount': [],
+    'userPageViewPinsPlain': [],
+    'userPageViewPinsPlainHint': [],
+    'userPageViewPinsReadable': [],
+    'userPageViewPinsReadableHint': [],
+    'userPageViewPinsTitle': [],
+    'userPageViewPinsWhich': [],
     'userPageViewReset': [],
     'userPageViewSearchHint': ['tab'],
     'userPageViewShowAll': [],
     'userPageViewShowDigest': [],
     'userPageViewShowLabel': [],
     'userPageViewShowMedia': [],
+    'userPageViewShowMediaCount': ['count'],
     'userPageViewShowPinned': [],
+    'userPageViewShowPinnedCount': ['count'],
     'userPageViewShowQuotes': [],
     'userPageViewShowRelated': [],
     'userPageViewShowRenotes': [],
@@ -25834,6 +25845,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get userPageViewMediaAudio => RasqLangOverride.text(localeName, domain, 'userPageViewMediaAudio') ?? base.userPageViewMediaAudio;
 
   @override
+  String get userPageViewMediaHint => RasqLangOverride.text(localeName, domain, 'userPageViewMediaHint') ?? base.userPageViewMediaHint;
+
+  @override
   String get userPageViewMediaImage => RasqLangOverride.text(localeName, domain, 'userPageViewMediaImage') ?? base.userPageViewMediaImage;
 
   @override
@@ -25846,7 +25860,31 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get userPageViewMediaOther => RasqLangOverride.text(localeName, domain, 'userPageViewMediaOther') ?? base.userPageViewMediaOther;
 
   @override
+  String get userPageViewMediaTitle => RasqLangOverride.text(localeName, domain, 'userPageViewMediaTitle') ?? base.userPageViewMediaTitle;
+
+  @override
   String get userPageViewMediaVideo => RasqLangOverride.text(localeName, domain, 'userPageViewMediaVideo') ?? base.userPageViewMediaVideo;
+
+  @override
+  String get userPageViewPinsCount => RasqLangOverride.text(localeName, domain, 'userPageViewPinsCount') ?? base.userPageViewPinsCount;
+
+  @override
+  String get userPageViewPinsPlain => RasqLangOverride.text(localeName, domain, 'userPageViewPinsPlain') ?? base.userPageViewPinsPlain;
+
+  @override
+  String get userPageViewPinsPlainHint => RasqLangOverride.text(localeName, domain, 'userPageViewPinsPlainHint') ?? base.userPageViewPinsPlainHint;
+
+  @override
+  String get userPageViewPinsReadable => RasqLangOverride.text(localeName, domain, 'userPageViewPinsReadable') ?? base.userPageViewPinsReadable;
+
+  @override
+  String get userPageViewPinsReadableHint => RasqLangOverride.text(localeName, domain, 'userPageViewPinsReadableHint') ?? base.userPageViewPinsReadableHint;
+
+  @override
+  String get userPageViewPinsTitle => RasqLangOverride.text(localeName, domain, 'userPageViewPinsTitle') ?? base.userPageViewPinsTitle;
+
+  @override
+  String get userPageViewPinsWhich => RasqLangOverride.text(localeName, domain, 'userPageViewPinsWhich') ?? base.userPageViewPinsWhich;
 
   @override
   String get userPageViewReset => RasqLangOverride.text(localeName, domain, 'userPageViewReset') ?? base.userPageViewReset;
@@ -25867,7 +25905,13 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get userPageViewShowMedia => RasqLangOverride.text(localeName, domain, 'userPageViewShowMedia') ?? base.userPageViewShowMedia;
 
   @override
+  String userPageViewShowMediaCount(int count) => RasqLangOverride.text(localeName, domain, 'userPageViewShowMediaCount', {'count': count}) ?? base.userPageViewShowMediaCount(count);
+
+  @override
   String get userPageViewShowPinned => RasqLangOverride.text(localeName, domain, 'userPageViewShowPinned') ?? base.userPageViewShowPinned;
+
+  @override
+  String userPageViewShowPinnedCount(int count) => RasqLangOverride.text(localeName, domain, 'userPageViewShowPinnedCount', {'count': count}) ?? base.userPageViewShowPinnedCount(count);
 
   @override
   String get userPageViewShowQuotes => RasqLangOverride.text(localeName, domain, 'userPageViewShowQuotes') ?? base.userPageViewShowQuotes;

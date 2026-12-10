@@ -23107,6 +23107,46 @@ class AppLocalizationsKo extends AppLocalizations {
   String get userPageViewEmptyHint => '탭을 다시 눌러 표시 설정을 변경하거나 초기화하세요';
 
   @override
+  String userPageViewShowPinnedCount(int count) {
+    return '고정 $count';
+  }
+
+  @override
+  String userPageViewShowMediaCount(int count) {
+    return '미디어 $count';
+  }
+
+  @override
+  String get userPageViewPinsTitle => '고정 게시물 표시';
+
+  @override
+  String get userPageViewPinsCount => '표시할 수';
+
+  @override
+  String get userPageViewPinsWhich => '표시할 것';
+
+  @override
+  String get userPageViewPinsReadable => '읽을 수 있는 것만';
+
+  @override
+  String get userPageViewPinsReadableHint =>
+      'Keybase 등 소유 확인 문구, 키나 서명, 코드 같은 표기는 표시하지 않습니다';
+
+  @override
+  String get userPageViewPinsPlain => '제한 없는 것만';
+
+  @override
+  String get userPageViewPinsPlainHint =>
+      '주석(CW)·열람 주의·공개 범위 제한이 있는 것은 표시하지 않습니다';
+
+  @override
+  String get userPageViewMediaTitle => '미디어로 필터';
+
+  @override
+  String get userPageViewMediaHint =>
+      '여러 개 고를 수 있습니다. 고른 종류의 미디어가 붙은 게시물만 표시합니다';
+
+  @override
   String get usersMenuShareExternal => '다른 앱으로 공유';
 
   @override

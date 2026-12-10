@@ -24024,6 +24024,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap the tab again to change or reset the view settings';
 
   @override
+  String userPageViewShowPinnedCount(int count) {
+    return 'Pinned $count';
+  }
+
+  @override
+  String userPageViewShowMediaCount(int count) {
+    return 'Media $count';
+  }
+
+  @override
+  String get userPageViewPinsTitle => 'Pinned posts';
+
+  @override
+  String get userPageViewPinsCount => 'How many';
+
+  @override
+  String get userPageViewPinsWhich => 'Which ones';
+
+  @override
+  String get userPageViewPinsReadable => 'Readable ones only';
+
+  @override
+  String get userPageViewPinsReadableHint =>
+      'Hides ownership proofs such as Keybase, keys and signatures, and code-like text';
+
+  @override
+  String get userPageViewPinsPlain => 'Unrestricted ones only';
+
+  @override
+  String get userPageViewPinsPlainHint =>
+      'Hides posts with a content warning, sensitive media or limited visibility';
+
+  @override
+  String get userPageViewMediaTitle => 'Filter by media';
+
+  @override
+  String get userPageViewMediaHint =>
+      'Pick any number. Only posts with the chosen kinds of media are shown';
+
+  @override
   String get usersMenuShareExternal => 'Share to other apps';
 
   @override

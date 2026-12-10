@@ -33,5 +33,16 @@
   "userPageViewReset": "重設",
   "userPageViewCount": "{total, plural, other{{total} 則中顯示 {shown} 則}}",
   "userPageViewEmptyTitle": "沒有符合條件的貼文",
-  "userPageViewEmptyHint": "再次點擊分頁，變更或重設顯示設定"
+  "userPageViewEmptyHint": "再次點擊分頁，變更或重設顯示設定",
+  "userPageViewShowPinnedCount": "置頂 {count}",
+  "userPageViewShowMediaCount": "媒體 {count}",
+  "userPageViewPinsTitle": "置頂顯示",
+  "userPageViewPinsCount": "顯示數量",
+  "userPageViewPinsWhich": "顯示哪些",
+  "userPageViewPinsReadable": "僅可閱讀的",
+  "userPageViewPinsReadableHint": "不顯示 Keybase 等所有權驗證文字、金鑰或簽章、程式碼樣式的內容",
+  "userPageViewPinsPlain": "僅無限制的",
+  "userPageViewPinsPlainHint": "不顯示帶有內容警告(CW)、敏感媒體或公開範圍限制的貼文",
+  "userPageViewMediaTitle": "依媒體篩選",
+  "userPageViewMediaHint": "可多選。僅顯示附有所選類型媒體的貼文"
 }
