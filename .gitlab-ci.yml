@@ -18,6 +18,15 @@ stages:
 - test
 - secret-detection
 
+# MR のあるブランチへの push で、ブランチのパイプラインと MR のパイプラインが同じコミットで
+# 2 本走ると、Runner が混んで web / flutter が 30 分の上限で切られる。MR があるときは MR の方だけ。
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - when: always
+
 variables:
   SECRET_DETECTION_ENABLED: 'true'
   PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
@@ -142,6 +151,9 @@ deny:
 web:
   stage: test
   image: ghcr.io/cirruslabs/flutter:3.44.0
+  # dart2js は一つで数 GB 食う。別のパイプラインの web と重なると両方とも OOM で殺される
+  # (exit -9、#2007 と #2008)ので、web はパイプラインをまたいで一本ずつ。
+  resource_group: web-build
   cache:
     key: pub-$CI_COMMIT_REF_SLUG
     paths:

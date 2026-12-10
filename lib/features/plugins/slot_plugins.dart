@@ -1549,10 +1549,10 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
 
   /// 投稿加工 (CONTRACT §2.5): 登録済みプラグインを順に通す。
   /// switch(契約 v0.14 §2.11、D-305)で切ったもの(ActionKey `slot:<pluginId>:post.transform`)は通さない。
-  Future<List<Post>> transform(List<Post> posts) async {
+  Future<List<Post>> transform(List<Post> posts, {String? accountKey}) async {
     var out = posts;
     final prefs = ref.read(actionButtonPrefsProvider);
-    for (final p in forSlot(SlotIds.postTransform)) {
+    for (final p in forSlot(SlotIds.postTransform, accountKey: accountKey)) {
       if (!prefs.switchOn(postTransformActionId(p.id))) continue;
       final v = await p.value('post.transform', {'posts': [for (final x in out) SnsWire.post(x)]});
       final m = v?['posts'];
