@@ -32657,12 +32657,6 @@ abstract class AppLocalizations {
   /// **'プラグイン'**
   String get shellSidebarPlugins;
 
-  /// No description provided for @shellSidebarCustomPlugins.
-  ///
-  /// In ja, this message translates to:
-  /// **'カスタムプラグイン'**
-  String get shellSidebarCustomPlugins;
-
   /// No description provided for @shellSidebarAllSettings.
   ///
   /// In ja, this message translates to:
@@ -35410,6 +35404,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'書き込む入力欄のドメイン {host}'**
   String storeScopeWebFillHost(String host);
+
+  /// No description provided for @storeHomeCustomPlugins.
+  ///
+  /// In ja, this message translates to:
+  /// **'カスタムプラグイン'**
+  String get storeHomeCustomPlugins;
 
   /// No description provided for @storeCatalogMisskeyName.
   ///

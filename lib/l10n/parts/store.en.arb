@@ -355,5 +355,6 @@
   "storeWebFill": "fills in fields, you press send yourself",
   "storeSafetyWebHosts": "Domains opened in a web column: {hosts}",
   "storeScopeWebHost": "Opens {host} in a web column",
-  "storeScopeWebFillHost": "Fills in fields on {host}"
+  "storeScopeWebFillHost": "Fills in fields on {host}",
+  "storeHomeCustomPlugins": "Custom plugins"
 }

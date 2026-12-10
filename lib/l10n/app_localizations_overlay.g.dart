@@ -5498,7 +5498,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellSidebarAllSettings': [],
     'shellSidebarBookmarks': [],
     'shellSidebarCalendar': [],
-    'shellSidebarCustomPlugins': [],
     'shellSidebarDevCatalog': [],
     'shellSidebarDevWasmPlugin': [],
     'shellSidebarHelp': [],
@@ -5659,6 +5658,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeFilterVerified': [],
     'storeFree': [],
     'storeHasAds': [],
+    'storeHomeCustomPlugins': [],
     'storeHomeOffline': [],
     'storeHomeOfflineDetail': [],
     'storeHomeRecent': [],
@@ -23308,9 +23308,6 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get shellSidebarCalendar => RasqLangOverride.text(localeName, domain, 'shellSidebarCalendar') ?? base.shellSidebarCalendar;
 
   @override
-  String get shellSidebarCustomPlugins => RasqLangOverride.text(localeName, domain, 'shellSidebarCustomPlugins') ?? base.shellSidebarCustomPlugins;
-
-  @override
   String get shellSidebarDevCatalog => RasqLangOverride.text(localeName, domain, 'shellSidebarDevCatalog') ?? base.shellSidebarDevCatalog;
 
   @override
@@ -23789,6 +23786,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get storeHasAds => RasqLangOverride.text(localeName, domain, 'storeHasAds') ?? base.storeHasAds;
+
+  @override
+  String get storeHomeCustomPlugins => RasqLangOverride.text(localeName, domain, 'storeHomeCustomPlugins') ?? base.storeHomeCustomPlugins;
 
   @override
   String get storeHomeOffline => RasqLangOverride.text(localeName, domain, 'storeHomeOffline') ?? base.storeHomeOffline;

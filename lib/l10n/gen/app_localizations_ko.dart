@@ -19600,9 +19600,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shellSidebarPlugins => '플러그인';
 
   @override
-  String get shellSidebarCustomPlugins => '커스텀 플러그인';
-
-  @override
   String get shellSidebarAllSettings => '모든 설정';
 
   @override
@@ -21326,6 +21323,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String storeScopeWebFillHost(String host) {
     return '$host의 입력란에 쓰기';
   }
+
+  @override
+  String get storeHomeCustomPlugins => '커스텀 플러그인';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 커넥터';

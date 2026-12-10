@@ -856,7 +856,7 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
               );
             }),
           if (widget.backToEditor)
-            IconButton(key: const ValueKey('exedit.backToEditor'), icon: const Icon(Icons.auto_fix_high), tooltip: l.plusEditBackToEditor, onPressed: p == null || _progress != null ? null : _backToEditor),
+            IconButton(key: const ValueKey('exedit.backToEditor'), icon: const RasqGlyphIcon(RasqGlyph.plusEdit), tooltip: l.plusEditBackToEditor, onPressed: p == null || _progress != null ? null : _backToEditor),
           TextButton(key: const ValueKey('exedit.export'), onPressed: p == null || _progress != null ? null : _export, child: Text(l.plusEditExport)),
         ],
       ),

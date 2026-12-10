@@ -178,15 +178,14 @@ class RasqSidebar extends ConsumerWidget {
                   ),
                 ],
                 const Divider(),
-                RasqListTile(title: context.l10n.shellSidebarBookmarks, leading: const Icon(Icons.bookmark_border), chevron: false, onTap: () => go(Routes.bookmarks)),
-                RasqListTile(title: context.l10n.shellSidebarCalendar, leading: const Icon(Icons.calendar_month_outlined), chevron: false, onTap: () => go(Routes.devicePlans)),
-                RasqListTile(title: context.l10n.shellSidebarLists, leading: const Icon(Icons.list_alt_outlined), chevron: false, onTap: () => go(Routes.lists)),
+                RasqListTile(title: context.l10n.shellSidebarBookmarks, leading: const RasqGlyphIcon(RasqGlyph.bookmark), chevron: false, onTap: () => go(Routes.bookmarks)),
+                RasqListTile(title: context.l10n.shellSidebarCalendar, leading: const RasqGlyphIcon(RasqGlyph.calendar), chevron: false, onTap: () => go(Routes.devicePlans)),
+                RasqListTile(title: context.l10n.shellSidebarLists, leading: const RasqGlyphIcon(RasqGlyph.lists), chevron: false, onTap: () => go(Routes.lists)),
                 // プラグインストア (M4 / D-120)。
-                RasqListTile(title: context.l10n.shellSidebarPlugins, leading: const Icon(Icons.extension_outlined), chevron: false, onTap: () => go(Routes.store)),
-                // カスタムプラグイン (D-357): インストール済みのページ型を開く / 招待コードで参加。
-                RasqListTile(key: const ValueKey('sidebar.custom'), title: context.l10n.shellSidebarCustomPlugins, leading: const Icon(Icons.dashboard_customize_outlined), chevron: false, onTap: () => go(Routes.customPlugins)),
-                RasqListTile(title: context.l10n.shellSidebarAllSettings, leading: const Icon(Icons.settings_outlined), chevron: false, onTap: () => go(Routes.settings)),
-                RasqListTile(title: context.l10n.shellSidebarHelp, leading: const Icon(Icons.help_outline), chevron: false, onTap: () {}),
+                RasqListTile(title: context.l10n.shellSidebarPlugins, leading: const RasqGlyphIcon(RasqGlyph.plugin), chevron: false, onTap: () => go(Routes.store)),
+                // カスタムプラグイン (D-357) は、プラグインストアのページの見出しから開く (2026-12-10)。
+                RasqListTile(title: context.l10n.shellSidebarAllSettings, leading: const RasqGlyphIcon(RasqGlyph.settings), chevron: false, onTap: () => go(Routes.settings)),
+                RasqListTile(title: context.l10n.shellSidebarHelp, leading: const RasqGlyphIcon(RasqGlyph.help), chevron: false, onTap: () {}),
                 // RAi ホーム (D-179): サイドメニューの下部。
                 if (!rasqUltraLowResource) RasqListTile(key: const ValueKey('sidebar.rai'), title: 'RAi', leading: Container(
                   width: 28,

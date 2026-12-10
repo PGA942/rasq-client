@@ -355,5 +355,6 @@
   "storeWebFill": "입력란에 씀, 전송은 직접 누름",
   "storeSafetyWebHosts": "웹 칼럼에서 여는 도메인: {hosts}",
   "storeScopeWebHost": "웹 칼럼에서 {host} 열기",
-  "storeScopeWebFillHost": "{host}의 입력란에 쓰기"
+  "storeScopeWebFillHost": "{host}의 입력란에 쓰기",
+  "storeHomeCustomPlugins": "커스텀 플러그인"
 }

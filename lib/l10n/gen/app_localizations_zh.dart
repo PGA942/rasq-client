@@ -19300,9 +19300,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shellSidebarPlugins => '插件';
 
   @override
-  String get shellSidebarCustomPlugins => '自定义插件';
-
-  @override
   String get shellSidebarAllSettings => '全部设置';
 
   @override
@@ -21002,6 +20999,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String storeScopeWebFillHost(String host) {
     return '填写 $host 的输入栏';
   }
+
+  @override
+  String get storeHomeCustomPlugins => '自定义插件';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 连接器';
@@ -42441,9 +42441,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get shellSidebarPlugins => '外掛';
 
   @override
-  String get shellSidebarCustomPlugins => '自訂外掛';
-
-  @override
   String get shellSidebarAllSettings => '所有設定';
 
   @override
@@ -44144,6 +44141,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String storeScopeWebFillHost(String host) {
     return '填寫 $host 的輸入欄';
   }
+
+  @override
+  String get storeHomeCustomPlugins => '自訂外掛';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 連接器';

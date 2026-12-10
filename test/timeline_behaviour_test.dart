@@ -17,6 +17,7 @@ import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_client/shell/scroll_memory.dart';
 import 'package:rasq_client/shell/scroll_to_top.dart';
+import 'package:rasq_design/rasq_design.dart' show RasqGlyph, RasqGlyphIcon;
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
@@ -94,9 +95,9 @@ void main() {
       expect(at, greaterThan(1000));
       expect(find.text('投稿 0'), findsNothing);
       // 下のナビで通知 → ホーム。
-      await tester.tap(find.byIcon(Icons.notifications_none));
+      await tester.tap(find.byWidgetPredicate((w) => w is RasqGlyphIcon && w.glyph == RasqGlyph.notify && !w.selected));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.home_outlined));
+      await tester.tap(find.byWidgetPredicate((w) => w is RasqGlyphIcon && w.glyph == RasqGlyph.home && !w.selected));
       await tester.pumpAndSettle();
       expect(tlPosition(tester, 'tl.view.social').pixels, at);
       // 総合表示の出入り: ホームの TL の画面はいったん捨てられ、作り直される。
@@ -124,7 +125,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tlPosition(tester, 'tl.view.home').pixels, greaterThan(500));
       // 下のナビのホーム(選んでいるので塗りのアイコン)をもう一度押す。
-      await tester.tap(find.byIcon(Icons.home));
+      await tester.tap(find.byWidgetPredicate((w) => w is RasqGlyphIcon && w.glyph == RasqGlyph.home && w.selected));
       await tester.pumpAndSettle();
       final home = tlPosition(tester, 'tl.view.home');
       expect(home.pixels, home.minScrollExtent, reason: 'いちばん上へ');
@@ -137,11 +138,11 @@ void main() {
       await tester.tap(find.textContaining('投稿 ').hitTestable().first);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('tl.view.social')), findsNothing);
-      await tester.tap(find.byIcon(Icons.home));
+      await tester.tap(find.byWidgetPredicate((w) => w is RasqGlyphIcon && w.glyph == RasqGlyph.home && w.selected));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('tl.view.social')), findsOneWidget);
       expect(tlPosition(tester, 'tl.view.social').pixels, social, reason: '戻っただけ');
-      await tester.tap(find.byIcon(Icons.home));
+      await tester.tap(find.byWidgetPredicate((w) => w is RasqGlyphIcon && w.glyph == RasqGlyph.home && w.selected));
       await tester.pumpAndSettle();
       expect(tlPosition(tester, 'tl.view.social').pixels, tlPosition(tester, 'tl.view.social').minScrollExtent);
     });

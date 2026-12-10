@@ -20390,9 +20390,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellSidebarPlugins => 'Plugins';
 
   @override
-  String get shellSidebarCustomPlugins => 'Custom plugins';
-
-  @override
   String get shellSidebarAllSettings => 'All settings';
 
   @override
@@ -22173,6 +22170,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String storeScopeWebFillHost(String host) {
     return 'Fills in fields on $host';
   }
+
+  @override
+  String get storeHomeCustomPlugins => 'Custom plugins';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey connector';

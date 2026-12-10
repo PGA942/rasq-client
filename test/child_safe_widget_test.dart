@@ -142,7 +142,7 @@ void main() {
     expect(session.lastDraft?.text, '宿題がんばる');
     expect(await c.read(sessionStorageProvider).read('childSafe.posts.2026-09-24'), '1');
     // DM は保護者が止めている: タブを押しても開かず、理由が出る。
-    await tester.tap(find.byIcon(Icons.mail_outline).last);
+    await tester.tap(find.byWidgetPredicate((w) => w is RasqGlyphIcon && w.glyph == RasqGlyph.dm && !w.selected).last);
     await tester.pumpAndSettle();
     expect(find.byType(DmScreen), findsNothing);
     expect(find.text('保護者が DM を止めています'), findsOneWidget);

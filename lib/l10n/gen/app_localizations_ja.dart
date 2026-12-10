@@ -19535,9 +19535,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shellSidebarPlugins => 'プラグイン';
 
   @override
-  String get shellSidebarCustomPlugins => 'カスタムプラグイン';
-
-  @override
   String get shellSidebarAllSettings => '全ての設定';
 
   @override
@@ -21253,6 +21250,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String storeScopeWebFillHost(String host) {
     return '書き込む入力欄のドメイン $host';
   }
+
+  @override
+  String get storeHomeCustomPlugins => 'カスタムプラグイン';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey コネクタ';
