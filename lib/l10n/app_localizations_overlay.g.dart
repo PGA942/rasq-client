@@ -5521,6 +5521,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'shellSidebarDevCatalog': [],
     'shellSidebarDevWasmPlugin': [],
     'shellSidebarHelp': [],
+    'shellSidebarHelpNoCentral': [],
     'shellSidebarHideAccountsTooltip': [],
     'shellSidebarLists': [],
     'shellSidebarLogoLongPressHint': [],
@@ -23395,6 +23396,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get shellSidebarHelp => RasqLangOverride.text(localeName, domain, 'shellSidebarHelp') ?? base.shellSidebarHelp;
+
+  @override
+  String get shellSidebarHelpNoCentral => RasqLangOverride.text(localeName, domain, 'shellSidebarHelpNoCentral') ?? base.shellSidebarHelpNoCentral;
 
   @override
   String get shellSidebarHideAccountsTooltip => RasqLangOverride.text(localeName, domain, 'shellSidebarHideAccountsTooltip') ?? base.shellSidebarHideAccountsTooltip;

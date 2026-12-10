@@ -19633,6 +19633,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shellSidebarLogoutMenu => 'ログアウト';
 
   @override
+  String get shellSidebarHelpNoCentral => 'Central が設定されていないので、ヘルプを開けません';
+
+  @override
   String get shellAccountHeaderPickTooltip => 'アカウントを選ぶ';
 
   @override

@@ -185,7 +185,7 @@ class RasqSidebar extends ConsumerWidget {
                 RasqListTile(title: context.l10n.shellSidebarPlugins, leading: const RasqGlyphIcon(RasqGlyph.plugin), chevron: false, onTap: () => go(Routes.store)),
                 // カスタムプラグイン (D-357) は、プラグインストアのページの見出しから開く (2026-12-10)。
                 RasqListTile(title: context.l10n.shellSidebarAllSettings, leading: const RasqGlyphIcon(RasqGlyph.settings), chevron: false, onTap: () => go(Routes.settings)),
-                RasqListTile(title: context.l10n.shellSidebarHelp, leading: const RasqGlyphIcon(RasqGlyph.help), chevron: false, onTap: () {}),
+                RasqListTile(key: const ValueKey('sidebar.help'), title: context.l10n.shellSidebarHelp, leading: const RasqGlyphIcon(RasqGlyph.help), chevron: false, onTap: () => openCentralHelp(context, ref, onDone: handle.close)),
                 // RAi ホーム (D-179): サイドメニューの下部。
                 if (!rasqUltraLowResource) RasqListTile(key: const ValueKey('sidebar.rai'), title: 'RAi', leading: Container(
                   width: 28,
@@ -320,6 +320,17 @@ Future<void> openWebConsole(BuildContext context, WidgetRef ref, {VoidCallback? 
   final url = ref.read(centralBaseUrlProvider)?.resolve('/console');
   if (url == null) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.shellSidebarWebConsoleNoCentral)));
+    return;
+  }
+  onDone?.call();
+  await launchUrl(url, mode: LaunchMode.externalApplication);
+}
+
+/// ヘルプ (D-887): 設定した Central の `/help`(S-153)をブラウザで開く。Central が無ければ、そう知らせる。
+Future<void> openCentralHelp(BuildContext context, WidgetRef ref, {VoidCallback? onDone}) async {
+  final url = ref.read(centralBaseUrlProvider)?.resolve('/help');
+  if (url == null) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.shellSidebarHelpNoCentral)));
     return;
   }
   onDone?.call();

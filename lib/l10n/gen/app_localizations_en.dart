@@ -20488,6 +20488,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellSidebarLogoutMenu => 'Log out';
 
   @override
+  String get shellSidebarHelpNoCentral =>
+      'No Central is set, so the help page can\'t be opened';
+
+  @override
   String get shellAccountHeaderPickTooltip => 'Choose account';
 
   @override

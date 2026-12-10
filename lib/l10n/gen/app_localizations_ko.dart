@@ -19697,6 +19697,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get shellSidebarLogoutMenu => '로그아웃';
 
   @override
+  String get shellSidebarHelpNoCentral => 'Central이 설정되어 있지 않아 도움말을 열 수 없습니다';
+
+  @override
   String get shellAccountHeaderPickTooltip => '계정 선택';
 
   @override

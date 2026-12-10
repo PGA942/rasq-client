@@ -5202,6 +5202,7 @@
   "shellSidebarAccountActionsTooltip": "계정 작업",
   "shellSidebarShowAccountMenu": "이 계정 보기",
   "shellSidebarLogoutMenu": "로그아웃",
+  "shellSidebarHelpNoCentral": "Central이 설정되어 있지 않아 도움말을 열 수 없습니다",
   "shellAccountHeaderPickTooltip": "계정 선택",
   "shellAccountHeaderReadingAsTooltip": "{account}(으)로 읽는 중",
   "shellAccountHeaderSwitchSemantics": "계정 전환",

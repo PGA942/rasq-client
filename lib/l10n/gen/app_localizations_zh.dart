@@ -19396,6 +19396,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shellSidebarLogoutMenu => '退出登录';
 
   @override
+  String get shellSidebarHelpNoCentral => '尚未设置 Central，无法打开帮助';
+
+  @override
   String get shellAccountHeaderPickTooltip => '选择账号';
 
   @override
@@ -42598,6 +42601,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shellSidebarLogoutMenu => '登出';
+
+  @override
+  String get shellSidebarHelpNoCentral => '尚未設定 Central，無法開啟說明';
 
   @override
   String get shellAccountHeaderPickTooltip => '選擇帳號';

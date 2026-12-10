@@ -20028,6 +20028,10 @@
   "shellSidebarAccountActionsTooltip": "アカウントの操作",
   "shellSidebarShowAccountMenu": "このアカウントを表示",
   "shellSidebarLogoutMenu": "ログアウト",
+  "shellSidebarHelpNoCentral": "Central が設定されていないので、ヘルプを開けません",
+  "@shellSidebarHelpNoCentral": {
+    "description": "サイドバーのヘルプを押したが、接続先の Central が無いとき (D-887)"
+  },
   "shellAccountHeaderPickTooltip": "アカウントを選ぶ",
   "shellAccountHeaderReadingAsTooltip": "{account} で読んでいます",
   "@shellAccountHeaderReadingAsTooltip": {

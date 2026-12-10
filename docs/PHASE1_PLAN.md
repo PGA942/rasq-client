@@ -1063,6 +1063,7 @@
 | D-884 | **版を β.2.01 に**(ユーザー依頼 2026-12-10): `rasqReleaseVersion`。形容詞(Unchained)は据え置き。 | 済 |
 | D-885 | **アイコンの見た目を選べる**(ユーザー依頼 2026-12-10): 設定 → 見た目 → アイコン(`appearance.icons`)で、カラー(既定)/ モノクロ / レガシー。モノクロは独自のアイコンを指定の色(テーマの色・水色・青・紫・赤・橙・黄・緑・灰色)の濃淡だけで塗り、検索・ASTell の画像もその色に染める。レガシーは β.1 までの Material のアイコン(検索は travel_explore、ASTell は settings_input_antenna)。`RasqIconStyleScope`(rasq_design)をアプリの一番下に置く。あわせてマクロのイチョウは葉も軸も金色に。 | 済 |
 | D-886 | **ブックマーク・カレンダー・リストのボタンも独自のアイコンに**(ユーザー依頼 2026-12-10): `RasqSkinIcon` が Material の bookmark / bookmark_border / bookmarks / calendar_month / calendar_today / list_alt(とその outlined)を `RasqGlyphIcon` に差し替える(`RasqGlyphIcon.fromMaterial`。塗りつぶしの形 = ブックマーク済みなどは選ばれた形でグラデーション)。着せ替えの差し替えが先、レガシーでは元のまま。ボタン・投稿の操作の列・FOW のメニューはそのまま効き、直接 `Icon(...)` で描いていた所(ブックマークの画面のカレンダー、リストの画面、ASTell の日付、プロフィールの編集の日付、通知のブックマーク、プラグインのページ、Swing の宛先、TL の設定・ノード・お題の候補・カスタムの招待)は `RasqSkinIcon` に。プロフィールの「登録日」の小さな印は Material のまま。 | 済 |
+| D-887 | **サイドバーのヘルプで Central のヘルプのページを開く**(ユーザー依頼 2026-12-10): 設定した Central の `/help`(Central の S-153、MR !116)を外のブラウザで(Web コンソールと同じ作り、`openCentralHelp`)。Central が無ければ知らせる。 | 済 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 

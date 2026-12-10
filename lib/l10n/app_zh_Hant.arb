@@ -5202,6 +5202,7 @@
   "shellSidebarAccountActionsTooltip": "帳號操作",
   "shellSidebarShowAccountMenu": "查看此帳號",
   "shellSidebarLogoutMenu": "登出",
+  "shellSidebarHelpNoCentral": "尚未設定 Central，無法開啟說明",
   "shellAccountHeaderPickTooltip": "選擇帳號",
   "shellAccountHeaderReadingAsTooltip": "正在以 {account} 瀏覽",
   "shellAccountHeaderSwitchSemantics": "切換帳號",

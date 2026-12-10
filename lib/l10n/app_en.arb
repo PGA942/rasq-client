@@ -5621,6 +5621,7 @@
   "shellSidebarAccountActionsTooltip": "Account actions",
   "shellSidebarShowAccountMenu": "View this account",
   "shellSidebarLogoutMenu": "Log out",
+  "shellSidebarHelpNoCentral": "No Central is set, so the help page can't be opened",
   "shellAccountHeaderPickTooltip": "Choose account",
   "shellAccountHeaderReadingAsTooltip": "Reading as {account}",
   "shellAccountHeaderSwitchSemantics": "Switch account",

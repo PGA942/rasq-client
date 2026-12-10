@@ -32843,6 +32843,12 @@ abstract class AppLocalizations {
   /// **'ログアウト'**
   String get shellSidebarLogoutMenu;
 
+  /// サイドバーのヘルプを押したが、接続先の Central が無いとき (D-887)
+  ///
+  /// In ja, this message translates to:
+  /// **'Central が設定されていないので、ヘルプを開けません'**
+  String get shellSidebarHelpNoCentral;
+
   /// No description provided for @shellAccountHeaderPickTooltip.
   ///
   /// In ja, this message translates to:
