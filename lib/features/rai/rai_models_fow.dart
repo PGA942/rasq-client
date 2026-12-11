@@ -9,7 +9,11 @@ import 'rai_embedding_model.dart';
 import 'rai_layout.dart';
 import '../settings/settings_dsl.dart';
 import 'rai_llm.dart';
-import 'rai_widgets.dart' show raiBarContext;
+import 'rai_providers.dart' show raiProvider;
+import 'rai_redirect.dart' show raiInputProvider;
+import 'rai_reference.dart' show RaiOperation;
+import 'rai_reference_providers.dart' show raiReferenceProvider;
+import 'rai_widgets.dart' show raiBarContext, RaiCandidateDetails;
 import '../../l10n/l10n.dart';
 
 /// LLM モデルの FOW (D-183): タイルに ローカル / クラウド、集計された完遂率(35B 未満だけ集計、
@@ -307,4 +311,33 @@ class _ServerTileState extends ConsumerState<_ServerTile> {
       ]),
     );
   }
+}
+
+/// 案内の候補の長押し (D-890): プレビュー(手順の流れ)と説明の FOW を入力ウィジェットの上に。「案内を始める」で案内へ。
+Future<void> showRaiCandidateDetails(WidgetRef ref, BuildContext context, RaiOperation op, {int? column}) async {
+  final manager = ref.read(overlayManagerProvider);
+  const id = 'rai.candidate.details';
+  if (manager.contains(id)) manager.close(id);
+  final index = ref.read(raiReferenceProvider).value;
+  if (index == null) return;
+  final steps = index.expand(op);
+  final functions = <String>[];
+  for (final st in steps) {
+    final f = st.fn == null ? null : index.function(st.fn!);
+    if (f != null && f.does.isNotEmpty && !functions.contains(f.does)) functions.add(f.does);
+  }
+  Rect? anchor;
+  final barCtx = raiBarContext;
+  final barBox = barCtx != null && barCtx.mounted ? barCtx.findRenderObject() : null;
+  if (barBox is RenderBox && barBox.hasSize) anchor = barBox.localToGlobal(Offset.zero) & barBox.size;
+  final ok = await manager.showFow<bool>(
+    id: id,
+    spec: FowSpec(title: appL10n.raiCandidatesPreview, cancelText: appL10n.raiCandidatesClose, confirmText: appL10n.raiCandidatesStart, initialHeightFactor: 0.55, minHeightFactor: 0.25, maxHeightFactor: 0.9, columnIndex: column ?? 0, maxWidth: raiPanelWidth(context))
+      ..anchor = anchor
+      ..anchorBelow = raiAnchorBelow(anchor),
+    builder: (_, _) => RaiCandidateDetails(op: op, steps: steps, functions: functions),
+  );
+  if (ok != true) return;
+  ref.read(raiInputProvider).clear();
+  await ref.read(raiProvider.notifier).runInstruction(op.id);
 }

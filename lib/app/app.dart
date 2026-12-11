@@ -109,6 +109,9 @@ class _RasqAppState extends ConsumerState<RasqApp> {
     // アイコンの見た目 (D-885): カラー / モノクロ(色は選べる、空ならテーマの色)/ レガシー(元の Material)。
     final iconStyle = RasqIconStyle.byName(settingValue(ref, 'appearance.icons', 'style', 'color'));
     final monoHex = '${settingValue(ref, 'appearance.icons', 'monoColor', '')}';
+    // Misskey の Cat の猫耳 (D-891) とアイコンフレーム (D-892) を出すか(設定「タイムラインの表示」)。
+    final avatarCat = settingValue(ref, 'appearance.timeline', 'catEars', true) != false;
+    final avatarFrames = settingValue(ref, 'appearance.timeline', 'avatarDecorations', true) != false;
     final monoColor = int.tryParse(monoHex, radix: 16) == null || monoHex.length != 6 ? null : Color(0xFF000000 | int.parse(monoHex, radix: 16));
     VideoPrefs.pipKeepPosition = settingValue(ref, 'appearance.video', 'pipKeepPosition', true) != false;
     return MaterialApp.router(
@@ -157,7 +160,7 @@ class _RasqAppState extends ConsumerState<RasqApp> {
               value: rasqStatusBarStyle(Theme.of(context).brightness),
               child: RasqLowResourceScope(
                 enabled: lowResource,
-                child: RasqIconStyleScope(style: iconStyle, monoColor: monoColor, child: RasqSkinScope(skin: skin, child: RasqSkinned(surface: RasqSkinSurfaceId.app, stable: true, child: child!))),
+                child: RasqIconStyleScope(style: iconStyle, monoColor: monoColor, child: RasqAvatarExtrasScope(cat: avatarCat, frames: avatarFrames, child: RasqSkinScope(skin: skin, child: RasqSkinned(surface: RasqSkinSurfaceId.app, stable: true, child: child!)))),
               ),
             ),
           ),

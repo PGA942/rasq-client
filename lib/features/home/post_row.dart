@@ -35,6 +35,7 @@ import '../post/share_fow.dart';
 import '../plugins/slot_plugins.dart';
 import '../vc/astell_post_share.dart';
 import 'plugin_actions.dart';
+import 'poll_media_view.dart';
 import 'post_poll.dart';
 import 'post_action_auto.dart';
 import '../vc/astell_actions.dart';
@@ -46,6 +47,8 @@ import '../collections/rasq_collection_tile.dart';
 import '../servers/server_info_tile.dart';
 import '../settings/nsfw_check.dart';
 import '../settings/safety.dart';
+import '../settings/settings_dsl.dart' show settingValue;
+import '../../text/nyaize.dart';
 import 'action_bar_config.dart';
 import 'account_affinity.dart';
 import 'action_bundle_fow.dart';
@@ -81,7 +84,7 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.threadBelowDashed = false, this.initiallyExpanded = false, this.repostedBy, this.previewOnly = false});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.threadBelowDashed = false, this.initiallyExpanded = false, this.repostedBy, this.previewOnly = false, this.hidePoll = false});
 
   final Post post;
   /// Draft previews display the configured action bar without running post actions.
@@ -142,6 +145,9 @@ class PostRow extends ConsumerStatefulWidget {
 
   /// 添付を出さない (D-202): ビューワーの FOW に投稿をインライン表示するとき(添付はビューワー本体)。
   final bool hideMedia;
+
+  /// 投票を出さない(全画面の FOW が選択肢を上のブロックに出すとき、D-888)。
+  final bool hidePoll;
 
   /// … のメニューの「固定する / 固定を外す」(D-423。アカウントページの自分の投稿だけ)。
   final PostMenuPin? menuPin;
@@ -337,7 +343,9 @@ class _PostRowState extends ConsumerState<PostRow> {
             spans: InlineSpans.parse(post.body, emojis: emojis, onLink: (u) => openLinkFromPost(context, u), onMention: _openBodyMention, onHashtag: (t) => context.pushTrend(t)),
             nameSpans: InlineSpans.name(post.author, emojis: emojis),
           );
-    final spans = parsed.spans;
+    // 猫の話し方 (D-891): Misskey の Cat の人の本文は、文字の部分だけ な → にゃ(設定「タイムラインの表示」で消せる)。
+    final catSpeak = post.author.isCat && post.author.account.kind == SnsKind.misskey && settingValue(ref, 'appearance.timeline', 'catSpeak', true) != false;
+    final spans = catSpeak ? nyaizeSpans(parsed.spans) : parsed.spans;
     final nameSpans = parsed.nameSpans;
 
     // 作者のアイコンに埋め込まれたテーマの予約 3 ビット (D-580): アイコンの枠(角丸 / 丸)と添付の並び(横 / 縦・詰める)。
@@ -474,8 +482,8 @@ class _PostRowState extends ConsumerState<PostRow> {
       threadBelowDashed: widget.threadBelowDashed,
       content: content,
       // 端末の中の閲覧注意の判定 (D-697): スクロールが止まったら。
-      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => playMediaInline(ref, mediaItems[i], post: post, column: fowColumnOf(context)))) : null,
-      poll: !collapsible && !hasCw && post.poll != null ? PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: widget.shareEnd == null) : null,
+      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => playMediaInline(ref, mediaItems[i], post: post, column: fowColumnOf(context)), tileOverlay: post.poll == null ? null : (i) => PollMediaVoteBadge(post: post, mediaIndex: mediaIndex[i], interactive: widget.shareEnd == null))) : null,
+      poll: !collapsible && !hasCw && post.poll != null && !widget.hidePoll ? PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: widget.shareEnd == null) : null,
       quote: !collapsible && !hasCw && post.quote != null ? (widget.compactQuote ? InlinePostFrame(post: post.quote!) : quoteTile(context, post.quote!, emojis: emojis, safety: safety)) : null,
       actionBar: widget.actionBarAbove != null ? null : displayedBar,
       // ↓ で別アカウントを選んでいる間は、そのコピーで以降の画面を開く (D-155)。
@@ -930,7 +938,7 @@ class _CwBody extends ConsumerWidget {
     final revealed = watchRevealedMedia(ref, post);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       body,
-      if (mediaItems.isNotEmpty) ...[const SizedBox(height: RasqSpacing.sm), NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i])))],
+      if (mediaItems.isNotEmpty) ...[const SizedBox(height: RasqSpacing.sm), NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), tileOverlay: post.poll == null ? null : (i) => PollMediaVoteBadge(post: post, mediaIndex: mediaIndex[i], interactive: interactive)))],
       if (post.poll != null) ...[const SizedBox(height: RasqSpacing.sm), PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: interactive)],
       if (post.quote != null) ...[const SizedBox(height: RasqSpacing.sm), _PostRowState.quoteTile(context, post.quote!, emojis: emojis, safety: safety)],
     ]);

@@ -24,3 +24,6 @@ String? mediaMimeFor(String name, {String? reported}) {
 final mediaFilePickerProvider = Provider<Future<XFile?> Function()>((ref) => () => openFile(acceptedTypeGroups: [
       XTypeGroup(label: appL10n.composeMediaPickTypeLabel, extensions: const [...mediaVideoExtensions, ...mediaAudioExtensions], mimeTypes: const ['video/*', 'audio/*'], uniformTypeIdentifiers: const ['public.movie', 'public.audio']),
     ]));
+
+/// どんなファイルでも選ぶ(投票の選択肢の「ファイル」、D-888。テストで差し替える)。
+final anyFilePickerProvider = Provider<Future<XFile?> Function()>((ref) => () => openFile());

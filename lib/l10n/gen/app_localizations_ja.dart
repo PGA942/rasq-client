@@ -231,6 +231,65 @@ class AppLocalizationsJa extends AppLocalizations {
   String get atmosPromotion => 'プロモーション';
 
   @override
+  String get avatarFrameLabel => 'フレーム';
+
+  @override
+  String get avatarFrameNone => 'アイコンフレームなし';
+
+  @override
+  String avatarFrameSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'アイコンフレーム $count つ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get avatarFrameChange => '選ぶ';
+
+  @override
+  String get avatarFrameTitle => 'アイコンフレーム';
+
+  @override
+  String get avatarFrameCancel => 'キャンセル';
+
+  @override
+  String get avatarFrameSave => '決定';
+
+  @override
+  String avatarFrameLoadFailed(String error) {
+    return 'フレームを読み込めませんでした: $error';
+  }
+
+  @override
+  String get avatarFrameEmpty => 'このサーバーには選べるフレームがありません';
+
+  @override
+  String get avatarFrameAdjust => '位置と向き';
+
+  @override
+  String get avatarFrameAngle => '回転';
+
+  @override
+  String get avatarFrameOffsetX => '横';
+
+  @override
+  String get avatarFrameOffsetY => '縦';
+
+  @override
+  String get avatarFrameFlip => '左右を反転';
+
+  @override
+  String get avatarFrameRemove => 'フレームを外す';
+
+  @override
+  String avatarFrameCount(int count, int max) {
+    return '$count / $max 個(押すと選ぶ・もう一度押すと位置を直す / 外す)';
+  }
+
+  @override
   String get backendOauthReturnToApp =>
       'ブラウザで許可したあと、アプリに戻ってきてください(ブラウザの「RASQ を開く」を押すと戻れます)。';
 
@@ -516,6 +575,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bugReportCleared => '消去しました';
+
+  @override
+  String get catModeLabel => 'Cat';
+
+  @override
+  String get catModeSwitchTitle => 'Cat として振る舞う';
+
+  @override
+  String get catModeSwitchSubtitle =>
+      'アイコンに猫耳が付き、投稿が猫の話し方(な → にゃ)で表示されます。すぐに保存されます';
 
   @override
   String get catalogTitle => 'コンポーネントカタログ';
@@ -11685,6 +11754,37 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get pollMediaAddTooltip => 'この選択肢にメディアを付ける';
+
+  @override
+  String get pollMediaPickImage => '画像';
+
+  @override
+  String get pollMediaPickVideo => '動画';
+
+  @override
+  String get pollMediaPickFile => 'ファイル';
+
+  @override
+  String get pollMediaReplace => '差し替える';
+
+  @override
+  String get pollMediaRemove => '外す';
+
+  @override
+  String get pollMediaNeedsText => 'メディアを付けた選択肢に文を入れてください';
+
+  @override
+  String pollMediaThumbSemantics(int index) {
+    return '選択肢 $index のメディア';
+  }
+
+  @override
+  String pollMediaVoteSemantics(String choice) {
+    return '「$choice」に投票';
+  }
+
+  @override
   String postShareExtUses(String name, String service) {
     return '$name さんは$serviceを利用しています。';
   }
@@ -13758,6 +13858,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get raiModelsChatgptPending => 'まだ使えません(提供元への申請の前です)';
+
+  @override
+  String get raiCandidatesSemantics => '案内の候補(長押しで詳しく)';
+
+  @override
+  String get raiCandidatesStart => '案内を始める';
+
+  @override
+  String get raiCandidatesClose => '閉じる';
+
+  @override
+  String get raiCandidatesPreview => 'プレビュー';
+
+  @override
+  String get raiCandidatesDescription => '説明';
+
+  @override
+  String raiCandidatesSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 手順',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String raiCandidatesScreen(String route) {
+    return '開く画面: $route';
+  }
+
+  @override
+  String raiCandidatesPoints(String label) {
+    return '指す部品: $label';
+  }
+
+  @override
+  String get raiCandidatesTags => '関連する語';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {
@@ -18006,6 +18144,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceIconsMonoGrey => '灰色';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatTitle =>
+      'Misskey の Cat とアイコンフレーム';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsTitle => 'Cat の人のアイコンに猫耳を出す';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsSubtitle =>
+      'Misskey で「Cat として振る舞う」にしている人';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakTitle =>
+      'Cat の人の投稿を猫の話し方で出す';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakSubtitle =>
+      '「な」が「にゃ」になります(コード・リンク・メンションはそのまま)';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsTitle =>
+      'アイコンフレームを出す';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsSubtitle =>
+      'Misskey のアイコンデコレーションをアイコンに重ねます';
 
   @override
   String get settingsSearchCdnTitle => 'キャッシュネットワークの設定';

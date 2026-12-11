@@ -1,0 +1,12 @@
+{
+  "@@locale": "zh",
+  "raiCandidatesSemantics": "推荐的指引(长按查看详情)",
+  "raiCandidatesStart": "开始指引",
+  "raiCandidatesClose": "关闭",
+  "raiCandidatesPreview": "预览",
+  "raiCandidatesDescription": "说明",
+  "raiCandidatesSteps": "{count, plural, other{{count} 个步骤}}",
+  "raiCandidatesScreen": "打开的页面:{route}",
+  "raiCandidatesPoints": "指向:{label}",
+  "raiCandidatesTags": "相关词"
+}

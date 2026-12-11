@@ -1,0 +1,15 @@
+{
+  "@@locale": "ja",
+  "catModeLabel": "Cat",
+  "@catModeLabel": {
+    "description": "プロフィール編集の欄の名前(Misskey の Cat)"
+  },
+  "catModeSwitchTitle": "Cat として振る舞う",
+  "@catModeSwitchTitle": {
+    "description": "Misskey の isCat のスイッチ"
+  },
+  "catModeSwitchSubtitle": "アイコンに猫耳が付き、投稿が猫の話し方(な → にゃ)で表示されます。すぐに保存されます",
+  "@catModeSwitchSubtitle": {
+    "description": "スイッチの説明"
+  }
+}

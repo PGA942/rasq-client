@@ -329,5 +329,12 @@
   "settingsPagesAppearanceIconsMonoOrange": "橙色",
   "settingsPagesAppearanceIconsMonoYellow": "黄色",
   "settingsPagesAppearanceIconsMonoGreen": "绿色",
-  "settingsPagesAppearanceIconsMonoGrey": "灰色"
+  "settingsPagesAppearanceIconsMonoGrey": "灰色",
+  "settingsPagesAppearanceTimelineCatTitle": "Misskey 猫模式与头像框",
+  "settingsPagesAppearanceTimelineCatEarsTitle": "在猫账号的头像上显示猫耳",
+  "settingsPagesAppearanceTimelineCatEarsSubtitle": "在 Misskey 中开启了“作为猫”的人",
+  "settingsPagesAppearanceTimelineCatSpeakTitle": "用猫的口吻显示猫账号的帖子",
+  "settingsPagesAppearanceTimelineCatSpeakSubtitle": "日文的「な」会变成「にゃ」(代码、链接和提及不变)",
+  "settingsPagesAppearanceTimelineAvatarDecorationsTitle": "显示头像框",
+  "settingsPagesAppearanceTimelineAvatarDecorationsSubtitle": "在头像上叠加 Misskey 的头像装饰"
 }

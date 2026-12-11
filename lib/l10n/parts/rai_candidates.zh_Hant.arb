@@ -1,0 +1,12 @@
+{
+  "@@locale": "zh_Hant",
+  "raiCandidatesSemantics": "推薦的指引(長按查看詳情)",
+  "raiCandidatesStart": "開始指引",
+  "raiCandidatesClose": "關閉",
+  "raiCandidatesPreview": "預覽",
+  "raiCandidatesDescription": "說明",
+  "raiCandidatesSteps": "{count, plural, other{{count} 個步驟}}",
+  "raiCandidatesScreen": "開啟的頁面:{route}",
+  "raiCandidatesPoints": "指向:{label}",
+  "raiCandidatesTags": "相關詞"
+}

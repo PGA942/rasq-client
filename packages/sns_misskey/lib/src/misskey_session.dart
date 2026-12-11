@@ -537,6 +537,31 @@ class MisskeySession extends SnsSessionBase implements AchievementSession, SnsAp
     return MisskeyMappers.profile(res, account: account, host: host);
   }
 
+  // アイコンフレーム (D-892): `get-avatar-decorations` と `i/update {avatarDecorations}`。
+  @override
+  Future<List<AvatarDecorationOption>> avatarDecorationOptions() async => [
+        for (final d in await api.callList('get-avatar-decorations'))
+          if (d['id'] != null && d['url'] is String && Uri.tryParse(d['url'] as String) != null)
+            AvatarDecorationOption(
+              id: '${d['id']}',
+              name: '${d['name'] ?? ''}',
+              description: '${d['description'] ?? ''}',
+              url: Uri.parse(d['url'] as String),
+              roleIds: [for (final r in (d['roleIdsThatCanBeUsedThisDecoration'] as List? ?? const [])) '$r'],
+            ),
+      ];
+
+  @override
+  Future<List<AvatarDecoration>> setAvatarDecorations(List<AvatarDecoration> decorations) async {
+    final res = await api.callMap('i/update', {
+      'avatarDecorations': [
+        for (final d in decorations) {'id': d.id, 'angle': d.angle, 'flipH': d.flipH, 'offsetX': d.offsetX, 'offsetY': d.offsetY},
+      ],
+    });
+    _me = null;
+    return AvatarDecoration.listFrom(res['avatarDecorations']);
+  }
+
   @override
   Future<List<UserListInfo>> lists() async => [for (final l in await api.callList('users/lists/list')) MisskeyMappers.userList(l)];
   @override

@@ -12,6 +12,7 @@ import '../ads/export_ad.dart';
 import '../compose/media_drop.dart' show ComposerMediaDropTarget, DroppedMediaFile;
 import 'rai_mascot_3d.dart';
 import 'rai_redirect.dart' show raiRedirectLimit;
+import 'rai_reference.dart' show RaiOperation, RaiStep;
 import 'rai_providers.dart';
 import '../../l10n/l10n.dart';
 
@@ -401,7 +402,7 @@ class RaiPromptBar extends StatelessWidget {
 BuildContext? raiBarContext;
 
 class RaiBar extends StatefulWidget {
-  const RaiBar({super.key, this.inputController, required this.state, required this.onToggleExpanded, required this.onMode, required this.onSubmit, required this.onClose, this.llmNote, this.onModelTap, this.onHistoryToggle, this.historyMaxHeight = 320, this.onSuggest, this.onPredict, this.modelLabel, this.onAskMore, this.onDragUpdate, this.onDragEnd, this.onFeedback});
+  const RaiBar({super.key, this.inputController, required this.state, required this.onToggleExpanded, required this.onMode, required this.onSubmit, required this.onClose, this.llmNote, this.onModelTap, this.onHistoryToggle, this.historyMaxHeight = 320, this.onSuggest, this.onPredict, this.modelLabel, this.onAskMore, this.onDragUpdate, this.onDragEnd, this.onFeedback, this.onCandidates, this.onCandidate, this.onCandidateDetails});
   final TextEditingController? inputController;
   final RaiState state;
 
@@ -414,6 +415,15 @@ class RaiBar extends StatefulWidget {
 
   /// 薄い補完 (D-194): 入力から候補の見出しを返す(null = 無し)。半角 / 全角スペースで確定。
   final String? Function(String typed)? onSuggest;
+
+  /// 入力欄の下の案内の候補 (D-890): 打った語から近い操作(インストラクション)。null / 空なら列を出さない。
+  final List<RaiOperation> Function(String typed)? onCandidates;
+
+  /// 候補を押した → その案内を始める。
+  final ValueChanged<RaiOperation>? onCandidate;
+
+  /// 候補を長押し → プレビューと説明の FOW。[Rect] = 押した候補。
+  final void Function(RaiOperation op, Rect anchor)? onCandidateDetails;
 
   /// 空の入力欄に薄く出す予測 (D-376): 履歴 / 直前の操作から。スペースで入る。null なら既定のヒント。
   final String? Function()? onPredict;
@@ -636,6 +646,25 @@ class _RaiBarState extends State<RaiBar> {
               RasqIconButton(icon: Icons.close, size: 18, tooltip: context.l10n.raiClose, onPressed: widget.onClose),
             ]),
           ),
+          // 案内の候補 (D-890): 入力欄のすぐ下に横 1 列。押すと案内、長押しでプレビューと説明。案内の途中は出さない。
+          if (widget.onCandidates != null && !(s.mode == RaiMode.instruction && (s.steps.isNotEmpty || s.target != null)))
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _input,
+              builder: (context, v, _) {
+                final ops = widget.onCandidates!(v.text);
+                if (ops.isEmpty) return const SizedBox.shrink();
+                return RaiCandidateStrip(
+                  ops: ops,
+                  onTap: (op) {
+                    _input.clear();
+                    _ghost = null;
+                    _focus.unfocus();
+                    widget.onCandidate?.call(op);
+                  },
+                  onLongPress: widget.onCandidateDetails,
+                );
+              },
+            ),
           if (s.expanded)
             Padding(
               padding: const EdgeInsets.only(top: RasqSpacing.xs),
@@ -877,6 +906,138 @@ class RaiApprovalTile extends StatelessWidget {
         TextButton(key: ValueKey('rai.chat.decline.$opId'), onPressed: enabled ? onDecline : null, style: TextButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 8)), child: Text(context.l10n.raiChatDecline)),
         FilledButton(key: ValueKey('rai.chat.approve.$opId'), onPressed: enabled ? onApprove : null, style: FilledButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 12)), child: Text(context.l10n.raiChatRun)),
       ]),
+    );
+  }
+}
+
+/// RAi の入力欄の下の案内の候補 (D-890)。横に送れる 1 列のチップ。押すと案内を始め、長押しでプレビューと説明の FOW。
+class RaiCandidateStrip extends StatelessWidget {
+  const RaiCandidateStrip({super.key, required this.ops, required this.onTap, this.onLongPress});
+  final List<RaiOperation> ops;
+  final ValueChanged<RaiOperation> onTap;
+  final void Function(RaiOperation op, Rect anchor)? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      label: context.l10n.raiCandidatesSemantics,
+      child: SizedBox(
+        key: const ValueKey('rai.candidates'),
+        height: 34,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.xs, vertical: 2),
+          itemCount: ops.length,
+          separatorBuilder: (_, _) => const SizedBox(width: RasqSpacing.xs),
+          itemBuilder: (context, i) {
+            final op = ops[i];
+            return Builder(
+              builder: (ctx) => Material(
+                color: scheme.surfaceContainerHigh,
+                shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: ValueKey('rai.candidate.${op.id}'),
+                  onTap: () => onTap(op),
+                  onLongPress: onLongPress == null
+                      ? null
+                      : () {
+                          final box = ctx.findRenderObject() as RenderBox;
+                          onLongPress!(op, box.localToGlobal(Offset.zero) & box.size);
+                        },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.assistant_navigation, size: 14, color: scheme.primary),
+                      const SizedBox(width: 4),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 220),
+                        child: Text(op.index, maxLines: 1, overflow: TextOverflow.ellipsis, style: RasqTypography.caption.copyWith(color: scheme.onSurface)),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// 候補の長押しの FOW の中身 (D-890): プレビュー(手順の流れ = 何を言い、どの画面のどの部品を指すか)と説明(関数のできること・
+/// 関連する語)。決定(案内を始める)/ キャンセルはヘッダー(絵文字ピッカーの作法)。
+class RaiCandidateDetails extends StatelessWidget {
+  const RaiCandidateDetails({super.key, required this.op, required this.steps, required this.functions});
+  final RaiOperation op;
+  final List<RaiStep> steps;
+
+  /// 手順の関数のできること(重ねない、出てきた順)。
+  final List<String> functions;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    final caption = RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant);
+    return ListView(
+      key: ValueKey('rai.candidate.details.${op.id}'),
+      padding: const EdgeInsets.all(RasqSpacing.md),
+      children: [
+        Text(op.index, style: RasqTypography.listTile.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 2),
+        Text(l.raiCandidatesSteps(steps.length), style: caption),
+        const SizedBox(height: RasqSpacing.md),
+        RasqSectionHeader(title: l.raiCandidatesPreview),
+        for (final (i, st) in steps.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: RasqSpacing.xs),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // 手順の流れ: 番号の丸と、次の手順への細い線。
+              SizedBox(
+                width: 28,
+                child: Column(children: [
+                  CircleAvatar(radius: 11, backgroundColor: scheme.primary, child: Text('${i + 1}', style: TextStyle(fontSize: 11, color: scheme.onPrimary, fontWeight: FontWeight.w700))),
+                ]),
+              ),
+              Expanded(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: scheme.surfaceContainer, borderRadius: BorderRadius.circular(RasqSizes.radiusSm)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(RasqSpacing.sm),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(st.text, style: RasqTypography.bodySmall),
+                      if (st.route != null) Text(l.raiCandidatesScreen(st.route!), style: caption),
+                      if ((st.label ?? st.tooltip) != null) Text(l.raiCandidatesPoints((st.label ?? st.tooltip)!), style: caption),
+                    ]),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        if (functions.isNotEmpty) ...[
+          const SizedBox(height: RasqSpacing.sm),
+          RasqSectionHeader(title: l.raiCandidatesDescription),
+          for (final f in functions)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(padding: const EdgeInsets.only(top: 6, right: 6), child: Icon(Icons.circle, size: 5, color: scheme.onSurfaceVariant)),
+                Expanded(child: Text(f, style: RasqTypography.bodySmall)),
+              ]),
+            ),
+        ],
+        if (op.tags.isNotEmpty) ...[
+          const SizedBox(height: RasqSpacing.sm),
+          RasqSectionHeader(title: l.raiCandidatesTags),
+          Wrap(spacing: 4, runSpacing: 4, children: [
+            for (final t in op.tags) Chip(label: Text(t, style: RasqTypography.caption), visualDensity: VisualDensity.compact, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          ]),
+        ],
+      ],
     );
   }
 }

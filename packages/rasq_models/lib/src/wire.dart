@@ -29,6 +29,8 @@ abstract final class SnsWire {
         // 名前の絵文字 (D-560)。無ければ載せない。
         if (u.emojis.isNotEmpty) 'emojis': {for (final e in u.emojis.entries) e.key: e.value.toString()},
         if (u.isBot) 'isBot': true,
+        if (u.isCat) 'isCat': true,
+        if (u.avatarDecorations.isNotEmpty) 'avatarDecorations': [for (final d in u.avatarDecorations) d.toJson()],
       };
 
   /// 名前の絵文字: `{shortcode: url}` か `[{shortcode|name, url}]`(Mastodon の形)。http(s) だけ。
@@ -60,6 +62,9 @@ abstract final class SnsWire {
         bio: j['bio'] as String?,
         emojis: emojisFrom(j['emojis']),
         isBot: j['isBot'] == true || j['bot'] == true,
+        // Cat とアイコンフレームは Misskey だけ (D-891 / D-892)。
+        isCat: j['kind'] == 'misskey' && j['isCat'] == true,
+        avatarDecorations: AvatarDecoration.listFrom(j['avatarDecorations']),
       );
 
   static Map<String, Object?> media(MediaItem m) => {

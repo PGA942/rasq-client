@@ -1,0 +1,19 @@
+{
+  "@@locale": "zh_Hant",
+  "avatarFrameLabel": "頭像框",
+  "avatarFrameNone": "無頭像框",
+  "avatarFrameSome": "{count, plural, other{{count} 個頭像框}}",
+  "avatarFrameChange": "選擇",
+  "avatarFrameTitle": "頭像框",
+  "avatarFrameCancel": "取消",
+  "avatarFrameSave": "確定",
+  "avatarFrameLoadFailed": "無法載入頭像框:{error}",
+  "avatarFrameEmpty": "此伺服器沒有可選的頭像框",
+  "avatarFrameAdjust": "位置與角度",
+  "avatarFrameAngle": "旋轉",
+  "avatarFrameOffsetX": "水平",
+  "avatarFrameOffsetY": "垂直",
+  "avatarFrameFlip": "水平翻轉",
+  "avatarFrameRemove": "移除頭像框",
+  "avatarFrameCount": "{count} / {max} 個(點按選擇,再次點按調整 / 移除)"
+}

@@ -73,6 +73,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'appNavShortcutSearch': [],
     'atmosPromotion': [],
     'atmosThreadCaption': [],
+    'avatarFrameAdjust': [],
+    'avatarFrameAngle': [],
+    'avatarFrameCancel': [],
+    'avatarFrameChange': [],
+    'avatarFrameCount': ['count', 'max'],
+    'avatarFrameEmpty': [],
+    'avatarFrameFlip': [],
+    'avatarFrameLabel': [],
+    'avatarFrameLoadFailed': ['error'],
+    'avatarFrameNone': [],
+    'avatarFrameOffsetX': [],
+    'avatarFrameOffsetY': [],
+    'avatarFrameRemove': [],
+    'avatarFrameSave': [],
+    'avatarFrameSome': ['count'],
+    'avatarFrameTitle': [],
     'backendAgeAdult': [],
     'backendAgeTeen': [],
     'backendAgeUpperTeen': [],
@@ -155,6 +171,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'bugReportType': [],
     'bugReportWhere': [],
     'bugReportWidgetPath': [],
+    'catModeLabel': [],
+    'catModeSwitchSubtitle': [],
+    'catModeSwitchTitle': [],
     'catalogAlertCancel': [],
     'catalogAlertConfirm': [],
     'catalogAlertMessage': [],
@@ -3267,6 +3286,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'plusEditY': [],
     'plusEditZoomIn': [],
     'plusEditZoomOut': [],
+    'pollMediaAddTooltip': [],
+    'pollMediaNeedsText': [],
+    'pollMediaPickFile': [],
+    'pollMediaPickImage': [],
+    'pollMediaPickVideo': [],
+    'pollMediaRemove': [],
+    'pollMediaReplace': [],
+    'pollMediaThumbSemantics': ['index'],
+    'pollMediaVoteSemantics': ['choice'],
     'postBlockConfirmTitle': ['name'],
     'postBookmarkAddTooltip': [],
     'postBookmarkAdded': [],
@@ -3740,6 +3768,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiAutoPartlyDone': ['done', 'step', 'text'],
     'raiAutoProgress': ['step', 'total', 'text'],
     'raiBarSemantics': [],
+    'raiCandidatesClose': [],
+    'raiCandidatesDescription': [],
+    'raiCandidatesPoints': ['label'],
+    'raiCandidatesPreview': [],
+    'raiCandidatesScreen': ['route'],
+    'raiCandidatesSemantics': [],
+    'raiCandidatesStart': [],
+    'raiCandidatesSteps': ['count'],
+    'raiCandidatesTags': [],
     'raiChatApprove': [],
     'raiChatApproveHeld': [],
     'raiChatDecline': [],
@@ -4769,6 +4806,13 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAppearanceNotificationsShowRemindersTitle': [],
     'settingsPagesAppearanceNotificationsText1': [],
     'settingsPagesAppearanceNotificationsTitle': [],
+    'settingsPagesAppearanceTimelineAvatarDecorationsSubtitle': [],
+    'settingsPagesAppearanceTimelineAvatarDecorationsTitle': [],
+    'settingsPagesAppearanceTimelineCatEarsSubtitle': [],
+    'settingsPagesAppearanceTimelineCatEarsTitle': [],
+    'settingsPagesAppearanceTimelineCatSpeakSubtitle': [],
+    'settingsPagesAppearanceTimelineCatSpeakTitle': [],
+    'settingsPagesAppearanceTimelineCatTitle': [],
     'settingsPagesAppearanceTimelineEdgeTilesDetail': [],
     'settingsPagesAppearanceTimelineEdgeTilesSubtitle': [],
     'settingsPagesAppearanceTimelineEdgeTilesTitle': [],
@@ -7054,6 +7098,54 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get atmosThreadCaption => RasqLangOverride.text(localeName, domain, 'atmosThreadCaption') ?? base.atmosThreadCaption;
 
   @override
+  String get avatarFrameAdjust => RasqLangOverride.text(localeName, domain, 'avatarFrameAdjust') ?? base.avatarFrameAdjust;
+
+  @override
+  String get avatarFrameAngle => RasqLangOverride.text(localeName, domain, 'avatarFrameAngle') ?? base.avatarFrameAngle;
+
+  @override
+  String get avatarFrameCancel => RasqLangOverride.text(localeName, domain, 'avatarFrameCancel') ?? base.avatarFrameCancel;
+
+  @override
+  String get avatarFrameChange => RasqLangOverride.text(localeName, domain, 'avatarFrameChange') ?? base.avatarFrameChange;
+
+  @override
+  String avatarFrameCount(int count, int max) => RasqLangOverride.text(localeName, domain, 'avatarFrameCount', {'count': count, 'max': max}) ?? base.avatarFrameCount(count, max);
+
+  @override
+  String get avatarFrameEmpty => RasqLangOverride.text(localeName, domain, 'avatarFrameEmpty') ?? base.avatarFrameEmpty;
+
+  @override
+  String get avatarFrameFlip => RasqLangOverride.text(localeName, domain, 'avatarFrameFlip') ?? base.avatarFrameFlip;
+
+  @override
+  String get avatarFrameLabel => RasqLangOverride.text(localeName, domain, 'avatarFrameLabel') ?? base.avatarFrameLabel;
+
+  @override
+  String avatarFrameLoadFailed(String error) => RasqLangOverride.text(localeName, domain, 'avatarFrameLoadFailed', {'error': error}) ?? base.avatarFrameLoadFailed(error);
+
+  @override
+  String get avatarFrameNone => RasqLangOverride.text(localeName, domain, 'avatarFrameNone') ?? base.avatarFrameNone;
+
+  @override
+  String get avatarFrameOffsetX => RasqLangOverride.text(localeName, domain, 'avatarFrameOffsetX') ?? base.avatarFrameOffsetX;
+
+  @override
+  String get avatarFrameOffsetY => RasqLangOverride.text(localeName, domain, 'avatarFrameOffsetY') ?? base.avatarFrameOffsetY;
+
+  @override
+  String get avatarFrameRemove => RasqLangOverride.text(localeName, domain, 'avatarFrameRemove') ?? base.avatarFrameRemove;
+
+  @override
+  String get avatarFrameSave => RasqLangOverride.text(localeName, domain, 'avatarFrameSave') ?? base.avatarFrameSave;
+
+  @override
+  String avatarFrameSome(int count) => RasqLangOverride.text(localeName, domain, 'avatarFrameSome', {'count': count}) ?? base.avatarFrameSome(count);
+
+  @override
+  String get avatarFrameTitle => RasqLangOverride.text(localeName, domain, 'avatarFrameTitle') ?? base.avatarFrameTitle;
+
+  @override
   String get backendAgeAdult => RasqLangOverride.text(localeName, domain, 'backendAgeAdult') ?? base.backendAgeAdult;
 
   @override
@@ -7298,6 +7390,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get bugReportWidgetPath => RasqLangOverride.text(localeName, domain, 'bugReportWidgetPath') ?? base.bugReportWidgetPath;
+
+  @override
+  String get catModeLabel => RasqLangOverride.text(localeName, domain, 'catModeLabel') ?? base.catModeLabel;
+
+  @override
+  String get catModeSwitchSubtitle => RasqLangOverride.text(localeName, domain, 'catModeSwitchSubtitle') ?? base.catModeSwitchSubtitle;
+
+  @override
+  String get catModeSwitchTitle => RasqLangOverride.text(localeName, domain, 'catModeSwitchTitle') ?? base.catModeSwitchTitle;
 
   @override
   String get catalogAlertCancel => RasqLangOverride.text(localeName, domain, 'catalogAlertCancel') ?? base.catalogAlertCancel;
@@ -16636,6 +16737,33 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get plusEditZoomOut => RasqLangOverride.text(localeName, domain, 'plusEditZoomOut') ?? base.plusEditZoomOut;
 
   @override
+  String get pollMediaAddTooltip => RasqLangOverride.text(localeName, domain, 'pollMediaAddTooltip') ?? base.pollMediaAddTooltip;
+
+  @override
+  String get pollMediaNeedsText => RasqLangOverride.text(localeName, domain, 'pollMediaNeedsText') ?? base.pollMediaNeedsText;
+
+  @override
+  String get pollMediaPickFile => RasqLangOverride.text(localeName, domain, 'pollMediaPickFile') ?? base.pollMediaPickFile;
+
+  @override
+  String get pollMediaPickImage => RasqLangOverride.text(localeName, domain, 'pollMediaPickImage') ?? base.pollMediaPickImage;
+
+  @override
+  String get pollMediaPickVideo => RasqLangOverride.text(localeName, domain, 'pollMediaPickVideo') ?? base.pollMediaPickVideo;
+
+  @override
+  String get pollMediaRemove => RasqLangOverride.text(localeName, domain, 'pollMediaRemove') ?? base.pollMediaRemove;
+
+  @override
+  String get pollMediaReplace => RasqLangOverride.text(localeName, domain, 'pollMediaReplace') ?? base.pollMediaReplace;
+
+  @override
+  String pollMediaThumbSemantics(int index) => RasqLangOverride.text(localeName, domain, 'pollMediaThumbSemantics', {'index': index}) ?? base.pollMediaThumbSemantics(index);
+
+  @override
+  String pollMediaVoteSemantics(String choice) => RasqLangOverride.text(localeName, domain, 'pollMediaVoteSemantics', {'choice': choice}) ?? base.pollMediaVoteSemantics(choice);
+
+  @override
   String postBlockConfirmTitle(String name) => RasqLangOverride.text(localeName, domain, 'postBlockConfirmTitle', {'name': name}) ?? base.postBlockConfirmTitle(name);
 
   @override
@@ -18053,6 +18181,33 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get raiBarSemantics => RasqLangOverride.text(localeName, domain, 'raiBarSemantics') ?? base.raiBarSemantics;
+
+  @override
+  String get raiCandidatesClose => RasqLangOverride.text(localeName, domain, 'raiCandidatesClose') ?? base.raiCandidatesClose;
+
+  @override
+  String get raiCandidatesDescription => RasqLangOverride.text(localeName, domain, 'raiCandidatesDescription') ?? base.raiCandidatesDescription;
+
+  @override
+  String raiCandidatesPoints(String label) => RasqLangOverride.text(localeName, domain, 'raiCandidatesPoints', {'label': label}) ?? base.raiCandidatesPoints(label);
+
+  @override
+  String get raiCandidatesPreview => RasqLangOverride.text(localeName, domain, 'raiCandidatesPreview') ?? base.raiCandidatesPreview;
+
+  @override
+  String raiCandidatesScreen(String route) => RasqLangOverride.text(localeName, domain, 'raiCandidatesScreen', {'route': route}) ?? base.raiCandidatesScreen(route);
+
+  @override
+  String get raiCandidatesSemantics => RasqLangOverride.text(localeName, domain, 'raiCandidatesSemantics') ?? base.raiCandidatesSemantics;
+
+  @override
+  String get raiCandidatesStart => RasqLangOverride.text(localeName, domain, 'raiCandidatesStart') ?? base.raiCandidatesStart;
+
+  @override
+  String raiCandidatesSteps(int count) => RasqLangOverride.text(localeName, domain, 'raiCandidatesSteps', {'count': count}) ?? base.raiCandidatesSteps(count);
+
+  @override
+  String get raiCandidatesTags => RasqLangOverride.text(localeName, domain, 'raiCandidatesTags') ?? base.raiCandidatesTags;
 
   @override
   String get raiChatApprove => RasqLangOverride.text(localeName, domain, 'raiChatApprove') ?? base.raiChatApprove;
@@ -21140,6 +21295,27 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceNotificationsTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceNotificationsTitle') ?? base.settingsPagesAppearanceNotificationsTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineAvatarDecorationsSubtitle') ?? base.settingsPagesAppearanceTimelineAvatarDecorationsSubtitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineAvatarDecorationsTitle') ?? base.settingsPagesAppearanceTimelineAvatarDecorationsTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineCatEarsSubtitle') ?? base.settingsPagesAppearanceTimelineCatEarsSubtitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineCatEarsTitle') ?? base.settingsPagesAppearanceTimelineCatEarsTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineCatSpeakSubtitle') ?? base.settingsPagesAppearanceTimelineCatSpeakSubtitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineCatSpeakTitle') ?? base.settingsPagesAppearanceTimelineCatSpeakTitle;
+
+  @override
+  String get settingsPagesAppearanceTimelineCatTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineCatTitle') ?? base.settingsPagesAppearanceTimelineCatTitle;
 
   @override
   String get settingsPagesAppearanceTimelineEdgeTilesDetail => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceTimelineEdgeTilesDetail') ?? base.settingsPagesAppearanceTimelineEdgeTilesDetail;

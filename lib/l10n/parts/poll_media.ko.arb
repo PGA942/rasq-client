@@ -1,0 +1,12 @@
+{
+  "@@locale": "ko",
+  "pollMediaAddTooltip": "이 선택지에 미디어 첨부",
+  "pollMediaPickImage": "이미지",
+  "pollMediaPickVideo": "동영상",
+  "pollMediaPickFile": "파일",
+  "pollMediaReplace": "바꾸기",
+  "pollMediaRemove": "제거",
+  "pollMediaNeedsText": "미디어를 첨부한 선택지에 내용을 입력하세요",
+  "pollMediaThumbSemantics": "선택지 {index}의 미디어",
+  "pollMediaVoteSemantics": "\"{choice}\"에 투표"
+}

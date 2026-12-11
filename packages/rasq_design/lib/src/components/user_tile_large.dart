@@ -133,7 +133,7 @@ class RasqUserTileLarge extends StatelessWidget {
             padding: const EdgeInsets.all(3),
             // 縁の形もアイコンに合わせる(角丸のアイコンの外に円の縁が覗かないように)。
             decoration: avatarRounded ? BoxDecoration(color: scheme.surface, borderRadius: BorderRadius.circular(avatarSize * 0.2 + 3)) : BoxDecoration(color: scheme.surface, shape: BoxShape.circle),
-            child: RasqAvatar(imageUrl: u.avatarUrl, size: avatarSize, presence: u.presence, fallbackLabel: u.displayName, onTap: onAvatarTap, rounded: avatarRounded),
+            child: RasqUserAvatar(user: u, size: avatarSize, onTap: onAvatarTap, rounded: avatarRounded),
           ),
         ),
       ]),

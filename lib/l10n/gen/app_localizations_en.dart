@@ -244,6 +244,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get atmosPromotion => 'Promoted';
 
   @override
+  String get avatarFrameLabel => 'Frame';
+
+  @override
+  String get avatarFrameNone => 'No avatar frame';
+
+  @override
+  String avatarFrameSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avatar frames',
+      one: '1 avatar frame',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get avatarFrameChange => 'Choose';
+
+  @override
+  String get avatarFrameTitle => 'Avatar frame';
+
+  @override
+  String get avatarFrameCancel => 'Cancel';
+
+  @override
+  String get avatarFrameSave => 'Save';
+
+  @override
+  String avatarFrameLoadFailed(String error) {
+    return 'Could not load frames: $error';
+  }
+
+  @override
+  String get avatarFrameEmpty => 'This server has no frames to choose from';
+
+  @override
+  String get avatarFrameAdjust => 'Position and angle';
+
+  @override
+  String get avatarFrameAngle => 'Rotate';
+
+  @override
+  String get avatarFrameOffsetX => 'Horizontal';
+
+  @override
+  String get avatarFrameOffsetY => 'Vertical';
+
+  @override
+  String get avatarFrameFlip => 'Flip horizontally';
+
+  @override
+  String get avatarFrameRemove => 'Remove frame';
+
+  @override
+  String avatarFrameCount(int count, int max) {
+    return '$count / $max (tap to add, tap again to adjust or remove)';
+  }
+
+  @override
   String get backendOauthReturnToApp =>
       'After allowing access in the browser, come back to the app (tap \"Open RASQ\" in the browser).';
 
@@ -546,6 +606,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bugReportCleared => 'Cleared';
+
+  @override
+  String get catModeLabel => 'Cat';
+
+  @override
+  String get catModeSwitchTitle => 'This account is a cat';
+
+  @override
+  String get catModeSwitchSubtitle =>
+      'Adds cat ears to your avatar and shows your posts in cat speech. Saved right away';
 
   @override
   String get catalogTitle => 'Component catalog';
@@ -12183,6 +12253,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pollMediaAddTooltip => 'Attach media to this choice';
+
+  @override
+  String get pollMediaPickImage => 'Image';
+
+  @override
+  String get pollMediaPickVideo => 'Video';
+
+  @override
+  String get pollMediaPickFile => 'File';
+
+  @override
+  String get pollMediaReplace => 'Replace';
+
+  @override
+  String get pollMediaRemove => 'Remove';
+
+  @override
+  String get pollMediaNeedsText => 'Enter text for choices that have media';
+
+  @override
+  String pollMediaThumbSemantics(int index) {
+    return 'Media for choice $index';
+  }
+
+  @override
+  String pollMediaVoteSemantics(String choice) {
+    return 'Vote for \"$choice\"';
+  }
+
+  @override
   String postShareExtUses(String name, String service) {
     return '$name is on $service.';
   }
@@ -14336,6 +14437,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get raiModelsChatgptPending =>
       'Not available yet (we haven\'t applied to the provider yet)';
+
+  @override
+  String get raiCandidatesSemantics =>
+      'Suggested guides (long-press for details)';
+
+  @override
+  String get raiCandidatesStart => 'Start guide';
+
+  @override
+  String get raiCandidatesClose => 'Close';
+
+  @override
+  String get raiCandidatesPreview => 'Preview';
+
+  @override
+  String get raiCandidatesDescription => 'Description';
+
+  @override
+  String raiCandidatesSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps',
+      one: '1 step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String raiCandidatesScreen(String route) {
+    return 'Opens: $route';
+  }
+
+  @override
+  String raiCandidatesPoints(String label) {
+    return 'Points at: $label';
+  }
+
+  @override
+  String get raiCandidatesTags => 'Related words';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {
@@ -18766,6 +18907,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceIconsMonoGrey => 'Grey';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatTitle =>
+      'Misskey cats and avatar frames';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsTitle =>
+      'Show cat ears on cat accounts';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsSubtitle =>
+      'People who set \"This account is a cat\" on Misskey';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakTitle =>
+      'Show cat speech in cat accounts\' posts';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakSubtitle =>
+      '\"na\" becomes \"nya\" (code, links and mentions stay as they are)';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsTitle =>
+      'Show avatar frames';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsSubtitle =>
+      'Draws Misskey avatar decorations over avatars';
 
   @override
   String get settingsSearchCdnTitle => 'Cache network';

@@ -1,0 +1,12 @@
+{
+  "@@locale": "zh_Hant",
+  "pollMediaAddTooltip": "為此選項附加媒體",
+  "pollMediaPickImage": "圖片",
+  "pollMediaPickVideo": "影片",
+  "pollMediaPickFile": "檔案",
+  "pollMediaReplace": "替換",
+  "pollMediaRemove": "移除",
+  "pollMediaNeedsText": "請為附有媒體的選項填寫文字",
+  "pollMediaThumbSemantics": "選項 {index} 的媒體",
+  "pollMediaVoteSemantics": "投票給「{choice}」"
+}

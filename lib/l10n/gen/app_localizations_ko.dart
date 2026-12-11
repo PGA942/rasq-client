@@ -232,6 +232,65 @@ class AppLocalizationsKo extends AppLocalizations {
   String get atmosPromotion => 'プロモーション';
 
   @override
+  String get avatarFrameLabel => '프레임';
+
+  @override
+  String get avatarFrameNone => '아이콘 프레임 없음';
+
+  @override
+  String avatarFrameSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '아이콘 프레임 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get avatarFrameChange => '선택';
+
+  @override
+  String get avatarFrameTitle => '아이콘 프레임';
+
+  @override
+  String get avatarFrameCancel => '취소';
+
+  @override
+  String get avatarFrameSave => '결정';
+
+  @override
+  String avatarFrameLoadFailed(String error) {
+    return '프레임을 불러오지 못했습니다: $error';
+  }
+
+  @override
+  String get avatarFrameEmpty => '이 서버에는 선택할 수 있는 프레임이 없습니다';
+
+  @override
+  String get avatarFrameAdjust => '위치와 방향';
+
+  @override
+  String get avatarFrameAngle => '회전';
+
+  @override
+  String get avatarFrameOffsetX => '가로';
+
+  @override
+  String get avatarFrameOffsetY => '세로';
+
+  @override
+  String get avatarFrameFlip => '좌우 반전';
+
+  @override
+  String get avatarFrameRemove => '프레임 제거';
+
+  @override
+  String avatarFrameCount(int count, int max) {
+    return '$count / $max개 (눌러서 선택, 다시 눌러 조정 / 제거)';
+  }
+
+  @override
   String get backendOauthReturnToApp =>
       '브라우저에서 허용한 뒤 앱으로 돌아와 주세요(브라우저의 「RASQ 열기」를 누르면 돌아올 수 있습니다).';
 
@@ -518,6 +577,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bugReportCleared => '지웠습니다';
+
+  @override
+  String get catModeLabel => 'Cat';
+
+  @override
+  String get catModeSwitchTitle => '고양이로 행동';
+
+  @override
+  String get catModeSwitchSubtitle =>
+      '아이콘에 고양이 귀가 붙고 글이 고양이 말투로 표시됩니다. 바로 저장됩니다';
 
   @override
   String get catalogTitle => '컴포넌트 카탈로그';
@@ -11729,6 +11798,37 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get pollMediaAddTooltip => '이 선택지에 미디어 첨부';
+
+  @override
+  String get pollMediaPickImage => '이미지';
+
+  @override
+  String get pollMediaPickVideo => '동영상';
+
+  @override
+  String get pollMediaPickFile => '파일';
+
+  @override
+  String get pollMediaReplace => '바꾸기';
+
+  @override
+  String get pollMediaRemove => '제거';
+
+  @override
+  String get pollMediaNeedsText => '미디어를 첨부한 선택지에 내용을 입력하세요';
+
+  @override
+  String pollMediaThumbSemantics(int index) {
+    return '선택지 $index의 미디어';
+  }
+
+  @override
+  String pollMediaVoteSemantics(String choice) {
+    return '\"$choice\"에 투표';
+  }
+
+  @override
   String postShareExtUses(String name, String service) {
     return '$name 님은 $service를 이용하고 있습니다.';
   }
@@ -13806,6 +13906,44 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get raiModelsChatgptPending => '아직 사용할 수 없습니다(제공처에 신청하기 전입니다)';
+
+  @override
+  String get raiCandidatesSemantics => '안내 후보 (길게 눌러 자세히)';
+
+  @override
+  String get raiCandidatesStart => '안내 시작';
+
+  @override
+  String get raiCandidatesClose => '닫기';
+
+  @override
+  String get raiCandidatesPreview => '미리보기';
+
+  @override
+  String get raiCandidatesDescription => '설명';
+
+  @override
+  String raiCandidatesSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count단계',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String raiCandidatesScreen(String route) {
+    return '여는 화면: $route';
+  }
+
+  @override
+  String raiCandidatesPoints(String label) {
+    return '가리키는 부품: $label';
+  }
+
+  @override
+  String get raiCandidatesTags => '관련 단어';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {
@@ -18072,6 +18210,33 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceIconsMonoGrey => '회색';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatTitle => 'Misskey 고양이와 아이콘 프레임';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsTitle =>
+      '고양이 계정 아이콘에 고양이 귀 표시';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsSubtitle =>
+      'Misskey에서 \"고양이로 행동\"을 켠 사람';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakTitle =>
+      '고양이 계정의 글을 고양이 말투로 표시';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakSubtitle =>
+      '\"나\"가 \"냐\"가 됩니다(코드·링크·멘션은 그대로)';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsTitle =>
+      '아이콘 프레임 표시';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsSubtitle =>
+      'Misskey 아이콘 데코레이션을 아이콘에 겹쳐 표시합니다';
 
   @override
   String get settingsSearchCdnTitle => '캐시 네트워크 설정';

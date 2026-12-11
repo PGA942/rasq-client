@@ -433,6 +433,102 @@ abstract class AppLocalizations {
   /// **'プロモーション'**
   String get atmosPromotion;
 
+  /// プロフィール編集の欄の名前(アイコンフレーム)
+  ///
+  /// In ja, this message translates to:
+  /// **'フレーム'**
+  String get avatarFrameLabel;
+
+  /// フレームが無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンフレームなし'**
+  String get avatarFrameNone;
+
+  /// 付けているフレームの数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{アイコンフレーム {count} つ}}'**
+  String avatarFrameSome(int count);
+
+  /// フレームを選ぶ FOW を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'選ぶ'**
+  String get avatarFrameChange;
+
+  /// FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンフレーム'**
+  String get avatarFrameTitle;
+
+  /// FOW のキャンセル
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get avatarFrameCancel;
+
+  /// FOW の決定(サーバーへ送る)
+  ///
+  /// In ja, this message translates to:
+  /// **'決定'**
+  String get avatarFrameSave;
+
+  /// 一覧の読み込みの失敗
+  ///
+  /// In ja, this message translates to:
+  /// **'フレームを読み込めませんでした: {error}'**
+  String avatarFrameLoadFailed(String error);
+
+  /// 一覧が空
+  ///
+  /// In ja, this message translates to:
+  /// **'このサーバーには選べるフレームがありません'**
+  String get avatarFrameEmpty;
+
+  /// 調整の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'位置と向き'**
+  String get avatarFrameAdjust;
+
+  /// スライダー
+  ///
+  /// In ja, this message translates to:
+  /// **'回転'**
+  String get avatarFrameAngle;
+
+  /// スライダー(横のずれ)
+  ///
+  /// In ja, this message translates to:
+  /// **'横'**
+  String get avatarFrameOffsetX;
+
+  /// スライダー(縦のずれ)
+  ///
+  /// In ja, this message translates to:
+  /// **'縦'**
+  String get avatarFrameOffsetY;
+
+  /// スイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'左右を反転'**
+  String get avatarFrameFlip;
+
+  /// ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'フレームを外す'**
+  String get avatarFrameRemove;
+
+  /// 選んだフレームの数と上限
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} / {max} 個(押すと選ぶ・もう一度押すと位置を直す / 外す)'**
+  String avatarFrameCount(int count, int max);
+
   /// Mastodon の連携で、ブラウザの許可から戻る前に「認証を確認」を押したとき。ブラウザから戻るまで確かめられない(受領証が届いていない)
   ///
   /// In ja, this message translates to:
@@ -924,6 +1020,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'消去しました'**
   String get bugReportCleared;
+
+  /// プロフィール編集の欄の名前(Misskey の Cat)
+  ///
+  /// In ja, this message translates to:
+  /// **'Cat'**
+  String get catModeLabel;
+
+  /// Misskey の isCat のスイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'Cat として振る舞う'**
+  String get catModeSwitchTitle;
+
+  /// スイッチの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンに猫耳が付き、投稿が猫の話し方(な → にゃ)で表示されます。すぐに保存されます'**
+  String get catModeSwitchSubtitle;
 
   /// 開発用のコンポーネントカタログ(部品の見本を並べた画面)の見出し
   ///
@@ -19622,6 +19736,60 @@ abstract class AppLocalizations {
   /// **'手で打つと ±{limit} まで'**
   String plusEditTypedRange(String limit);
 
+  /// 投票の選択肢の横の「+」のツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'この選択肢にメディアを付ける'**
+  String get pollMediaAddTooltip;
+
+  /// 選択肢のメディアを選ぶ FOW の項目
+  ///
+  /// In ja, this message translates to:
+  /// **'画像'**
+  String get pollMediaPickImage;
+
+  /// 選択肢のメディアを選ぶ FOW の項目
+  ///
+  /// In ja, this message translates to:
+  /// **'動画'**
+  String get pollMediaPickVideo;
+
+  /// 選択肢のメディアを選ぶ FOW の項目
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイル'**
+  String get pollMediaPickFile;
+
+  /// 付けたメディアを押したときの FOW の項目
+  ///
+  /// In ja, this message translates to:
+  /// **'差し替える'**
+  String get pollMediaReplace;
+
+  /// 付けたメディアを押したときの FOW の項目
+  ///
+  /// In ja, this message translates to:
+  /// **'外す'**
+  String get pollMediaRemove;
+
+  /// メディアを付けた選択肢が空のときの注意
+  ///
+  /// In ja, this message translates to:
+  /// **'メディアを付けた選択肢に文を入れてください'**
+  String get pollMediaNeedsText;
+
+  /// 付けたメディアの正方形の読み上げ。index は 1 から
+  ///
+  /// In ja, this message translates to:
+  /// **'選択肢 {index} のメディア'**
+  String pollMediaThumbSemantics(int index);
+
+  /// メディアに重ねた投票ボタンの読み上げ。choice は選択肢の文
+  ///
+  /// In ja, this message translates to:
+  /// **'「{choice}」に投票'**
+  String pollMediaVoteSemantics(String choice);
+
   /// 他のアプリへ共有する文面の 2 行目(ユーザー指定の形)。name は表示名、service は SNS の種類
   ///
   /// In ja, this message translates to:
@@ -23047,6 +23215,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'まだ使えません(提供元への申請の前です)'**
   String get raiModelsChatgptPending;
+
+  /// RAi の入力欄の下の候補の列の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'案内の候補(長押しで詳しく)'**
+  String get raiCandidatesSemantics;
+
+  /// 候補の詳しい FOW の決定ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'案内を始める'**
+  String get raiCandidatesStart;
+
+  /// 候補の詳しい FOW のキャンセル
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get raiCandidatesClose;
+
+  /// 候補の詳しい FOW の見出し(手順の流れ)
+  ///
+  /// In ja, this message translates to:
+  /// **'プレビュー'**
+  String get raiCandidatesPreview;
+
+  /// 候補の詳しい FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'説明'**
+  String get raiCandidatesDescription;
+
+  /// 手順の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count} 手順}}'**
+  String raiCandidatesSteps(int count);
+
+  /// 手順が開く画面
+  ///
+  /// In ja, this message translates to:
+  /// **'開く画面: {route}'**
+  String raiCandidatesScreen(String route);
+
+  /// 手順が指差す部品
+  ///
+  /// In ja, this message translates to:
+  /// **'指す部品: {label}'**
+  String raiCandidatesPoints(String label);
+
+  /// 候補の詳しい FOW の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'関連する語'**
+  String get raiCandidatesTags;
 
   /// RAi の関数 settings.get / set の結果(ユーザーにも注記で見える)。keys は「, 」区切りのある設定のキー
   ///
@@ -29986,6 +30208,48 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'灰色'**
   String get settingsPagesAppearanceIconsMonoGrey;
+
+  /// 設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey の Cat とアイコンフレーム'**
+  String get settingsPagesAppearanceTimelineCatTitle;
+
+  /// 設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)
+  ///
+  /// In ja, this message translates to:
+  /// **'Cat の人のアイコンに猫耳を出す'**
+  String get settingsPagesAppearanceTimelineCatEarsTitle;
+
+  /// 設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey で「Cat として振る舞う」にしている人'**
+  String get settingsPagesAppearanceTimelineCatEarsSubtitle;
+
+  /// 設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)
+  ///
+  /// In ja, this message translates to:
+  /// **'Cat の人の投稿を猫の話し方で出す'**
+  String get settingsPagesAppearanceTimelineCatSpeakTitle;
+
+  /// 設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)
+  ///
+  /// In ja, this message translates to:
+  /// **'「な」が「にゃ」になります(コード・リンク・メンションはそのまま)'**
+  String get settingsPagesAppearanceTimelineCatSpeakSubtitle;
+
+  /// 設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンフレームを出す'**
+  String get settingsPagesAppearanceTimelineAvatarDecorationsTitle;
+
+  /// 設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)
+  ///
+  /// In ja, this message translates to:
+  /// **'Misskey のアイコンデコレーションをアイコンに重ねます'**
+  String get settingsPagesAppearanceTimelineAvatarDecorationsSubtitle;
 
   /// 設定: 検索 / トレンドの CDN (D-620)
   ///
