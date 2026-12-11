@@ -36,6 +36,8 @@ import '../plugins/slot_plugins.dart';
 import '../vc/astell_post_share.dart';
 import 'plugin_actions.dart';
 import 'poll_media_view.dart';
+import '../swing/osp/swing_osp_io.dart' show mayCarrySwingOsp;
+import '../swing/osp/swing_osp_player.dart' show SwingOspBadge;
 import 'post_poll.dart';
 import 'post_action_auto.dart';
 import '../vc/astell_actions.dart';
@@ -482,7 +484,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       threadBelowDashed: widget.threadBelowDashed,
       content: content,
       // 端末の中の閲覧注意の判定 (D-697): スクロールが止まったら。
-      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => playMediaInline(ref, mediaItems[i], post: post, column: fowColumnOf(context)), tileOverlay: post.poll == null ? null : (i) => PollMediaVoteBadge(post: post, mediaIndex: mediaIndex[i], interactive: widget.shareEnd == null))) : null,
+      media: !collapsible && !hasCw && !widget.hideMedia && mediaItems.isNotEmpty ? NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: widget.showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: widget.showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), onPlayTile: (i) => playMediaInline(ref, mediaItems[i], post: post, column: fowColumnOf(context)), tileOverlay: post.poll == null && !mayCarrySwingOsp(post) ? null : (i) => _tileOverlay(post, mediaIndex[i], interactive: widget.shareEnd == null))) : null,
       poll: !collapsible && !hasCw && post.poll != null && !widget.hidePoll ? PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: widget.shareEnd == null) : null,
       quote: !collapsible && !hasCw && post.quote != null ? (widget.compactQuote ? InlinePostFrame(post: post.quote!) : quoteTile(context, post.quote!, emojis: emojis, safety: safety)) : null,
       actionBar: widget.actionBarAbove != null ? null : displayedBar,
@@ -781,6 +783,14 @@ class _PostRowState extends ConsumerState<PostRow> {
 
 
   /// 引用: 投稿カード(埋め込みサイズ)を再利用.
+  /// メディアのタイルに重ねるもの: 投票の選択肢の投票ボタン (D-888) と、1 枚目の「▶ Swing OSP」(D-894)。
+  static Widget? _tileOverlay(Post post, int mediaIndex, {required bool interactive}) {
+    final vote = post.poll == null ? null : PollMediaVoteBadge(post: post, mediaIndex: mediaIndex, interactive: interactive);
+    final osp = mediaIndex == 0 && interactive && mayCarrySwingOsp(post) ? SwingOspBadge(post: post) : null;
+    if (vote == null || osp == null) return vote ?? osp;
+    return Stack(fit: StackFit.expand, children: [vote, osp]);
+  }
+
   static Widget quoteTile(BuildContext context, Post q, {Map<String, Uri?> emojis = const {}, SafetySettings safety = const SafetySettings()}) {
     final (mediaItems, _) = safety.applyToPost(q);
     final excerpt = q.excerpt(context.l10n);
@@ -938,7 +948,7 @@ class _CwBody extends ConsumerWidget {
     final revealed = watchRevealedMedia(ref, post);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       body,
-      if (mediaItems.isNotEmpty) ...[const SizedBox(height: RasqSpacing.sm), NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), tileOverlay: post.poll == null ? null : (i) => PollMediaVoteBadge(post: post, mediaIndex: mediaIndex[i], interactive: interactive)))],
+      if (mediaItems.isNotEmpty) ...[const SizedBox(height: RasqSpacing.sm), NsfwIdleCheck(post: post, child: RasqMediaGrid(maxHeight: showAllMedia ? null : RasqSizes.inlineMediaMaxHeight, items: mediaItems, revealed: revealed, onReveal: (id) => ref.read(mediaRevealProvider.notifier).reveal(post, id), maxVisible: mediaMaxVisible(count: mediaItems.length, arrangement: arrangement, showAll: showAllMedia, limitFour: limitFour), arrangement: arrangement, overflowAxis: showAllMedia ? Axis.vertical : Axis.horizontal, onTapTile: (i) => context.openViewer(post, mediaIndex[i]), tileOverlay: post.poll == null && !mayCarrySwingOsp(post) ? null : (i) => _PostRowState._tileOverlay(post, mediaIndex[i], interactive: interactive)))],
       if (post.poll != null) ...[const SizedBox(height: RasqSpacing.sm), PostPoll(key: ValueKey('poll.${post.key}'), post: post, interactive: interactive)],
       if (post.quote != null) ...[const SizedBox(height: RasqSpacing.sm), _PostRowState.quoteTile(context, post.quote!, emojis: emojis, safety: safety)],
     ]);

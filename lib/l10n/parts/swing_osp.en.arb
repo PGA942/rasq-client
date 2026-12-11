@@ -1,0 +1,9 @@
+{
+  "@@locale": "en",
+  "swingOspBadge": "Swing OSP",
+  "swingOspClose": "Close",
+  "swingOspUnreadable": "Could not read this Swing OSP",
+  "swingOspVoteConfirm": "Vote for \"{choice}\"?",
+  "swingOspVote": "Vote",
+  "swingOspCancel": "Cancel"
+}

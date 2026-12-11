@@ -1,0 +1,32 @@
+{
+  "@@locale": "ja",
+  "swingOspBadge": "Swing OSP",
+  "@swingOspBadge": {
+    "description": "タイムラインの 1 枚目に重ねる再生の印"
+  },
+  "swingOspClose": "閉じる",
+  "@swingOspClose": {
+    "description": "再生の画面を閉じる"
+  },
+  "swingOspUnreadable": "Swing OSP の記述を読めませんでした",
+  "@swingOspUnreadable": {
+    "description": "帯が読めないとき"
+  },
+  "swingOspVoteConfirm": "「{choice}」に投票しますか?",
+  "@swingOspVoteConfirm": {
+    "description": "スクリプトの投票の確認",
+    "placeholders": {
+      "choice": {
+        "type": "String"
+      }
+    }
+  },
+  "swingOspVote": "投票する",
+  "@swingOspVote": {
+    "description": "確認の投票ボタン"
+  },
+  "swingOspCancel": "キャンセル",
+  "@swingOspCancel": {
+    "description": "確認のキャンセル"
+  }
+}

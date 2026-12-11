@@ -58,7 +58,9 @@ cd "$HERE"
 build() { # $1 = true / false(極低リソース版か)、残りは flutter build web へ
   local ultra="$1"
   shift
-  if [ "$ultra" = true ] && [ "$tiny_wasm" = 1 ]; then set -- "$@" --wasm; fi
+  # wasm で組まないときは、dart2js と並んで走る wasm の試しコンパイル(dry run)を止める。CI で dart2js と合わせて
+  # メモリを使い切り、OOM で殺されていた(exit -9、パイプライン #2035、D-894)。
+  if [ "$ultra" = true ] && [ "$tiny_wasm" = 1 ]; then set -- "$@" --wasm; else set -- "$@" --no-wasm-dry-run; fi
   flutter build web --release --base-href "$BASE_HREF" ${defines[@]+"${defines[@]}"} "--dart-define=RASQ_ULTRA_LOW_RESOURCE=$ultra" "$@"
 }
 

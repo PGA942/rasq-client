@@ -132,7 +132,8 @@ Future<void> showExternalMediaShare(WidgetRef ref, Post post, MediaItem media, {
 /// プロフィールを他のアプリで共有する FOW。見本は [ProfileShareCard](D-612)。
 ///
 /// [viewer] = そのプロフィールを見ていたアカウント(転載禁止の確認に使う。null なら表示中のアカウント)。
-Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {AccountId? viewer, int column = 0, bool avatarRounded = false}) {
+/// [verdict] = 確かめた結果を呼ぶ側が持っているとき(RASQ アカウントのページ、D-894: SNS の人ではないので SNS には聞けない)。
+Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {AccountId? viewer, int column = 0, bool avatarRounded = false, RepostVerdict? verdict}) {
   final policy = ref.read(repostPolicyProvider);
   final account = viewer ?? ref.read(currentAccountProvider);
   return _showExternalShare(
@@ -140,7 +141,7 @@ Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {Accou
     column: column,
     text: externalProfileShareText(profile),
     textOnly: externalProfileShareText(profile, url: _webLink(ref, RasqOpenTarget.ofUser(profile.summary))),
-    check: () async => account == null ? RepostVerdict.unknown : policy.ofUser(account, profile.summary),
+    check: () async => verdict ?? (account == null ? RepostVerdict.unknown : policy.ofUser(account, profile.summary)),
     // プロフィールの QR も RASQ でなく、その人のインスタンスのページ (D-763)。
     preview: (_) => ProfileShareCard(profile: profile, avatarRounded: avatarRounded, qr: profileShareQrUrl(profile)),
   );

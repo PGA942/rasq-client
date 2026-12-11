@@ -1,0 +1,9 @@
+{
+  "@@locale": "ko",
+  "swingOspBadge": "Swing OSP",
+  "swingOspClose": "닫기",
+  "swingOspUnreadable": "Swing OSP 기술을 읽을 수 없습니다",
+  "swingOspVoteConfirm": "\"{choice}\"에 투표할까요?",
+  "swingOspVote": "투표",
+  "swingOspCancel": "취소"
+}

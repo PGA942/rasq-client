@@ -23508,6 +23508,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get swingP2pRetry => 'Try again';
 
   @override
+  String get swingOspBadge => 'Swing OSP';
+
+  @override
+  String get swingOspClose => 'Close';
+
+  @override
+  String get swingOspUnreadable => 'Could not read this Swing OSP';
+
+  @override
+  String swingOspVoteConfirm(String choice) {
+    return 'Vote for \"$choice\"?';
+  }
+
+  @override
+  String get swingOspVote => 'Vote';
+
+  @override
+  String get swingOspCancel => 'Cancel';
+
+  @override
   String themeNotAThemePack(String id) {
     return 'Not a theme pack: $id';
   }
