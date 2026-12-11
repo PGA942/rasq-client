@@ -37432,6 +37432,42 @@ abstract class AppLocalizations {
   /// **'もう一度'**
   String get swingP2pRetry;
 
+  /// タイムラインの 1 枚目に重ねる再生の印
+  ///
+  /// In ja, this message translates to:
+  /// **'Swing OSP'**
+  String get swingOspBadge;
+
+  /// 再生の画面を閉じる
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get swingOspClose;
+
+  /// 帯が読めないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'Swing OSP の記述を読めませんでした'**
+  String get swingOspUnreadable;
+
+  /// スクリプトの投票の確認
+  ///
+  /// In ja, this message translates to:
+  /// **'「{choice}」に投票しますか?'**
+  String swingOspVoteConfirm(String choice);
+
+  /// 確認の投票ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'投票する'**
+  String get swingOspVote;
+
+  /// 確認のキャンセル
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get swingOspCancel;
+
   /// 着せ替えとして入れようとしたパッケージが着せ替えではないときの誤り。id はパッケージの id
   ///
   /// In ja, this message translates to:

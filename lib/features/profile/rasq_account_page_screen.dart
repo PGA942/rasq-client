@@ -20,6 +20,7 @@ import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
 import '../theme/icon_theme/icon_hint_defaults.dart' show readAvatarRounded, watchAvatarRounded;
 import '../dm/dm_providers.dart' show dmRoomsProvider;
+import '../post/repost_policy.dart' show RepostVerdict, prohibitsReposting;
 import '../post/share_out.dart' show showExternalProfileShare;
 import '../servers/server_info_tile.dart' show showServerInfoFow;
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
@@ -131,7 +132,12 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
   /// 「リンクを送る / リストに追加 / リノートをミュート / 他のアプリで共有 / RASQ リストに追加 / サーバー情報 / ミュート / ブロック / 報告」。
   /// RASQ アカウントそのものには SNS の操作が無いので、リスト・ミュートなどは**つないでいる SNS アカウント**に向ける
   /// (見ている人のアカウントで届くものだけ。いくつかあれば、どれにするかを選ぶ)。自分のページでは SNS の操作を出さない。
-  Future<void> _showMenu(BuildContext anchor, RasqPublicProfile? profile, {required bool isMine}) async {
+  /// 固定した投稿の本文(転載禁止の表記を探す、D-894)。
+  List<String> _pinnedTexts(({RasqPublicProfile profile, RasqPostList posts})? page, Uri? central, List<AccountSession> sessions) => page == null
+      ? const []
+      : [for (final e in rasqPageEntries(page.posts, central: central, sessions: sessions)) if (e.pinned) ...[?e.post.contentWarning, e.post.body]];
+
+  Future<void> _showMenu(BuildContext anchor, RasqPublicProfile? profile, {required bool isMine, List<String> pinnedTexts = const []}) async {
     final url = TileLink.rasqAccount(ref, widget.handle).url;
     final box = anchor.findRenderObject()! as RenderBox;
     final rect = box.localToGlobal(Offset.zero) & box.size;
@@ -162,7 +168,14 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
       case 'send':
         return _sendLink(rect, url!);
       case 'shareExternal':
-        return showExternalProfileShare(ref, rasqProfileAsUser(profile!, url: url!), column: fowColumnOf(context), avatarRounded: readAvatarRounded(ref, profile.avatarUrl));
+        // RASQ アカウントは SNS の人ではないので、SNS に問い合わせず手元のプロフィールと固定投稿で確かめる (D-894)。
+        return showExternalProfileShare(
+          ref,
+          rasqProfileAsUser(profile!, url: url!),
+          column: fowColumnOf(context),
+          avatarRounded: readAvatarRounded(ref, profile.avatarUrl),
+          verdict: isMine ? RepostVerdict.allowed : rasqProfileRepostVerdict(profile, pinnedTexts),
+        );
       case 'server':
         final tile = await _pickTile(rect, servers);
         if (tile != null) await showServerInfoFow(ref, tile.instance);
@@ -288,7 +301,7 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
               key: const ValueKey('rasqPage.more'),
               icon: Icons.more_horiz,
               tooltip: MaterialLocalizations.of(anchor).moreButtonTooltip,
-              onPressed: () => _showMenu(anchor, page.value?.profile, isMine: isMine),
+              onPressed: () => _showMenu(anchor, page.value?.profile, isMine: isMine, pinnedTexts: _pinnedTexts(page.value, central, sessions)),
             )),
         ],
       ),
@@ -369,6 +382,10 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
 }
 
 /// RASQ アカウントを、SNS の人の形に(「他のアプリで共有」の見本と文面に使う、D-878)。プロフィールの URL はこのページ。
+/// RASQ アカウントのプロフィール(名前・自己紹介・リンクの名前)と固定投稿 [pinned] に使用・転載禁止の表記があるか (D-894)。
+RepostVerdict rasqProfileRepostVerdict(RasqPublicProfile p, List<String> pinned) =>
+    [p.displayName, p.bio, for (final l in p.links) l.label, ...pinned].any(prohibitsReposting) ? RepostVerdict.prohibited : RepostVerdict.allowed;
+
 UserProfile rasqProfileAsUser(RasqPublicProfile p, {required Uri url}) => UserProfile(
       summary: UserSummary(
         id: 'rasq:${p.id}',

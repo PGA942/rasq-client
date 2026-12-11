@@ -6169,6 +6169,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'swingNoReplies': [],
     'swingNotLoggedIn': [],
     'swingOf': ['name'],
+    'swingOspBadge': [],
+    'swingOspCancel': [],
+    'swingOspClose': [],
+    'swingOspUnreadable': [],
+    'swingOspVote': [],
+    'swingOspVoteConfirm': ['choice'],
     'swingP2pFetching': [],
     'swingP2pRetry': [],
     'swingP2pUnavailable': [],
@@ -25384,6 +25390,24 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String swingOf(String name) => RasqLangOverride.text(localeName, domain, 'swingOf', {'name': name}) ?? base.swingOf(name);
+
+  @override
+  String get swingOspBadge => RasqLangOverride.text(localeName, domain, 'swingOspBadge') ?? base.swingOspBadge;
+
+  @override
+  String get swingOspCancel => RasqLangOverride.text(localeName, domain, 'swingOspCancel') ?? base.swingOspCancel;
+
+  @override
+  String get swingOspClose => RasqLangOverride.text(localeName, domain, 'swingOspClose') ?? base.swingOspClose;
+
+  @override
+  String get swingOspUnreadable => RasqLangOverride.text(localeName, domain, 'swingOspUnreadable') ?? base.swingOspUnreadable;
+
+  @override
+  String get swingOspVote => RasqLangOverride.text(localeName, domain, 'swingOspVote') ?? base.swingOspVote;
+
+  @override
+  String swingOspVoteConfirm(String choice) => RasqLangOverride.text(localeName, domain, 'swingOspVoteConfirm', {'choice': choice}) ?? base.swingOspVoteConfirm(choice);
 
   @override
   String get swingP2pFetching => RasqLangOverride.text(localeName, domain, 'swingP2pFetching') ?? base.swingP2pFetching;

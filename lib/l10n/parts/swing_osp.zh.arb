@@ -1,0 +1,9 @@
+{
+  "@@locale": "zh",
+  "swingOspBadge": "Swing OSP",
+  "swingOspClose": "关闭",
+  "swingOspUnreadable": "无法读取此 Swing OSP",
+  "swingOspVoteConfirm": "要投票给\"{choice}\"吗?",
+  "swingOspVote": "投票",
+  "swingOspCancel": "取消"
+}

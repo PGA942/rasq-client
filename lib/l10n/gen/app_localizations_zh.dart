@@ -22271,6 +22271,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get swingP2pRetry => '重试';
 
   @override
+  String get swingOspBadge => 'Swing OSP';
+
+  @override
+  String get swingOspClose => '关闭';
+
+  @override
+  String get swingOspUnreadable => '无法读取此 Swing OSP';
+
+  @override
+  String swingOspVoteConfirm(String choice) {
+    return '要投票给\"$choice\"吗?';
+  }
+
+  @override
+  String get swingOspVote => '投票';
+
+  @override
+  String get swingOspCancel => '取消';
+
+  @override
   String themeNotAThemePack(String id) {
     return '不是主题包：$id';
   }
@@ -45638,6 +45658,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get swingP2pRetry => '重試';
+
+  @override
+  String get swingOspBadge => 'Swing OSP';
+
+  @override
+  String get swingOspClose => '關閉';
+
+  @override
+  String get swingOspUnreadable => '無法讀取此 Swing OSP';
+
+  @override
+  String swingOspVoteConfirm(String choice) {
+    return '要投票給「$choice」嗎?';
+  }
+
+  @override
+  String get swingOspVote => '投票';
+
+  @override
+  String get swingOspCancel => '取消';
 
   @override
   String themeNotAThemePack(String id) {

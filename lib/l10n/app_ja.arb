@@ -22533,6 +22533,35 @@
   "swingP2pUnavailable": "いま届けられる人がいません。少し待ってからもう一度開いてください",
   "swingP2pUnverified": "作った人の署名を確かめられないため、表示しません",
   "swingP2pRetry": "もう一度",
+  "swingOspBadge": "Swing OSP",
+  "@swingOspBadge": {
+    "description": "タイムラインの 1 枚目に重ねる再生の印"
+  },
+  "swingOspClose": "閉じる",
+  "@swingOspClose": {
+    "description": "再生の画面を閉じる"
+  },
+  "swingOspUnreadable": "Swing OSP の記述を読めませんでした",
+  "@swingOspUnreadable": {
+    "description": "帯が読めないとき"
+  },
+  "swingOspVoteConfirm": "「{choice}」に投票しますか?",
+  "@swingOspVoteConfirm": {
+    "description": "スクリプトの投票の確認",
+    "placeholders": {
+      "choice": {
+        "type": "String"
+      }
+    }
+  },
+  "swingOspVote": "投票する",
+  "@swingOspVote": {
+    "description": "確認の投票ボタン"
+  },
+  "swingOspCancel": "キャンセル",
+  "@swingOspCancel": {
+    "description": "確認のキャンセル"
+  },
   "themeNotAThemePack": "着せ替えパックではありません: {id}",
   "@themeNotAThemePack": {
     "description": "着せ替えとして入れようとしたパッケージが着せ替えではないときの誤り。id はパッケージの id",

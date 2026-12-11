@@ -22538,6 +22538,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get swingP2pRetry => 'もう一度';
 
   @override
+  String get swingOspBadge => 'Swing OSP';
+
+  @override
+  String get swingOspClose => '閉じる';
+
+  @override
+  String get swingOspUnreadable => 'Swing OSP の記述を読めませんでした';
+
+  @override
+  String swingOspVoteConfirm(String choice) {
+    return '「$choice」に投票しますか?';
+  }
+
+  @override
+  String get swingOspVote => '投票する';
+
+  @override
+  String get swingOspCancel => 'キャンセル';
+
+  @override
   String themeNotAThemePack(String id) {
     return '着せ替えパックではありません: $id';
   }

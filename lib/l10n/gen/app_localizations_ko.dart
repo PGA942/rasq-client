@@ -22615,6 +22615,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get swingP2pRetry => '다시 시도';
 
   @override
+  String get swingOspBadge => 'Swing OSP';
+
+  @override
+  String get swingOspClose => '닫기';
+
+  @override
+  String get swingOspUnreadable => 'Swing OSP 기술을 읽을 수 없습니다';
+
+  @override
+  String swingOspVoteConfirm(String choice) {
+    return '\"$choice\"에 투표할까요?';
+  }
+
+  @override
+  String get swingOspVote => '투표';
+
+  @override
+  String get swingOspCancel => '취소';
+
+  @override
   String themeNotAThemePack(String id) {
     return '테마 팩이 아닙니다: $id';
   }
