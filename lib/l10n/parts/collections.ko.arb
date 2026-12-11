@@ -83,5 +83,10 @@
   "collectionsAddToListSubtitlePrivate": "{count, plural, other{{count}명}} · 비공개",
   "collectionsCreateNewList": "새 리스트 만들기",
   "collectionsAddedTo": "'{name}'에 추가했습니다",
-  "collectionsAlreadyIn": "이미 '{name}'에 들어 있습니다"
+  "collectionsAlreadyIn": "이미 '{name}'에 들어 있습니다",
+  "collectionsCreatedOn": "{date} 생성",
+  "collectionsMenuChangeIcon": "아이콘 변경",
+  "collectionsMenuRemoveIcon": "아이콘 삭제",
+  "collectionsMenuChangeBanner": "배너 변경",
+  "collectionsMenuRemoveBanner": "배너 삭제"
 }

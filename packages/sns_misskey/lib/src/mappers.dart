@@ -124,6 +124,26 @@ abstract final class MisskeyMappers {
     return Poll(options: options, multiple: j['multiple'] as bool? ?? false, expiresAt: _date(j['expiresAt']), votedIndices: voted);
   }
 
+  /// ノートのリアクションの今の状態 (D-898。`notes/show` の答え → リアクションのアクションの結果)。
+  static ReactionSnapshot reactionSnapshot(Map<String, Object?> j, {required String host}) {
+    final reactions = (j['reactions'] as Map?)?.cast<String, Object?>() ?? const {};
+    final emojis = (j['reactionEmojis'] as Map?)?.cast<String, Object?>() ?? const {};
+    return ReactionSnapshot(
+      reactions: {for (final e in reactions.entries) e.key: (e.value as num?)?.toInt() ?? 0},
+      emojis: _reactionEmojis(reactions, emojis, host),
+      mine: j['myReaction'] as String?,
+    );
+  }
+
+  /// ローカルカスタム(`:name@.:`)は Misskey の reactionEmojis に URL が来ない → `/emoji/<name>.webp` を補完
+  /// (ロング絵文字がテキスト fallback になって消える問題の修正、D-041)。
+  static Map<String, Uri> _reactionEmojis(Map<String, Object?> reactions, Map<String, Object?> reactionEmojis, String host) => {
+        for (final k in reactions.keys)
+          if (k.startsWith(':') && k.endsWith('@.:')) k: snsUri(host, '/emoji/${k.substring(1, k.length - 3)}.webp'),
+        for (final e in reactionEmojis.entries)
+          if (e.value is String) ':${e.key}:': Uri.parse(e.value as String),
+      };
+
   /// Maps a note. [viewer] is the logged-in account (keys per-account state).
   static Post note(Map<String, Object?> j, {required AccountId viewer, required String host, int depth = 0}) {
     final author = user((j['user'] as Map).cast<String, Object?>(), account: viewer, host: host);
@@ -189,15 +209,7 @@ abstract final class MisskeyMappers {
       localOnly: j['localOnly'] == true,
       directToIds: [for (final id in (j['visibleUserIds'] as List? ?? const [])) id.toString()],
       reactions: {for (final e in reactions.entries) e.key: (e.value as num?)?.toInt() ?? 0},
-      reactionEmojis: {
-        // ローカルカスタム(`:name@.:`)は Misskey の reactionEmojis に URL が
-        // 来ない → /emoji/<name>.webp を補完(ロング絵文字が
-        // テキスト fallback になって消える問題の修正、D-041)。
-        for (final k in reactions.keys)
-          if (k.startsWith(':') && k.endsWith('@.:')) k: snsUri(host, '/emoji/${k.substring(1, k.length - 3)}.webp'),
-        for (final e in reactionEmojis.entries)
-          if (e.value is String) ':${e.key}:': Uri.parse(e.value as String),
-      },
+      reactionEmojis: _reactionEmojis(reactions, reactionEmojis, host),
       // 本文の絵文字 (D-706): ほかのサーバーのノートは、そのサーバーの絵文字を `emojis` に持ってくる(キーは `name` か `name@host`)。
       emojis: noteEmojis(j['emojis']),
       myReaction: j['myReaction'] as String?,

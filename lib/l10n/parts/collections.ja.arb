@@ -166,5 +166,15 @@
   "collectionsAddedTo": "「{name}」に追加しました",
   "@collectionsAddedTo": {"description": "ユーザーを RASQ リストに足したときの知らせ。name はリストの名前", "placeholders": {"name": {"type": "String"}}},
   "collectionsAlreadyIn": "すでに「{name}」に入っています",
-  "@collectionsAlreadyIn": {"description": "足そうとしたユーザーが、もうその RASQ リストに入っているとき。name はリストの名前", "placeholders": {"name": {"type": "String"}}}
+  "@collectionsAlreadyIn": {"description": "足そうとしたユーザーが、もうその RASQ リストに入っているとき。name はリストの名前", "placeholders": {"name": {"type": "String"}}},
+  "collectionsCreatedOn": "作成 {date}",
+  "@collectionsCreatedOn": {"description": "RASQ リスト / クリップの見出しの、作った年月(D-900)。date は年月", "placeholders": {"date": {"type": "String"}}},
+  "collectionsMenuChangeIcon": "アイコンを変更",
+  "@collectionsMenuChangeIcon": {"description": "RASQ リスト / クリップの … のメニュー(作った人だけ): 見出しのアイコンを選び直す(D-900)"},
+  "collectionsMenuRemoveIcon": "アイコンを外す",
+  "@collectionsMenuRemoveIcon": {"description": "RASQ リスト / クリップの … のメニュー: 見出しのアイコンを外す(D-900)"},
+  "collectionsMenuChangeBanner": "バナーを変更",
+  "@collectionsMenuChangeBanner": {"description": "RASQ リスト / クリップの … のメニュー(作った人だけ): 見出しのバナーを選び直す(D-900)"},
+  "collectionsMenuRemoveBanner": "バナーを外す",
+  "@collectionsMenuRemoveBanner": {"description": "RASQ リスト / クリップの … のメニュー: 見出しのバナーを外す(D-900)"}
 }

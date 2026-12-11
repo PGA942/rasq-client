@@ -1,0 +1,151 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:rasq_client/app/app.dart';
+import 'package:rasq_client/app/navigation.dart';
+import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/backend/orgate_client.dart';
+import 'package:rasq_client/backend/rasq_account.dart';
+import 'package:rasq_client/features/profile/rasq_account_page_screen.dart';
+import 'package:rasq_client/mock/mock_data.dart';
+import 'package:rasq_client/session/session_storage.dart';
+import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+
+import 'support/fakes.dart';
+
+/// RASQ アカウントページの操作 (D-896 / D-897 / D-899): ほかの人のページのフォロー / 解除、… のメニューが 1 段(入れ子にしない)、
+/// 再読み込みのボタン。サーバーは MockClient で Central の口をまねる。
+void main() {
+  http.Response json(Object body, [int code = 200]) => http.Response.bytes(utf8.encode(jsonEncode(body)), code, headers: {'content-type': 'application/json'});
+
+  Future<({List<String> calls, Set<String> following})> pump(WidgetTester tester, {required String handle}) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final calls = <String>[];
+    final following = <String>{};
+    final mock = MockClient((req) async {
+      final path = req.url.path.replaceFirst('/api/v1', '');
+      calls.add('${req.method} $path');
+      switch ('${req.method} $path') {
+        case 'GET /me':
+          return json({'id': 'acc-1', 'handle': 'taro', 'displayName': 'タロ'});
+        case 'GET /accounts/taro':
+          return json({'id': 'acc-1', 'handle': 'taro', 'displayName': 'タロ'});
+        case 'GET /accounts/hanako':
+          return json({
+            'id': 'acc-2', 'handle': 'hanako', 'displayName': 'ハナコ',
+            'snsAccounts': [
+              {'accountKey': 'misskey:mk.example:hanako', 'kind': 'misskey', 'instance': 'mk.example', 'handle': 'hanako', 'displayName': 'ハナコ', 'serverName': 'Mk', 'visible': true},
+              {'accountKey': 'mastodon:mstdn.example:hanako', 'kind': 'mastodon', 'instance': 'mstdn.example', 'handle': 'hanako', 'displayName': 'ハナコ', 'serverName': 'Mstdn', 'visible': true},
+            ],
+          });
+        case 'GET /accounts/taro/posts' || 'GET /accounts/hanako/posts':
+          return json({'source': 'rasq', 'limit': 3, 'posts': <Object>[]});
+        case 'GET /me/following':
+          return json([for (final id in following) {'id': id, 'handle': 'hanako', 'displayName': 'ハナコ', 'createdAt': '2026-12-11T00:00:00Z'}]);
+        case 'PUT /me/following/acc-2':
+          following.add('acc-2');
+          return http.Response('', 204);
+        case 'DELETE /me/following/acc-2':
+          following.remove('acc-2');
+          return http.Response('', 204);
+      }
+      if (path.endsWith('/rasq-collections')) return json(<Object>[]);
+      return json({'error': {'code': '404', 'message': 'not found'}}, 404);
+    });
+    final storage = MemorySessionStorage({
+      SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key}),
+      OrgateAccountNotifier.storageKey: jsonEncode({'deviceId': 'device-abc', 'token': 'device-token', 'accountId': 'acc-1'}),
+    });
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        sessionStorageProvider.overrideWithValue(storage),
+        pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: MockData.timeline))),
+        orgateClientProvider.overrideWith((ref) => OrgateClient(baseUrl: Uri.parse('https://central.test'), httpClient: mock, tokenProvider: () => ref.read(orgateTokenHolderProvider).token)),
+        centralBaseUrlProvider.overrideWithValue(Uri.parse('https://central.test')),
+        orgateBaseUrlProvider.overrideWithValue(Uri.parse('https://central.test')),
+      ],
+      child: const RasqApp(),
+    ));
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    c.read(routerProvider).push(Routes.rasqAccount(handle));
+    await tester.pumpAndSettle();
+    expect(find.byType(RasqAccountPageScreen), findsOneWidget);
+    return (calls: calls, following: following);
+  }
+
+  Future<void> tearDownApp(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 16));
+  }
+
+  testWidgets('ほかの人のページ: フォローのボタン → PUT /me/following/{id} で「フォロー中」、もう一度で DELETE', (tester) async {
+    final r = await pump(tester, handle: 'hanako');
+    final button = find.byKey(const ValueKey('rasqPage.follow'));
+    expect(button, findsOneWidget);
+    expect(find.descendant(of: button, matching: find.text('フォロー')), findsOneWidget);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(r.calls, contains('PUT /me/following/acc-2'));
+    expect(r.following, {'acc-2'});
+    expect(find.descendant(of: button, matching: find.text('フォロー中')), findsOneWidget);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(r.calls, contains('DELETE /me/following/acc-2'));
+    expect(r.following, isEmpty);
+    expect(find.descendant(of: button, matching: find.text('フォロー')), findsOneWidget);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('自分のページにはフォローのボタンを出さない', (tester) async {
+    await pump(tester, handle: 'taro');
+    expect(find.byKey(const ValueKey('rasqPage.name')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rasqPage.follow')), findsNothing);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('… のメニューは 1 段: リンクの送り方とサーバーごとのサーバー情報が並び、「リンクを送る」の入れ子は無い', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await pump(tester, handle: 'hanako');
+    await tester.tap(find.byKey(const ValueKey('rasqPage.more')));
+    await tester.pumpAndSettle();
+    expect(find.text('リンクを送る'), findsNothing);
+    expect(find.text('リンクをコピー'), findsOneWidget);
+    expect(find.text('投稿に貼る'), findsOneWidget);
+    expect(find.text('Webブラウザで開く'), findsOneWidget);
+    expect(find.text('他のアプリで共有'), findsOneWidget);
+    expect(find.text('サーバー情報(mk.example)'), findsOneWidget);
+    expect(find.text('サーバー情報(mstdn.example)'), findsOneWidget);
+    // コピーは 1 回で済む(2 段目のドロップダウンを開かない)。
+    await tester.tap(find.text('リンクをコピー'));
+    await tester.pumpAndSettle();
+    expect(copied, contains('hanako'));
+    expect(find.text('リンクをコピーしました'), findsOneWidget);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('再読み込みのボタン: プロフィールと投稿を取り直す', (tester) async {
+    final r = await pump(tester, handle: 'hanako');
+    int count(String call) => r.calls.where((c) => c == call).length;
+    final profiles = count('GET /accounts/hanako');
+    final posts = count('GET /accounts/hanako/posts');
+    await tester.tap(find.byKey(const ValueKey('rasqPage.reload')));
+    await tester.pumpAndSettle();
+    expect(count('GET /accounts/hanako'), profiles + 1);
+    expect(count('GET /accounts/hanako/posts'), posts + 1);
+    await tearDownApp(tester);
+  });
+}

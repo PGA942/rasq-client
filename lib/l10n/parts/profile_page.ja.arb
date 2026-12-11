@@ -124,5 +124,15 @@
   "profilePageMenuSendCompose": "投稿に貼る",
   "@profilePageMenuSendCompose": {"description": "「リンクを送る」の中: リンクを入れた投稿のコンポーザーを開く"},
   "profilePageMenuLinkCopied": "リンクをコピーしました",
-  "@profilePageMenuLinkCopied": {"description": "RASQ アカウントページのリンクをコピーしたときの知らせ"}
+  "@profilePageMenuLinkCopied": {"description": "RASQ アカウントページのリンクをコピーしたときの知らせ"},
+  "profilePageReload": "再読み込み",
+  "@profilePageReload": {"description": "RASQ アカウントページの上の再読み込みのボタンの説明(D-899)"},
+  "profilePageFollow": "フォロー",
+  "@profilePageFollow": {"description": "RASQ アカウントページのフォローのボタン(RASQ アカウント同士のフォロー、D-896)"},
+  "profilePageFollowing": "フォロー中",
+  "@profilePageFollowing": {"description": "RASQ アカウントページのフォローのボタン: フォローしているとき(押すと外す)"},
+  "profilePageFollowFailed": "フォローを変えられませんでした: {message}",
+  "@profilePageFollowFailed": {"description": "フォロー / 解除に失敗したときの知らせ。message はサーバーの誤りの文", "placeholders": {"message": {"type": "String"}}},
+  "profilePageMenuServerInfoOf": "サーバー情報({server})",
+  "@profilePageMenuServerInfoOf": {"description": "RASQ アカウントページの … のメニュー: つないでいる SNS アカウントがいくつかあるとき、サーバーごとのサーバー情報(D-897)。server はサーバーのホスト名", "placeholders": {"server": {"type": "String"}}}
 }

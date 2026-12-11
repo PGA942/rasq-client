@@ -280,6 +280,8 @@ class _PostRowState extends ConsumerState<PostRow> {
     if (a == null) return post.myReaction;
     final st = ref.watch(actionStateOfProvider((postKey: post.key, actionId: a.id)));
     if (!st.done) return null;
+    // 付けた後にサーバーから読み直したもの (D-898) があればそれ(付け直しても元のリアクションが残らない)。
+    if (st.reactions case final now?) return now.mine;
     for (final r in post.reactions.keys) {
       if (st.iconText != null && r == st.iconText) return r;
       if (st.iconUrl != null && post.reactionEmojis[r] == st.iconUrl) return r;
@@ -417,7 +419,12 @@ class _PostRowState extends ConsumerState<PostRow> {
     // 合流 TL では、表示中のアカウントではなく投稿のアカウントの宣言を先に見る(Misskey のバーで Bluesky の投稿を見ていても、いいねとして出す)。
     final reactionMode = reactionModeOf(post, [...?ownSession?.actions, ...widget.actions].where((a) => a.genreTag == 'Reaction').firstOrNull);
     // 角丸のチップ(絵文字 + 数)は、絵文字でリアクションできる投稿だけ。いいねだけの投稿は、数をいいねのボタンに出す。
-    final showChips = reactionMode == PostReactionMode.emoji && post.reactions.isNotEmpty;
+    // チップ: リアクションした後にサーバーから読み直した今の状態 (D-898) があればそれ、無ければ取得したときの投稿のもの。
+    final reactionAction = widget.actions.where((x) => x.genreTag == 'Reaction').firstOrNull;
+    final nowReactions = reactionAction == null ? null : ref.watch(actionStateOfProvider((postKey: post.key, actionId: reactionAction.id))).reactions;
+    final chipReactions = nowReactions?.reactions ?? post.reactions;
+    final chipEmojis = nowReactions == null ? post.reactionEmojis : {...post.reactionEmojis, ...nowReactions.emojis};
+    final showChips = reactionMode == PostReactionMode.emoji && chipReactions.isNotEmpty;
     final actionItems = [
       for (final e in entries)
         switch (e) {
@@ -433,8 +440,8 @@ class _PostRowState extends ConsumerState<PostRow> {
               // 角丸タイル(絵文字+数、自分のはハイライト、タップで同調/解除)。
               if (showChips)
                 RasqReactionChips(
-                  reactions: post.reactions,
-                  emojiUrls: post.reactionEmojis,
+                  reactions: chipReactions,
+                  emojiUrls: chipEmojis,
                   myReaction: _myReaction,
                   // チップにリアクションしたユーザー(アイコン+名前)を表示
                   // (D-042)。チップを開いたときだけ SNS API を叩く。

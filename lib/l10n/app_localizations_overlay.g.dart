@@ -535,6 +535,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'collectionsCreateNeedsAccount': [],
     'collectionsCreateNewList': [],
     'collectionsCreateTitle': [],
+    'collectionsCreatedOn': ['date'],
     'collectionsDeleteButton': [],
     'collectionsDeleteConfirmMessage': [],
     'collectionsDeleteConfirmTitle': ['name'],
@@ -556,11 +557,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'collectionsMemberCount': ['count'],
     'collectionsMemberSubtitle': ['handle', 'kind'],
     'collectionsMembersAdded': ['count'],
+    'collectionsMenuChangeBanner': [],
+    'collectionsMenuChangeIcon': [],
     'collectionsMenuCopyLink': [],
     'collectionsMenuDelete': [],
     'collectionsMenuMakePrivate': [],
     'collectionsMenuMakePublic': [],
     'collectionsMenuRefresh': [],
+    'collectionsMenuRemoveBanner': [],
+    'collectionsMenuRemoveIcon': [],
     'collectionsMenuRename': [],
     'collectionsMenuUnpublish': [],
     'collectionsNameHint': [],
@@ -3569,6 +3574,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePageCompose': [],
     'profilePageDeleteConfirm': [],
     'profilePageEdit': [],
+    'profilePageFollow': [],
+    'profilePageFollowFailed': ['message'],
+    'profilePageFollowing': [],
     'profilePageHiddenFollowSettings': [],
     'profilePageHiddenFollowers': [],
     'profilePageHiddenFollowersFollowersOnly': [],
@@ -3624,6 +3632,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePageMenuSendCompose': [],
     'profilePageMenuSendDm': [],
     'profilePageMenuSendLink': [],
+    'profilePageMenuServerInfoOf': ['server'],
     'profilePageNoMediaYet': [],
     'profilePageNoPluginsPublished': [],
     'profilePageNoPostsYet': [],
@@ -3639,6 +3648,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePagePostsNote': ['limit', 'used'],
     'profilePagePostsNoteDetail': ['limit', 'used'],
     'profilePageRasqAccount': [],
+    'profilePageReload': [],
     'profilePageSince': ['date'],
     'profilePageSnsHint': [],
     'profilePageSnsHintDetail': [],
@@ -8490,6 +8500,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get collectionsCreateTitle => RasqLangOverride.text(localeName, domain, 'collectionsCreateTitle') ?? base.collectionsCreateTitle;
 
   @override
+  String collectionsCreatedOn(String date) => RasqLangOverride.text(localeName, domain, 'collectionsCreatedOn', {'date': date}) ?? base.collectionsCreatedOn(date);
+
+  @override
   String get collectionsDeleteButton => RasqLangOverride.text(localeName, domain, 'collectionsDeleteButton') ?? base.collectionsDeleteButton;
 
   @override
@@ -8553,6 +8566,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String collectionsMembersAdded(int count) => RasqLangOverride.text(localeName, domain, 'collectionsMembersAdded', {'count': count}) ?? base.collectionsMembersAdded(count);
 
   @override
+  String get collectionsMenuChangeBanner => RasqLangOverride.text(localeName, domain, 'collectionsMenuChangeBanner') ?? base.collectionsMenuChangeBanner;
+
+  @override
+  String get collectionsMenuChangeIcon => RasqLangOverride.text(localeName, domain, 'collectionsMenuChangeIcon') ?? base.collectionsMenuChangeIcon;
+
+  @override
   String get collectionsMenuCopyLink => RasqLangOverride.text(localeName, domain, 'collectionsMenuCopyLink') ?? base.collectionsMenuCopyLink;
 
   @override
@@ -8566,6 +8585,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get collectionsMenuRefresh => RasqLangOverride.text(localeName, domain, 'collectionsMenuRefresh') ?? base.collectionsMenuRefresh;
+
+  @override
+  String get collectionsMenuRemoveBanner => RasqLangOverride.text(localeName, domain, 'collectionsMenuRemoveBanner') ?? base.collectionsMenuRemoveBanner;
+
+  @override
+  String get collectionsMenuRemoveIcon => RasqLangOverride.text(localeName, domain, 'collectionsMenuRemoveIcon') ?? base.collectionsMenuRemoveIcon;
 
   @override
   String get collectionsMenuRename => RasqLangOverride.text(localeName, domain, 'collectionsMenuRename') ?? base.collectionsMenuRename;
@@ -17592,6 +17617,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get profilePageEdit => RasqLangOverride.text(localeName, domain, 'profilePageEdit') ?? base.profilePageEdit;
 
   @override
+  String get profilePageFollow => RasqLangOverride.text(localeName, domain, 'profilePageFollow') ?? base.profilePageFollow;
+
+  @override
+  String profilePageFollowFailed(String message) => RasqLangOverride.text(localeName, domain, 'profilePageFollowFailed', {'message': message}) ?? base.profilePageFollowFailed(message);
+
+  @override
+  String get profilePageFollowing => RasqLangOverride.text(localeName, domain, 'profilePageFollowing') ?? base.profilePageFollowing;
+
+  @override
   String get profilePageHiddenFollowSettings => RasqLangOverride.text(localeName, domain, 'profilePageHiddenFollowSettings') ?? base.profilePageHiddenFollowSettings;
 
   @override
@@ -17757,6 +17791,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get profilePageMenuSendLink => RasqLangOverride.text(localeName, domain, 'profilePageMenuSendLink') ?? base.profilePageMenuSendLink;
 
   @override
+  String profilePageMenuServerInfoOf(String server) => RasqLangOverride.text(localeName, domain, 'profilePageMenuServerInfoOf', {'server': server}) ?? base.profilePageMenuServerInfoOf(server);
+
+  @override
   String get profilePageNoMediaYet => RasqLangOverride.text(localeName, domain, 'profilePageNoMediaYet') ?? base.profilePageNoMediaYet;
 
   @override
@@ -17800,6 +17837,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get profilePageRasqAccount => RasqLangOverride.text(localeName, domain, 'profilePageRasqAccount') ?? base.profilePageRasqAccount;
+
+  @override
+  String get profilePageReload => RasqLangOverride.text(localeName, domain, 'profilePageReload') ?? base.profilePageReload;
 
   @override
   String profilePageSince(String date) => RasqLangOverride.text(localeName, domain, 'profilePageSince', {'date': date}) ?? base.profilePageSince(date);

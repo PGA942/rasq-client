@@ -2323,6 +2323,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String collectionsCreatedOn(String date) {
+    return 'Created $date';
+  }
+
+  @override
+  String get collectionsMenuChangeIcon => 'Change icon';
+
+  @override
+  String get collectionsMenuRemoveIcon => 'Remove icon';
+
+  @override
+  String get collectionsMenuChangeBanner => 'Change banner';
+
+  @override
+  String get collectionsMenuRemoveBanner => 'Remove banner';
+
+  @override
   String get communityTagTitle => 'Community hashtag';
 
   @override
@@ -13617,6 +13634,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePageMenuLinkCopied => 'Link copied';
+
+  @override
+  String get profilePageReload => 'Reload';
+
+  @override
+  String get profilePageFollow => 'Follow';
+
+  @override
+  String get profilePageFollowing => 'Following';
+
+  @override
+  String profilePageFollowFailed(String message) {
+    return 'Couldn\'t change the follow: $message';
+  }
+
+  @override
+  String profilePageMenuServerInfoOf(String server) {
+    return 'Server info ($server)';
+  }
 
   @override
   String get profilePostLoginToUse => 'Log in to your RASQ account to use this';

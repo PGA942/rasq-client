@@ -327,10 +327,15 @@ class MisskeySession extends SnsSessionBase implements AchievementSession, SnsAp
           await api.call('notes/reactions/create', {'noteId': postId, 'reaction': args['reaction'] ?? defaultReaction});
         }
         final n = await api.callMap('notes/show', {'noteId': postId});
-        final reactions = (n['reactions'] as Map?)?.cast<String, Object?>() ?? const {};
-        final total = reactions.values.fold<int>(0, (a, v) => a + ((v as num?)?.toInt() ?? 0));
+        // サーバーの今のリアクション (D-898): 付け直し(誤爆の修正)の後も、取得したときのリアクションがチップに残らないように。
+        final now = MisskeyMappers.reactionSnapshot(n, host: host);
         // リアクションした絵文字をボタンアイコンに反映 (D-040, iconPerPost)。
-        return ActionResult(done: n['myReaction'] != null, count: total, icon: reactionIcon(n['myReaction'] as String?, host));
+        return ActionResult(
+          done: now.mine != null,
+          count: now.reactions.values.fold<int>(0, (a, v) => a + v),
+          icon: reactionIcon(now.mine, host),
+          reactions: now,
+        );
       case 'renote':
         if (args['undo'] == true) {
           await api.call('notes/unrenote', {'noteId': postId});

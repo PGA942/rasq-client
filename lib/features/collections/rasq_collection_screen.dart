@@ -18,6 +18,10 @@ import '../../backend/orgate_client.dart' show OrgateException;
 import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
+import '../../text/inline_spans.dart';
+import '../profile/profile_image_flow.dart' show pickAndEditProfileImage, profileAvatarAspect, profileHeaderAspectOf;
+import '../profile/rasq_profile_edit_screen.dart' show profileImageContentType;
+import '../users/open_mention.dart';
 import '../child_safe/child_gate.dart';
 import '../child_safe/child_safe_collections.dart' show childSafeCollectionMeta;
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
@@ -101,6 +105,11 @@ class RasqCollectionScreen extends ConsumerWidget {
       if (d.eligible) RasqDropdownItem(l10n.collectionsMenuRefresh, 'refresh'),
       if (d.isOwner && isList) RasqDropdownItem(c.isPublic ? l10n.collectionsMenuMakePrivate : l10n.collectionsMenuMakePublic, 'visibility'),
       if (d.isOwner && isList) RasqDropdownItem(l10n.collectionsMenuRename, 'rename'),
+      // 見出しの画像 (D-900、Central S-155)。入れ子にせず 1 段に並べる。
+      if (d.isOwner) RasqDropdownItem(l10n.collectionsMenuChangeIcon, 'icon'),
+      if (d.isOwner && c.iconUrl != null) RasqDropdownItem(l10n.collectionsMenuRemoveIcon, 'removeIcon'),
+      if (d.isOwner) RasqDropdownItem(l10n.collectionsMenuChangeBanner, 'banner'),
+      if (d.isOwner && c.bannerUrl != null) RasqDropdownItem(l10n.collectionsMenuRemoveBanner, 'removeBanner'),
       if (d.isOwner && isList) RasqDropdownItem(l10n.collectionsMenuDelete, 'delete', destructive: true),
       if (d.isOwner && !isList) RasqDropdownItem(l10n.collectionsMenuUnpublish, 'unpublish', destructive: true),
       // ブロック (D-616): 人のリスト / クリップ。
@@ -116,6 +125,18 @@ class RasqCollectionScreen extends ConsumerWidget {
         case 'copy':
           await Clipboard.setData(ClipboardData(text: c.url!));
           messenger?.showSnackBar(SnackBar(content: Text(l10n.collectionsLinkCopied)));
+        case 'icon' || 'banner':
+          if (!context.mounted) return;
+          final icon = pick == 'icon';
+          final img = await pickAndEditProfileImage(ref, context, cropAspectRatio: icon ? profileAvatarAspect : profileHeaderAspectOf(null));
+          if (img == null) return;
+          await api.setImage(c.id, icon ? RasqCollectionImage.icon : RasqCollectionImage.banner, (bytes: img.bytes, contentType: profileImageContentType(img.name, img.mime)));
+          ref.invalidate(rasqCollectionProvider(idOrCode));
+          invalidateRasqCollections(ref);
+        case 'removeIcon' || 'removeBanner':
+          await api.setImage(c.id, pick == 'removeIcon' ? RasqCollectionImage.icon : RasqCollectionImage.banner, null);
+          ref.invalidate(rasqCollectionProvider(idOrCode));
+          invalidateRasqCollections(ref);
         case 'refresh':
           final r = await api.refresh(c.id);
           ref.invalidate(rasqCollectionProvider(idOrCode));
@@ -179,7 +200,7 @@ class _Body extends ConsumerWidget {
     final sessions = ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[];
     final hosts = [for (final h in c.instances) if (h != 'bsky.social' && h != 'bsky.app') h];
     final l10n = context.l10n;
-    final tabs = [Tab(text: l10n.collectionsTabPosts), if (isList) Tab(text: l10n.collectionsTabTopics), if (isList) Tab(text: l10n.collectionsTabMembers), if (hosts.isNotEmpty) Tab(text: l10n.collectionsTabServers)];
+    final tabs = [l10n.collectionsTabPosts, if (isList) l10n.collectionsTabTopics, if (isList) l10n.collectionsTabMembers, if (hosts.isNotEmpty) l10n.collectionsTabServers];
     // 話題の目次 (D-368): 投稿を話題ごとに区切る。投稿は RASQ 側の key で引く(見るアカウントで key が変わるため)。
     final topicScope = 'rasq:${c.id}';
     final byKey = <String, Post>{};
@@ -194,39 +215,37 @@ class _Body extends ConsumerWidget {
     final topics = isList ? indexForListTimeline(byKey.values.toList()) : const <IndexEntry>[];
     final selected = findIndexEntry(topics, ref.watch(listTopicSelectionProvider(topicScope)));
     final visibleKeys = selected == null ? null : {for (final k in selected.postKeys) ?rasqKeyOf[k]};
-    return DefaultTabController(
-      length: tabs.length,
-      child: NestedScrollView(
-        headerSliverBuilder: (_, _) => [
-          SliverToBoxAdapter(child: _Header(detail: detail, idOrCode: idOrCode)),
-          SliverToBoxAdapter(child: TabBar(tabs: tabs, isScrollable: true, tabAlignment: TabAlignment.start)),
-        ],
-        body: TabBarView(children: [
-          RefreshIndicator(
-            onRefresh: () => ref.refresh(rasqCollectionProvider(idOrCode).future),
-            child: isList
-                ? Column(children: [
-                    ListTopicFilterBar(scope: topicScope, entry: selected),
-                    Expanded(child: _ListPosts(detail: detail, sessions: sessions, only: visibleKeys)),
-                  ])
-                : _ClipPosts(detail: detail, sessions: sessions),
-          ),
-          if (isList) ListTopicsTab(scope: topicScope, entries: topics, posts: byKey, postsTabIndex: 0),
-          if (isList) _Members(detail: detail, idOrCode: idOrCode, sessions: sessions),
-          if (hosts.isNotEmpty)
-            ListView(padding: const EdgeInsets.all(RasqSpacing.page), children: [
-              for (final h in hosts) Padding(padding: const EdgeInsets.only(bottom: RasqSpacing.sm), child: ServerInfoTile(host: h)),
-            ]),
-        ]),
-      ),
+    return RasqCollapsibleTabScaffold(
+      header: RasqCollectionProfileHeader(detail: detail, idOrCode: idOrCode),
+      tabs: RasqTabs(items: [for (final t in tabs) RasqTabItem(t, chevron: false)]),
+      tabViews: [
+        RefreshIndicator(
+          onRefresh: () => ref.refresh(rasqCollectionProvider(idOrCode).future),
+          child: isList
+              ? Column(children: [
+                  ListTopicFilterBar(scope: topicScope, entry: selected),
+                  Expanded(child: _ListPosts(detail: detail, sessions: sessions, only: visibleKeys)),
+                ])
+              : _ClipPosts(detail: detail, sessions: sessions),
+        ),
+        if (isList) ListTopicsTab(scope: topicScope, entries: topics, posts: byKey, postsTabIndex: 0),
+        if (isList) _Members(detail: detail, idOrCode: idOrCode, sessions: sessions),
+        if (hosts.isNotEmpty)
+          ListView(padding: const EdgeInsets.all(RasqSpacing.page), children: [
+            for (final h in hosts) Padding(padding: const EdgeInsets.only(bottom: RasqSpacing.sm), child: ServerInfoTile(host: h)),
+          ]),
+      ],
     );
   }
 }
 
-class _Header extends ConsumerWidget {
-  const _Header({required this.detail, required this.idOrCode});
+class RasqCollectionProfileHeader extends ConsumerWidget {
+  const RasqCollectionProfileHeader({super.key, required this.detail, required this.idOrCode});
   final RasqCollectionDetail detail;
   final String idOrCode;
+
+  static const bannerHeight = 120.0;
+  static const iconSize = 72.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -235,6 +254,7 @@ class _Header extends ConsumerWidget {
     final isList = c.kind == RasqCollectionKind.list;
     final refreshed = c.refreshedAt;
     final l10n = context.l10n;
+    final muted = RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant);
     final status = switch (detail.refresh) {
       'done' => l10n.collectionsStatusRefreshedOnView,
       'failed' => l10n.collectionsStatusRefreshFailed,
@@ -242,44 +262,126 @@ class _Header extends ConsumerWidget {
       _ when detail.following => l10n.collectionsStatusFollowingHint,
       _ => null,
     };
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.xs),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(isList ? Icons.people_alt_outlined : Icons.workspaces_outlined, size: 16, color: RasqColors.sub),
-          const SizedBox(width: RasqSpacing.xs),
-          Text(isList ? l10n.collectionsKindList : l10n.collectionsKindClip, style: RasqTypography.caption.copyWith(color: RasqColors.sub, fontWeight: FontWeight.w700)),
-          const SizedBox(width: RasqSpacing.xs),
-          if (!c.isPublic) Text(l10n.collectionsPrivate, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
-        ]),
-        const SizedBox(height: RasqSpacing.xs),
-        Text(c.name, style: RasqTypography.title),
-        const SizedBox(height: RasqSpacing.xs),
-        InkWell(
-          onTap: () => context.pushRasqAccount(c.owner.handle),
-          child: Row(children: [
-            RasqAvatar(imageUrl: c.owner.avatarUrl, size: 22, fallbackLabel: c.owner.displayName),
-            const SizedBox(width: RasqSpacing.xs),
-            Flexible(child: Text('${c.owner.displayName} @${c.owner.handle}', style: RasqTypography.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          ]),
+    final kindIcon = isList ? Icons.people_alt_outlined : Icons.workspaces_outlined;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // アイコンはバナーの下に少しはみ出す。押せる範囲が Stack の中だけなので、Stack をアイコンの下まで広げる(アカウントページと同じ)。
+      Stack(clipBehavior: Clip.none, children: [
+        const SizedBox(height: bannerHeight + iconSize / 2 - 4, width: double.infinity),
+        SizedBox(
+          height: bannerHeight,
+          width: double.infinity,
+          child: c.bannerUrl == null
+              ? ColoredBox(key: const ValueKey('rasqCollection.banner.empty'), color: scheme.surfaceContainerHighest)
+              : InkWell(
+                  key: const ValueKey('rasqCollection.banner'),
+                  onTap: () => context.openImage(c.bannerUrl!, title: c.name),
+                  child: Image.network(webHtmlElementStrategy: rasqWebImageStrategy, c.bannerUrl.toString(), fit: BoxFit.cover, errorBuilder: (_, _, _) => ColoredBox(color: scheme.surfaceContainerHighest)),
+                ),
         ),
-        if (c.description != null) ...[const SizedBox(height: RasqSpacing.xs), Text(c.description!, style: RasqTypography.body)],
-        const SizedBox(height: RasqSpacing.xs),
-        Text(
-          [
-            isList ? l10n.collectionsMemberCount(c.itemCount) : l10n.collectionsItemCount(c.itemCount),
-            l10n.collectionsFollowerCount(c.followerCount),
-            if (refreshed != null) l10n.collectionsUpdatedAgo(_ago(refreshed)),
-          ].join(l10n.collectionsSeparator),
-          style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant),
+        Positioned(
+          left: RasqSpacing.page,
+          bottom: 0,
+          child: DecoratedBox(
+            // コレクションのアイコンは角丸の四角(人のアイコンの丸と見分ける)。
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(iconSize * 0.2 + 3), border: Border.all(color: scheme.surface, width: 3)),
+            child: c.iconUrl == null
+                ? Container(
+                    key: const ValueKey('rasqCollection.icon.empty'),
+                    width: iconSize,
+                    height: iconSize,
+                    decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(iconSize * 0.2)),
+                    child: Icon(kindIcon, size: 32, color: scheme.onPrimaryContainer),
+                  )
+                : RasqAvatar(
+                    key: const ValueKey('rasqCollection.icon'),
+                    imageUrl: c.iconUrl,
+                    size: iconSize,
+                    rounded: true,
+                    fallbackLabel: c.name,
+                    onTap: () => context.openImage(c.iconUrl!, title: c.name),
+                  ),
+          ),
         ),
-        if (status != null) Text(status, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
-        if (!detail.isOwner && c.isPublic) ...[
-          const SizedBox(height: RasqSpacing.xs),
-          _FollowButton(detail: detail, idOrCode: idOrCode),
-        ],
       ]),
-    );
+      const SizedBox(height: 8),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(RasqSpacing.page, 0, RasqSpacing.page, RasqSpacing.sm),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(c.name, key: const ValueKey('rasqCollection.name'), style: RasqTypography.title),
+                const SizedBox(height: 2),
+                Row(children: [
+                  Icon(kindIcon, size: 14, color: RasqColors.sub),
+                  const SizedBox(width: RasqSpacing.xs),
+                  Text(isList ? l10n.collectionsKindList : l10n.collectionsKindClip, style: RasqTypography.caption.copyWith(color: RasqColors.sub, fontWeight: FontWeight.w700)),
+                  if (!c.isPublic) ...[
+                    const SizedBox(width: RasqSpacing.xs),
+                    Icon(Icons.lock_outline, size: 12, color: scheme.onSurfaceVariant),
+                    Text(l10n.collectionsPrivate, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+                  ],
+                ]),
+              ]),
+            ),
+            if (!detail.isOwner && c.isPublic) ...[const SizedBox(width: RasqSpacing.sm), _FollowButton(detail: detail, idOrCode: idOrCode)],
+          ]),
+          const SizedBox(height: RasqSpacing.sm),
+          // 作った人(タップでその人の RASQ アカウントのページ)。
+          InkWell(
+            key: const ValueKey('rasqCollection.owner'),
+            onTap: () => context.pushRasqAccount(c.owner.handle),
+            child: Row(children: [
+              RasqAvatar(imageUrl: c.owner.avatarUrl, size: 22, fallbackLabel: c.owner.displayName),
+              const SizedBox(width: RasqSpacing.xs),
+              Flexible(child: Text(c.owner.displayName, style: RasqTypography.bodySmall.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis)),
+              const SizedBox(width: RasqSpacing.xs),
+              Flexible(child: Text('@${c.owner.handle}', style: muted, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              const SizedBox(width: 4),
+              const RasqBrandIcon(size: 12),
+            ]),
+          ),
+          if (c.description != null)
+            Padding(
+              padding: const EdgeInsets.only(top: RasqSpacing.sm),
+              child: SelectionArea(
+                child: RasqRichText(
+                  // 説明のリンク・@メンション・#タグ(アカウントページの自己紹介と同じ)。`@name` は RASQ アカウント。
+                  InlineSpans.parse(
+                    c.description!,
+                    emojis: ref.watch(emojiCacheProvider),
+                    onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication),
+                    onMention: (handle, host) => host == null
+                        ? context.pushRasqAccount(handle)
+                        : openMention(context, ref, handle: handle, host: host, account: ref.read(currentAccountProvider)?.key),
+                    onHashtag: (t) => context.pushTrend(t),
+                  ),
+                  key: const ValueKey('rasqCollection.description'),
+                ),
+              ),
+            ),
+          const SizedBox(height: RasqSpacing.sm),
+          Wrap(key: const ValueKey('rasqCollection.meta'), spacing: 14, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            _Meta(isList ? Icons.group_outlined : Icons.article_outlined, isList ? l10n.collectionsMemberCount(c.itemCount) : l10n.collectionsItemCount(c.itemCount)),
+            _Meta(Icons.favorite_border, l10n.collectionsFollowerCount(c.followerCount)),
+            if (c.createdAt != null) _Meta(Icons.calendar_today_outlined, l10n.collectionsCreatedOn(RasqDateFormat.yearMonth(c.createdAt!))),
+            if (refreshed != null) _Meta(Icons.update, l10n.collectionsUpdatedAgo(_ago(refreshed))),
+          ]),
+          if (status != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(status, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant))),
+        ]),
+      ),
+    ]);
+  }
+}
+
+class _Meta extends StatelessWidget {
+  const _Meta(this.icon, this.text);
+  final IconData icon;
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 14, color: c), const SizedBox(width: 3), Text(text, style: RasqTypography.bodySmall.copyWith(color: c))]);
   }
 }
 

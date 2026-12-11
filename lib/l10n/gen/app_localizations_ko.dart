@@ -2220,6 +2220,23 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String collectionsCreatedOn(String date) {
+    return '$date 생성';
+  }
+
+  @override
+  String get collectionsMenuChangeIcon => '아이콘 변경';
+
+  @override
+  String get collectionsMenuRemoveIcon => '아이콘 삭제';
+
+  @override
+  String get collectionsMenuChangeBanner => '배너 변경';
+
+  @override
+  String get collectionsMenuRemoveBanner => '배너 삭제';
+
+  @override
   String get communityTagTitle => 'コミュニティのハッシュタグ';
 
   @override
@@ -13119,6 +13136,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profilePageMenuLinkCopied => '링크를 복사했습니다';
+
+  @override
+  String get profilePageReload => '새로고침';
+
+  @override
+  String get profilePageFollow => '팔로우';
+
+  @override
+  String get profilePageFollowing => '팔로잉';
+
+  @override
+  String profilePageFollowFailed(String message) {
+    return '팔로우를 변경하지 못했습니다: $message';
+  }
+
+  @override
+  String profilePageMenuServerInfoOf(String server) {
+    return '서버 정보 ($server)';
+  }
 
   @override
   String get profilePostLoginToUse => 'RASQ 계정에 로그인하면 사용할 수 있습니다';

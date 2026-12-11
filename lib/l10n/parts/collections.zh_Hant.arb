@@ -83,5 +83,10 @@
   "collectionsAddToListSubtitlePrivate": "{count, plural, other{{count} 人}} · 不公開",
   "collectionsCreateNewList": "建立新清單",
   "collectionsAddedTo": "已新增至「{name}」",
-  "collectionsAlreadyIn": "已在「{name}」中"
+  "collectionsAlreadyIn": "已在「{name}」中",
+  "collectionsCreatedOn": "建立於 {date}",
+  "collectionsMenuChangeIcon": "變更圖示",
+  "collectionsMenuRemoveIcon": "移除圖示",
+  "collectionsMenuChangeBanner": "變更橫幅",
+  "collectionsMenuRemoveBanner": "移除橫幅"
 }

@@ -94,5 +94,10 @@
   "profilePageMenuSendLink": "Send link",
   "profilePageMenuSendDm": "Send by DM",
   "profilePageMenuSendCompose": "Put in a post",
-  "profilePageMenuLinkCopied": "Link copied"
+  "profilePageMenuLinkCopied": "Link copied",
+  "profilePageReload": "Reload",
+  "profilePageFollow": "Follow",
+  "profilePageFollowing": "Following",
+  "profilePageFollowFailed": "Couldn't change the follow: {message}",
+  "profilePageMenuServerInfoOf": "Server info ({server})"
 }

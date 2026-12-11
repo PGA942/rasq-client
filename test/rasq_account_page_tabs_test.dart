@@ -144,7 +144,8 @@ void main() {
       for (var i = 0; find.byKey(ValueKey('dropdown.rasqPage.menu.$i')).evaluate().isNotEmpty; i++)
         tester.widget<Text>(find.descendant(of: find.byKey(ValueKey('dropdown.rasqPage.menu.$i')), matching: find.byType(Text)).first).data,
     ];
-    expect(labels, ['リンクを送る', 'リストに追加', '他のアプリで共有', 'サーバー情報', 'ミュート', 'ブロック', '報告']);
+    // リンクの送り方は入れ子にせず 1 段に (D-897)。
+    expect(labels, ['リンクをコピー', 'DM で送る', '投稿に貼る', 'Webブラウザで開く', 'リストに追加', '他のアプリで共有', 'サーバー情報', 'ミュート', 'ブロック', '報告']);
     await tester.tap(find.text('リストに追加'));
     await tester.pumpAndSettle();
     // その人をそのサーバーで引いてから、SNS のリストを選ぶ。

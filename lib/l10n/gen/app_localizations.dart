@@ -3595,6 +3595,36 @@ abstract class AppLocalizations {
   /// **'すでに「{name}」に入っています'**
   String collectionsAlreadyIn(String name);
 
+  /// RASQ リスト / クリップの見出しの、作った年月(D-900)。date は年月
+  ///
+  /// In ja, this message translates to:
+  /// **'作成 {date}'**
+  String collectionsCreatedOn(String date);
+
+  /// RASQ リスト / クリップの … のメニュー(作った人だけ): 見出しのアイコンを選び直す(D-900)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンを変更'**
+  String get collectionsMenuChangeIcon;
+
+  /// RASQ リスト / クリップの … のメニュー: 見出しのアイコンを外す(D-900)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコンを外す'**
+  String get collectionsMenuRemoveIcon;
+
+  /// RASQ リスト / クリップの … のメニュー(作った人だけ): 見出しのバナーを選び直す(D-900)
+  ///
+  /// In ja, this message translates to:
+  /// **'バナーを変更'**
+  String get collectionsMenuChangeBanner;
+
+  /// RASQ リスト / クリップの … のメニュー: 見出しのバナーを外す(D-900)
+  ///
+  /// In ja, this message translates to:
+  /// **'バナーを外す'**
+  String get collectionsMenuRemoveBanner;
+
   /// 設定 → アプリの外観の行と画面の見出し(機能が有効なときだけ)
   ///
   /// In ja, this message translates to:
@@ -21943,6 +21973,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'リンクをコピーしました'**
   String get profilePageMenuLinkCopied;
+
+  /// RASQ アカウントページの上の再読み込みのボタンの説明(D-899)
+  ///
+  /// In ja, this message translates to:
+  /// **'再読み込み'**
+  String get profilePageReload;
+
+  /// RASQ アカウントページのフォローのボタン(RASQ アカウント同士のフォロー、D-896)
+  ///
+  /// In ja, this message translates to:
+  /// **'フォロー'**
+  String get profilePageFollow;
+
+  /// RASQ アカウントページのフォローのボタン: フォローしているとき(押すと外す)
+  ///
+  /// In ja, this message translates to:
+  /// **'フォロー中'**
+  String get profilePageFollowing;
+
+  /// フォロー / 解除に失敗したときの知らせ。message はサーバーの誤りの文
+  ///
+  /// In ja, this message translates to:
+  /// **'フォローを変えられませんでした: {message}'**
+  String profilePageFollowFailed(String message);
+
+  /// RASQ アカウントページの … のメニュー: つないでいる SNS アカウントがいくつかあるとき、サーバーごとのサーバー情報(D-897)。server はサーバーのホスト名
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバー情報({server})'**
+  String profilePageMenuServerInfoOf(String server);
 
   /// No description provided for @profilePostLoginToUse.
   ///

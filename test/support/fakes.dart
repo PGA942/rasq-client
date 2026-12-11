@@ -376,14 +376,25 @@ class FakeSnsSession extends SnsSessionBase {
   Future<ActionResult> performAction(String actionId, String postId, {Map<String, Object?> args = const {}}) async {
     performed.add('$actionId:$postId:${args['undo']}');
     if (actionId == reactionActionId && args['undo'] != true) reactionsSent.add(args['reaction'] as String?);
+    ReactionSnapshot? now;
     if (actionId == reactionActionId && localEmojis != null) {
       final i = _posts.indexWhere((p) => p.id == postId);
       if (i >= 0) {
         final p = _posts[i];
-        _posts[i] = Post(id: p.id, account: p.account, author: p.author, createdAt: p.createdAt, body: p.body, reactions: p.reactions, reactionEmojis: p.reactionEmojis, myReaction: args['undo'] == true ? null : args['reaction'] as String?, reactionAcceptance: p.reactionAcceptance);
+        final undo = args['undo'] == true;
+        final next = undo ? null : args['reaction'] as String?;
+        // サーバーと同じく、1 人 1 つ: 前のリアクションを 1 減らして、新しいのを 1 足す (D-898)。
+        final counts = {...p.reactions};
+        if (p.myReaction case final old? when counts.containsKey(old)) {
+          counts[old] = counts[old]! - 1;
+          if (counts[old]! <= 0) counts.remove(old);
+        }
+        if (next != null) counts[next] = (counts[next] ?? 0) + 1;
+        _posts[i] = Post(id: p.id, account: p.account, author: p.author, createdAt: p.createdAt, body: p.body, reactions: counts, reactionEmojis: p.reactionEmojis, myReaction: next, reactionAcceptance: p.reactionAcceptance);
+        if (undo || next != null) now = ReactionSnapshot(reactions: counts, emojis: p.reactionEmojis, mine: next);
       }
     }
-    return ActionResult(done: args['undo'] != true, count: 1);
+    return ActionResult(done: args['undo'] != true, count: 1, reactions: now);
   }
   /// 通知 2 件(未読 1 / 既読 1)を固定で返す (D-223: RAi の notifications.list)。
   @override

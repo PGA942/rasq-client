@@ -1,8 +1,9 @@
+import 'package:rasq_models/rasq_models.dart' show ReactionSnapshot;
 import 'package:riverpod/riverpod.dart';
 
 /// State of one action button on one post, as returned by the SNS plugin.
 class ActionState {
-  const ActionState({this.done = false, this.count, this.enabled = true, this.iconUrl, this.iconText});
+  const ActionState({this.done = false, this.count, this.enabled = true, this.iconUrl, this.iconText, this.reactions});
   final bool done;
 
   /// `null` when the plugin does not return counts for this action.
@@ -15,13 +16,16 @@ class ActionState {
   /// Unicode 絵文字などのテキストアイコン(リアクション済み表示、D-040)。
   final String? iconText;
 
-  ActionState copyWith({bool? done, int? count, bool? enabled, Uri? iconUrl, String? iconText}) =>
-      ActionState(done: done ?? this.done, count: count ?? this.count, enabled: enabled ?? this.enabled, iconUrl: iconUrl ?? this.iconUrl, iconText: iconText ?? this.iconText);
+  /// リアクションのアクションの後に読み直した、投稿のリアクションの今の状態 (D-898)。null = 投稿のものを使う。
+  final ReactionSnapshot? reactions;
+
+  ActionState copyWith({bool? done, int? count, bool? enabled, Uri? iconUrl, String? iconText, ReactionSnapshot? reactions}) =>
+      ActionState(done: done ?? this.done, count: count ?? this.count, enabled: enabled ?? this.enabled, iconUrl: iconUrl ?? this.iconUrl, iconText: iconText ?? this.iconText, reactions: reactions ?? this.reactions);
 
   @override
-  bool operator ==(Object other) => other is ActionState && other.done == done && other.count == count && other.enabled == enabled && other.iconUrl == iconUrl && other.iconText == iconText;
+  bool operator ==(Object other) => other is ActionState && other.done == done && other.count == count && other.enabled == enabled && other.iconUrl == iconUrl && other.iconText == iconText && other.reactions == reactions;
   @override
-  int get hashCode => Object.hash(done, count, enabled, iconUrl, iconText);
+  int get hashCode => Object.hash(done, count, enabled, iconUrl, iconText, reactions);
 }
 
 /// Key: `${postKey}#${actionId}` where postKey = `accountKey:postId`.

@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:rasq_models/rasq_models.dart' show ReactionSnapshot;
 
 /// FOW confirm modes (原典: UI_status「confirmMode」+ 何をやる.md Stickオプション).
 enum ConfirmMode { immediate, confirm, saveDiscard, stick }
@@ -152,11 +153,15 @@ class ActionIcon {
 /// Result of performing / reading an action — feeds `ActionStateStore` directly.
 @immutable
 class ActionResult {
-  const ActionResult({required this.done, this.count, this.message, this.icon});
+  const ActionResult({required this.done, this.count, this.message, this.icon, this.reactions});
   final bool done;
   final int? count;
   final String? message;
 
   /// Per-post icon (e.g. predicted reaction emoji). See [ActionDescriptor.iconPerPost].
   final ActionIcon? icon;
+
+  /// リアクションのアクションの後の、サーバーの今のリアクション (D-898)。返せば、ホストは投稿のチップをこれで描き直す
+  /// (付け直した後も、取得したときのリアクションが残らない)。null = 返さない(投稿のものを使う)。
+  final ReactionSnapshot? reactions;
 }
