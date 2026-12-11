@@ -1,0 +1,19 @@
+{
+  "@@locale": "ko",
+  "avatarFrameLabel": "프레임",
+  "avatarFrameNone": "아이콘 프레임 없음",
+  "avatarFrameSome": "{count, plural, other{아이콘 프레임 {count}개}}",
+  "avatarFrameChange": "선택",
+  "avatarFrameTitle": "아이콘 프레임",
+  "avatarFrameCancel": "취소",
+  "avatarFrameSave": "결정",
+  "avatarFrameLoadFailed": "프레임을 불러오지 못했습니다: {error}",
+  "avatarFrameEmpty": "이 서버에는 선택할 수 있는 프레임이 없습니다",
+  "avatarFrameAdjust": "위치와 방향",
+  "avatarFrameAngle": "회전",
+  "avatarFrameOffsetX": "가로",
+  "avatarFrameOffsetY": "세로",
+  "avatarFrameFlip": "좌우 반전",
+  "avatarFrameRemove": "프레임 제거",
+  "avatarFrameCount": "{count} / {max}개 (눌러서 선택, 다시 눌러 조정 / 제거)"
+}

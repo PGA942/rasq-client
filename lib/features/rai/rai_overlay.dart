@@ -185,6 +185,10 @@ class _RaiBarHostState extends ConsumerState<_RaiBarHost> {
         onFeedback: (anchor) => showRaiFeedback(ref, anchor: anchor),
         onAskMore: n.cancelInstruction,
         onSuggest: n.suggest,
+        // 案内の候補 (D-890): 入力欄の下。押すと案内、長押しでプレビューと説明。
+        onCandidates: n.candidates,
+        onCandidate: (op) => unawaited(n.runInstruction(op.id)),
+        onCandidateDetails: (op, _) => unawaited(showRaiCandidateDetails(ref, context, op)),
         onPredict: n.predict,
         onDragUpdate: (d) => setState(() => _drag += d),
         onDragEnd: () => _onDragEnd(context, slots, top, bottom),

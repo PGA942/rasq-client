@@ -1,0 +1,19 @@
+{
+  "@@locale": "zh",
+  "avatarFrameLabel": "头像框",
+  "avatarFrameNone": "无头像框",
+  "avatarFrameSome": "{count, plural, other{{count} 个头像框}}",
+  "avatarFrameChange": "选择",
+  "avatarFrameTitle": "头像框",
+  "avatarFrameCancel": "取消",
+  "avatarFrameSave": "确定",
+  "avatarFrameLoadFailed": "无法加载头像框:{error}",
+  "avatarFrameEmpty": "此服务器没有可选的头像框",
+  "avatarFrameAdjust": "位置与角度",
+  "avatarFrameAngle": "旋转",
+  "avatarFrameOffsetX": "水平",
+  "avatarFrameOffsetY": "垂直",
+  "avatarFrameFlip": "水平翻转",
+  "avatarFrameRemove": "移除头像框",
+  "avatarFrameCount": "{count} / {max} 个(点按选择,再次点按调整 / 移除)"
+}

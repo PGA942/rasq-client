@@ -15,6 +15,8 @@ import '../../l10n/l10n.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../backend/rasq_account_page_api.dart';
+import '../compose/poll_media/poll_media_io.dart';
+import '../home/poll_media_view.dart';
 import '../home/action_bar_config.dart';
 import '../home/action_bundle_fow.dart';
 import 'fow_avoid.dart';
@@ -1035,6 +1037,8 @@ class _ViewerPanelState extends ConsumerState<_ViewerPanel> {
     ref.watch(mediaRevealProvider.select((s) => s[post.key]));
     _syncCollapsedStop(context);
     final controls = m != null && (m.type == MediaType.video || isAudioMedia(m)) && widget.isOpen(i);
+    // 選択肢のメディアの投票 (D-888): 選択肢を上のブロック(折りたたみの段の実測に入る)に出し、投稿の中の投票は出さない。
+    final ballot = post.poll != null && watchPollMediaAssignment(ref, post).isNotEmpty;
     // 折りたたみの段の実測前 / 過渡期に上のブロックが枠より高くてもはみ出さない(スクロールに逃がす)。
     return ListView(key: viewerPanelKey, padding: EdgeInsets.zero, children: [
       // 投稿のインライン表示(添付はビューワー本体にあるので出さない)。バーは投稿の上 = FOW の上辺 (D-569)。
@@ -1045,10 +1049,16 @@ class _ViewerPanelState extends ConsumerState<_ViewerPanel> {
         onAction: (a, {args = const {}}) => notifier.perform(post, a, args: args),
         onTap: () => context.pushPost(post),
         hideMedia: true,
+        hidePoll: ballot,
         actionBarAbove: (bar) => ViewerActionPanelTop(
           key: _topKey,
           actionBar: bar == null ? null : KeyedSubtree(key: viewerPanelBarKey, child: bar),
-          controls: controls ? VideoControls(session: widget.sessionOf(i)) : null,
+          controls: controls || ballot
+              ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (controls) VideoControls(session: widget.sessionOf(i)),
+                  if (ballot) PollMediaBallot(post: post, currentMedia: slide.media),
+                ])
+              : null,
         ),
       ),
     ]);

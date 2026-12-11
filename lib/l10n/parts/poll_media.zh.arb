@@ -1,0 +1,12 @@
+{
+  "@@locale": "zh",
+  "pollMediaAddTooltip": "为此选项添加媒体",
+  "pollMediaPickImage": "图片",
+  "pollMediaPickVideo": "视频",
+  "pollMediaPickFile": "文件",
+  "pollMediaReplace": "替换",
+  "pollMediaRemove": "移除",
+  "pollMediaNeedsText": "请为带有媒体的选项填写文字",
+  "pollMediaThumbSemantics": "选项 {index} 的媒体",
+  "pollMediaVoteSemantics": "投票给“{choice}”"
+}

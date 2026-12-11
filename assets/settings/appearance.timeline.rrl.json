@@ -8,7 +8,10 @@
     "mediaLimitFour": false,
     "defaultIconShape": "circle",
     "defaultMediaArrangement": "auto",
-    "tabHideUntil": "session"
+    "tabHideUntil": "session",
+    "catSpeak": true,
+    "catEars": true,
+    "avatarDecorations": true
   },
   "root": {
     "t": "Column",
@@ -109,6 +112,48 @@
           "title": "@l10n:settingsPagesAppearanceTimelineIconShapeRounded",
           "value": "rounded",
           "group": "$.settings.defaultIconShape"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SectionHeader",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineCatTitle"
+        }
+      },
+      {
+        "t": "SwitchListTile",
+        "k": "catEars",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineCatEarsTitle",
+          "value": "$.settings.catEars",
+          "subtitle": "@l10n:settingsPagesAppearanceTimelineCatEarsSubtitle"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SwitchListTile",
+        "k": "catSpeak",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineCatSpeakTitle",
+          "value": "$.settings.catSpeak",
+          "subtitle": "@l10n:settingsPagesAppearanceTimelineCatSpeakSubtitle"
+        },
+        "on": {
+          "change": "settings.set"
+        }
+      },
+      {
+        "t": "SwitchListTile",
+        "k": "avatarDecorations",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceTimelineAvatarDecorationsTitle",
+          "value": "$.settings.avatarDecorations",
+          "subtitle": "@l10n:settingsPagesAppearanceTimelineAvatarDecorationsSubtitle"
         },
         "on": {
           "change": "settings.set"

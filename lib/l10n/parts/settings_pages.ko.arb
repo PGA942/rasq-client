@@ -329,5 +329,12 @@
   "settingsPagesAppearanceIconsMonoOrange": "주황",
   "settingsPagesAppearanceIconsMonoYellow": "노랑",
   "settingsPagesAppearanceIconsMonoGreen": "초록",
-  "settingsPagesAppearanceIconsMonoGrey": "회색"
+  "settingsPagesAppearanceIconsMonoGrey": "회색",
+  "settingsPagesAppearanceTimelineCatTitle": "Misskey 고양이와 아이콘 프레임",
+  "settingsPagesAppearanceTimelineCatEarsTitle": "고양이 계정 아이콘에 고양이 귀 표시",
+  "settingsPagesAppearanceTimelineCatEarsSubtitle": "Misskey에서 \"고양이로 행동\"을 켠 사람",
+  "settingsPagesAppearanceTimelineCatSpeakTitle": "고양이 계정의 글을 고양이 말투로 표시",
+  "settingsPagesAppearanceTimelineCatSpeakSubtitle": "\"나\"가 \"냐\"가 됩니다(코드·링크·멘션은 그대로)",
+  "settingsPagesAppearanceTimelineAvatarDecorationsTitle": "아이콘 프레임 표시",
+  "settingsPagesAppearanceTimelineAvatarDecorationsSubtitle": "Misskey 아이콘 데코레이션을 아이콘에 겹쳐 표시합니다"
 }

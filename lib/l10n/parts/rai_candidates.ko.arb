@@ -1,0 +1,12 @@
+{
+  "@@locale": "ko",
+  "raiCandidatesSemantics": "안내 후보 (길게 눌러 자세히)",
+  "raiCandidatesStart": "안내 시작",
+  "raiCandidatesClose": "닫기",
+  "raiCandidatesPreview": "미리보기",
+  "raiCandidatesDescription": "설명",
+  "raiCandidatesSteps": "{count, plural, other{{count}단계}}",
+  "raiCandidatesScreen": "여는 화면: {route}",
+  "raiCandidatesPoints": "가리키는 부품: {label}",
+  "raiCandidatesTags": "관련 단어"
+}

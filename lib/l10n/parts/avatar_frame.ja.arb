@@ -1,0 +1,85 @@
+{
+  "@@locale": "ja",
+  "avatarFrameLabel": "フレーム",
+  "@avatarFrameLabel": {
+    "description": "プロフィール編集の欄の名前(アイコンフレーム)"
+  },
+  "avatarFrameNone": "アイコンフレームなし",
+  "@avatarFrameNone": {
+    "description": "フレームが無いとき"
+  },
+  "avatarFrameSome": "{count, plural, other{アイコンフレーム {count} つ}}",
+  "@avatarFrameSome": {
+    "description": "付けているフレームの数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "avatarFrameChange": "選ぶ",
+  "@avatarFrameChange": {
+    "description": "フレームを選ぶ FOW を開くボタン"
+  },
+  "avatarFrameTitle": "アイコンフレーム",
+  "@avatarFrameTitle": {
+    "description": "FOW の見出し"
+  },
+  "avatarFrameCancel": "キャンセル",
+  "@avatarFrameCancel": {
+    "description": "FOW のキャンセル"
+  },
+  "avatarFrameSave": "決定",
+  "@avatarFrameSave": {
+    "description": "FOW の決定(サーバーへ送る)"
+  },
+  "avatarFrameLoadFailed": "フレームを読み込めませんでした: {error}",
+  "@avatarFrameLoadFailed": {
+    "description": "一覧の読み込みの失敗",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarFrameEmpty": "このサーバーには選べるフレームがありません",
+  "@avatarFrameEmpty": {
+    "description": "一覧が空"
+  },
+  "avatarFrameAdjust": "位置と向き",
+  "@avatarFrameAdjust": {
+    "description": "調整の見出し"
+  },
+  "avatarFrameAngle": "回転",
+  "@avatarFrameAngle": {
+    "description": "スライダー"
+  },
+  "avatarFrameOffsetX": "横",
+  "@avatarFrameOffsetX": {
+    "description": "スライダー(横のずれ)"
+  },
+  "avatarFrameOffsetY": "縦",
+  "@avatarFrameOffsetY": {
+    "description": "スライダー(縦のずれ)"
+  },
+  "avatarFrameFlip": "左右を反転",
+  "@avatarFrameFlip": {
+    "description": "スイッチ"
+  },
+  "avatarFrameRemove": "フレームを外す",
+  "@avatarFrameRemove": {
+    "description": "ボタン"
+  },
+  "avatarFrameCount": "{count} / {max} 個(押すと選ぶ・もう一度押すと位置を直す / 外す)",
+  "@avatarFrameCount": {
+    "description": "選んだフレームの数と上限",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
+}

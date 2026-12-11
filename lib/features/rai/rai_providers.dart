@@ -48,6 +48,9 @@ const raiHeldCallsPrefix = 'fn:';
 /// ([RaiReferenceIndex.threshold] 0.42)より低く、まったく関係の無いものは添えない。
 const raiInstructionNearThreshold = 0.3;
 
+/// 入力欄の下の候補 (D-890) に出す近さ(案内を始める [RaiReferenceIndex.matchInstruction] の 0.45 より少し緩く)。
+const raiCandidateThreshold = 0.4;
+
 @immutable
 class RaiState {
   const RaiState({
@@ -771,6 +774,27 @@ class RaiController extends Notifier<RaiState> {
       if (next != null) return next.index;
     }
     return state.history.firstOrNull;
+  }
+
+  /// 入力欄の下に並べる案内(インストラクション)の候補 (D-890)。打った語にキーワードで近い順([keywordScore])、空なら
+  /// 直前の操作の続き(分岐)だけ。索引がまだ無ければ空。
+  List<RaiOperation> candidates(String typed, {int max = 5}) {
+    final index = ref.read(raiReferenceProvider).value;
+    if (index == null) return const [];
+    final q = typed.trim();
+    final last = state.lastOperation;
+    if (q.isEmpty) {
+      return last == null ? const [] : index.operations.where((o) => o.base == last).take(max).toList();
+    }
+    final scored = <(RaiOperation, double)>[];
+    for (final o in index.operations) {
+      var s = keywordScore(q, [o.index, ...o.tags]);
+      if (o.index.startsWith(q)) s += 0.3;
+      if (last != null && o.base == last) s += 0.05;
+      if (s >= raiCandidateThreshold) scored.add((o, s));
+    }
+    scored.sort((a, b) => b.$2.compareTo(a.$2));
+    return [for (final (o, _) in scored.take(max)) o];
   }
 
   String? suggest(String typed) {

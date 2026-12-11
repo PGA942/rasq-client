@@ -12,6 +12,7 @@ import '../../app/providers.dart';
 import '../theme/icon_theme/icon_theme_editor_screen.dart' show openIconThemeEditor;
 import 'header_hint/header_hint_reader.dart';
 import 'header_hint/header_hint_target.dart';
+import 'avatar_frame_picker.dart';
 import 'profile_image_flow.dart';
 import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeFetcherProvider;
 import '../../l10n/l10n.dart';
@@ -196,6 +197,71 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     );
   }
 
+  bool? _catOverride;
+  List<AvatarDecoration>? _framesOverride;
+  var _catBusy = false;
+
+  /// Cat のスイッチ(すぐサーバーへ。アカウントの設定の `isCat` と同じ)と、アイコンフレームの欄。
+  List<Widget> _misskeyAvatarSections(UserProfile p) {
+    final l10n = context.l10n;
+    final s = ref.watch(currentSnsSessionProvider);
+    final cat = _catOverride ?? p.summary.isCat;
+    final frames = _framesOverride ?? p.summary.avatarDecorations;
+    return [
+      _Labeled(
+        l10n.catModeLabel,
+        RasqSwitchListTile(
+          key: const ValueKey('profileEdit.cat'),
+          title: l10n.catModeSwitchTitle,
+          subtitle: l10n.catModeSwitchSubtitle,
+          value: cat,
+          onChanged: s == null || _catBusy || _busy
+              ? null
+              : (v) async {
+                  setState(() {
+                    _catBusy = true;
+                    _catOverride = v;
+                  });
+                  try {
+                    await s.settingsWrite('account', 'isCat', v);
+                  } catch (e) {
+                    if (mounted) setState(() => _catOverride = !v);
+                    if (mounted) setState(() => _error = appL10n.profileEditErrorFailed('$e'));
+                  } finally {
+                    if (mounted) setState(() => _catBusy = false);
+                  }
+                },
+        ),
+      ),
+      _Labeled(
+        l10n.avatarFrameLabel,
+        Row(children: [
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: RasqAvatar(key: const ValueKey('profileEdit.frame.preview'), imageUrl: p.summary.avatarUrl, size: 40, fallbackLabel: p.summary.displayName, catEars: cat, decorations: frames),
+          ),
+          const SizedBox(width: RasqSpacing.sm),
+          Expanded(child: Text(frames.isEmpty ? l10n.avatarFrameNone : l10n.avatarFrameSome(frames.length), style: RasqTypography.bodySmall)),
+          TextButton(
+            key: const ValueKey('profileEdit.frame.change'),
+            onPressed: s == null || _busy
+                ? null
+                : () async {
+                    try {
+                      final me = UserSummary(id: p.summary.id, account: p.summary.account, displayName: p.summary.displayName, avatarUrl: p.summary.avatarUrl, isCat: cat, avatarDecorations: frames);
+                      final next = await showAvatarFramePicker(ref, me: me, session: s);
+                      if (next != null && mounted) setState(() => _framesOverride = next);
+                    } catch (e) {
+                      if (mounted) setState(() => _error = appL10n.profileEditErrorFailed('$e'));
+                    }
+                  },
+            child: Text(l10n.avatarFrameChange),
+          ),
+        ]),
+      ),
+    ];
+  }
+
   Future<void> _save() async {
     final s = ref.read(currentSnsSessionProvider);
     if (s == null) return;
@@ -267,7 +333,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             keyPrefix: 'profileEdit',
             avatar: _avatar != null
                 ? ClipOval(child: Image.memory(_avatar!.bytes, width: ProfileEditAvatarRow.avatarSize, height: ProfileEditAvatarRow.avatarSize, fit: BoxFit.cover))
-                : RasqAvatar(imageUrl: p.summary.avatarUrl, size: ProfileEditAvatarRow.avatarSize, fallbackLabel: p.summary.displayName),
+                : RasqUserAvatar(user: p.summary, size: ProfileEditAvatarRow.avatarSize),
             onChange: () => _change(false),
             onEmbedTheme: () => _embedTheme(p.summary.avatarUrl),
           ),
@@ -291,6 +357,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 ]),
           ),
           _headerHintSection(p, me.account.key),
+          // Misskey の Cat (D-891) とアイコンフレーム (D-892)。
+          if (me.account.kind == SnsKind.misskey) ..._misskeyAvatarSections(p),
           _Labeled(l10n.profileEditBioLabel, RasqInput(controller: _bio, maxLines: 5, hintText: l10n.profileEditBioLabel)),
           if (!plain) _Labeled(l10n.profileEditLocationLabel, RasqInput(key: const ValueKey('profileEdit.location'), controller: _location, hintText: l10n.profileEditLocationLabel)),
           if (!plain) _Labeled(

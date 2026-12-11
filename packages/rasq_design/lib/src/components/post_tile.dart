@@ -200,7 +200,7 @@ class RasqPostTile extends StatelessWidget {
         ),
     ]);
 
-    Widget avatarWidget = avatar ?? RasqAvatar(imageUrl: author.avatarUrl, size: avatarSize, presence: author.presence, fallbackLabel: author.displayName, onTap: onAuthorTap, rounded: avatarRounded);
+    Widget avatarWidget = avatar ?? RasqUserAvatar(user: author, size: avatarSize, onTap: onAuthorTap, rounded: avatarRounded);
     if (onAuthorLongPress != null) {
       final inner = avatarWidget;
       avatarWidget = Builder(

@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "avatarFrameLabel": "Frame",
+  "avatarFrameNone": "No avatar frame",
+  "avatarFrameSome": "{count, plural, one{1 avatar frame} other{{count} avatar frames}}",
+  "avatarFrameChange": "Choose",
+  "avatarFrameTitle": "Avatar frame",
+  "avatarFrameCancel": "Cancel",
+  "avatarFrameSave": "Save",
+  "avatarFrameLoadFailed": "Could not load frames: {error}",
+  "avatarFrameEmpty": "This server has no frames to choose from",
+  "avatarFrameAdjust": "Position and angle",
+  "avatarFrameAngle": "Rotate",
+  "avatarFrameOffsetX": "Horizontal",
+  "avatarFrameOffsetY": "Vertical",
+  "avatarFrameFlip": "Flip horizontally",
+  "avatarFrameRemove": "Remove frame",
+  "avatarFrameCount": "{count} / {max} (tap to add, tap again to adjust or remove)"
+}

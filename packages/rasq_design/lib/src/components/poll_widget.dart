@@ -27,7 +27,10 @@ import '../l10n/design_l10n.dart';
 /// whether the viewer is peeking); the vote itself goes out through [onVote]
 /// and comes back as a new [Poll] from the Store.
 class RasqPollWidget extends StatefulWidget {
-  const RasqPollWidget({super.key, required this.poll, this.onVote, this.busy = false, this.allowPeek = true, this.now});
+  const RasqPollWidget({super.key, required this.poll, this.onVote, this.busy = false, this.allowPeek = true, this.now, this.optionDecorator});
+
+  /// 選択肢の行を包む([index], 行 → 包んだもの)。選択肢のメディアの小さな正方形を横に並べる (D-888) など。
+  final Widget Function(int index, Widget row)? optionDecorator;
 
   final Poll poll;
 
@@ -119,7 +122,7 @@ class _RasqPollWidgetState extends State<RasqPollWidget> {
         for (var i = 0; i < poll.options.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: results
+            child: (widget.optionDecorator ?? _plain)(i, results
                 ? _ResultRow(option: poll.options[i], total: poll.totalVotes, chosen: poll.votedIndices.contains(i), countsHidden: poll.countsHidden)
                 : _OptionRow(
                     option: poll.options[i],
@@ -127,7 +130,7 @@ class _RasqPollWidgetState extends State<RasqPollWidget> {
                     selected: _pending.contains(i),
                     enabled: onVote != null && !widget.busy,
                     onTap: onVote == null ? null : () => _choose(i, onVote),
-                  ),
+                  )),
           ),
         if (canPeek || (!results && poll.multiple))
           SizedBox(
@@ -177,6 +180,8 @@ class _RasqPollWidgetState extends State<RasqPollWidget> {
       ]),
     );
   }
+
+  static Widget _plain(int _, Widget row) => row;
 
   void _choose(int i, ValueChanged<Set<int>> onVote) {
     if (widget.busy) return;

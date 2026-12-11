@@ -653,5 +653,19 @@
   "settingsPagesAppearanceIconsMonoGreen": "緑",
   "@settingsPagesAppearanceIconsMonoGreen": {"description": "設定のページ「アイコン」: 色の選択肢"},
   "settingsPagesAppearanceIconsMonoGrey": "灰色",
-  "@settingsPagesAppearanceIconsMonoGrey": {"description": "設定のページ「アイコン」: 色の選択肢"}
+  "@settingsPagesAppearanceIconsMonoGrey": {"description": "設定のページ「アイコン」: 色の選択肢"},
+  "settingsPagesAppearanceTimelineCatTitle": "Misskey の Cat とアイコンフレーム",
+  "@settingsPagesAppearanceTimelineCatTitle": {"description": "設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)"},
+  "settingsPagesAppearanceTimelineCatEarsTitle": "Cat の人のアイコンに猫耳を出す",
+  "@settingsPagesAppearanceTimelineCatEarsTitle": {"description": "設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)"},
+  "settingsPagesAppearanceTimelineCatEarsSubtitle": "Misskey で「Cat として振る舞う」にしている人",
+  "@settingsPagesAppearanceTimelineCatEarsSubtitle": {"description": "設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)"},
+  "settingsPagesAppearanceTimelineCatSpeakTitle": "Cat の人の投稿を猫の話し方で出す",
+  "@settingsPagesAppearanceTimelineCatSpeakTitle": {"description": "設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)"},
+  "settingsPagesAppearanceTimelineCatSpeakSubtitle": "「な」が「にゃ」になります(コード・リンク・メンションはそのまま)",
+  "@settingsPagesAppearanceTimelineCatSpeakSubtitle": {"description": "設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)"},
+  "settingsPagesAppearanceTimelineAvatarDecorationsTitle": "アイコンフレームを出す",
+  "@settingsPagesAppearanceTimelineAvatarDecorationsTitle": {"description": "設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)"},
+  "settingsPagesAppearanceTimelineAvatarDecorationsSubtitle": "Misskey のアイコンデコレーションをアイコンに重ねます",
+  "@settingsPagesAppearanceTimelineAvatarDecorationsSubtitle": {"description": "設定のページ「タイムラインの表示」: Cat / アイコンフレームの欄 (D-891 / D-892)"}
 }

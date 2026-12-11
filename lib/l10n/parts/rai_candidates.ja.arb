@@ -1,0 +1,54 @@
+{
+  "@@locale": "ja",
+  "raiCandidatesSemantics": "案内の候補(長押しで詳しく)",
+  "@raiCandidatesSemantics": {
+    "description": "RAi の入力欄の下の候補の列の読み上げ"
+  },
+  "raiCandidatesStart": "案内を始める",
+  "@raiCandidatesStart": {
+    "description": "候補の詳しい FOW の決定ボタン"
+  },
+  "raiCandidatesClose": "閉じる",
+  "@raiCandidatesClose": {
+    "description": "候補の詳しい FOW のキャンセル"
+  },
+  "raiCandidatesPreview": "プレビュー",
+  "@raiCandidatesPreview": {
+    "description": "候補の詳しい FOW の見出し(手順の流れ)"
+  },
+  "raiCandidatesDescription": "説明",
+  "@raiCandidatesDescription": {
+    "description": "候補の詳しい FOW の見出し"
+  },
+  "raiCandidatesSteps": "{count, plural, other{{count} 手順}}",
+  "@raiCandidatesSteps": {
+    "description": "手順の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "raiCandidatesScreen": "開く画面: {route}",
+  "@raiCandidatesScreen": {
+    "description": "手順が開く画面",
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "raiCandidatesPoints": "指す部品: {label}",
+  "@raiCandidatesPoints": {
+    "description": "手順が指差す部品",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "raiCandidatesTags": "関連する語",
+  "@raiCandidatesTags": {
+    "description": "候補の詳しい FOW の見出し"
+  }
+}

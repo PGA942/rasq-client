@@ -2204,6 +2204,41 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     }
   }
 
+  /// 投票の選択肢のメディア (D-888): 「+」につながった FOW で画像 / 動画 / ファイルを選ぶ。
+  Future<PollChoiceMedia?> _pickPollMedia(Rect anchor, {required bool replacing}) async {
+    final from = await ref.read(overlayManagerProvider).showDropdown<PollMediaKind>(id: 'composer.poll.media.source', ownerId: _ownerId, anchor: anchor, dense: true, tetherAnchorChild: Icon(replacing ? Icons.swap_horiz : Icons.add, size: 20), tetherSide: (widget.spec ?? widget.hostSpec)?.attachTop == true ? TetherSide.below : TetherSide.above, items: [
+      RasqDropdownItem(context.l10n.pollMediaPickImage, PollMediaKind.image),
+      RasqDropdownItem(context.l10n.pollMediaPickVideo, PollMediaKind.video),
+      RasqDropdownItem(context.l10n.pollMediaPickFile, PollMediaKind.file),
+    ]);
+    if (from == null || !mounted) return null;
+    try {
+      final f = switch (from) {
+        PollMediaKind.image => await ImagePicker().pickImage(source: ImageSource.gallery),
+        PollMediaKind.video => await ImagePicker().pickVideo(source: ImageSource.gallery),
+        PollMediaKind.file => await ref.read(anyFilePickerProvider)(),
+      };
+      if (!mounted || _busy || f == null) return null;
+      final bytes = await f.readAsBytes();
+      if (!mounted || bytes.isEmpty) return null;
+      final name = f.name.isEmpty ? (from == PollMediaKind.video ? 'video.mp4' : 'file') : f.name;
+      // ファイルから選んでも画像なら画像として(印を画素に書ける)。
+      final lower = name.toLowerCase();
+      final isImage = from == PollMediaKind.image || (f.mimeType?.startsWith('image/') ?? false) || const ['.png', '.jpg', '.jpeg', '.webp', '.bmp'].any(lower.endsWith);
+      final kind = isImage ? PollMediaKind.image : (from == PollMediaKind.video || (mediaMimeFor(name, reported: f.mimeType)?.startsWith('video/') ?? false) ? PollMediaKind.video : PollMediaKind.file);
+      return PollChoiceMedia(source: bytes, name: name, kind: kind, mimeType: f.mimeType ?? mediaMimeFor(name) ?? (isImage ? 'image/jpeg' : 'application/octet-stream'));
+    } catch (e) {
+      if (mounted) setState(() => _error = appL10n.composePickMediaFailed('$e'));
+      return null;
+    }
+  }
+
+  /// 付けたメディアのタップ (D-888): 差し替える / 外す。
+  Future<PollMediaAction?> _pollMediaMenu(Rect anchor) => ref.read(overlayManagerProvider).showDropdown<PollMediaAction>(id: 'composer.poll.media.menu', ownerId: _ownerId, anchor: anchor, dense: true, tetherAnchorChild: const Icon(Icons.image_outlined, size: 20), tetherSide: (widget.spec ?? widget.hostSpec)?.attachTop == true ? TetherSide.below : TetherSide.above, items: [
+        RasqDropdownItem(context.l10n.pollMediaReplace, PollMediaAction.replace),
+        RasqDropdownItem(context.l10n.pollMediaRemove, PollMediaAction.remove, destructive: true),
+      ]);
+
   /// 動画 (D-174 → D-250): ライブラリから動画 1 本、またはファイルから動画 / **音声** 1 本。
   /// 音声はそのまま添付になる(加工を開くと Visualizer の動画へ変換される)。
   Future<void> _pickVideo(Rect anchor) async {
@@ -2272,7 +2307,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     if (_busy || (_session == null && !_rasqTarget && !_memo)) return false;
     // 書き出しが終わるまで送らない (D-742)。
     if (_exporting.isNotEmpty) return false;
-    if (_files.length > _maxFiles) return false;
+    if (_files.length + (_poll?.mediaCount ?? 0) > _maxFiles) return false;
     final hasText = _text.text.trim().isNotEmpty;
     final hasMedia = _files.isNotEmpty;
     final pollOk = _poll == null || _poll!.isValid;
@@ -2293,7 +2328,11 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       input: input,
       cwInput: _cwOn ? _cw.text : null,
       poll: poll == null ? null : NewPoll(choices: List.unmodifiable(poll.texts), multiple: poll.multiple, expiresAfter: poll.expiresAfter),
-      files: List.unmodifiable([for (final f in _files) (f, f.sensitive)]),
+      // 選択肢のメディア (D-888) は本文の添付の後ろに(印を書いた画像 / 名前に印を書いた動画・ファイル)。
+      files: List.unmodifiable([
+        for (final f in _files) (f, f.sensitive),
+        for (final (bytes, name, mime) in poll?.attachments() ?? const <(Uint8List, String, String?)>[]) (_Attachment(bytes: bytes, name: name, mimeType: mime), false),
+      ]),
       opts: opts,
       direct: !_isDm && (_directReply || const {'specified', 'direct'}.contains(opts.visibility)),
       fallback: fallback == null ? null : Map.unmodifiable(fallback),
@@ -2328,6 +2367,9 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     final api = ref.read(rasqAccountPageApiProvider);
     final me = ref.read(orgateAccountProvider).value;
     if (api == null || me == null) return setState(() => _error = appL10n.composeRasqNotLoggedIn);
+    // 選択肢のメディアの印を、送るときの番号で書き直す (D-888)。
+    await _poll?.prepareMedia();
+    if (!mounted) return;
     // 送る内容を確定する (#19): 判定するのも送るのもこの値(判定の待ちのあいだの書き換えは送らない)。
     final plan = _freezePlan();
     final files = plan.files;
@@ -2546,6 +2588,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     }
     // 送る内容を確定する (セキュリティ確認 2026-10-21 の #19): ここから先は入力欄 / 注釈 / 投票 / 公開範囲 / 添付を読まない。
     // 判定するのも送るのもこの値(アップロード / 検閲の待ちのあいだに書き換えても、判定し直していないものは送らない)。
+    await _poll?.prepareMedia();
+    if (!mounted) return;
     final plan = _freezePlan(primaryLabel: primaryLabel, fallback: fb, linked: multiPlan, regexRules: regexRules);
     final attachmentLimit = _isDm ? 1 : _attachmentLimit(
       session,
@@ -2927,7 +2971,17 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                   },
                 ),
               ),
-            if (_poll != null) PollEditor(draft: _poll!, maxChoices: _rasqTarget ? rasqPostMaxPollChoices : 10, onRemove: () => setState(() => _poll = null)),
+            if (_poll != null)
+              PollEditor(
+                draft: _poll!,
+                maxChoices: _rasqTarget ? rasqPostMaxPollChoices : 10,
+                onRemove: () => setState(() => _poll = null),
+                // 選択肢のメディア (D-888)。RASQ の文字だけの返信では付けない。
+                onPickMedia: _rasqTextOnlyReply ? null : _pickPollMedia,
+                onMediaMenu: _pollMediaMenu,
+                canAddMedia: !_busy && _files.length + _poll!.mediaCount < _maxFiles,
+                onChanged: () => setState(() {}),
+              ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: RasqSpacing.sm),

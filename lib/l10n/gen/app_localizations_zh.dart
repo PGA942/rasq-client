@@ -230,6 +230,65 @@ class AppLocalizationsZh extends AppLocalizations {
   String get atmosPromotion => 'プロモーション';
 
   @override
+  String get avatarFrameLabel => '头像框';
+
+  @override
+  String get avatarFrameNone => '无头像框';
+
+  @override
+  String avatarFrameSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个头像框',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get avatarFrameChange => '选择';
+
+  @override
+  String get avatarFrameTitle => '头像框';
+
+  @override
+  String get avatarFrameCancel => '取消';
+
+  @override
+  String get avatarFrameSave => '确定';
+
+  @override
+  String avatarFrameLoadFailed(String error) {
+    return '无法加载头像框:$error';
+  }
+
+  @override
+  String get avatarFrameEmpty => '此服务器没有可选的头像框';
+
+  @override
+  String get avatarFrameAdjust => '位置与角度';
+
+  @override
+  String get avatarFrameAngle => '旋转';
+
+  @override
+  String get avatarFrameOffsetX => '水平';
+
+  @override
+  String get avatarFrameOffsetY => '垂直';
+
+  @override
+  String get avatarFrameFlip => '水平翻转';
+
+  @override
+  String get avatarFrameRemove => '移除头像框';
+
+  @override
+  String avatarFrameCount(int count, int max) {
+    return '$count / $max 个(点按选择,再次点按调整 / 移除)';
+  }
+
+  @override
   String get backendOauthReturnToApp => '在浏览器中允许后，请返回应用（点按浏览器中的「打开 RASQ」即可返回）。';
 
   @override
@@ -510,6 +569,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bugReportCleared => '已清除';
+
+  @override
+  String get catModeLabel => 'Cat';
+
+  @override
+  String get catModeSwitchTitle => '作为猫';
+
+  @override
+  String get catModeSwitchSubtitle => '头像会加上猫耳,帖子以猫的口吻显示。立即保存';
 
   @override
   String get catalogTitle => '组件目录';
@@ -11572,6 +11640,37 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get pollMediaAddTooltip => '为此选项添加媒体';
+
+  @override
+  String get pollMediaPickImage => '图片';
+
+  @override
+  String get pollMediaPickVideo => '视频';
+
+  @override
+  String get pollMediaPickFile => '文件';
+
+  @override
+  String get pollMediaReplace => '替换';
+
+  @override
+  String get pollMediaRemove => '移除';
+
+  @override
+  String get pollMediaNeedsText => '请为带有媒体的选项填写文字';
+
+  @override
+  String pollMediaThumbSemantics(int index) {
+    return '选项 $index 的媒体';
+  }
+
+  @override
+  String pollMediaVoteSemantics(String choice) {
+    return '投票给“$choice”';
+  }
+
+  @override
   String postShareExtUses(String name, String service) {
     return '$name 正在使用 $service。';
   }
@@ -13616,6 +13715,44 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get raiModelsChatgptPending => '暂时无法使用（尚未向提供方申请）';
+
+  @override
+  String get raiCandidatesSemantics => '推荐的指引(长按查看详情)';
+
+  @override
+  String get raiCandidatesStart => '开始指引';
+
+  @override
+  String get raiCandidatesClose => '关闭';
+
+  @override
+  String get raiCandidatesPreview => '预览';
+
+  @override
+  String get raiCandidatesDescription => '说明';
+
+  @override
+  String raiCandidatesSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个步骤',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String raiCandidatesScreen(String route) {
+    return '打开的页面:$route';
+  }
+
+  @override
+  String raiCandidatesPoints(String label) {
+    return '指向:$label';
+  }
+
+  @override
+  String get raiCandidatesTags => '相关词';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {
@@ -17803,6 +17940,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPagesAppearanceIconsMonoGrey => '灰色';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatTitle => 'Misskey 猫模式与头像框';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsTitle => '在猫账号的头像上显示猫耳';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsSubtitle =>
+      '在 Misskey 中开启了“作为猫”的人';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakTitle => '用猫的口吻显示猫账号的帖子';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakSubtitle =>
+      '日文的「な」会变成「にゃ」(代码、链接和提及不变)';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsTitle => '显示头像框';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsSubtitle =>
+      '在头像上叠加 Misskey 的头像装饰';
 
   @override
   String get settingsSearchCdnTitle => '缓存网络设置';
@@ -24808,6 +24969,65 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get appNavMenuAstellSearch => '搜尋熱門 ASTell';
 
   @override
+  String get avatarFrameLabel => '頭像框';
+
+  @override
+  String get avatarFrameNone => '無頭像框';
+
+  @override
+  String avatarFrameSome(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個頭像框',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get avatarFrameChange => '選擇';
+
+  @override
+  String get avatarFrameTitle => '頭像框';
+
+  @override
+  String get avatarFrameCancel => '取消';
+
+  @override
+  String get avatarFrameSave => '確定';
+
+  @override
+  String avatarFrameLoadFailed(String error) {
+    return '無法載入頭像框:$error';
+  }
+
+  @override
+  String get avatarFrameEmpty => '此伺服器沒有可選的頭像框';
+
+  @override
+  String get avatarFrameAdjust => '位置與角度';
+
+  @override
+  String get avatarFrameAngle => '旋轉';
+
+  @override
+  String get avatarFrameOffsetX => '水平';
+
+  @override
+  String get avatarFrameOffsetY => '垂直';
+
+  @override
+  String get avatarFrameFlip => '水平翻轉';
+
+  @override
+  String get avatarFrameRemove => '移除頭像框';
+
+  @override
+  String avatarFrameCount(int count, int max) {
+    return '$count / $max 個(點按選擇,再次點按調整 / 移除)';
+  }
+
+  @override
   String get backendOauthReturnToApp =>
       '在瀏覽器中允許後，請返回 App（點按瀏覽器中的「開啟 RASQ」即可返回）。';
 
@@ -25089,6 +25309,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get bugReportCleared => '已清除';
+
+  @override
+  String get catModeLabel => 'Cat';
+
+  @override
+  String get catModeSwitchTitle => '作為貓';
+
+  @override
+  String get catModeSwitchSubtitle => '頭像會加上貓耳,貼文以貓的口吻顯示。立即儲存';
 
   @override
   String get catalogTitle => '元件目錄';
@@ -34982,6 +35211,37 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get pollMediaAddTooltip => '為此選項附加媒體';
+
+  @override
+  String get pollMediaPickImage => '圖片';
+
+  @override
+  String get pollMediaPickVideo => '影片';
+
+  @override
+  String get pollMediaPickFile => '檔案';
+
+  @override
+  String get pollMediaReplace => '替換';
+
+  @override
+  String get pollMediaRemove => '移除';
+
+  @override
+  String get pollMediaNeedsText => '請為附有媒體的選項填寫文字';
+
+  @override
+  String pollMediaThumbSemantics(int index) {
+    return '選項 $index 的媒體';
+  }
+
+  @override
+  String pollMediaVoteSemantics(String choice) {
+    return '投票給「$choice」';
+  }
+
+  @override
   String postShareExtUses(String name, String service) {
     return '$name 正在使用 $service。';
   }
@@ -37016,6 +37276,44 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get raiModelsChatgptPending => '暫時無法使用（尚未向提供方申請）';
+
+  @override
+  String get raiCandidatesSemantics => '推薦的指引(長按查看詳情)';
+
+  @override
+  String get raiCandidatesStart => '開始指引';
+
+  @override
+  String get raiCandidatesClose => '關閉';
+
+  @override
+  String get raiCandidatesPreview => '預覽';
+
+  @override
+  String get raiCandidatesDescription => '說明';
+
+  @override
+  String raiCandidatesSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個步驟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String raiCandidatesScreen(String route) {
+    return '開啟的頁面:$route';
+  }
+
+  @override
+  String raiCandidatesPoints(String label) {
+    return '指向:$label';
+  }
+
+  @override
+  String get raiCandidatesTags => '相關詞';
 
   @override
   String raiFunctionsSettingMissing(String area, String key, String keys) {
@@ -41170,6 +41468,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPagesAppearanceIconsMonoGrey => '灰色';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatTitle => 'Misskey 貓模式與頭像框';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsTitle => '在貓帳號的頭像上顯示貓耳';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatEarsSubtitle =>
+      '在 Misskey 中開啟了「作為貓」的人';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakTitle => '用貓的口吻顯示貓帳號的貼文';
+
+  @override
+  String get settingsPagesAppearanceTimelineCatSpeakSubtitle =>
+      '日文的「な」會變成「にゃ」(程式碼、連結和提及不變)';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsTitle => '顯示頭像框';
+
+  @override
+  String get settingsPagesAppearanceTimelineAvatarDecorationsSubtitle =>
+      '在頭像上疊加 Misskey 的頭像裝飾';
 
   @override
   String get settingsSearchCdnTitle => '快取網路設定';

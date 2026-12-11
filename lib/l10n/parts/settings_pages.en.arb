@@ -332,5 +332,12 @@
   "settingsPagesAppearanceIconsMonoOrange": "Orange",
   "settingsPagesAppearanceIconsMonoYellow": "Yellow",
   "settingsPagesAppearanceIconsMonoGreen": "Green",
-  "settingsPagesAppearanceIconsMonoGrey": "Grey"
+  "settingsPagesAppearanceIconsMonoGrey": "Grey",
+  "settingsPagesAppearanceTimelineCatTitle": "Misskey cats and avatar frames",
+  "settingsPagesAppearanceTimelineCatEarsTitle": "Show cat ears on cat accounts",
+  "settingsPagesAppearanceTimelineCatEarsSubtitle": "People who set \"This account is a cat\" on Misskey",
+  "settingsPagesAppearanceTimelineCatSpeakTitle": "Show cat speech in cat accounts' posts",
+  "settingsPagesAppearanceTimelineCatSpeakSubtitle": "\"na\" becomes \"nya\" (code, links and mentions stay as they are)",
+  "settingsPagesAppearanceTimelineAvatarDecorationsTitle": "Show avatar frames",
+  "settingsPagesAppearanceTimelineAvatarDecorationsSubtitle": "Draws Misskey avatar decorations over avatars"
 }

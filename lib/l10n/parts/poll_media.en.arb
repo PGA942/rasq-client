@@ -1,0 +1,12 @@
+{
+  "@@locale": "en",
+  "pollMediaAddTooltip": "Attach media to this choice",
+  "pollMediaPickImage": "Image",
+  "pollMediaPickVideo": "Video",
+  "pollMediaPickFile": "File",
+  "pollMediaReplace": "Replace",
+  "pollMediaRemove": "Remove",
+  "pollMediaNeedsText": "Enter text for choices that have media",
+  "pollMediaThumbSemantics": "Media for choice {index}",
+  "pollMediaVoteSemantics": "Vote for \"{choice}\""
+}

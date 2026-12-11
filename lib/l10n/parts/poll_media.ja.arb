@@ -1,0 +1,49 @@
+{
+  "@@locale": "ja",
+  "pollMediaAddTooltip": "この選択肢にメディアを付ける",
+  "@pollMediaAddTooltip": {
+    "description": "投票の選択肢の横の「+」のツールチップ"
+  },
+  "pollMediaPickImage": "画像",
+  "@pollMediaPickImage": {
+    "description": "選択肢のメディアを選ぶ FOW の項目"
+  },
+  "pollMediaPickVideo": "動画",
+  "@pollMediaPickVideo": {
+    "description": "選択肢のメディアを選ぶ FOW の項目"
+  },
+  "pollMediaPickFile": "ファイル",
+  "@pollMediaPickFile": {
+    "description": "選択肢のメディアを選ぶ FOW の項目"
+  },
+  "pollMediaReplace": "差し替える",
+  "@pollMediaReplace": {
+    "description": "付けたメディアを押したときの FOW の項目"
+  },
+  "pollMediaRemove": "外す",
+  "@pollMediaRemove": {
+    "description": "付けたメディアを押したときの FOW の項目"
+  },
+  "pollMediaNeedsText": "メディアを付けた選択肢に文を入れてください",
+  "@pollMediaNeedsText": {
+    "description": "メディアを付けた選択肢が空のときの注意"
+  },
+  "pollMediaThumbSemantics": "選択肢 {index} のメディア",
+  "@pollMediaThumbSemantics": {
+    "description": "付けたメディアの正方形の読み上げ。index は 1 から",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "pollMediaVoteSemantics": "「{choice}」に投票",
+  "@pollMediaVoteSemantics": {
+    "description": "メディアに重ねた投票ボタンの読み上げ。choice は選択肢の文",
+    "placeholders": {
+      "choice": {
+        "type": "String"
+      }
+    }
+  }
+}

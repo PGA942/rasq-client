@@ -11,6 +11,7 @@ import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/features/settings/settings_screen.dart';
 import 'package:rasq_client/features/settings/settings_search.dart';
 import 'package:rasq_client/features/settings/settings_sections.dart' show settingsWords;
+import 'package:rasq_client/l10n/l10n.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
@@ -43,6 +44,18 @@ void main() {
     expect(astellOnly, isNotEmpty);
     expect(astellOnly.every((h) => h.entry.sectionId == 'astell'), isTrue);
     expect(searchSettings(index, '', sections: {'rai'}).map((h) => h.entry.title), ['工程グラフの自動表示', 'RAi に渡すアクション'], reason: '語が無ければ節の行');
+  });
+
+  test('D-889: 完全に含まれていなくても当たる(かなの揺れ・半角カナ・語の順・英語の名前・打ち間違い)', () async {
+    final index = await buildSettingsSearchIndex(fromDisk, alt: appL10nFor(const Locale('en')));
+    expect(searchSettings(index, 'もーしょん').first.entry.title, 'モーションの抑制', reason: 'ひらがな');
+    expect(searchSettings(index, 'ﾓｰｼｮﾝ').first.entry.title, 'モーションの抑制', reason: '半角カナ');
+    expect(searchSettings(index, 'mosyon').map((h) => h.entry.title), contains('モーションの抑制'), reason: 'ローマ字');
+    expect(searchSettings(index, 'ぷらぐいん'), isNotEmpty);
+    expect(searchSettings(index, 'notification').first.entry.title, '通知', reason: 'ほかの言語の名前');
+    expect(searchSettings(index, 'notifcation').first.entry.title, '通知', reason: '打ち間違い');
+    expect(searchSettings(index, 'ぜんぜん関係ないことば'), isEmpty);
+    expect(settingsNormalize('ﾃﾞｰﾀ　ＡＢＣ'), 'でーたabc');
   });
 
   test('D-867: メールの設定(アカウントのセキュリティ)は一覧にあり、「メール」などで当たる', () async {

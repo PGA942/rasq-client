@@ -37,9 +37,14 @@ class RasqMediaGrid extends StatefulWidget {
     this.arrangement = RasqMediaArrangement.auto,
     this.overflowAxis = Axis.horizontal,
     this.maxHeight,
+    this.tileOverlay,
   });
 
   final List<MediaItem> items;
+
+  /// タイルに重ねるもの([items] の番号 → 重ねるもの、null なら無し)。クッションの下 / 「+n」のタイルには重ねない。
+  /// 投票の選択肢のメディアの投票ボタン (D-888) など。
+  final Widget? Function(int index)? tileOverlay;
 
   /// Tap on a revealed tile (index into [items]).
   final ValueChanged<int>? onTapTile;
@@ -94,6 +99,7 @@ class _RasqMediaGridState extends State<RasqMediaGrid> {
           },
           onTap: widget.onTapTile == null ? null : () => widget.onTapTile!(i),
           onPlay: widget.onPlayTile == null ? null : () => widget.onPlayTile!(i),
+          extra: widget.tileOverlay?.call(i),
         );
 
     const gap = SizedBox.square(dimension: RasqSpacing.mediaGap);
@@ -297,8 +303,9 @@ Widget _arranged(RasqMediaArrangement a, List<MediaItem> items, int visible, Wid
 }
 
 class _MediaTile extends StatelessWidget {
-  const _MediaTile({required this.item, required this.revealed, required this.overflow, required this.onReveal, this.onTap, this.onPlay});
+  const _MediaTile({required this.item, required this.revealed, required this.overflow, required this.onReveal, this.onTap, this.onPlay, this.extra});
   final VoidCallback? onPlay;
+  final Widget? extra;
 
   final MediaItem item;
   final bool revealed;
@@ -384,6 +391,7 @@ class _MediaTile extends StatelessWidget {
     if (item.alt != null && item.alt!.isNotEmpty) {
       overlays.add(const Positioned(left: 6, top: 6, child: _Chip('ALT')));
     }
+    if (extra != null && !hidden && overflow == 0) overlays.add(Positioned.fill(child: extra!));
     if (overflow > 0) {
       overlays.add(Positioned.fill(
         child: ColoredBox(

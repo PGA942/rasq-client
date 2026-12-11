@@ -175,6 +175,13 @@ abstract class SnsSession {
   /// remote ページ(source: "remote")の現在値(サーバー側設定)。
   Future<Map<String, Object?>> settingsRead(String area) => throw UnsupportedError('$pluginId does not support settingsRead');
 
+  // --- アイコンフレーム (D-892、Misskey のアイコンデコレーション) ---
+  /// 選べるアイコンフレーム。持たない SNS は [UnsupportedError](ホストは欄を出さない)。
+  Future<List<AvatarDecorationOption>> avatarDecorationOptions() => throw UnsupportedError('$pluginId does not support avatar decorations');
+
+  /// 自分のアイコンフレームを替える(空 = 外す)。戻り値 = 替えたあとの自分のフレーム。
+  Future<List<AvatarDecoration>> setAvatarDecorations(List<AvatarDecoration> decorations) => throw UnsupportedError('$pluginId does not support avatar decorations');
+
   /// remote ページの 1 キー書き込み。戻り値 = 書き込み後の最新値マップ。
   Future<Map<String, Object?>> settingsWrite(String area, String key, Object? value) => throw UnsupportedError('$pluginId does not support settingsWrite');
 
@@ -400,6 +407,10 @@ abstract class SnsSessionBase implements SnsSession {
   Future<Map<String, Object?>> settingsRead(String area) => _unsupported('settingsRead');
   @override
   Future<Map<String, Object?>> settingsWrite(String area, String key, Object? value) => _unsupported('settingsWrite');
+  @override
+  Future<List<AvatarDecorationOption>> avatarDecorationOptions() => _unsupported('avatarDecorationOptions');
+  @override
+  Future<List<AvatarDecoration>> setAvatarDecorations(List<AvatarDecoration> decorations) => _unsupported('setAvatarDecorations');
   @override
   int get maxPostLength => 500;
   @override
