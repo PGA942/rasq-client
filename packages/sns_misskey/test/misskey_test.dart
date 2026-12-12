@@ -285,6 +285,35 @@ void main() {
       expect(r.count, 3);
     });
 
+    test('リアクションの付け直し (D-898): 前のを消して付け、結果にサーバーの今のリアクション(付け直した後のもの)を載せる', () async {
+      final calls = <String>[];
+      final c = client({
+        'notes/reactions/delete': (_) {
+          calls.add('delete');
+          return {};
+        },
+        'notes/reactions/create': (b) {
+          calls.add('create ${b['reaction']}');
+          return {};
+        },
+        'notes/show': (_) => {
+              ...note('n2', myReaction: '🎉'),
+              'reactions': {'👍': 1, '🎉': 2, ':blobcat@.:': 1, ':remote@far.example:': 1},
+              'reactionEmojis': {'remote@far.example': 'https://far.example/emoji/remote.png'},
+            },
+      });
+      final s = MisskeySession(AccountSession(account: viewer, pluginId: MisskeyPlugin.pluginId, token: 'T', createdAt: DateTime(2026)), client: c);
+      final r = await s.performAction('reaction', 'n2', args: {'reaction': '🎉'});
+      expect(calls, ['delete', 'create 🎉']);
+      expect(r.done, isTrue);
+      expect(r.count, 5);
+      expect(r.icon?.text, '🎉');
+      expect(r.reactions?.mine, '🎉');
+      expect(r.reactions?.reactions, {'👍': 1, '🎉': 2, ':blobcat@.:': 1, ':remote@far.example:': 1});
+      expect(r.reactions?.emojis[':blobcat@.:'].toString(), 'https://misskey.test/emoji/blobcat.webp');
+      expect(r.reactions?.emojis[':remote@far.example:'].toString(), 'https://far.example/emoji/remote.png');
+    });
+
     test('プラグイン設定 (D-044): applySettings→TLパラメーター、account は i/i update', () async {
       late Map<String, Object?> seenTl;
       Map<String, Object?>? seenUpdate;

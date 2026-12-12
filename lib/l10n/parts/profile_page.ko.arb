@@ -94,5 +94,10 @@
   "profilePageMenuSendLink": "링크 보내기",
   "profilePageMenuSendDm": "DM으로 보내기",
   "profilePageMenuSendCompose": "게시물에 붙이기",
-  "profilePageMenuLinkCopied": "링크를 복사했습니다"
+  "profilePageMenuLinkCopied": "링크를 복사했습니다",
+  "profilePageReload": "새로고침",
+  "profilePageFollow": "팔로우",
+  "profilePageFollowing": "팔로잉",
+  "profilePageFollowFailed": "팔로우를 변경하지 못했습니다: {message}",
+  "profilePageMenuServerInfoOf": "서버 정보 ({server})"
 }

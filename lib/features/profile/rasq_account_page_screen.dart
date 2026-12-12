@@ -20,6 +20,7 @@ import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
 import '../theme/icon_theme/icon_hint_defaults.dart' show readAvatarRounded, watchAvatarRounded;
 import '../dm/dm_providers.dart' show dmRoomsProvider;
+import '../vc/astell_providers.dart' show astellFollowingProvider;
 import '../post/repost_policy.dart' show RepostVerdict, prohibitsReposting;
 import '../post/share_out.dart' show showExternalProfileShare;
 import '../servers/server_info_tile.dart' show showServerInfoFow;
@@ -110,6 +111,15 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
       ..showSnackBar(SnackBar(content: Text(m)));
   }
 
+  /// 再読み込み (D-899): ページ(プロフィールと投稿)・公開したリスト / クリップ・フォローの状態を取り直す。
+  void _reload() {
+    ref.invalidate(rasqAccountPageProvider(widget.handle));
+    for (final kind in RasqCollectionKind.values) {
+      ref.invalidate(accountRasqCollectionsProvider((handle: widget.handle, kind: kind)));
+    }
+    ref.invalidate(rasqFollowingProvider);
+  }
+
   /// 「RASQ に投稿」= いつものコンポーザーを RASQ 指定で開く (D-275。SNS の投稿と同じ作り方: 注釈 / 公開範囲 / 投票 / 画像)。
   Future<void> _compose(RasqPostList posts) async {
     if (posts.posts.where((p) => p.rebroadedBy == null).length >= posts.limit) return _toast(context.l10n.profilePagePostLimit(posts.limit));
@@ -129,7 +139,9 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
   }
 
   /// 「…」のメニュー (D-878、ユーザー指定 2026-12-10): SNS のユーザーページと同じ並び
-  /// 「リンクを送る / リストに追加 / リノートをミュート / 他のアプリで共有 / RASQ リストに追加 / サーバー情報 / ミュート / ブロック / 報告」。
+  /// 「リンクをコピー / DM で送る / 投稿に貼る / Webブラウザで開く / リストに追加 / リノートをミュート / 他のアプリで共有 / RASQ リストに追加 /
+  /// サーバー情報 / ミュート / ブロック / 報告」。D-897: 前は「リンクを送る」の下に入れ子(2 段目のドロップダウン)だった送り方と、
+  /// SNS アカウントがいくつかあるときのサーバー情報を、1 段に平らに並べる。
   /// RASQ アカウントそのものには SNS の操作が無いので、リスト・ミュートなどは**つないでいる SNS アカウント**に向ける
   /// (見ている人のアカウントで届くものだけ。いくつかあれば、どれにするかを選ぶ)。自分のページでは SNS の操作を出さない。
   /// 固定した投稿の本文(転載禁止の表記を探す、D-894)。
@@ -146,16 +158,25 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
     final registry = ref.read(pluginRegistryProvider);
     bool any(bool Function(SnsSession s) test) => targets.any((t) => test(registry.session(t.session)));
     final servers = [for (final t in profile?.snsAccounts ?? const <RasqSnsTile>[]) if (t.kind != SnsKind.bluesky.name) t];
+    final rooms = url == null ? const <DmRoom>[] : (ref.read(dmRoomsProvider).value ?? const <DmRoom>[]);
     final choice = await _manager.showDropdown<String>(
       id: 'rasqPage.menu',
       anchor: rect,
       items: [
-        if (url != null) RasqDropdownItem(l.profilePageMenuSendLink, 'send'),
+        if (url != null) ...[
+          RasqDropdownItem(l.usersMenuCopyLink, 'copy'),
+          if (rooms.isNotEmpty) RasqDropdownItem(l.profilePageMenuSendDm, 'dm'),
+          RasqDropdownItem(l.profilePageMenuSendCompose, 'compose'),
+          RasqDropdownItem(l.profilePageLinkExternalBrowser, 'browser'),
+        ],
         if (any(snsSupportsLists)) RasqDropdownItem(l.usersMenuAddToList, 'list'),
         if (any((s) => s.supportsRenoteMute)) RasqDropdownItem(l.usersMenuRenoteMute, 'renoteMute'),
         if (profile != null && url != null) RasqDropdownItem(l.usersMenuShareExternal, 'shareExternal'),
         if (targets.isNotEmpty && ref.read(hasRasqAccountProvider)) RasqDropdownItem(l.usersMenuAddToRasqList, 'rasqList'),
-        if (servers.isNotEmpty) RasqDropdownItem(l.usersMenuServerInfo, 'server'),
+        // サーバー情報: SNS アカウントが 1 つならそのまま、いくつかあればサーバーごとに並べる (D-897)。
+        if (servers.length == 1) RasqDropdownItem(l.usersMenuServerInfo, 'server:${servers.single.key}')
+        else
+          for (final t in servers) RasqDropdownItem(l.profilePageMenuServerInfoOf(t.instance), 'server:${t.key}'),
         if (targets.isNotEmpty) ...[
           RasqDropdownItem(l.usersMenuMute, 'mute', accent: true),
           RasqDropdownItem(l.usersMenuBlock, 'block', destructive: true),
@@ -164,9 +185,15 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
       ],
     );
     if (!mounted || choice == null) return;
+    if (choice.startsWith('server:')) {
+      final key = choice.substring('server:'.length);
+      final tile = servers.where((t) => t.key == key).firstOrNull;
+      if (tile != null) await showServerInfoFow(ref, tile.instance);
+      return;
+    }
     switch (choice) {
-      case 'send':
-        return _sendLink(rect, url!);
+      case 'copy' || 'dm' || 'compose' || 'browser':
+        return _sendLink(rect, url!, choice, rooms);
       case 'shareExternal':
         // RASQ アカウントは SNS の人ではないので、SNS に問い合わせず手元のプロフィールと固定投稿で確かめる (D-894)。
         return showExternalProfileShare(
@@ -176,10 +203,6 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
           avatarRounded: readAvatarRounded(ref, profile.avatarUrl),
           verdict: isMine ? RepostVerdict.allowed : rasqProfileRepostVerdict(profile, pinnedTexts),
         );
-      case 'server':
-        final tile = await _pickTile(rect, servers);
-        if (tile != null) await showServerInfoFow(ref, tile.instance);
-        return;
     }
     // SNS の操作: できるアカウントだけから選び、そのサーバーでこの人を引いてから。
     final able = [
@@ -208,17 +231,10 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
     return tiles.where((t) => t.key == key).firstOrNull;
   }
 
-  /// リンクを送る (D-878): コピー / DM で送る / 投稿に貼る / ブラウザで開く。
-  Future<void> _sendLink(Rect anchor, Uri url) async {
+  /// リンクを送る (D-878): コピー / DM で送る / 投稿に貼る / ブラウザで開く。どれもメニューの 1 段目にある (D-897)。
+  /// DM だけは、送るルームを選ぶ。
+  Future<void> _sendLink(Rect anchor, Uri url, String how, List<DmRoom> rooms) async {
     final l = context.l10n;
-    final rooms = ref.read(dmRoomsProvider).value ?? const <DmRoom>[];
-    final how = await _manager.showDropdown<String>(id: 'rasqPage.menu.send', anchor: anchor, items: [
-      RasqDropdownItem(l.usersMenuCopyLink, 'copy'),
-      if (rooms.isNotEmpty) RasqDropdownItem(l.profilePageMenuSendDm, 'dm'),
-      RasqDropdownItem(l.profilePageMenuSendCompose, 'compose'),
-      RasqDropdownItem(l.profilePageLinkExternalBrowser, 'browser'),
-    ]);
-    if (!mounted || how == null) return;
     final column = fowColumnOf(context);
     switch (how) {
       case 'copy':
@@ -296,6 +312,8 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
             await context.push('${Routes.settings}/rasq-profile');
             if (mounted) ref.invalidate(rasqAccountPageProvider(widget.handle));
           }, child: Text(l10n.profilePageEdit)),
+          // 再読み込み (D-899)。
+          RasqIconButton(key: const ValueKey('rasqPage.reload'), icon: Icons.refresh, tooltip: l10n.profilePageReload, onPressed: _reload),
           if (central != null)
             Builder(builder: (anchor) => RasqIconButton(
               key: const ValueKey('rasqPage.more'),
@@ -341,7 +359,11 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
                         title: l10n.headerHintUnlinkedTitle,
                         text: l10n.headerHintUnlinkedText(_snsLabel(widget.fromSns!)),
                       ),
-                    _Header(profile: d.profile),
+                    _Header(
+                      profile: d.profile,
+                      // フォロー (D-896): ほかの人の RASQ アカウントを、RASQ アカウントでログインして見ているとき。
+                      action: me != null && !isMine ? _RasqFollowButton(accountId: d.profile.id, handle: d.profile.handle) : null,
+                    ),
                   ]),
                   tabs: RasqTabs(
                     items: tabs,
@@ -503,9 +525,66 @@ class _CollectionsTab extends ConsumerWidget {
 
 Widget _message(BuildContext context, String text) => ListView(padding: const EdgeInsets.all(RasqSpacing.page), children: [Text(text, style: RasqTypography.bodySmall.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))]);
 
+/// RASQ アカウントのフォロー / フォロー解除 (D-896、Central `PUT/DELETE /me/following/{accountId}`)。SNS のフォローとは別。
+class _RasqFollowButton extends ConsumerStatefulWidget {
+  const _RasqFollowButton({required this.accountId, required this.handle});
+  final String accountId;
+  final String handle;
+  @override
+  ConsumerState<_RasqFollowButton> createState() => _RasqFollowButtonState();
+}
+
+class _RasqFollowButtonState extends ConsumerState<_RasqFollowButton> {
+  bool _busy = false;
+
+  /// 押した直後の見た目(取り直しが返るまで)。
+  bool? _pending;
+
+  Future<void> _toggle(bool following) async {
+    final api = ref.read(rasqAccountPageApiProvider);
+    if (api == null) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = context.l10n;
+    setState(() {
+      _busy = true;
+      _pending = !following;
+    });
+    try {
+      await api.setFollowing(widget.accountId, !following);
+      ref.invalidate(rasqFollowingProvider);
+      // AsTell の参加ポリシー / VC ホームの「フォロー中」も同じフォローを読む。
+      ref.invalidate(astellFollowingProvider);
+      await ref.read(rasqFollowingProvider.future);
+    } catch (e) {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.profilePageFollowFailed(e is OrgateException ? e.message : '$e'))));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _pending = null;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = ref.watch(rasqFollowingProvider);
+    final following = _pending ?? state.value?.contains(widget.accountId) ?? false;
+    final onPressed = _busy || !state.hasValue ? null : () => _toggle(following);
+    return following
+        ? OutlinedButton(key: const ValueKey('rasqPage.follow'), onPressed: onPressed, child: Text(l10n.profilePageFollowing))
+        : FilledButton(key: const ValueKey('rasqPage.follow'), onPressed: onPressed, child: Text(l10n.profilePageFollow));
+  }
+}
+
 class _Header extends ConsumerWidget {
-  const _Header({required this.profile});
+  const _Header({required this.profile, this.action});
   final RasqPublicProfile profile;
+
+  /// 名前の右(フォローのボタン、D-896)。
+  final Widget? action;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -552,8 +631,15 @@ class _Header extends ConsumerWidget {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(p.displayName.isEmpty ? p.handle : p.displayName, key: const ValueKey('rasqPage.name'), style: RasqTypography.title),
-          Row(children: [Text('@${p.handle}', style: muted), const SizedBox(width: 6), const RasqBrandIcon(size: 14)]),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.displayName.isEmpty ? p.handle : p.displayName, key: const ValueKey('rasqPage.name'), style: RasqTypography.title),
+                Row(children: [Flexible(child: Text('@${p.handle}', style: muted, overflow: TextOverflow.ellipsis)), const SizedBox(width: 6), const RasqBrandIcon(size: 14)]),
+              ]),
+            ),
+            if (action != null) ...[const SizedBox(width: RasqSpacing.sm), action!],
+          ]),
           if (p.bio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: SelectionArea(
                 child: RasqRichText(
                   // 自己紹介のリンク・@メンション・#タグ (D-658。前は素の文字で、どれも押せなかった)。

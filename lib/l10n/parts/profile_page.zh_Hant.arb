@@ -94,5 +94,10 @@
   "profilePageMenuSendLink": "傳送連結",
   "profilePageMenuSendDm": "透過私訊傳送",
   "profilePageMenuSendCompose": "貼到貼文中",
-  "profilePageMenuLinkCopied": "已複製連結"
+  "profilePageMenuLinkCopied": "已複製連結",
+  "profilePageReload": "重新載入",
+  "profilePageFollow": "追蹤",
+  "profilePageFollowing": "追蹤中",
+  "profilePageFollowFailed": "無法變更追蹤：{message}",
+  "profilePageMenuServerInfoOf": "伺服器資訊（{server}）"
 }

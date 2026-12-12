@@ -83,5 +83,10 @@
   "collectionsAddToListSubtitlePrivate": "{count, plural, =1{1 person} other{{count} people}} · Private",
   "collectionsCreateNewList": "Create new list",
   "collectionsAddedTo": "Added to \"{name}\"",
-  "collectionsAlreadyIn": "Already in \"{name}\""
+  "collectionsAlreadyIn": "Already in \"{name}\"",
+  "collectionsCreatedOn": "Created {date}",
+  "collectionsMenuChangeIcon": "Change icon",
+  "collectionsMenuRemoveIcon": "Remove icon",
+  "collectionsMenuChangeBanner": "Change banner",
+  "collectionsMenuRemoveBanner": "Remove banner"
 }

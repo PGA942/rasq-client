@@ -2180,6 +2180,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String collectionsCreatedOn(String date) {
+    return '创建于 $date';
+  }
+
+  @override
+  String get collectionsMenuChangeIcon => '更换图标';
+
+  @override
+  String get collectionsMenuRemoveIcon => '移除图标';
+
+  @override
+  String get collectionsMenuChangeBanner => '更换横幅';
+
+  @override
+  String get collectionsMenuRemoveBanner => '移除横幅';
+
+  @override
   String get communityTagTitle => 'コミュニティのハッシュタグ';
 
   @override
@@ -12929,6 +12946,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profilePageMenuLinkCopied => '已复制链接';
+
+  @override
+  String get profilePageReload => '重新加载';
+
+  @override
+  String get profilePageFollow => '关注';
+
+  @override
+  String get profilePageFollowing => '已关注';
+
+  @override
+  String profilePageFollowFailed(String message) {
+    return '无法更改关注：$message';
+  }
+
+  @override
+  String profilePageMenuServerInfoOf(String server) {
+    return '服务器信息（$server）';
+  }
 
   @override
   String get profilePostLoginToUse => '登录 RASQ 账号后即可使用';
@@ -26940,6 +26976,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String collectionsCreatedOn(String date) {
+    return '建立於 $date';
+  }
+
+  @override
+  String get collectionsMenuChangeIcon => '變更圖示';
+
+  @override
+  String get collectionsMenuRemoveIcon => '移除圖示';
+
+  @override
+  String get collectionsMenuChangeBanner => '變更橫幅';
+
+  @override
+  String get collectionsMenuRemoveBanner => '移除橫幅';
+
+  @override
   String get composeTargetNormalTitle => '撰寫貼文';
 
   @override
@@ -36510,6 +36563,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get profilePageMenuLinkCopied => '已複製連結';
+
+  @override
+  String get profilePageReload => '重新載入';
+
+  @override
+  String get profilePageFollow => '追蹤';
+
+  @override
+  String get profilePageFollowing => '追蹤中';
+
+  @override
+  String profilePageFollowFailed(String message) {
+    return '無法變更追蹤：$message';
+  }
+
+  @override
+  String profilePageMenuServerInfoOf(String server) {
+    return '伺服器資訊（$server）';
+  }
 
   @override
   String get profilePostLoginToUse => '登入 RASQ 帳號後即可使用';

@@ -2203,6 +2203,23 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String collectionsCreatedOn(String date) {
+    return '作成 $date';
+  }
+
+  @override
+  String get collectionsMenuChangeIcon => 'アイコンを変更';
+
+  @override
+  String get collectionsMenuRemoveIcon => 'アイコンを外す';
+
+  @override
+  String get collectionsMenuChangeBanner => 'バナーを変更';
+
+  @override
+  String get collectionsMenuRemoveBanner => 'バナーを外す';
+
+  @override
   String get communityTagTitle => 'コミュニティのハッシュタグ';
 
   @override
@@ -13071,6 +13088,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profilePageMenuLinkCopied => 'リンクをコピーしました';
+
+  @override
+  String get profilePageReload => '再読み込み';
+
+  @override
+  String get profilePageFollow => 'フォロー';
+
+  @override
+  String get profilePageFollowing => 'フォロー中';
+
+  @override
+  String profilePageFollowFailed(String message) {
+    return 'フォローを変えられませんでした: $message';
+  }
+
+  @override
+  String profilePageMenuServerInfoOf(String server) {
+    return 'サーバー情報($server)';
+  }
 
   @override
   String get profilePostLoginToUse => 'RASQ アカウントにログインすると使えます';

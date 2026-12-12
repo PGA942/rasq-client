@@ -54,12 +54,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('rasqPage.more')));
     await tester.pumpAndSettle();
-    // リンクを送る (D-878): コピー / 投稿に貼る / ブラウザで開く(DM のルームがあれば DM で送る)。
-    expect(find.text('リンクを送る'), findsOneWidget);
+    // リンクを送る (D-878): コピー / 投稿に貼る / ブラウザで開く(DM のルームがあれば DM で送る)。D-897 から入れ子にせず 1 段に並べる。
+    expect(find.text('リンクを送る'), findsNothing);
     expect(find.text('他のアプリで共有'), findsOneWidget);
     expect(find.text('ミュート'), findsNothing, reason: 'つないでいる SNS アカウントが無い');
-    await tester.tap(find.text('リンクを送る'));
-    await tester.pumpAndSettle();
     expect(find.text('リンクをコピー'), findsOneWidget);
     expect(find.text('投稿に貼る'), findsOneWidget);
     expect(find.text('Webブラウザで開く'), findsOneWidget);

@@ -94,5 +94,10 @@
   "profilePageMenuSendLink": "发送链接",
   "profilePageMenuSendDm": "通过私信发送",
   "profilePageMenuSendCompose": "贴到帖子里",
-  "profilePageMenuLinkCopied": "已复制链接"
+  "profilePageMenuLinkCopied": "已复制链接",
+  "profilePageReload": "重新加载",
+  "profilePageFollow": "关注",
+  "profilePageFollowing": "已关注",
+  "profilePageFollowFailed": "无法更改关注：{message}",
+  "profilePageMenuServerInfoOf": "服务器信息（{server}）"
 }

@@ -863,7 +863,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
       if (!undo && r.done && action.id == 'favorite' && session.account.kind == SnsKind.misskey) {
         ref.read(achievementTrackerProvider(session.account))?.recordOnce('noteFavorited1');
       }
-      store.apply(post.key, action.id, ActionState(done: r.done, count: r.count ?? before.count, iconUrl: action.iconPerPost ? (r.icon?.url ?? before.iconUrl) : null, iconText: action.iconPerPost ? (r.icon?.text ?? (r.icon?.url != null ? null : before.iconText)) : null));
+      store.apply(post.key, action.id, ActionState(done: r.done, count: r.count ?? before.count, iconUrl: action.iconPerPost ? (r.icon?.url ?? before.iconUrl) : null, iconText: action.iconPerPost ? (r.icon?.text ?? (r.icon?.url != null ? null : before.iconText)) : null, reactions: r.reactions));
     } catch (e) {
       store.apply(post.key, action.id, before);
       debugPrint('action ${action.id} failed: $e');

@@ -256,6 +256,21 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
               tooltip: context.l10n.usersShowOnOrigin((profile.value?.summary ?? widget.initial)!.account.instance),
               onPressed: () => _showOnOrigin(profile.value?.summary ?? widget.initial!),
             ),
+          // 再読み込み (D-899): プロフィールと投稿・クリップを取り直す。
+          RasqIconButton(
+            key: const ValueKey('user.reload'),
+            icon: Icons.refresh,
+            tooltip: context.l10n.usersReload,
+            onPressed: () {
+              final id = profile.value?.summary.id ?? _userId;
+              ref.invalidate(userProfileProvider((id: _userId, account: acct)));
+              for (final f in UserPostsFilter.values) {
+                ref.invalidate(userPostsProvider((id: id, filter: f, account: acct)));
+                ref.invalidate(userPostsMoreProvider((id: id, filter: f, account: acct)));
+              }
+              ref.invalidate(userClipsProvider(id));
+            },
+          ),
           if (_canDm(profile.value?.summary ?? widget.initial))
             RasqIconButton(
               key: const ValueKey('user.dm'),

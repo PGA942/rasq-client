@@ -20,6 +20,15 @@ enum RasqCollectionKind {
   static RasqCollectionKind fromWire(Object? w) => values.where((k) => k.wire == w).firstOrNull ?? list;
 }
 
+/// コレクションの見出しの画像 (D-900)。
+enum RasqCollectionImage {
+  icon('icon'),
+  banner('banner');
+
+  const RasqCollectionImage(this.wire);
+  final String wire;
+}
+
 @immutable
 class RasqCollectionOwner {
   const RasqCollectionOwner({required this.id, required this.handle, required this.displayName, this.avatarUrl});
@@ -52,6 +61,9 @@ class RasqCollection {
     this.instances = const [],
     this.refreshedAt,
     this.updatedAt,
+    this.createdAt,
+    this.iconUrl,
+    this.bannerUrl,
     this.url,
     this.canFetch,
     this.canFetchChecked = true,
@@ -73,6 +85,13 @@ class RasqCollection {
   final List<String> instances;
   final DateTime? refreshedAt;
   final DateTime? updatedAt;
+
+  /// 作った日時 (Central S-155、D-900。見出しの「作成」)。古いサーバーでは null。
+  final DateTime? createdAt;
+
+  /// アイコン / バナー (S-155、D-900)。ユーザーのプロフィールと同じ見出しに出す。無ければ null。
+  final Uri? iconUrl;
+  final Uri? bannerUrl;
 
   /// 共有 URL(`…/@handle/lists/<code>`)。投稿に貼るとタイルになる。
   final String? url;
@@ -100,6 +119,9 @@ class RasqCollection {
         instances: instances,
         refreshedAt: refreshedAt,
         updatedAt: updatedAt,
+        createdAt: createdAt,
+        iconUrl: iconUrl,
+        bannerUrl: bannerUrl,
         url: url,
         canFetch: canFetch,
         following: following,
@@ -119,6 +141,9 @@ class RasqCollection {
         instances: [for (final h in j['instances'] as List? ?? const []) '$h'],
         refreshedAt: DateTime.tryParse('${j['refreshedAt']}'),
         updatedAt: DateTime.tryParse('${j['updatedAt']}'),
+        createdAt: DateTime.tryParse('${j['createdAt']}'),
+        iconUrl: _httpUri(j['iconUrl']),
+        bannerUrl: _httpUri(j['bannerUrl']),
         url: _httpUri(j['url'])?.toString(),
         canFetch: (j['viewer'] as Map?)?['canFetch'] as bool?,
         canFetchChecked: (j['viewer'] as Map?)?['canFetchChecked'] != false,
@@ -277,6 +302,14 @@ class RasqCollectionsApi {
       }));
 
   Future<void> delete(String id) => client.delete('/me/rasq-collections/$id');
+
+  /// 見出しの画像を差し替える / 外す (Central S-155、D-900)。[image] = null で外す。戻り = 新しい概要。
+  Future<RasqCollection> setImage(String id, RasqCollectionImage which, ({List<int> bytes, String contentType})? image) async {
+    final path = '/me/rasq-collections/$id/${which.wire}';
+    if (image != null) return RasqCollection.fromJson(await client.putBytes(path, image.bytes, contentType: image.contentType));
+    await client.delete(path);
+    return (await get(id, refresh: false)).collection;
+  }
 
   /// 並びごと置き換える。
   Future<RasqCollectionDetail> putItems(String id, List<Map<String, Object?>> items) async =>

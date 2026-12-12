@@ -919,6 +919,19 @@ class RasqAccountPageApi {
     }));
   }
 
+  /// RASQ アカウント同士のフォロー (Central S-006、D-896): フォローしている RASQ アカウントの id。
+  Future<Set<String>> following() async => {for (final e in await _client.getList('/me/following')) if (e is Map && e['id'] is String) e['id'] as String};
+
+  /// フォローする / 外す(どちらも冪等)。
+  Future<void> setFollowing(String accountId, bool follow) async {
+    final path = '/me/following/${Uri.encodeComponent(accountId)}';
+    if (follow) {
+      await _client.putJson(path, const {});
+    } else {
+      await _client.delete(path);
+    }
+  }
+
   /// アカウントの検索 (S-026。コンポーザーの @ 補完)。
   Future<List<RasqPostAuthor>> searchAccounts(String q, {int limit = 8}) async => [
         for (final a in await _client.getList('/accounts/search', {'q': q, 'limit': '$limit'}))
@@ -1018,6 +1031,13 @@ final currentBundleLinksProvider = FutureProvider.autoDispose<List<RasqSnsLink>>
   final api = ref.watch(rasqAccountPageApiProvider);
   if (api == null || ref.watch(currentCentralAccountIdProvider) == null) return const [];
   return api.mySnsLinks();
+});
+
+/// いまの RASQ アカウントがフォローしている RASQ アカウントの id (D-896)。ログインしていなければ空。
+final rasqFollowingProvider = FutureProvider.autoDispose<Set<String>>((ref) async {
+  final api = ref.watch(rasqAccountPageApiProvider);
+  if (api == null || ref.watch(currentCentralAccountIdProvider) == null) return const {};
+  return api.following();
 });
 
 /// ページ 1 枚ぶん(プロフィール + 投稿)。
