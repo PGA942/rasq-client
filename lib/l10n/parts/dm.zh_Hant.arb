@@ -17,5 +17,10 @@
   "dmEmptyHint": "私訊貼文（限定公開）會顯示在這裡",
   "dmYouPrefix": "你：",
   "dmMediaPlaceholder": "[媒體]",
-  "dmLastMessageHidden": "無法顯示此訊息"
+  "dmLastMessageHidden": "無法顯示此訊息",
+  "dmViewOptions": "顯示",
+  "dmViewNewestBottom": "新訊息顯示在底部",
+  "dmViewLegacy": "舊版顯示(貼文樣式)",
+  "dmBranchUntitled": "(無內文)",
+  "dmBranchCount": "{count} 則"
 }

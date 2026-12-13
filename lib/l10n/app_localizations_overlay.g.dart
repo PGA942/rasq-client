@@ -1231,6 +1231,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'devicePlansTitleRequired': [],
     'devicePlansToday': [],
     'devicePlansWeekAndDay': [],
+    'dmBranchCount': ['count'],
+    'dmBranchUntitled': [],
     'dmEmptyHint': [],
     'dmEmptyTitle': [],
     'dmFollowingEmpty': [],
@@ -1248,6 +1250,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'dmUserNotFound': [],
     'dmUserSearchHint': [],
     'dmUserSearchIntro': [],
+    'dmViewLegacy': [],
+    'dmViewNewestBottom': [],
+    'dmViewOptions': [],
     'dmYouPrefix': [],
     'emailLinkCodeLabel': [],
     'emailLinkCopied': [],
@@ -10633,6 +10638,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get devicePlansWeekAndDay => RasqLangOverride.text(localeName, domain, 'devicePlansWeekAndDay') ?? base.devicePlansWeekAndDay;
 
   @override
+  String dmBranchCount(int count) => RasqLangOverride.text(localeName, domain, 'dmBranchCount', {'count': count}) ?? base.dmBranchCount(count);
+
+  @override
+  String get dmBranchUntitled => RasqLangOverride.text(localeName, domain, 'dmBranchUntitled') ?? base.dmBranchUntitled;
+
+  @override
   String get dmEmptyHint => RasqLangOverride.text(localeName, domain, 'dmEmptyHint') ?? base.dmEmptyHint;
 
   @override
@@ -10682,6 +10693,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get dmUserSearchIntro => RasqLangOverride.text(localeName, domain, 'dmUserSearchIntro') ?? base.dmUserSearchIntro;
+
+  @override
+  String get dmViewLegacy => RasqLangOverride.text(localeName, domain, 'dmViewLegacy') ?? base.dmViewLegacy;
+
+  @override
+  String get dmViewNewestBottom => RasqLangOverride.text(localeName, domain, 'dmViewNewestBottom') ?? base.dmViewNewestBottom;
+
+  @override
+  String get dmViewOptions => RasqLangOverride.text(localeName, domain, 'dmViewOptions') ?? base.dmViewOptions;
 
   @override
   String get dmYouPrefix => RasqLangOverride.text(localeName, domain, 'dmYouPrefix') ?? base.dmYouPrefix;

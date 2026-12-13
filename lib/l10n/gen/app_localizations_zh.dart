@@ -4463,6 +4463,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dmLastMessageHidden => '无法显示此消息';
 
   @override
+  String get dmViewOptions => '显示';
+
+  @override
+  String get dmViewNewestBottom => '新消息显示在底部';
+
+  @override
+  String get dmViewLegacy => '旧版显示(帖子样式)';
+
+  @override
+  String get dmBranchUntitled => '(无正文)';
+
+  @override
+  String dmBranchCount(int count) {
+    return '$count 条';
+  }
+
+  @override
   String get emailLinkTitle => '验证邮箱';
 
   @override
@@ -29235,6 +29252,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dmLastMessageHidden => '無法顯示此訊息';
+
+  @override
+  String get dmViewOptions => '顯示';
+
+  @override
+  String get dmViewNewestBottom => '新訊息顯示在底部';
+
+  @override
+  String get dmViewLegacy => '舊版顯示(貼文樣式)';
+
+  @override
+  String get dmBranchUntitled => '(無內文)';
+
+  @override
+  String dmBranchCount(int count) {
+    return '$count 則';
+  }
 
   @override
   String get emailLinkTitle => '確認電子郵件';

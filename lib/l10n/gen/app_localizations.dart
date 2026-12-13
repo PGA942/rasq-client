@@ -7494,6 +7494,36 @@ abstract class AppLocalizations {
   /// **'このメッセージは表示できません'**
   String get dmLastMessageHidden;
 
+  /// DM ルームのヘッダーの表示のボタン (D-910)
+  ///
+  /// In ja, this message translates to:
+  /// **'表示'**
+  String get dmViewOptions;
+
+  /// DM の時系列の向きを反転する (D-910)
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいメッセージを下に'**
+  String get dmViewNewestBottom;
+
+  /// DM を前の表示(投稿の形のまま並べる)に戻す (D-910)
+  ///
+  /// In ja, this message translates to:
+  /// **'前の表示(投稿の形)'**
+  String get dmViewLegacy;
+
+  /// DM の流れの枠の見出し: 最初のメッセージに本文が無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'(本文なし)'**
+  String get dmBranchUntitled;
+
+  /// DM の流れの枠のメッセージの数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件'**
+  String dmBranchCount(int count);
+
   /// メールの確認リンクの画面 (D-856)
   ///
   /// In ja, this message translates to:

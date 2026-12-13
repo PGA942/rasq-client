@@ -55,6 +55,8 @@ class RasqPostTile extends StatelessWidget {
     required this.content,
     this.nameSpans,
     this.repostedBy,
+    this.continued = false,
+    this.onLongPress,
     this.onRepostedByTap,
     this.onRepostedByLongPress,
     this.bannerIcon,
@@ -155,6 +157,13 @@ class RasqPostTile extends StatelessWidget {
   /// 下へ伸びる線を点線に(返信が 2 件以上あって、すぐ下に「さらに表示」を出しているとき)。
   final bool threadBelowDashed;
 
+  /// 続きのメッセージ (rasq-client D-910: DM の Discord のような表示)。同じ人の 1 分以内の続きは、アイコンと名前の行を省いて
+  /// 本文だけを詰めて出す。アイコンの場所には [belowAvatar](DM のアクションバー)を置く。
+  final bool continued;
+
+  /// タイルの長押し (D-910: DM で、もともとのアクションバーを開く)。
+  final VoidCallback? onLongPress;
+
   bool get _showsActions => variant == RasqPostTileVariant.normal && actionBar != null;
 
   @override
@@ -189,8 +198,10 @@ class RasqPostTile extends StatelessWidget {
     ]);
 
     final body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      header,
-      SizedBox(height: embedded ? 2 : RasqSpacing.xs),
+      if (!continued) ...[
+        header,
+        SizedBox(height: embedded ? 2 : RasqSpacing.xs),
+      ],
       content,
       if (media != null) ...[const SizedBox(height: RasqSpacing.sm), media!],
       if (poll != null) ...[const SizedBox(height: RasqSpacing.sm), poll!],
@@ -236,7 +247,9 @@ class RasqPostTile extends StatelessWidget {
     );
 
     final pad = padding ??
-        (embedded
+        (continued && !embedded
+            ? EdgeInsets.fromLTRB(dense ? 0 : RasqSpacing.page, 0, dense ? 0 : RasqSpacing.sm, RasqSpacing.xs)
+            : embedded
             ? const EdgeInsets.all(RasqSpacing.sm)
             : dense
                 ? const EdgeInsets.symmetric(vertical: RasqSpacing.xs)
@@ -280,7 +293,12 @@ class RasqPostTile extends StatelessWidget {
               ),
       if (promotion != null && !embedded) bannerRow(Icons.campaign_outlined, '', spans: promotion, key: const ValueKey('postTile.promotion')),
       withThreadLines(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (belowAvatar == null) avatarWidget else Column(mainAxisSize: MainAxisSize.min, children: [avatarWidget, const SizedBox(height: RasqSpacing.sm), belowAvatar!]),
+        if (continued)
+          SizedBox(key: const ValueKey('postTile.continued'), width: avatarSize, child: belowAvatar)
+        else if (belowAvatar == null)
+          avatarWidget
+        else
+          Column(mainAxisSize: MainAxisSize.min, children: [avatarWidget, const SizedBox(height: RasqSpacing.sm), belowAvatar!]),
         SizedBox(width: embedded ? RasqSpacing.sm : RasqSpacing.md),
         Expanded(child: body),
       ])),
@@ -298,7 +316,7 @@ class RasqPostTile extends StatelessWidget {
 
     final tappable = Material(
       color: Colors.transparent,
-      child: InkWell(onTap: onTap, borderRadius: embedded ? BorderRadius.circular(RasqSizes.radiusMd) : null, child: tile),
+      child: InkWell(onTap: onTap, onLongPress: onLongPress, borderRadius: embedded ? BorderRadius.circular(RasqSizes.radiusMd) : null, child: tile),
     );
     return Semantics(
       container: true,

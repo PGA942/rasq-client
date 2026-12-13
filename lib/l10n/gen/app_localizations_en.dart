@@ -4721,6 +4721,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dmLastMessageHidden => 'This message can\'t be shown';
 
   @override
+  String get dmViewOptions => 'View';
+
+  @override
+  String get dmViewNewestBottom => 'Newest messages at the bottom';
+
+  @override
+  String get dmViewLegacy => 'Classic view (as posts)';
+
+  @override
+  String get dmBranchUntitled => '(no text)';
+
+  @override
+  String dmBranchCount(int count) {
+    return '$count messages';
+  }
+
+  @override
   String get emailLinkTitle => 'Email verification';
 
   @override

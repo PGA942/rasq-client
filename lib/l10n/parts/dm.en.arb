@@ -17,5 +17,10 @@
   "dmEmptyHint": "Direct posts (limited visibility) appear here",
   "dmYouPrefix": "You: ",
   "dmMediaPlaceholder": "[Media]",
-  "dmLastMessageHidden": "This message can't be shown"
+  "dmLastMessageHidden": "This message can't be shown",
+  "dmViewOptions": "View",
+  "dmViewNewestBottom": "Newest messages at the bottom",
+  "dmViewLegacy": "Classic view (as posts)",
+  "dmBranchUntitled": "(no text)",
+  "dmBranchCount": "{count} messages"
 }

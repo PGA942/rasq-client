@@ -8,11 +8,14 @@ import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/features/dm/dm_layout.dart';
 import 'package:rasq_client/features/dm/dm_room_screen.dart';
+import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/features/home/post_row.dart';
 import 'package:rasq_client/features/post/post_detail_screen.dart';
 import 'package:rasq_client/features/post/select_text_sheet.dart';
 import 'package:rasq_client/session/session_storage.dart';
+import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
@@ -76,8 +79,22 @@ void main() {
     expect(find.descendant(of: area, matching: find.text('アリス')), findsNothing, reason: '本文だけ');
   });
 
-  testWidgets('DM: 本文は直接選べ、本文を押せば今まで通りスレッドへ', (tester) async {
+  testWidgets('DM の新しい表示 (D-910): 長押しはアクションバーに使うので直接は選ばない。本文を押せばスレッドへ', (tester) async {
     final c = await pump(tester);
+    c.read(routerProvider).push(Routes.dmRoom('alice'));
+    await tester.pumpAndSettle();
+    final room = find.byType(DmRoomScreen);
+    expect(find.descendant(of: room, matching: find.byKey(const ValueKey('post.body.selectable'))), findsNothing);
+    final row = find.descendant(of: room, matching: find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('dm.row.')));
+    expect(row, findsWidgets);
+    await tester.tap(find.descendant(of: row.first, matching: find.byType(RasqRichText)).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(PostDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('DM の前の表示: 本文は直接選べ、本文を押せば今まで通りスレッドへ', (tester) async {
+    final c = await pump(tester);
+    await c.read(settingsAreaProvider(dmViewArea).notifier).set(dmViewLegacyKey, true);
     c.read(routerProvider).push(Routes.dmRoom('alice'));
     await tester.pumpAndSettle();
     final room = find.byType(DmRoomScreen);

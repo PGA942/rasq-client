@@ -4498,6 +4498,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dmLastMessageHidden => 'このメッセージは表示できません';
 
   @override
+  String get dmViewOptions => '表示';
+
+  @override
+  String get dmViewNewestBottom => '新しいメッセージを下に';
+
+  @override
+  String get dmViewLegacy => '前の表示(投稿の形)';
+
+  @override
+  String get dmBranchUntitled => '(本文なし)';
+
+  @override
+  String dmBranchCount(int count) {
+    return '$count 件';
+  }
+
+  @override
   String get emailLinkTitle => 'メールの確認';
 
   @override

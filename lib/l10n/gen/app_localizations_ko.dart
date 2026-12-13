@@ -4524,6 +4524,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dmLastMessageHidden => '이 메시지는 표시할 수 없습니다';
 
   @override
+  String get dmViewOptions => '표시';
+
+  @override
+  String get dmViewNewestBottom => '새 메시지를 아래에';
+
+  @override
+  String get dmViewLegacy => '이전 표시(게시물 형태)';
+
+  @override
+  String get dmBranchUntitled => '(본문 없음)';
+
+  @override
+  String dmBranchCount(int count) {
+    return '$count개';
+  }
+
+  @override
   String get emailLinkTitle => '이메일 확인';
 
   @override
