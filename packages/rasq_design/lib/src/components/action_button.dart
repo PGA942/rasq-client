@@ -98,10 +98,11 @@ class RasqActionButton extends StatelessWidget {
       children.add(Text(label!, style: RasqTypography.button.copyWith(color: color)));
     }
 
+    final dense = RasqDenseActions.of(context);
     final child = ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: RasqSizes.minTap, minHeight: RasqSizes.minTap),
+      constraints: BoxConstraints(minWidth: dense ? RasqDenseActions.minTap : RasqSizes.minTap, minHeight: dense ? RasqDenseActions.minTap : RasqSizes.minTap),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: EdgeInsets.symmetric(horizontal: dense ? 2 : 8),
         child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: children),
       ),
     );
@@ -123,4 +124,17 @@ class RasqActionButton extends StatelessWidget {
     if (n >= 1000) return '${(n / 1000).toStringAsFixed(n % 1000 == 0 ? 0 : 1)}k';
     return n == 0 ? '' : '$n';
   }
+}
+
+/// 詰めたボタン (rasq-client D-912: DM のアイコンの下のバー)。この下の [RasqActionButton] / アクションバーのボタンは
+/// 押せる大きさの下限を [minTap] にし、左右の余白を減らす(アイコンの幅にリアクションと … を横に並べる)。
+class RasqDenseActions extends InheritedWidget {
+  const RasqDenseActions({super.key, required super.child});
+
+  static const double minTap = 24;
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<RasqDenseActions>() != null;
+
+  @override
+  bool updateShouldNotify(RasqDenseActions oldWidget) => false;
 }

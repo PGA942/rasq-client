@@ -9,6 +9,7 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:rasq_store/rasq_store.dart';
 
+import '../announcements/announcement_providers.dart' show snsAnnouncementsSupportedProvider;
 import '../../backend/rasq_account.dart';
 import '../../l10n/l10n.dart';
 import '../../backend/rasq_account_page_api.dart';
@@ -125,7 +126,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     // RASQ の通知 (D-285): メンション / 返信 / 引用 / AsTell での引用。RASQ アカウントにログインしているときだけタブが出る。
     final rasq = ref.watch(orgateAccountProvider).value != null;
     final l10n = context.l10n;
-    final tabs = [for (final t in ref.watch(notifTabsProvider)) if (t.id != 'rasq' || rasq) t];
+    final admin = ref.watch(snsAnnouncementsSupportedProvider);
+    final tabs = [for (final t in ref.watch(notifTabsProvider)) if ((t.id != 'rasq' || rasq) && (t.id != notifAdminTab || admin)) t];
     final items = ref.watch(notificationsProvider);
     final seen = ref.watch(notificationSeenProvider);
     final page = items.value;

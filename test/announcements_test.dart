@@ -78,7 +78,7 @@ void main() {
     );
     const sns = SnsAnnouncementItem(account: acc, announcement: SnsAnnouncement(id: 'm1', title: 'メンテナンス', text: '明日止まります'));
 
-    Future<ProviderContainer> pump(WidgetTester tester) async {
+    Future<ProviderContainer> pump(WidgetTester tester, {bool admin = false}) async {
       tester.view.physicalSize = const Size(400, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -90,6 +90,7 @@ void main() {
           pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (_) => const []))),
           rasqAnnouncementsProvider.overrideWith((ref) async => [rasq]),
           snsAnnouncementsProvider.overrideWith((ref) async => [sns]),
+          snsAnnouncementsSupportedProvider.overrideWithValue(admin),
         ],
         child: const RasqApp(),
       ));
@@ -134,6 +135,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('announcement.page')), findsOneWidget);
       expect(tester.widget<FilledButton>(find.byKey(const ValueKey('announcement.read'))).onPressed, isNotNull);
+    });
+
+    testWidgets('運営のタブ (D-915): お知らせを読める SNS があるときだけ。サーバーのお知らせは既読も含めてここに', (tester) async {
+      await pump(tester);
+      expect(find.text('運営'), findsNothing);
+    });
+
+    testWidgets('運営のタブを開くと、サーバーのお知らせだけが並ぶ', (tester) async {
+      await pump(tester, admin: true);
+      expect(find.text('運営'), findsOneWidget);
+      await tester.tap(find.text('運営'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('notifications.admin')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('notifications.admin')), matching: find.byKey(const ValueKey('announcement.sns.m1'))), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('notifications.admin')), matching: find.byKey(const ValueKey('announcement.rasq.training'))), findsNothing);
     });
   });
 }

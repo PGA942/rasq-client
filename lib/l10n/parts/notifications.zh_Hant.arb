@@ -76,5 +76,7 @@
   "notificationsAnnouncementSampleScopeHead": "成果的使用範圍",
   "notificationsAnnouncementSampleScope": "僅用於改善關聯時間軸的關聯判斷、分類與排序。不用於評價情緒或人物。模型會分發到裝置，但不會分發原始貼文。",
   "notificationsAnnouncementSampleRefuseHead": "如何拒絕",
-  "notificationsAnnouncementSampleRefuse": "無需寫在社群平台個人資料中，即可用下方開關按項目拒絕。"
+  "notificationsAnnouncementSampleRefuse": "無需寫在社群平台個人資料中，即可用下方開關按項目拒絕。",
+  "notificationsTabAdmin": "營運",
+  "notificationsAdminEmpty": "沒有來自伺服器營運方的公告"
 }

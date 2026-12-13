@@ -276,7 +276,8 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
     // 通知のタブ (D-590): 通知の画面と同じ並び(RASQ のタブはログイン中だけ)。足したタブは名前を変えられる / 消せる。
     if (_isNotifScope) {
       final rasq = ref.watch(orgateAccountProvider).value != null;
-      return [for (final t in ref.watch(notifTabsProvider)) if (t.id != 'rasq' || rasq || t.scope == _scope) (t.scope, t.title(l), !t.builtin)];
+      // 運営のタブ (D-915) はお知らせだけで、構成を持たないので出さない。
+      return [for (final t in ref.watch(notifTabsProvider)) if ((t.id != 'rasq' || rasq || t.scope == _scope) && t.id != notifAdminTab) (t.scope, t.title(l), !t.builtin)];
     }
     // トレンドのエディタ (D-107/D-124 → D-431 → D-443): トレンドページ(検索ホーム = トレンドのタイル + Today のセクション)/
     // トレンド TL(ノート)/ フォロー中 / ユーザー。前の「トレンドタイル」と「Today」のタブはトレンドページにまとめた

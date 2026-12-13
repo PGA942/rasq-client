@@ -474,6 +474,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get bookmarksClipImagesLater =>
+      '아이콘(Swing 무늬로 만든 기본값)과 배너는 공개한 뒤에 바꿀 수 있습니다';
+
+  @override
   String get bugReportTitle => '버그 리포트';
 
   @override
@@ -4538,6 +4542,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String dmBranchCount(int count) {
     return '$count개';
+  }
+
+  @override
+  String dmBranchShowEarlier(int count) {
+    return '이전 $count개 표시';
   }
 
   @override
@@ -9264,6 +9273,12 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get notificationsAnnouncementSampleRefuse =>
       'SNS 프로필에 적지 않아도 아래 스위치로 항목별로 거부할 수 있습니다.';
+
+  @override
+  String get notificationsTabAdmin => '운영';
+
+  @override
+  String get notificationsAdminEmpty => '서버 운영자의 공지가 없습니다';
 
   @override
   String get notifyPushChannelName => 'RASQ 알림';

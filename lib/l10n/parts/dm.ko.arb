@@ -22,5 +22,6 @@
   "dmViewNewestBottom": "새 메시지를 아래에",
   "dmViewLegacy": "이전 표시(게시물 형태)",
   "dmBranchUntitled": "(본문 없음)",
-  "dmBranchCount": "{count}개"
+  "dmBranchCount": "{count}개",
+  "dmBranchShowEarlier": "이전 {count}개 표시"
 }

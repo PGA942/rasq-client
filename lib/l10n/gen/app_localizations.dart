@@ -847,6 +847,12 @@ abstract class AppLocalizations {
   /// **'「{name}」を作りました'**
   String bookmarksRasqClipCreated(String name);
 
+  /// 端末の RASQ クリップの作成 FOW: 画像は公開後に変える (D-911)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコン(Swing の柄から作った既定)とバナーは、公開してから変えられます'**
+  String get bookmarksClipImagesLater;
+
   /// 設定 → RASQ について の行と、その画面の見出し
   ///
   /// In ja, this message translates to:
@@ -7523,6 +7529,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{count} 件'**
   String dmBranchCount(int count);
+
+  /// DM の流れの枠をたたんでいるときのボタン (D-913)
+  ///
+  /// In ja, this message translates to:
+  /// **'前の {count} 件を表示'**
+  String dmBranchShowEarlier(int count);
 
   /// メールの確認リンクの画面 (D-856)
   ///
@@ -15404,6 +15416,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'SNS のプロフィールに書かなくても、下のスイッチで項目ごとに断れます。'**
   String get notificationsAnnouncementSampleRefuse;
+
+  /// 通知のタブ (D-915): Misskey などのサーバーの運営からのお知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'運営'**
+  String get notificationsTabAdmin;
+
+  /// 運営のタブが空のとき (D-915)
+  ///
+  /// In ja, this message translates to:
+  /// **'サーバーの運営からのお知らせはありません'**
+  String get notificationsAdminEmpty;
 
   /// Android の通知のチャンネルの名前(端末の設定に出る)。RASQ からのプッシュ通知
   ///

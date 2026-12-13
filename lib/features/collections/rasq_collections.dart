@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -12,6 +14,8 @@ import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
 import '../plugins/slot_plugins.dart' show rootMessengerKeyProvider;
 import '../settings/blocked_collections.dart';
+import '../swing/wagara.dart' show renderSwingIcon;
+import 'rasq_collection_form.dart';
 
 /// RASQ リスト / 公開した RASQ クリップ (D-343/D-344) のプロバイダーと、追加 / 作成のシート。
 
@@ -74,7 +78,8 @@ void invalidateRasqCollections(WidgetRef ref) {
   ref.invalidate(followingRasqCollectionsProvider);
 }
 
-/// 新しい RASQ リスト: 名前 + 説明(任意)+ 公開するか。作ったものを返す(やめたら null)。
+/// 新しい RASQ リスト (D-911): 中身は編集のページと同じ([RasqCollectionForm]: バナー・アイコン・名前・説明・公開)。アイコンの既定は
+/// Swing の柄から作ったもの(選び直せる / 外せる)。作ったものを返す(やめたら null)。
 Future<RasqCollection?> showCreateRasqListSheet(WidgetRef ref) async {
   final manager = ref.read(overlayManagerProvider);
   final api = ref.read(rasqCollectionsApiProvider);
@@ -83,48 +88,41 @@ Future<RasqCollection?> showCreateRasqListSheet(WidgetRef ref) async {
     messenger?.showSnackBar(SnackBar(content: Text(appL10n.collectionsCreateNeedsAccount)));
     return null;
   }
-  final name = TextEditingController();
-  final desc = TextEditingController();
-  var isPublic = false;
-  final ok = await manager.showBottomSheet<bool>(
-    id: 'rasqList.create',
-    title: appL10n.collectionsCreateTitle,
-    builder: (_) => StatefulBuilder(
-      builder: (context, setState) => Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
-          child: TextField(key: const ValueKey('rasqList.create.name'), controller: name, autofocus: true, maxLength: 60, decoration: InputDecoration(hintText: context.l10n.collectionsListNameHint)),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
-          child: TextField(controller: desc, maxLines: 2, minLines: 1, maxLength: 500, decoration: InputDecoration(hintText: context.l10n.collectionsDescriptionHint)),
-        ),
-        RasqSwitchListTile(
-          key: const ValueKey('rasqList.create.public'),
-          title: context.l10n.collectionsPublishSwitch,
-          subtitle: context.l10n.collectionsPublishSwitchSubtitle,
-          value: isPublic,
-          onChanged: (v) => setState(() => isPublic = v),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(RasqSpacing.page),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(key: const ValueKey('rasqList.create.ok'), onPressed: () => manager.close('rasqList.create', result: true), child: Text(context.l10n.collectionsCreateButton)),
-          ),
-        ),
-      ]),
-    ),
-  );
-  final n = name.text.trim();
-  if (ok != true || n.isEmpty) return null;
+  final form = RasqCollectionFormController();
+  // 既定のアイコンは裏で作る(できたら FOW の中で出る)。
+  unawaited(renderSwingIcon(DateTime.now().microsecondsSinceEpoch & 0x7fffffff).then((png) {
+    if (form.defaultIcon == null) form.update(() => form.defaultIcon = (bytes: png, contentType: 'image/png'));
+  }).catchError((Object _) {}));
   try {
-    final c = await api.create(RasqCollectionKind.list, n, description: desc.text.trim().isEmpty ? null : desc.text.trim(), isPublic: isPublic);
+    final ok = await manager.showBottomSheet<bool>(
+      id: 'rasqList.create',
+      title: appL10n.collectionsCreateTitle,
+      confirmText: appL10n.collectionsCreateButton,
+      onConfirm: () => manager.close('rasqList.create', result: true),
+      builder: (_) => SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: RasqSpacing.lg),
+        child: RasqCollectionForm(controller: form, kind: RasqCollectionKind.list, keyPrefix: 'rasqList.create'),
+      ),
+    );
+    final n = form.name.text.trim();
+    if (ok != true || n.isEmpty) return null;
+    final desc = form.description.text.trim();
+    final c = await api.create(RasqCollectionKind.list, n, description: desc.isEmpty ? null : desc, isPublic: form.isPublic);
+    // 画像は作ってから送る(失敗してもリストは残す)。
+    try {
+      final icon = form.iconToSend;
+      if (icon != null) await api.setImage(c.id, RasqCollectionImage.icon, icon);
+      if (form.banner != null) await api.setImage(c.id, RasqCollectionImage.banner, form.banner);
+    } catch (e) {
+      messenger?.showSnackBar(SnackBar(content: Text(appL10n.collectionsActionFailed('$e'))));
+    }
     ref.invalidate(myRasqCollectionsProvider(RasqCollectionKind.list));
     return c;
   } catch (e) {
     messenger?.showSnackBar(SnackBar(content: Text(appL10n.collectionsCreateFailed(e is StateError ? e.message : '$e'))));
     return null;
+  } finally {
+    form.dispose();
   }
 }
 

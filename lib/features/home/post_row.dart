@@ -612,27 +612,26 @@ class _PostRowState extends ConsumerState<PostRow> {
 
   /// 名前の行の右に Atmos の SVG アイコン(↓ のボタンがあればその左)。
   /// DM のアクションバー (D-910): リアクション(無ければ出さない)と …(ふつうの投稿と同じドロップダウン)。アイコンの幅に収まるよう縮める。
-  /// 続きのメッセージ(アイコン無し)では横に、アイコンの下では縦に並べる。
+  /// 横に並べる (D-912)。続きのメッセージ(アイコン無し)ではアイコンの場所に置く。
   Widget _dmBar(Post post, RasqTokens tokens, PostReactionMode reactionMode, ActionDescriptor? reaction) {
     final more = Builder(
-      builder: (ctx) => RasqIconButton(
+      builder: (ctx) => RasqActionButton.icon(
         key: ValueKey('dm.more.${post.key}'),
         icon: Icons.more_horiz,
-        size: 20,
         tooltip: MaterialLocalizations.of(ctx).moreButtonTooltip,
-        onPressed: () {
+        onTap: () {
           final box = ctx.findRenderObject() as RenderBox;
           showPostMenu(context, ref, post, box.localToGlobal(Offset.zero) & box.size, tetherIcon: const Icon(Icons.more_horiz, size: 20));
         },
       ),
     );
     final react = reaction == null ? null : RasqActionBar(layout: RasqActionBarLayout.compact, items: [_item(reaction, tokens, reactionMode)]);
-    final continued = widget.dm?.continued ?? false;
     return FittedBox(
       key: ValueKey('dm.bar.${post.key}'),
       fit: BoxFit.scaleDown,
       alignment: Alignment.topCenter,
-      child: continued ? Row(mainAxisSize: MainAxisSize.min, children: [?react, more]) : Column(mainAxisSize: MainAxisSize.min, children: [?react, more]),
+      // アイコンの幅はふつうの投稿と同じ (D-912)。リアクションと … は横に並べ、幅に収まるよう縮める。
+      child: RasqDenseActions(child: Row(mainAxisSize: MainAxisSize.min, children: [?react, more])),
     );
   }
 

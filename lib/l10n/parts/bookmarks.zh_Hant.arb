@@ -16,5 +16,6 @@
   "bookmarksSwipeRemove": "移除",
   "bookmarksRemove": "移除書籤",
   "bookmarksCreateRasqClip": "建立 RASQ 剪輯",
-  "bookmarksRasqClipCreated": "已建立「{name}」"
+  "bookmarksRasqClipCreated": "已建立「{name}」",
+  "bookmarksClipImagesLater": "圖示(由 Swing 花紋產生的預設圖示)和橫幅可在公開後變更"
 }

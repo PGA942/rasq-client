@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +16,9 @@ import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../../shell/headers.dart';
 import '../clips/clip_providers.dart';
 import '../clips/host_clips.dart' show hostClipsProvider;
+import '../collections/rasq_collection_form.dart';
+import '../swing/wagara.dart' show renderSwingIcon, wagaraSeedOf;
+import '../../backend/rasq_collections_api.dart' show RasqCollectionKind;
 import '../device_plans/device_plan_sources.dart';
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
@@ -119,31 +124,35 @@ class BookmarksScreen extends ConsumerWidget {
 }
 
 /// RASQ クリップを作る (D-905、ブックマークのページの ＋)。端末の RASQ クリップ(SNS を跨ぐ)。作ったら一覧に並ぶ。
+/// 中身は RASQ リストの作成 / 編集と同じ (D-911)。端末のクリップは画像を持てないので、アイコン(Swing の柄から作る既定)は見本だけ出し、
+/// 公開したときに送る(画像を変えるのは公開してから編集のページで)。
 Future<void> showCreateRasqClipSheet(BuildContext context, WidgetRef ref) async {
   final manager = ref.read(overlayManagerProvider);
   final messenger = ref.read(rootMessengerKeyProvider).currentState;
   final l10n = context.l10n;
-  final name = TextEditingController();
-  final description = TextEditingController();
-  final ok = await manager.showBottomSheet<bool>(
-    id: 'bookmarks.createClip',
-    title: l10n.bookmarksCreateRasqClip,
-    confirmText: l10n.listsCreateConfirm,
-    builder: (_) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(key: const ValueKey('bookmarks.createClip.name'), controller: name, autofocus: true, decoration: InputDecoration(hintText: l10n.clipsCreateNameHint)),
-        TextField(controller: description, maxLines: 2, minLines: 1, decoration: InputDecoration(hintText: l10n.clipsCreateDescriptionHint)),
-        const SizedBox(height: RasqSpacing.sm),
-      ]),
-    ),
-  );
-  if (ok != true || name.text.trim().isEmpty) return;
+  final id = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+  final form = RasqCollectionFormController();
+  unawaited(renderSwingIcon(wagaraSeedOf(id)).then((png) => form.update(() => form.defaultIcon = (bytes: png, contentType: 'image/png'))).catchError((Object _) {}));
   try {
-    await ref.read(hostClipsProvider.notifier).createClip(name.text.trim(), description: description.text.trim().isEmpty ? null : description.text.trim());
-    messenger?.showSnackBar(SnackBar(content: Text(l10n.bookmarksRasqClipCreated(name.text.trim()))));
+    final ok = await manager.showBottomSheet<bool>(
+      id: 'bookmarks.createClip',
+      title: l10n.bookmarksCreateRasqClip,
+      confirmText: l10n.listsCreateConfirm,
+      onConfirm: () => manager.close('bookmarks.createClip', result: true),
+      builder: (_) => SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: RasqSpacing.lg),
+        child: RasqCollectionForm(controller: form, kind: RasqCollectionKind.clip, keyPrefix: 'bookmarks.createClip', imagesNote: l10n.bookmarksClipImagesLater),
+      ),
+    );
+    final name = form.name.text.trim();
+    if (ok != true || name.isEmpty) return;
+    final description = form.description.text.trim();
+    await ref.read(hostClipsProvider.notifier).createClip(name, description: description.isEmpty ? null : description, id: id);
+    messenger?.showSnackBar(SnackBar(content: Text(appL10n.bookmarksRasqClipCreated(name))));
   } catch (e) {
     messenger?.showSnackBar(SnackBar(content: Text('$e')));
+  } finally {
+    form.dispose();
   }
 }
 

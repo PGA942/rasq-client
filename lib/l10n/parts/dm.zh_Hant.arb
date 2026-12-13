@@ -22,5 +22,6 @@
   "dmViewNewestBottom": "新訊息顯示在底部",
   "dmViewLegacy": "舊版顯示(貼文樣式)",
   "dmBranchUntitled": "(無內文)",
-  "dmBranchCount": "{count} 則"
+  "dmBranchCount": "{count} 則",
+  "dmBranchShowEarlier": "顯示之前的 {count} 則"
 }

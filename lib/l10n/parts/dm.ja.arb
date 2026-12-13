@@ -44,5 +44,7 @@
   "dmBranchUntitled": "(本文なし)",
   "@dmBranchUntitled": {"description": "DM の流れの枠の見出し: 最初のメッセージに本文が無いとき"},
   "dmBranchCount": "{count} 件",
-  "@dmBranchCount": {"description": "DM の流れの枠のメッセージの数", "placeholders": {"count": {"type": "int"}}}
+  "@dmBranchCount": {"description": "DM の流れの枠のメッセージの数", "placeholders": {"count": {"type": "int"}}},
+  "dmBranchShowEarlier": "前の {count} 件を表示",
+  "@dmBranchShowEarlier": {"description": "DM の流れの枠をたたんでいるときのボタン (D-913)", "placeholders": {"count": {"type": "int"}}}
 }
