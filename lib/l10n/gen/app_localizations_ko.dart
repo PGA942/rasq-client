@@ -466,6 +466,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bookmarksRemove => '북마크 해제';
 
   @override
+  String get bookmarksCreateRasqClip => 'RASQ 클립 만들기';
+
+  @override
+  String bookmarksRasqClipCreated(String name) {
+    return '「$name」을(를) 만들었습니다';
+  }
+
+  @override
   String get bugReportTitle => '버그 리포트';
 
   @override

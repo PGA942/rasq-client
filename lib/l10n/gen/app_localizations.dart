@@ -835,6 +835,18 @@ abstract class AppLocalizations {
   /// **'ブックマークを外す'**
   String get bookmarksRemove;
 
+  /// ブックマークのページの右下の ＋ の説明と、押すと出るシートの見出し (D-905)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ クリップを作成'**
+  String get bookmarksCreateRasqClip;
+
+  /// RASQ クリップを作ったあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を作りました'**
+  String bookmarksRasqClipCreated(String name);
+
   /// 設定 → RASQ について の行と、その画面の見出し
   ///
   /// In ja, this message translates to:

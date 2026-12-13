@@ -14,5 +14,7 @@
   "bookmarksSeparator": " · ",
   "bookmarksFavorites": "Favorites",
   "bookmarksSwipeRemove": "Remove",
-  "bookmarksRemove": "Remove bookmark"
+  "bookmarksRemove": "Remove bookmark",
+  "bookmarksCreateRasqClip": "Create a RASQ clip",
+  "bookmarksRasqClipCreated": "Created “{name}”"
 }

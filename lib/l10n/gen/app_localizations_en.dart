@@ -491,6 +491,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarksRemove => 'Remove bookmark';
 
   @override
+  String get bookmarksCreateRasqClip => 'Create a RASQ clip';
+
+  @override
+  String bookmarksRasqClipCreated(String name) {
+    return 'Created “$name”';
+  }
+
+  @override
   String get bugReportTitle => 'Bug report';
 
   @override

@@ -120,6 +120,8 @@
   "bookmarksFavorites": "收藏",
   "bookmarksSwipeRemove": "移除",
   "bookmarksRemove": "移除书签",
+  "bookmarksCreateRasqClip": "创建 RASQ 剪辑",
+  "bookmarksRasqClipCreated": "已创建「{name}」",
   "bugReportTitle": "错误报告",
   "bugReportRowSubtitle": "查看并导出出现问题时本设备记录的异常",
   "bugReportIntro": "这是出现问题时本设备记录的异常。用截图发送时,请从上往下截取本画面 1〜2 张。",

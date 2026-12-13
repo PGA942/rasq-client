@@ -120,6 +120,8 @@
   "bookmarksFavorites": "즐겨찾기",
   "bookmarksSwipeRemove": "해제",
   "bookmarksRemove": "북마크 해제",
+  "bookmarksCreateRasqClip": "RASQ 클립 만들기",
+  "bookmarksRasqClipCreated": "「{name}」을(를) 만들었습니다",
   "bugReportTitle": "버그 리포트",
   "bugReportRowSubtitle": "문제가 생겼을 때 기기에 남은 예외를 보고 내보내기",
   "bugReportIntro": "문제가 생겼을 때 이 기기에 남은 예외입니다. 스크린샷으로 보낼 때는 이 화면을 위에서부터 1~2장 찍어 주세요.",

@@ -129,10 +129,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'bookmarksClipHost': [],
     'bookmarksClipPrivate': [],
     'bookmarksClips': [],
+    'bookmarksCreateRasqClip': [],
     'bookmarksEmptyHint': [],
     'bookmarksEmptyNoSnsHint': [],
     'bookmarksEmptyTitle': [],
     'bookmarksFavorites': [],
+    'bookmarksRasqClipCreated': ['name'],
     'bookmarksRemove': [],
     'bookmarksRemoveFailed': ['error'],
     'bookmarksRemoved': [],
@@ -7320,6 +7322,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get bookmarksClips => RasqLangOverride.text(localeName, domain, 'bookmarksClips') ?? base.bookmarksClips;
 
   @override
+  String get bookmarksCreateRasqClip => RasqLangOverride.text(localeName, domain, 'bookmarksCreateRasqClip') ?? base.bookmarksCreateRasqClip;
+
+  @override
   String get bookmarksEmptyHint => RasqLangOverride.text(localeName, domain, 'bookmarksEmptyHint') ?? base.bookmarksEmptyHint;
 
   @override
@@ -7330,6 +7335,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get bookmarksFavorites => RasqLangOverride.text(localeName, domain, 'bookmarksFavorites') ?? base.bookmarksFavorites;
+
+  @override
+  String bookmarksRasqClipCreated(String name) => RasqLangOverride.text(localeName, domain, 'bookmarksRasqClipCreated', {'name': name}) ?? base.bookmarksRasqClipCreated(name);
 
   @override
   String get bookmarksRemove => RasqLangOverride.text(localeName, domain, 'bookmarksRemove') ?? base.bookmarksRemove;

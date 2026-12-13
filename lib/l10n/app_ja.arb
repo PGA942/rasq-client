@@ -534,6 +534,19 @@
   "@bookmarksRemove": {
     "description": "投稿の下の、ブックマークを外すボタン"
   },
+  "bookmarksCreateRasqClip": "RASQ クリップを作成",
+  "@bookmarksCreateRasqClip": {
+    "description": "ブックマークのページの右下の ＋ の説明と、押すと出るシートの見出し (D-905)"
+  },
+  "bookmarksRasqClipCreated": "「{name}」を作りました",
+  "@bookmarksRasqClipCreated": {
+    "description": "RASQ クリップを作ったあとの知らせ",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "bugReportTitle": "バグレポート",
   "@bugReportTitle": {
     "description": "設定 → RASQ について の行と、その画面の見出し"

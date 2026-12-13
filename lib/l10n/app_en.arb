@@ -122,6 +122,8 @@
   "bookmarksFavorites": "Favorites",
   "bookmarksSwipeRemove": "Remove",
   "bookmarksRemove": "Remove bookmark",
+  "bookmarksCreateRasqClip": "Create a RASQ clip",
+  "bookmarksRasqClipCreated": "Created “{name}”",
   "bugReportTitle": "Bug report",
   "bugReportRowSubtitle": "See and export the errors this device recorded when something went wrong",
   "bugReportIntro": "These are the errors this device recorded when something went wrong. To send them as screenshots, take one or two screenshots of this screen from the top.",

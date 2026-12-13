@@ -460,6 +460,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookmarksRemove => '移除书签';
 
   @override
+  String get bookmarksCreateRasqClip => '创建 RASQ 剪辑';
+
+  @override
+  String bookmarksRasqClipCreated(String name) {
+    return '已创建「$name」';
+  }
+
+  @override
   String get bugReportTitle => '错误报告';
 
   @override
@@ -25382,6 +25390,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get bookmarksRemove => '移除書籤';
+
+  @override
+  String get bookmarksCreateRasqClip => '建立 RASQ 剪輯';
+
+  @override
+  String bookmarksRasqClipCreated(String name) {
+    return '已建立「$name」';
+  }
 
   @override
   String get bugReportTitle => '錯誤報告';

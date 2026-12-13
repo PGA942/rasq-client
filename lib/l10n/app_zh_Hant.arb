@@ -120,6 +120,8 @@
   "bookmarksFavorites": "最愛",
   "bookmarksSwipeRemove": "移除",
   "bookmarksRemove": "移除書籤",
+  "bookmarksCreateRasqClip": "建立 RASQ 剪輯",
+  "bookmarksRasqClipCreated": "已建立「{name}」",
   "bugReportTitle": "錯誤報告",
   "bugReportRowSubtitle": "查看並匯出出現問題時本裝置記錄的例外",
   "bugReportIntro": "這是出現問題時本裝置記錄的例外。以截圖傳送時,請從上往下截取本畫面 1〜2 張。",

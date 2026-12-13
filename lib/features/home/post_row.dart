@@ -638,7 +638,8 @@ class _PostRowState extends ConsumerState<PostRow> {
       count: st.count ?? post.counts[a.id] ?? (likeButton ? post.counts['reaction'] ?? (post.reactions.isEmpty ? null : post.reactionTotal) : null),
       showCount: likeButton || a.countSource != CountSource.none,
       enabled: st.enabled,
-      doneColor: isReaction ? tokens.live : null,
+      // ブックマーク済みは黄色系 (D-905)。ブックマークの絵のアクション(Misskey の favorite / Mastodon の bookmark)。
+      doneColor: isReaction ? tokens.live : (icon == Icons.bookmark_border || icon == Icons.bookmark || a.id == 'bookmark' ? RasqColors.bookmark : null),
       iconUrl: iconUrl,
       iconText: iconText,
       // 予測はグレースケール+70%減光で「未実行」を区別 (D-042)。

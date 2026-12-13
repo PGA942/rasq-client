@@ -5,6 +5,7 @@ import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_store/rasq_store.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
@@ -12,6 +13,7 @@ import '../../app/router.dart' show Routes;
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../../shell/headers.dart';
 import '../clips/clip_providers.dart';
+import '../clips/host_clips.dart' show hostClipsProvider;
 import '../device_plans/device_plan_sources.dart';
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
@@ -22,8 +24,11 @@ import '../vc/astell_bookmarks.dart';
 import '../vc/astell_tile.dart';
 import '../../l10n/l10n.dart';
 
-final favoritesProvider = FutureProvider.autoDispose<List<Post>>((ref) async {
-  final s = ref.watch(currentSnsSessionProvider);
+final favoritesProvider = FutureProvider.autoDispose<List<Post>>((ref) async => ref.watch(favoritesForAccountProvider(ref.watch(currentAccountProvider)?.key).future));
+
+/// アカウントごとのブックマーク (D-905: ブックマークのページはリストと同じくアカウントごとのタブ)。null = いまのアカウント。
+final favoritesForAccountProvider = FutureProvider.autoDispose.family<List<Post>, String?>((ref, key) async {
+  final s = key == null ? ref.watch(currentSnsSessionProvider) : ref.watch(sessionForAccountProvider(key));
   if (s == null) return const [];
   // ブックマークを持たない SNS(Bluesky など)は読まない (D-369): RASQ クリップだけを出す。
   if (bookmarkActionOf(s) == null) return const [];
@@ -43,10 +48,7 @@ final favoritesProvider = FutureProvider.autoDispose<List<Post>>((ref) async {
 /// 一覧から外した投稿(取り直すまで隠す)(D-365)。
 class _RemovedBookmarks extends Notifier<Set<String>> {
   @override
-  Set<String> build() {
-    ref.watch(favoritesProvider);
-    return const {};
-  }
+  Set<String> build() => const {};
 
   void add(String key) => state = {...state, key};
   void remove(String key) => state = {...state}..remove(key);
@@ -56,7 +58,7 @@ final _removedBookmarksProvider = NotifierProvider.autoDispose<_RemovedBookmarks
 
 /// ブックマークを外す (D-365)。一覧からはすぐ消し、失敗したら戻す。
 Future<void> removeBookmark(WidgetRef ref, Post p) async {
-  final session = ref.read(currentSnsSessionProvider);
+  final session = ref.read(sessionForAccountProvider(p.account.key)) ?? ref.read(currentSnsSessionProvider);
   final action = bookmarkActionOf(session);
   final messenger = ref.read(rootMessengerKeyProvider).currentState;
   if (action == null) return;
@@ -72,27 +74,97 @@ Future<void> removeBookmark(WidgetRef ref, Post p) async {
 }
 
 /// ブックマーク(サイドバー): Misskey ではお気に入り(i/favorites)をブックマークとして表示.
+/// D-905: アカウントが 2 つ以上なら、リストと同じくアカウントごとのタブ。右下の ＋ で RASQ クリップを作る。
 class BookmarksScreen extends ConsumerWidget {
   const BookmarksScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favs = ref.watch(favoritesProvider);
-    final actions = ref.watch(currentSnsSessionProvider)?.actions ?? const <ActionDescriptor>[];
-    final notifier = ref.read(timelineProvider(TimelineKind.home).notifier);
-    final removed = ref.watch(_removedBookmarksProvider);
-    final canRemove = bookmarkActionOf(ref.watch(currentSnsSessionProvider)) != null;
-    return Scaffold(
-      appBar: RasqPageHeader(title: context.l10n.bookmarksTitle, actions: [
+    final sessions = ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[];
+    final current = ref.watch(currentAccountProvider)?.key;
+    String label(AccountSession s) => sessions.where((x) => x.account.handle == s.account.handle).length > 1 ? '${s.account}' : '@${s.account.handle}';
+    final tabbed = sessions.length > 1;
+    final header = RasqPageHeader(
+      title: context.l10n.bookmarksTitle,
+      actions: [
         IconButton(
           key: const ValueKey('bookmarks.devicePlans'),
           icon: RasqSkinIcon(Icons.calendar_month_outlined),
           tooltip: context.l10n.devicePlansTitle,
           onPressed: () => context.push(Routes.devicePlans),
         ),
+      ],
+      bottom: tabbed ? RasqTabs(key: const ValueKey('bookmarks.tabs'), items: [for (final s in sessions) RasqTabItem(label(s), id: s.account.key, chevron: false)], showChevron: false) : null,
+    );
+    final fab = FloatingActionButton(
+      heroTag: 'fab.bookmarks',
+      key: const ValueKey('bookmarks.createClip'),
+      tooltip: context.l10n.bookmarksCreateRasqClip,
+      shape: const CircleBorder(),
+      onPressed: () => showCreateRasqClipSheet(context, ref),
+      child: const Icon(Icons.add),
+    );
+    if (!tabbed) return Scaffold(appBar: header, body: const _BookmarksTab(accountKey: null), floatingActionButton: fab);
+    final initial = sessions.indexWhere((s) => s.account.key == current);
+    return DefaultTabController(
+      key: ValueKey('bookmarks.tabs.${sessions.map((s) => s.account.key).join('|')}'),
+      length: sessions.length,
+      initialIndex: initial < 0 ? 0 : initial,
+      child: Scaffold(
+        appBar: header,
+        body: TabBarView(children: [for (final s in sessions) _BookmarksTab(key: ValueKey('bookmarks.tab.${s.account.key}'), accountKey: s.account.key)]),
+        floatingActionButton: fab,
+      ),
+    );
+  }
+}
+
+/// RASQ クリップを作る (D-905、ブックマークのページの ＋)。端末の RASQ クリップ(SNS を跨ぐ)。作ったら一覧に並ぶ。
+Future<void> showCreateRasqClipSheet(BuildContext context, WidgetRef ref) async {
+  final manager = ref.read(overlayManagerProvider);
+  final messenger = ref.read(rootMessengerKeyProvider).currentState;
+  final l10n = context.l10n;
+  final name = TextEditingController();
+  final description = TextEditingController();
+  final ok = await manager.showBottomSheet<bool>(
+    id: 'bookmarks.createClip',
+    title: l10n.bookmarksCreateRasqClip,
+    confirmText: l10n.listsCreateConfirm,
+    builder: (_) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(key: const ValueKey('bookmarks.createClip.name'), controller: name, autofocus: true, decoration: InputDecoration(hintText: l10n.clipsCreateNameHint)),
+        TextField(controller: description, maxLines: 2, minLines: 1, decoration: InputDecoration(hintText: l10n.clipsCreateDescriptionHint)),
+        const SizedBox(height: RasqSpacing.sm),
       ]),
-      body: favs.when(
+    ),
+  );
+  if (ok != true || name.text.trim().isEmpty) return;
+  try {
+    await ref.read(hostClipsProvider.notifier).createClip(name.text.trim(), description: description.text.trim().isEmpty ? null : description.text.trim());
+    messenger?.showSnackBar(SnackBar(content: Text(l10n.bookmarksRasqClipCreated(name.text.trim()))));
+  } catch (e) {
+    messenger?.showSnackBar(SnackBar(content: Text('$e')));
+  }
+}
+
+/// 1 つのアカウントのブックマーク(と、アカウントを跨ぐ ASTell / RASQ クリップ)。
+class _BookmarksTab extends ConsumerWidget {
+  const _BookmarksTab({super.key, required this.accountKey});
+
+  /// null = いまのアカウント。
+  final String? accountKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final favs = ref.watch(favoritesForAccountProvider(accountKey));
+    final session = accountKey == null ? ref.watch(currentSnsSessionProvider) : ref.watch(sessionForAccountProvider(accountKey));
+    final actions = session?.actions ?? const <ActionDescriptor>[];
+    final notifier = ref.read(timelineProvider(TimelineKind.home).notifier);
+    final removed = ref.watch(_removedBookmarksProvider);
+    final canRemove = bookmarkActionOf(session) != null;
+    return favs.when(
         loading: () => const RasqLoading(),
-        error: (e, _) => RasqErrorView(code: e is SnsApiException ? e.code : ErrorCode.internalServerError.copyWith(message: e is StateError ? e.message : '$e'), onRetry: () => ref.invalidate(favoritesProvider), retryLabel: context.l10n.bookmarksRetry),
+        error: (e, _) => RasqErrorView(code: e is SnsApiException ? e.code : ErrorCode.internalServerError.copyWith(message: e is StateError ? e.message : '$e'), onRetry: () => ref.invalidate(favoritesForAccountProvider(accountKey)), retryLabel: context.l10n.bookmarksRetry),
         data: (all) {
           final posts = [for (final p in all) if (!removed.contains(p.key)) p];
           // 自分のための保存の置き場 (D-032 改): RASQ 横断クリップと非公開
@@ -109,8 +181,8 @@ class BookmarksScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () async {
               await refreshAstellBookmarks(ref);
-              ref.invalidate(favoritesProvider);
-              await ref.read(favoritesProvider.future);
+              ref.invalidate(favoritesForAccountProvider(accountKey));
+              await ref.read(favoritesForAccountProvider(accountKey).future);
             },
             child: ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
               if (rooms.isNotEmpty) ...[
@@ -169,7 +241,6 @@ class BookmarksScreen extends ConsumerWidget {
             ]),
           );
         },
-      ),
-    );
+      );
   }
 }

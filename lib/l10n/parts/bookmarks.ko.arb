@@ -14,5 +14,7 @@
   "bookmarksSeparator": " · ",
   "bookmarksFavorites": "즐겨찾기",
   "bookmarksSwipeRemove": "해제",
-  "bookmarksRemove": "북마크 해제"
+  "bookmarksRemove": "북마크 해제",
+  "bookmarksCreateRasqClip": "RASQ 클립 만들기",
+  "bookmarksRasqClipCreated": "「{name}」을(를) 만들었습니다"
 }
