@@ -23,6 +23,7 @@ import '../../shell/rasq_shell.dart';
 import '../../text/inline_spans.dart';
 import '../../text/post_excerpt.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
+import '../collections/collection_added_notice.dart';
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
 import '../users/user_list.dart';
@@ -702,6 +703,8 @@ class RasqNoticeTile extends ConsumerWidget {
     final n = notice;
     final gate = ref.watch(childGateProvider);
     final scheme = Theme.of(context).colorScheme;
+    // RASQ リスト / クリップに入れられた (D-904、Central S-158): 開く / 抜ける / 作った人をブロック / 入れてよい人の設定。
+    if (n.kind == RasqNotice.collectionAddedKind && n.collection != null) return CollectionAddedNoticeTile(notice: n);
     return RasqListTile(
       key: ValueKey('rasqNotice.${n.id}'),
       leading: Stack(clipBehavior: Clip.none, children: [

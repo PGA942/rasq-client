@@ -293,6 +293,9 @@ class OrgateClient {
 
   Future<void> delete(String path, [Map<String, String?> query = const {}]) => _send(_req('DELETE', path, query: query));
 
+  /// DELETE で JSON を受ける(脱退の結果など)。
+  Future<Map<String, Object?>> deleteJson(String path) async => ((await _send(_req('DELETE', path))) as Map?)?.cast<String, Object?>() ?? const {};
+
   /// 配布物のバイト列。JSON ではないので `_send` は通さない。
   Future<Uint8List> getBytes(String path, [Map<String, String?> query = const {}]) async {
     final http.Response r;

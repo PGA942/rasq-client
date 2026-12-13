@@ -2237,6 +2237,121 @@ class AppLocalizationsKo extends AppLocalizations {
   String get collectionsMenuRemoveBanner => '배너 삭제';
 
   @override
+  String get collectionsEdit => '편집';
+
+  @override
+  String get collectionsEditListTitle => '리스트 편집';
+
+  @override
+  String get collectionsEditClipTitle => '클립 편집';
+
+  @override
+  String get collectionsEditNameLabel => '이름';
+
+  @override
+  String get collectionsEditDescriptionLabel => '설명';
+
+  @override
+  String get collectionsEditPublic => '공개';
+
+  @override
+  String get collectionsEditPublicHint => '공개하면 다른 사람이 찾아서 팔로우할 수 있습니다.';
+
+  @override
+  String get collectionsMenuLeaveList => '이 리스트에서 나가기';
+
+  @override
+  String get collectionsMenuLeaveClip => '이 클립에서 나가기';
+
+  @override
+  String collectionsLeaveListTitle(String name) {
+    return '「$name」에서 나갈까요?';
+  }
+
+  @override
+  String collectionsLeaveClipTitle(String name) {
+    return '「$name」에서 나갈까요?';
+  }
+
+  @override
+  String get collectionsLeaveMessage =>
+      '당신(연동한 SNS 계정과 당신의 게시물 포함)이 빠지며, 만든 사람은 다시 넣을 수 없습니다.';
+
+  @override
+  String get collectionsLeaveButton => '나가기';
+
+  @override
+  String get collectionsLeft => '나갔습니다';
+
+  @override
+  String collectionsBlockOwnerTitle(String name) {
+    return '$name 님을 차단할까요?';
+  }
+
+  @override
+  String get collectionsBlockOwnerMessage =>
+      '차단한 상대는 당신을 RASQ 리스트 / 클립에 넣을 수 없습니다. 이미 들어가 있는 곳에서 나가려면 「나가기」를 사용하세요.';
+
+  @override
+  String get collectionsBlockOwnerButton => '차단';
+
+  @override
+  String collectionsBlockedOwner(String name) {
+    return '$name 님을 차단했습니다';
+  }
+
+  @override
+  String get collectionsNoticeBlockOwner => '만든 사람 차단';
+
+  @override
+  String get collectionsAddPolicyTitle => '리스트 / 클립에 추가';
+
+  @override
+  String get collectionsAddPolicyIntro =>
+      '당신(연동한 SNS 계정과 당신의 게시물 포함)을 RASQ 리스트 / 클립에 넣을 수 있는 사람을 고릅니다. 이미 들어가 있는 곳에는 적용되지 않습니다(나가려면 그 페이지의 … 에서).';
+
+  @override
+  String get collectionsAddPolicyEveryone => '모두';
+
+  @override
+  String get collectionsAddPolicyEveryoneHint => '누구나 넣을 수 있습니다.';
+
+  @override
+  String get collectionsAddPolicyRestricted => '제한';
+
+  @override
+  String get collectionsAddPolicyRestrictedHint =>
+      '운영 조치를 받고 있는 사람은 넣을 수 없습니다. 나중에 내용 판정(EmoM)도 추가됩니다.';
+
+  @override
+  String get collectionsAddPolicyFollowees => '팔로우하는 사람만';
+
+  @override
+  String get collectionsAddPolicyFolloweesHint =>
+      '당신이 RASQ에서 팔로우하는 사람만 넣을 수 있습니다.';
+
+  @override
+  String get collectionsAddPolicyAllowed => '지정한 사용자만';
+
+  @override
+  String get collectionsAddPolicyAllowedHint => '아래에서 고른 RASQ 계정만 넣을 수 있습니다.';
+
+  @override
+  String get collectionsAddPolicyNone => '나만';
+
+  @override
+  String get collectionsAddPolicyNoneHint => '다른 사람은 넣을 수 없습니다.';
+
+  @override
+  String get collectionsAddPolicyAllowedList => '허용한 계정';
+
+  @override
+  String get collectionsAddPolicyHandleHint => '@핸들';
+
+  @override
+  String get collectionsAddPolicyAdd => '추가';
+
+  @override
   String get communityTagTitle => 'コミュニティのハッシュタグ';
 
   @override
@@ -6161,6 +6276,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get listsPickerRasqBadgeSemantics => 'RASQ 사용자';
+
+  @override
+  String get listsPickerRasqDirectNotice =>
+      'RASQ 계정은 그대로 추가되며, 리스트에는 그 사람의 RASQ 게시물이 들어옵니다. 추가된 사람에게 알림이 가며, 그 사람의 설정에 따라 추가할 수 없을 수도 있습니다.';
 
   @override
   String get loginBack => '뒤로';

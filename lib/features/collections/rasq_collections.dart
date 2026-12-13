@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
+import 'package:rasq_plugin_api/rasq_plugin_api.dart' show AccountSession;
 
 import '../../app/providers.dart';
+import '../../backend/orgate_client.dart' show centralClientProvider;
 import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
@@ -193,3 +195,81 @@ BlockedCollectionKind blockedKindOfRasq(RasqCollectionKind k) => k == RasqCollec
 /// ブロックした RASQ のリスト / クリップを外す (D-616)。
 List<RasqCollection> withoutBlockedRasqCollections(Set<String> blocked, List<RasqCollection> items) =>
     blocked.isEmpty ? items : [for (final c in items) if (!blocked.contains(blockedCollectionKey(blockedKindOfRasq(c.kind), c.id))) c];
+
+/// 自分が入っているか (D-904): RASQ アカウントそのもの / ログインしている SNS のアカウント / クリップは自分の投稿。
+/// 見えている項目だけで決める(見えない項目まではわからない。脱退は Central が本当に入っているものを外す)。
+bool rasqCollectionHasMe(WidgetRef ref, RasqCollectionDetail d) {
+  final me = ref.read(orgateAccountProvider).value;
+  if (me == null) return false;
+  final mine = {
+    for (final s in ref.read(sessionsProvider).value?.sessions ?? const <AccountSession>[]) '${s.account.kind.name}:${s.account.handle.toLowerCase()}@${s.account.instance.toLowerCase()}',
+  };
+  for (final i in d.items) {
+    if (i.isRasq) {
+      final author = (i.snapshot?['author'] as Map?)?['id'];
+      if (i.refId == me.id || author == me.id) return true;
+      continue;
+    }
+    if (d.collection.kind == RasqCollectionKind.list) {
+      final h = (i.handle ?? '').replaceFirst(RegExp('^@'), '').split('@').first.toLowerCase();
+      if (mine.contains('${i.kind}:$h@${i.homeHost}')) return true;
+    } else {
+      final a = (i.snapshot?['author'] as Map?)?.cast<String, Object?>();
+      final h = '${a?['handle'] ?? ''}'.replaceFirst(RegExp('^@'), '').split('@').first.toLowerCase();
+      if (mine.contains('${i.kind}:$h@${'${a?['instance'] ?? i.instance}'.toLowerCase()}')) return true;
+    }
+  }
+  return false;
+}
+
+/// RASQ リスト / クリップから抜ける (D-904、Central S-158)。確かめてから。抜けたら true。
+Future<bool> leaveRasqCollection(BuildContext context, WidgetRef ref, RasqCollection c) async {
+  final api = ref.read(rasqCollectionsApiProvider);
+  final messenger = ref.read(rootMessengerKeyProvider).currentState;
+  if (api == null) return false;
+  final l10n = context.l10n;
+  final isList = c.kind == RasqCollectionKind.list;
+  final ok = await ref.read(overlayManagerProvider).showAlert(
+        id: 'rasqCollection.leave',
+        title: isList ? l10n.collectionsLeaveListTitle(c.name) : l10n.collectionsLeaveClipTitle(c.name),
+        message: l10n.collectionsLeaveMessage,
+        confirmText: l10n.collectionsLeaveButton,
+        cancelText: l10n.collectionsCancel,
+        destructive: true,
+      );
+  if (!ok) return false;
+  try {
+    await api.leave(c.id);
+    invalidateRasqCollections(ref);
+    messenger?.showSnackBar(SnackBar(content: Text(l10n.collectionsLeft)));
+    return true;
+  } catch (e) {
+    messenger?.showSnackBar(SnackBar(content: Text(l10n.collectionsActionFailed('$e'))));
+    return false;
+  }
+}
+
+/// 作った人の RASQ アカウントをブロックする (D-904。入れられた通知から)。ブロックした相手は、自分をリスト / クリップに入れられない。
+Future<bool> blockRasqCollectionOwner(BuildContext context, WidgetRef ref, RasqCollectionOwner owner) async {
+  final client = ref.read(centralClientProvider);
+  final messenger = ref.read(rootMessengerKeyProvider).currentState;
+  if (client == null) return false;
+  final l10n = context.l10n;
+  final ok = await ref.read(overlayManagerProvider).showAlert(
+        id: 'rasqCollection.blockOwner',
+        title: l10n.collectionsBlockOwnerTitle(owner.displayName),
+        message: l10n.collectionsBlockOwnerMessage,
+        confirmText: l10n.collectionsBlockOwnerButton,
+        cancelText: l10n.collectionsCancel,
+        destructive: true,
+      );
+  if (!ok) return false;
+  try {
+    await client.putJson('/me/blocks/${Uri.encodeComponent(owner.id)}', const {});
+    messenger?.showSnackBar(SnackBar(content: Text(l10n.collectionsBlockedOwner(owner.displayName))));
+    return true;
+  } catch (e) {
+    messenger?.showSnackBar(SnackBar(content: Text(l10n.collectionsActionFailed('$e'))));
+    return false;
+  }
+}

@@ -188,5 +188,7 @@
   "listsPickerSelectedCount": "{count, plural, other{{count} 人を選んでいます}}",
   "@listsPickerSelectedCount": {"description": "リストに足す人を選ぶシートの、選んでいる人数", "placeholders": {"count": {"type": "int"}}},
   "listsPickerRasqBadgeSemantics": "RASQ のユーザー",
-  "@listsPickerRasqBadgeSemantics": {"description": "候補のアバターの左下の RASQ の印の読み上げ"}
+  "@listsPickerRasqBadgeSemantics": {"description": "候補のアバターの左下の RASQ の印の読み上げ"},
+  "listsPickerRasqDirectNotice": "RASQ アカウントはそのまま入ります。リストはその人の RASQ の投稿を取り込みます。入れた人には通知が届き、その人の設定によっては入れられません。",
+  "@listsPickerRasqDirectNotice": {"description": "RASQ リストに人を足す画面の下の注意。RASQ アカウントは SNS のアカウントに引き直さずにそのまま入る (D-903)"}
 }

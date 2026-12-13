@@ -22,17 +22,41 @@ import '../vc/astell_models.dart';
 /// - RASQ ユーザーは、その人が公開ページに出している**同じ SNS のアカウント**でリストに入る(サーバーが違えばそのサーバーで引く)。
 ///   同じ SNS のアカウントを出していなければ選べない(理由を出す)。
 /// - 足し先は [ListMemberTarget]: SNS のリスト(`addToList`)/ RASQ リスト(Central の項目)。
+/// - RASQ リスト (D-903、Central S-158): RASQ アカウントは SNS のアカウントへ引き直さず**そのまま**入る(更新はその人の RASQ の投稿)。
+///   SNS の検索は**ログインしているどのサーバーでも**探し、`user@host` と打てばほかのサーバーの人も引く(DM の相手探しと同じ並び。
+///   サーバーのアイコンは右下、同じ @id の人が並ぶときは id の後ろにサーバー)。
 
-/// 足し先。[existing] はすでにいる人(SNS のユーザー id)。
+/// 選んだ 1 人。SNS のユーザー([via] = その人を見つけたアカウント。id はそのサーバーのもの)か RASQ アカウント。
+@immutable
+class PickedMember {
+  const PickedMember.sns(UserSummary this.user, this.via) : rasq = null;
+  const PickedMember.rasq(AstellFollowEntry this.rasq)
+      : user = null,
+        via = null;
+  final UserSummary? user;
+  final AccountId? via;
+  final AstellFollowEntry? rasq;
+}
+
+/// 足し先。[existing] はすでにいる人(SNS のユーザー id、RASQ リストは項目の key)。
 abstract class ListMemberTarget {
   Set<String> get existing;
 
+  /// RASQ アカウントをそのまま入れられるか(できなければ、同じ SNS のアカウントへ引き直す)。
+  bool get acceptsRasq => false;
+
+  /// ログインしているほかのサーバーのアカウントでも探してよいか。
+  bool get anyServer => false;
+
+  /// すでにいるか。
+  bool has(MemberCandidate c, AccountId current) => c.user != null && existing.contains(c.user!.id);
+
   /// まとめて足す。足せた人数。
-  Future<int> addAll(List<UserSummary> users);
+  Future<int> addAll(List<PickedMember> members);
 }
 
 /// SNS のリスト。
-class SnsListMemberTarget implements ListMemberTarget {
+class SnsListMemberTarget extends ListMemberTarget {
   SnsListMemberTarget(this.session, this.listId, this.existing);
   final SnsSession session;
   final String listId;
@@ -40,33 +64,44 @@ class SnsListMemberTarget implements ListMemberTarget {
   final Set<String> existing;
 
   @override
-  Future<int> addAll(List<UserSummary> users) async {
+  Future<int> addAll(List<PickedMember> members) async {
     var n = 0;
-    for (final u in users) {
-      await session.addToList(listId, u.id);
+    for (final m in members) {
+      if (m.user == null) continue;
+      await session.addToList(listId, m.user!.id);
       n++;
     }
     return n;
   }
 }
 
-/// RASQ リスト(Central の項目)。[session] のアカウントから見た id で入れる。
-class RasqListMemberTarget implements ListMemberTarget {
-  RasqListMemberTarget(this.api, this.collectionId, this.session, List<RasqCollectionItem> items)
-      : existing = {for (final i in items) if (accountServes(session.account, i.kind, i.instance)) i.refId};
+/// RASQ リスト(Central の項目)。SNS の人は見つけたアカウントから見た id で、RASQ アカウントはそのまま入れる (D-903)。
+class RasqListMemberTarget extends ListMemberTarget {
+  RasqListMemberTarget(this.api, this.collectionId, List<RasqCollectionItem> items) : existing = {for (final i in items) i.key};
   final RasqCollectionsApi api;
   final String collectionId;
-  final SnsSession session;
   @override
   final Set<String> existing;
 
   @override
-  Future<int> addAll(List<UserSummary> users) async {
+  bool get acceptsRasq => true;
+  @override
+  bool get anyServer => true;
+
+  @override
+  bool has(MemberCandidate c, AccountId current) => existing.contains(itemOf(c.picked(current)).key);
+
+  static RasqCollectionItem itemOf(PickedMember m) => m.rasq != null
+      ? RasqCollectionItem.rasqMember(id: m.rasq!.id, handle: m.rasq!.handle, displayName: m.rasq!.displayName, avatarUrl: m.rasq!.avatarUrl)
+      : RasqCollectionItem.member(m.user!, via: m.via!);
+
+  @override
+  Future<int> addAll(List<PickedMember> members) async {
     final detail = await api.get(collectionId, refresh: false);
     final keys = {for (final i in detail.items) i.key};
     final add = [
-      for (final u in users)
-        if (keys.add(RasqCollectionItem.member(u, via: session.account).key)) RasqCollectionItem.member(u, via: session.account),
+      for (final m in members)
+        if (keys.add(itemOf(m).key)) itemOf(m),
     ];
     if (add.isEmpty) return 0;
     await api.putItems(collectionId, [for (final i in detail.items) i.toJson(), for (final i in add) i.toJson()]);
@@ -77,20 +112,37 @@ class RasqListMemberTarget implements ListMemberTarget {
 /// 候補の 1 人。SNS のユーザーならそのまま、RASQ アカウントなら選んだときに SNS のアカウントを引く。
 @immutable
 class MemberCandidate {
-  MemberCandidate.sns(UserSummary this.user)
+  MemberCandidate.sns(UserSummary this.user, {this.via})
       : rasq = null,
-        key = 'sns:${user.id}';
+        key = via == null ? 'sns:${user.id}' : 'sns:${via.key}:${user.id}';
   MemberCandidate.rasq(AstellFollowEntry this.rasq)
       : user = null,
+        via = null,
         key = 'rasq:${rasq.id}';
 
   final UserSummary? user;
+
+  /// 見つけたアカウント(null = いまのアカウント)。
+  final AccountId? via;
   final AstellFollowEntry? rasq;
   final String key;
 
   String get displayName => user?.displayName ?? rasq!.displayName;
   Uri? get avatarUrl => user != null ? user!.avatarUrl : rasq!.avatarUrl;
+  String get handle => user?.account.handle ?? rasq!.handle;
+
+  /// 同じ人か(サーバー越しに何度も見つかったとき、1 つにまとめる)。
+  String get identity => user != null ? '${user!.account.kind.name}:${user!.account.handle.toLowerCase()}@${user!.account.instance.toLowerCase()}' : 'rasq:${rasq!.id}';
   String get subtitle => user != null ? appL10n.listsMemberCandidateSubtitle(user!.account.handle, user!.account.instance) : 'RASQ @${rasq!.handle}';
+
+  PickedMember picked(AccountId current) => user != null ? PickedMember.sns(user!, via ?? current) : PickedMember.rasq(rasq!);
+}
+
+/// 並べる名前の下の id。同じ @id の人が並ぶときだけ、id の後ろにサーバーを付ける (D-903)。
+String memberIdLabel(MemberCandidate c, Iterable<MemberCandidate> shown) {
+  if (c.user == null) return '@${c.handle}';
+  final same = shown.where((o) => o.identity != c.identity && o.user != null && o.handle.toLowerCase() == c.handle.toLowerCase());
+  return same.isEmpty ? '@${c.handle}' : '@${c.handle}@${c.user!.account.instance}';
 }
 
 /// RASQ アカウント → そのセッションの SNS で見えるユーザー。同じ SNS のアカウントを公開していなければ null と理由。
@@ -117,7 +169,7 @@ Future<({UserSummary? user, String? reason})> resolveRasqMember(RasqAccountPageA
 /// 足す人を選ぶ FOW。足したら人数を返す(やめたら null)。
 Future<int?> showListMemberPicker(WidgetRef ref, {required SnsSession session, required ListMemberTarget target, String? title}) async {
   final manager = ref.read(overlayManagerProvider);
-  final picked = ValueNotifier<Map<String, UserSummary>>({});
+  final picked = ValueNotifier<Map<String, PickedMember>>({});
   final canAdd = ValueNotifier(false);
   picked.addListener(() => canAdd.value = picked.value.isNotEmpty);
   final ok = await manager.showBottomSheet<bool>(
@@ -136,7 +188,7 @@ class _PickerBody extends ConsumerStatefulWidget {
   const _PickerBody({required this.session, required this.target, required this.picked});
   final SnsSession session;
   final ListMemberTarget target;
-  final ValueNotifier<Map<String, UserSummary>> picked;
+  final ValueNotifier<Map<String, PickedMember>> picked;
 
   @override
   ConsumerState<_PickerBody> createState() => _PickerBodyState();
@@ -147,7 +199,7 @@ class _PickerBodyState extends ConsumerState<_PickerBody> {
   Timer? _debounce;
   List<UserSummary> _snsFollowing = const [];
   List<AstellFollowEntry> _rasqFollowing = const [];
-  List<UserSummary> _snsHits = const [];
+  List<MemberCandidate> _snsHits = const [];
   List<AstellFollowEntry> _rasqHits = const [];
   bool _loading = true;
 
@@ -197,13 +249,10 @@ class _PickerBodyState extends ConsumerState<_PickerBody> {
         }
         return;
       }
-      List<UserSummary> sns = const [];
       List<AstellFollowEntry> rasq = const [];
       // 見守りでユーザーの検索を止めていれば、SNS も RASQ も探さない(呼ぶ直前と結果のあとに今の許可を見る。#24)。
       ChildGate gate() => ref.read(childGateProvider);
-      try {
-        sns = await childSafeSearchUsers(gate, widget.session, text, limit: 12);
-      } catch (_) {}
+      final sns = await _searchSns(gate, text);
       try {
         final api = _api;
         if (api != null) rasq = [for (final a in await childSafeUserSearch(gate, () => api.searchAccounts(text))) AstellFollowEntry(id: a.id, handle: a.handle, displayName: a.displayName, avatarUrl: a.avatarUrl)];
@@ -217,6 +266,43 @@ class _PickerBodyState extends ConsumerState<_PickerBody> {
     });
   }
 
+  /// SNS の人を探す。RASQ リストは、ログインしているどのサーバーでも探し(同じ人は 1 つに)、`user@host` はほかのサーバーから引く (D-903)。
+  Future<List<MemberCandidate>> _searchSns(ChildGate Function() gate, String text) async {
+    final current = widget.session;
+    final sessions = <SnsSession>[
+      current,
+      if (widget.target.anyServer)
+        for (final s in ref.read(sessionsProvider).value?.sessions ?? const <AccountSession>[])
+          if (s.account.key != current.account.key && s.account.kind != SnsKind.other) ?ref.read(sessionForAccountProvider(s.account.key)),
+    ];
+    final out = <MemberCandidate>[];
+    final seen = <String>{};
+    void add(UserSummary u, SnsSession via) {
+      final c = MemberCandidate.sns(u, via: via.account.key == current.account.key ? null : via.account);
+      if (seen.add(c.identity)) out.add(c);
+    }
+
+    // `user@host` / `@user@host`: そのサーバーの人をいまのアカウントから引く。
+    final remote = RegExp(r'^@?([A-Za-z0-9_.-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})$').firstMatch(text);
+    if (remote != null && widget.target.anyServer) {
+      try {
+        if (childUserSearchBlockReason(gate()) == null) {
+          final p = await current.userByHandle(remote.group(1)!, host: remote.group(2)!.toLowerCase() == current.account.instance.toLowerCase() ? null : remote.group(2));
+          if (p != null) add(p.summary, current);
+        }
+      } catch (_) {}
+    }
+    final results = await Future.wait([
+      for (final s in sessions) childSafeSearchUsers(gate, s, text, limit: 12).then((r) => (s, r), onError: (Object _) => (s, const <UserSummary>[])),
+    ]);
+    for (final (s, users) in results) {
+      for (final u in users) {
+        add(u, s);
+      }
+    }
+    return out;
+  }
+
   bool _selected(MemberCandidate c) => widget.picked.value.containsKey(c.key);
 
   Future<void> _toggle(MemberCandidate c) async {
@@ -227,17 +313,17 @@ class _PickerBodyState extends ConsumerState<_PickerBody> {
       setState(() {});
       return;
     }
-    if (c.user != null) {
-      picked[c.key] = c.user!;
+    if (c.user != null || widget.target.acceptsRasq) {
+      picked[c.key] = c.picked(widget.session.account);
       widget.picked.value = picked;
       setState(() {});
       return;
     }
-    // RASQ アカウント: この SNS のアカウントを引いてから選ぶ。
+    // RASQ アカウント(SNS のリスト): この SNS のアカウントを引いてから選ぶ。
     final who = c.rasq!;
     final done = _resolved[who.id];
     if (done != null) {
-      widget.picked.value = {...widget.picked.value, c.key: done};
+      widget.picked.value = {...widget.picked.value, c.key: PickedMember.sns(done, widget.session.account)};
       setState(() {});
       return;
     }
@@ -253,7 +339,7 @@ class _PickerBodyState extends ConsumerState<_PickerBody> {
       _resolving.remove(who.id);
       if (r.user != null) {
         _resolved[who.id] = r.user!;
-        widget.picked.value = {...widget.picked.value, c.key: r.user!};
+        widget.picked.value = {...widget.picked.value, c.key: PickedMember.sns(r.user!, widget.session.account)};
       } else {
         _unavailable[who.id] = r.reason ?? context.l10n.listsPickerUnavailable;
       }
@@ -266,14 +352,14 @@ class _PickerBodyState extends ConsumerState<_PickerBody> {
   }
 
   Widget _row(String label, List<MemberCandidate> items, {Key? key}) {
-    final visible = [for (final c in items) if (c.user == null || !widget.target.existing.contains(c.user!.id)) c];
+    final visible = [for (final c in items) if (!widget.target.has(c, widget.session.account)) c];
     return Column(key: key, crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0), child: Text(label, style: RasqTypography.caption)),
       if (visible.isEmpty)
         RasqCaption(context.l10n.listsPickerNone)
       else
         SizedBox(
-          height: RasqSizes.avatarXl + 24,
+          height: RasqSizes.avatarXl + 40,
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.xs),
@@ -282,6 +368,7 @@ class _PickerBodyState extends ConsumerState<_PickerBody> {
                 _MemberChip(
                   key: ValueKey('lists.members.chip.${c.key}'),
                   candidate: c,
+                  idLabel: memberIdLabel(c, visible),
                   selected: _selected(c),
                   busy: c.rasq != null && _resolving.contains(c.rasq!.id),
                   unavailable: c.rasq != null && _unavailable.containsKey(c.rasq!.id),
@@ -316,17 +403,20 @@ class _PickerBodyState extends ConsumerState<_PickerBody> {
         ),
         if (_loading) const Padding(padding: EdgeInsets.all(RasqSpacing.page), child: RasqLoading()),
         if (!_loading && searching) ...[
-          _row(l10n.listsPickerSnsUsers, [for (final u in _snsHits) MemberCandidate.sns(u)], key: const ValueKey('lists.members.snsHits')),
+          _row(l10n.listsPickerSnsUsers, _snsHits, key: const ValueKey('lists.members.snsHits')),
           _row(l10n.listsPickerRasqUsers, [for (final a in _rasqHits) MemberCandidate.rasq(a)], key: const ValueKey('lists.members.rasqHits')),
         ],
         if (!_loading && !searching) ...[
           _row(l10n.listsPickerSnsFollowing, [for (final u in _snsFollowing) MemberCandidate.sns(u)], key: const ValueKey('lists.members.sns')),
           _row(l10n.listsPickerRasqFollowing, [for (final a in _rasqFollowing) MemberCandidate.rasq(a)], key: const ValueKey('lists.members.rasq')),
         ],
-        RasqNotice(
-          text: l10n.listsPickerRasqNotice,
-          detail: l10n.listsPickerRasqNoticeDetail('GET /accounts/{handle}'),
-        ),
+        if (!widget.target.acceptsRasq)
+          RasqNotice(
+            text: l10n.listsPickerRasqNotice,
+            detail: l10n.listsPickerRasqNoticeDetail('GET /accounts/{handle}'),
+          )
+        else
+          RasqNotice(key: const ValueKey('lists.members.rasqDirect'), text: l10n.listsPickerRasqDirectNotice),
         if (count > 0) Padding(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.xs, RasqSpacing.page, 0), child: Text(l10n.listsPickerSelectedCount(count), key: const ValueKey('lists.members.count'), style: RasqTypography.bodySmall)),
       ]),
     );
@@ -335,8 +425,11 @@ class _PickerBodyState extends ConsumerState<_PickerBody> {
 
 /// アバター + 名前のチップ(AsTell の招待と同じ見た目)。RASQ アカウントには小さな印。
 class _MemberChip extends StatelessWidget {
-  const _MemberChip({super.key, required this.candidate, required this.selected, required this.onTap, this.busy = false, this.unavailable = false});
+  const _MemberChip({super.key, required this.candidate, required this.idLabel, required this.selected, required this.onTap, this.busy = false, this.unavailable = false});
   final MemberCandidate candidate;
+
+  /// 名前の下の id(同じ @id が並ぶときはサーバー付き)。
+  final String idLabel;
   final bool selected;
   final bool busy;
   final bool unavailable;
@@ -362,10 +455,10 @@ class _MemberChip extends StatelessWidget {
               ),
               if (busy) const Positioned.fill(child: Padding(padding: EdgeInsets.all(10), child: CircularProgressIndicator(strokeWidth: 2))),
               if (selected)
-                const Positioned(right: -2, bottom: -2, child: CircleAvatar(radius: 9, backgroundColor: RasqColors.link, child: Icon(Icons.check, size: 12, color: Colors.white))),
-              // 左下にサービス / インスタンスのアイコン (D-369): SNS のユーザーはそのサーバーのアイコン、RASQ のユーザーは RASQ。
+                const Positioned(right: -2, top: -2, child: CircleAvatar(radius: 9, backgroundColor: RasqColors.link, child: Icon(Icons.check, size: 12, color: Colors.white))),
+              // 右下にサービス / インスタンスのアイコン (D-369 → D-903 で右下へ。DM の相手探しと同じ並び): SNS のユーザーはそのサーバー、RASQ は RASQ。
               Positioned(
-                left: -3,
+                right: -3,
                 bottom: -3,
                 child: Container(
                   key: ValueKey('lists.members.badge.${c.key}'),
@@ -380,7 +473,16 @@ class _MemberChip extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 2),
-            SizedBox(width: RasqSizes.avatarXl + 8, child: Text(c.displayName, style: RasqTypography.caption, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center)),
+            SizedBox(width: RasqSizes.avatarXl + 16, child: Text(c.displayName, style: RasqTypography.caption, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center)),
+            SizedBox(
+              width: RasqSizes.avatarXl + 16,
+              child: Text(idLabel,
+                  key: ValueKey('lists.members.id.${c.key}'),
+                  style: RasqTypography.caption.copyWith(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center),
+            ),
           ]),
         ),
       ),

@@ -13,6 +13,8 @@ import '../users/user_providers.dart';
 import '../notifications/notification_mute.dart';
 import 'blocked_collections.dart';
 import 'blocked_words.dart';
+import '../collections/collection_add_policy_screen.dart';
+import '../collections/rasq_collections.dart' show hasRasqAccountProvider;
 
 /// ミュート/ブロック一覧: tabs ∨ブロック / ミュート. ∨ → ブロックしたユーザー/ワード/リスト.
 class MuteBlockScreen extends ConsumerStatefulWidget {
@@ -297,6 +299,13 @@ class BlockedCollectionsView extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.md, RasqSpacing.page, RasqSpacing.sm),
         child: Text(l.settingsMuteBlockCollectionsHint, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
       ),
+      // 自分を入れてよい人 (D-904、Central S-158)。RASQ アカウントのときだけ。
+      if (ref.watch(hasRasqAccountProvider))
+        RasqListTile(
+          key: const ValueKey('blockedCollections.addPolicy'),
+          title: l.collectionsAddPolicyTitle,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CollectionAddPolicyScreen())),
+        ),
       if (items.isEmpty)
         Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: RasqEmptyView(title: l.settingsMuteBlockCollectionsEmpty))
       else

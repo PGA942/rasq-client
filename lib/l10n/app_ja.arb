@@ -2401,6 +2401,162 @@
   "@collectionsMenuRemoveBanner": {
     "description": "RASQ リスト / クリップの … のメニュー: 見出しのバナーを外す(D-900)"
   },
+  "collectionsEdit": "編集",
+  "@collectionsEdit": {
+    "description": "RASQ リスト / クリップのページの見出しのボタン。作った人にだけ出る(ほかの人には「フォロー」)"
+  },
+  "collectionsEditListTitle": "リストを編集",
+  "@collectionsEditListTitle": {
+    "description": "RASQ リストの編集のページの見出し"
+  },
+  "collectionsEditClipTitle": "クリップを編集",
+  "@collectionsEditClipTitle": {
+    "description": "RASQ クリップの編集のページの見出し"
+  },
+  "collectionsEditNameLabel": "名前",
+  "@collectionsEditNameLabel": {
+    "description": "RASQ リスト / クリップの編集のページの、名前の欄の見出し"
+  },
+  "collectionsEditDescriptionLabel": "説明",
+  "@collectionsEditDescriptionLabel": {
+    "description": "RASQ リスト / クリップの編集のページの、説明の欄の見出し"
+  },
+  "collectionsEditPublic": "公開する",
+  "@collectionsEditPublic": {
+    "description": "RASQ リストの編集のページのスイッチ"
+  },
+  "collectionsEditPublicHint": "公開すると、ほかの人が見つけてフォローできます。",
+  "@collectionsEditPublicHint": {
+    "description": "RASQ リストの編集のページの「公開する」の説明"
+  },
+  "collectionsMenuLeaveList": "このリストから抜ける",
+  "@collectionsMenuLeaveList": {
+    "description": "RASQ リストのページの … の項目。自分が入っているときだけ出る"
+  },
+  "collectionsMenuLeaveClip": "このクリップから抜ける",
+  "@collectionsMenuLeaveClip": {
+    "description": "RASQ クリップのページの … の項目。自分の投稿が入っているときだけ出る"
+  },
+  "collectionsLeaveListTitle": "「{name}」から抜けますか?",
+  "@collectionsLeaveListTitle": {
+    "description": "RASQ リストから抜けるときの確かめの見出し",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collectionsLeaveClipTitle": "「{name}」から抜けますか?",
+  "@collectionsLeaveClipTitle": {
+    "description": "RASQ クリップから自分の投稿を外すときの確かめの見出し",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collectionsLeaveMessage": "あなた(連携した SNS のアカウントと、あなたの投稿を含む)が外れ、作った人はもう入れ直せなくなります。",
+  "@collectionsLeaveMessage": {
+    "description": "RASQ リスト / クリップから抜けるときの確かめの本文"
+  },
+  "collectionsLeaveButton": "抜ける",
+  "@collectionsLeaveButton": {
+    "description": "RASQ リスト / クリップから抜けるボタン"
+  },
+  "collectionsLeft": "抜けました",
+  "@collectionsLeft": {
+    "description": "RASQ リスト / クリップから抜けたあとの知らせ"
+  },
+  "collectionsBlockOwnerTitle": "{name} さんをブロックしますか?",
+  "@collectionsBlockOwnerTitle": {
+    "description": "入れられた通知から、作った人をブロックするときの確かめの見出し",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collectionsBlockOwnerMessage": "ブロックした相手は、あなたを RASQ リスト / クリップに入れられません。すでに入っているものから抜けるには「抜ける」を使ってください。",
+  "@collectionsBlockOwnerMessage": {
+    "description": "作った人をブロックするときの確かめの本文"
+  },
+  "collectionsBlockOwnerButton": "ブロック",
+  "@collectionsBlockOwnerButton": {
+    "description": "作った人をブロックするボタン"
+  },
+  "collectionsBlockedOwner": "{name} さんをブロックしました",
+  "@collectionsBlockedOwner": {
+    "description": "作った人をブロックしたあとの知らせ",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "collectionsNoticeBlockOwner": "作った人をブロック",
+  "@collectionsNoticeBlockOwner": {
+    "description": "RASQ リスト / クリップに入れられた通知のボタン"
+  },
+  "collectionsAddPolicyTitle": "リスト / クリップへの追加",
+  "@collectionsAddPolicyTitle": {
+    "description": "自分を RASQ リスト / クリップに入れてよい人の設定のページの見出しと、入れられた通知のボタン"
+  },
+  "collectionsAddPolicyIntro": "あなた(連携した SNS のアカウントと、あなたの投稿を含む)を RASQ リスト / クリップに入れてよい人を選びます。すでに入っているものには効きません(抜けるには、そのページの … から)。",
+  "@collectionsAddPolicyIntro": {
+    "description": "入れてよい人の設定のページの説明"
+  },
+  "collectionsAddPolicyEveryone": "全員",
+  "@collectionsAddPolicyEveryone": {
+    "description": "入れてよい人の選択肢"
+  },
+  "collectionsAddPolicyEveryoneHint": "誰でも入れられます。",
+  "@collectionsAddPolicyEveryoneHint": {
+    "description": "「全員」の説明"
+  },
+  "collectionsAddPolicyRestricted": "制限あり",
+  "@collectionsAddPolicyRestricted": {
+    "description": "入れてよい人の選択肢"
+  },
+  "collectionsAddPolicyRestrictedHint": "運営の処置を受けている人は入れられません。のちに、内容の判定(EmoM)も加わります。",
+  "@collectionsAddPolicyRestrictedHint": {
+    "description": "「制限あり」の説明。EmoM はこれから作る判定のモデルの名前"
+  },
+  "collectionsAddPolicyFollowees": "フォロイーのみ",
+  "@collectionsAddPolicyFollowees": {
+    "description": "入れてよい人の選択肢(自分がフォローしている人だけ)"
+  },
+  "collectionsAddPolicyFolloweesHint": "あなたが RASQ でフォローしている人だけが入れられます。",
+  "@collectionsAddPolicyFolloweesHint": {
+    "description": "「フォロイーのみ」の説明"
+  },
+  "collectionsAddPolicyAllowed": "指定のユーザーのみ",
+  "@collectionsAddPolicyAllowed": {
+    "description": "入れてよい人の選択肢"
+  },
+  "collectionsAddPolicyAllowedHint": "下で選んだ RASQ アカウントだけが入れられます。",
+  "@collectionsAddPolicyAllowedHint": {
+    "description": "「指定のユーザーのみ」の説明"
+  },
+  "collectionsAddPolicyNone": "自分のみ",
+  "@collectionsAddPolicyNone": {
+    "description": "入れてよい人の選択肢(ほかの人は入れられない)"
+  },
+  "collectionsAddPolicyNoneHint": "ほかの人は入れられません。",
+  "@collectionsAddPolicyNoneHint": {
+    "description": "「自分のみ」の説明"
+  },
+  "collectionsAddPolicyAllowedList": "入れてよい人",
+  "@collectionsAddPolicyAllowedList": {
+    "description": "「指定のユーザーのみ」で出る一覧の見出し"
+  },
+  "collectionsAddPolicyHandleHint": "@ハンドル",
+  "@collectionsAddPolicyHandleHint": {
+    "description": "「指定のユーザーのみ」に RASQ アカウントを足す欄の薄い文字"
+  },
+  "collectionsAddPolicyAdd": "追加",
+  "@collectionsAddPolicyAdd": {
+    "description": "「指定のユーザーのみ」に足すボタン"
+  },
   "communityTagTitle": "コミュニティのハッシュタグ",
   "@communityTagTitle": {
     "description": "設定 → アプリの外観の行と画面の見出し(機能が有効なときだけ)"
@@ -6706,6 +6862,10 @@
   "listsPickerRasqBadgeSemantics": "RASQ のユーザー",
   "@listsPickerRasqBadgeSemantics": {
     "description": "候補のアバターの左下の RASQ の印の読み上げ"
+  },
+  "listsPickerRasqDirectNotice": "RASQ アカウントはそのまま入ります。リストはその人の RASQ の投稿を取り込みます。入れた人には通知が届き、その人の設定によっては入れられません。",
+  "@listsPickerRasqDirectNotice": {
+    "description": "RASQ リストに人を足す画面の下の注意。RASQ アカウントは SNS のアカウントに引き直さずにそのまま入る (D-903)"
   },
   "loginBack": "戻る",
   "@loginBack": {

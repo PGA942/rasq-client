@@ -94,5 +94,6 @@
   "listsPickerRasqNotice": "RASQ 使用者將透過其公開的同一 SNS 帳號新增。",
   "listsPickerRasqNoticeDetail": "從 Central 公開頁面（{path}）的 snsAccounts 中選擇與此工作階段相同的 SNS（優先相同伺服器、優先已驗證），並新增透過 userByHandle 查到的 id。",
   "listsPickerSelectedCount": "{count, plural, other{已選擇 {count} 人}}",
-  "listsPickerRasqBadgeSemantics": "RASQ 使用者"
+  "listsPickerRasqBadgeSemantics": "RASQ 使用者",
+  "listsPickerRasqDirectNotice": "RASQ 帳號會直接加入，列表會收錄其 RASQ 貼文。對方會收到通知，並可能因其設定而無法加入。"
 }

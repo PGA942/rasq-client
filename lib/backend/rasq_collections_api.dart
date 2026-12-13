@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_models/rasq_models.dart';
 
 import 'orgate_client.dart';
+import 'rasq_account_page_api.dart' show RasqAccountPost, rasqPostInstance;
 import '../l10n/l10n.dart';
 
 /// RASQ リスト / RASQ クリップ (D-343/D-344、Central S-042)。SNS を跨いだ人のリスト(`list`)と投稿の束(`clip`)。
@@ -167,19 +168,40 @@ class RasqCollectionItem {
   final RasqItemState state;
   final Map<String, Object?>? snapshot;
 
-  AccountId get account => AccountId(kind: SnsKind.values.asNameMap()[kind] ?? SnsKind.other, instance: instance, handle: handle ?? refId);
+  AccountId get account =>
+      isRasq ? AccountId(kind: SnsKind.other, instance: rasqPostInstance, handle: handle ?? refId) : AccountId(kind: SnsKind.values.asNameMap()[kind] ?? SnsKind.other, instance: instance, handle: handle ?? refId);
+
+  /// RASQ アカウント / RASQ の投稿の項目 (Central S-158、D-903)。
+  bool get isRasq => kind == rasqItemKind;
+
+  /// その人のサーバー(`user@host` の host、無ければ項目のサーバー)。RASQ の項目は null(サーバーのタブに出さない、D-903)。
+  String? get homeHost {
+    if (isRasq) return null;
+    final h = (handle ?? '').replaceFirst(RegExp('^@'), '');
+    final at = h.indexOf('@');
+    return (at >= 0 ? h.substring(at + 1) : instance).toLowerCase();
+  }
 
   /// リストのメンバー(スナップショットが無ければ最小限)。
   UserSummary get user {
     final s = snapshot;
+    if (isRasq) {
+      return UserSummary(
+        id: 'rasq:$refId',
+        account: account,
+        displayName: '${s?['displayName'] ?? handle ?? refId}',
+        avatarUrl: _httpUri(s?['avatarUrl']),
+      );
+    }
     if (s == null) return UserSummary(id: refId, account: account, displayName: handle ?? refId);
     return SnsWire.userFrom({...s, 'kind': s['kind'] ?? kind, 'instance': s['instance'] ?? instance});
   }
 
   /// クリップの投稿(`gone` / 本文を見せない `pending` は null)。[viewer] = 見ている人の同じサーバーのアカウント(あれば操作できる)。
-  Post? post({AccountId? viewer}) {
+  Post? post({AccountId? viewer, Uri? central}) {
     final s = snapshot;
     if (s == null || state != RasqItemState.ok) return null;
+    if (isRasq) return RasqAccountPost.fromJson(s).toPost(central: central);
     return SnsWire.postFrom(s, account: viewer ?? account);
   }
 
@@ -196,6 +218,20 @@ class RasqCollectionItem {
 
   /// 送る形(`PUT …/items`)。
   Map<String, Object?> toJson() => {'kind': kind, 'instance': instance, 'refId': refId, 'handle': ?handle, 'url': ?url, 'snapshot': ?snapshot};
+
+  /// リストに RASQ アカウントを足すときの項目 (Central S-158、D-903)。SNS のアカウントへ引き直さず、そのまま入れる。
+  factory RasqCollectionItem.rasqMember({required String id, required String handle, required String displayName, Uri? avatarUrl}) => RasqCollectionItem(
+        key: '$rasqItemKind:$rasqItemKind:$id',
+        kind: rasqItemKind,
+        instance: rasqItemKind,
+        refId: id,
+        handle: handle,
+        snapshot: {'kind': rasqItemKind, 'id': id, 'handle': handle, 'displayName': displayName, 'avatarUrl': ?avatarUrl?.toString()},
+      );
+
+  /// クリップに RASQ の投稿を足すときの項目 (D-903)。[wire] = `GET /accounts/{handle}/posts` の投稿の形。
+  factory RasqCollectionItem.rasqPost(String postId, Map<String, Object?> wire) =>
+      RasqCollectionItem(key: '$rasqItemKind:$rasqItemKind:$postId', kind: rasqItemKind, instance: rasqItemKind, refId: postId, snapshot: wire);
 
   /// リストに人を足すときの項目。[user] は**足したアカウントから見た**ユーザー(id はそのサーバーのもの)。
   factory RasqCollectionItem.member(UserSummary user, {required AccountId via}) {
@@ -220,7 +256,9 @@ class RasqCollectionPost {
   final Map<String, Object?> wire;
   final DateTime? createdAt;
 
-  Post toPost(RasqCollectionItem? member, {AccountId? viewer}) {
+  Post toPost(RasqCollectionItem? member, {AccountId? viewer, Uri? central}) {
+    // RASQ アカウントのメンバーの投稿は、RASQ の投稿の形のまま届く (Central S-158)。
+    if (memberKey.startsWith('$rasqItemKind:')) return RasqAccountPost.fromJson(wire).toPost(central: central);
     final parts = memberKey.split(':');
     final fallback = AccountId(kind: SnsKind.values.asNameMap()[parts.first] ?? SnsKind.other, instance: parts.length > 1 ? parts[1] : '-', handle: member?.handle ?? '-');
     return SnsWire.postFrom(wire, account: viewer ?? member?.account ?? fallback);
@@ -331,6 +369,18 @@ class RasqCollectionsApi {
 
   Future<RasqCollectionDetail> refresh(String idOrCode) async => RasqCollectionDetail.fromJson(await client.postJson('/rasq-collections/${Uri.encodeComponent(idOrCode)}/refresh', const {}));
 
+  /// 入れられたコレクションから抜ける (Central S-158、D-904)。自分 / 連携した SNS のアカウント / 自分の投稿の項目が外れ、入れ直せなくなる。
+  Future<int> leave(String idOrCode) async {
+    final j = await client.deleteJson('/rasq-collections/${Uri.encodeComponent(idOrCode)}/membership');
+    return (j['removed'] as num?)?.toInt() ?? 0;
+  }
+
+  /// 自分を RASQ リスト / クリップに入れてよい人 (S-158)。
+  Future<RasqCollectionAddPolicy> addPolicy() async => RasqCollectionAddPolicy.fromJson(await client.getJson('/me/collection-add-policy'));
+
+  Future<RasqCollectionAddPolicy> setAddPolicy(RasqAddPolicy policy, {List<String>? allowedHandles}) async =>
+      RasqCollectionAddPolicy.fromJson(await client.putJson('/me/collection-add-policy', {'policy': policy.wire, 'allowedHandles': ?allowedHandles}));
+
   Future<void> follow(String id, {required bool on}) async {
     if (on) {
       await client.putJson('/rasq-collections/$id/follow', const {});
@@ -338,6 +388,42 @@ class RasqCollectionsApi {
       await client.delete('/rasq-collections/$id/follow');
     }
   }
+}
+
+/// RASQ のアカウント / 投稿の項目の `kind` と `instance` (Central S-158)。
+const rasqItemKind = 'rasq';
+
+/// 自分を RASQ リスト / クリップに入れてよい人 (Central S-158、D-904)。
+enum RasqAddPolicy {
+  everyone('everyone'),
+
+  /// 制限あり(いまは処置中でない人。のちに EmoM の判定)。
+  restricted('restricted'),
+
+  /// 自分がフォローしている人だけ。
+  followees('followees'),
+
+  /// 指定した人だけ。
+  allowed('allowed'),
+
+  /// 自分だけ。
+  none('none');
+
+  const RasqAddPolicy(this.wire);
+  final String wire;
+  static RasqAddPolicy fromWire(Object? w) => values.where((p) => p.wire == w).firstOrNull ?? everyone;
+}
+
+@immutable
+class RasqCollectionAddPolicy {
+  const RasqCollectionAddPolicy({this.policy = RasqAddPolicy.everyone, this.allowed = const []});
+  final RasqAddPolicy policy;
+  final List<RasqCollectionOwner> allowed;
+
+  factory RasqCollectionAddPolicy.fromJson(Map<String, Object?> j) => RasqCollectionAddPolicy(
+        policy: RasqAddPolicy.fromWire(j['policy']),
+        allowed: [for (final a in j['allowed'] as List? ?? const []) if (a is Map) RasqCollectionOwner.fromJson(a.cast<String, Object?>())],
+      );
 }
 
 /// リストのタイムラインの 1 ページ (S-044)。

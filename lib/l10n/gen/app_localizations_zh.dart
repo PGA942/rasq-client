@@ -2197,6 +2197,119 @@ class AppLocalizationsZh extends AppLocalizations {
   String get collectionsMenuRemoveBanner => '移除横幅';
 
   @override
+  String get collectionsEdit => '编辑';
+
+  @override
+  String get collectionsEditListTitle => '编辑列表';
+
+  @override
+  String get collectionsEditClipTitle => '编辑剪辑';
+
+  @override
+  String get collectionsEditNameLabel => '名称';
+
+  @override
+  String get collectionsEditDescriptionLabel => '说明';
+
+  @override
+  String get collectionsEditPublic => '公开';
+
+  @override
+  String get collectionsEditPublicHint => '公开后，其他人可以找到并关注。';
+
+  @override
+  String get collectionsMenuLeaveList => '退出此列表';
+
+  @override
+  String get collectionsMenuLeaveClip => '退出此剪辑';
+
+  @override
+  String collectionsLeaveListTitle(String name) {
+    return '要退出「$name」吗？';
+  }
+
+  @override
+  String collectionsLeaveClipTitle(String name) {
+    return '要退出「$name」吗？';
+  }
+
+  @override
+  String get collectionsLeaveMessage => '你（包括关联的 SNS 账号和你的帖子）将被移除，创建者无法再次加入你。';
+
+  @override
+  String get collectionsLeaveButton => '退出';
+
+  @override
+  String get collectionsLeft => '已退出';
+
+  @override
+  String collectionsBlockOwnerTitle(String name) {
+    return '要屏蔽 $name 吗？';
+  }
+
+  @override
+  String get collectionsBlockOwnerMessage =>
+      '被屏蔽的账号无法将你加入 RASQ 列表 / 剪辑。要退出已加入的，请使用「退出」。';
+
+  @override
+  String get collectionsBlockOwnerButton => '屏蔽';
+
+  @override
+  String collectionsBlockedOwner(String name) {
+    return '已屏蔽 $name';
+  }
+
+  @override
+  String get collectionsNoticeBlockOwner => '屏蔽创建者';
+
+  @override
+  String get collectionsAddPolicyTitle => '加入列表 / 剪辑';
+
+  @override
+  String get collectionsAddPolicyIntro =>
+      '选择谁可以将你（包括关联的 SNS 账号和你的帖子）加入 RASQ 列表 / 剪辑。对已加入的不生效（要退出，请在该页面的 … 中操作）。';
+
+  @override
+  String get collectionsAddPolicyEveryone => '所有人';
+
+  @override
+  String get collectionsAddPolicyEveryoneHint => '任何人都可以加入你。';
+
+  @override
+  String get collectionsAddPolicyRestricted => '受限';
+
+  @override
+  String get collectionsAddPolicyRestrictedHint =>
+      '正在受到处理的账号无法加入你。之后还会加入内容判定（EmoM）。';
+
+  @override
+  String get collectionsAddPolicyFollowees => '仅我关注的人';
+
+  @override
+  String get collectionsAddPolicyFolloweesHint => '只有你在 RASQ 上关注的人可以加入你。';
+
+  @override
+  String get collectionsAddPolicyAllowed => '仅指定的用户';
+
+  @override
+  String get collectionsAddPolicyAllowedHint => '只有下面列出的 RASQ 账号可以加入你。';
+
+  @override
+  String get collectionsAddPolicyNone => '仅自己';
+
+  @override
+  String get collectionsAddPolicyNoneHint => '其他人无法加入你。';
+
+  @override
+  String get collectionsAddPolicyAllowedList => '允许的账号';
+
+  @override
+  String get collectionsAddPolicyHandleHint => '@用户名';
+
+  @override
+  String get collectionsAddPolicyAdd => '添加';
+
+  @override
   String get communityTagTitle => 'コミュニティのハッシュタグ';
 
   @override
@@ -6090,6 +6203,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get listsPickerRasqBadgeSemantics => 'RASQ 用户';
+
+  @override
+  String get listsPickerRasqDirectNotice =>
+      'RASQ 账号会直接加入，列表会收录其 RASQ 帖子。对方会收到通知，并可能因其设置而无法加入。';
 
   @override
   String get loginBack => '返回';
@@ -27004,6 +27121,119 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get collectionsMenuRemoveBanner => '移除橫幅';
 
   @override
+  String get collectionsEdit => '編輯';
+
+  @override
+  String get collectionsEditListTitle => '編輯列表';
+
+  @override
+  String get collectionsEditClipTitle => '編輯剪輯';
+
+  @override
+  String get collectionsEditNameLabel => '名稱';
+
+  @override
+  String get collectionsEditDescriptionLabel => '說明';
+
+  @override
+  String get collectionsEditPublic => '公開';
+
+  @override
+  String get collectionsEditPublicHint => '公開後，其他人可以找到並追蹤。';
+
+  @override
+  String get collectionsMenuLeaveList => '退出此列表';
+
+  @override
+  String get collectionsMenuLeaveClip => '退出此剪輯';
+
+  @override
+  String collectionsLeaveListTitle(String name) {
+    return '要退出「$name」嗎？';
+  }
+
+  @override
+  String collectionsLeaveClipTitle(String name) {
+    return '要退出「$name」嗎？';
+  }
+
+  @override
+  String get collectionsLeaveMessage => '你（包括連結的 SNS 帳號和你的貼文）將被移除，建立者無法再次加入你。';
+
+  @override
+  String get collectionsLeaveButton => '退出';
+
+  @override
+  String get collectionsLeft => '已退出';
+
+  @override
+  String collectionsBlockOwnerTitle(String name) {
+    return '要封鎖 $name 嗎？';
+  }
+
+  @override
+  String get collectionsBlockOwnerMessage =>
+      '被封鎖的帳號無法將你加入 RASQ 列表 / 剪輯。要退出已加入的，請使用「退出」。';
+
+  @override
+  String get collectionsBlockOwnerButton => '封鎖';
+
+  @override
+  String collectionsBlockedOwner(String name) {
+    return '已封鎖 $name';
+  }
+
+  @override
+  String get collectionsNoticeBlockOwner => '封鎖建立者';
+
+  @override
+  String get collectionsAddPolicyTitle => '加入列表 / 剪輯';
+
+  @override
+  String get collectionsAddPolicyIntro =>
+      '選擇誰可以將你（包括連結的 SNS 帳號和你的貼文）加入 RASQ 列表 / 剪輯。對已加入的不生效（要退出，請在該頁面的 … 中操作）。';
+
+  @override
+  String get collectionsAddPolicyEveryone => '所有人';
+
+  @override
+  String get collectionsAddPolicyEveryoneHint => '任何人都可以加入你。';
+
+  @override
+  String get collectionsAddPolicyRestricted => '受限';
+
+  @override
+  String get collectionsAddPolicyRestrictedHint =>
+      '正在受到處理的帳號無法加入你。之後還會加入內容判定（EmoM）。';
+
+  @override
+  String get collectionsAddPolicyFollowees => '僅我追蹤的人';
+
+  @override
+  String get collectionsAddPolicyFolloweesHint => '只有你在 RASQ 上追蹤的人可以加入你。';
+
+  @override
+  String get collectionsAddPolicyAllowed => '僅指定的使用者';
+
+  @override
+  String get collectionsAddPolicyAllowedHint => '只有下面列出的 RASQ 帳號可以加入你。';
+
+  @override
+  String get collectionsAddPolicyNone => '僅自己';
+
+  @override
+  String get collectionsAddPolicyNoneHint => '其他人無法加入你。';
+
+  @override
+  String get collectionsAddPolicyAllowedList => '允許的帳號';
+
+  @override
+  String get collectionsAddPolicyHandleHint => '@使用者名稱';
+
+  @override
+  String get collectionsAddPolicyAdd => '新增';
+
+  @override
   String get composeTargetNormalTitle => '撰寫貼文';
 
   @override
@@ -29997,6 +30227,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get listsPickerRasqBadgeSemantics => 'RASQ 使用者';
+
+  @override
+  String get listsPickerRasqDirectNotice =>
+      'RASQ 帳號會直接加入，列表會收錄其 RASQ 貼文。對方會收到通知，並可能因其設定而無法加入。';
 
   @override
   String get loginBack => '返回';

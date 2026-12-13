@@ -7,6 +7,7 @@ import '../features/child_safe/child_gate.dart';
 import '../features/child_safe/child_safe_providers.dart' show childGateProvider;
 import '../l10n/l10n.dart';
 import 'orgate_client.dart';
+import 'rasq_collections_api.dart' show RasqCollection;
 import 'rasq_account.dart';
 
 /// RASQ アカウントページ (S-021) の口とモデル。
@@ -347,9 +348,11 @@ List<({RasqAccountPost? rasq, RasqSnsPost? sns, bool pinned})> orderAccountPosts
 /// RASQ の通知 1 件 (S-026)。
 @immutable
 class RasqNotice {
-  const RasqNotice({required this.id, required this.kind, required this.title, required this.body, this.postId, this.actor, this.createdAt, this.swingId});
+  const RasqNotice({required this.id, required this.kind, required this.title, required this.body, this.postId, this.actor, this.createdAt, this.swingId, this.collection});
   /// D-424 / Central S-079: `swing.invite`(カスタムプラグインの Swing の招待)と `swing.notify`(Swing を通知でも知らせた)。
-  static const kinds = {'post.mention', 'post.reply', 'post.quote', 'astell.quote', 'swing.invite', 'swing.notify'};
+  /// D-904 / Central S-158: `collection.added`(RASQ リスト / クリップに入れられた)。
+  static const kinds = {'post.mention', 'post.reply', 'post.quote', 'astell.quote', 'swing.invite', 'swing.notify', collectionAddedKind};
+  static const collectionAddedKind = 'collection.added';
   final String id;
   final String kind;
   final String title;
@@ -363,6 +366,9 @@ class RasqNotice {
 
   bool get isSwing => kind.startsWith('swing.');
 
+  /// 入れられたコレクション (D-904)。`collection.added` のときだけ。
+  final RasqCollection? collection;
+
   factory RasqNotice.fromJson(Map<String, Object?> j) {
     final payload = j['payload'] is Map ? (j['payload'] as Map).cast<String, Object?>() : const <String, Object?>{};
     return RasqNotice(
@@ -374,6 +380,7 @@ class RasqNotice {
       swingId: payload['swingId'] as String?,
       actor: RasqPostAuthor.fromJson(payload['actor']),
       createdAt: DateTime.tryParse(j['createdAt'] as String? ?? ''),
+      collection: payload['collection'] is Map ? RasqCollection.fromJson((payload['collection'] as Map).cast<String, Object?>()) : null,
     );
   }
 }
