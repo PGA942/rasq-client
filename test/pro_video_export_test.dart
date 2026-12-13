@@ -137,6 +137,9 @@ void main() {
     expect(proVideoExportTransform(params()), isNull, reason: '回していなければ変形なし');
     expect(proVideoExportTransform(params(transformed: true, turns: 1))!.rotateTurns, 1, reason: '右に 1 回 = 1(以前は 3 = 逆向き)');
     expect(proVideoExportTransform(params(transformed: true, turns: -1))!.rotateTurns, 3, reason: '左に 1 回 = 右に 3 回');
+    // 音声の下見 → 本番 (優先 2): 切り抜きの画素を大きさの比で合わせる。
+    final t = proVideoExportTransform(params(transformed: true), scale: 2560 / 960)!;
+    expect((t.width, t.height, t.x, t.y), (2880, 5120, 0, 0));
     expect(proVideoExportTransform(params(transformed: true, turns: 2))!.rotateTurns, 2);
     expect(proVideoExportTransform(params(transformed: true))!.rotateTurns, 0, reason: 'クロップだけなら回さない(以前は 4)');
     // ネイティブ(ApplyRotation.swift / EffectsProcessor.kt)の反転と組み合わせた向き: 右に 1 回は、反時計回り 270° = 時計回り 90°。

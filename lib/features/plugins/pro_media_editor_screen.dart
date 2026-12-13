@@ -826,6 +826,13 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
   /// 前回の書き出しの内訳(設定 FOW に出す)。
   AudioBuildTimings? _vizTimings;
 
+  /// 開いているのが下見の動画か(ノートの優先 2: 開いたとき・設定を変えたときは軽い下見を作り、本番の 2560×1440 は
+  /// 「完了」のときだけ作る)。
+  bool _vizPreview = false;
+
+  /// 画面を閉じたあとに本番の動画を作っている間(左の絵のアイコンを捨てないで待つ)。
+  Future<void>? _fullPending;
+
   /// 左の絵に使うアカウントのアイコン(読み込み済み。無ければ null = 音符)。
   ui.Image? _avatar;
   bool _avatarTried = false;
@@ -869,7 +876,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       if (_isAudio) {
         _audioFile = f;
         _vizConfig = AudioVisualizerConfig.decode(await ref.read(sessionStorageProvider).read(audioVisualizerStorageKey));
-        final video = await (_vizBuild = _buildVisualizer());
+        final video = await (_vizBuild = _buildVisualizer(preview: true));
+        _vizPreview = true;
         // 渡したあと (D-746 / D-778) はコンポーザーが受け取る: 閉じた画面で再生器を開かない(受け取った側がファイルを消す)。
         if (video == null || !mounted) return;
         f = video;
@@ -935,8 +943,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     }
   }
 
-  /// 音声 → 2560×1440 の動画(その瞬間のスペクトル + シークバー、D-251 / D-253)。画面が閉じられていたら null。
-  Future<File?> _buildVisualizer() async {
+  /// 音声 → 動画(その瞬間のスペクトル + シークバー、D-251 / D-253)。[preview] = 編集中に見る軽い下見。画面が閉じられていたら null。
+  Future<File?> _buildVisualizer({bool preview = false}) async {
     final audio = _audioFile!;
     if (mounted) setState(() => _audioProgress = 0);
     _pcm ??= await loadAudioPcm(audio, audio.parent);
@@ -950,8 +958,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         config: _vizConfig,
         title: widget.args.name,
         leftImage: leftImage,
-        // 渡したあと (D-746) は、画面を閉じても止めない。
-        cancelled: () => (!mounted && !_handedOff) || _handOffCancelled,
+        preview: preview,
+        // 渡したあと (D-746) は、画面を閉じても止めない。下見は渡したら要らない(渡した先が本番を作る)。
+        cancelled: () => (!mounted && !_handedOff) || _handOffCancelled || (preview && _handedOff),
         onTimings: (t) => _vizTimings = t,
         onProgress: (p) {
           _handOffProgress?.call(p);
@@ -963,12 +972,30 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       if (leftImage != null && !identical(leftImage, _avatar)) leftImage.dispose();
     }
     if (!mounted) {
-      if (_handedOff) return video; // コンポーザーが受け取る (D-746)
+      if (_handedOff && !preview) return video; // コンポーザーが受け取る (D-746)
       _deleteQuietly(video);
       return null;
     }
     setState(() => _audioProgress = null);
     return video;
+  }
+
+  /// 本番の動画を作る支度(優先 2): いまの設定と左の絵をここで取り(ref を使うので画面があるうちに)、作るのは返した関数。
+  /// 画面を閉じたあと(裏の書き出し・渡した変換)でも動く。左の絵は作り終えたら捨てる(アイコンは画面が持つ)。
+  Future<Future<File> Function({void Function(double)? onProgress, bool Function()? cancelled})> _fullVisualizerJob() async {
+    final audio = _audioFile!;
+    final config = _vizConfig;
+    final title = widget.args.name;
+    final avatar = await _loadAvatar();
+    final leftImage = await _leftImageFor(config);
+    return ({void Function(double)? onProgress, bool Function()? cancelled}) async {
+      try {
+        final pcm = _pcm ??= await loadAudioPcm(audio, audio.parent);
+        return await buildAudioVisualizerVideo(audio: audio, pcm: pcm, workDir: audio.parent, config: config, title: title, leftImage: leftImage, cancelled: cancelled, onProgress: onProgress, onTimings: (t) => _vizTimings = t);
+      } finally {
+        if (leftImage != null && !identical(leftImage, avatar)) leftImage.dispose();
+      }
+    };
   }
 
   /// 音声 → 動画の変換を、コンポーザーに渡したか (D-746)。
@@ -983,27 +1010,37 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
 
   /// 変換を待たずに戻る (D-746、ユーザー指定 2026-11-28「音声の動画化のときもコンポーザーを畳みたい」): 変換はそのまま続け、
   /// コンポーザーが裏で受け取る(畳んで、ほかの画面を見られる)。できた動画がそのまま添付になる(加工は、もう一度開いてから)。
-  void _handOffConversion() {
+  Future<void> _handOffConversion() async {
     final build = _vizBuild;
-    if (build == null || _handedOff) return;
+    if (build == null || _handedOff || _audioFile == null) return;
+    // 作っているのは下見なので、渡した先では本番(2560×1440)を作る(優先 2)。支度は画面があるうちに。
+    final full = await _fullVisualizerJob();
+    if (!mounted || _handedOff) return;
     _handedOff = true;
+    final done = Completer<void>();
+    _fullPending = done.future;
     final audio = _audioFile;
     _audioFile = null; // 変換が使い終えてから消す(画面を閉じても消さない)
     final n = widget.args.name;
     final dot = n.lastIndexOf('.');
     final outName = '${dot > 0 ? n.substring(0, dot) : n}.mp4';
-    final started = _audioProgress;
     _finish(MediaEditResult.deferred(
       mimeType: 'video/mp4',
       name: outName,
       job: (onProgress, cancel) async {
         _handOffProgress = onProgress;
         cancel.onCancel(() => _handOffCancelled = true);
-        onProgress(started);
+        onProgress(0);
         try {
-          final f = await build;
-          if (f == null || cancel.cancelled) {
-            if (f != null) _deleteQuietly(f);
+          final File f;
+          try {
+            f = await full(onProgress: (p) => _handOffProgress?.call(p), cancelled: () => cancel.cancelled);
+          } on StateError {
+            if (cancel.cancelled) throw const MediaExportCancelled();
+            rethrow;
+          }
+          if (cancel.cancelled) {
+            _deleteQuietly(f);
             throw const MediaExportCancelled();
           }
           final bytes = await f.readAsBytes();
@@ -1012,6 +1049,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         } finally {
           _handOffProgress = null;
           if (audio != null) _deleteQuietly(audio);
+          done.complete();
         }
       },
     ));
@@ -1074,9 +1112,10 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     });
     await player?.dispose();
     try {
-      final video = await _buildVisualizer();
+      final video = await _buildVisualizer(preview: true);
       if (video == null) return;
       if (old != null) _deleteQuietly(old);
+      _vizPreview = true;
       _videoFile = video;
       await _openVideo(video);
     } catch (e) {
@@ -1125,6 +1164,10 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     final f = _videoFile;
     final m = _meta;
     if (f == null || m == null) return;
+    // 音声の下見を編集していたら (優先 2)、ここで本番(2560×1440)を作ってから書き出す。切り抜きの画素は大きさの比で合わせる。
+    final fromPreview = _isAudio && _vizPreview && _audioFile != null;
+    final scale = fromPreview && m.resolution.width > 0 ? audioVideoSize.width / m.resolution.width : 1.0;
+    final srcBitrate = fromPreview ? audioVideoBitrate : m.bitrate;
     final options = _exportOptions ?? const MediaExportOptions(MediaExportFormat.mp4, 0);
     final asGif = options.format == MediaExportFormat.gif;
     final outName = options.format.nameFor(widget.args.name);
@@ -1169,18 +1212,18 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       }
     }
 
-    pve.VideoRenderData buildData() => pve.VideoRenderData(
+    pve.VideoRenderData buildData(File src) => pve.VideoRenderData(
           id: 'rasq-${DateTime.now().microsecondsSinceEpoch}',
-          videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(f.path))],
+          videoSegments: [pve.VideoSegment(video: pve.EditorVideo.file(src.path))],
           imageLayers: [if (p.layers.isNotEmpty) pve.ImageLayer(image: pve.EditorLayerImage.memory(p.image))],
           blur: p.blur,
           colorFilters: proVideoColorFilters(p),
           startTime: p.startTime,
           endTime: p.endTime,
-          transform: proVideoExportTransform(p),
+          transform: proVideoExportTransform(p, scale: scale),
           enableAudio: !asGif && (_video?.isAudioEnabled ?? true),
           outputFormat: pve.VideoOutputFormat.mp4,
-          bitrate: asGif ? (m.bitrate > 0 ? m.bitrate : null) : options.videoBitrate(m.bitrate),
+          bitrate: asGif ? (srcBitrate > 0 ? srcBitrate : null) : options.videoBitrate(srcBitrate),
         );
     Future<Uint8List> finalize(Uint8List bytes, {required bool composited, MediaExportCancel? cancel}) async {
       if (!asGif && (!composited || options.compression == 0)) return bytes;
@@ -1195,7 +1238,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
             id: 'rasq-export-final-${DateTime.now().microsecondsSinceEpoch}',
             videoSegments: [pve.VideoSegment(video: video)],
             outputFormat: pve.VideoOutputFormat.mp4,
-            bitrate: options.videoBitrate(m.bitrate),
+            bitrate: options.videoBitrate(srcBitrate),
           );
           cancel?.onCancel(() => unawaited(pve.ProVideoEditor.instance.cancel(data.id).then((_) {}, onError: (_) {})));
           return await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: plusEditLog);
@@ -1225,18 +1268,39 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     // 音声を動画にしたものも同じ (D-746)。動くオブジェクト(加工の画面が要る)は、今まで通りここで。
     final hasMoving = p.layers.any((l) => l is WidgetLayer && _motionPosts.containsKey(l.meta?['rasqPostVideo']));
     if (widget.args.deferVideo && !hasMoving) {
-      final data = buildData();
+      // 本番の動画は裏で作る(支度は画面があるうちに)。
+      final full = fromPreview ? await _fullVisualizerJob() : null;
+      final audio = fromPreview ? _audioFile : null;
+      Completer<void>? done;
+      if (fromPreview) {
+        _audioFile = null; // 本番を作り終えてから消す
+        done = Completer<void>();
+        _fullPending = done.future;
+      }
       _videoFile = null; // 元のファイルは書き出しが使い終えてから消す(画面を閉じても消さない)
       _finish(MediaEditResult.deferred(
         mimeType: mime,
         name: outName,
         job: (onProgress, cancel) async {
           StreamSubscription<pve.ProgressModel>? sub;
-          cancel.onCancel(() => unawaited(pve.ProVideoEditor.instance.cancel(data.id).then((_) {}, onError: (_) {})));
+          File? fullFile;
           try {
             onProgress(0);
+            if (full != null) {
+              try {
+                fullFile = await full(onProgress: (v) => onProgress(v * 0.5), cancelled: () => cancel.cancelled);
+              } on StateError {
+                if (cancel.cancelled) throw const MediaExportCancelled();
+                rethrow;
+              } finally {
+                done?.complete();
+              }
+            }
+            final data = buildData(fullFile ?? f);
+            final base = fullFile == null ? 0.0 : 0.5;
+            cancel.onCancel(() => unawaited(pve.ProVideoEditor.instance.cancel(data.id).then((_) {}, onError: (_) {})));
             try {
-              sub = data.progressStream.listen((e) => onProgress(e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
+              sub = data.progressStream.listen((e) => onProgress(base + (1 - base) * e.progress.clamp(0.0, 1.0)), onError: (Object _) {});
             } catch (_) {}
             var bytes = await runInForeground(() => pve.ProVideoEditor.instance.renderVideo(data), log: plusEditLog);
             if (cancel.cancelled) throw const MediaExportCancelled();
@@ -1251,19 +1315,29 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           } finally {
             await sub?.cancel();
             _deleteQuietly(f);
+            if (fullFile != null) _deleteQuietly(fullFile);
+            if (audio != null) _deleteQuietly(audio);
+            if (done != null && !done.isCompleted) done.complete();
           }
         },
       ));
       return;
     }
+    File? fullFile;
     try {
-      final data = buildData();
       _renderProgress.value = 0;
+      if (fromPreview) {
+        final full = await _fullVisualizerJob();
+        fullFile = await full(onProgress: (v) => _renderProgress.value = v * 0.5, cancelled: () => !mounted);
+        if (!mounted) return;
+      }
+      final data = buildData(fullFile ?? f);
+      final base = fullFile == null ? 0.0 : 0.5;
       StreamSubscription<pve.ProgressModel>? progress;
       Uint8List bytes;
       try {
         try {
-          progress = data.progressStream.listen((e) => _renderProgress.value = e.progress.clamp(0.0, 1.0), onError: (Object _) {});
+          progress = data.progressStream.listen((e) => _renderProgress.value = base + (1 - base) * e.progress.clamp(0.0, 1.0), onError: (Object _) {});
         } catch (_) {
           progress = null; // 進み具合が取れない端末でも書き出しは続ける
         }
@@ -1300,6 +1374,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       _notify(appL10n.pluginsMediaExportFailed('$e'));
     } finally {
       _renderProgress.value = null;
+      // 本番の動画は書き出しに使い終えたら消す(失敗したら次の「完了」でまた作る)。
+      if (fullFile != null) _deleteQuietly(fullFile);
     }
   }
 
@@ -1392,9 +1468,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
     // 渡した変換 (D-746) が左の絵にアイコンを使っている間は、終わるまで残す (D-778: 閉じたあとの仕上げで、捨てた絵を描いて
     // 失敗していた)。
     final avatar = _avatar;
-    final build = _vizBuild;
-    if (_handedOff && build != null) {
-      unawaited(build.then((_) => avatar?.dispose(), onError: (_) => avatar?.dispose()));
+    final pending = _fullPending;
+    if (pending != null) {
+      unawaited(pending.then((_) => avatar?.dispose(), onError: (_) => avatar?.dispose()));
     } else {
       avatar?.dispose();
     }

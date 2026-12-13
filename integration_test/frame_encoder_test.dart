@@ -124,6 +124,14 @@ void main() {
       // ignore: avoid_print
       print('audio video: ${clock.elapsedMilliseconds}ms ${timings?.frameCount} frames frames=${timings?.frames.inMilliseconds}ms encode=${timings?.encode.inMilliseconds}ms mux=${timings?.mux.inMilliseconds}ms -> ${meta.duration.inMilliseconds}ms ${meta.resolution}');
       expect(meta.duration.inMilliseconds, closeTo(4000, 250));
+      // 下見 (優先 2): 小さく・コマを減らして、拡大せずに。
+      final clock2 = Stopwatch()..start();
+      final preview = await buildAudioVisualizerVideo(audio: wav, pcm: AudioPcm.parseWav(wav.readAsBytesSync()), workDir: dir, title: 'tone', preview: true);
+      final pm = await pve.ProVideoEditor.instance.getMetadata(pve.EditorVideo.file(preview.path));
+      // ignore: avoid_print
+      print('audio preview: ${clock2.elapsedMilliseconds}ms -> ${pm.duration.inMilliseconds}ms ${pm.resolution}');
+      expect(pm.resolution, const Size(960, 540));
+      expect(pm.duration.inMilliseconds, closeTo(4000, 250));
       await dir.delete(recursive: true);
     });
   });
