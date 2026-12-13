@@ -47,11 +47,10 @@ void main() {
     final icons = File(
       '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
     );
-    if (icons.existsSync())
-      await (FontLoader('MaterialIcons')..addFont(
-            Future.value(ByteData.view(icons.readAsBytesSync().buffer)),
-          ))
-          .load();
+    if (icons.existsSync()) {
+      final loader = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
+      await loader.load();
+    }
   });
 
   void size(WidgetTester tester) {
