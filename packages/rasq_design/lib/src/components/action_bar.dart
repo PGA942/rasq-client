@@ -84,6 +84,10 @@ enum RasqActionBarLayout {
 
   /// Packed to the leading edge (コンポーザーツールバー「左寄せバリエーション」).
   leading,
+
+  /// 詰めて並べる (rasq-client D-906: 増設アクションバー。投稿のヘッダーの … の左、スレッドのページのヘッダー)。
+  /// 横幅は中身だけ、間を空けない。
+  compact,
 }
 
 /// Action bar: plugin-registered buttons in genre-tag slots, state from the
@@ -132,7 +136,9 @@ class RasqActionBar extends StatelessWidget {
     );
   }
 
-  Widget _row(List<Widget> children) => Row(
+  Widget _row(List<Widget> children) => layout == RasqActionBarLayout.compact
+      ? Row(mainAxisSize: MainAxisSize.min, children: children)
+      : Row(
         mainAxisAlignment: layout == RasqActionBarLayout.spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
         children: layout == RasqActionBarLayout.spread ? children : [for (final c in children) Padding(padding: const EdgeInsets.only(right: 4), child: c)],
       );

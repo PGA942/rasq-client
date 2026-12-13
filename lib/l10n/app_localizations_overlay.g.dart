@@ -129,10 +129,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'bookmarksClipHost': [],
     'bookmarksClipPrivate': [],
     'bookmarksClips': [],
+    'bookmarksCreateRasqClip': [],
     'bookmarksEmptyHint': [],
     'bookmarksEmptyNoSnsHint': [],
     'bookmarksEmptyTitle': [],
     'bookmarksFavorites': [],
+    'bookmarksRasqClipCreated': ['name'],
     'bookmarksRemove': [],
     'bookmarksRemoveFailed': ['error'],
     'bookmarksRemoved': [],
@@ -519,14 +521,33 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'collectionsActionFailed': ['error'],
     'collectionsAddFailed': ['error'],
     'collectionsAddMembers': [],
+    'collectionsAddPolicyAdd': [],
+    'collectionsAddPolicyAllowed': [],
+    'collectionsAddPolicyAllowedHint': [],
+    'collectionsAddPolicyAllowedList': [],
+    'collectionsAddPolicyEveryone': [],
+    'collectionsAddPolicyEveryoneHint': [],
+    'collectionsAddPolicyFollowees': [],
+    'collectionsAddPolicyFolloweesHint': [],
+    'collectionsAddPolicyHandleHint': [],
+    'collectionsAddPolicyIntro': [],
+    'collectionsAddPolicyNone': [],
+    'collectionsAddPolicyNoneHint': [],
+    'collectionsAddPolicyRestricted': [],
+    'collectionsAddPolicyRestrictedHint': [],
+    'collectionsAddPolicyTitle': [],
     'collectionsAddToListSubtitlePrivate': ['count'],
     'collectionsAddToListSubtitlePublic': ['count'],
     'collectionsAddToListTitle': [],
     'collectionsAddedTo': ['name'],
     'collectionsAlreadyImported': ['name'],
     'collectionsAlreadyIn': ['name'],
+    'collectionsBlockOwnerButton': [],
+    'collectionsBlockOwnerMessage': [],
+    'collectionsBlockOwnerTitle': ['name'],
     'collectionsBlockedClip': [],
     'collectionsBlockedList': [],
+    'collectionsBlockedOwner': ['name'],
     'collectionsCancel': [],
     'collectionsCheckFailed': ['error'],
     'collectionsClipEmpty': [],
@@ -540,6 +561,13 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'collectionsDeleteConfirmMessage': [],
     'collectionsDeleteConfirmTitle': ['name'],
     'collectionsDescriptionHint': [],
+    'collectionsEdit': [],
+    'collectionsEditClipTitle': [],
+    'collectionsEditDescriptionLabel': [],
+    'collectionsEditListTitle': [],
+    'collectionsEditNameLabel': [],
+    'collectionsEditPublic': [],
+    'collectionsEditPublicHint': [],
     'collectionsFollow': [],
     'collectionsFollowerCount': ['count'],
     'collectionsFollowing': [],
@@ -551,6 +579,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'collectionsItemGone': [],
     'collectionsKindClip': [],
     'collectionsKindList': [],
+    'collectionsLeaveButton': [],
+    'collectionsLeaveClipTitle': ['name'],
+    'collectionsLeaveListTitle': ['name'],
+    'collectionsLeaveMessage': [],
+    'collectionsLeft': [],
     'collectionsLinkCopied': [],
     'collectionsListNameHint': [],
     'collectionsLoadListsFailed': ['error'],
@@ -561,6 +594,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'collectionsMenuChangeIcon': [],
     'collectionsMenuCopyLink': [],
     'collectionsMenuDelete': [],
+    'collectionsMenuLeaveClip': [],
+    'collectionsMenuLeaveList': [],
     'collectionsMenuMakePrivate': [],
     'collectionsMenuMakePublic': [],
     'collectionsMenuRefresh': [],
@@ -579,6 +614,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'collectionsNotFound': [],
     'collectionsNotFoundHint': [],
     'collectionsNotLoggedIn': [],
+    'collectionsNoticeBlockOwner': [],
     'collectionsPickerEmpty': [],
     'collectionsPickerMine': [],
     'collectionsPickerNoHits': [],
@@ -1195,6 +1231,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'devicePlansTitleRequired': [],
     'devicePlansToday': [],
     'devicePlansWeekAndDay': [],
+    'dmBranchCount': ['count'],
+    'dmBranchUntitled': [],
     'dmEmptyHint': [],
     'dmEmptyTitle': [],
     'dmFollowingEmpty': [],
@@ -1212,6 +1250,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'dmUserNotFound': [],
     'dmUserSearchHint': [],
     'dmUserSearchIntro': [],
+    'dmViewLegacy': [],
+    'dmViewNewestBottom': [],
+    'dmViewOptions': [],
     'dmYouPrefix': [],
     'emailLinkCodeLabel': [],
     'emailLinkCopied': [],
@@ -1330,6 +1371,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeBarEditorImage': [],
     'homeBarEditorSvg': [],
     'homeBarEditorVideo': [],
+    'homeBarExtra': [],
     'homeBarHelp': [],
     'homeBarHelpAstell': [],
     'homeBarHelpAstellDetail': [],
@@ -1665,6 +1707,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'listsPickerNoServer': [],
     'listsPickerNone': [],
     'listsPickerRasqBadgeSemantics': [],
+    'listsPickerRasqDirectNotice': [],
     'listsPickerRasqFollowing': [],
     'listsPickerRasqNotice': [],
     'listsPickerRasqNoticeDetail': ['path'],
@@ -3353,6 +3396,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postReactionsTabShares': [],
     'postReactionsTitle': [],
     'postReload': [],
+    'postRenoteMenuProfile': ['name'],
+    'postRenoteMenuReport': [],
+    'postRenoteReportTitle': ['name'],
+    'postRenoteReported': [],
     'postRenotesEmpty': [],
     'postRepliesEmpty': [],
     'postReportConfirmMessage': [],
@@ -7285,6 +7332,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get bookmarksClips => RasqLangOverride.text(localeName, domain, 'bookmarksClips') ?? base.bookmarksClips;
 
   @override
+  String get bookmarksCreateRasqClip => RasqLangOverride.text(localeName, domain, 'bookmarksCreateRasqClip') ?? base.bookmarksCreateRasqClip;
+
+  @override
   String get bookmarksEmptyHint => RasqLangOverride.text(localeName, domain, 'bookmarksEmptyHint') ?? base.bookmarksEmptyHint;
 
   @override
@@ -7295,6 +7345,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get bookmarksFavorites => RasqLangOverride.text(localeName, domain, 'bookmarksFavorites') ?? base.bookmarksFavorites;
+
+  @override
+  String bookmarksRasqClipCreated(String name) => RasqLangOverride.text(localeName, domain, 'bookmarksRasqClipCreated', {'name': name}) ?? base.bookmarksRasqClipCreated(name);
 
   @override
   String get bookmarksRemove => RasqLangOverride.text(localeName, domain, 'bookmarksRemove') ?? base.bookmarksRemove;
@@ -8455,6 +8508,51 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get collectionsAddMembers => RasqLangOverride.text(localeName, domain, 'collectionsAddMembers') ?? base.collectionsAddMembers;
 
   @override
+  String get collectionsAddPolicyAdd => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyAdd') ?? base.collectionsAddPolicyAdd;
+
+  @override
+  String get collectionsAddPolicyAllowed => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyAllowed') ?? base.collectionsAddPolicyAllowed;
+
+  @override
+  String get collectionsAddPolicyAllowedHint => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyAllowedHint') ?? base.collectionsAddPolicyAllowedHint;
+
+  @override
+  String get collectionsAddPolicyAllowedList => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyAllowedList') ?? base.collectionsAddPolicyAllowedList;
+
+  @override
+  String get collectionsAddPolicyEveryone => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyEveryone') ?? base.collectionsAddPolicyEveryone;
+
+  @override
+  String get collectionsAddPolicyEveryoneHint => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyEveryoneHint') ?? base.collectionsAddPolicyEveryoneHint;
+
+  @override
+  String get collectionsAddPolicyFollowees => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyFollowees') ?? base.collectionsAddPolicyFollowees;
+
+  @override
+  String get collectionsAddPolicyFolloweesHint => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyFolloweesHint') ?? base.collectionsAddPolicyFolloweesHint;
+
+  @override
+  String get collectionsAddPolicyHandleHint => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyHandleHint') ?? base.collectionsAddPolicyHandleHint;
+
+  @override
+  String get collectionsAddPolicyIntro => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyIntro') ?? base.collectionsAddPolicyIntro;
+
+  @override
+  String get collectionsAddPolicyNone => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyNone') ?? base.collectionsAddPolicyNone;
+
+  @override
+  String get collectionsAddPolicyNoneHint => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyNoneHint') ?? base.collectionsAddPolicyNoneHint;
+
+  @override
+  String get collectionsAddPolicyRestricted => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyRestricted') ?? base.collectionsAddPolicyRestricted;
+
+  @override
+  String get collectionsAddPolicyRestrictedHint => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyRestrictedHint') ?? base.collectionsAddPolicyRestrictedHint;
+
+  @override
+  String get collectionsAddPolicyTitle => RasqLangOverride.text(localeName, domain, 'collectionsAddPolicyTitle') ?? base.collectionsAddPolicyTitle;
+
+  @override
   String collectionsAddToListSubtitlePrivate(int count) => RasqLangOverride.text(localeName, domain, 'collectionsAddToListSubtitlePrivate', {'count': count}) ?? base.collectionsAddToListSubtitlePrivate(count);
 
   @override
@@ -8473,10 +8571,22 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String collectionsAlreadyIn(String name) => RasqLangOverride.text(localeName, domain, 'collectionsAlreadyIn', {'name': name}) ?? base.collectionsAlreadyIn(name);
 
   @override
+  String get collectionsBlockOwnerButton => RasqLangOverride.text(localeName, domain, 'collectionsBlockOwnerButton') ?? base.collectionsBlockOwnerButton;
+
+  @override
+  String get collectionsBlockOwnerMessage => RasqLangOverride.text(localeName, domain, 'collectionsBlockOwnerMessage') ?? base.collectionsBlockOwnerMessage;
+
+  @override
+  String collectionsBlockOwnerTitle(String name) => RasqLangOverride.text(localeName, domain, 'collectionsBlockOwnerTitle', {'name': name}) ?? base.collectionsBlockOwnerTitle(name);
+
+  @override
   String get collectionsBlockedClip => RasqLangOverride.text(localeName, domain, 'collectionsBlockedClip') ?? base.collectionsBlockedClip;
 
   @override
   String get collectionsBlockedList => RasqLangOverride.text(localeName, domain, 'collectionsBlockedList') ?? base.collectionsBlockedList;
+
+  @override
+  String collectionsBlockedOwner(String name) => RasqLangOverride.text(localeName, domain, 'collectionsBlockedOwner', {'name': name}) ?? base.collectionsBlockedOwner(name);
 
   @override
   String get collectionsCancel => RasqLangOverride.text(localeName, domain, 'collectionsCancel') ?? base.collectionsCancel;
@@ -8518,6 +8628,27 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get collectionsDescriptionHint => RasqLangOverride.text(localeName, domain, 'collectionsDescriptionHint') ?? base.collectionsDescriptionHint;
 
   @override
+  String get collectionsEdit => RasqLangOverride.text(localeName, domain, 'collectionsEdit') ?? base.collectionsEdit;
+
+  @override
+  String get collectionsEditClipTitle => RasqLangOverride.text(localeName, domain, 'collectionsEditClipTitle') ?? base.collectionsEditClipTitle;
+
+  @override
+  String get collectionsEditDescriptionLabel => RasqLangOverride.text(localeName, domain, 'collectionsEditDescriptionLabel') ?? base.collectionsEditDescriptionLabel;
+
+  @override
+  String get collectionsEditListTitle => RasqLangOverride.text(localeName, domain, 'collectionsEditListTitle') ?? base.collectionsEditListTitle;
+
+  @override
+  String get collectionsEditNameLabel => RasqLangOverride.text(localeName, domain, 'collectionsEditNameLabel') ?? base.collectionsEditNameLabel;
+
+  @override
+  String get collectionsEditPublic => RasqLangOverride.text(localeName, domain, 'collectionsEditPublic') ?? base.collectionsEditPublic;
+
+  @override
+  String get collectionsEditPublicHint => RasqLangOverride.text(localeName, domain, 'collectionsEditPublicHint') ?? base.collectionsEditPublicHint;
+
+  @override
   String get collectionsFollow => RasqLangOverride.text(localeName, domain, 'collectionsFollow') ?? base.collectionsFollow;
 
   @override
@@ -8551,6 +8682,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get collectionsKindList => RasqLangOverride.text(localeName, domain, 'collectionsKindList') ?? base.collectionsKindList;
 
   @override
+  String get collectionsLeaveButton => RasqLangOverride.text(localeName, domain, 'collectionsLeaveButton') ?? base.collectionsLeaveButton;
+
+  @override
+  String collectionsLeaveClipTitle(String name) => RasqLangOverride.text(localeName, domain, 'collectionsLeaveClipTitle', {'name': name}) ?? base.collectionsLeaveClipTitle(name);
+
+  @override
+  String collectionsLeaveListTitle(String name) => RasqLangOverride.text(localeName, domain, 'collectionsLeaveListTitle', {'name': name}) ?? base.collectionsLeaveListTitle(name);
+
+  @override
+  String get collectionsLeaveMessage => RasqLangOverride.text(localeName, domain, 'collectionsLeaveMessage') ?? base.collectionsLeaveMessage;
+
+  @override
+  String get collectionsLeft => RasqLangOverride.text(localeName, domain, 'collectionsLeft') ?? base.collectionsLeft;
+
+  @override
   String get collectionsLinkCopied => RasqLangOverride.text(localeName, domain, 'collectionsLinkCopied') ?? base.collectionsLinkCopied;
 
   @override
@@ -8579,6 +8725,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get collectionsMenuDelete => RasqLangOverride.text(localeName, domain, 'collectionsMenuDelete') ?? base.collectionsMenuDelete;
+
+  @override
+  String get collectionsMenuLeaveClip => RasqLangOverride.text(localeName, domain, 'collectionsMenuLeaveClip') ?? base.collectionsMenuLeaveClip;
+
+  @override
+  String get collectionsMenuLeaveList => RasqLangOverride.text(localeName, domain, 'collectionsMenuLeaveList') ?? base.collectionsMenuLeaveList;
 
   @override
   String get collectionsMenuMakePrivate => RasqLangOverride.text(localeName, domain, 'collectionsMenuMakePrivate') ?? base.collectionsMenuMakePrivate;
@@ -8633,6 +8785,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get collectionsNotLoggedIn => RasqLangOverride.text(localeName, domain, 'collectionsNotLoggedIn') ?? base.collectionsNotLoggedIn;
+
+  @override
+  String get collectionsNoticeBlockOwner => RasqLangOverride.text(localeName, domain, 'collectionsNoticeBlockOwner') ?? base.collectionsNoticeBlockOwner;
 
   @override
   String get collectionsPickerEmpty => RasqLangOverride.text(localeName, domain, 'collectionsPickerEmpty') ?? base.collectionsPickerEmpty;
@@ -10483,6 +10638,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get devicePlansWeekAndDay => RasqLangOverride.text(localeName, domain, 'devicePlansWeekAndDay') ?? base.devicePlansWeekAndDay;
 
   @override
+  String dmBranchCount(int count) => RasqLangOverride.text(localeName, domain, 'dmBranchCount', {'count': count}) ?? base.dmBranchCount(count);
+
+  @override
+  String get dmBranchUntitled => RasqLangOverride.text(localeName, domain, 'dmBranchUntitled') ?? base.dmBranchUntitled;
+
+  @override
   String get dmEmptyHint => RasqLangOverride.text(localeName, domain, 'dmEmptyHint') ?? base.dmEmptyHint;
 
   @override
@@ -10532,6 +10693,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get dmUserSearchIntro => RasqLangOverride.text(localeName, domain, 'dmUserSearchIntro') ?? base.dmUserSearchIntro;
+
+  @override
+  String get dmViewLegacy => RasqLangOverride.text(localeName, domain, 'dmViewLegacy') ?? base.dmViewLegacy;
+
+  @override
+  String get dmViewNewestBottom => RasqLangOverride.text(localeName, domain, 'dmViewNewestBottom') ?? base.dmViewNewestBottom;
+
+  @override
+  String get dmViewOptions => RasqLangOverride.text(localeName, domain, 'dmViewOptions') ?? base.dmViewOptions;
 
   @override
   String get dmYouPrefix => RasqLangOverride.text(localeName, domain, 'dmYouPrefix') ?? base.dmYouPrefix;
@@ -10886,6 +11056,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get homeBarEditorVideo => RasqLangOverride.text(localeName, domain, 'homeBarEditorVideo') ?? base.homeBarEditorVideo;
+
+  @override
+  String get homeBarExtra => RasqLangOverride.text(localeName, domain, 'homeBarExtra') ?? base.homeBarExtra;
 
   @override
   String get homeBarHelp => RasqLangOverride.text(localeName, domain, 'homeBarHelp') ?? base.homeBarHelp;
@@ -11891,6 +12064,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get listsPickerRasqBadgeSemantics => RasqLangOverride.text(localeName, domain, 'listsPickerRasqBadgeSemantics') ?? base.listsPickerRasqBadgeSemantics;
+
+  @override
+  String get listsPickerRasqDirectNotice => RasqLangOverride.text(localeName, domain, 'listsPickerRasqDirectNotice') ?? base.listsPickerRasqDirectNotice;
 
   @override
   String get listsPickerRasqFollowing => RasqLangOverride.text(localeName, domain, 'listsPickerRasqFollowing') ?? base.listsPickerRasqFollowing;
@@ -16955,6 +17131,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get postReload => RasqLangOverride.text(localeName, domain, 'postReload') ?? base.postReload;
+
+  @override
+  String postRenoteMenuProfile(String name) => RasqLangOverride.text(localeName, domain, 'postRenoteMenuProfile', {'name': name}) ?? base.postRenoteMenuProfile(name);
+
+  @override
+  String get postRenoteMenuReport => RasqLangOverride.text(localeName, domain, 'postRenoteMenuReport') ?? base.postRenoteMenuReport;
+
+  @override
+  String postRenoteReportTitle(String name) => RasqLangOverride.text(localeName, domain, 'postRenoteReportTitle', {'name': name}) ?? base.postRenoteReportTitle(name);
+
+  @override
+  String get postRenoteReported => RasqLangOverride.text(localeName, domain, 'postRenoteReported') ?? base.postRenoteReported;
 
   @override
   String get postRenotesEmpty => RasqLangOverride.text(localeName, domain, 'postRenotesEmpty') ?? base.postRenotesEmpty;

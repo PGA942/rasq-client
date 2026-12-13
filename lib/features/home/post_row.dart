@@ -86,11 +86,18 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.threadBelowDashed = false, this.initiallyExpanded = false, this.repostedBy, this.previewOnly = false, this.hidePoll = false});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.threadBelowDashed = false, this.initiallyExpanded = false, this.repostedBy, this.previewOnly = false, this.hidePoll = false, this.extraBar = PostExtraBarMode.header, this.dm});
 
   final Post post;
   /// Draft previews display the configured action bar without running post actions.
   final bool previewOnly;
+
+  /// 増設アクションバー (D-906): タイルのヘッダーに出す(既定)/ 出さない(スレッドのページの開いた投稿 = ページのヘッダーに出す)/
+  /// バーだけを描く(スレッドのページのヘッダー)。
+  final PostExtraBarMode extraBar;
+
+  /// DM の Discord のような表示 (D-910)。null = ふつうの投稿の形。
+  final PostDmLayout? dm;
   final List<ActionDescriptor> actions;
   final PostActionHandler onAction;
 
@@ -203,6 +210,9 @@ class PostRow extends ConsumerStatefulWidget {
 class _PostRowState extends ConsumerState<PostRow> {
   /// Ephemeral: user expanded a collapsed (既読) post in this session.
   bool _expanded = false;
+
+  /// DM の表示 (D-910): 長押しで、もともとのアクションバーを出した。
+  bool _dmBarOpen = false;
 
   /// 本文と名前の解析の使い回し (D-550): 本文・名前・絵文字の表が同じ間は、作り直しのたびに MFM を解析し直さない。
   ({String body, String name, Map<String, Uri?> emojis, List<RasqSpan> spans, List<RasqSpan> nameSpans})? _parsed;
@@ -369,7 +379,8 @@ class _PostRowState extends ConsumerState<PostRow> {
     } else {
       Widget body = post.body.isNotEmpty ? RasqRichText(spans, style: RasqTypography.body) : const SizedBox.shrink();
       // 本文を直接選べる (D-599)。選ぶ範囲(SelectionArea)は押すのも取るので、本文の上のタップはその中で受け直す。
-      if (widget.selectableBody && post.body.isNotEmpty) {
+      // DM の表示 (D-910) では長押しをアクションバーに使うので、本文の選択は … の「テキストを選択」から。
+      if (widget.selectableBody && widget.dm == null && post.body.isNotEmpty) {
         final tap = _tileTap;
         body = RasqSelectionArea(key: const ValueKey('post.body.selectable'), child: tap == null ? body : GestureDetector(onTap: tap, child: body));
       }
@@ -406,7 +417,7 @@ class _PostRowState extends ConsumerState<PostRow> {
     final foreign = ownSession != null && ownSession.account != ref.watch(currentAccountProvider) && widget.actions.isNotEmpty;
     final snsActions = foreign ? ownSession.actions : widget.actions;
     final plugins = rasqPreview ? ref.watch(pluginActionsForProvider(configKey)) : ref.watch(pluginActionsProvider);
-    if (!widget.previewOnly) _scheduleAutoPluginActions(plugins);
+    if (!widget.previewOnly && widget.extraBar != PostExtraBarMode.only) _scheduleAutoPluginActions(plugins);
     final merged = mergePluginActions(
       config: ref.watch(actionBarConfigProvider(configKey)),
       snsActions: snsActions,
@@ -415,9 +426,26 @@ class _PostRowState extends ConsumerState<PostRow> {
       prefs: ref.watch(actionButtonPrefsProvider),
     );
     final entries = merged.config.apply(merged.actions);
+    // 増設アクションバー (D-906): 並べたボタンだけを、ヘッダーの … の左に詰めて。投稿のアカウントごとの構成(既定は空)。
+    final extraEntries = widget.previewOnly || widget.actions.isEmpty || widget.extraBar == PostExtraBarMode.hidden
+        ? const <ActionBarEntry>[]
+        : () {
+            final extraKey = ActionBarConfigStore.extraKey(post.account.key);
+            final extraConfig = ref.watch(actionBarConfigProvider(extraKey));
+            final m = mergePluginActions(
+              config: extraConfig,
+              snsActions: snsActions,
+              plugins: plugins,
+              settings: ref.watch(slotActionSettingsProvider(slotSettingsKeyFor(extraKey, post.account.key))),
+              prefs: ref.watch(actionButtonPrefsProvider),
+            );
+            // 自動のバンドル(プラグインボタンをタグの近いボタンに束ねる)は増設のバーでは作らない: 利用者が並べたものだけ。
+            return extraConfig.applyPlacedOnly(m.actions);
+          }();
     // リアクションの受け方 (D-321): 投稿の SNS の `Reaction` の宣言(絵文字でリアクションできるか)と、投稿の「いいねのみ」から決める。
     // 合流 TL では、表示中のアカウントではなく投稿のアカウントの宣言を先に見る(Misskey のバーで Bluesky の投稿を見ていても、いいねとして出す)。
     final reactionMode = reactionModeOf(post, [...?ownSession?.actions, ...widget.actions].where((a) => a.genreTag == 'Reaction').firstOrNull);
+    if (widget.extraBar == PostExtraBarMode.only) return _withExtraBar(extraEntries, RasqTokens.of(context), reactionMode, null) ?? const SizedBox.shrink();
     // 角丸のチップ(絵文字 + 数)は、絵文字でリアクションできる投稿だけ。いいねだけの投稿は、数をいいねのボタンに出す。
     // チップ: リアクションした後にサーバーから読み直した今の状態 (D-898) があればそれ、無ければ取得したときの投稿のもの。
     final reactionAction = widget.actions.where((x) => x.genreTag == 'Reaction').firstOrNull;
@@ -465,7 +493,7 @@ class _PostRowState extends ConsumerState<PostRow> {
                     }
                   },
                 ),
-              if (widget.actions.isNotEmpty || widget.previewOnly) RasqActionBar(items: actionItems, end: widget.shareEnd, trailing: [
+              if ((widget.actions.isNotEmpty || widget.previewOnly) && (widget.dm == null || _dmBarOpen)) RasqActionBar(items: actionItems, end: widget.shareEnd, trailing: [
                 // 添付の「4 枚まで」の切り替え (D-589): 横に送る並びで 5 枚以上のときだけ。長押しでアクションバーの編集へ。
                 if (!widget.hideMedia && ref.watch(mediaLimitButtonProvider) && mediaLimitApplies(count: mediaItems.length, arrangement: arrangement, showAll: widget.showAllMedia)) const MediaLimitToggleButton(),
                 // 共有の FOW はふつうのフッター付きの FOW (D-521。D-513 ではボタンにつながった形だった)。共有の画像の見本では出さない (D-612)。
@@ -480,8 +508,15 @@ class _PostRowState extends ConsumerState<PostRow> {
       createdAt: post.createdAt,
       nameSpans: nameSpans,
       avatarRounded: resolved.rounded,
-      belowAvatar: widget.belowAvatar,
+      // DM の表示 (D-910): アイコンの下(続きのメッセージはアイコンの場所)に、リアクションと … だけのバー。
+      belowAvatar: widget.dm != null && !widget.previewOnly ? _dmBar(post, tokens, reactionMode, reactionAction) : widget.belowAvatar,
+      continued: widget.dm?.continued ?? false,
+      // 長押しで、もともとのアクションバーを開く / 閉じる (D-910)。
+      onLongPress: widget.dm == null || widget.previewOnly ? null : () => setState(() => _dmBarOpen = !_dmBarOpen),
       repostedBy: widget.repostedBy ?? post.repostedBy,
+      // リノートの行 (D-907): 押すとリノートした人のページ、長押しで報告など。
+      onRepostedByTap: widget.previewOnly || (widget.repostedBy ?? post.repostedBy) == null ? null : () => context.pushUser((widget.repostedBy ?? post.repostedBy)!, account: post.account.key),
+      onRepostedByLongPress: widget.previewOnly || (widget.repostedBy ?? post.repostedBy) == null ? null : (anchor) => showRenoteMenu(context, ref, post, (widget.repostedBy ?? post.repostedBy)!, anchor),
       bannerIcon: widget.bannerIcon,
       bannerText: widget.bannerText,
       promotion: _atmosPromotion(),
@@ -502,11 +537,11 @@ class _PostRowState extends ConsumerState<PostRow> {
       onAuthorTap: widget.previewOnly ? null : (widget.onAuthorTap ?? () => context.pushUser(post.author, account: post.account.key)),
       // アイコンの長押し (D-776): RASQ アカウントとほかの SNS のアカウントのプレビュー。
       onAuthorLongPress: widget.previewOnly ? null : (anchor) => unawaited(showAccountPreview(ref, post.author, anchor: anchor, account: post.account.key, column: fowColumnOf(context))),
-      onMore: widget.previewOnly ? null : (anchor) => showPostMenu(context, ref, post, anchor, pin: widget.menuPin, tetherIcon: const Icon(Icons.more_horiz, size: 20)),
+      onMore: widget.previewOnly || widget.dm != null ? null : (anchor) => showPostMenu(context, ref, post, anchor, pin: widget.menuPin, tetherIcon: const Icon(Icons.more_horiz, size: 20)),
       // アカウント選択 (D-110/D-111): 複数アカウントに流れてきた同一投稿は
       // 1 枚に畳まれる — ヘッダー右上(… の左)の ↓ でどのアカウントとして
       // 見る/反応するかを選ぶ(アクションバーはずらさない)。
-      headerAction: widget.previewOnly ? null : _withAtmosBadge(alternates.isEmpty
+      headerAction: widget.previewOnly ? null : _withExtraBar(extraEntries, tokens, reactionMode, _withAtmosBadge(alternates.isEmpty
           ? null
           : Builder(builder: (ctx) {
               return RasqIconButton(
@@ -532,7 +567,7 @@ class _PostRowState extends ConsumerState<PostRow> {
                   }
                 },
               );
-            })),
+            }))),
     );
     // リプライ元の省略タイル (D-069): TL に流れてきたリプライは、1 つ前の
     // 投稿をワイヤーフレーム p.5(DM ルームの「1件の添付リンク」)の形で
@@ -545,6 +580,11 @@ class _PostRowState extends ConsumerState<PostRow> {
         if (parent != null && widget.showReplyParent) _parentRow(parent),
         tile,
       ]);
+    }
+    if (widget.dm != null) {
+      final held = KeyedSubtree(key: ValueKey('dm.message.${post.key}'), child: tile);
+      if (parent == null || !widget.showReplyParent) return held;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [_parentRow(parent), held]);
     }
     if (parent == null || !widget.showReplyParent) return tile;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -571,6 +611,48 @@ class _PostRowState extends ConsumerState<PostRow> {
   }
 
   /// 名前の行の右に Atmos の SVG アイコン(↓ のボタンがあればその左)。
+  /// DM のアクションバー (D-910): リアクション(無ければ出さない)と …(ふつうの投稿と同じドロップダウン)。アイコンの幅に収まるよう縮める。
+  /// 続きのメッセージ(アイコン無し)では横に、アイコンの下では縦に並べる。
+  Widget _dmBar(Post post, RasqTokens tokens, PostReactionMode reactionMode, ActionDescriptor? reaction) {
+    final more = Builder(
+      builder: (ctx) => RasqIconButton(
+        key: ValueKey('dm.more.${post.key}'),
+        icon: Icons.more_horiz,
+        size: 20,
+        tooltip: MaterialLocalizations.of(ctx).moreButtonTooltip,
+        onPressed: () {
+          final box = ctx.findRenderObject() as RenderBox;
+          showPostMenu(context, ref, post, box.localToGlobal(Offset.zero) & box.size, tetherIcon: const Icon(Icons.more_horiz, size: 20));
+        },
+      ),
+    );
+    final react = reaction == null ? null : RasqActionBar(layout: RasqActionBarLayout.compact, items: [_item(reaction, tokens, reactionMode)]);
+    final continued = widget.dm?.continued ?? false;
+    return FittedBox(
+      key: ValueKey('dm.bar.${post.key}'),
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topCenter,
+      child: continued ? Row(mainAxisSize: MainAxisSize.min, children: [?react, more]) : Column(mainAxisSize: MainAxisSize.min, children: [?react, more]),
+    );
+  }
+
+  /// 増設アクションバー (D-906) を、ヘッダーの右上(… の左、↓ / Atmos の印より左)に詰めて置く。
+  Widget? _withExtraBar(List<ActionBarEntry> entries, RasqTokens tokens, PostReactionMode reactionMode, Widget? action) {
+    if (entries.isEmpty) return action;
+    final bar = RasqActionBar(
+      key: ValueKey('post.extraBar.${widget.post.key}'),
+      layout: RasqActionBarLayout.compact,
+      items: [
+        for (final e in entries)
+          switch (e) {
+            SingleActionEntry() => _item(e.action, tokens, reactionMode),
+            ActionListEntry() => _listItem(e),
+          },
+      ],
+    );
+    return action == null ? bar : Row(mainAxisSize: MainAxisSize.min, children: [bar, action]);
+  }
+
   Widget? _withAtmosBadge(Widget? action) {
     final atmos = _atmos;
     if (atmos == null || atmos.badge == null) return action;
@@ -638,7 +720,8 @@ class _PostRowState extends ConsumerState<PostRow> {
       count: st.count ?? post.counts[a.id] ?? (likeButton ? post.counts['reaction'] ?? (post.reactions.isEmpty ? null : post.reactionTotal) : null),
       showCount: likeButton || a.countSource != CountSource.none,
       enabled: st.enabled,
-      doneColor: isReaction ? tokens.live : null,
+      // ブックマーク済みは黄色系 (D-905)。ブックマークの絵のアクション(Misskey の favorite / Mastodon の bookmark)。
+      doneColor: isReaction ? tokens.live : (icon == Icons.bookmark_border || icon == Icons.bookmark || a.id == 'bookmark' ? RasqColors.bookmark : null),
       iconUrl: iconUrl,
       iconText: iconText,
       // 予測はグレースケール+70%減光で「未実行」を区別 (D-042)。
@@ -991,4 +1074,25 @@ Uri? bundleIconUrlOf(ActionListDef list) {
   final spec = list.icon;
   if (spec == null || !spec.startsWith('file:')) return null;
   return Uri.file(spec.substring('file:'.length));
+}
+
+/// 増設アクションバーの出し方 (D-906)。
+enum PostExtraBarMode {
+  /// 投稿のタイルのヘッダー(… の左)。
+  header,
+
+  /// 出さない(スレッドのページの開いた投稿。バーはページのヘッダーに)。
+  hidden,
+
+  /// バーだけ(スレッドのページのヘッダーの … の左)。
+  only,
+}
+
+/// DM の Discord のような表示の 1 通 (D-910)。
+@immutable
+class PostDmLayout {
+  const PostDmLayout({this.continued = false});
+
+  /// 同じ人の 1 分以内の続き(アイコンと名前を省く)。
+  final bool continued;
 }

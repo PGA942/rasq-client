@@ -55,7 +55,9 @@ enum ActionBarSurface {
   // RASQ のバー (D-446): RASQ アカウントを選んで編集する(SNS のアカウントのバーとは別)。Swing の上のボタンは全画面アクションバー。
   rasqViewer('.rasq.viewer'),
   rasqPost('.rasq'),
-  astell('.astell');
+  astell('.astell'),
+  // 増設アクションバー (D-906): 投稿の … の左 / スレッドのページのヘッダーの … の左。並べたボタンだけ出す(既定は空)。
+  extra('.extra');
 
   const ActionBarSurface(this.keySuffix);
 
@@ -71,6 +73,7 @@ enum ActionBarSurface {
         editorSvg => appL10n.homeBarEditorSvg,
         rasqViewer => appL10n.homeBarRasqViewer,
         astell => appL10n.homeBarAstell,
+        extra => appL10n.homeBarExtra,
       };
   bool get isEditor => this == editorImage || this == editorVideo || this == editorSvg;
 
@@ -90,6 +93,7 @@ String actionBarConfigKey(ActionBarSurface surface, String accountKey) => switch
       ActionBarSurface.rasqPost => rasqPostConfigKey,
       ActionBarSurface.rasqViewer => rasqViewerConfigKey,
       ActionBarSurface.astell => astellBarConfigKey,
+      ActionBarSurface.extra => ActionBarConfigStore.extraKey(accountKey),
     };
 
 /// [surfaces] を渡すとそのバーだけ(加工画面から開くとき)。既定は全部。
@@ -530,7 +534,7 @@ class _ActionBarEditBodyState extends ConsumerState<_ActionBarEditBody> {
             ? surfaces!
             : _rasq
                 ? const [ActionBarSurface.rasqViewer, ActionBarSurface.rasqPost, ActionBarSurface.editorImage, ActionBarSurface.editorVideo]
-                : const [ActionBarSurface.viewer, ActionBarSurface.post, ActionBarSurface.editorImage, ActionBarSurface.editorVideo];
+                : const [ActionBarSurface.viewer, ActionBarSurface.post, ActionBarSurface.extra, ActionBarSurface.editorImage, ActionBarSurface.editorVideo];
     final astellOnly = _astellOnly(surfaces);
     return SingleChildScrollView(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -619,7 +623,8 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
     // 表示中のバーと同じ合成(プラグインボタン込み)。AsTell の下段は、あとから増えたボタンを既定の位置に (D-324)。
     final merged = mergePluginActions(config: widget.surface == ActionBarSurface.astell ? astellBarWithNewDefaults(config) : config, snsActions: snsActions, plugins: plugins, settings: settings, prefs: ref.watch(actionButtonPrefsProvider));
     final actions = merged.actions;
-    final entries = merged.config.apply(actions);
+    final isExtra = widget.surface == ActionBarSurface.extra;
+    final entries = isExtra ? config.applyPlacedOnly(actions) : merged.config.apply(actions);
     final isAstell = widget.surface == ActionBarSurface.astell;
     final pluginName = isEditor ? context.l10n.homeBarRasqBuiltinEditor : widget.surface.isRasq ? 'RASQ' : isAstell ? 'ASTell' : (registry.plugins.where((p) => p.manifest.id == session?.pluginId).firstOrNull?.manifest.name ?? session?.pluginId ?? '');
     String providerOf(ActionDescriptor a) => isPluginActionId(a.id) ? (plugins.where((p) => p.id == a.id).firstOrNull?.plugin.manifest.name ?? context.l10n.homeBarPlugin) : pluginName;
@@ -679,6 +684,14 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
       if (plug.isNotEmpty) await settingsStore.set('enabled', enabled);
       final order = [...orderOf()];
       var changed = unhide.isNotEmpty;
+      if (isExtra) {
+        // 増設のバーは並べたものだけ出る: 選んだボタンを末尾へ(SNS のボタンも)。
+        for (final id in ids) {
+          if (!order.contains(id) && !now.listedIds.contains(id)) order.add(id);
+        }
+        store.set(now.copyWith(hidden: {...now.hidden}..removeAll(ids), order: order, lists: listsWithAuto()));
+        return;
+      }
       for (final id in plug) {
         final p = fresh.where((x) => x.id == id).firstOrNull;
         if (p != null && p.isManual && !order.contains(id) && !now.listedIds.contains(id)) {
@@ -857,7 +870,8 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
             tooltip: isAstell ? context.l10n.homeBarAddButton : context.l10n.homeBarSearchPlugins,
             onPressed: () async {
               // 候補 = バーから外した SNS のボタン (D-215) + バーに無いプラグインボタン + ストアのプラグイン (D-846)。
-              final removed = [for (final a in snsActions) if (config.hidden.contains(a.id)) a];
+              final onBarIds = {for (final e in entries) ...switch (e) { SingleActionEntry() => [e.action.id], ActionListEntry() => e.list.memberIds }};
+              final removed = [for (final a in snsActions) if (isExtra ? !onBarIds.contains(a.id) : config.hidden.contains(a.id)) a];
               final onBar = {for (final e in entries) ...switch (e) { SingleActionEntry() => [e.action.id], ActionListEntry() => e.list.memberIds }};
               final pick = await showActionSearchFow(ref, title: isAstell ? context.l10n.homeBarAddButton : context.l10n.homeBarSearchPlugins, pluginsOnly: true, ownerId: actionBarEditFowId, configKey: configKey, snsCandidates: removed, exclude: onBar, store: true);
               if (pick == null) return;

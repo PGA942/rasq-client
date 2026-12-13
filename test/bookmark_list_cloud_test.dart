@@ -84,7 +84,7 @@ void main() {
 
     test('SNS のリストにはまとめて addToList', () async {
       final s = _Session();
-      final n = await SnsListMemberTarget(s, 'L1', {}).addAll([user('a'), user('b')]);
+      final n = await SnsListMemberTarget(s, 'L1', {}).addAll([PickedMember.sns(user('a'), s.account), PickedMember.sns(user('b'), s.account)]);
       expect(n, 2);
       expect(s.added, ['L1:a', 'L1:b']);
     });

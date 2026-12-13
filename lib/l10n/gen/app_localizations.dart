@@ -835,6 +835,18 @@ abstract class AppLocalizations {
   /// **'ブックマークを外す'**
   String get bookmarksRemove;
 
+  /// ブックマークのページの右下の ＋ の説明と、押すと出るシートの見出し (D-905)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ クリップを作成'**
+  String get bookmarksCreateRasqClip;
+
+  /// RASQ クリップを作ったあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を作りました'**
+  String bookmarksRasqClipCreated(String name);
+
   /// 設定 → RASQ について の行と、その画面の見出し
   ///
   /// In ja, this message translates to:
@@ -3624,6 +3636,210 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'バナーを外す'**
   String get collectionsMenuRemoveBanner;
+
+  /// RASQ リスト / クリップのページの見出しのボタン。作った人にだけ出る(ほかの人には「フォロー」)
+  ///
+  /// In ja, this message translates to:
+  /// **'編集'**
+  String get collectionsEdit;
+
+  /// RASQ リストの編集のページの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'リストを編集'**
+  String get collectionsEditListTitle;
+
+  /// RASQ クリップの編集のページの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'クリップを編集'**
+  String get collectionsEditClipTitle;
+
+  /// RASQ リスト / クリップの編集のページの、名前の欄の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'名前'**
+  String get collectionsEditNameLabel;
+
+  /// RASQ リスト / クリップの編集のページの、説明の欄の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'説明'**
+  String get collectionsEditDescriptionLabel;
+
+  /// RASQ リストの編集のページのスイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'公開する'**
+  String get collectionsEditPublic;
+
+  /// RASQ リストの編集のページの「公開する」の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'公開すると、ほかの人が見つけてフォローできます。'**
+  String get collectionsEditPublicHint;
+
+  /// RASQ リストのページの … の項目。自分が入っているときだけ出る
+  ///
+  /// In ja, this message translates to:
+  /// **'このリストから抜ける'**
+  String get collectionsMenuLeaveList;
+
+  /// RASQ クリップのページの … の項目。自分の投稿が入っているときだけ出る
+  ///
+  /// In ja, this message translates to:
+  /// **'このクリップから抜ける'**
+  String get collectionsMenuLeaveClip;
+
+  /// RASQ リストから抜けるときの確かめの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」から抜けますか?'**
+  String collectionsLeaveListTitle(String name);
+
+  /// RASQ クリップから自分の投稿を外すときの確かめの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」から抜けますか?'**
+  String collectionsLeaveClipTitle(String name);
+
+  /// RASQ リスト / クリップから抜けるときの確かめの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'あなた(連携した SNS のアカウントと、あなたの投稿を含む)が外れ、作った人はもう入れ直せなくなります。'**
+  String get collectionsLeaveMessage;
+
+  /// RASQ リスト / クリップから抜けるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'抜ける'**
+  String get collectionsLeaveButton;
+
+  /// RASQ リスト / クリップから抜けたあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'抜けました'**
+  String get collectionsLeft;
+
+  /// 入れられた通知から、作った人をブロックするときの確かめの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} さんをブロックしますか?'**
+  String collectionsBlockOwnerTitle(String name);
+
+  /// 作った人をブロックするときの確かめの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックした相手は、あなたを RASQ リスト / クリップに入れられません。すでに入っているものから抜けるには「抜ける」を使ってください。'**
+  String get collectionsBlockOwnerMessage;
+
+  /// 作った人をブロックするボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロック'**
+  String get collectionsBlockOwnerButton;
+
+  /// 作った人をブロックしたあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} さんをブロックしました'**
+  String collectionsBlockedOwner(String name);
+
+  /// RASQ リスト / クリップに入れられた通知のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'作った人をブロック'**
+  String get collectionsNoticeBlockOwner;
+
+  /// 自分を RASQ リスト / クリップに入れてよい人の設定のページの見出しと、入れられた通知のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'リスト / クリップへの追加'**
+  String get collectionsAddPolicyTitle;
+
+  /// 入れてよい人の設定のページの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'あなた(連携した SNS のアカウントと、あなたの投稿を含む)を RASQ リスト / クリップに入れてよい人を選びます。すでに入っているものには効きません(抜けるには、そのページの … から)。'**
+  String get collectionsAddPolicyIntro;
+
+  /// 入れてよい人の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'全員'**
+  String get collectionsAddPolicyEveryone;
+
+  /// 「全員」の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'誰でも入れられます。'**
+  String get collectionsAddPolicyEveryoneHint;
+
+  /// 入れてよい人の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'制限あり'**
+  String get collectionsAddPolicyRestricted;
+
+  /// 「制限あり」の説明。EmoM はこれから作る判定のモデルの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'運営の処置を受けている人は入れられません。のちに、内容の判定(EmoM)も加わります。'**
+  String get collectionsAddPolicyRestrictedHint;
+
+  /// 入れてよい人の選択肢(自分がフォローしている人だけ)
+  ///
+  /// In ja, this message translates to:
+  /// **'フォロイーのみ'**
+  String get collectionsAddPolicyFollowees;
+
+  /// 「フォロイーのみ」の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'あなたが RASQ でフォローしている人だけが入れられます。'**
+  String get collectionsAddPolicyFolloweesHint;
+
+  /// 入れてよい人の選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'指定のユーザーのみ'**
+  String get collectionsAddPolicyAllowed;
+
+  /// 「指定のユーザーのみ」の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'下で選んだ RASQ アカウントだけが入れられます。'**
+  String get collectionsAddPolicyAllowedHint;
+
+  /// 入れてよい人の選択肢(ほかの人は入れられない)
+  ///
+  /// In ja, this message translates to:
+  /// **'自分のみ'**
+  String get collectionsAddPolicyNone;
+
+  /// 「自分のみ」の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの人は入れられません。'**
+  String get collectionsAddPolicyNoneHint;
+
+  /// 「指定のユーザーのみ」で出る一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'入れてよい人'**
+  String get collectionsAddPolicyAllowedList;
+
+  /// 「指定のユーザーのみ」に RASQ アカウントを足す欄の薄い文字
+  ///
+  /// In ja, this message translates to:
+  /// **'@ハンドル'**
+  String get collectionsAddPolicyHandleHint;
+
+  /// 「指定のユーザーのみ」に足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get collectionsAddPolicyAdd;
 
   /// 設定 → アプリの外観の行と画面の見出し(機能が有効なときだけ)
   ///
@@ -7278,6 +7494,36 @@ abstract class AppLocalizations {
   /// **'このメッセージは表示できません'**
   String get dmLastMessageHidden;
 
+  /// DM ルームのヘッダーの表示のボタン (D-910)
+  ///
+  /// In ja, this message translates to:
+  /// **'表示'**
+  String get dmViewOptions;
+
+  /// DM の時系列の向きを反転する (D-910)
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいメッセージを下に'**
+  String get dmViewNewestBottom;
+
+  /// DM を前の表示(投稿の形のまま並べる)に戻す (D-910)
+  ///
+  /// In ja, this message translates to:
+  /// **'前の表示(投稿の形)'**
+  String get dmViewLegacy;
+
+  /// DM の流れの枠の見出し: 最初のメッセージに本文が無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'(本文なし)'**
+  String get dmBranchUntitled;
+
+  /// DM の流れの枠のメッセージの数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件'**
+  String dmBranchCount(int count);
+
   /// メールの確認リンクの画面 (D-856)
   ///
   /// In ja, this message translates to:
@@ -8639,6 +8885,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'この SNS プラグインは投票に対応していません'**
   String get homePollUnsupported;
+
+  /// アクションバーの編集の見出し (D-906): タイムラインの投稿の … の左、スレッドのページのヘッダーの … の左に詰めて出すバー
+  ///
+  /// In ja, this message translates to:
+  /// **'増設アクションバー(… の左)'**
+  String get homeBarExtra;
 
   /// テーマ編集 / アイコンのテーマ(D-577〜D-581)
   ///
@@ -10216,6 +10468,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'RASQ のユーザー'**
   String get listsPickerRasqBadgeSemantics;
+
+  /// RASQ リストに人を足す画面の下の注意。RASQ アカウントは SNS のアカウントに引き直さずにそのまま入る (D-903)
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ アカウントはそのまま入ります。リストはその人の RASQ の投稿を取り込みます。入れた人には通知が届き、その人の設定によっては入れられません。'**
+  String get listsPickerRasqDirectNotice;
 
   /// ログインの画面の左上の戻るボタンのツールチップ
   ///
@@ -20563,6 +20821,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'次からも自動でアプリで開く'**
   String get postOpenLinkAuto;
+
+  /// リノートの行の長押しのメニュー (D-907): リノートした人のページを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} さんのページ'**
+  String postRenoteMenuProfile(String name);
+
+  /// リノートの行の長押しのメニュー (D-907): リノートした人を報告する
+  ///
+  /// In ja, this message translates to:
+  /// **'このリノートを報告'**
+  String get postRenoteMenuReport;
+
+  /// リノートの報告の確認の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} さんのリノートを報告しますか?'**
+  String postRenoteReportTitle(String name);
+
+  /// リノートの報告を送ったあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'報告しました'**
+  String get postRenoteReported;
 
   /// プロフィールの編集画面(RASQ アカウント / SNS)の見出し
   ///

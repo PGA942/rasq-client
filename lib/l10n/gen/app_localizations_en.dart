@@ -491,6 +491,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarksRemove => 'Remove bookmark';
 
   @override
+  String get bookmarksCreateRasqClip => 'Create a RASQ clip';
+
+  @override
+  String bookmarksRasqClipCreated(String name) {
+    return 'Created “$name”';
+  }
+
+  @override
   String get bugReportTitle => 'Bug report';
 
   @override
@@ -2338,6 +2346,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get collectionsMenuRemoveBanner => 'Remove banner';
+
+  @override
+  String get collectionsEdit => 'Edit';
+
+  @override
+  String get collectionsEditListTitle => 'Edit list';
+
+  @override
+  String get collectionsEditClipTitle => 'Edit clip';
+
+  @override
+  String get collectionsEditNameLabel => 'Name';
+
+  @override
+  String get collectionsEditDescriptionLabel => 'Description';
+
+  @override
+  String get collectionsEditPublic => 'Public';
+
+  @override
+  String get collectionsEditPublicHint =>
+      'Others can find and follow a public list.';
+
+  @override
+  String get collectionsMenuLeaveList => 'Leave this list';
+
+  @override
+  String get collectionsMenuLeaveClip => 'Leave this clip';
+
+  @override
+  String collectionsLeaveListTitle(String name) {
+    return 'Leave “$name”?';
+  }
+
+  @override
+  String collectionsLeaveClipTitle(String name) {
+    return 'Leave “$name”?';
+  }
+
+  @override
+  String get collectionsLeaveMessage =>
+      'You (including your linked SNS accounts and your posts) will be removed, and the owner can\'t add you back.';
+
+  @override
+  String get collectionsLeaveButton => 'Leave';
+
+  @override
+  String get collectionsLeft => 'You left';
+
+  @override
+  String collectionsBlockOwnerTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get collectionsBlockOwnerMessage =>
+      'Blocked accounts can\'t add you to RASQ lists or clips. To leave ones you\'re already in, use Leave.';
+
+  @override
+  String get collectionsBlockOwnerButton => 'Block';
+
+  @override
+  String collectionsBlockedOwner(String name) {
+    return 'Blocked $name';
+  }
+
+  @override
+  String get collectionsNoticeBlockOwner => 'Block the owner';
+
+  @override
+  String get collectionsAddPolicyTitle => 'Adding me to lists / clips';
+
+  @override
+  String get collectionsAddPolicyIntro =>
+      'Choose who may add you (including your linked SNS accounts and your posts) to RASQ lists and clips. This doesn\'t affect ones you\'re already in (to leave, use … on that page).';
+
+  @override
+  String get collectionsAddPolicyEveryone => 'Everyone';
+
+  @override
+  String get collectionsAddPolicyEveryoneHint => 'Anyone can add you.';
+
+  @override
+  String get collectionsAddPolicyRestricted => 'Restricted';
+
+  @override
+  String get collectionsAddPolicyRestrictedHint =>
+      'Accounts under moderation can\'t add you. Content checks (EmoM) will be added later.';
+
+  @override
+  String get collectionsAddPolicyFollowees => 'People I follow';
+
+  @override
+  String get collectionsAddPolicyFolloweesHint =>
+      'Only people you follow on RASQ can add you.';
+
+  @override
+  String get collectionsAddPolicyAllowed => 'Only people I choose';
+
+  @override
+  String get collectionsAddPolicyAllowedHint =>
+      'Only the RASQ accounts you list below can add you.';
+
+  @override
+  String get collectionsAddPolicyNone => 'Only me';
+
+  @override
+  String get collectionsAddPolicyNoneHint => 'No one else can add you.';
+
+  @override
+  String get collectionsAddPolicyAllowedList => 'Allowed accounts';
+
+  @override
+  String get collectionsAddPolicyHandleHint => '@handle';
+
+  @override
+  String get collectionsAddPolicyAdd => 'Add';
 
   @override
   String get communityTagTitle => 'Community hashtag';
@@ -4596,6 +4721,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dmLastMessageHidden => 'This message can\'t be shown';
 
   @override
+  String get dmViewOptions => 'View';
+
+  @override
+  String get dmViewNewestBottom => 'Newest messages at the bottom';
+
+  @override
+  String get dmViewLegacy => 'Classic view (as posts)';
+
+  @override
+  String get dmBranchUntitled => '(no text)';
+
+  @override
+  String dmBranchCount(int count) {
+    return '$count messages';
+  }
+
+  @override
   String get emailLinkTitle => 'Email verification';
 
   @override
@@ -5436,6 +5578,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homePollUnsupported => 'This SNS plugin doesn\'t support voting';
+
+  @override
+  String get homeBarExtra => 'Extra action bar (left of …)';
 
   @override
   String get iconThemeEditorTitle => 'Embed a theme in your icon';
@@ -6413,6 +6558,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listsPickerRasqBadgeSemantics => 'RASQ user';
+
+  @override
+  String get listsPickerRasqDirectNotice =>
+      'RASQ accounts are added as they are; the list picks up their RASQ posts. They get a notification, and their settings may not allow it.';
 
   @override
   String get loginBack => 'Back';
@@ -12728,6 +12877,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postOpenLinkAuto => 'Open in the app automatically';
+
+  @override
+  String postRenoteMenuProfile(String name) {
+    return '$name\'s profile';
+  }
+
+  @override
+  String get postRenoteMenuReport => 'Report this renote';
+
+  @override
+  String postRenoteReportTitle(String name) {
+    return 'Report $name\'s renote?';
+  }
+
+  @override
+  String get postRenoteReported => 'Reported';
 
   @override
   String get profileEditTitle => 'Update profile';

@@ -126,5 +126,9 @@
   "postOpenLinkInvalid": "This link isn't valid.",
   "postOpenLinkApp": "Open in the app",
   "postOpenLinkOriginal": "Open on {host}",
-  "postOpenLinkAuto": "Open in the app automatically"
+  "postOpenLinkAuto": "Open in the app automatically",
+  "postRenoteMenuProfile": "{name}'s profile",
+  "postRenoteMenuReport": "Report this renote",
+  "postRenoteReportTitle": "Report {name}'s renote?",
+  "postRenoteReported": "Reported"
 }

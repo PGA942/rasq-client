@@ -126,5 +126,9 @@
   "postOpenLinkInvalid": "此連結格式不正確。",
   "postOpenLinkApp": "在應用程式中開啟",
   "postOpenLinkOriginal": "在 {host} 開啟",
-  "postOpenLinkAuto": "自動在應用程式中開啟"
+  "postOpenLinkAuto": "自動在應用程式中開啟",
+  "postRenoteMenuProfile": "{name} 的主頁",
+  "postRenoteMenuReport": "檢舉此轉發",
+  "postRenoteReportTitle": "要檢舉 {name} 的轉發嗎?",
+  "postRenoteReported": "已檢舉"
 }

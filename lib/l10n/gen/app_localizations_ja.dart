@@ -464,6 +464,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bookmarksRemove => 'ブックマークを外す';
 
   @override
+  String get bookmarksCreateRasqClip => 'RASQ クリップを作成';
+
+  @override
+  String bookmarksRasqClipCreated(String name) {
+    return '「$name」を作りました';
+  }
+
+  @override
   String get bugReportTitle => 'バグレポート';
 
   @override
@@ -2218,6 +2226,121 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get collectionsMenuRemoveBanner => 'バナーを外す';
+
+  @override
+  String get collectionsEdit => '編集';
+
+  @override
+  String get collectionsEditListTitle => 'リストを編集';
+
+  @override
+  String get collectionsEditClipTitle => 'クリップを編集';
+
+  @override
+  String get collectionsEditNameLabel => '名前';
+
+  @override
+  String get collectionsEditDescriptionLabel => '説明';
+
+  @override
+  String get collectionsEditPublic => '公開する';
+
+  @override
+  String get collectionsEditPublicHint => '公開すると、ほかの人が見つけてフォローできます。';
+
+  @override
+  String get collectionsMenuLeaveList => 'このリストから抜ける';
+
+  @override
+  String get collectionsMenuLeaveClip => 'このクリップから抜ける';
+
+  @override
+  String collectionsLeaveListTitle(String name) {
+    return '「$name」から抜けますか?';
+  }
+
+  @override
+  String collectionsLeaveClipTitle(String name) {
+    return '「$name」から抜けますか?';
+  }
+
+  @override
+  String get collectionsLeaveMessage =>
+      'あなた(連携した SNS のアカウントと、あなたの投稿を含む)が外れ、作った人はもう入れ直せなくなります。';
+
+  @override
+  String get collectionsLeaveButton => '抜ける';
+
+  @override
+  String get collectionsLeft => '抜けました';
+
+  @override
+  String collectionsBlockOwnerTitle(String name) {
+    return '$name さんをブロックしますか?';
+  }
+
+  @override
+  String get collectionsBlockOwnerMessage =>
+      'ブロックした相手は、あなたを RASQ リスト / クリップに入れられません。すでに入っているものから抜けるには「抜ける」を使ってください。';
+
+  @override
+  String get collectionsBlockOwnerButton => 'ブロック';
+
+  @override
+  String collectionsBlockedOwner(String name) {
+    return '$name さんをブロックしました';
+  }
+
+  @override
+  String get collectionsNoticeBlockOwner => '作った人をブロック';
+
+  @override
+  String get collectionsAddPolicyTitle => 'リスト / クリップへの追加';
+
+  @override
+  String get collectionsAddPolicyIntro =>
+      'あなた(連携した SNS のアカウントと、あなたの投稿を含む)を RASQ リスト / クリップに入れてよい人を選びます。すでに入っているものには効きません(抜けるには、そのページの … から)。';
+
+  @override
+  String get collectionsAddPolicyEveryone => '全員';
+
+  @override
+  String get collectionsAddPolicyEveryoneHint => '誰でも入れられます。';
+
+  @override
+  String get collectionsAddPolicyRestricted => '制限あり';
+
+  @override
+  String get collectionsAddPolicyRestrictedHint =>
+      '運営の処置を受けている人は入れられません。のちに、内容の判定(EmoM)も加わります。';
+
+  @override
+  String get collectionsAddPolicyFollowees => 'フォロイーのみ';
+
+  @override
+  String get collectionsAddPolicyFolloweesHint =>
+      'あなたが RASQ でフォローしている人だけが入れられます。';
+
+  @override
+  String get collectionsAddPolicyAllowed => '指定のユーザーのみ';
+
+  @override
+  String get collectionsAddPolicyAllowedHint => '下で選んだ RASQ アカウントだけが入れられます。';
+
+  @override
+  String get collectionsAddPolicyNone => '自分のみ';
+
+  @override
+  String get collectionsAddPolicyNoneHint => 'ほかの人は入れられません。';
+
+  @override
+  String get collectionsAddPolicyAllowedList => '入れてよい人';
+
+  @override
+  String get collectionsAddPolicyHandleHint => '@ハンドル';
+
+  @override
+  String get collectionsAddPolicyAdd => '追加';
 
   @override
   String get communityTagTitle => 'コミュニティのハッシュタグ';
@@ -4375,6 +4498,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dmLastMessageHidden => 'このメッセージは表示できません';
 
   @override
+  String get dmViewOptions => '表示';
+
+  @override
+  String get dmViewNewestBottom => '新しいメッセージを下に';
+
+  @override
+  String get dmViewLegacy => '前の表示(投稿の形)';
+
+  @override
+  String get dmBranchUntitled => '(本文なし)';
+
+  @override
+  String dmBranchCount(int count) {
+    return '$count 件';
+  }
+
+  @override
   String get emailLinkTitle => 'メールの確認';
 
   @override
@@ -5179,6 +5319,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homePollUnsupported => 'この SNS プラグインは投票に対応していません';
+
+  @override
+  String get homeBarExtra => '増設アクションバー(… の左)';
 
   @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
@@ -6134,6 +6277,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get listsPickerRasqBadgeSemantics => 'RASQ のユーザー';
+
+  @override
+  String get listsPickerRasqDirectNotice =>
+      'RASQ アカウントはそのまま入ります。リストはその人の RASQ の投稿を取り込みます。入れた人には通知が届き、その人の設定によっては入れられません。';
 
   @override
   String get loginBack => '戻る';
@@ -12219,6 +12366,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get postOpenLinkAuto => '次からも自動でアプリで開く';
+
+  @override
+  String postRenoteMenuProfile(String name) {
+    return '$name さんのページ';
+  }
+
+  @override
+  String get postRenoteMenuReport => 'このリノートを報告';
+
+  @override
+  String postRenoteReportTitle(String name) {
+    return '$name さんのリノートを報告しますか?';
+  }
+
+  @override
+  String get postRenoteReported => '報告しました';
 
   @override
   String get profileEditTitle => 'プロフィールの更新';

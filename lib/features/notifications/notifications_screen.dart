@@ -23,6 +23,7 @@ import '../../shell/rasq_shell.dart';
 import '../../text/inline_spans.dart';
 import '../../text/post_excerpt.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
+import '../collections/collection_added_notice.dart';
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
 import '../users/user_list.dart';
@@ -62,7 +63,7 @@ final notificationsProvider = FutureProvider<Page<NotificationItem>>((ref) async
 /// (D-138)が使う。取得前・未ログインは 0。未読 = SNS が既読と言っていなくて、見たところより新しい (D-557)。
 final unreadNotificationCountProvider = Provider<int>((ref) {
   final seen = ref.watch(notificationSeenProvider);
-  return ref.watch(notificationsProvider).value?.items.where((n) => isNotificationUnread(n, seen.of(n.account.key))).length ?? 0;
+  return ref.watch(notificationsProvider).value?.items.where(seen.unread).length ?? 0;
 });
 
 /// 通知 (D-590: タブとノード). 4 tile types (アクション系 / フォロー系 / 投稿タイル系 / タイマー系),
@@ -88,6 +89,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   /// ハイライトを決めた読み込み(同じ読み込みの間は変えない)と、そのときの「見たところ」(アカウントごと)。
   final _pages = Set<Page<NotificationItem>>.identity();
   final Map<String, DateTime?> _since = {};
+  final Map<String, Set<String>> _sinceIds = {};
 
   /// 新しく読み込んだら、そのときの見たところを覚えてから、見たところをいちばん新しい通知まで進める。
   /// いまのアカウントの分と、ノードが読んだほかのアカウントの分(アカウントごと)。
@@ -100,18 +102,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       final k = n.account.key;
       if (newest[k] == null || n.createdAt.isAfter(newest[k]!)) newest[k] = n.createdAt;
     }
+    // 読み込んだときの見たところを覚えておく(青いハイライトは、この読み込みの間は変えない)。見たところは、読み込んだだけでは
+    // 進めない (D-908): タイルが画面に出た順に既読にする([_seen])。
     for (final k in newest.keys) {
       _since[k] = seen.of(k);
+      _sinceIds[k] = seen.idsOf(k);
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      for (final e in newest.entries) {
-        unawaited(ref.read(notificationSeenProvider.notifier).markSeen(e.key, e.value));
-      }
-    });
   }
 
-  bool _highlight(NotificationItem n) => isNotificationUnread(n, _since[n.account.key]);
+  bool _highlight(NotificationItem n) => isNotificationUnread(n, _since[n.account.key], seenIds: _sinceIds[n.account.key] ?? const {});
+
+  /// タイルが画面に出た (D-908)。
+  void _seen(NotificationItem n, List<NotificationItem> loaded) {
+    // 端末から読み終える前でも覚える(読み終えたら、読んだ分と合わせる)。
+    unawaited(ref.read(notificationSeenProvider.notifier).markItemSeen(n, loaded));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -179,6 +184,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     scope: t.scope,
                     highlight: highlight,
                     onPage: _onPage,
+                    onSeen: _seen,
                     emptyTitle: t.id == 'following' ? l10n.notificationsEmptyFollowing : null,
                   ),
               ]),
@@ -702,6 +708,8 @@ class RasqNoticeTile extends ConsumerWidget {
     final n = notice;
     final gate = ref.watch(childGateProvider);
     final scheme = Theme.of(context).colorScheme;
+    // RASQ リスト / クリップに入れられた (D-904、Central S-158): 開く / 抜ける / 作った人をブロック / 入れてよい人の設定。
+    if (n.kind == RasqNotice.collectionAddedKind && n.collection != null) return CollectionAddedNoticeTile(notice: n);
     return RasqListTile(
       key: ValueKey('rasqNotice.${n.id}'),
       leading: Stack(clipBehavior: Clip.none, children: [

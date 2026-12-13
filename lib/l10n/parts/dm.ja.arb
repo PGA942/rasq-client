@@ -34,5 +34,15 @@
   "dmMediaPlaceholder": "[メディア]",
   "@dmMediaPlaceholder": {"description": "DM の一覧の行で、最後のメッセージが本文の無いメディアだけのときに出す文"},
   "dmLastMessageHidden": "このメッセージは表示できません",
-  "@dmLastMessageHidden": {"description": "DM 一覧の最新の 1 行: 見守りで見せない本文の代わり"}
+  "@dmLastMessageHidden": {"description": "DM 一覧の最新の 1 行: 見守りで見せない本文の代わり"},
+  "dmViewOptions": "表示",
+  "@dmViewOptions": {"description": "DM ルームのヘッダーの表示のボタン (D-910)"},
+  "dmViewNewestBottom": "新しいメッセージを下に",
+  "@dmViewNewestBottom": {"description": "DM の時系列の向きを反転する (D-910)"},
+  "dmViewLegacy": "前の表示(投稿の形)",
+  "@dmViewLegacy": {"description": "DM を前の表示(投稿の形のまま並べる)に戻す (D-910)"},
+  "dmBranchUntitled": "(本文なし)",
+  "@dmBranchUntitled": {"description": "DM の流れの枠の見出し: 最初のメッセージに本文が無いとき"},
+  "dmBranchCount": "{count} 件",
+  "@dmBranchCount": {"description": "DM の流れの枠のメッセージの数", "placeholders": {"count": {"type": "int"}}}
 }

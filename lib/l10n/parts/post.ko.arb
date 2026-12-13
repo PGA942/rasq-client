@@ -126,5 +126,9 @@
   "postOpenLinkInvalid": "올바르지 않은 링크입니다.",
   "postOpenLinkApp": "앱에서 열기",
   "postOpenLinkOriginal": "{host}에서 열기",
-  "postOpenLinkAuto": "자동으로 앱에서 열기"
+  "postOpenLinkAuto": "자동으로 앱에서 열기",
+  "postRenoteMenuProfile": "{name} 님의 페이지",
+  "postRenoteMenuReport": "이 리노트를 신고",
+  "postRenoteReportTitle": "{name} 님의 리노트를 신고할까요?",
+  "postRenoteReported": "신고했습니다"
 }

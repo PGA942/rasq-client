@@ -14,5 +14,7 @@
   "bookmarksSeparator": " · ",
   "bookmarksFavorites": "收藏",
   "bookmarksSwipeRemove": "移除",
-  "bookmarksRemove": "移除书签"
+  "bookmarksRemove": "移除书签",
+  "bookmarksCreateRasqClip": "创建 RASQ 剪辑",
+  "bookmarksRasqClipCreated": "已创建「{name}」"
 }

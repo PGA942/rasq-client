@@ -128,5 +128,6 @@
   "homeBarResetOrder": "恢復預設排列",
   "homeCreatePluginGone": "（無法使用的外掛按鈕）",
   "homePollVoteFailed": "投票失敗",
-  "homePollUnsupported": "此 SNS 外掛不支援投票"
+  "homePollUnsupported": "此 SNS 外掛不支援投票",
+  "homeBarExtra": "附加操作列(… 左側)"
 }

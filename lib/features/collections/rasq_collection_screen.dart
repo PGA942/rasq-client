@@ -14,7 +14,8 @@ import '../lists/list_member_picker.dart';
 import '../lists/topic_toc.dart';
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
-import '../../backend/orgate_client.dart' show OrgateException;
+import '../../backend/orgate_client.dart' show OrgateException, centralBaseUrlProvider;
+import '../../backend/rasq_account_page_api.dart' show RasqAccountPost;
 import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
@@ -29,8 +30,10 @@ import '../child_safe/child_safe_screens.dart' show ChildSafeBlockedView;
 import '../clips/host_clips.dart';
 import '../home/post_row.dart';
 import '../home/timeline_providers.dart';
+import '../profile/rasq_post_tile.dart' show RasqPostTileView;
 import '../plugins/slot_plugins.dart' show rootMessengerKeyProvider;
 import '../servers/server_info_tile.dart';
+import 'rasq_collection_edit_screen.dart';
 import 'rasq_collections.dart';
 import 'rasq_list_picker.dart';
 import '../settings/blocked_collections.dart';
@@ -112,6 +115,8 @@ class RasqCollectionScreen extends ConsumerWidget {
       if (d.isOwner && c.bannerUrl != null) RasqDropdownItem(l10n.collectionsMenuRemoveBanner, 'removeBanner'),
       if (d.isOwner && isList) RasqDropdownItem(l10n.collectionsMenuDelete, 'delete', destructive: true),
       if (d.isOwner && !isList) RasqDropdownItem(l10n.collectionsMenuUnpublish, 'unpublish', destructive: true),
+      // 入れられた側の脱退 (D-904、Central S-158): 自分(か連携した SNS のアカウント、自分の投稿)が入っていれば。
+      if (!d.isOwner && rasqCollectionHasMe(ref, d)) RasqDropdownItem(isList ? l10n.collectionsMenuLeaveList : l10n.collectionsMenuLeaveClip, 'leave', destructive: true),
       // ブロック (D-616): 人のリスト / クリップ。
       if (!d.isOwner) RasqDropdownItem(l10n.settingsMuteBlockCollectionBlock, 'block', destructive: true),
     ]);
@@ -122,6 +127,10 @@ class RasqCollectionScreen extends ConsumerWidget {
     if (pick == null || api == null) return;
     try {
       switch (pick) {
+        case 'leave':
+          if (!context.mounted) return;
+          await leaveRasqCollection(context, ref, c);
+          ref.invalidate(rasqCollectionProvider(idOrCode));
         case 'copy':
           await Clipboard.setData(ClipboardData(text: c.url!));
           messenger?.showSnackBar(SnackBar(content: Text(l10n.collectionsLinkCopied)));
@@ -198,7 +207,11 @@ class _Body extends ConsumerWidget {
     final c = detail.collection;
     final isList = c.kind == RasqCollectionKind.list;
     final sessions = ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[];
-    final hosts = [for (final h in c.instances) if (h != 'bsky.social' && h != 'bsky.app') h];
+    // サーバーのタブ (D-903): リストは入っている人のサーバー(`user@host` の host)、クリップは投稿のサーバー。RASQ / Bluesky は出さない。
+    final hosts = <String>{
+      for (final h in isList ? [for (final i in detail.items) ?i.homeHost] : c.instances)
+        if (h != 'bsky.social' && h != 'bsky.app' && h != rasqItemKind && h.isNotEmpty) h,
+    }.toList();
     final l10n = context.l10n;
     final tabs = [l10n.collectionsTabPosts, if (isList) l10n.collectionsTabTopics, if (isList) l10n.collectionsTabMembers, if (hosts.isNotEmpty) l10n.collectionsTabServers];
     // 話題の目次 (D-368): 投稿を話題ごとに区切る。投稿は RASQ 側の key で引く(見るアカウントで key が変わるため)。
@@ -324,7 +337,21 @@ class RasqCollectionProfileHeader extends ConsumerWidget {
                 ]),
               ]),
             ),
-            if (!detail.isOwner && c.isPublic) ...[const SizedBox(width: RasqSpacing.sm), _FollowButton(detail: detail, idOrCode: idOrCode)],
+            // 「フォロー」/「編集」(D-903): 作った人は編集のページ(プロフィールの編集と同じ並び)。
+            if (detail.isOwner)
+              ...[
+                const SizedBox(width: RasqSpacing.sm),
+                OutlinedButton(
+                  key: const ValueKey('rasqCollection.edit'),
+                  onPressed: () async {
+                    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => RasqCollectionEditScreen(collection: c)));
+                    if (saved == true) ref.invalidate(rasqCollectionProvider(idOrCode));
+                  },
+                  child: Text(l10n.collectionsEdit),
+                ),
+              ]
+            else if (c.isPublic)
+              ...[const SizedBox(width: RasqSpacing.sm), _FollowButton(detail: detail, idOrCode: idOrCode)],
           ]),
           const SizedBox(height: RasqSpacing.sm),
           // 作った人(タップでその人の RASQ アカウントのページ)。
@@ -445,6 +472,8 @@ class _ListPosts extends StatelessWidget {
       itemBuilder: (_, i) {
         final p = posts[i];
         final member = detail.memberOf(p.memberKey);
+        // RASQ アカウントのメンバーの投稿 (D-903): RASQ のタイルで。
+        if (p.memberKey.startsWith('$rasqItemKind:')) return _RasqRow(key: ValueKey('rasqCollection.post.${p.key}'), wire: p.wire);
         return _SnsPostRow(key: ValueKey('rasqCollection.post.${p.key}'), kind: member?.kind ?? p.memberKey.split(':').first, instance: member?.instance ?? '', postFor: (viewer) => p.toPost(member, viewer: viewer), sessions: sessions);
       },
     );
@@ -467,6 +496,7 @@ class _ClipPosts extends StatelessWidget {
       separatorBuilder: (_, _) => const Divider(),
       itemBuilder: (context, i) {
         final item = detail.items[i];
+        if (item.state == RasqItemState.ok && item.snapshot != null && item.isRasq) return _RasqRow(key: ValueKey('rasqCollection.item.${item.key}'), wire: item.snapshot!);
         if (item.state == RasqItemState.ok && item.snapshot != null) {
           return _SnsPostRow(key: ValueKey('rasqCollection.item.${item.key}'), kind: item.kind, instance: item.instance, postFor: (viewer) => item.post(viewer: viewer)!, sessions: sessions);
         }
@@ -487,6 +517,17 @@ class _ClipPosts extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// RASQ の投稿の行 (D-903): RASQ アカウントのメンバーの投稿 / クリップに入れた RASQ の投稿。TL の「RASQ の投稿」と同じタイル。
+class _RasqRow extends ConsumerWidget {
+  const _RasqRow({super.key, required this.wire});
+  final Map<String, Object?> wire;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final post = RasqAccountPost.fromJson(wire);
+    return RasqPostTileView(post: post, onChanged: () {}, onOpen: () => context.pushPost(post.toPost(central: ref.read(centralBaseUrlProvider))));
   }
 }
 
@@ -548,7 +589,7 @@ class _Members extends ConsumerWidget {
                 final session = ref.read(currentSnsSessionProvider);
                 if (api == null || session == null) return;
                 try {
-                  final n = await showListMemberPicker(ref, session: session, target: RasqListMemberTarget(api, detail.collection.id, session, detail.items));
+                  final n = await showListMemberPicker(ref, session: session, target: RasqListMemberTarget(api, detail.collection.id, detail.items));
                   if (n == null) return;
                   ref.invalidate(rasqCollectionProvider(idOrCode));
                   ref.invalidate(myRasqCollectionsProvider(RasqCollectionKind.list));
@@ -572,7 +613,7 @@ class _Members extends ConsumerWidget {
         RasqListTile(
           key: ValueKey('rasqCollection.member.${m.key}'),
           title: m.user.displayName,
-          subtitle: l10n.collectionsMemberSubtitle(m.handle ?? m.user.account.handle, m.kind),
+          subtitle: m.isRasq ? 'RASQ @${m.handle ?? ''}' : l10n.collectionsMemberSubtitle(m.handle ?? m.user.account.handle, m.kind),
           leading: RasqAvatar(imageUrl: m.user.avatarUrl, size: 36, fallbackLabel: m.user.displayName),
           chevron: !detail.isOwner,
           trailing: detail.isOwner
@@ -594,6 +635,10 @@ class _Members extends ConsumerWidget {
                 )
               : null,
           onTap: () {
+            if (m.isRasq) {
+              context.pushRasqAccount(m.handle ?? m.refId);
+              return;
+            }
             final mine = _viewerFor(sessions, m.kind, m.instance);
             if (mine != null) {
               // ユーザーページはこのアカウントのセッションで開く (D-155: initial のアカウントで展開)。id はそのサーバーのもの。

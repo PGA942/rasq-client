@@ -147,5 +147,6 @@
   "homeMediaLimitMenuEditBar": "Edit action bar",
   "homeCreatePluginGone": "(Plugin button unavailable)",
   "homePollVoteFailed": "Couldn't send your vote",
-  "homePollUnsupported": "This SNS plugin doesn't support voting"
+  "homePollUnsupported": "This SNS plugin doesn't support voting",
+  "homeBarExtra": "Extra action bar (left of …)"
 }

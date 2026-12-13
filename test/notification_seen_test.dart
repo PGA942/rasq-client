@@ -52,6 +52,42 @@ void main() {
     expect(c2.read(notificationSeenProvider).of(_acct.key), t2);
   });
 
+  test('画面に出た順に既読 (D-908): 新しいほうだけ見ても、古いほうが残っていれば見たところは進めない', () {
+    final loaded = [_n('c', t3), _n('b', t2), _n('a', t1)];
+    var r = advanceNotificationWatermark(null, {'c'}, loaded);
+    expect(r.watermark, isNull);
+    expect(r.ids, {'c'});
+    expect(isNotificationUnread(_n('c', t3), r.watermark, seenIds: r.ids), isFalse);
+    expect(isNotificationUnread(_n('b', t2), r.watermark, seenIds: r.ids), isTrue);
+    r = advanceNotificationWatermark(null, {'c', 'a'}, loaded);
+    expect(r.watermark, t1, reason: 'いちばん古いのが見えたので、そこまで');
+    expect(r.ids, {'c'});
+    r = advanceNotificationWatermark(r.watermark, {...r.ids, 'b'}, loaded);
+    expect(r.watermark, t3);
+    expect(r.ids, isEmpty);
+    // SNS が既読と言う通知は見たことにする。
+    expect(advanceNotificationWatermark(t1, {'c'}, [_n('c', t3), _n('b', t2, read: true), _n('a', t1)]).watermark, t3);
+  });
+
+  test('画面に出た通知は端末に残る (D-908)', () async {
+    final storage = MemorySessionStorage({});
+    final c = ProviderContainer(overrides: [sessionStorageProvider.overrideWithValue(storage)]);
+    addTearDown(c.dispose);
+    c.read(notificationSeenProvider);
+    await pumpEventQueue();
+    final loaded = [_n('c', t3), _n('b', t2)];
+    await c.read(notificationSeenProvider.notifier).markItemSeen(loaded.first, loaded);
+    expect(c.read(notificationSeenProvider).unread(loaded.first), isFalse);
+    expect(c.read(notificationSeenProvider).unread(loaded.last), isTrue);
+    final c2 = ProviderContainer(overrides: [sessionStorageProvider.overrideWithValue(storage)]);
+    addTearDown(c2.dispose);
+    c2.read(notificationSeenProvider);
+    await pumpEventQueue();
+    expect(c2.read(notificationSeenProvider).unread(loaded.first), isFalse);
+    await c2.read(notificationSeenProvider.notifier).markItemSeen(loaded.last, loaded);
+    expect(c2.read(notificationSeenProvider).of(_acct.key), t3);
+  });
+
   testWidgets('開いたときの新しい通知だけ青く、読み直すと消える。未読の数も 0 に', (tester) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1;

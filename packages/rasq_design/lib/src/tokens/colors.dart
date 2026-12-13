@@ -27,6 +27,9 @@ abstract final class RasqColors {
   static const Color link = Color(0xFF1E88E5);
   static const Color muted = Color(0xFF8E8E93);
 
+  /// ブックマーク済みの色 (rasq-client D-905): 黄色系。明るい背景でも暗い背景でも読める濃さの山吹色。
+  static const Color bookmark = Color(0xFFF2A900);
+
   /// Gradient used by "見てみる" / "参加" pills (accent→pink→lightBlue).
   static const LinearGradient ctaGradient = LinearGradient(
     colors: [Color(0xFFF09286), Color(0xFFD79686), Color(0xFFADC5FA)],

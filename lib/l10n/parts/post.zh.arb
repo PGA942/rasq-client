@@ -126,5 +126,9 @@
   "postOpenLinkInvalid": "此链接格式不正确。",
   "postOpenLinkApp": "在应用中打开",
   "postOpenLinkOriginal": "在 {host} 打开",
-  "postOpenLinkAuto": "自动在应用中打开"
+  "postOpenLinkAuto": "自动在应用中打开",
+  "postRenoteMenuProfile": "{name} 的主页",
+  "postRenoteMenuReport": "举报此转发",
+  "postRenoteReportTitle": "要举报 {name} 的转发吗?",
+  "postRenoteReported": "已举报"
 }

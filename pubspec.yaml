@@ -132,6 +132,7 @@ dependencies:
   super_clipboard: 0.10.0-dev.2
   pdfrx: ^3.0.0
   charset: ^2.0.1
+  is_app_windowed: ^0.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

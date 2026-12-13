@@ -460,6 +460,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookmarksRemove => '移除书签';
 
   @override
+  String get bookmarksCreateRasqClip => '创建 RASQ 剪辑';
+
+  @override
+  String bookmarksRasqClipCreated(String name) {
+    return '已创建「$name」';
+  }
+
+  @override
   String get bugReportTitle => '错误报告';
 
   @override
@@ -2195,6 +2203,119 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get collectionsMenuRemoveBanner => '移除横幅';
+
+  @override
+  String get collectionsEdit => '编辑';
+
+  @override
+  String get collectionsEditListTitle => '编辑列表';
+
+  @override
+  String get collectionsEditClipTitle => '编辑剪辑';
+
+  @override
+  String get collectionsEditNameLabel => '名称';
+
+  @override
+  String get collectionsEditDescriptionLabel => '说明';
+
+  @override
+  String get collectionsEditPublic => '公开';
+
+  @override
+  String get collectionsEditPublicHint => '公开后，其他人可以找到并关注。';
+
+  @override
+  String get collectionsMenuLeaveList => '退出此列表';
+
+  @override
+  String get collectionsMenuLeaveClip => '退出此剪辑';
+
+  @override
+  String collectionsLeaveListTitle(String name) {
+    return '要退出「$name」吗？';
+  }
+
+  @override
+  String collectionsLeaveClipTitle(String name) {
+    return '要退出「$name」吗？';
+  }
+
+  @override
+  String get collectionsLeaveMessage => '你（包括关联的 SNS 账号和你的帖子）将被移除，创建者无法再次加入你。';
+
+  @override
+  String get collectionsLeaveButton => '退出';
+
+  @override
+  String get collectionsLeft => '已退出';
+
+  @override
+  String collectionsBlockOwnerTitle(String name) {
+    return '要屏蔽 $name 吗？';
+  }
+
+  @override
+  String get collectionsBlockOwnerMessage =>
+      '被屏蔽的账号无法将你加入 RASQ 列表 / 剪辑。要退出已加入的，请使用「退出」。';
+
+  @override
+  String get collectionsBlockOwnerButton => '屏蔽';
+
+  @override
+  String collectionsBlockedOwner(String name) {
+    return '已屏蔽 $name';
+  }
+
+  @override
+  String get collectionsNoticeBlockOwner => '屏蔽创建者';
+
+  @override
+  String get collectionsAddPolicyTitle => '加入列表 / 剪辑';
+
+  @override
+  String get collectionsAddPolicyIntro =>
+      '选择谁可以将你（包括关联的 SNS 账号和你的帖子）加入 RASQ 列表 / 剪辑。对已加入的不生效（要退出，请在该页面的 … 中操作）。';
+
+  @override
+  String get collectionsAddPolicyEveryone => '所有人';
+
+  @override
+  String get collectionsAddPolicyEveryoneHint => '任何人都可以加入你。';
+
+  @override
+  String get collectionsAddPolicyRestricted => '受限';
+
+  @override
+  String get collectionsAddPolicyRestrictedHint =>
+      '正在受到处理的账号无法加入你。之后还会加入内容判定（EmoM）。';
+
+  @override
+  String get collectionsAddPolicyFollowees => '仅我关注的人';
+
+  @override
+  String get collectionsAddPolicyFolloweesHint => '只有你在 RASQ 上关注的人可以加入你。';
+
+  @override
+  String get collectionsAddPolicyAllowed => '仅指定的用户';
+
+  @override
+  String get collectionsAddPolicyAllowedHint => '只有下面列出的 RASQ 账号可以加入你。';
+
+  @override
+  String get collectionsAddPolicyNone => '仅自己';
+
+  @override
+  String get collectionsAddPolicyNoneHint => '其他人无法加入你。';
+
+  @override
+  String get collectionsAddPolicyAllowedList => '允许的账号';
+
+  @override
+  String get collectionsAddPolicyHandleHint => '@用户名';
+
+  @override
+  String get collectionsAddPolicyAdd => '添加';
 
   @override
   String get communityTagTitle => 'コミュニティのハッシュタグ';
@@ -4342,6 +4463,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dmLastMessageHidden => '无法显示此消息';
 
   @override
+  String get dmViewOptions => '显示';
+
+  @override
+  String get dmViewNewestBottom => '新消息显示在底部';
+
+  @override
+  String get dmViewLegacy => '旧版显示(帖子样式)';
+
+  @override
+  String get dmBranchUntitled => '(无正文)';
+
+  @override
+  String dmBranchCount(int count) {
+    return '$count 条';
+  }
+
+  @override
   String get emailLinkTitle => '验证邮箱';
 
   @override
@@ -5143,6 +5281,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homePollUnsupported => '此 SNS 插件不支持投票';
+
+  @override
+  String get homeBarExtra => '附加操作栏(… 左侧)';
 
   @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
@@ -6090,6 +6231,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get listsPickerRasqBadgeSemantics => 'RASQ 用户';
+
+  @override
+  String get listsPickerRasqDirectNotice =>
+      'RASQ 账号会直接加入，列表会收录其 RASQ 帖子。对方会收到通知，并可能因其设置而无法加入。';
 
   @override
   String get loginBack => '返回';
@@ -12103,6 +12248,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get postOpenLinkAuto => '自动在应用中打开';
+
+  @override
+  String postRenoteMenuProfile(String name) {
+    return '$name 的主页';
+  }
+
+  @override
+  String get postRenoteMenuReport => '举报此转发';
+
+  @override
+  String postRenoteReportTitle(String name) {
+    return '要举报 $name 的转发吗?';
+  }
+
+  @override
+  String get postRenoteReported => '已举报';
 
   @override
   String get profileEditTitle => '更新个人资料';
@@ -25267,6 +25428,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get bookmarksRemove => '移除書籤';
 
   @override
+  String get bookmarksCreateRasqClip => '建立 RASQ 剪輯';
+
+  @override
+  String bookmarksRasqClipCreated(String name) {
+    return '已建立「$name」';
+  }
+
+  @override
   String get bugReportTitle => '錯誤報告';
 
   @override
@@ -27002,6 +27171,119 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get collectionsMenuRemoveBanner => '移除橫幅';
+
+  @override
+  String get collectionsEdit => '編輯';
+
+  @override
+  String get collectionsEditListTitle => '編輯列表';
+
+  @override
+  String get collectionsEditClipTitle => '編輯剪輯';
+
+  @override
+  String get collectionsEditNameLabel => '名稱';
+
+  @override
+  String get collectionsEditDescriptionLabel => '說明';
+
+  @override
+  String get collectionsEditPublic => '公開';
+
+  @override
+  String get collectionsEditPublicHint => '公開後，其他人可以找到並追蹤。';
+
+  @override
+  String get collectionsMenuLeaveList => '退出此列表';
+
+  @override
+  String get collectionsMenuLeaveClip => '退出此剪輯';
+
+  @override
+  String collectionsLeaveListTitle(String name) {
+    return '要退出「$name」嗎？';
+  }
+
+  @override
+  String collectionsLeaveClipTitle(String name) {
+    return '要退出「$name」嗎？';
+  }
+
+  @override
+  String get collectionsLeaveMessage => '你（包括連結的 SNS 帳號和你的貼文）將被移除，建立者無法再次加入你。';
+
+  @override
+  String get collectionsLeaveButton => '退出';
+
+  @override
+  String get collectionsLeft => '已退出';
+
+  @override
+  String collectionsBlockOwnerTitle(String name) {
+    return '要封鎖 $name 嗎？';
+  }
+
+  @override
+  String get collectionsBlockOwnerMessage =>
+      '被封鎖的帳號無法將你加入 RASQ 列表 / 剪輯。要退出已加入的，請使用「退出」。';
+
+  @override
+  String get collectionsBlockOwnerButton => '封鎖';
+
+  @override
+  String collectionsBlockedOwner(String name) {
+    return '已封鎖 $name';
+  }
+
+  @override
+  String get collectionsNoticeBlockOwner => '封鎖建立者';
+
+  @override
+  String get collectionsAddPolicyTitle => '加入列表 / 剪輯';
+
+  @override
+  String get collectionsAddPolicyIntro =>
+      '選擇誰可以將你（包括連結的 SNS 帳號和你的貼文）加入 RASQ 列表 / 剪輯。對已加入的不生效（要退出，請在該頁面的 … 中操作）。';
+
+  @override
+  String get collectionsAddPolicyEveryone => '所有人';
+
+  @override
+  String get collectionsAddPolicyEveryoneHint => '任何人都可以加入你。';
+
+  @override
+  String get collectionsAddPolicyRestricted => '受限';
+
+  @override
+  String get collectionsAddPolicyRestrictedHint =>
+      '正在受到處理的帳號無法加入你。之後還會加入內容判定（EmoM）。';
+
+  @override
+  String get collectionsAddPolicyFollowees => '僅我追蹤的人';
+
+  @override
+  String get collectionsAddPolicyFolloweesHint => '只有你在 RASQ 上追蹤的人可以加入你。';
+
+  @override
+  String get collectionsAddPolicyAllowed => '僅指定的使用者';
+
+  @override
+  String get collectionsAddPolicyAllowedHint => '只有下面列出的 RASQ 帳號可以加入你。';
+
+  @override
+  String get collectionsAddPolicyNone => '僅自己';
+
+  @override
+  String get collectionsAddPolicyNoneHint => '其他人無法加入你。';
+
+  @override
+  String get collectionsAddPolicyAllowedList => '允許的帳號';
+
+  @override
+  String get collectionsAddPolicyHandleHint => '@使用者名稱';
+
+  @override
+  String get collectionsAddPolicyAdd => '新增';
 
   @override
   String get composeTargetNormalTitle => '撰寫貼文';
@@ -28972,6 +29254,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dmLastMessageHidden => '無法顯示此訊息';
 
   @override
+  String get dmViewOptions => '顯示';
+
+  @override
+  String get dmViewNewestBottom => '新訊息顯示在底部';
+
+  @override
+  String get dmViewLegacy => '舊版顯示(貼文樣式)';
+
+  @override
+  String get dmBranchUntitled => '(無內文)';
+
+  @override
+  String dmBranchCount(int count) {
+    return '$count 則';
+  }
+
+  @override
   String get emailLinkTitle => '確認電子郵件';
 
   @override
@@ -29500,6 +29799,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get homePollUnsupported => '此 SNS 外掛不支援投票';
 
   @override
+  String get homeBarExtra => '附加操作列(… 左側)';
+
+  @override
   String get langPackHeader => '語言包';
 
   @override
@@ -29997,6 +30299,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get listsPickerRasqBadgeSemantics => 'RASQ 使用者';
+
+  @override
+  String get listsPickerRasqDirectNotice =>
+      'RASQ 帳號會直接加入，列表會收錄其 RASQ 貼文。對方會收到通知，並可能因其設定而無法加入。';
 
   @override
   String get loginBack => '返回';
@@ -35741,6 +36047,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get postOpenLinkAuto => '自動在應用程式中開啟';
+
+  @override
+  String postRenoteMenuProfile(String name) {
+    return '$name 的主頁';
+  }
+
+  @override
+  String get postRenoteMenuReport => '檢舉此轉發';
+
+  @override
+  String postRenoteReportTitle(String name) {
+    return '要檢舉 $name 的轉發嗎?';
+  }
+
+  @override
+  String get postRenoteReported => '已檢舉';
 
   @override
   String get profileEditTitle => '更新個人檔案';
