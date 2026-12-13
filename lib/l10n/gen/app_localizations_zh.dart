@@ -11466,6 +11466,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginsPaintNibBrush => '毛笔笔尖';
 
   @override
+  String get pluginsPaintColorPicker => '选择颜色(HSV / RGB)';
+
+  @override
   String get plusEditTitle => 'PlusEdit';
 
   @override
@@ -35376,6 +35379,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginsPaintNibBrush => '毛筆筆尖';
+
+  @override
+  String get pluginsPaintColorPicker => '選擇顏色(HSV / RGB)';
 
   @override
   String get plusEditTitle => 'PlusEdit';

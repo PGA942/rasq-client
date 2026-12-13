@@ -3272,6 +3272,7 @@
   "pluginsPaintNibMili": "Fineliner",
   "pluginsPaintNibKabura": "Kabura pen",
   "pluginsPaintNibBrush": "Brush nib",
+  "pluginsPaintColorPicker": "Pick a color (HSV / RGB)",
   "plusEditTitle": "PlusEdit",
   "plusEditExport": "Export",
   "plusEditOpenFailed": "Couldn't open the video",

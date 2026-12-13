@@ -31,5 +31,7 @@
   "@pluginsPaintColorSemantics": {"description": "color は #rrggbb の色の値", "placeholders": {"color": {"type": "String"}}},
   "pluginsPaintNibMili": "ミリペン",
   "pluginsPaintNibKabura": "カブラペン",
-  "pluginsPaintNibBrush": "ブラシニブ"
+  "pluginsPaintNibBrush": "ブラシニブ",
+  "pluginsPaintColorPicker": "色を選ぶ(HSV / RGB)",
+  "@pluginsPaintColorPicker": {"description": "落書きのペンの色のカラーピッカーを開くボタンと FOW の見出し (D-920)"}
 }

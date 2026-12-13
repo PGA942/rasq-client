@@ -28,5 +28,6 @@
   "pluginsPaintColorSemantics": "Color {color}",
   "pluginsPaintNibMili": "Fineliner",
   "pluginsPaintNibKabura": "Kabura pen",
-  "pluginsPaintNibBrush": "Brush nib"
+  "pluginsPaintNibBrush": "Brush nib",
+  "pluginsPaintColorPicker": "Pick a color (HSV / RGB)"
 }

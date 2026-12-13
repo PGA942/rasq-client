@@ -12083,6 +12083,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginsPaintNibBrush => 'Brush nib';
 
   @override
+  String get pluginsPaintColorPicker => 'Pick a color (HSV / RGB)';
+
+  @override
   String get plusEditTitle => 'PlusEdit';
 
   @override

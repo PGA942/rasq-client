@@ -3187,6 +3187,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsPaintCancel': [],
     'pluginsPaintCanvasSemantics': [],
     'pluginsPaintClear': [],
+    'pluginsPaintColorPicker': [],
     'pluginsPaintColorSemantics': ['color'],
     'pluginsPaintDone': [],
     'pluginsPaintEraserCut': [],
@@ -16536,6 +16537,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get pluginsPaintClear => RasqLangOverride.text(localeName, domain, 'pluginsPaintClear') ?? base.pluginsPaintClear;
+
+  @override
+  String get pluginsPaintColorPicker => RasqLangOverride.text(localeName, domain, 'pluginsPaintColorPicker') ?? base.pluginsPaintColorPicker;
 
   @override
   String pluginsPaintColorSemantics(String color) => RasqLangOverride.text(localeName, domain, 'pluginsPaintColorSemantics', {'color': color}) ?? base.pluginsPaintColorSemantics(color);

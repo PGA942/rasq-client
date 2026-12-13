@@ -54,10 +54,19 @@ const iconThemeColorPickerId = 'iconTheme.colorPicker';
 List<int> iconThemeQuantize(List<int> c) => [for (final v in c.take(3)) (v / 17).round().clamp(0, 15) * 17];
 
 /// 色相のバー + 彩度 × 明るさの面 + 見本(`#rgb`)。
+///
+/// [fullRange] (D-920、ペンの色): 丸めずに 8 ビットのまま(見本は `#rrggbb`、注記なし)。ペンの色の FOW も同じ部品を使う。
 class IconThemeColorPicker extends StatefulWidget {
-  const IconThemeColorPicker({super.key, required this.initial, required this.onChanged});
+  const IconThemeColorPicker({super.key, required this.initial, required this.onChanged, this.fullRange = false, this.keyPrefix = 'iconTheme.colorPicker', this.note});
   final List<int> initial;
   final ValueChanged<List<int>> onChanged;
+  final bool fullRange;
+
+  /// 部品のキーの頭(テストが探す)。
+  final String keyPrefix;
+
+  /// 見本の横の注記(null = アイコンの 16 段階の注記。[fullRange] では出さない)。
+  final String? note;
 
   @override
   State<IconThemeColorPicker> createState() => _IconThemeColorPickerState();
@@ -84,7 +93,8 @@ class _IconThemeColorPickerState extends State<IconThemeColorPicker> {
 
   List<int> get _rgb {
     final c = _hsv.toColor();
-    return iconThemeQuantize([(c.r * 255).round(), (c.g * 255).round(), (c.b * 255).round()]);
+    final raw = [(c.r * 255).round(), (c.g * 255).round(), (c.b * 255).round()];
+    return widget.fullRange ? raw : iconThemeQuantize(raw);
   }
 
   void _set(HSVColor next) {
@@ -98,14 +108,16 @@ class _IconThemeColorPickerState extends State<IconThemeColorPicker> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final rgb = _rgb;
-    final hex = '#${rgb.map((v) => (v ~/ 17).toRadixString(16)).join()}';
+    final hex = widget.fullRange ? '#${rgb.map((v) => v.toRadixString(16).padLeft(2, '0')).join()}' : '#${rgb.map((v) => (v ~/ 17).toRadixString(16)).join()}';
+    final k = widget.keyPrefix;
+    final note = widget.note ?? (widget.fullRange ? null : context.l10n.iconThemeColorPickerNote);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // 彩度(横)× 明るさ(縦)。
       LayoutBuilder(builder: (context, c) {
         final size = Size(c.maxWidth, 180);
         void at(Offset p) => _set(_hsv.withSaturation((p.dx / size.width).clamp(0.0, 1.0)).withValue(1 - (p.dy / size.height).clamp(0.0, 1.0)));
         return GestureDetector(
-          key: const ValueKey('iconTheme.colorPicker.sv'),
+          key: ValueKey('$k.sv'),
           onPanDown: (d) => at(d.localPosition),
           onPanUpdate: (d) => at(d.localPosition),
           child: ClipRRect(
@@ -120,7 +132,7 @@ class _IconThemeColorPickerState extends State<IconThemeColorPicker> {
         final w = c.maxWidth;
         void at(Offset p) => _set(_hsv.withHue((p.dx / w).clamp(0.0, 1.0) * 360));
         return GestureDetector(
-          key: const ValueKey('iconTheme.colorPicker.hue'),
+          key: ValueKey('$k.hue'),
           onPanDown: (d) => at(d.localPosition),
           onPanUpdate: (d) => at(d.localPosition),
           child: CustomPaint(size: Size(w, 28), painter: _HuePainter(_hsv.hue, scheme.outline)),
@@ -129,15 +141,15 @@ class _IconThemeColorPickerState extends State<IconThemeColorPicker> {
       const SizedBox(height: RasqSpacing.md),
       Row(children: [
         Container(
-          key: const ValueKey('iconTheme.colorPicker.swatch'),
+          key: ValueKey('$k.swatch'),
           width: 40,
           height: 40,
           decoration: BoxDecoration(color: Color.fromARGB(255, rgb[0], rgb[1], rgb[2]), borderRadius: BorderRadius.circular(8), border: Border.all(color: scheme.outlineVariant)),
         ),
         const SizedBox(width: RasqSpacing.sm),
-        Text(hex, key: const ValueKey('iconTheme.colorPicker.hex'), style: const TextStyle(fontFamily: 'monospace', fontSize: 15)),
+        Text(hex, key: ValueKey('$k.hex'), style: const TextStyle(fontFamily: 'monospace', fontSize: 15)),
         const SizedBox(width: RasqSpacing.sm),
-        Expanded(child: Text(context.l10n.iconThemeColorPickerNote, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant))),
+        Expanded(child: note == null ? const SizedBox.shrink() : Text(note, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant))),
       ]),
       const SizedBox(height: RasqSpacing.md),
       // HSV / RGB を切り替えて、数で変える。
@@ -145,16 +157,16 @@ class _IconThemeColorPickerState extends State<IconThemeColorPicker> {
         for (final (rgbMode, label) in const [(false, 'HSV'), (true, 'RGB')])
           Padding(
             padding: const EdgeInsets.only(right: RasqSpacing.xs),
-            child: ChoiceChip(key: ValueKey('iconTheme.colorPicker.mode.$label'), label: Text(label), selected: _rgbMode == rgbMode, onSelected: (_) => setState(() => _rgbMode = rgbMode)),
+            child: ChoiceChip(key: ValueKey('$k.mode.$label'), label: Text(label), selected: _rgbMode == rgbMode, onSelected: (_) => setState(() => _rgbMode = rgbMode)),
           ),
       ]),
       if (_rgbMode)
         for (final (i, label) in const [(0, 'R'), (1, 'G'), (2, 'B')])
-          _ChannelRow(key: ValueKey('iconTheme.colorPicker.$label'), label: label, value: _rawRgb[i].toDouble(), max: 255, onChanged: (v) => _setRgb(i, v))
+          _ChannelRow(key: ValueKey('$k.$label'), label: label, value: _rawRgb[i].toDouble(), max: 255, onChanged: (v) => _setRgb(i, v))
       else ...[
-        _ChannelRow(key: const ValueKey('iconTheme.colorPicker.H'), label: 'H', value: _hsv.hue, max: 360, onChanged: (v) => _set(_hsv.withHue(v.clamp(0, 360).toDouble() % 360))),
-        _ChannelRow(key: const ValueKey('iconTheme.colorPicker.S'), label: 'S', value: _hsv.saturation * 100, max: 100, onChanged: (v) => _set(_hsv.withSaturation((v / 100).clamp(0.0, 1.0)))),
-        _ChannelRow(key: const ValueKey('iconTheme.colorPicker.V'), label: 'V', value: _hsv.value * 100, max: 100, onChanged: (v) => _set(_hsv.withValue((v / 100).clamp(0.0, 1.0)))),
+        _ChannelRow(key: ValueKey('$k.H'), label: 'H', value: _hsv.hue, max: 360, onChanged: (v) => _set(_hsv.withHue(v.clamp(0, 360).toDouble() % 360))),
+        _ChannelRow(key: ValueKey('$k.S'), label: 'S', value: _hsv.saturation * 100, max: 100, onChanged: (v) => _set(_hsv.withSaturation((v / 100).clamp(0.0, 1.0)))),
+        _ChannelRow(key: ValueKey('$k.V'), label: 'V', value: _hsv.value * 100, max: 100, onChanged: (v) => _set(_hsv.withValue((v / 100).clamp(0.0, 1.0)))),
       ],
     ]);
   }

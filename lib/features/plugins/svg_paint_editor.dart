@@ -12,6 +12,7 @@ import 'svgpaint/fill.dart';
 import 'svgpaint/geometry.dart';
 import 'svgpaint/lasso.dart';
 import 'svgpaint/model.dart';
+import 'svgpaint/pen_color_picker.dart';
 import 'svgpaint/nib.dart';
 import 'svgpaint/prefs.dart';
 import 'svgpaint/stabilizer.dart';
@@ -198,6 +199,31 @@ class _SvgPaintEditorState extends State<SvgPaintEditor> {
     super.dispose();
   }
 
+  /// いまのペンの色(番号がボタンの数と同じなら、カラーピッカーで選んだ色。D-920)。
+  Color get _penColor => _prefs.color < svgPaintColors.length ? svgPaintColors[_prefs.color] : Color(_prefs.custom ?? svgPaintColors.first.toARGB32());
+
+  bool get _customSelected => _prefs.color == svgPaintColors.length && _prefs.custom != null;
+
+  /// カラーピッカーを開く (D-920): 動かしている間はペンの色に入れて見せ、「決定」で自分の色として選ぶ。キャンセルは元に戻す。
+  Future<void> _openColorPicker() async {
+    final before = _prefs;
+    final start = _penColor;
+    final picked = await showPenColorPicker(context, initial: start, onPreview: (c) => setState(() => _prefs = _prefs.copyWith(color: svgPaintColors.length, custom: c.toARGB32())));
+    if (!mounted) return;
+    if (picked == null) {
+      setState(() => _prefs = before);
+      return;
+    }
+    // 確定は覚えにも書く(_setPrefs は同じ値なら書かないので、一度戻してから)。
+    setState(() => _prefs = before);
+    _setPrefs(before.copyWith(color: svgPaintColors.length, custom: picked.toARGB32()));
+    if (_tool == _Tool.lasso && _selection.isNotEmpty) {
+      _recolorSelection(picked);
+      return;
+    }
+    if (_tool != _Tool.fill) _setTool(_Tool.pen);
+  }
+
   void _setPrefs(SvgPaintPrefs p) {
     _prefsTouched = true;
     if (p == _prefs) return;
@@ -261,7 +287,7 @@ class _SvgPaintEditorState extends State<SvgPaintEditor> {
     switch (_tool) {
       case _Tool.pen:
         _liveNib = _prefs.nib;
-        _liveColor = svgPaintColors[_prefs.color];
+        _liveColor = _penColor;
         _liveSize = svgPaintWidths[_prefs.size];
         _stab = Stabilizer(Stabilizer.radiusFor(_prefs.stabilizer, _scale), p);
         _dyn = NibDynamics(_liveNib, _liveSize, pxPerUnit: _scale);
@@ -494,7 +520,7 @@ class _SvgPaintEditorState extends State<SvgPaintEditor> {
   // ---- 塗る --------------------------------------------------------------
 
   void _fillAt(Offset p) {
-    final color = svgPaintColors[_prefs.color];
+    final color = _penColor;
     final r = autoFill(_items, _vb, p, color);
     final fill = r.fill;
     if (fill == null) {
@@ -678,6 +704,15 @@ class _SvgPaintEditorState extends State<SvgPaintEditor> {
                     selected: (pen || _tool == _Tool.fill) && _prefs.color == i,
                     onTap: () => _tapColor(i),
                   ),
+                // 自分で選んだ色(あれば)と、カラーピッカー (D-920)。
+                if (_prefs.custom != null)
+                  _ColorButton(
+                    key: const ValueKey('svgpaint.color.custom'),
+                    color: Color(_prefs.custom!),
+                    selected: (pen || _tool == _Tool.fill) && _customSelected,
+                    onTap: () => _tapColor(svgPaintColors.length),
+                  ),
+                IconButton(key: const ValueKey('svgpaint.color.picker'), icon: const Icon(Icons.palette_outlined), tooltip: context.l10n.pluginsPaintColorPicker, onPressed: _openColorPicker),
               ]),
             ),
           ]),
@@ -689,7 +724,7 @@ class _SvgPaintEditorState extends State<SvgPaintEditor> {
   void _tapColor(int i) {
     _setPrefs(_prefs.copyWith(color: i));
     if (_tool == _Tool.lasso && _selection.isNotEmpty) {
-      _recolorSelection(svgPaintColors[i]);
+      _recolorSelection(_penColor);
       return;
     }
     if (_tool != _Tool.fill) _setTool(_Tool.pen);
@@ -764,7 +799,7 @@ class _SvgPaintEditorState extends State<SvgPaintEditor> {
             icon: Icons.palette_outlined,
             label: context.l10n.pluginsPaintSelectionRecolor,
             selected: false,
-            onTap: () => _recolorSelection(svgPaintColors[_prefs.color]),
+            onTap: () => _recolorSelection(_penColor),
           ),
           _ToolButton(key: const ValueKey('svgpaint.sel.deselect'), icon: Icons.deselect, label: context.l10n.pluginsPaintSelectionDeselect, selected: false, onTap: () => _select(const {})),
         ]);
@@ -781,7 +816,7 @@ class _SvgPaintEditorState extends State<SvgPaintEditor> {
   Widget _widthButton(int i) => _WidthButton(
         key: ValueKey('svgpaint.width.$i'),
         width: svgPaintWidths[i],
-        color: svgPaintColors[_prefs.color],
+        color: _penColor,
         selected: _tool == _Tool.pen && _prefs.size == i,
         onTap: () {
           _setPrefs(_prefs.copyWith(size: i));

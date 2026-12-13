@@ -19376,6 +19376,12 @@ abstract class AppLocalizations {
   /// **'ブラシニブ'**
   String get pluginsPaintNibBrush;
 
+  /// 落書きのペンの色のカラーピッカーを開くボタンと FOW の見出し (D-920)
+  ///
+  /// In ja, this message translates to:
+  /// **'色を選ぶ(HSV / RGB)'**
+  String get pluginsPaintColorPicker;
+
   /// PlusEdit モードの見出し
   ///
   /// In ja, this message translates to:

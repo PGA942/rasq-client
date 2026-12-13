@@ -12542,6 +12542,10 @@
   "pluginsPaintNibMili": "ミリペン",
   "pluginsPaintNibKabura": "カブラペン",
   "pluginsPaintNibBrush": "ブラシニブ",
+  "pluginsPaintColorPicker": "色を選ぶ(HSV / RGB)",
+  "@pluginsPaintColorPicker": {
+    "description": "落書きのペンの色のカラーピッカーを開くボタンと FOW の見出し (D-920)"
+  },
   "plusEditTitle": "PlusEdit",
   "@plusEditTitle": {
     "description": "PlusEdit モードの見出し"

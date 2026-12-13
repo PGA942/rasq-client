@@ -11583,6 +11583,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginsPaintNibBrush => 'ブラシニブ';
 
   @override
+  String get pluginsPaintColorPicker => '色を選ぶ(HSV / RGB)';
+
+  @override
   String get plusEditTitle => 'PlusEdit';
 
   @override

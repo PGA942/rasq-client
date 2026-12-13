@@ -11626,6 +11626,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginsPaintNibBrush => '브러시 닙';
 
   @override
+  String get pluginsPaintColorPicker => '색 고르기 (HSV / RGB)';
+
+  @override
   String get plusEditTitle => 'PlusEdit';
 
   @override

@@ -2909,6 +2909,7 @@
   "pluginsPaintNibMili": "代針筆",
   "pluginsPaintNibKabura": "卡布拉筆",
   "pluginsPaintNibBrush": "毛筆筆尖",
+  "pluginsPaintColorPicker": "選擇顏色(HSV / RGB)",
   "plusEditTitle": "PlusEdit",
   "plusEditExport": "匯出",
   "plusEditOpenFailed": "無法開啟影片",
