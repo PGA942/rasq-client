@@ -37,3 +37,6 @@ Runner/GeneratedPluginRegistrant.*
 # フォルダごと無視されて、きれいに取得したところからのビルドが「icons が無い」で落ちていた。
 !RasqRedirect/Resources/icons/
 !RasqRedirect/Resources/icons/*.png
+
+# onnxruntime-c の xcframework(179 MB)はリポジトリに入れず tool/fetch_onnxruntime_ios.sh で置く (D-901)
+vendor/onnxruntime-c/onnxruntime.xcframework/
