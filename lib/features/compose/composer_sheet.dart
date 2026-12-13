@@ -1,3 +1,4 @@
+import '../../shell/window_controls.dart';
 import '../notifications/misskey_achievements.dart' show recordMisskeyPublication;
 import 'dart:async';
 import 'dart:convert';
@@ -2854,7 +2855,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       blockedReason: _rasqTextOnlyReply ? _rasqTextOnlyTip : null,
       onDrop: _addDropped,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-      if (top) toolbar,
+      // 上付きのとき (D-909): iPad の窓の 🚥 に重なるなら、投稿の始まり(道具の並び)を右へ。
+      if (top) AvoidWindowControls(child: toolbar),
       Flexible(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0),
@@ -2878,7 +2880,9 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                 Flexible(child: Text(context.l10n.guestBundleMemoTarget, style: RasqTypography.caption.copyWith(color: tokens.link), overflow: TextOverflow.ellipsis)),
               ])
             else
-            Align(
+            AvoidWindowControls(
+              enabled: top,
+              child: Align(
               alignment: Alignment.centerLeft,
               child: AccountSelectPill(
                 key: ValueKey(_rasqTarget ? 'composer.pill.rasq' : 'composer.pill.sns'),
@@ -2890,7 +2894,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                 tooltip: _isDm ? '' : context.l10n.composeChooseTargetTooltip,
                 onTap: _isDm ? null : () => setState(() => _targetsOpen = !_targetsOpen),
               ),
-            ),
+            )),
             const SizedBox(height: RasqSpacing.xs),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(

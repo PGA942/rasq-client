@@ -1,3 +1,4 @@
+import 'window_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -81,7 +82,7 @@ class RasqFloatingHomeHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.sm),
           child: Row(children: [
             if (!RasqRailScope.of(context)) ...[
-              float(Tooltip(message: context.l10n.shellHeaderExpandTooltip, child: RasqHeaderAvatarButton(key: expandKey, me: me, onTap: onExpand, semanticsLabel: context.l10n.shellHeaderExpandTooltip))),
+              AvoidWindowControls(child: float(Tooltip(message: context.l10n.shellHeaderExpandTooltip, child: RasqHeaderAvatarButton(key: expandKey, me: me, onTap: onExpand, semanticsLabel: context.l10n.shellHeaderExpandTooltip)))),
               const SizedBox(width: RasqSpacing.sm),
             ],
             Expanded(child: Align(alignment: Alignment.centerLeft, child: arrivals ?? const SizedBox.shrink())),
@@ -309,7 +310,8 @@ class _HeaderBar extends StatelessWidget {
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: scheme.onSurface, width: 1.2))),
           padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.sm),
           child: Row(children: [
-            leading,
+            // iPad の窓の 🚥 に重なるときは右へ (D-909)。
+            AvoidWindowControls(child: leading),
             Expanded(child: Padding(padding: middlePadding, child: Align(alignment: middleAlignment, child: middle))),
             trailing,
           ]),

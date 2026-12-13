@@ -1,3 +1,4 @@
+import '../shell/window_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import '../notify/push_fcm.dart' show pushBridgeProvider;
@@ -146,7 +147,7 @@ class _RasqAppState extends ConsumerState<RasqApp> {
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         final splashDark = mq.platformBrightness == Brightness.dark;
-        final app = MediaQuery(
+        final app = RasqWindowControlsScope(child: MediaQuery(
           data: mq.copyWith(
             textScaler: TextScaler.linear(mq.textScaler.scale(1.0) * textScale),
             disableAnimations: mq.disableAnimations || reduceMotion,
@@ -164,7 +165,7 @@ class _RasqAppState extends ConsumerState<RasqApp> {
               ),
             ),
           ),
-        );
+        ));
         return Stack(fit: StackFit.expand, children: [
           Offstage(offstage: !_startupComplete, child: app),
           if (_startupComplete) ?widget.foreground,

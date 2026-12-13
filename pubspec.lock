@@ -884,6 +884,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.8.0-dev.0"
+  is_app_windowed:
+    dependency: "direct main"
+    description:
+      name: is_app_windowed
+      sha256: "9f5691b6ac5ae77927d6e72d6012874167fc40fa4f870ecaad56e9b6855a4804"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
   jni:
     dependency: transitive
     description:

@@ -1,3 +1,4 @@
+import 'window_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -299,7 +300,8 @@ class _TabletLayout extends ConsumerWidget {
               ),
             );
         return RasqRailScope(child: Row(children: [
-          RasqNavRail(
+          // iPad の窓の 🚥 は左上: レールのいちばん上のアイコンが重なるので、レールを下へ (D-909)。
+          AvoidWindowControls(axis: Axis.vertical, child: RasqNavRail(
             selectedIndex: shell.currentIndex,
             onSelected: (i) => _goTab(ref, shell, i),
             onAvatarPressed: () {
@@ -313,7 +315,7 @@ class _TabletLayout extends ConsumerWidget {
                 RasqShell.openSidebar(context, ref);
               }
             },
-          ),
+          )),
           PagePaneWidth(
             width: col2Width,
             // 左カラムも右へスワイプで戻る (D-388): タブの中のページは router のルートだが、幅の広い画面では端末の
