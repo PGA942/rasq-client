@@ -10,6 +10,7 @@ import 'package:rasq_models/rasq_models.dart';
 
 import '../../backend/limited_http.dart';
 import '../../l10n/l10n.dart';
+import '../media/direct_encode.dart';
 
 /// 投稿タイルの動画化 (D-260): 「ノート画像の追加」で選んだ投稿が**動く / 鳴る**なら、静止画ではなく動画(mp4)にできる。
 ///
@@ -100,6 +101,21 @@ Future<ui.Image?> _capture(GlobalKey boundaryKey, double pixelRatio) async {
   return box is RenderRepaintBoundary ? box.toImage(pixelRatio: pixelRatio) : null;
 }
 
+/// 撮った絵を [canvas] の大きさ(偶数)に合わせる(直接の道は大きさがぴったりでないと受け取らない、D-918)。元の絵は捨てる。
+ui.Image _fit(ui.Image image, ui.Size canvas) {
+  final w = canvas.width.round(), h = canvas.height.round();
+  if (image.width == w && image.height == h) return image;
+  final rec = ui.PictureRecorder();
+  ui.Canvas(rec).drawImageRect(image, ui.Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()), ui.Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), ui.Paint()..filterQuality = ui.FilterQuality.medium);
+  final pic = rec.endRecording();
+  try {
+    return pic.toImageSync(w, h);
+  } finally {
+    pic.dispose();
+    image.dispose();
+  }
+}
+
 Future<File?> _capturePng(GlobalKey boundaryKey, double pixelRatio, File out) async {
   final image = await _capture(boundaryKey, pixelRatio);
   if (image == null) return null;
@@ -170,6 +186,35 @@ Future<File> buildPostVideo({required Post post, required PostMotion motion, req
       // 画面で動いているタイルをコマ撮り(アニメーションは実時間で進むので、コマの間は待つ)。
       final count = postAnimatedDuration.inSeconds * postAnimatedFps;
       final each = Duration(microseconds: 1000000 ~/ postAnimatedFps);
+      // 直接の道 (D-918): 撮った絵を PNG にせず、そのままハードウェアエンコーダーへ(コマの間に PNG の圧縮が入らないので実時間に追いつく)。
+      // 途中で失敗したら、下の PNG の連番で撮り直す。
+      final sink = await DirectFrameSink.open(out, canvas, postAnimatedFps.toDouble());
+      if (sink != null) {
+        try {
+          final clock = Stopwatch()..start();
+          for (var i = 0; i < count; i++) {
+            if (cancelled?.call() ?? false) {
+              await sink.cancel();
+              throw StateError('cancelled');
+            }
+            final image = await _capture(boundaryKey, pixelRatio);
+            if (image == null) {
+              await sink.cancel();
+              throw StateError(appL10n.composeMediaPostNotOnScreen);
+            }
+            await sink.add(_fit(image, canvas));
+            onProgress?.call(0.95 * (i + 1) / count);
+            final wait = each * (i + 1) - clock.elapsed;
+            if (wait > Duration.zero) await Future<void>.delayed(wait);
+          }
+          await sink.finish();
+          onProgress?.call(1);
+          return File(out);
+        } on DirectEncodeFailure catch (e) {
+          await sink.cancel();
+          debugPrint('post video: direct encode failed ($e), retry with PNG frames');
+        }
+      }
       final frames = <pve.StopMotionFrame>[];
       final clock = Stopwatch()..start();
       for (var i = 0; i < count; i++) {

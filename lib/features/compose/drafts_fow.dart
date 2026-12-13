@@ -7,6 +7,7 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
 import 'compose_providers.dart';
+import 'draft_folders.dart';
 
 /// 下書き FOW (D-176): コンポーザーの「下書き」から。複数の下書きを一覧し、選んで開く / 消す。
 ///
@@ -17,6 +18,8 @@ import 'compose_providers.dart';
 const composerDraftsFowId = 'fow.composer.drafts';
 const draftsSelectKey = Key('drafts.select');
 const draftsConfirmKey = Key('drafts.confirm');
+const draftsSendKey = Key('drafts.send');
+const draftSendFowId = 'fow.composer.drafts.send';
 
 sealed class DraftsResult {
   const DraftsResult();
@@ -77,7 +80,7 @@ Future<DraftsResult?> showDraftsFow(WidgetRef ref, {required String? currentDraf
     return await manager.showFow<DraftsResult>(
       id: composerDraftsFowId,
       spec: spec,
-      builder: (ctx, handle) => _DraftsBody(currentDraftId: currentDraftId, hasContent: hasContent, selectMode: selectMode, selected: selected, onSave: (asNew) => handle.close(result: DraftsSaveAndClose(asNew: asNew)), onOpen: (d) => handle.close(result: DraftsLoad(d))),
+      builder: (ctx, handle) => _DraftsBody(currentDraftId: currentDraftId, hasContent: hasContent, column: column, selectMode: selectMode, selected: selected, onSave: (asNew) => handle.close(result: DraftsSaveAndClose(asNew: asNew)), onOpen: (d) => handle.close(result: DraftsLoad(d))),
     );
   } finally {
     selectMode.dispose();
@@ -86,9 +89,10 @@ Future<DraftsResult?> showDraftsFow(WidgetRef ref, {required String? currentDraf
 }
 
 class _DraftsBody extends ConsumerWidget {
-  const _DraftsBody({required this.currentDraftId, required this.hasContent, required this.selectMode, required this.selected, required this.onSave, required this.onOpen});
+  const _DraftsBody({required this.currentDraftId, required this.hasContent, this.column = 0, required this.selectMode, required this.selected, required this.onSave, required this.onOpen});
   final String? currentDraftId;
   final bool hasContent;
+  final int column;
   final ValueNotifier<bool> selectMode;
   final ValueNotifier<Set<String>> selected;
   final ValueChanged<bool> onSave;
@@ -100,6 +104,8 @@ class _DraftsBody extends ConsumerWidget {
     final tokens = RasqTokens.of(context);
     final drafts = ref.watch(composeDraftsProvider.notifier).list;
     ref.watch(composeDraftsProvider);
+    // 別のアカウント / この端末のフォルダーから受け取ったもの (D-919)。
+    final inbox = ref.watch(draftInboxProvider).value ?? const <DraftInboxItem>[];
     return ValueListenableBuilder<bool>(
       valueListenable: selectMode,
       builder: (context, select, _) => ValueListenableBuilder<Set<String>>(
@@ -114,6 +120,29 @@ class _DraftsBody extends ConsumerWidget {
                   RasqListTile(key: const ValueKey('drafts.save'), leading: Icon(Icons.save_outlined, size: 20, color: tokens.link), title: context.l10n.composeDraftsOverwriteAndClose, titleColor: tokens.link, onTap: () => onSave(false)),
                   RasqListTile(key: const ValueKey('drafts.saveNew'), leading: Icon(Icons.note_add_outlined, size: 20, color: tokens.link), title: context.l10n.composeDraftsSaveNewAndClose, titleColor: tokens.link, onTap: () => onSave(true)),
                 ],
+              ],
+              if (!select && inbox.isNotEmpty) ...[
+                RasqSectionHeader(title: context.l10n.composeDraftFolderInbox),
+                for (final item in inbox)
+                  RasqListTile(
+                    key: ValueKey('drafts.inbox.${item.entry.id}'),
+                    leading: Icon(Icons.move_to_inbox_outlined, size: 20, color: tokens.link),
+                    title: item.entry.title,
+                    subtitle: [
+                      item.folder == draftDeviceFolder ? context.l10n.composeDraftFolderViaDevice(item.entry.fromLabel) : context.l10n.composeDraftFolderFrom(item.entry.fromLabel),
+                      _fmt(item.entry.sentAt),
+                      if (item.entry.files.isNotEmpty) context.l10n.composeDraftsAttachmentCount(item.entry.files.length),
+                    ].join(' · '),
+                    trailing: IconButton(
+                      key: ValueKey('drafts.inbox.discard.${item.entry.id}'),
+                      icon: const Icon(Icons.delete_outline, size: 20),
+                      tooltip: context.l10n.composeDraftFolderDiscard,
+                      onPressed: () => discardDraftFromFolder(ref, item),
+                    ),
+                    // 受け取る = 下書きに取り込んで、そのまま開く。
+                    onTap: () async => onOpen(await takeDraftFromFolder(ref, item)),
+                  ),
+                RasqSectionHeader(title: context.l10n.composeDraftsTitle),
               ],
               if (drafts.isEmpty)
                 Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: Text(context.l10n.composeDraftsEmpty, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)))
@@ -178,6 +207,25 @@ class _DraftsBody extends ConsumerWidget {
               ),
               const Spacer(),
               if (select) Text(context.l10n.composeDraftsSelectedCount(sel.length), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+              // 選んだ下書きを、この端末の別の自分のアカウント / この端末のフォルダーへ (D-919)。
+              if (select)
+                TextButton.icon(
+                  key: draftsSendKey,
+                  onPressed: sel.isEmpty
+                      ? null
+                      : () async {
+                          final picked = [for (final d in drafts) if (sel.contains(d.id)) d];
+                          final messenger = ScaffoldMessenger.maybeOf(context);
+                          final sent = await showDraftSendFow(ref, picked, column: column);
+                          if (sent != null) {
+                            messenger?.showSnackBar(SnackBar(content: Text(appL10n.composeDraftFolderSent(sent))));
+                            selected.value = const {};
+                            selectMode.value = false;
+                          }
+                        },
+                  icon: const Icon(Icons.send_to_mobile_outlined, size: 18),
+                  label: Text(context.l10n.composeDraftFolderSend),
+                ),
             ]),
           ),
         ]),
@@ -194,3 +242,52 @@ class _DraftsBody extends ConsumerWidget {
 
   static String _fmt(DateTime t) => '${t.month}/${t.day} ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 }
+
+/// 送り先を選ぶ FOW (D-919): この端末の自分の別の RASQ アカウント / この端末のフォルダー。「添付だけ」を選べる。送った数(やめたら null)。
+Future<int?> showDraftSendFow(WidgetRef ref, List<ComposeDraft> drafts, {int column = 0}) async {
+  final manager = ref.read(overlayManagerProvider);
+  final mediaOnly = ValueNotifier(false);
+  try {
+    final sent = await manager.showFow<int>(
+      id: draftSendFowId,
+      spec: FowSpec(
+        type: FowPanelType.widget,
+        title: appL10n.composeDraftFolderSendTitle(drafts.length),
+        cancelText: appL10n.composeDraftsCancel,
+        initialHeightFactor: 0.5,
+        minHeightFactor: 0.3,
+        maxHeightFactor: 0.85,
+        columnIndex: column,
+      ),
+      builder: (ctx, handle) => Consumer(builder: (context, ref, _) {
+        final targets = ref.watch(draftFolderTargetsProvider);
+        final hasFiles = drafts.any((d) => d.files.isNotEmpty);
+        return ValueListenableBuilder<bool>(
+          valueListenable: mediaOnly,
+          builder: (context, only, _) => ListView(padding: EdgeInsets.zero, children: [
+            if (hasFiles)
+              SwitchListTile(
+                key: const ValueKey('drafts.send.mediaOnly'),
+                title: Text(context.l10n.composeDraftFolderMediaOnly),
+                value: only,
+                onChanged: (v) => mediaOnly.value = v,
+              ),
+            for (final t in targets)
+              RasqListTile(
+                key: ValueKey('drafts.send.to.${t.folder}'),
+                leading: Icon(t.isDevice ? Icons.folder_outlined : Icons.account_circle_outlined, size: 22),
+                title: t.label,
+                subtitle: t.isDevice ? context.l10n.composeDraftFolderDeviceNote : null,
+                onTap: () async => handle.close(result: await sendDraftsToFolder(ref, drafts, t, mediaOnly: only)),
+              ),
+            RasqCaption(context.l10n.composeDraftFolderNote, padding: const EdgeInsets.all(RasqSpacing.page)),
+          ]),
+        );
+      }),
+    );
+    return sent;
+  } finally {
+    mediaOnly.dispose();
+  }
+}
+

@@ -157,5 +157,16 @@
   "composeVisibilityPublicOnlyTitle": "{sns} has no post visibility settings",
   "composeVisibilityPublicOnlyBody": "This post will be public and visible to anyone. Send it publicly?",
   "composeVisibilityPublicOnlySend": "Send publicly",
-  "composeAttachmentLimit": "This destination allows up to {max} attachments."
+  "composeAttachmentLimit": "This destination allows up to {max} attachments.",
+  "composeDraftFolderInbox": "Received drafts",
+  "composeDraftFolderFrom": "From {name}",
+  "composeDraftFolderViaDevice": "From {name} (this device's folder)",
+  "composeDraftFolderDiscard": "Delete without receiving",
+  "composeDraftFolderSend": "Send",
+  "composeDraftFolderSendTitle": "Send {count} draft(s)",
+  "composeDraftFolderMediaOnly": "Send attached media only",
+  "composeDraftFolderDevice": "This device's folder",
+  "composeDraftFolderDeviceNote": "Any account on this device can receive it",
+  "composeDraftFolderNote": "You can only send to your own RASQ accounts on this device. Nothing is sent to a server. Receiving adds it to that account's drafts (your draft is kept).",
+  "composeDraftFolderSent": "Sent {count}"
 }

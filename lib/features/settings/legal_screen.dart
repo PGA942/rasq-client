@@ -6,9 +6,11 @@ import 'package:rasq_design/rasq_design.dart';
 import '../../app/providers.dart';
 import '../../backend/legal_docs.g.dart';
 import '../../l10n/l10n.dart';
+import '../../backend/orgate_client.dart' show centralBaseUrlProvider;
 import '../../shell/headers.dart';
 import '../login/terms_sheet.dart';
 import '../onboarding/feature_tour.dart' show featureTourLocation;
+import 'settings_section_screen.dart' show openSettingsHelp;
 
 /// アプリのバージョン(pubspec の version と揃える。package_info は入れていない)。
 const rasqAppVersion = '0.1.0+1';
@@ -28,7 +30,7 @@ class LegalScreen extends ConsumerWidget {
       body: ListView(children: [
         const RasqSectionHeader(title: 'RASQ'),
         RasqValueListTile(title: l.settingsLegalVersionTitle, value: rasqAppVersion),
-        RasqListTile(title: l.settingsLegalHelpTitle, onTap: () => context.push('/settings/dsl/about.help')),
+        RasqListTile(key: const ValueKey('legal.help'), title: l.settingsLegalHelpTitle, trailing: ref.watch(centralBaseUrlProvider) == null ? null : const Icon(Icons.north_east, size: 18), onTap: () => openSettingsHelp(context, ref)),
         // RASQ の機能の紹介 (D-471) をもう一度。
         RasqListTile(key: const ValueKey('legal.tour'), title: l.settingsLegalTourTitle, onTap: () => context.push(featureTourLocation(again: true))),
         // 規約・ポリシー (D-372): 草案の利用者向け本文から作った文書ページ(tool/legal/build_legal.py)。

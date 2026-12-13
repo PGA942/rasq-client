@@ -252,4 +252,48 @@ void main() {
     // 壊れた値は既定に。
     expect(SvgPaintPrefs.fromJson({'nib': 'x', 'size': 9, 'color': -1, 'stabilizer': 99}, sizes: 3, colors: 8), const SvgPaintPrefs());
   });
+
+  testWidgets('カラーピッカー (D-920): RGB で数を入れて決定 → 自分の色で描く。キャンセルは元の色', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester);
+    await key(tester, 'svgpaint.color.1');
+    // 開いて動かし、キャンセル → 元の色。
+    await key(tester, 'svgpaint.color.picker');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('svgpaint.colorPicker.mode.RGB')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const ValueKey('svgpaint.colorPicker.R.input')), '0');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('svgpaint.colorPicker.cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('svgpaint.color.custom')), findsNothing);
+    // 開いて #123456 を入れて決定。
+    await key(tester, 'svgpaint.color.picker');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('svgpaint.colorPicker.mode.RGB')));
+    await tester.pump();
+    for (final (c, v) in [('R', '18'), ('G', '52'), ('B', '86')]) {
+      await tester.enterText(find.byKey(ValueKey('svgpaint.colorPicker.$c.input')), v);
+      await tester.pump();
+    }
+    expect(find.text('#123456'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('svgpaint.colorPicker.done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('svgpaint.color.custom')), findsOneWidget);
+    await drag(tester, [const Offset(40, 200), const Offset(260, 200)]);
+    final doc = await done(tester);
+    expect(doc.shapes.single.stroke, const Color(0xFF123456));
+  });
+
+  test('道具の覚え (D-920): 自分の色を残す・壊れた値は捨てる', () {
+    const p = SvgPaintPrefs(color: 8, custom: 0xFF123456);
+    expect(p.toJson()['custom'], 0xFF123456);
+    expect(SvgPaintPrefs.fromJson(p.toJson(), sizes: 3, colors: 8), p);
+    // 自分の色が無いのに番号 8 → 既定の 0。
+    expect(SvgPaintPrefs.fromJson({'color': 8}, sizes: 3, colors: 8).color, 0);
+    expect(SvgPaintPrefs.fromJson({'color': 8, 'custom': 'x'}, sizes: 3, colors: 8).custom, isNull);
+  });
 }
+

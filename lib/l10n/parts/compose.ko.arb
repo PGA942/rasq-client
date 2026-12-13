@@ -157,5 +157,16 @@
   "composeVisibilityPublicOnlyTitle": "{sns}에서는 공개 범위를 선택할 수 없습니다",
   "composeVisibilityPublicOnlyBody": "이 게시물은 공개되어 누구나 볼 수 있습니다. 공개로 보낼까요?",
   "composeVisibilityPublicOnlySend": "공개로 보내기",
-  "composeAttachmentLimit": "이 게시 대상에는 첨부 파일을 최대 {max}개까지 추가할 수 있습니다."
+  "composeAttachmentLimit": "이 게시 대상에는 첨부 파일을 최대 {max}개까지 추가할 수 있습니다.",
+  "composeDraftFolderInbox": "받은 임시 저장",
+  "composeDraftFolderFrom": "{name}에서",
+  "composeDraftFolderViaDevice": "{name}에서 (이 기기의 폴더)",
+  "composeDraftFolderDiscard": "받지 않고 삭제",
+  "composeDraftFolderSend": "보내기",
+  "composeDraftFolderSendTitle": "임시 저장 {count}개 보내기",
+  "composeDraftFolderMediaOnly": "첨부 미디어만 보내기",
+  "composeDraftFolderDevice": "이 기기의 폴더",
+  "composeDraftFolderDeviceNote": "이 기기의 어느 계정에서든 받을 수 있습니다",
+  "composeDraftFolderNote": "이 기기에 있는 내 RASQ 계정으로만 보낼 수 있습니다. 서버로는 보내지 않습니다. 받으면 그 계정의 임시 저장에 추가됩니다(보낸 쪽의 임시 저장은 남습니다).",
+  "composeDraftFolderSent": "{count}개 보냈습니다"
 }

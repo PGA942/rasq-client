@@ -53,6 +53,7 @@ import 'pro_video_export.dart';
 import 'slot_plugins.dart';
 import 'sticker_picker.dart';
 import 'svg_paint_editor.dart';
+import 'svgpaint/pen_color_picker.dart';
 
 /// 添付の加工 (D-173 → D-249): 基本動作は **pro_image_editor**(ネイティブ実装: クロップ / 回転 / ペイント /
 /// テキスト / 絵文字 / フィルター / ぼかし / 調整)、アセットに無いフィルターや wasm / ONNX を使う編集は
@@ -271,6 +272,45 @@ const proMediaEditorBarEditKey = Key('media.pro.bar.edit');
 /// FOW を避けるときのエディターの面 ([ProMediaEditorArgs.avoidFows])。
 const proMediaEditorAreaKey = Key('media.pro.area');
 const proMediaEditorAudioNoteKey = Key('media.pro.audio.note');
+
+/// ペンの色 (D-920): pro_image_editor の色のバーはそのまま、下にカラーピッカー(HSV / RGB、落書きのペンと同じ)のボタン。
+final rasqPaintEditorConfigs = PaintEditorConfigs(widgets: PaintEditorWidgets(colorPicker: rasqPaintColorPicker));
+
+const proPaintColorPickerKey = Key('media.pro.paint.colorPicker');
+
+ReactiveWidget rasqPaintColorPicker(PaintEditorState editor, Stream<void> rebuildStream, Color currentColor, void Function(Color) setColor) => ReactiveWidget(
+      stream: rebuildStream,
+      // 元の色のバーと同じ場所(右上)。Positioned は描かない部品を挟んでも Stack に効く。
+      builder: (context) => Positioned(
+        top: 10,
+        right: 0,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          StreamBuilder(
+            stream: editor.uiPickerStream.stream,
+            builder: (context, _) => BarColorPicker(
+              configs: editor.configs,
+              length: math.max(80.0, math.min(350.0, MediaQuery.sizeOf(context).height - MediaQuery.viewInsetsOf(context).bottom - kToolbarHeight - kBottomNavigationBarHeight - MediaQuery.paddingOf(context).top - 30 - 56)),
+              horizontal: false,
+              thumbColor: Colors.white,
+              cornerRadius: 10,
+              pickMode: PickMode.color,
+              color: editor.activeColor,
+              colorListener: (int value) => setColor(Color(value)),
+            ),
+          ),
+          IconButton(
+            key: proPaintColorPickerKey,
+            icon: const Icon(Icons.palette_outlined, color: Colors.white),
+            tooltip: context.l10n.pluginsPaintColorPicker,
+            onPressed: () async {
+              final before = editor.activeColor;
+              final picked = await showPenColorPicker(context, initial: before, onPreview: setColor);
+              setColor(picked ?? before);
+            },
+          ),
+        ]),
+      ),
+    );
 
 /// pro_image_editor の文言(表示の言語)。
 I18n rasqEditorI18nOf(AppLocalizations l) => I18n(
@@ -2137,6 +2177,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
             bottomBar: (editor, rebuildStream, key) => ReactiveWidget(stream: rebuildStream, builder: (_) => _bar(editor, key)),
           ),
         ),
+        paintEditor: rasqPaintEditorConfigs,
       ),
     ));
   }
@@ -2213,6 +2254,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         ),
       ),
       configs: ProImageEditorConfigs(
+        paintEditor: rasqPaintEditorConfigs,
         imageGeneration: ImageGenerationConfigs(allowEmptyEditingCompletion: _exportOptions != null),
         i18n: rasqEditorI18nOf(context.l10n),
         stickerEditor: StickerEditorConfigs(

@@ -142,7 +142,8 @@ Map<String, SettingsSection> settingsSectionsOf(AppLocalizations l, {RasqFeature
   ]),
   'about': SettingsSection(l.settingsSectionsAboutTitle, [
     SettingsRow(l.settingsSectionsAboutServerTitle, subtitle: l.settingsSectionsAboutServerSubtitle, detail: l.settingsSectionsAboutServerDetail, route: '/settings/server'),
-    SettingsRow(l.settingsSectionsAboutHelpTitle, route: '/settings/dsl/about.help'),
+    // ヘルプは Web 版(Central の `/help`、S-153)へ (D-921)。Central が無ければアプリの中のヘルプ。
+    SettingsRow(l.settingsSectionsAboutHelpTitle, external: true, route: settingsActionWebHelp),
     // バグレポート (D-570): ヘルプのすぐ下(不具合のときに探す所)。
     SettingsRow(l.bugReportTitle, subtitle: l.bugReportRowSubtitle, route: Routes.settingsBugReport),
     // RASQ の機能の紹介 (D-471) をもう一度。RAi の `help.tour` もここ(とヘルプのページ)を指す。
@@ -177,6 +178,9 @@ const settingsActionAstellBar = 'action:astell.bar';
 
 /// RAi に渡すアクションの一覧 (D-701)。
 const settingsActionRaiRedirects = 'action:rai.redirects';
+
+/// ヘルプ (D-921): Central の `/help` をブラウザで。Central が無ければアプリの中のヘルプ(`about.help`)。
+const settingsActionWebHelp = 'action:help.web';
 
 /// プロフィールのタブの表示を既定に戻す (D-701)。
 const settingsActionUserTabsReset = 'action:userTabs.reset';

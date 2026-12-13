@@ -6,7 +6,9 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../../app/providers.dart';
 import '../../app/router.dart' show Routes;
+import '../../backend/orgate_client.dart' show centralBaseUrlProvider;
 import '../../shell/headers.dart';
+import '../../shell/sidebar.dart' show openCentralHelp;
 import '../../shell/rasq_account_fow.dart';
 import '../home/action_bar_edit_sheet.dart';
 import '../notifications/notifications_screen.dart';
@@ -107,10 +109,21 @@ void openSettingsRow(BuildContext context, WidgetRef ref, SettingsRow r) {
       showRaiRedirectList(context, ref);
     case settingsActionUserTabsReset:
       resetUserTabViews(context, ref);
+    case settingsActionWebHelp:
+      openSettingsHelp(context, ref);
     case null:
       ref.read(overlayManagerProvider).showAlert(
           id: 'settings.placeholder', title: r.title, message: rasqDetail(context, context.l10n.settingsHomePlaceholder, context.l10n.settingsHomePlaceholderDetail), confirmText: context.l10n.settingsHomeOk);
     default:
       context.push(r.route!);
   }
+}
+
+/// ヘルプ (D-921): Web 版(Central の `/help`)を開く。Central を設定していなければ、アプリの中のヘルプのページ。
+Future<void> openSettingsHelp(BuildContext context, WidgetRef ref) async {
+  if (ref.read(centralBaseUrlProvider) == null) {
+    await context.push('/settings/dsl/about.help');
+    return;
+  }
+  await openCentralHelp(context, ref);
 }

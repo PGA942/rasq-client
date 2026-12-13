@@ -10,6 +10,7 @@ import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
 import '../../l10n/l10n.dart';
 import 'plusedit/plusedit_export.dart' show plusEditLog;
+import 'direct_encode.dart';
 import 'foreground_retry.dart';
 
 /// 音声だけのファイルを動画にする (D-250 → D-251)。
@@ -519,14 +520,22 @@ void paintAudioFrame(Canvas canvas, ui.Size size, {required List<double> spectru
   if (fade < 1) canvas.drawRect(full, Paint()..color = const Color(0xFF000000).withValues(alpha: (1 - fade).clamp(0.0, 1.0)));
 }
 
-/// 1 フレームを PNG に(本番は設定の [AudioVisualizerConfig.paintSize]。テストは小さく描ける)。
-Future<Uint8List> renderAudioFramePng({required List<double> spectrum, required double progress, AudioVisualizerConfig config = const AudioVisualizerConfig(), ui.Size? size, String? title, ui.Image? background, ui.Image? leftImage, double fade = 1, AudioFrameLayers layers = AudioFrameLayers.all, bool hasBackgroundVideo = false}) async {
+/// 1 フレームを絵に(GPU で描く。D-918 の直接の道はこれをそのままエンコーダーへ)。
+Future<ui.Image> renderAudioFrameImage({required List<double> spectrum, required double progress, AudioVisualizerConfig config = const AudioVisualizerConfig(), ui.Size? size, String? title, ui.Image? background, ui.Image? leftImage, double fade = 1, AudioFrameLayers layers = AudioFrameLayers.all, bool hasBackgroundVideo = false}) async {
   final s = size ?? config.paintSize;
   final rec = ui.PictureRecorder();
   paintAudioFrame(Canvas(rec), s, spectrum: spectrum, progress: progress, config: config, title: title, background: background, leftImage: leftImage, fade: fade, layers: layers, hasBackgroundVideo: hasBackgroundVideo);
   final pic = rec.endRecording();
-  final img = await pic.toImage(s.width.round(), s.height.round());
-  pic.dispose();
+  try {
+    return await pic.toImage(s.width.round(), s.height.round());
+  } finally {
+    pic.dispose();
+  }
+}
+
+/// 1 フレームを PNG に(本番は設定の [AudioVisualizerConfig.paintSize]。テストは小さく描ける)。
+Future<Uint8List> renderAudioFramePng({required List<double> spectrum, required double progress, AudioVisualizerConfig config = const AudioVisualizerConfig(), ui.Size? size, String? title, ui.Image? background, ui.Image? leftImage, double fade = 1, AudioFrameLayers layers = AudioFrameLayers.all, bool hasBackgroundVideo = false}) async {
+  final img = await renderAudioFrameImage(spectrum: spectrum, progress: progress, config: config, size: size, title: title, background: background, leftImage: leftImage, fade: fade, layers: layers, hasBackgroundVideo: hasBackgroundVideo);
   try {
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     return data!.buffer.asUint8List();
@@ -613,6 +622,16 @@ const audioBackgroundMaxFps = 15.0;
 /// (短ければループ)。[onProgress] = 0..1(フレーム作り 0〜0.7、書き出し 0.7〜1)。
 Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm pcm, required Directory workDir, AudioVisualizerConfig config = const AudioVisualizerConfig(), String? title, ui.Image? leftImage, void Function(double progress)? onProgress, void Function(AudioBuildTimings timings)? onTimings, bool Function()? cancelled}) async {
   if (!audioVideoSupported) throw UnsupportedError(appL10n.mediaAudioVideoUnsupported);
+  // 直接の道 (D-918) が途中で失敗したら、前の道(PNG の連番)で頭からやり直す。
+  try {
+    return await _buildAudioVisualizerVideo(audio: audio, pcm: pcm, workDir: workDir, config: config, title: title, leftImage: leftImage, onProgress: onProgress, onTimings: onTimings, cancelled: cancelled, direct: true);
+  } on DirectEncodeFailure catch (e) {
+    plusEditLog('audio: direct encode failed ($e), retry with PNG frames');
+    return _buildAudioVisualizerVideo(audio: audio, pcm: pcm, workDir: workDir, config: config, title: title, leftImage: leftImage, onProgress: onProgress, onTimings: onTimings, cancelled: cancelled, direct: false);
+  }
+}
+
+Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm pcm, required Directory workDir, required AudioVisualizerConfig config, String? title, ui.Image? leftImage, void Function(double progress)? onProgress, void Function(AudioBuildTimings timings)? onTimings, bool Function()? cancelled, required bool direct}) async {
   final id = DateTime.now().microsecondsSinceEpoch;
   final dir = Directory('${workDir.path}/rasq_audio_$id');
   await dir.create(recursive: true);
@@ -641,6 +660,10 @@ Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm p
     // ぶん並べて待つ(スペクトルは前のフレームに依るので、計算だけは順番に)。
     final frames = List<pve.StopMotionFrame?>.filled(plan.frames, null);
     final hasBg = bgVideo != null;
+    final silent = '${dir.path}/silent.mp4';
+    // 直接の道 (D-918): 描いた絵をそのままハードウェアエンコーダーへ(PNG も一時ファイルも作らない)。
+    final sink = direct ? await DirectFrameSink.open(silent, config.paintSize, plan.fps) : null;
+    plusEditLog('audio: ${sink == null ? 'PNG frames' : 'direct encode'} ${plan.frames} frames');
     List<double>? prev;
     final inFlight = <Future<void>>[];
     var done = 0;
@@ -672,6 +695,17 @@ Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm p
       }
       final spectrum = prev = spectrumAt(pcm, at, bands: config.bands, previous: prev);
       final index = i;
+      if (sink != null) {
+        try {
+          await sink.add(await renderAudioFrameImage(spectrum: spectrum, progress: plan.frames == 1 ? 0 : index / (plan.frames - 1), config: config, background: bgImage, fade: audioFadeAt(at, total, config), layers: AudioFrameLayers.dynamicOnly, hasBackgroundVideo: hasBg));
+        } on DirectEncodeFailure {
+          await sink.cancel();
+          rethrow;
+        }
+        done++;
+        if (done % 10 == 0) onProgress?.call(0.7 * done / plan.frames);
+        continue;
+      }
       inFlight.add(() async {
         final png = await renderAudioFramePng(spectrum: spectrum, progress: plan.frames == 1 ? 0 : index / (plan.frames - 1), config: config, background: bgImage, fade: audioFadeAt(at, total, config), layers: AudioFrameLayers.dynamicOnly, hasBackgroundVideo: hasBg);
         final f = File('${dir.path}/f_${index.toString().padLeft(5, '0')}.png');
@@ -686,6 +720,14 @@ Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm p
       }
     }
     await Future.wait(inFlight);
+    if (sink != null) {
+      try {
+        await sink.finish();
+      } on DirectEncodeFailure {
+        await sink.cancel();
+        rethrow;
+      }
+    }
     final framesTime = clock.elapsed;
     // 変わらないもの(左の絵 + 文字): 透明の上に 2560×1440 で 1 枚だけ描き、書き出しのときに重ねる
     // (毎フレームに写真を描き込むと PNG 化が重くなる。1 枚ならいつも細かく描ける)。フェードは同じ秒数で付ける。
@@ -695,12 +737,13 @@ Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm p
       overlay = File('${dir.path}/overlay.png');
       await overlay.writeAsBytes(png);
     }
-    final silent = '${dir.path}/silent.mp4';
-    // 裏に回っている間に落ちたら、前に戻ってからやり直す (D-778)。
-    plusEditLog('audio: encode ${plan.frames} frames');
-    await runInForeground(() => pve.ProVideoEditor.instance.renderStopMotionToFile(silent, // 1 回目(無音の動画)は**描いた大きさのまま**エンコードする (D-254): 2560×1440 のエンコードを 2 回やらない。
+    // 裏に回っている間に落ちたら、前に戻ってからやり直す (D-778)。直接の道ならもう書けている。
+    if (sink == null) {
+      plusEditLog('audio: encode ${plan.frames} frames');
+      await runInForeground(() => pve.ProVideoEditor.instance.renderStopMotionToFile(silent, // 1 回目(無音の動画)は**描いた大きさのまま**エンコードする (D-254): 2560×1440 のエンコードを 2 回やらない。
         // 拡大は 2 回目(音声と左の絵を重ねる回)に任せる。中間なのでビットレートは高め。
         pve.StopMotionRenderData(id: 'rasq-audio-$id', frames: [for (final f in frames) f!], frameRate: plan.fps, resolution: config.paintSize, fit: pve.StopMotionFit.stretch, outputFormat: pve.VideoOutputFormat.mp4, bitrate: 12000000)), log: (m) => plusEditLog('audio encode: $m'));
+    }
     final encodeTime = clock.elapsed - framesTime;
     onProgress?.call(0.88);
     final out = '${workDir.path}/rasq_audio_$id.mp4';

@@ -28,5 +28,6 @@
   "pluginsPaintColorSemantics": "색 {color}",
   "pluginsPaintNibMili": "밀리펜",
   "pluginsPaintNibKabura": "카부라펜",
-  "pluginsPaintNibBrush": "브러시 닙"
+  "pluginsPaintNibBrush": "브러시 닙",
+  "pluginsPaintColorPicker": "색 고르기 (HSV / RGB)"
 }

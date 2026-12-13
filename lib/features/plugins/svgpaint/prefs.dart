@@ -12,7 +12,7 @@ import 'model.dart';
 /// (`svgpaint.prefs.v1.<RASQ アカウントの id か SNS アカウントの key>`、JSON)。
 @immutable
 class SvgPaintPrefs {
-  const SvgPaintPrefs({this.nib = PaintNib.mili, this.size = 1, this.color = 0, this.wholeEraser = false, this.stabilizer = defaultStabilizer});
+  const SvgPaintPrefs({this.nib = PaintNib.mili, this.size = 1, this.color = 0, this.wholeEraser = false, this.stabilizer = defaultStabilizer, this.custom});
 
   /// 手ぶれ補正の強さ(0 = 切、[maxStabilizer] まで)。既定は控えめ。
   static const defaultStabilizer = 3;
@@ -23,30 +23,37 @@ class SvgPaintPrefs {
   /// 太さのボタンの番号。
   final int size;
 
-  /// 色のボタンの番号。
+  /// 色のボタンの番号。ボタンの数と同じ番号 = 自分で選んだ色([custom]、D-920)。
   final int color;
+
+  /// カラーピッカー(HSV / RGB)で選んだ色(ARGB、不透明)。null = まだ選んでいない。
+  final int? custom;
   final bool wholeEraser;
   final int stabilizer;
 
-  SvgPaintPrefs copyWith({PaintNib? nib, int? size, int? color, bool? wholeEraser, int? stabilizer}) => SvgPaintPrefs(
+  SvgPaintPrefs copyWith({PaintNib? nib, int? size, int? color, bool? wholeEraser, int? stabilizer, int? custom}) => SvgPaintPrefs(
         nib: nib ?? this.nib,
         size: size ?? this.size,
         color: color ?? this.color,
         wholeEraser: wholeEraser ?? this.wholeEraser,
         stabilizer: stabilizer ?? this.stabilizer,
+        custom: custom ?? this.custom,
       );
 
-  Map<String, Object> toJson() => {'nib': nib.name, 'size': size, 'color': color, 'wholeEraser': wholeEraser, 'stabilizer': stabilizer};
+  Map<String, Object> toJson() => {'nib': nib.name, 'size': size, 'color': color, 'wholeEraser': wholeEraser, 'stabilizer': stabilizer, 'custom': ?custom};
 
   /// 読めない値は既定に([sizes] / [colors] はボタンの数)。
   static SvgPaintPrefs fromJson(Object? j, {required int sizes, required int colors}) {
     if (j is! Map) return const SvgPaintPrefs();
     int idx(Object? v, int n, int d) => v is int && v >= 0 && v < n ? v : d;
     final nibName = j['nib'];
+    final c = j['custom'];
+    final custom = c is int && c >= 0 && c <= 0xFFFFFFFF ? (c | 0xFF000000) : null;
     return SvgPaintPrefs(
       nib: PaintNib.values.where((n) => n.name == nibName).firstOrNull ?? PaintNib.mili,
       size: idx(j['size'], sizes, 1),
-      color: idx(j['color'], colors, 0),
+      color: idx(j['color'], colors + (custom == null ? 0 : 1), 0),
+      custom: custom,
       wholeEraser: j['wholeEraser'] == true,
       stabilizer: idx(j['stabilizer'], maxStabilizer + 1, defaultStabilizer),
     );
@@ -54,10 +61,10 @@ class SvgPaintPrefs {
 
   @override
   bool operator ==(Object other) =>
-      other is SvgPaintPrefs && other.nib == nib && other.size == size && other.color == color && other.wholeEraser == wholeEraser && other.stabilizer == stabilizer;
+      other is SvgPaintPrefs && other.nib == nib && other.size == size && other.color == color && other.wholeEraser == wholeEraser && other.stabilizer == stabilizer && other.custom == custom;
 
   @override
-  int get hashCode => Object.hash(nib, size, color, wholeEraser, stabilizer);
+  int get hashCode => Object.hash(nib, size, color, wholeEraser, stabilizer, custom);
 }
 
 /// 覚えの置き場(KV とキー)。
