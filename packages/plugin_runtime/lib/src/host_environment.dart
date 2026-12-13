@@ -345,7 +345,15 @@ class RasqHostEnvironment {
         // ここへ来るのは旧ランタイムのみ。プラグインはクラウド
         // カルクレーター(ml.infer)へフォールバックする規約。
         throw _HostFnError('E01', 'gpu.compute requires the native runtime (fall back to ml.infer)');
-      case RasqHostFns.wasmCall || RasqHostFns.storeRead || RasqHostFns.geometryLookup:
+      case RasqHostFns.wasmCall:
+        // ライブラリ(`lib`、契約 v0.32)はランタイムの中で答える(ここへ来るのは登録していない名前を
+        // 古いランタイムが回したときか、子プラグイン `plugin` の呼び出し)。子プラグインはまだ配線していない。
+        if (args['lib'] != null) throw _HostFnError('E02', 'wasm.call: lib ${args['lib']} is not bundled with this plugin');
+        throw _HostFnError('E01', 'wasm.call: child plugin calls are not wired yet');
+      case RasqHostFns.mediaRenderBegin || RasqHostFns.mediaRenderFrame || RasqHostFns.mediaRenderFinish:
+        // ランタイム内(wgpu → 埋込側のエンコーダー)で短絡される。ここへ来るのは旧ランタイムのみ。
+        throw _HostFnError('E01', '$fn requires the native runtime');
+      case RasqHostFns.storeRead || RasqHostFns.geometryLookup:
         throw _HostFnError('E01', '$fn not wired yet');
       case RasqHostFns.webOpen || RasqHostFns.webNavigate || RasqHostFns.webClose:
         return _web(fn, args);

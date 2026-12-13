@@ -39,3 +39,12 @@ class WasmWorkerConfig {
   /// 合わせて [RasqHostEnvironment.gpuComputeEnabled] で決まる。既定は閉。
   final bool gpuCompute;
 }
+
+/// 配布物の 1 つのライブラリ(lib ABI v1、契約 v0.32)。`wasm.call({lib, fn, args})` で呼べる(端末版のランタイムだけ)。
+@immutable
+class WasmLibSpec {
+  const WasmLibSpec({required this.name, required this.wasm, required this.exports});
+  final String name;
+  final Uint8List wasm;
+  final List<String> exports;
+}

@@ -9,6 +9,12 @@ import 'package:integration_test/integration_test.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 import 'package:rasq_client/features/media/audio_visualizer_video.dart';
 import 'package:rasq_client/features/media/direct_encode.dart';
+import 'package:rasq_client/features/plugins/media_render_job.dart';
+import 'package:plugin_runtime/plugin_runtime.dart';
+import 'package:plugin_runtime/src/wasm_worker.dart';
+import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+import 'dart:convert';
+import 'dart:async';
 
 /// D-918: 端末のハードウェアエンコーダーに生の RGBA を流して、mp4 ができて長さが合うか(macOS / iOS / Android の実機で)。
 void main() {
@@ -134,5 +140,76 @@ void main() {
       expect(pm.duration.inMilliseconds, closeTo(4000, 250));
       await dir.delete(recursive: true);
     });
+  });
+
+  // D-923 (契約 v0.32): プラグインがランタイムの GPU で描いたコマ → ワーカー → 端末のエンコーダー。
+  testWidgets('media.render: GPU で描いたコマを VideoToolbox で mp4 に', (tester) async {
+    Map<String, Object?> req(String fn, Map<String, Object?> args) => {'schema': 'rasq.hostfn/1', 'callId': 'c', 'fn': fn, 'args': args};
+    Uint8List guest(List<Map<String, Object?>> requests) {
+      final datas = StringBuffer();
+      final calls = StringBuffer();
+      var off = 0;
+      for (final r in requests) {
+        final bytes = utf8.encode(jsonEncode(r));
+        datas.writeln('(data (i32.const $off) "${bytes.map((b) => '\\${b.toRadixString(16).padLeft(2, '0')}').join()}")');
+        calls.writeln('(local.set \$r (call \$host (i32.const $off) (i32.const ${bytes.length})))');
+        off += bytes.length;
+      }
+      return utf8.encode('(module (import "rasq" "host_fn" (func \$host (param i32 i32) (result i64))) (memory (export "memory") 2) $datas '
+          '(global \$bump (mut i32) (i32.const 65536)) '
+          '(func (export "alloc") (param \$n i32) (result i32) (local \$p i32) (local.set \$p (global.get \$bump)) '
+          '(global.set \$bump (i32.add (global.get \$bump) (local.get \$n))) (local.get \$p)) '
+          '(func (export "dealloc") (param i32 i32)) '
+          '(func (export "call") (param i32 i32 i32 i32 i32 i32) (result i64) (local \$r i64) $calls (local.get \$r)))');
+    }
+
+    const wgsl = '@group(0) @binding(0) var<storage, read> input: array<u32>;\n'
+        '@group(0) @binding(1) var<storage, read_write> output: array<u32>;\n'
+        '@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3<u32>) {\n'
+        '  let w = input[1]; let h = input[2];\n'
+        '  if (id.x >= w || id.y >= h) { return; }\n'
+        '  let t = f32(input[0]) / 60.0;\n'
+        '  output[id.y * w + id.x] = pack4x8unorm(vec4<f32>(f32(id.x) / f32(w), f32(id.y) / f32(h), 0.5 + 0.5 * sin(t * 6.28), 1.0));\n'
+        '}';
+    // begin と finish はそれぞれ 1 回の call、コマは「続きを」の call ごとに 8 コマ(60 コマ = 2 秒、30fps)。
+    final begin = req('media.render.begin', {'width': 1280, 'height': 720, 'fps': 30, 'wgsl': wgsl, 'token': 't'});
+    final frame8 = req('media.render.frame', {'session': 1, 'count': 8});
+    final frame4 = req('media.render.frame', {'session': 1, 'count': 4});
+    final finish = req('media.render.finish', {'session': 1});
+    final clock = Stopwatch()..start();
+    final worker = await WasmPluginWorker.spawn(WasmWorkerConfig(wasmBytes: guest([begin, frame8, frame8, frame8, frame8, frame8, frame8, frame8, frame4, finish]), gpuCompute: true, permissions: const {RasqPermissions.gpuMl}));
+    addTearDown(worker.dispose);
+    await worker.openMediaRender();
+    final dir = Directory.systemTemp.createTempSync('media-render');
+    final done = Completer<({File? file, String? error, int frames, int ms})>();
+    MediaRenderJob? job;
+    worker.frameEvents.listen((e) {
+      switch (e['event']) {
+        case 'begin':
+          job = MediaRenderJob(
+            session: 1,
+            spec: (e['spec'] as Map).cast<String, Object?>(),
+            path: '${dir.path}/r.mp4',
+            onNext: (_) {},
+            onDone: ({file, error, required frames, required durationMs}) => done.complete((file: file, error: error, frames: frames, ms: durationMs)),
+          );
+        case 'frame':
+          job!.addFrame(e['rgba'] as Uint8List);
+        case 'finish' || 'cancel':
+          job!.end(cancel: e['event'] == 'cancel');
+      }
+    });
+    final r = jsonDecode(await worker.call(fn: 'go', argsJson: '{}', callId: 'x')) as Map;
+    expect(r['ok'], isTrue, reason: '$r');
+    final gpuMs = clock.elapsedMilliseconds;
+    final out = await tester.runAsync(() => done.future.timeout(const Duration(seconds: 60)));
+    expect(out!.error, isNull);
+    final meta = await tester.runAsync(() => pve.ProVideoEditor.instance.getMetadata(pve.EditorVideo.file(out.file!.path)));
+    // ignore: avoid_print
+    print('media.render: 60 frames 1280x720 gpu+worker ${gpuMs}ms, total ${clock.elapsedMilliseconds}ms -> ${meta!.duration.inMilliseconds}ms ${meta.resolution}');
+    expect(out.frames, 60);
+    expect(meta.resolution, const Size(1280, 720));
+    expect(meta.duration.inMilliseconds, closeTo(2000, 150));
+    dir.deleteSync(recursive: true);
   });
 }

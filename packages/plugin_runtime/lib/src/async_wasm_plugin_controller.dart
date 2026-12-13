@@ -29,6 +29,20 @@ class AsyncWasmPluginController extends ChangeNotifier with WasmFowSurfaceMixin 
 
   final _shapes = StreamController<Map<String, Object?>>.broadcast();
   final _storage = StreamController<Map<String, Object?>>.broadcast();
+  final _frames = StreamController<Map<String, Object?>>.broadcast();
+
+  /// `media.render.*` のコマ (契約 v0.32、[WasmPluginWorker.frameEvents])。[openMediaRender] のあとだけ流れる。
+  Stream<Map<String, Object?>> get frameEvents => _frames.stream;
+
+  /// 配布物のライブラリを登録する(契約 v0.32、`wasm.call({lib})`)。戻りはランタイムが断った名前。Web 版は全部断る。
+  Future<List<String>> addLibs(List<WasmLibSpec> libs) async {
+    final w = _worker;
+    if (w == null || libs.isEmpty) return [for (final l in libs) l.name];
+    return w.addLibs(libs);
+  }
+
+  /// `media.render.*` のコマを受ける(契約 v0.32)。ランタイムの門は gpu.compute と同じ(`gpu_ml`)なので、閉じていれば何もしない。
+  Future<void> openMediaRender() async => _worker?.openMediaRender();
 
   /// ワーカーの中の `storage.set` / `storage.delete` の写し `{ns, key, value}` (D-422)。
   Stream<Map<String, Object?>> get storageWrites => _storage.stream;
@@ -87,6 +101,7 @@ class AsyncWasmPluginController extends ChangeNotifier with WasmFowSurfaceMixin 
       _worker!.fetchShapes.listen((s) {
         if (!_disposed) _shapes.add(s);
       });
+      _worker!.frameEvents.listen(_frames.add);
       _worker!.storageWrites.listen((w) {
         if (!_disposed) _storage.add(w);
       });
@@ -196,6 +211,7 @@ class AsyncWasmPluginController extends ChangeNotifier with WasmFowSurfaceMixin 
     _worker = null;
     _shapes.close();
     _storage.close();
+    _frames.close();
     super.dispose();
   }
 }
