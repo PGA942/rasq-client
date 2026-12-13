@@ -14,7 +14,7 @@ import '../platform/media_image.dart';
 /// ホバー(デスクトップ)/ 長押し(モバイル)で**チップ**を出す:
 /// 名前の左横に絵文字、横長の絵文字なら名前の上に表示する。
 class RasqCustomEmoji extends StatefulWidget {
-  const RasqCustomEmoji({super.key, this.url, required this.fallbackText, required this.height, this.name, this.semanticLabel, this.chipDetail});
+  const RasqCustomEmoji({super.key, this.url, required this.fallbackText, required this.height, this.name, this.semanticLabel, this.chipDetail, this.chipOnLongPress = true});
 
   /// 画像 URL(null = [fallbackText] をテキスト表示)。
   final Uri? url;
@@ -30,6 +30,9 @@ class RasqCustomEmoji extends StatefulWidget {
   /// チップの追加行(リアクションしたユーザーの名前とアイコン等、D-042)。
   /// チップ表示中だけ build される。
   final WidgetBuilder? chipDetail;
+
+  /// 長押しでチップを出すか。false = ホバーだけ(長押しは本文のメニュー、D-917)。
+  final bool chipOnLongPress;
 
   /// 可変幅ルール: アスペクト比 3 まで幅可変、超えたら幅 2×高さで固定。
   static double displayWidth(double aspect, double height) => aspect <= 3 ? height * aspect : height * 2;
@@ -141,7 +144,7 @@ class _RasqCustomEmojiState extends State<RasqCustomEmoji> {
       decoration: BoxDecoration(color: scheme.inverseSurface, borderRadius: BorderRadius.circular(6)),
       padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.sm, vertical: 4),
       preferBelow: false,
-      triggerMode: TooltipTriggerMode.longPress,
+      triggerMode: widget.chipOnLongPress ? TooltipTriggerMode.longPress : TooltipTriggerMode.manual,
       showDuration: const Duration(seconds: 2),
       waitDuration: Duration.zero,
       child: emoji,

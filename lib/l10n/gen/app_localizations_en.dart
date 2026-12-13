@@ -12910,6 +12910,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postRenoteReported => 'Reported';
 
   @override
+  String get postContentMenuTitleEmoji => 'Emoji';
+
+  @override
+  String get postContentMenuTitleCode => 'Code';
+
+  @override
+  String get postContentMenuQuote => 'Quote (as Markdown in a new post)';
+
+  @override
+  String get postContentMenuCopy => 'Copy';
+
+  @override
+  String get postContentMenuCopied => 'Copied';
+
+  @override
+  String get postContentMenuAddPreset => 'Add to quick emojis';
+
+  @override
+  String postContentMenuAddedPreset(String emoji) {
+    return 'Added $emoji to quick emojis';
+  }
+
+  @override
+  String get postContentMenuEmojiDetail => 'Show emoji details';
+
+  @override
+  String postContentMenuEmojiServer(String host) {
+    return 'Emoji from $host';
+  }
+
+  @override
+  String get postContentMenuEmojiUnicode => 'Unicode emoji';
+
+  @override
+  String get postContentMenuShare => 'Share';
+
+  @override
   String get profileEditTitle => 'Update profile';
 
   @override
@@ -14656,6 +14693,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get raiModelsChatgptPending =>
       'Not available yet (we haven\'t applied to the provider yet)';
+
+  @override
+  String get raiPackTitle => '3D RAi packs';
+
+  @override
+  String get raiPackSidebarHint => 'Swap the model, motions, sounds and props';
+
+  @override
+  String get raiPackIntro =>
+      'Applies to RAi in 3D (the 2D RAi doesn\'t change). A pack is a zip (.raipack) containing rai-pack.json.';
+
+  @override
+  String get raiPackDefault => 'Standard RAi';
+
+  @override
+  String get raiPackImport => 'Import from file';
+
+  @override
+  String get raiPackDelete => 'Delete';
+
+  @override
+  String get raiPackPickerLabel => 'RAi pack';
+
+  @override
+  String raiPackImported(String name) {
+    return 'Imported \"$name\"';
+  }
+
+  @override
+  String get raiPackSound => 'Play pack sounds';
+
+  @override
+  String get raiPackSoundHint =>
+      'Plays the sounds the pack sets for replies, moves and so on';
+
+  @override
+  String get raiPackErrorTooLarge =>
+      'Too large (zip up to 64 MB, 128 MB unpacked, 256 files)';
+
+  @override
+  String get raiPackErrorNotZip => 'Not a readable zip';
+
+  @override
+  String get raiPackErrorNoManifest => 'rai-pack.json is missing';
+
+  @override
+  String raiPackErrorFormat(String format) {
+    return 'This app can\'t read this format (format: $format)';
+  }
+
+  @override
+  String raiPackErrorManifest(String detail) {
+    return 'rai-pack.json is malformed: $detail';
+  }
+
+  @override
+  String raiPackErrorMissing(String path) {
+    return 'Referenced file is missing: $path';
+  }
+
+  @override
+  String raiPackErrorBadFile(String path) {
+    return 'Unsupported file (models must be .glb, sounds mp3 / m4a / aac / wav / ogg): $path';
+  }
 
   @override
   String get raiCandidatesSemantics =>

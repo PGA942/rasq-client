@@ -12280,6 +12280,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postRenoteReported => '已举报';
 
   @override
+  String get postContentMenuTitleEmoji => '表情';
+
+  @override
+  String get postContentMenuTitleCode => '代码';
+
+  @override
+  String get postContentMenuQuote => '引用(以 Markdown 发帖)';
+
+  @override
+  String get postContentMenuCopy => '复制内容';
+
+  @override
+  String get postContentMenuCopied => '已复制';
+
+  @override
+  String get postContentMenuAddPreset => '添加到预设表情';
+
+  @override
+  String postContentMenuAddedPreset(String emoji) {
+    return '已将 $emoji 添加到预设表情';
+  }
+
+  @override
+  String get postContentMenuEmojiDetail => '显示表情详情';
+
+  @override
+  String postContentMenuEmojiServer(String host) {
+    return '来自 $host 的表情';
+  }
+
+  @override
+  String get postContentMenuEmojiUnicode => 'Unicode 表情';
+
+  @override
+  String get postContentMenuShare => '分享';
+
+  @override
   String get profileEditTitle => '更新个人资料';
 
   @override
@@ -13929,6 +13966,68 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get raiModelsChatgptPending => '暂时无法使用（尚未向提供方申请）';
+
+  @override
+  String get raiPackTitle => '3D RAi 包';
+
+  @override
+  String get raiPackSidebarHint => '替换模型、动作、声音和周围物体';
+
+  @override
+  String get raiPackIntro =>
+      '作用于 3D 显示的 RAi(2D 的 RAi 不变)。包是包含 rai-pack.json 的 zip(.raipack)。';
+
+  @override
+  String get raiPackDefault => '默认 RAi';
+
+  @override
+  String get raiPackImport => '从文件导入';
+
+  @override
+  String get raiPackDelete => '删除';
+
+  @override
+  String get raiPackPickerLabel => 'RAi 包';
+
+  @override
+  String raiPackImported(String name) {
+    return '已导入“$name”';
+  }
+
+  @override
+  String get raiPackSound => '播放包的声音';
+
+  @override
+  String get raiPackSoundHint => '在回复、移动等时播放包设定的声音';
+
+  @override
+  String get raiPackErrorTooLarge => '太大(zip 最多 64MB、解压后 128MB、256 个文件)';
+
+  @override
+  String get raiPackErrorNotZip => '无法作为 zip 读取';
+
+  @override
+  String get raiPackErrorNoManifest => '缺少 rai-pack.json';
+
+  @override
+  String raiPackErrorFormat(String format) {
+    return '此版本的应用无法读取该格式(format: $format)';
+  }
+
+  @override
+  String raiPackErrorManifest(String detail) {
+    return 'rai-pack.json 格式有误: $detail';
+  }
+
+  @override
+  String raiPackErrorMissing(String path) {
+    return '缺少引用的文件: $path';
+  }
+
+  @override
+  String raiPackErrorBadFile(String path) {
+    return '不支持的文件(模型须为 .glb,声音为 mp3 / m4a / aac / wav / ogg): $path';
+  }
 
   @override
   String get raiCandidatesSemantics => '推荐的指引(长按查看详情)';
@@ -36093,6 +36192,43 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get postRenoteReported => '已檢舉';
 
   @override
+  String get postContentMenuTitleEmoji => '表情';
+
+  @override
+  String get postContentMenuTitleCode => '程式碼';
+
+  @override
+  String get postContentMenuQuote => '引用(以 Markdown 發文)';
+
+  @override
+  String get postContentMenuCopy => '複製內容';
+
+  @override
+  String get postContentMenuCopied => '已複製';
+
+  @override
+  String get postContentMenuAddPreset => '加入預設表情';
+
+  @override
+  String postContentMenuAddedPreset(String emoji) {
+    return '已將 $emoji 加入預設表情';
+  }
+
+  @override
+  String get postContentMenuEmojiDetail => '顯示表情詳情';
+
+  @override
+  String postContentMenuEmojiServer(String host) {
+    return '來自 $host 的表情';
+  }
+
+  @override
+  String get postContentMenuEmojiUnicode => 'Unicode 表情';
+
+  @override
+  String get postContentMenuShare => '分享';
+
+  @override
   String get profileEditTitle => '更新個人檔案';
 
   @override
@@ -37732,6 +37868,68 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get raiModelsChatgptPending => '暫時無法使用（尚未向提供方申請）';
+
+  @override
+  String get raiPackTitle => '3D RAi 包';
+
+  @override
+  String get raiPackSidebarHint => '替換模型、動作、聲音與周圍物件';
+
+  @override
+  String get raiPackIntro =>
+      '作用於 3D 顯示的 RAi(2D 的 RAi 不變)。包是含有 rai-pack.json 的 zip(.raipack)。';
+
+  @override
+  String get raiPackDefault => '預設 RAi';
+
+  @override
+  String get raiPackImport => '從檔案匯入';
+
+  @override
+  String get raiPackDelete => '刪除';
+
+  @override
+  String get raiPackPickerLabel => 'RAi 包';
+
+  @override
+  String raiPackImported(String name) {
+    return '已匯入「$name」';
+  }
+
+  @override
+  String get raiPackSound => '播放包的聲音';
+
+  @override
+  String get raiPackSoundHint => '在回覆、移動等時播放包設定的聲音';
+
+  @override
+  String get raiPackErrorTooLarge => '太大(zip 最多 64MB、解壓後 128MB、256 個檔案)';
+
+  @override
+  String get raiPackErrorNotZip => '無法作為 zip 讀取';
+
+  @override
+  String get raiPackErrorNoManifest => '缺少 rai-pack.json';
+
+  @override
+  String raiPackErrorFormat(String format) {
+    return '此版本的應用無法讀取該格式(format: $format)';
+  }
+
+  @override
+  String raiPackErrorManifest(String detail) {
+    return 'rai-pack.json 格式有誤: $detail';
+  }
+
+  @override
+  String raiPackErrorMissing(String path) {
+    return '缺少引用的檔案: $path';
+  }
+
+  @override
+  String raiPackErrorBadFile(String path) {
+    return '不支援的檔案(模型須為 .glb,聲音為 mp3 / m4a / aac / wav / ogg): $path';
+  }
 
   @override
   String get raiCandidatesSemantics => '推薦的指引(長按查看詳情)';

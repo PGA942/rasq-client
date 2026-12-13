@@ -13642,6 +13642,60 @@
   "@postRenoteReported": {
     "description": "リノートの報告を送ったあとの知らせ"
   },
+  "postContentMenuTitleEmoji": "絵文字",
+  "@postContentMenuTitleEmoji": {
+    "description": "D-917 本文の絵文字の長押しメニューの題"
+  },
+  "postContentMenuTitleCode": "コード",
+  "@postContentMenuTitleCode": {
+    "description": "D-917"
+  },
+  "postContentMenuQuote": "引用(Markdown で投稿へ)",
+  "@postContentMenuQuote": {
+    "description": "D-917"
+  },
+  "postContentMenuCopy": "内容をコピー",
+  "@postContentMenuCopy": {
+    "description": "D-917"
+  },
+  "postContentMenuCopied": "コピーしました",
+  "@postContentMenuCopied": {
+    "description": "D-917"
+  },
+  "postContentMenuAddPreset": "既定の絵文字に追加",
+  "@postContentMenuAddPreset": {
+    "description": "D-917 リアクションのプリセットに足す"
+  },
+  "postContentMenuAddedPreset": "{emoji} を既定の絵文字に追加しました",
+  "@postContentMenuAddedPreset": {
+    "description": "D-917",
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "postContentMenuEmojiDetail": "絵文字の詳細を表示",
+  "@postContentMenuEmojiDetail": {
+    "description": "D-917"
+  },
+  "postContentMenuEmojiServer": "{host} の絵文字",
+  "@postContentMenuEmojiServer": {
+    "description": "D-917",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "postContentMenuEmojiUnicode": "Unicode の絵文字",
+  "@postContentMenuEmojiUnicode": {
+    "description": "D-917"
+  },
+  "postContentMenuShare": "共有",
+  "@postContentMenuShare": {
+    "description": "D-917"
+  },
   "profileEditTitle": "プロフィールの更新",
   "@profileEditTitle": {
     "description": "プロフィールの編集画面(RASQ アカウント / SNS)の見出し"
@@ -15042,6 +15096,99 @@
   "raiModelsChatgptPending": "まだ使えません(提供元への申請の前です)",
   "@raiModelsChatgptPending": {
     "description": "ChatGPT でサインインを押したときの知らせ(未申請、D-764)"
+  },
+  "raiPackTitle": "3D の RAi のパック",
+  "@raiPackTitle": {
+    "description": "D-916 パックの画面の題"
+  },
+  "raiPackSidebarHint": "モデル・動き・音・まわりの物を差し替える",
+  "@raiPackSidebarHint": {
+    "description": "D-916 サイドバーの説明"
+  },
+  "raiPackIntro": "3D で出ている RAi に効きます(2D の RAi は変わりません)。パックは rai-pack.json を入れた zip(.raipack)です。",
+  "@raiPackIntro": {
+    "description": "D-916 説明"
+  },
+  "raiPackDefault": "いつもの RAi",
+  "@raiPackDefault": {
+    "description": "D-916 パックなし"
+  },
+  "raiPackImport": "ファイルから読み込む",
+  "@raiPackImport": {
+    "description": "D-916"
+  },
+  "raiPackDelete": "消す",
+  "@raiPackDelete": {
+    "description": "D-916"
+  },
+  "raiPackPickerLabel": "RAi のパック",
+  "@raiPackPickerLabel": {
+    "description": "D-916 ファイル選択の種類名"
+  },
+  "raiPackImported": "「{name}」を読み込みました",
+  "@raiPackImported": {
+    "description": "D-916",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "raiPackSound": "パックの音を鳴らす",
+  "@raiPackSound": {
+    "description": "D-916"
+  },
+  "raiPackSoundHint": "返事や移動のときにパックが決めた音を鳴らします",
+  "@raiPackSoundHint": {
+    "description": "D-916"
+  },
+  "raiPackErrorTooLarge": "大きすぎます(zip 64MB・展開後 128MB・256 ファイルまで)",
+  "@raiPackErrorTooLarge": {
+    "description": "D-916"
+  },
+  "raiPackErrorNotZip": "zip として読めません",
+  "@raiPackErrorNotZip": {
+    "description": "D-916"
+  },
+  "raiPackErrorNoManifest": "rai-pack.json がありません",
+  "@raiPackErrorNoManifest": {
+    "description": "D-916"
+  },
+  "raiPackErrorFormat": "この版のアプリが読めない形式です(format: {format})",
+  "@raiPackErrorFormat": {
+    "description": "D-916",
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "raiPackErrorManifest": "rai-pack.json の書き方が違います: {detail}",
+  "@raiPackErrorManifest": {
+    "description": "D-916",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "raiPackErrorMissing": "書いてあるファイルがありません: {path}",
+  "@raiPackErrorMissing": {
+    "description": "D-916",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "raiPackErrorBadFile": "使えないファイルです(モデルは .glb、音は mp3 / m4a / aac / wav / ogg): {path}",
+  "@raiPackErrorBadFile": {
+    "description": "D-916",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
   },
   "raiCandidatesSemantics": "案内の候補(長押しで詳しく)",
   "@raiCandidatesSemantics": {

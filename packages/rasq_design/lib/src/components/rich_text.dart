@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 
 import '../theme/rasq_tokens_extension.dart';
 import 'custom_emoji.dart';
@@ -79,6 +80,87 @@ class RasqTransformSpan extends RasqSpan {
   final String fn;
   final Map<String, Object?> args;
   final List<RasqSpan> children;
+}
+
+/// 本文の中で長押しできるもの (D-917): 絵文字(カスタム / Unicode)・`` ` `` で囲ったコード・リンク。
+sealed class RasqContentTarget {
+  const RasqContentTarget();
+}
+
+class RasqEmojiTarget extends RasqContentTarget {
+  const RasqEmojiTarget({required this.shortcode, this.url});
+
+  /// `name` か `name@host`。
+  final String shortcode;
+  final Uri? url;
+  @override
+  bool operator ==(Object other) => other is RasqEmojiTarget && other.shortcode == shortcode && other.url == url;
+  @override
+  int get hashCode => Object.hash(shortcode, url);
+}
+
+class RasqUnicodeEmojiTarget extends RasqContentTarget {
+  const RasqUnicodeEmojiTarget(this.emoji);
+  final String emoji;
+  @override
+  bool operator ==(Object other) => other is RasqUnicodeEmojiTarget && other.emoji == emoji;
+  @override
+  int get hashCode => emoji.hashCode;
+}
+
+class RasqCodeTarget extends RasqContentTarget {
+  const RasqCodeTarget(this.code);
+  final String code;
+
+  /// 複数行(コードブロック)。
+  bool get block => code.contains('\n');
+  @override
+  bool operator ==(Object other) => other is RasqCodeTarget && other.code == code;
+  @override
+  int get hashCode => code.hashCode;
+}
+
+class RasqLinkTarget extends RasqContentTarget {
+  const RasqLinkTarget(this.url, {this.text = ''});
+  final Uri url;
+
+  /// 本文に出ていた文字(URL そのままなら空でもよい)。
+  final String text;
+  @override
+  bool operator ==(Object other) => other is RasqLinkTarget && other.url == url && other.text == text;
+  @override
+  int get hashCode => Object.hash(url, text);
+}
+
+/// 長押しで [RasqContentTarget] のメニューを出す範囲 (D-917)。中の [RasqRichText](MFM の箱の中も)の絵文字・コード・リンクを
+/// 長押しすると [onLongPress](位置は押したものの画面上の枠)。範囲の外の本文は今まで通り(長押しは祖先へ)。
+class RasqContentMenuScope extends InheritedWidget {
+  const RasqContentMenuScope({super.key, required this.onLongPress, required super.child});
+  final void Function(BuildContext context, RasqContentTarget target, Rect globalRect) onLongPress;
+
+  static RasqContentMenuScope? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<RasqContentMenuScope>();
+
+  @override
+  bool updateShouldNotify(RasqContentMenuScope old) => old.onLongPress != onLongPress;
+}
+
+/// 長押しできる文字の部分 (D-917)。[target] = コード / リンク。null = ふつうの文字(Unicode の絵文字だけ拾う)。
+class _TargetTextSpan extends TextSpan {
+  const _TargetTextSpan({super.text, super.style, super.recognizer, this.target});
+  final RasqContentTarget? target;
+}
+
+// Dart の RegExp は Extended_Pictographic を読める(解析器が知らないだけ)。
+// ignore: valid_regexps
+final _pictographic = RegExp(r'\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]', unicode: true);
+
+/// 押せる部分だけで始まる長押し (D-917): 押した所が [accept] に合わなければ、腕比べ(アリーナ)に入らない(祖先の長押し・選択はそのまま)。
+class _ContentLongPressRecognizer extends LongPressGestureRecognizer {
+  _ContentLongPressRecognizer({super.debugOwner});
+  bool Function(Offset global)? accept;
+
+  @override
+  bool isPointerAllowed(PointerDownEvent event) => super.isPointerAllowed(event) && (accept?.call(event.position) ?? false);
 }
 
 /// Draws a list of [RasqSpan]s. Stateless; gesture recognizers are owned by
@@ -206,7 +288,9 @@ class _RasqRichTextState extends State<RasqRichText> {
 
     // 箱の上限はいちばん外で 1 度だけ(中の段は外で削った中身を受け取る = 本文全体で 1 つの予算)。
     final spans = nested ? widget.spans : _withinBoxBudget(widget.spans);
-    return Text.rich(
+    _menu = RasqContentMenuScope.of(context);
+    final text = Text.rich(
+      key: _textKey,
       TextSpan(children: _spans(spans, base, ctx)),
       maxLines: widget.maxLines,
       overflow: widget.overflow,
@@ -215,6 +299,115 @@ class _RasqRichTextState extends State<RasqRichText> {
       textWidthBasis: nested ? TextWidthBasis.longestLine : TextWidthBasis.parent,
       style: base,
     );
+    final menu = _menu;
+    if (menu == null) return text;
+    // 絵文字・コード・リンクの上で始まった長押しだけ拾う (D-917)。
+    return RawGestureDetector(
+      gestures: {
+        _ContentLongPressRecognizer: GestureRecognizerFactoryWithHandlers<_ContentLongPressRecognizer>(
+          () => _ContentLongPressRecognizer(debugOwner: this),
+          (r) => r
+            ..accept = ((g) => _targetAt(g) != null)
+            ..onLongPressStart = (d) {
+              final hit = _targetAt(d.globalPosition);
+              if (hit != null) menu.onLongPress(context, hit.$1, hit.$2);
+            },
+        ),
+      },
+      child: text,
+    );
+  }
+
+  /// 本文の中の長押しのメニュー (D-917)。build のあいだだけ読む。
+  RasqContentMenuScope? _menu;
+
+  /// いま組み立てているリンクのラベルの中か(中の文字 / 絵文字もリンクとして長押しする)。
+  RasqLinkTarget? _linkTarget;
+  final _textKey = GlobalKey();
+
+  static Rect _globalRect(BuildContext context) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return Rect.zero;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  RenderParagraph? _paragraph() {
+    RenderParagraph? found;
+    void visit(RenderObject o) {
+      if (found != null) return;
+      if (o is RenderParagraph) {
+        found = o;
+        return;
+      }
+      o.visitChildren(visit);
+    }
+
+    final root = _textKey.currentContext?.findRenderObject();
+    if (root != null) visit(root);
+    return found;
+  }
+
+  /// [global] の下の、長押しできるもの(とその文字の枠)。
+  (RasqContentTarget, Rect)? _targetAt(Offset global) {
+    final p = _paragraph();
+    if (p == null || !p.attached || !p.hasSize) return null;
+    final local = p.globalToLocal(global);
+    if (!(Offset.zero & p.size).contains(local)) return null;
+    final pos = p.getPositionForOffset(local);
+    // 押した所が文字の上か(行の外 / 行の終わりの空きは拾わない)。キャレットの前後の 1 文字を確かめる。
+    for (final i in [pos.offset, pos.offset - 1, pos.offset - 2]) {
+      if (i < 0) continue;
+      // サロゲートペア(絵文字)は 1 単位では枠が出ないので 2 単位も。
+      final hit = [
+        for (final n in const [1, 2]) ...p.getBoxesForSelection(TextSelection(baseOffset: i, extentOffset: i + n)),
+      ].where((b) => b.toRect().inflate(2).contains(local)).firstOrNull;
+      if (hit == null) continue;
+      final found = _spanAt(p.text, i);
+      if (found == null) continue;
+      final (span, start) = found;
+      if (span is! _TargetTextSpan) return null;
+      final origin = p.localToGlobal(Offset.zero);
+      if (span.target case final t?) {
+        // コード / リンクは、その部分全体の枠。
+        final all = p.getBoxesForSelection(TextSelection(baseOffset: start, extentOffset: start + (span.text?.length ?? 0)));
+        final rect = all.isEmpty ? hit.toRect() : all.map((b) => b.toRect()).reduce((a, b) => a.expandToInclude(b));
+        return (t, rect.shift(origin));
+      }
+      // ふつうの文字: その文字が絵文字なら。
+      final text = span.text ?? '';
+      final at = i - start;
+      var offset = 0;
+      for (final g in text.characters) {
+        if (at >= offset && at < offset + g.length) {
+          if (!_pictographic.hasMatch(g)) return null;
+          final r = p.getBoxesForSelection(TextSelection(baseOffset: start + offset, extentOffset: start + offset + g.length));
+          final rect = r.isEmpty ? hit.toRect() : r.map((b) => b.toRect()).reduce((a, b) => a.expandToInclude(b));
+          return (RasqUnicodeEmojiTarget(g), rect.shift(origin));
+        }
+        offset += g.length;
+      }
+      return null;
+    }
+    return null;
+  }
+
+  /// [offset] の文字を持つ葉の span と、その span の始まり。
+  static (InlineSpan, int)? _spanAt(InlineSpan root, int offset) {
+    var pos = 0;
+    (InlineSpan, int)? out;
+    root.visitChildren((span) {
+      final len = switch (span) {
+        TextSpan(:final text) => text?.length ?? 0,
+        _ => 1, // WidgetSpan などの置き場は 1 文字
+      };
+      if (offset >= pos && offset < pos + len) {
+        out = (span, pos);
+        return false;
+      }
+      pos += len;
+      return true;
+    });
+    return out;
   }
 
   List<InlineSpan> _spans(List<RasqSpan> spans, TextStyle st, RasqMfmContext ctx) {
@@ -245,7 +438,8 @@ class _RasqRichTextState extends State<RasqRichText> {
     final linkStyle = _tint(st.copyWith(color: tokens.link), ctx);
     switch (s) {
       case RasqTextSpan():
-        return TextSpan(
+        return _TargetTextSpan(
+          target: _linkTarget ?? (s.code ? RasqCodeTarget(s.text) : null),
           text: s.text,
           // リンクのラベルの中 (D-792): 文字はリンクの動き。
           recognizer: ctx.linkTap == null ? null : _tap(ctx.linkTap),
@@ -264,9 +458,21 @@ class _RasqRichTextState extends State<RasqRichText> {
         );
       case RasqEmojiSpan():
         if (s.url == null) return TextSpan(text: ':${s.shortcode}:', style: _tint(st, ctx));
-        Widget emoji = RasqCustomEmoji(url: s.url, fallbackText: ':${s.shortcode}:', height: size * ctx.emojiEm, name: s.shortcode, semanticLabel: s.shortcode);
+        Widget emoji = RasqCustomEmoji(url: s.url, fallbackText: ':${s.shortcode}:', height: size * ctx.emojiEm, name: s.shortcode, semanticLabel: s.shortcode, chipOnLongPress: _menu == null);
         if (ctx.hideEmoji || ctx.opacity < 1) emoji = Opacity(opacity: ctx.hideEmoji ? 0 : ctx.opacity, child: emoji);
-        if (ctx.linkTap case final tap?) emoji = GestureDetector(onTap: tap, child: emoji);
+        final menu = _menu;
+        final link = _linkTarget;
+        if (ctx.linkTap != null || menu != null) {
+          final target = link ?? RasqEmojiTarget(shortcode: s.shortcode, url: s.url);
+          final inner = emoji;
+          emoji = Builder(
+            builder: (context) => GestureDetector(
+              onTap: ctx.linkTap,
+              onLongPress: menu == null ? null : () => menu.onLongPress(context, target, _globalRect(context)),
+              child: inner,
+            ),
+          );
+        }
         // 可変幅ルール + ホバー/長押しチップ (D-040)。Misskey の `vertical-align: middle`。
         return WidgetSpan(alignment: PlaceholderAlignment.middle, child: emoji);
       case RasqInlineImageSpan():
@@ -281,9 +487,15 @@ class _RasqRichTextState extends State<RasqRichText> {
         );
       case RasqLinkSpan(children: final children?):
         // ラベルに MFM (D-792): 中をリンクの色で描き、文字・絵文字・箱の中まで押すとリンク(押せないリンクは色だけ)。
-        return TextSpan(children: _spans(children, linkStyle, ctx.copyWith(linkTap: s.onTap ?? _noTap)), style: linkStyle);
+        final outer = _linkTarget;
+        _linkTarget = RasqLinkTarget(s.url, text: s.text);
+        try {
+          return TextSpan(children: _spans(children, linkStyle, ctx.copyWith(linkTap: s.onTap ?? _noTap)), style: linkStyle);
+        } finally {
+          _linkTarget = outer;
+        }
       case RasqLinkSpan():
-        return TextSpan(text: s.text, style: linkStyle, recognizer: _tap(s.onTap));
+        return _TargetTextSpan(text: s.text, style: linkStyle, recognizer: _tap(s.onTap), target: RasqLinkTarget(s.url, text: s.text));
       case RasqMentionSpan():
         return TextSpan(text: '@${s.handle}', style: linkStyle, recognizer: _tap(s.onTap));
       case RasqHashtagSpan():

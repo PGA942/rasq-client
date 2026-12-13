@@ -20870,6 +20870,72 @@ abstract class AppLocalizations {
   /// **'報告しました'**
   String get postRenoteReported;
 
+  /// D-917 本文の絵文字の長押しメニューの題
+  ///
+  /// In ja, this message translates to:
+  /// **'絵文字'**
+  String get postContentMenuTitleEmoji;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'コード'**
+  String get postContentMenuTitleCode;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'引用(Markdown で投稿へ)'**
+  String get postContentMenuQuote;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'内容をコピー'**
+  String get postContentMenuCopy;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'コピーしました'**
+  String get postContentMenuCopied;
+
+  /// D-917 リアクションのプリセットに足す
+  ///
+  /// In ja, this message translates to:
+  /// **'既定の絵文字に追加'**
+  String get postContentMenuAddPreset;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'{emoji} を既定の絵文字に追加しました'**
+  String postContentMenuAddedPreset(String emoji);
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'絵文字の詳細を表示'**
+  String get postContentMenuEmojiDetail;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'{host} の絵文字'**
+  String postContentMenuEmojiServer(String host);
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'Unicode の絵文字'**
+  String get postContentMenuEmojiUnicode;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get postContentMenuShare;
+
   /// プロフィールの編集画面(RASQ アカウント / SNS)の見出し
   ///
   /// In ja, this message translates to:
@@ -23587,6 +23653,108 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'まだ使えません(提供元への申請の前です)'**
   String get raiModelsChatgptPending;
+
+  /// D-916 パックの画面の題
+  ///
+  /// In ja, this message translates to:
+  /// **'3D の RAi のパック'**
+  String get raiPackTitle;
+
+  /// D-916 サイドバーの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'モデル・動き・音・まわりの物を差し替える'**
+  String get raiPackSidebarHint;
+
+  /// D-916 説明
+  ///
+  /// In ja, this message translates to:
+  /// **'3D で出ている RAi に効きます(2D の RAi は変わりません)。パックは rai-pack.json を入れた zip(.raipack)です。'**
+  String get raiPackIntro;
+
+  /// D-916 パックなし
+  ///
+  /// In ja, this message translates to:
+  /// **'いつもの RAi'**
+  String get raiPackDefault;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルから読み込む'**
+  String get raiPackImport;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'消す'**
+  String get raiPackDelete;
+
+  /// D-916 ファイル選択の種類名
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi のパック'**
+  String get raiPackPickerLabel;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を読み込みました'**
+  String raiPackImported(String name);
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'パックの音を鳴らす'**
+  String get raiPackSound;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'返事や移動のときにパックが決めた音を鳴らします'**
+  String get raiPackSoundHint;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'大きすぎます(zip 64MB・展開後 128MB・256 ファイルまで)'**
+  String get raiPackErrorTooLarge;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'zip として読めません'**
+  String get raiPackErrorNotZip;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'rai-pack.json がありません'**
+  String get raiPackErrorNoManifest;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'この版のアプリが読めない形式です(format: {format})'**
+  String raiPackErrorFormat(String format);
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'rai-pack.json の書き方が違います: {detail}'**
+  String raiPackErrorManifest(String detail);
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'書いてあるファイルがありません: {path}'**
+  String raiPackErrorMissing(String path);
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'使えないファイルです(モデルは .glb、音は mp3 / m4a / aac / wav / ogg): {path}'**
+  String raiPackErrorBadFile(String path);
 
   /// RAi の入力欄の下の候補の列の読み上げ
   ///

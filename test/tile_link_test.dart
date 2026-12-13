@@ -43,6 +43,10 @@ void main() {
     Uri? previewUrl,
     Future<bool> Function(Uri)? inApp,
   }) async {
+    // D-917: 長押しのメニューに引用 / コピー / 共有が増えたので、行き先まで見える高さに。
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final manager = OverlayManager();
     await tester.pumpWidget(
       ProviderScope(

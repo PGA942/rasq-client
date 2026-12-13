@@ -130,5 +130,16 @@
   "postRenoteMenuProfile": "{name} 的主頁",
   "postRenoteMenuReport": "檢舉此轉發",
   "postRenoteReportTitle": "要檢舉 {name} 的轉發嗎?",
-  "postRenoteReported": "已檢舉"
+  "postRenoteReported": "已檢舉",
+  "postContentMenuTitleEmoji": "表情",
+  "postContentMenuTitleCode": "程式碼",
+  "postContentMenuQuote": "引用(以 Markdown 發文)",
+  "postContentMenuCopy": "複製內容",
+  "postContentMenuCopied": "已複製",
+  "postContentMenuAddPreset": "加入預設表情",
+  "postContentMenuAddedPreset": "已將 {emoji} 加入預設表情",
+  "postContentMenuEmojiDetail": "顯示表情詳情",
+  "postContentMenuEmojiServer": "來自 {host} 的表情",
+  "postContentMenuEmojiUnicode": "Unicode 表情",
+  "postContentMenuShare": "分享"
 }

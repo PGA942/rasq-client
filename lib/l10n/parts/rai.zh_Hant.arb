@@ -150,5 +150,22 @@
   "raiModelsChatgptTitle": "ChatGPT",
   "raiModelsChatgptCaption": "使用 ChatGPT 帳號登入後，RAi 會用 ChatGPT 的模型回答。",
   "raiModelsChatgptSignIn": "Sign in with ChatGPT",
-  "raiModelsChatgptPending": "暫時無法使用（尚未向提供方申請）"
+  "raiModelsChatgptPending": "暫時無法使用（尚未向提供方申請）",
+  "raiPackTitle": "3D RAi 包",
+  "raiPackSidebarHint": "替換模型、動作、聲音與周圍物件",
+  "raiPackIntro": "作用於 3D 顯示的 RAi(2D 的 RAi 不變)。包是含有 rai-pack.json 的 zip(.raipack)。",
+  "raiPackDefault": "預設 RAi",
+  "raiPackImport": "從檔案匯入",
+  "raiPackDelete": "刪除",
+  "raiPackPickerLabel": "RAi 包",
+  "raiPackImported": "已匯入「{name}」",
+  "raiPackSound": "播放包的聲音",
+  "raiPackSoundHint": "在回覆、移動等時播放包設定的聲音",
+  "raiPackErrorTooLarge": "太大(zip 最多 64MB、解壓後 128MB、256 個檔案)",
+  "raiPackErrorNotZip": "無法作為 zip 讀取",
+  "raiPackErrorNoManifest": "缺少 rai-pack.json",
+  "raiPackErrorFormat": "此版本的應用無法讀取該格式(format: {format})",
+  "raiPackErrorManifest": "rai-pack.json 格式有誤: {detail}",
+  "raiPackErrorMissing": "缺少引用的檔案: {path}",
+  "raiPackErrorBadFile": "不支援的檔案(模型須為 .glb,聲音為 mp3 / m4a / aac / wav / ogg): {path}"
 }
