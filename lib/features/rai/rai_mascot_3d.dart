@@ -15,6 +15,7 @@ import '../../platform/web_gl_bindings.dart';
 import 'rai_diagnostics.dart';
 import 'rai_face.dart';
 import 'rai_motion.dart';
+import 'rai_pack.dart';
 import 'rai_space.dart';
 
 /// RAi の 3D 描画 (D-191): three_js(flutter_angle)で `assets/models/rai.glb` を透過背景に描き、
@@ -561,6 +562,21 @@ class _RaiMascot3dState extends ConsumerState<RaiMascot3d> {
     }
   }
 
+  /// いま組み立てているパック (D-916)。null = いつもの RAi。
+  RaiPack? _pack;
+  bool _packLoaded = false;
+
+  /// 明かり(パックで強さを変える)。
+  final _lights = <three.Light>[];
+
+  /// パックのまわりの物 (D-916): RAi の位置に付いて回る台([RaiPackAttach.stage])と、空間の決まった位置の物。
+  three.Group? _stage;
+  final _worldObjects = <three.Object3D>[];
+  final _objectMixers = <three.AnimationMixer>[];
+
+  /// 組み立て直しの順番(途中で別のパックに変わったら古い組み立てを捨てる)。
+  int _loadSeq = 0;
+
   Future<void> _setup() async {
     // 見張りで諦めたあとに準備が追いついたときは何もしない (D-516)。
     if (!mounted || _failed) return;
@@ -569,8 +585,9 @@ class _RaiMascot3dState extends ConsumerState<RaiMascot3d> {
       _three.scene = three.Scene();
       final proj = widget.projector;
       _three.camera = three.PerspectiveCamera(proj?.fovDeg ?? 28, _three.width / _three.height, 0.05, 200);
-      // 金属部分(腕 / コマ)が暗く沈まないよう、環境光を強めに + キー / フィル / リム。
-      _three.scene.add(three.AmbientLight(0xffffff, 1.4));
+      // 金属部分(腕 / コマ)が暗く沈まないよう、環境光を強めに + キー / フィル / リム。強さはパックで変えられる (D-916)。
+      final ambient = three.AmbientLight(0xffffff, 1.4);
+      _three.scene.add(ambient);
       final key = three.DirectionalLight(0xffffff, 1.8);
       key.position.setValues(1.5, 3, 4);
       _three.scene.add(key);
@@ -580,66 +597,18 @@ class _RaiMascot3dState extends ConsumerState<RaiMascot3d> {
       final rim = three.DirectionalLight(0xffffff, 1.0);
       rim.position.setValues(0, 2, -3);
       _three.scene.add(rim);
+      _lights.addAll([ambient, key, fill, rim]);
       _stages.mark('scene / camera done');
-      // glb は rootBundle からバイト列で読み、three_js の GLTFLoader に渡す (D-520: 読み込みと組み立てを別の段階として記録する)。
-      final bytes = await raiStage(_stages, 'glb bytes', () async => (await rootBundle.load(widget.asset)).buffer.asUint8List(), timeout: raiMascot3dGlbTimeout, detail: (b) => '${b.length} bytes');
-      final gltf = await raiStage(_stages, 'glb parse', () => three.GLTFLoader().fromBytes(bytes), timeout: raiMascot3dGlbTimeout, detail: (g) => g == null ? 'null' : '${g.animations?.length ?? 0} clips');
+      // パック (D-916): 読めなければいつもの RAi。
+      RaiPack? pack;
+      try {
+        pack = await ref.read(raiActivePackProvider.future).timeout(const Duration(seconds: 5));
+      } catch (e) {
+        _stages.mark('pack failed', '$e');
+      }
       if (!mounted || _failed) return;
-      if (gltf == null) throw StateError('glb を読めません'); // l10n-ignore
-      final model = gltf.scene;
-      // 環境マップ無しの metalness=1 は真っ黒に見えるので、金属材質は少し下げて粗さを上げる。
-      model.traverse((o) {
-        if (o is three.Mesh) {
-          final m = o.material;
-          if (m != null) _materials.add(m);
-          if (m is three.MeshStandardMaterial) {
-            if (m.metalness > 0.4) m.metalness = 0.4;
-            if (m.roughness < 0.45) m.roughness = 0.45;
-            // 頭の前面 (D-211): 表情のテクスチャを貼る相手。
-            if (o.name == 'Screen' || m.name == 'Screen') {
-              _screen = m;
-              _remapScreenUv(o);
-            }
-          }
-        }
-      });
-      // 表情シート (D-211): 読めなければ表情は変えない(黒い面のまま)。Android は準備を待たせない (D-520: 画像の切り出し
-      // (toImage / toByteData)が止まる端末でも 3D を出す)。iOS / macOS は今までどおり待つ(待ち時間付き)。
-      if (_readyOnFirstFrame) {
-        unawaited(_loadFaceSheet());
-      } else {
-        await _loadFaceSheet();
-      }
-      // 高さ 1 に正規化して足元を原点へ(モデルの寸法に依らずカメラに収める)。
-      final box = three.BoundingBox().setFromObject(model);
-      final h = (box.max.y - box.min.y).abs();
-      final s = h == 0 ? 1.0 : 1.0 / h;
-      model.scale.setValues(s, s, s);
-      // 中心が原点に来るように(空間モードでは中心 = world、待機モードでは足元基準でカメラに収める)。
-      final cy = proj == null ? 0.0 : 0.5;
-      model.position.setValues(-(box.min.x + box.max.x) / 2 * s, -box.min.y * s - cy, -(box.min.z + box.max.z) / 2 * s);
-      final root = three.Group()..add(model);
-      _root = root;
-      _three.scene.add(root);
-      // いまの見え方を材質へ (D-216)。
-      _shownOpacity = _ctrl.opacity;
-      _applyOpacity(_ctrl.opacity);
-      if (proj == null) {
-        _three.camera.position.setValues(0, 0.6, 3.2);
-        _three.camera.lookAt(three.Vector3(0, 0.5, 0));
-      } else {
-        _three.camera.position.setValues(0, 0, 0);
-        _three.camera.lookAt(three.Vector3(0, 0, -1));
-        final w = _ctrl.world;
-        root.position.setValues(w.x, w.y, w.z);
-      }
-      final mixer = three.AnimationMixer(model);
-      for (final c in (gltf.animations ?? const []).cast<three.AnimationClip>()) {
-        final a = mixer.clipAction(c);
-        if (a != null) _actions[c.name] = a;
-      }
-      _mixer = mixer;
-      _stages.mark('model / mixer done', '${_actions.length} actions');
+      await _loadModel(pack, first: true);
+      if (!mounted || _failed) return;
       _three.addAnimationEvent((dt) {
         // three_js は event が例外を投げると描画ループが止まる(`_updating` が戻らない、D-201)。
         // ミキサーが壊れても位置だけは動かし続ける。
@@ -648,6 +617,14 @@ class _RaiMascot3dState extends ConsumerState<RaiMascot3d> {
         } catch (e) {
           debugPrint('RAi 3D: animation mixer failed, disabling clips: $e');
           _mixer = null;
+        }
+        try {
+          for (final m in _objectMixers) {
+            m.update(dt);
+          }
+        } catch (e) {
+          debugPrint('RAi 3D: pack object mixer failed: $e');
+          _objectMixers.clear();
         }
         try {
           final r = _root;
@@ -659,6 +636,7 @@ class _RaiMascot3dState extends ConsumerState<RaiMascot3d> {
           if (proj != null) {
             final w = _ctrl.world;
             r.position.setValues(w.x, w.y, w.z);
+            _stage?.position.setValues(w.x, w.y, w.z);
           }
         } catch (e) {
           debugPrint('RAi 3D: frame update failed: $e');
@@ -671,12 +649,206 @@ class _RaiMascot3dState extends ConsumerState<RaiMascot3d> {
           _updateRendering();
         }
       });
-      _sync();
       _stages.mark('setup done');
     } catch (e) {
       debugPrint('RAi 3D: $e');
       if (mounted) _fail('setup: $e (${_stages.summary})');
     }
+  }
+
+  /// glb を読む: パックのファイル、無ければアプリの RAi。
+  Future<Uint8List> _modelBytes(RaiPack? pack) async {
+    final path = pack?.model;
+    if (pack != null && path != null) {
+      final b = await ref.read(raiPackStoreProvider).read(pack.id, path);
+      if (b != null) return b;
+      _stages.mark('pack model missing', path);
+    }
+    return (await rootBundle.load(widget.asset)).buffer.asUint8List();
+  }
+
+  /// モデル(とパックの物)を組み立てる。パックが変わったら、前の物を外して組み立て直す (D-916)。
+  /// 最初の組み立て([first])の失敗は 3D を諦める理由、組み立て直しの失敗はいつもの RAi に戻す。
+  Future<void> _loadModel(RaiPack? pack, {bool first = false}) async {
+    final seq = ++_loadSeq;
+    final proj = widget.projector;
+    try {
+      // glb は rootBundle / パックの置き場からバイト列で読み、three_js の GLTFLoader に渡す (D-520: 読み込みと組み立てを別の段階として記録する)。
+      final bytes = await raiStage(_stages, 'glb bytes', () => _modelBytes(pack), timeout: raiMascot3dGlbTimeout, detail: (b) => '${b.length} bytes');
+      final gltf = await raiStage(_stages, 'glb parse', () => three.GLTFLoader().fromBytes(bytes), timeout: raiMascot3dGlbTimeout, detail: (g) => g == null ? 'null' : '${g.animations?.length ?? 0} clips');
+      if (!mounted || _failed || seq != _loadSeq) return;
+      if (gltf == null) throw StateError('glb を読めません'); // l10n-ignore
+      _unloadModel();
+      _pack = pack;
+      _packLoaded = true;
+      final li = pack?.lights ?? const RaiPackLights();
+      for (final (i, v) in [li.ambient, li.key, li.fill, li.rim].indexed) {
+        if (i < _lights.length) _lights[i].intensity = v;
+      }
+      final screenName = pack == null ? 'Screen' : pack.screen;
+      final model = gltf.scene;
+      final materials = <three.Material>[];
+      // 環境マップ無しの metalness=1 は真っ黒に見えるので、金属材質は少し下げて粗さを上げる(パックが止めたら、そのまま)。
+      model.traverse((o) {
+        if (o is three.Mesh) {
+          final m = o.material;
+          if (m != null) materials.add(m);
+          if (m is three.MeshStandardMaterial) {
+            if (pack?.keepMaterials != true) {
+              if (m.metalness > 0.4) m.metalness = 0.4;
+              if (m.roughness < 0.45) m.roughness = 0.45;
+            }
+            // 頭の前面 (D-211): 表情のテクスチャを貼る相手。
+            if (screenName != null && (o.name == screenName || m.name == screenName)) {
+              _screen = m;
+              _remapScreenUv(o);
+            }
+          }
+        }
+      });
+      _materials.addAll(materials);
+      // 表情シート (D-211): 読めなければ表情は変えない(黒い面のまま)。Android は準備を待たせない (D-520: 画像の切り出し
+      // (toImage / toByteData)が止まる端末でも 3D を出す)。iOS / macOS は今までどおり待つ(待ち時間付き)。
+      if (_sheet != null) {
+        if (_sheet!.frames.isNotEmpty && _screen != null) {
+          _screen!.color.setRGB(1, 1, 1);
+          _screen!.needsUpdate = true;
+        }
+        _shownFace = null;
+        unawaited(_applyFace(_ctrl.face));
+      } else if (_readyOnFirstFrame || !first) {
+        unawaited(_loadFaceSheet());
+      } else {
+        await _loadFaceSheet();
+      }
+      // 高さ 1 に正規化して足元を原点へ(モデルの寸法に依らずカメラに収める)。パックの大きさ / ずれ / 向きを掛ける (D-916)。
+      final box = three.BoundingBox().setFromObject(model);
+      final h = (box.max.y - box.min.y).abs();
+      final s = (pack?.normalize == false || h == 0 ? 1.0 : 1.0 / h) * (pack?.scale ?? 1);
+      model.scale.setValues(s, s, s);
+      // 中心が原点に来るように(空間モードでは中心 = world、待機モードでは足元基準でカメラに収める)。
+      final cy = proj == null ? 0.0 : 0.5;
+      final off = pack?.offset ?? const [0.0, 0.0, 0.0];
+      model.position.setValues(-(box.min.x + box.max.x) / 2 * s + off[0], -box.min.y * s - cy + off[1], -(box.min.z + box.max.z) / 2 * s + off[2]);
+      if (pack != null && pack.yawDeg != 0) model.rotation.y += pack.yawDeg * math.pi / 180;
+      final root = three.Group()..add(model);
+      _root = root;
+      _three.scene.add(root);
+      final stage = three.Group();
+      _stage = stage;
+      _three.scene.add(stage);
+      if (proj == null) {
+        final cam = pack?.camera ?? const RaiPackCamera();
+        if (_three.camera is three.PerspectiveCamera) {
+          (_three.camera as three.PerspectiveCamera)
+            ..fov = cam.fov
+            ..updateProjectionMatrix();
+        }
+        _three.camera.position.setValues(cam.position[0], cam.position[1], cam.position[2]);
+        _three.camera.lookAt(three.Vector3(cam.target[0], cam.target[1], cam.target[2]));
+      } else {
+        _three.camera.position.setValues(0, 0, 0);
+        _three.camera.lookAt(three.Vector3(0, 0, -1));
+        final w = _ctrl.world;
+        root.position.setValues(w.x, w.y, w.z);
+        stage.position.setValues(w.x, w.y, w.z);
+      }
+      final mixer = three.AnimationMixer(model);
+      for (final c in (gltf.animations ?? const []).cast<three.AnimationClip>()) {
+        final a = mixer.clipAction(c);
+        if (a != null) _actions[c.name] = a;
+      }
+      _mixer = mixer;
+      if (pack != null) await _loadObjects(pack, seq, root: root, stage: stage);
+      // いまの見え方を材質へ (D-216)。
+      _shownOpacity = _ctrl.opacity;
+      _applyOpacity(_ctrl.opacity);
+      _stages.mark('model / mixer done', '${_actions.length} actions${pack == null ? '' : ' pack=${pack.id}'}');
+      _sync();
+    } catch (e) {
+      if (first || pack == null) rethrow;
+      // パックの組み立て直しに失敗したら、いつもの RAi に戻す。
+      _stages.mark('pack load failed', '$e');
+      if (mounted && seq == _loadSeq) await _loadModel(null);
+    }
+  }
+
+  /// パックのまわりの 3D の物を置く (D-916)。読めない物は飛ばす。
+  Future<void> _loadObjects(RaiPack pack, int seq, {required three.Group root, required three.Group stage}) async {
+    final store = ref.read(raiPackStoreProvider);
+    for (final o in pack.objects) {
+      final path = o.model;
+      if (path == null) continue;
+      try {
+        final bytes = await store.read(pack.id, path);
+        if (bytes == null) continue;
+        final gltf = await three.GLTFLoader().fromBytes(bytes).timeout(raiMascot3dGlbTimeout);
+        if (!mounted || seq != _loadSeq || gltf == null) return;
+        final obj = gltf.scene;
+        if (o.size case final size?) {
+          final box = three.BoundingBox().setFromObject(obj);
+          final h = (box.max.y - box.min.y).abs();
+          if (h > 0) obj.scale.setValues(size / h, size / h, size / h);
+        }
+        obj.position.setValues(o.position[0], o.position[1], o.position[2]);
+        const d = math.pi / 180;
+        obj.rotation.set(o.rotation[0] * d, o.rotation[1] * d, o.rotation[2] * d);
+        obj.traverse((x) {
+          if (x is three.Mesh && x.material != null) _materials.add(x.material!);
+        });
+        final clips = (gltf.animations ?? const []).cast<three.AnimationClip>();
+        final clip = o.clip == null ? clips.firstOrNull : clips.where((c) => c.name == o.clip).firstOrNull;
+        if (clip != null) {
+          final m = three.AnimationMixer(obj);
+          m.clipAction(clip)
+            ?..setLoop(three.LoopRepeat, double.infinity)
+            ..play();
+          _objectMixers.add(m);
+        }
+        switch (o.attach) {
+          case RaiPackAttach.body:
+            root.add(obj);
+          case RaiPackAttach.world when widget.isScene:
+            _three.scene.add(obj);
+            _worldObjects.add(obj);
+          case _:
+            stage.add(obj);
+        }
+      } catch (e) {
+        _stages.mark('pack object failed', '$path: $e');
+      }
+    }
+  }
+
+  /// 組み立てた物を外す(パックの組み立て直しの前)。
+  void _unloadModel() {
+    try {
+      if (_root != null) _three.scene.remove(_root!);
+      if (_stage != null) _three.scene.remove(_stage!);
+      for (final o in _worldObjects) {
+        _three.scene.remove(o);
+      }
+    } catch (e) {
+      debugPrint('RAi 3D: unload failed: $e');
+    }
+    _root = null;
+    _stage = null;
+    _worldObjects.clear();
+    _objectMixers.clear();
+    _materials.clear();
+    _actions.clear();
+    _mixer = null;
+    _current = null;
+    _currentName = null;
+    _screen = null;
+    _faceTextures.clear();
+    _shownFace = null;
+  }
+
+  /// 選んだパックが変わったら組み立て直す (D-916)。
+  void _onPack(RaiPack? pack) {
+    if (!_packLoaded || _failed || pack?.id == _pack?.id) return;
+    unawaited(_loadModel(pack));
   }
 
   /// コントローラーの状態 → クリップの切り替え(クロスフェード)。
@@ -716,7 +888,8 @@ class _RaiMascot3dState extends ConsumerState<RaiMascot3d> {
     // 1 回だけのクリップ (D-218): 再生して、長さぶん経ったら待機へ戻す。
     if (_ctrl.oneShotSeq != _shownOneShot) {
       _shownOneShot = _ctrl.oneShotSeq;
-      final once = _ctrl.oneShot == null ? null : _actions[_ctrl.oneShot!];
+      final onceName = _ctrl.oneShot == null ? null : raiResolveClip(_ctrl.oneShot!, _actions.keys.toSet(), _pack?.clips ?? const {});
+      final once = onceName == null ? null : _actions[onceName];
       if (once != null) {
         try {
           _playClip(once, loop: false);
@@ -736,7 +909,9 @@ class _RaiMascot3dState extends ConsumerState<RaiMascot3d> {
     if (_currentName != null && _currentName!.startsWith('once:')) return; // 再生中は切り替えない
     final name = _ctrl.clip;
     if (name == _currentName) return;
-    final next = _actions[name] ?? _actions[_ctrl.plan?.idleClip ?? 'idle'] ?? _actions['idle'];
+    // パックのクリップの割り当て (D-916)。無い動きは近い動き → idle。
+    final resolved = raiResolveClip(name, _actions.keys.toSet(), _pack?.clips ?? const {}) ?? raiResolveClip(_ctrl.plan?.idleClip ?? 'idle', _actions.keys.toSet(), _pack?.clips ?? const {});
+    final next = resolved == null ? null : _actions[resolved];
     if (next == null) return;
     try {
       _playClip(next);
@@ -827,6 +1002,9 @@ class _RaiMascot3dState extends ConsumerState<RaiMascot3d> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(raiActivePackProvider, (_, next) {
+      if (next.hasValue) _onPack(next.value);
+    });
     if (_failed) return const SizedBox.shrink();
     try {
       return _build3d(context);

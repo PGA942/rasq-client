@@ -14125,6 +14125,68 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiModelsChatgptPending => '아직 사용할 수 없습니다(제공처에 신청하기 전입니다)';
 
   @override
+  String get raiPackTitle => '3D RAi 팩';
+
+  @override
+  String get raiPackSidebarHint => '모델·동작·소리·주변 오브젝트 교체';
+
+  @override
+  String get raiPackIntro =>
+      '3D로 표시되는 RAi에 적용됩니다(2D RAi는 바뀌지 않음). 팩은 rai-pack.json이 든 zip(.raipack)입니다.';
+
+  @override
+  String get raiPackDefault => '기본 RAi';
+
+  @override
+  String get raiPackImport => '파일에서 가져오기';
+
+  @override
+  String get raiPackDelete => '삭제';
+
+  @override
+  String get raiPackPickerLabel => 'RAi 팩';
+
+  @override
+  String raiPackImported(String name) {
+    return '\"$name\"을(를) 가져왔습니다';
+  }
+
+  @override
+  String get raiPackSound => '팩 소리 재생';
+
+  @override
+  String get raiPackSoundHint => '답변·이동 등에 팩이 정한 소리를 재생합니다';
+
+  @override
+  String get raiPackErrorTooLarge => '너무 큽니다(zip 64MB·압축 해제 128MB·256개 파일까지)';
+
+  @override
+  String get raiPackErrorNotZip => 'zip으로 읽을 수 없습니다';
+
+  @override
+  String get raiPackErrorNoManifest => 'rai-pack.json이 없습니다';
+
+  @override
+  String raiPackErrorFormat(String format) {
+    return '이 버전의 앱이 읽을 수 없는 형식입니다(format: $format)';
+  }
+
+  @override
+  String raiPackErrorManifest(String detail) {
+    return 'rai-pack.json 형식이 잘못되었습니다: $detail';
+  }
+
+  @override
+  String raiPackErrorMissing(String path) {
+    return '지정한 파일이 없습니다: $path';
+  }
+
+  @override
+  String raiPackErrorBadFile(String path) {
+    return '사용할 수 없는 파일입니다(모델은 .glb, 소리는 mp3 / m4a / aac / wav / ogg): $path';
+  }
+
+  @override
   String get raiCandidatesSemantics => '안내 후보 (길게 눌러 자세히)';
 
   @override

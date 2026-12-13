@@ -14,6 +14,7 @@ import 'rai_llm.dart';
 import 'rai_mascot_3d.dart';
 import 'rai_overlay.dart';
 import 'rai_redirect.dart';
+import 'rai_pack_screen.dart';
 import 'rai_providers.dart';
 import 'rai_stats.dart';
 import 'rai_widgets.dart';
@@ -322,6 +323,17 @@ class RaiSidebar extends ConsumerWidget {
               onTap: () {
                 n.toggleSidebar(open: false);
                 GoRouter.of(context).push(Routes.raiAchievements);
+              },
+            ),
+            // 3D の RAi のパック (D-916): モデル・動き・音・まわりの物を差し替える。
+            RasqListTile(
+              key: const ValueKey('rai.sidebar.pack'),
+              title: context.l10n.raiPackTitle,
+              subtitle: context.l10n.raiPackSidebarHint,
+              leading: Icon(Icons.view_in_ar_outlined, size: 20, color: scheme.onSurfaceVariant),
+              onTap: () {
+                n.toggleSidebar(open: false);
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RaiPackScreen()));
               },
             ),
             // 診断 (D-516、開発者モードだけ): 3D / 端末内モデルの状態と、記録された失敗。

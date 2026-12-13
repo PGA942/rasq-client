@@ -14077,6 +14077,68 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raiModelsChatgptPending => 'まだ使えません(提供元への申請の前です)';
 
   @override
+  String get raiPackTitle => '3D の RAi のパック';
+
+  @override
+  String get raiPackSidebarHint => 'モデル・動き・音・まわりの物を差し替える';
+
+  @override
+  String get raiPackIntro =>
+      '3D で出ている RAi に効きます(2D の RAi は変わりません)。パックは rai-pack.json を入れた zip(.raipack)です。';
+
+  @override
+  String get raiPackDefault => 'いつもの RAi';
+
+  @override
+  String get raiPackImport => 'ファイルから読み込む';
+
+  @override
+  String get raiPackDelete => '消す';
+
+  @override
+  String get raiPackPickerLabel => 'RAi のパック';
+
+  @override
+  String raiPackImported(String name) {
+    return '「$name」を読み込みました';
+  }
+
+  @override
+  String get raiPackSound => 'パックの音を鳴らす';
+
+  @override
+  String get raiPackSoundHint => '返事や移動のときにパックが決めた音を鳴らします';
+
+  @override
+  String get raiPackErrorTooLarge => '大きすぎます(zip 64MB・展開後 128MB・256 ファイルまで)';
+
+  @override
+  String get raiPackErrorNotZip => 'zip として読めません';
+
+  @override
+  String get raiPackErrorNoManifest => 'rai-pack.json がありません';
+
+  @override
+  String raiPackErrorFormat(String format) {
+    return 'この版のアプリが読めない形式です(format: $format)';
+  }
+
+  @override
+  String raiPackErrorManifest(String detail) {
+    return 'rai-pack.json の書き方が違います: $detail';
+  }
+
+  @override
+  String raiPackErrorMissing(String path) {
+    return '書いてあるファイルがありません: $path';
+  }
+
+  @override
+  String raiPackErrorBadFile(String path) {
+    return '使えないファイルです(モデルは .glb、音は mp3 / m4a / aac / wav / ogg): $path';
+  }
+
+  @override
   String get raiCandidatesSemantics => '案内の候補(長押しで詳しく)';
 
   @override

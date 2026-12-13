@@ -4162,6 +4162,23 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'raiNext': [],
     'raiNoReply': [],
     'raiNoReplyParen': [],
+    'raiPackDefault': [],
+    'raiPackDelete': [],
+    'raiPackErrorBadFile': ['path'],
+    'raiPackErrorFormat': ['format'],
+    'raiPackErrorManifest': ['detail'],
+    'raiPackErrorMissing': ['path'],
+    'raiPackErrorNoManifest': [],
+    'raiPackErrorNotZip': [],
+    'raiPackErrorTooLarge': [],
+    'raiPackImport': [],
+    'raiPackImported': ['name'],
+    'raiPackIntro': [],
+    'raiPackPickerLabel': [],
+    'raiPackSidebarHint': [],
+    'raiPackSound': [],
+    'raiPackSoundHint': [],
+    'raiPackTitle': [],
     'raiProposalFunction': ['function'],
     'raiProposalHead': ['title', 'count'],
     'raiProposalInputs': ['inputs'],
@@ -19433,6 +19450,57 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get raiNoReplyParen => RasqLangOverride.text(localeName, domain, 'raiNoReplyParen') ?? base.raiNoReplyParen;
+
+  @override
+  String get raiPackDefault => RasqLangOverride.text(localeName, domain, 'raiPackDefault') ?? base.raiPackDefault;
+
+  @override
+  String get raiPackDelete => RasqLangOverride.text(localeName, domain, 'raiPackDelete') ?? base.raiPackDelete;
+
+  @override
+  String raiPackErrorBadFile(String path) => RasqLangOverride.text(localeName, domain, 'raiPackErrorBadFile', {'path': path}) ?? base.raiPackErrorBadFile(path);
+
+  @override
+  String raiPackErrorFormat(String format) => RasqLangOverride.text(localeName, domain, 'raiPackErrorFormat', {'format': format}) ?? base.raiPackErrorFormat(format);
+
+  @override
+  String raiPackErrorManifest(String detail) => RasqLangOverride.text(localeName, domain, 'raiPackErrorManifest', {'detail': detail}) ?? base.raiPackErrorManifest(detail);
+
+  @override
+  String raiPackErrorMissing(String path) => RasqLangOverride.text(localeName, domain, 'raiPackErrorMissing', {'path': path}) ?? base.raiPackErrorMissing(path);
+
+  @override
+  String get raiPackErrorNoManifest => RasqLangOverride.text(localeName, domain, 'raiPackErrorNoManifest') ?? base.raiPackErrorNoManifest;
+
+  @override
+  String get raiPackErrorNotZip => RasqLangOverride.text(localeName, domain, 'raiPackErrorNotZip') ?? base.raiPackErrorNotZip;
+
+  @override
+  String get raiPackErrorTooLarge => RasqLangOverride.text(localeName, domain, 'raiPackErrorTooLarge') ?? base.raiPackErrorTooLarge;
+
+  @override
+  String get raiPackImport => RasqLangOverride.text(localeName, domain, 'raiPackImport') ?? base.raiPackImport;
+
+  @override
+  String raiPackImported(String name) => RasqLangOverride.text(localeName, domain, 'raiPackImported', {'name': name}) ?? base.raiPackImported(name);
+
+  @override
+  String get raiPackIntro => RasqLangOverride.text(localeName, domain, 'raiPackIntro') ?? base.raiPackIntro;
+
+  @override
+  String get raiPackPickerLabel => RasqLangOverride.text(localeName, domain, 'raiPackPickerLabel') ?? base.raiPackPickerLabel;
+
+  @override
+  String get raiPackSidebarHint => RasqLangOverride.text(localeName, domain, 'raiPackSidebarHint') ?? base.raiPackSidebarHint;
+
+  @override
+  String get raiPackSound => RasqLangOverride.text(localeName, domain, 'raiPackSound') ?? base.raiPackSound;
+
+  @override
+  String get raiPackSoundHint => RasqLangOverride.text(localeName, domain, 'raiPackSoundHint') ?? base.raiPackSoundHint;
+
+  @override
+  String get raiPackTitle => RasqLangOverride.text(localeName, domain, 'raiPackTitle') ?? base.raiPackTitle;
 
   @override
   String raiProposalFunction(String function) => RasqLangOverride.text(localeName, domain, 'raiProposalFunction', {'function': function}) ?? base.raiProposalFunction(function);

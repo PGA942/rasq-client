@@ -21,6 +21,8 @@ import 'rai_llm.dart';
 import 'rai_models_fow.dart';
 import 'rai_mascot_3d.dart';
 import 'rai_motion.dart';
+import 'rai_pack.dart';
+import 'rai_pack_rrl.dart';
 import 'rai_space.dart';
 import 'rai_providers.dart';
 import 'rai_widgets.dart';
@@ -303,7 +305,16 @@ class _RaiMascotLayerState extends ConsumerState<RaiMascotLayer> with SingleTick
     final ids = {for (final e in m.entries) if (e.fow != null) e.id};
     final appeared = ids.difference(_fowIds).isNotEmpty;
     _fowIds = ids;
-    if (appeared && ref.read(raiProvider).open) _playFowAppear();
+    if (appeared && ref.read(raiProvider).open) {
+      _playFowAppear();
+      _fire(RaiPackEvent.appear);
+    }
+  }
+
+  /// パックの出来事 (D-916)。3D の RAi のときだけ(パックは 3D の RAi に掛ける)。
+  void _fire(RaiPackEvent e) {
+    if (!mounted || !_threeMode) return;
+    unawaited(fireRaiPackEvent(ref.read, e, playOnce: _ctrl3d.playOnce, setFace: (f) => _ctrl3d.face = f, random: _faceRandom));
   }
 
   void _playFowAppear() {
@@ -361,6 +372,7 @@ class _RaiMascotLayerState extends ConsumerState<RaiMascotLayer> with SingleTick
       if (st == AnimationStatus.completed && _path != null && mounted) {
         _pos = _path!.to;
         _ctrl3d.finish();
+        _fire(RaiPackEvent.arrive);
         _onFrame();
       }
     });
@@ -416,6 +428,7 @@ class _RaiMascotLayerState extends ConsumerState<RaiMascotLayer> with SingleTick
     _yawArmFrom = _ctrl3d.arm;
     _face = raiRestYawFor(_ctrl3d.arm);
     _ctrl3d.start(plan);
+    _fire(RaiPackEvent.moveStart);
     _anim.duration = raiMoveDuration(distance: (dest - from).distance, columnWidth: math.min(screen.width, raiPanelWidth(context)), long: plan.long);
     _anim.forward(from: 0);
   }
@@ -467,7 +480,8 @@ class _RaiMascotLayerState extends ConsumerState<RaiMascotLayer> with SingleTick
   void _syncBusy(bool busy) {
     if (busy == _pausedByBusy) return;
     _pausedByBusy = busy;
-    _ctrl3d.paused = busy;
+    // パックが止めないと決めたら、考えているあいだも動く (D-916)。
+    _ctrl3d.paused = busy && (ref.read(raiActivePackProvider).value?.pauseWhileThinking ?? true);
     if (busy) {
       if (_anim.isAnimating) _anim.stop();
     } else if (_path != null && _anim.value < 1 && !_anim.isAnimating) {
@@ -497,10 +511,33 @@ class _RaiMascotLayerState extends ConsumerState<RaiMascotLayer> with SingleTick
     // 木の形を変えると three_js が作り直され(テクスチャの再生成、破棄時の EGL 例外)、Stack の外に
     // Positioned を返すと ParentDataWidget の誤用になる(実機のログ)。
     final scene = three && !hidden ? Positioned.fill(key: const ValueKey('rai.scene'), child: IgnorePointer(child: RaiMascot3d.scene(controller: _ctrl3d, projector: proj, outline: outline))) : null;
-    Widget layer(List<Widget> children) => SizedBox(width: screen.width, height: screen.height, child: Stack(children: [?scene, ...children]));
+    // パックの RRL の物 (D-916): 画面の RAi のまわりに、後ろ / 前に描く。
+    final pack = three && !hidden ? ref.watch(raiActivePackProvider).value : null;
+    final rrl = [for (final o in pack?.objects ?? const <RaiPackObject>[]) if (o.rrl != null) o];
+    Widget rrlLayer(bool behind) => Positioned.fill(
+          key: ValueKey('rai.pack.rrl.${behind ? 'behind' : 'front'}'),
+          child: IgnorePointer(child: RaiPackRrlLayer(packId: pack!.id, objects: [for (final o in rrl) if (o.behind == behind) o], controller: _ctrl3d)),
+        );
+    Widget layer(List<Widget> children) => SizedBox(
+          width: screen.width,
+          height: screen.height,
+          child: Stack(children: [
+            if (rrl.any((o) => o.behind)) rrlLayer(true),
+            ?scene,
+            if (rrl.any((o) => !o.behind)) rrlLayer(false),
+            ...children,
+          ]),
+        );
     // 行程が進んだら表情を目に戻す (D-211)。アシスタントの返事が出たらランダムな表情 (D-215)。
     if (s.stepIndex != _lastStep || s.bubble != _lastBubble || s.busy != _lastBusy) {
       final answered = s.mode == RaiMode.assistant && !s.busy && s.bubble != null && s.bubble != '…' && (s.bubble != _lastBubble || _lastBusy);
+      // パックの出来事 (D-916)。表情を決める処理のあと(パックの表情が勝つ)に、次のフレームで。
+      final events = [
+        if (_lastBubble == null && s.bubble != null) RaiPackEvent.open,
+        if (s.busy && !_lastBusy) RaiPackEvent.thinking,
+        if (answered) RaiPackEvent.answer,
+      ];
+      if (events.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => events.forEach(_fire));
       _lastStep = s.stepIndex;
       _lastBubble = s.bubble;
       _lastBusy = s.busy;
@@ -551,7 +588,8 @@ class _RaiMascotLayerState extends ConsumerState<RaiMascotLayer> with SingleTick
       final hasTile = !streaming && latest != null && s.bubble != null && (latest.proposal != null || latest.choices.isNotEmpty || latest.links.isNotEmpty);
       final arm = hasTile ? RaiArm.right : RaiArm.none;
       if (_ctrl3d.plan != null || _ctrl3d.arm != arm) _ctrl3d.idle(arm);
-      if (s.error && !_lastError && _faceRandom.nextInt(100) < 5) _ctrl3d.playOnce('accident');
+      // 失敗の返事: パックの動き(無ければ 5% で accident、D-916)。
+      if (s.error && !_lastError) _fire(RaiPackEvent.error);
       _lastError = s.error;
       _pos = null;
       _lastTarget = s.target;

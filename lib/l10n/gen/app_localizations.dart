@@ -23588,6 +23588,108 @@ abstract class AppLocalizations {
   /// **'まだ使えません(提供元への申請の前です)'**
   String get raiModelsChatgptPending;
 
+  /// D-916 パックの画面の題
+  ///
+  /// In ja, this message translates to:
+  /// **'3D の RAi のパック'**
+  String get raiPackTitle;
+
+  /// D-916 サイドバーの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'モデル・動き・音・まわりの物を差し替える'**
+  String get raiPackSidebarHint;
+
+  /// D-916 説明
+  ///
+  /// In ja, this message translates to:
+  /// **'3D で出ている RAi に効きます(2D の RAi は変わりません)。パックは rai-pack.json を入れた zip(.raipack)です。'**
+  String get raiPackIntro;
+
+  /// D-916 パックなし
+  ///
+  /// In ja, this message translates to:
+  /// **'いつもの RAi'**
+  String get raiPackDefault;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルから読み込む'**
+  String get raiPackImport;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'消す'**
+  String get raiPackDelete;
+
+  /// D-916 ファイル選択の種類名
+  ///
+  /// In ja, this message translates to:
+  /// **'RAi のパック'**
+  String get raiPackPickerLabel;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を読み込みました'**
+  String raiPackImported(String name);
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'パックの音を鳴らす'**
+  String get raiPackSound;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'返事や移動のときにパックが決めた音を鳴らします'**
+  String get raiPackSoundHint;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'大きすぎます(zip 64MB・展開後 128MB・256 ファイルまで)'**
+  String get raiPackErrorTooLarge;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'zip として読めません'**
+  String get raiPackErrorNotZip;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'rai-pack.json がありません'**
+  String get raiPackErrorNoManifest;
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'この版のアプリが読めない形式です(format: {format})'**
+  String raiPackErrorFormat(String format);
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'rai-pack.json の書き方が違います: {detail}'**
+  String raiPackErrorManifest(String detail);
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'書いてあるファイルがありません: {path}'**
+  String raiPackErrorMissing(String path);
+
+  /// D-916
+  ///
+  /// In ja, this message translates to:
+  /// **'使えないファイルです(モデルは .glb、音は mp3 / m4a / aac / wav / ogg): {path}'**
+  String raiPackErrorBadFile(String path);
+
   /// RAi の入力欄の下の候補の列の読み上げ
   ///
   /// In ja, this message translates to:
