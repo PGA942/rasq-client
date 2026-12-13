@@ -1,3 +1,4 @@
+import 'seen_on_screen.dart';
 import 'package:flutter/material.dart' hide Page;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -101,16 +102,26 @@ AsyncValue<List<NotificationItem>> watchNotifNode(WidgetRef ref, TlSourceCompone
   return AsyncData(mergeNotifications(lists));
 }
 
+/// 通知のタイルが画面に出た (D-908)。[loaded] = 同じ並びに読み込んである通知(見たところを進めるのに使う)。
+typedef NotifSeenCallback = void Function(NotificationItem item, List<NotificationItem> loaded);
+
+/// 画面に出たら [onSeen] を呼ぶタイル (D-908)。
+Widget notifSeenTile(NotificationItem n, List<NotificationItem> loaded, NotifSeenCallback? onSeen, Widget child) =>
+    onSeen == null ? child : SeenOnScreen(key: ValueKey('notif.seen.${n.account.key}.${n.id}'), onSeen: () => onSeen(n, loaded), child: child);
+
 /// 通知のタブの中身: 構成の並びの順に、枠(セクション / RASQ の通知 / 開始通知の予定)と、本体の並び(通知ノードを 1 本に
 /// まとめたもの。最初の通知ノードの位置)。構成が保存されていなければ既定([defaultNotifConfig] = 前の画面と同じ中身)。
 class NotificationNodeView extends ConsumerWidget {
-  const NotificationNodeView({super.key, required this.scope, this.highlight, this.onPage, this.emptyTitle});
+  const NotificationNodeView({super.key, required this.scope, this.highlight, this.onPage, this.emptyTitle, this.onSeen});
   final String scope;
 
   /// 青く出す通知 (D-557)。
   final bool Function(NotificationItem)? highlight;
   final void Function(Page<NotificationItem>)? onPage;
   final String? emptyTitle;
+
+  /// タイルが画面に出た (D-908)。[NotificationItem] と、同じ並びに読み込んである通知。
+  final NotifSeenCallback? onSeen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -156,12 +167,12 @@ class NotificationNodeView extends ConsumerWidget {
     // 受け取ったアカウントが混ざるときだけ、タイルにアカウントの印を出す。
     final mixed = {for (final n in main) n.account.key}.length > 1;
     final alone = layout.main.isEmpty && blocks.length == 1;
-    Widget block(TlSourceComponent b) => _NotifBlock(node: b, algorithms: cfg.algorithms, highlight: highlight, onPage: onPage, alone: alone);
+    Widget block(TlSourceComponent b) => _NotifBlock(node: b, algorithms: cfg.algorithms, highlight: highlight, onPage: onPage, alone: alone, onSeen: onSeen);
     final entries = <Widget Function(BuildContext)>[
       if (announces) (_) => announcements(),
       for (final b in layout.before) (_) => block(b),
       if (layout.main.isNotEmpty && main.isEmpty) (_) => Padding(padding: const EdgeInsets.only(top: 120), child: RasqEmptyView(title: emptyTitle ?? l10n.notificationsEmpty)),
-      for (final n in main) (_) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [NotificationTile(item: n, unread: highlight?.call(n), showAccount: mixed), const Divider()]),
+      for (final n in main) (_) => notifSeenTile(n, main, onSeen, Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [NotificationTile(item: n, unread: highlight?.call(n), showAccount: mixed), const Divider()])),
       for (final b in layout.after) (_) => block(b),
     ];
     return RefreshIndicator(
@@ -187,8 +198,9 @@ class NotificationNodeView extends ConsumerWidget {
 
 /// 枠: セクション(見出し + 中のノードを件数まで)/ RASQ の通知 / 開始通知の予定。
 class _NotifBlock extends ConsumerWidget {
-  const _NotifBlock({required this.node, required this.algorithms, this.highlight, this.onPage, this.alone = false});
+  const _NotifBlock({required this.node, required this.algorithms, this.highlight, this.onPage, this.alone = false, this.onSeen});
   final TlSourceComponent node;
+  final NotifSeenCallback? onSeen;
   final List<TlAlgorithmComponent> algorithms;
   final bool Function(NotificationItem)? highlight;
   final void Function(Page<NotificationItem>)? onPage;
@@ -212,7 +224,7 @@ class _NotifBlock extends ConsumerWidget {
         else if (c.isNotif)
           ...switch (watchNotifNode(ref, c, onPage: onPage)) {
             AsyncValue(:final value?) => [
-                for (final n in applyNotifAlgorithms(value, algorithms).take(c.limit)) ...[NotificationTile(item: n, unread: highlight?.call(n), showAccount: c.account == notifAllAccounts), const Divider()],
+                for (final n in applyNotifAlgorithms(value, algorithms).take(c.limit)) ...[notifSeenTile(n, value, onSeen, NotificationTile(item: n, unread: highlight?.call(n), showAccount: c.account == notifAllAccounts)), const Divider()],
               ],
             AsyncValue(isLoading: true) => [const Padding(padding: EdgeInsets.all(RasqSpacing.md), child: RasqLoading())],
             _ => const <Widget>[],
