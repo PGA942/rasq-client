@@ -17,6 +17,7 @@ workspace:
   - packages/rrl_renderer
   - packages/plugin_runtime
   - packages/rasq_ml
+  - packages/rasq_frame_encoder
 
 dependencies:
   flutter:
@@ -64,6 +65,9 @@ dependencies:
     path: packages/rasq_design
   rasq_overlay:
     path: packages/rasq_overlay
+  # 描いたフレームをそのままハードウェアエンコーダーへ (D-918)。
+  rasq_frame_encoder:
+    path: packages/rasq_frame_encoder
   rasq_store:
     path: packages/rasq_store
   rasq_plugin_api:

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Size;
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
+import '../direct_encode.dart';
 import '../foreground_retry.dart';
 import 'plusedit_model.dart';
 import 'plusedit_render.dart';
@@ -167,6 +168,30 @@ Future<File> exportPlusEditFrames({
   bool Function()? cancelled,
   String? sequenceDir,
 }) async {
+  // 直接の道 (D-918) が途中で失敗したら、前の道(PNG の連番)で頭からやり直す。
+  Future<File> run(bool direct) => _exportPlusEditFrames(project: project, workDir: workDir, specOf: specOf, fps: fps, shaders: shaders, hooks: hooks, curves: curves, speedRendered: speedRendered, onProgress: onProgress, cancelled: cancelled, sequenceDir: sequenceDir, direct: direct);
+  try {
+    return await run(sequenceDir == null);
+  } on DirectEncodeFailure catch (e) {
+    plusEditLog('direct encode failed ($e), retry with PNG frames');
+    return run(false);
+  }
+}
+
+Future<File> _exportPlusEditFrames({
+  required PlusEditProject project,
+  required Directory workDir,
+  required PlusEditSpecOf specOf,
+  required int fps,
+  PlusEditShaders? shaders,
+  PlusEditPluginHooks? hooks,
+  required Map<String, List<double>> curves,
+  required Map<String, String> speedRendered,
+  void Function(double progress)? onProgress,
+  bool Function()? cancelled,
+  String? sequenceDir,
+  required bool direct,
+}) async {
   // [sequenceDir] (D-770): mp4 にせず、透明なコマを `f<番号>.png` でこのフォルダへ(何も見えないコマは書かない)。返すのは
   // そのフォルダの道(File の形)。
   if (plusEditLimitError(project) != null) throw StateError('PlusEdit: longer than ${plusEditMaxDuration.inMinutes} minutes');
@@ -296,9 +321,16 @@ Future<File> exportPlusEditFrames({
         }
       }
       plusEditLog('chunk ${chunks.length} thumbs done ${DateTime.now().difference(chunkStart).inMilliseconds}ms');
-      // 1 フレームずつ描いて PNG に。
+      // 1 フレームずつ描いて PNG に。直接の道 (D-918) では、描いた絵をそのままハードウェアエンコーダーへ。
       final files = <pve.StopMotionFrame>[];
       final paths = <String>[];
+      final chunkPath = '${dir.path}/chunk${chunks.length}.mp4';
+      DirectFrameSink? sink;
+      if (direct && sequenceDir == null) {
+        sink = await DirectFrameSink.open(chunkPath, out, rate.toDouble());
+        // 開けなければ、この書き出しの残りは PNG の連番で。
+        if (sink == null) direct = false;
+      }
       for (var i = 0; i < times.length; i++) {
         if (sequenceDir != null && !plusEditAnyVisible(project, times[i])) {
           for (final f in frames[i].values) {
@@ -307,6 +339,19 @@ Future<File> exportPlusEditFrames({
           continue;
         }
         final img = await renderPlusEditFrame(project: project, at: times[i], out: out, frames: frames[i], specOf: specOf, shaders: shaders, hooks: hooks, curves: curves, transparent: sequenceDir != null);
+        if (sink != null) {
+          for (final f in frames[i].values) {
+            f.dispose();
+          }
+          try {
+            await sink.add(img);
+          } on DirectEncodeFailure {
+            await sink.cancel();
+            rethrow;
+          }
+          onProgress?.call(0.05 + (base + chunkShare * (plan.isEmpty ? 0.0 : 0.5) + chunkShare * (plan.isEmpty ? 1.0 : 0.5) * (i + 1) / times.length).clamp(0.0, 1.0) * 0.85);
+          continue;
+        }
         final png = await img.toByteData(format: ui.ImageByteFormat.png);
         img.dispose();
         for (final f in frames[i].values) {
@@ -325,7 +370,18 @@ Future<File> exportPlusEditFrames({
       }
       plusEditLog('chunk ${chunks.length} frames done ${DateTime.now().difference(chunkStart).inMilliseconds}ms');
       if (sequenceDir != null) continue;
-      final chunk = '${dir.path}/chunk${chunks.length}.mp4';
+      final chunk = chunkPath;
+      if (sink != null) {
+        try {
+          await sink.finish();
+        } on DirectEncodeFailure {
+          await sink.cancel();
+          rethrow;
+        }
+        chunks.add(chunk);
+        plusEditLog('chunk ${chunks.length - 1} encoded directly ${DateTime.now().difference(chunkStart).inMilliseconds}ms');
+        continue;
+      }
       await runInForeground(() => pve.ProVideoEditor.instance.renderStopMotionToFile(chunk, pve.StopMotionRenderData(id: 'exedit-$stamp-${chunks.length}', frames: files, frameRate: rate.toDouble(), resolution: out)), log: plusEditLog);
       for (final path in paths) {
         try {
