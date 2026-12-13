@@ -3122,6 +3122,48 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get composeDraftFolderInbox => '받은 임시 저장';
+
+  @override
+  String composeDraftFolderFrom(String name) {
+    return '$name에서';
+  }
+
+  @override
+  String composeDraftFolderViaDevice(String name) {
+    return '$name에서 (이 기기의 폴더)';
+  }
+
+  @override
+  String get composeDraftFolderDiscard => '받지 않고 삭제';
+
+  @override
+  String get composeDraftFolderSend => '보내기';
+
+  @override
+  String composeDraftFolderSendTitle(int count) {
+    return '임시 저장 $count개 보내기';
+  }
+
+  @override
+  String get composeDraftFolderMediaOnly => '첨부 미디어만 보내기';
+
+  @override
+  String get composeDraftFolderDevice => '이 기기의 폴더';
+
+  @override
+  String get composeDraftFolderDeviceNote => '이 기기의 어느 계정에서든 받을 수 있습니다';
+
+  @override
+  String get composeDraftFolderNote =>
+      '이 기기에 있는 내 RASQ 계정으로만 보낼 수 있습니다. 서버로는 보내지 않습니다. 받으면 그 계정의 임시 저장에 추가됩니다(보낸 쪽의 임시 저장은 남습니다).';
+
+  @override
+  String composeDraftFolderSent(int count) {
+    return '$count개 보냈습니다';
+  }
+
+  @override
   String composeDropHint(int count) {
     return '놓으면 첨부합니다(앞으로 $count개)';
   }

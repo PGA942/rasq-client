@@ -5101,6 +5101,72 @@ abstract class AppLocalizations {
   /// **'この投稿先の添付は {max} 件までです'**
   String composeAttachmentLimit(int max);
 
+  /// 下書き FOW の、別のアカウント / この端末のフォルダーから届いたものの見出し (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'受け取った下書き'**
+  String get composeDraftFolderInbox;
+
+  /// 受け取った下書きの送り元 (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} から'**
+  String composeDraftFolderFrom(String name);
+
+  /// この端末のフォルダー経由で受け取った下書きの送り元 (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} から(この端末のフォルダー)'**
+  String composeDraftFolderViaDevice(String name);
+
+  /// 受け取った下書きの削除ボタンのツールチップ (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'受け取らずに消す'**
+  String get composeDraftFolderDiscard;
+
+  /// 下書き FOW の選択モードのフッター。選んだ下書きを別のアカウント / この端末のフォルダーへ (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'送る'**
+  String get composeDraftFolderSend;
+
+  /// 送り先を選ぶ FOW の見出し (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件の下書きを送る'**
+  String composeDraftFolderSendTitle(int count);
+
+  /// 送り先を選ぶ FOW のスイッチ (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'添付のメディアだけ送る'**
+  String get composeDraftFolderMediaOnly;
+
+  /// 送り先: この端末のどのアカウントからも受け取れるフォルダー (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のフォルダー'**
+  String get composeDraftFolderDevice;
+
+  /// この端末のフォルダーの説明 (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のどのアカウントからも受け取れます'**
+  String get composeDraftFolderDeviceNote;
+
+  /// 送り先を選ぶ FOW の下の注記 (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'送り先はこの端末の自分の RASQ アカウントだけです。サーバーには送りません。受け取ると、その下書きに取り込まれます(送った側の下書きは残ります)。'**
+  String get composeDraftFolderNote;
+
+  /// 下書きを送ったあとのスナックバー (D-919)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件送りました'**
+  String composeDraftFolderSent(int count);
+
   /// コンポーザーの上にメディアをドラッグしている間に出す案内。{count} = あと何件付けられるか。
   ///
   /// In ja, this message translates to:

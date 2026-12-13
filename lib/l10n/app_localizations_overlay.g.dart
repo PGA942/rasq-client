@@ -713,6 +713,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeCwRemoveTooltip': [],
     'composeDirectReplyNote': [],
     'composeDmHint': [],
+    'composeDraftFolderDevice': [],
+    'composeDraftFolderDeviceNote': [],
+    'composeDraftFolderDiscard': [],
+    'composeDraftFolderFrom': ['name'],
+    'composeDraftFolderInbox': [],
+    'composeDraftFolderMediaOnly': [],
+    'composeDraftFolderNote': [],
+    'composeDraftFolderSend': [],
+    'composeDraftFolderSendTitle': ['count'],
+    'composeDraftFolderSent': ['count'],
+    'composeDraftFolderViaDevice': ['name'],
     'composeDraftTargetPost': [],
     'composeDraftTargetQuote': [],
     'composeDraftTargetReply': [],
@@ -9115,6 +9126,39 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get composeDmHint => RasqLangOverride.text(localeName, domain, 'composeDmHint') ?? base.composeDmHint;
+
+  @override
+  String get composeDraftFolderDevice => RasqLangOverride.text(localeName, domain, 'composeDraftFolderDevice') ?? base.composeDraftFolderDevice;
+
+  @override
+  String get composeDraftFolderDeviceNote => RasqLangOverride.text(localeName, domain, 'composeDraftFolderDeviceNote') ?? base.composeDraftFolderDeviceNote;
+
+  @override
+  String get composeDraftFolderDiscard => RasqLangOverride.text(localeName, domain, 'composeDraftFolderDiscard') ?? base.composeDraftFolderDiscard;
+
+  @override
+  String composeDraftFolderFrom(String name) => RasqLangOverride.text(localeName, domain, 'composeDraftFolderFrom', {'name': name}) ?? base.composeDraftFolderFrom(name);
+
+  @override
+  String get composeDraftFolderInbox => RasqLangOverride.text(localeName, domain, 'composeDraftFolderInbox') ?? base.composeDraftFolderInbox;
+
+  @override
+  String get composeDraftFolderMediaOnly => RasqLangOverride.text(localeName, domain, 'composeDraftFolderMediaOnly') ?? base.composeDraftFolderMediaOnly;
+
+  @override
+  String get composeDraftFolderNote => RasqLangOverride.text(localeName, domain, 'composeDraftFolderNote') ?? base.composeDraftFolderNote;
+
+  @override
+  String get composeDraftFolderSend => RasqLangOverride.text(localeName, domain, 'composeDraftFolderSend') ?? base.composeDraftFolderSend;
+
+  @override
+  String composeDraftFolderSendTitle(int count) => RasqLangOverride.text(localeName, domain, 'composeDraftFolderSendTitle', {'count': count}) ?? base.composeDraftFolderSendTitle(count);
+
+  @override
+  String composeDraftFolderSent(int count) => RasqLangOverride.text(localeName, domain, 'composeDraftFolderSent', {'count': count}) ?? base.composeDraftFolderSent(count);
+
+  @override
+  String composeDraftFolderViaDevice(String name) => RasqLangOverride.text(localeName, domain, 'composeDraftFolderViaDevice', {'name': name}) ?? base.composeDraftFolderViaDevice(name);
 
   @override
   String get composeDraftTargetPost => RasqLangOverride.text(localeName, domain, 'composeDraftTargetPost') ?? base.composeDraftTargetPost;

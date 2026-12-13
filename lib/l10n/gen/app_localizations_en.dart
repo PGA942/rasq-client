@@ -3260,6 +3260,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get composeDraftFolderInbox => 'Received drafts';
+
+  @override
+  String composeDraftFolderFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String composeDraftFolderViaDevice(String name) {
+    return 'From $name (this device\'s folder)';
+  }
+
+  @override
+  String get composeDraftFolderDiscard => 'Delete without receiving';
+
+  @override
+  String get composeDraftFolderSend => 'Send';
+
+  @override
+  String composeDraftFolderSendTitle(int count) {
+    return 'Send $count draft(s)';
+  }
+
+  @override
+  String get composeDraftFolderMediaOnly => 'Send attached media only';
+
+  @override
+  String get composeDraftFolderDevice => 'This device\'s folder';
+
+  @override
+  String get composeDraftFolderDeviceNote =>
+      'Any account on this device can receive it';
+
+  @override
+  String get composeDraftFolderNote =>
+      'You can only send to your own RASQ accounts on this device. Nothing is sent to a server. Receiving adds it to that account\'s drafts (your draft is kept).';
+
+  @override
+  String composeDraftFolderSent(int count) {
+    return 'Sent $count';
+  }
+
+  @override
   String composeDropHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

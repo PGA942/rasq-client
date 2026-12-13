@@ -3102,6 +3102,48 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get composeDraftFolderInbox => '受け取った下書き';
+
+  @override
+  String composeDraftFolderFrom(String name) {
+    return '$name から';
+  }
+
+  @override
+  String composeDraftFolderViaDevice(String name) {
+    return '$name から(この端末のフォルダー)';
+  }
+
+  @override
+  String get composeDraftFolderDiscard => '受け取らずに消す';
+
+  @override
+  String get composeDraftFolderSend => '送る';
+
+  @override
+  String composeDraftFolderSendTitle(int count) {
+    return '$count 件の下書きを送る';
+  }
+
+  @override
+  String get composeDraftFolderMediaOnly => '添付のメディアだけ送る';
+
+  @override
+  String get composeDraftFolderDevice => 'この端末のフォルダー';
+
+  @override
+  String get composeDraftFolderDeviceNote => 'この端末のどのアカウントからも受け取れます';
+
+  @override
+  String get composeDraftFolderNote =>
+      '送り先はこの端末の自分の RASQ アカウントだけです。サーバーには送りません。受け取ると、その下書きに取り込まれます(送った側の下書きは残ります)。';
+
+  @override
+  String composeDraftFolderSent(int count) {
+    return '$count 件送りました';
+  }
+
+  @override
   String composeDropHint(int count) {
     return '離すと添付します(あと $count 件)';
   }

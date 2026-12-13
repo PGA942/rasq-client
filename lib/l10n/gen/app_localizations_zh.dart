@@ -3076,6 +3076,48 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get composeDraftFolderInbox => '收到的草稿';
+
+  @override
+  String composeDraftFolderFrom(String name) {
+    return '来自 $name';
+  }
+
+  @override
+  String composeDraftFolderViaDevice(String name) {
+    return '来自 $name(本设备的文件夹)';
+  }
+
+  @override
+  String get composeDraftFolderDiscard => '不接收直接删除';
+
+  @override
+  String get composeDraftFolderSend => '发送';
+
+  @override
+  String composeDraftFolderSendTitle(int count) {
+    return '发送 $count 份草稿';
+  }
+
+  @override
+  String get composeDraftFolderMediaOnly => '只发送附件媒体';
+
+  @override
+  String get composeDraftFolderDevice => '本设备的文件夹';
+
+  @override
+  String get composeDraftFolderDeviceNote => '本设备上的任何账号都可以接收';
+
+  @override
+  String get composeDraftFolderNote =>
+      '只能发送到本设备上你自己的 RASQ 账号,不会发送到服务器。接收后会加入该账号的草稿(你的草稿会保留)。';
+
+  @override
+  String composeDraftFolderSent(int count) {
+    return '已发送 $count 份';
+  }
+
+  @override
   String composeDropHint(int count) {
     return '松开即可添加(还可添加 $count 个)';
   }
@@ -27980,6 +28022,48 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String composeAttachmentLimit(int max) {
     return '此發佈目的地最多允許 $max 個附件。';
+  }
+
+  @override
+  String get composeDraftFolderInbox => '收到的草稿';
+
+  @override
+  String composeDraftFolderFrom(String name) {
+    return '來自 $name';
+  }
+
+  @override
+  String composeDraftFolderViaDevice(String name) {
+    return '來自 $name(本裝置的資料夾)';
+  }
+
+  @override
+  String get composeDraftFolderDiscard => '不接收直接刪除';
+
+  @override
+  String get composeDraftFolderSend => '傳送';
+
+  @override
+  String composeDraftFolderSendTitle(int count) {
+    return '傳送 $count 份草稿';
+  }
+
+  @override
+  String get composeDraftFolderMediaOnly => '只傳送附件媒體';
+
+  @override
+  String get composeDraftFolderDevice => '本裝置的資料夾';
+
+  @override
+  String get composeDraftFolderDeviceNote => '本裝置上的任何帳號都可以接收';
+
+  @override
+  String get composeDraftFolderNote =>
+      '只能傳送到本裝置上你自己的 RASQ 帳號,不會傳送到伺服器。接收後會加入該帳號的草稿(你的草稿會保留)。';
+
+  @override
+  String composeDraftFolderSent(int count) {
+    return '已傳送 $count 份';
   }
 
   @override

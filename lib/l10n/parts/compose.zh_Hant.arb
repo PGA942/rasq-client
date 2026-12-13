@@ -157,5 +157,16 @@
   "composeVisibilityPublicOnlyTitle": "{sns} 無法選擇公開範圍",
   "composeVisibilityPublicOnlyBody": "此貼文將公開，任何人都能看到。要公開傳送嗎？",
   "composeVisibilityPublicOnlySend": "公開傳送",
-  "composeAttachmentLimit": "此發佈目的地最多允許 {max} 個附件。"
+  "composeAttachmentLimit": "此發佈目的地最多允許 {max} 個附件。",
+  "composeDraftFolderInbox": "收到的草稿",
+  "composeDraftFolderFrom": "來自 {name}",
+  "composeDraftFolderViaDevice": "來自 {name}(本裝置的資料夾)",
+  "composeDraftFolderDiscard": "不接收直接刪除",
+  "composeDraftFolderSend": "傳送",
+  "composeDraftFolderSendTitle": "傳送 {count} 份草稿",
+  "composeDraftFolderMediaOnly": "只傳送附件媒體",
+  "composeDraftFolderDevice": "本裝置的資料夾",
+  "composeDraftFolderDeviceNote": "本裝置上的任何帳號都可以接收",
+  "composeDraftFolderNote": "只能傳送到本裝置上你自己的 RASQ 帳號,不會傳送到伺服器。接收後會加入該帳號的草稿(你的草稿會保留)。",
+  "composeDraftFolderSent": "已傳送 {count} 份"
 }

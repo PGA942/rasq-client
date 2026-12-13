@@ -3369,6 +3369,70 @@
       }
     }
   },
+  "composeDraftFolderInbox": "受け取った下書き",
+  "@composeDraftFolderInbox": {
+    "description": "下書き FOW の、別のアカウント / この端末のフォルダーから届いたものの見出し (D-919)"
+  },
+  "composeDraftFolderFrom": "{name} から",
+  "@composeDraftFolderFrom": {
+    "description": "受け取った下書きの送り元 (D-919)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "composeDraftFolderViaDevice": "{name} から(この端末のフォルダー)",
+  "@composeDraftFolderViaDevice": {
+    "description": "この端末のフォルダー経由で受け取った下書きの送り元 (D-919)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "composeDraftFolderDiscard": "受け取らずに消す",
+  "@composeDraftFolderDiscard": {
+    "description": "受け取った下書きの削除ボタンのツールチップ (D-919)"
+  },
+  "composeDraftFolderSend": "送る",
+  "@composeDraftFolderSend": {
+    "description": "下書き FOW の選択モードのフッター。選んだ下書きを別のアカウント / この端末のフォルダーへ (D-919)"
+  },
+  "composeDraftFolderSendTitle": "{count} 件の下書きを送る",
+  "@composeDraftFolderSendTitle": {
+    "description": "送り先を選ぶ FOW の見出し (D-919)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "composeDraftFolderMediaOnly": "添付のメディアだけ送る",
+  "@composeDraftFolderMediaOnly": {
+    "description": "送り先を選ぶ FOW のスイッチ (D-919)"
+  },
+  "composeDraftFolderDevice": "この端末のフォルダー",
+  "@composeDraftFolderDevice": {
+    "description": "送り先: この端末のどのアカウントからも受け取れるフォルダー (D-919)"
+  },
+  "composeDraftFolderDeviceNote": "この端末のどのアカウントからも受け取れます",
+  "@composeDraftFolderDeviceNote": {
+    "description": "この端末のフォルダーの説明 (D-919)"
+  },
+  "composeDraftFolderNote": "送り先はこの端末の自分の RASQ アカウントだけです。サーバーには送りません。受け取ると、その下書きに取り込まれます(送った側の下書きは残ります)。",
+  "@composeDraftFolderNote": {
+    "description": "送り先を選ぶ FOW の下の注記 (D-919)"
+  },
+  "composeDraftFolderSent": "{count} 件送りました",
+  "@composeDraftFolderSent": {
+    "description": "下書きを送ったあとのスナックバー (D-919)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "composeDropHint": "離すと添付します(あと {count} 件)",
   "@composeDropHint": {
     "description": "コンポーザーの上にメディアをドラッグしている間に出す案内。{count} = あと何件付けられるか。",
