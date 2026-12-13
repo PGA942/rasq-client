@@ -27,8 +27,18 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 
 flutter_ios_podfile_setup
 
+# onnxruntime-c / onnxruntime-objc 1.15.1(pub の onnxruntime 1.4.1 が引く)は、公式の取得元が消えたので
+# ios/vendor/ のローカルの podspec から入れる (D-901)。xcframework は tool/fetch_onnxruntime_ios.sh で置く。
+onnxruntime_xcframework = File.join(__dir__, 'vendor', 'onnxruntime-c', 'onnxruntime.xcframework')
+unless File.directory?(onnxruntime_xcframework)
+  raise "#{onnxruntime_xcframework} がありません。tool/fetch_onnxruntime_ios.sh <置き場> で置いてから pod install してください(D-901)"
+end
+
 target 'Runner' do
   use_frameworks!
+
+  pod 'onnxruntime-c', :path => 'vendor/onnxruntime-c'
+  pod 'onnxruntime-objc', :path => 'vendor/onnxruntime-objc'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
