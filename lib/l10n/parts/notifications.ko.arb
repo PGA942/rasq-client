@@ -76,5 +76,7 @@
   "notificationsAnnouncementSampleScopeHead": "성과의 이용 범위",
   "notificationsAnnouncementSampleScope": "관련 타임라인의 관련 판정, 분류, 정렬 개선에만 사용합니다. 감정이나 인물 평가에는 사용하지 않습니다. 모델은 기기에 배포되지만 원본 글은 배포되지 않습니다.",
   "notificationsAnnouncementSampleRefuseHead": "거부하려면",
-  "notificationsAnnouncementSampleRefuse": "SNS 프로필에 적지 않아도 아래 스위치로 항목별로 거부할 수 있습니다."
+  "notificationsAnnouncementSampleRefuse": "SNS 프로필에 적지 않아도 아래 스위치로 항목별로 거부할 수 있습니다.",
+  "notificationsTabAdmin": "운영",
+  "notificationsAdminEmpty": "서버 운영자의 공지가 없습니다"
 }

@@ -112,5 +112,7 @@
   "notificationsAnnouncementSampleScopeHead": "How the results are used",
   "notificationsAnnouncementSampleScope": "Only to improve relatedness, classification and ranking in the Relational timeline. Not to assess emotions or people. Models are distributed to devices; the original posts are not.",
   "notificationsAnnouncementSampleRefuseHead": "How to opt out",
-  "notificationsAnnouncementSampleRefuse": "You can opt out of each item below, without writing it on your social profile."
+  "notificationsAnnouncementSampleRefuse": "You can opt out of each item below, without writing it on your social profile.",
+  "notificationsTabAdmin": "Admin",
+  "notificationsAdminEmpty": "No announcements from your servers"
 }

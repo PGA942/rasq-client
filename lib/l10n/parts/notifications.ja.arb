@@ -218,5 +218,9 @@
   "notificationsAnnouncementSampleRefuseHead": "断るには",
   "@notificationsAnnouncementSampleRefuseHead": {"description": "見本の節の見出し"},
   "notificationsAnnouncementSampleRefuse": "SNS のプロフィールに書かなくても、下のスイッチで項目ごとに断れます。",
-  "@notificationsAnnouncementSampleRefuse": {"description": "見本の本文"}
+  "@notificationsAnnouncementSampleRefuse": {"description": "見本の本文"},
+  "notificationsTabAdmin": "運営",
+  "@notificationsTabAdmin": {"description": "通知のタブ (D-915): Misskey などのサーバーの運営からのお知らせ"},
+  "notificationsAdminEmpty": "サーバーの運営からのお知らせはありません",
+  "@notificationsAdminEmpty": {"description": "運営のタブが空のとき (D-915)"}
 }

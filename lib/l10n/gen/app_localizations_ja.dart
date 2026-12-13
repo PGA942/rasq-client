@@ -472,6 +472,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get bookmarksClipImagesLater =>
+      'アイコン(Swing の柄から作った既定)とバナーは、公開してから変えられます';
+
+  @override
   String get bugReportTitle => 'バグレポート';
 
   @override
@@ -4512,6 +4516,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String dmBranchCount(int count) {
     return '$count 件';
+  }
+
+  @override
+  String dmBranchShowEarlier(int count) {
+    return '前の $count 件を表示';
   }
 
   @override
@@ -9225,6 +9234,12 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get notificationsAnnouncementSampleRefuse =>
       'SNS のプロフィールに書かなくても、下のスイッチで項目ごとに断れます。';
+
+  @override
+  String get notificationsTabAdmin => '運営';
+
+  @override
+  String get notificationsAdminEmpty => 'サーバーの運営からのお知らせはありません';
 
   @override
   String get notifyPushChannelName => 'RASQ の通知';

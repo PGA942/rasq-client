@@ -16,5 +16,6 @@
   "bookmarksSwipeRemove": "移除",
   "bookmarksRemove": "移除书签",
   "bookmarksCreateRasqClip": "创建 RASQ 剪辑",
-  "bookmarksRasqClipCreated": "已创建「{name}」"
+  "bookmarksRasqClipCreated": "已创建「{name}」",
+  "bookmarksClipImagesLater": "图标(由 Swing 花纹生成的默认图标)和横幅可在公开后更改"
 }

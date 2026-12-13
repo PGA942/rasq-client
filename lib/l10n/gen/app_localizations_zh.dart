@@ -468,6 +468,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get bookmarksClipImagesLater => '图标(由 Swing 花纹生成的默认图标)和横幅可在公开后更改';
+
+  @override
   String get bugReportTitle => '错误报告';
 
   @override
@@ -4477,6 +4480,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String dmBranchCount(int count) {
     return '$count 条';
+  }
+
+  @override
+  String dmBranchShowEarlier(int count) {
+    return '显示之前的 $count 条';
   }
 
   @override
@@ -9137,6 +9145,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get notificationsAnnouncementSampleRefuse =>
       '无需写在社交平台个人资料中，即可用下方开关按项目拒绝。';
+
+  @override
+  String get notificationsTabAdmin => '运营';
+
+  @override
+  String get notificationsAdminEmpty => '没有来自服务器运营方的公告';
 
   @override
   String get notifyPushChannelName => 'RASQ 通知';
@@ -25436,6 +25450,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get bookmarksClipImagesLater => '圖示(由 Swing 花紋產生的預設圖示)和橫幅可在公開後變更';
+
+  @override
   String get bugReportTitle => '錯誤報告';
 
   @override
@@ -29271,6 +29288,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String dmBranchShowEarlier(int count) {
+    return '顯示之前的 $count 則';
+  }
+
+  @override
   String get emailLinkTitle => '確認電子郵件';
 
   @override
@@ -33032,6 +33054,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get notificationsAnnouncementSampleRefuse =>
       '無需寫在社群平台個人資料中，即可用下方開關按項目拒絕。';
+
+  @override
+  String get notificationsTabAdmin => '營運';
+
+  @override
+  String get notificationsAdminEmpty => '沒有來自伺服器營運方的公告';
 
   @override
   String get notifyPushChannelName => 'RASQ 通知';

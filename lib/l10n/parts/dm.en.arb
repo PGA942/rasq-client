@@ -22,5 +22,6 @@
   "dmViewNewestBottom": "Newest messages at the bottom",
   "dmViewLegacy": "Classic view (as posts)",
   "dmBranchUntitled": "(no text)",
-  "dmBranchCount": "{count} messages"
+  "dmBranchCount": "{count} messages",
+  "dmBranchShowEarlier": "Show {count} earlier"
 }

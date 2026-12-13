@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import 'package:rasq_models/rasq_models.dart';
 import '../../backend/rasq_collections_api.dart';
 import '../../session/session_providers.dart';
 import '../../l10n/l10n.dart';
+import '../swing/wagara.dart' show renderSwingIcon, wagaraSeedOf;
 
 /// ホスト横断クリップ (D-032)。SNS を跨いで post key を束ねる端末ローカルの
 /// クリップ。**表示用スナップショット**も一緒に保存する — 元投稿が消えたり
@@ -168,9 +170,10 @@ class HostClipsStore extends AsyncNotifier<List<HostClip>> {
     await ref.read(sessionStorageProvider).write(hostClipsStorageKey, jsonEncode([for (final c in next) c.toJson()]));
   }
 
-  Future<HostClip> createClip(String name, {String? description}) async {
+  /// [id] = 作成の FOW で既定のアイコンの見本に使った id(同じ柄で公開するため、D-911)。
+  Future<HostClip> createClip(String name, {String? description, String? id}) async {
     await _loaded();
-    final clip = HostClip(id: DateTime.now().millisecondsSinceEpoch.toRadixString(36), name: name, description: description, createdAt: DateTime.now());
+    final clip = HostClip(id: id ?? DateTime.now().millisecondsSinceEpoch.toRadixString(36), name: name, description: description, createdAt: DateTime.now());
     await _save([...state.value ?? const <HostClip>[], clip]);
     return clip;
   }
@@ -223,6 +226,10 @@ class HostClipsStore extends AsyncNotifier<List<HostClip>> {
     try {
       final detail = await api.putItems(remoteId, publishItemsOf(clip));
       await _save([for (final c in state.value ?? const <HostClip>[]) if (c.id == clipId) c.withRemote(remoteId, detail.collection.url ?? created?.url) else c]);
+      // 初めて公開したときは、既定のアイコン(作成の FOW で見せた Swing の柄、id から決まる)を付ける (D-911)。待たない・失敗しても公開はそのまま。
+      if (created != null) {
+        unawaited(renderSwingIcon(wagaraSeedOf(clip.id)).then((png) => api.setImage(remoteId, RasqCollectionImage.icon, (bytes: png, contentType: 'image/png'))).then((_) {}, onError: (Object _) {}));
+      }
       return detail;
     } catch (_) {
       // 作ったばかりの空のクリップは残さない。

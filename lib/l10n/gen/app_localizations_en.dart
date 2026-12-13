@@ -499,6 +499,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bookmarksClipImagesLater =>
+      'You can change the icon (made from a Swing pattern) and banner after publishing';
+
+  @override
   String get bugReportTitle => 'Bug report';
 
   @override
@@ -4735,6 +4739,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dmBranchCount(int count) {
     return '$count messages';
+  }
+
+  @override
+  String dmBranchShowEarlier(int count) {
+    return 'Show $count earlier';
   }
 
   @override
@@ -9620,6 +9629,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsAnnouncementSampleRefuse =>
       'You can opt out of each item below, without writing it on your social profile.';
+
+  @override
+  String get notificationsTabAdmin => 'Admin';
+
+  @override
+  String get notificationsAdminEmpty => 'No announcements from your servers';
 
   @override
   String get notifyPushChannelName => 'RASQ notifications';

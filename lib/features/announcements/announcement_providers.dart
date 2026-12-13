@@ -39,6 +39,12 @@ class SnsAnnouncementItem {
   String get key => 'sns|${account.key}|${announcement.id}';
 }
 
+/// サーバーのお知らせを読める SNS のアカウントがあるか (D-915: 通知の「運営」タブを出す)。
+final snsAnnouncementsSupportedProvider = Provider<bool>((ref) {
+  final accounts = ref.watch(sessionsProvider).value?.sessions ?? const [];
+  return accounts.any((a) => ref.watch(sessionForAccountProvider(a.account.key))?.supportsAnnouncements ?? false);
+});
+
 /// つないでいるアカウント全部のお知らせ(新しい順)。同じサーバーの同じお知らせは 1 つに。読めないアカウントは飛ばす。
 final snsAnnouncementsProvider = FutureProvider.autoDispose<List<SnsAnnouncementItem>>((ref) async {
   final accounts = (await ref.watch(sessionsProvider.future)).sessions;

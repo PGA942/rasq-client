@@ -126,6 +126,8 @@ class NotificationNodeView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // 運営のタブ (D-915): サーバーのお知らせだけ(通知のノードは使わない)。
+    if (notifTabIdOf(scope) == notifAdminTab) return const SnsAnnouncementsView();
     final cfg = ref.watch(tlViewConfigProvider(scope)) ?? defaultNotifConfig(scope);
     final layout = notifPageLayout(cfg);
     final mainParts = [for (final n in layout.main) watchNotifNode(ref, n, onPage: onPage)];
@@ -135,7 +137,7 @@ class NotificationNodeView extends ConsumerWidget {
     // お知らせ (D-656 / D-657) は、最初からある「すべて」(未読だけ)と「RASQ」(全部)のいちばん上に重ねる。
     final tab = notifTabIdOf(scope);
     final announces = tab == 'all' || tab == 'rasq';
-    Widget announcements() => AnnouncementTiles(all: tab == 'rasq');
+    Widget announcements() => AnnouncementTiles(all: tab == 'rasq', sns: tab != 'rasq');
     final usesRasq = cfg.sources.any((s) => s.isRasqNotices || s.children.any((c) => c.isRasqNotices));
     Future<void> refresh() async {
       if (usesRasq) ref.invalidate(rasqNoticesProvider);

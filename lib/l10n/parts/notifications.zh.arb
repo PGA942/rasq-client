@@ -76,5 +76,7 @@
   "notificationsAnnouncementSampleScopeHead": "成果的使用范围",
   "notificationsAnnouncementSampleScope": "仅用于改进关联时间线的关联判断、分类和排序。不用于评价情绪或人物。模型会分发到设备，但不会分发原帖。",
   "notificationsAnnouncementSampleRefuseHead": "如何拒绝",
-  "notificationsAnnouncementSampleRefuse": "无需写在社交平台个人资料中，即可用下方开关按项目拒绝。"
+  "notificationsAnnouncementSampleRefuse": "无需写在社交平台个人资料中，即可用下方开关按项目拒绝。",
+  "notificationsTabAdmin": "运营",
+  "notificationsAdminEmpty": "没有来自服务器运营方的公告"
 }

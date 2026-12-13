@@ -1086,6 +1086,11 @@
 | D-908 | **通知を、画面に出たタイルから順に既読に**(同上): 読み込んだだけでは見たところを進めない。タイルの 6 割が見えたら(`SeenOnScreen`)その通知の id を覚え(`notifications.seenIds.v1`)、古い順に見た通知が続くところまで見たところを進める。未読の数はすぐ減り、青いハイライトは読み込んだときのまま | `flutter test test/notification_seen_test.dart` | 済 |
 | D-909 | **iPad の窓のボタン(🚥)を避ける**(同上、`is_app_windowed`): iOS で窓のとき、左上に重なる位置の部品だけずらす(`AvoidWindowControls`: ヘッダーの左のアイコン・しまったヘッダーのアイコンは右へ、レールは下へ)。返信の FOW が上付きのときは道具の並びと投稿先のピル(投稿の始まり)も右へ。実機での見え方は未確認 | `flutter test test/window_controls_test.dart` | 済 |
 | D-910 | **DM の Discord のような表示**(同上): 同じ人の 1 分以内の続きはアイコンと名前を省いて詰める(返信には使わない。すぐ前への返信は続き)。アイコンの下(続きはアイコンの場所)にリアクションと … だけの DM のバー(… はふつうの投稿と同じドロップダウン)、長押しでもともとのアクションバーを開く / 閉じる。Fediverse(Misskey / Mastodon)の DM は返信でつながった流れごとに枠で分ける(返信の無い 1 通ずつは 1 本にまとめる)。ヘッダーの「表示」から「新しいメッセージを下に」と「前の表示(投稿の形)」(設定エリア `dm.view`) | `flutter test test/dm_layout_test.dart` | 済 |
+| D-911 | **RASQ リスト / クリップの作成 FOW を編集のページと同じ中身に・既定のアイコンは Swing の柄**(ユーザー指定 2026-12-13): 作成と編集で `RasqCollectionForm`(バナー → アイコン → 名前 → 説明 → 公開)を共通に。アイコンの既定は `renderSwingIcon`(Swing の背景と同じ作り方の正方形の PNG)で、選び直す / 外すこともできる。RASQ リストは作ってからアイコン(とバナー)を送る。端末の RASQ クリップ(ブックマークの ＋)は画像を持てないので見本だけ出し、初めて公開したときに同じ柄(クリップの id から決まる `wagaraSeedOf`)を送る | `flutter test test/swing_icon_test.dart` | 済 |
+| D-912 | **DM のアイコンの幅をふつうの投稿と同じに**(同上): DM の並びの `dense` をやめ、DM のバー(リアクションと …)をアイコンの下に横並び。ボタンは `RasqDenseActions`(押せる大きさの下限 24)で詰める | `flutter test test/dm_layout_test.dart` | 済 |
+| D-913 | **Fediverse の DM を大元のツリーごとに 1 つの枠に**(同上): 親を読み込んでいない返信は、スレッドを引いて(`dmThreadRootProvider`、セッションの `thread`)いちばん古い祖先を根にし、同じ根につながる返信を 1 つの枠にまとめる。枠の見出しは大元の投稿。4 件より多い枠は新しいほうの 3 件だけ出して「前の n 件を表示」。同じ枠の中への返信は元の投稿の行を出さない。リスト / ASTell の目次も同じ形にする予定(未着手) | 同上 | 済 |
+| D-914 | **Swing の対になる柄を薄く・外から内へ円形に消す**(同上): 2 枚目(柄 B を柄 A の大きい形でマスクした層)に円形の濃さを掛ける(真ん中 0 → 角で `swingPairMaxOpacity` = 40%)。サーバーのバナー(`ServerBannerPainter`)も同じ描き方なので同じく変わる | `flutter test test/swing_icon_test.dart` | 済 |
+| D-915 | **通知に「運営」タブ**(同上): サーバーのお知らせを読める SNS(`supportsAnnouncements`、Misskey など)のアカウントがあるときだけ出る最初からあるタブ `admin`。中身はサーバーのお知らせ(既読も含めて全部)。「RASQ」のタブは RASQ のお知らせだけにした(「すべて」は今まで通り未読のお知らせを両方) | `flutter test test/announcements_test.dart test/notification_nodes_test.dart` | 済 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 

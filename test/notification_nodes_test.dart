@@ -90,7 +90,7 @@ void main() {
       expect(defaultNotifConfig('notif.rasq').sources.single.isRasqNotices, isTrue);
       expect([for (final t in parseNotifTabs(null)) t.id], notifBuiltinTabs);
       final saved = parseNotifTabs('[{"id":"u1","label":"仕事"},{"id":"mentions"}]');
-      expect([for (final t in saved) t.id], ['u1', 'mentions', 'all', 'following', 'rasq']);
+      expect([for (final t in saved) t.id], ['u1', 'mentions', 'all', 'following', 'rasq', 'admin']);
       expect(saved.first.builtin, isFalse);
       expect(nextNotifTabId(saved), 'u2');
     });

@@ -32,5 +32,7 @@
   "bookmarksCreateRasqClip": "RASQ クリップを作成",
   "@bookmarksCreateRasqClip": {"description": "ブックマークのページの右下の ＋ の説明と、押すと出るシートの見出し (D-905)"},
   "bookmarksRasqClipCreated": "「{name}」を作りました",
-  "@bookmarksRasqClipCreated": {"description": "RASQ クリップを作ったあとの知らせ", "placeholders": {"name": {"type": "String"}}}
+  "@bookmarksRasqClipCreated": {"description": "RASQ クリップを作ったあとの知らせ", "placeholders": {"name": {"type": "String"}}},
+  "bookmarksClipImagesLater": "アイコン(Swing の柄から作った既定)とバナーは、公開してから変えられます",
+  "@bookmarksClipImagesLater": {"description": "端末の RASQ クリップの作成 FOW: 画像は公開後に変える (D-911)"}
 }

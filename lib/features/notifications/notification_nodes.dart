@@ -121,6 +121,7 @@ class NotifTab {
           'following' => l.notificationsTabFollowing,
           'mentions' => l.notificationsTabMentions,
           'rasq' => 'RASQ',
+          'admin' => l.notificationsTabAdmin,
           _ => l.notificationsTabCustomFallback,
         };
 
@@ -133,7 +134,11 @@ class NotifTab {
 }
 
 /// 最初からあるタブ(この順)。`rasq` は RASQ アカウントにログインしているときだけ出す。
-const notifBuiltinTabs = ['all', 'following', 'mentions', 'rasq'];
+/// `admin`(運営、D-915)は、サーバーのお知らせを読める SNS(Misskey など)のアカウントがあるときだけ出す。
+const notifBuiltinTabs = ['all', 'following', 'mentions', 'rasq', 'admin'];
+
+/// 運営のタブ (D-915)。
+const notifAdminTab = 'admin';
 
 /// タブの並びの置き場(設定エリア)。
 const notifTabsArea = 'notifications.tabs';

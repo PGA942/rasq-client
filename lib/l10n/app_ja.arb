@@ -547,6 +547,10 @@
       }
     }
   },
+  "bookmarksClipImagesLater": "アイコン(Swing の柄から作った既定)とバナーは、公開してから変えられます",
+  "@bookmarksClipImagesLater": {
+    "description": "端末の RASQ クリップの作成 FOW: 画像は公開後に変える (D-911)"
+  },
   "bugReportTitle": "バグレポート",
   "@bugReportTitle": {
     "description": "設定 → RASQ について の行と、その画面の見出し"
@@ -4845,6 +4849,15 @@
   "dmBranchCount": "{count} 件",
   "@dmBranchCount": {
     "description": "DM の流れの枠のメッセージの数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dmBranchShowEarlier": "前の {count} 件を表示",
+  "@dmBranchShowEarlier": {
+    "description": "DM の流れの枠をたたんでいるときのボタン (D-913)",
     "placeholders": {
       "count": {
         "type": "int"
@@ -10798,6 +10811,14 @@
   "notificationsAnnouncementSampleRefuse": "SNS のプロフィールに書かなくても、下のスイッチで項目ごとに断れます。",
   "@notificationsAnnouncementSampleRefuse": {
     "description": "見本の本文"
+  },
+  "notificationsTabAdmin": "運営",
+  "@notificationsTabAdmin": {
+    "description": "通知のタブ (D-915): Misskey などのサーバーの運営からのお知らせ"
+  },
+  "notificationsAdminEmpty": "サーバーの運営からのお知らせはありません",
+  "@notificationsAdminEmpty": {
+    "description": "運営のタブが空のとき (D-915)"
   },
   "notifyPushChannelName": "RASQ の通知",
   "@notifyPushChannelName": {

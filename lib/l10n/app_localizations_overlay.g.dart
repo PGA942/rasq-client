@@ -127,6 +127,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'backendVerifiedProfile': [],
     'bookmarksClipCount': ['count'],
     'bookmarksClipHost': [],
+    'bookmarksClipImagesLater': [],
     'bookmarksClipPrivate': [],
     'bookmarksClips': [],
     'bookmarksCreateRasqClip': [],
@@ -1232,6 +1233,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'devicePlansToday': [],
     'devicePlansWeekAndDay': [],
     'dmBranchCount': ['count'],
+    'dmBranchShowEarlier': ['count'],
     'dmBranchUntitled': [],
     'dmEmptyHint': [],
     'dmEmptyTitle': [],
@@ -2463,6 +2465,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'notificationsActorsOne': ['name'],
     'notificationsActorsTwo': ['first', 'second'],
     'notificationsAddTab': [],
+    'notificationsAdminEmpty': [],
     'notificationsAnnouncementAlreadyRead': [],
     'notificationsAnnouncementBroken': [],
     'notificationsAnnouncementFromRasq': [],
@@ -2553,6 +2556,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'notificationsRemindersHeader': [],
     'notificationsRetry': [],
     'notificationsSystemFallbackTitle': [],
+    'notificationsTabAdmin': [],
     'notificationsTabAll': [],
     'notificationsTabCustomFallback': [],
     'notificationsTabFollowing': [],
@@ -7326,6 +7330,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get bookmarksClipHost => RasqLangOverride.text(localeName, domain, 'bookmarksClipHost') ?? base.bookmarksClipHost;
 
   @override
+  String get bookmarksClipImagesLater => RasqLangOverride.text(localeName, domain, 'bookmarksClipImagesLater') ?? base.bookmarksClipImagesLater;
+
+  @override
   String get bookmarksClipPrivate => RasqLangOverride.text(localeName, domain, 'bookmarksClipPrivate') ?? base.bookmarksClipPrivate;
 
   @override
@@ -10639,6 +10646,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String dmBranchCount(int count) => RasqLangOverride.text(localeName, domain, 'dmBranchCount', {'count': count}) ?? base.dmBranchCount(count);
+
+  @override
+  String dmBranchShowEarlier(int count) => RasqLangOverride.text(localeName, domain, 'dmBranchShowEarlier', {'count': count}) ?? base.dmBranchShowEarlier(count);
 
   @override
   String get dmBranchUntitled => RasqLangOverride.text(localeName, domain, 'dmBranchUntitled') ?? base.dmBranchUntitled;
@@ -14334,6 +14344,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get notificationsAddTab => RasqLangOverride.text(localeName, domain, 'notificationsAddTab') ?? base.notificationsAddTab;
 
   @override
+  String get notificationsAdminEmpty => RasqLangOverride.text(localeName, domain, 'notificationsAdminEmpty') ?? base.notificationsAdminEmpty;
+
+  @override
   String get notificationsAnnouncementAlreadyRead => RasqLangOverride.text(localeName, domain, 'notificationsAnnouncementAlreadyRead') ?? base.notificationsAnnouncementAlreadyRead;
 
   @override
@@ -14602,6 +14615,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get notificationsSystemFallbackTitle => RasqLangOverride.text(localeName, domain, 'notificationsSystemFallbackTitle') ?? base.notificationsSystemFallbackTitle;
+
+  @override
+  String get notificationsTabAdmin => RasqLangOverride.text(localeName, domain, 'notificationsTabAdmin') ?? base.notificationsTabAdmin;
 
   @override
   String get notificationsTabAll => RasqLangOverride.text(localeName, domain, 'notificationsTabAll') ?? base.notificationsTabAll;

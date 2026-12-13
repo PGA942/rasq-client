@@ -11,9 +11,11 @@ import 'announcement_sample.dart';
 /// 通知の一覧のいちばん上に重ねる、RASQ からのお知らせ (D-656) と SNS のサーバーからのお知らせ (D-657)。
 ///
 /// 「すべて」= 未読だけ。「RASQ」= 既読も含めて全部([all]、読み返す場所)。
+/// SNS のお知らせは「運営」のタブ (D-915) に分けたので、「RASQ」では出さない([sns] = false)。
 class AnnouncementTiles extends ConsumerWidget {
-  const AnnouncementTiles({super.key, this.all = false});
+  const AnnouncementTiles({super.key, this.all = false, this.sns = true});
   final bool all;
+  final bool sns;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +25,7 @@ class AnnouncementTiles extends ConsumerWidget {
       ...?ref.watch(rasqAnnouncementsProvider).value,
       if (RasqDeveloperMode.of(context)) sampleAnnouncement(context.l10n, tag),
     ];
-    final sns = ref.watch(snsAnnouncementsProvider).value ?? const <SnsAnnouncementItem>[];
+    final sns = this.sns ? ref.watch(snsAnnouncementsProvider).value ?? const <SnsAnnouncementItem>[] : const <SnsAnnouncementItem>[];
     final tiles = <Widget>[
       for (final a in rasq)
         if (all || !isRasqAnnouncementRead(read, a)) RasqAnnouncementTile(announcement: a, read: isRasqAnnouncementRead(read, a)),
@@ -91,6 +93,32 @@ class SnsAnnouncementTile extends StatelessWidget {
         divider: false,
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SnsAnnouncementPage(item: item))),
       ),
+    );
+  }
+}
+
+/// 通知の「運営」タブ (D-915): Misskey などのサーバーからのお知らせを、既読も含めて全部(新しい順)。RASQ のお知らせは「RASQ」のタブ。
+class SnsAnnouncementsView extends ConsumerWidget {
+  const SnsAnnouncementsView({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final read = ref.watch(announcementReadProvider);
+    final items = ref.watch(snsAnnouncementsProvider);
+    Future<void> refresh() async {
+      ref.invalidate(snsAnnouncementsProvider);
+      await ref.read(snsAnnouncementsProvider.future);
+    }
+
+    final list = items.value ?? const <SnsAnnouncementItem>[];
+    return RefreshIndicator(
+      onRefresh: refresh,
+      child: items.isLoading && list.isEmpty
+          ? const RasqLoading()
+          : ListView(key: const ValueKey('notifications.admin'), physics: const AlwaysScrollableScrollPhysics(), children: [
+              if (list.isEmpty) ...[const SizedBox(height: 120), RasqEmptyView(title: context.l10n.notificationsAdminEmpty)],
+              for (final x in list) ...[SnsAnnouncementTile(item: x, read: isSnsAnnouncementRead(read, x)), const Divider(height: 1)],
+            ]),
     );
   }
 }

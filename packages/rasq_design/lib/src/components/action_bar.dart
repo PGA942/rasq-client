@@ -202,7 +202,7 @@ class _ActionBarButton extends StatelessWidget {
             onLongPress: item.enabled ? _longPress(context) : null,
             radius: 24,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: RasqSizes.minTap, minHeight: RasqSizes.minTap),
+              constraints: RasqDenseActions.of(context) ? const BoxConstraints(minWidth: RasqDenseActions.minTap, minHeight: RasqDenseActions.minTap) : const BoxConstraints(minWidth: RasqSizes.minTap, minHeight: RasqSizes.minTap),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 mute(Text(item.iconText!, style: const TextStyle(fontSize: 17))),
                 if (showCount && count > 0) Padding(padding: const EdgeInsets.only(left: 4), child: Text('$count', style: RasqTypography.count)),
@@ -226,7 +226,7 @@ class _ActionBarButton extends StatelessWidget {
             onLongPress: item.enabled ? _longPress(context) : null,
             radius: 24,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: RasqSizes.minTap, minHeight: RasqSizes.minTap),
+              constraints: RasqDenseActions.of(context) ? const BoxConstraints(minWidth: RasqDenseActions.minTap, minHeight: RasqDenseActions.minTap) : const BoxConstraints(minWidth: RasqSizes.minTap, minHeight: RasqSizes.minTap),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 mute(rasqIconImage(item.iconUrl!, size: 20, fallback: item.icon)),
                 if (showCount && count > 0) Padding(padding: const EdgeInsets.only(left: 4), child: Text('$count', style: RasqTypography.count)),

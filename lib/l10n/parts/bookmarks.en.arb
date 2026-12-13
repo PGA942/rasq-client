@@ -16,5 +16,6 @@
   "bookmarksSwipeRemove": "Remove",
   "bookmarksRemove": "Remove bookmark",
   "bookmarksCreateRasqClip": "Create a RASQ clip",
-  "bookmarksRasqClipCreated": "Created “{name}”"
+  "bookmarksRasqClipCreated": "Created “{name}”",
+  "bookmarksClipImagesLater": "You can change the icon (made from a Swing pattern) and banner after publishing"
 }

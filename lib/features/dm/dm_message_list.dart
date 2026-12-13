@@ -6,6 +6,7 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import '../../app/navigation.dart';
 import '../../l10n/l10n.dart';
+import '../../app/providers.dart';
 import '../home/post_row.dart';
 import 'dm_layout.dart';
 
@@ -15,7 +16,21 @@ import 'dm_layout.dart';
 /// - アイコンの下(続きのメッセージはアイコンの場所)に、リアクションと … だけの DM のアクションバー。長押しで、もともとのアクションバー。
 /// - Fediverse(Misskey / Mastodon)の DM は、元の流れ(返信の根)ごとに枠で分ける。
 /// - [newestBottom] = 新しいメッセージを下に(開くといちばん下)。
-class DmMessageList extends ConsumerWidget {
+/// 返信の大元 (D-913): 親を読み込んでいない返信のスレッドを引いて、いちばん古い祖先を返す(引けなければ null)。
+/// 一度引けたものは画面を閉じても覚えておく(同じ DM を開き直すたびに引かない)。
+final dmThreadRootProvider = FutureProvider.autoDispose.family<Post?, ({String account, String id})>((ref, k) async {
+  final s = ref.watch(sessionForAccountProvider(k.account));
+  if (s == null) return null;
+  try {
+    final t = await s.thread(k.id);
+    ref.keepAlive();
+    return t.ancestors.firstOrNull;
+  } catch (_) {
+    return null;
+  }
+});
+
+class DmMessageList extends ConsumerStatefulWidget {
   const DmMessageList({super.key, required this.posts, required this.actions, required this.onAction, this.newestBottom = false});
   final List<Post> posts;
   final List<ActionDescriptor> actions;
@@ -23,9 +38,27 @@ class DmMessageList extends ConsumerWidget {
   final bool newestBottom;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DmMessageList> createState() => _DmMessageListState();
+}
+
+class _DmMessageListState extends ConsumerState<DmMessageList> {
+  /// 開いた枠(前のメッセージも出す、D-913)。
+  final _open = <String>{};
+
+  List<Post> get posts => widget.posts;
+  List<ActionDescriptor> get actions => widget.actions;
+  bool get newestBottom => widget.newestBottom;
+
+  @override
+  Widget build(BuildContext context) {
     final split = posts.isNotEmpty && dmSplitsByBranch(posts.first.account.kind);
-    final branches = dmBranches(posts, split: split);
+    // 大元のツリー (D-913): 親を読み込んでいない返信は、サーバーからスレッドの根を引いて同じ根の流れを 1 つの枠にまとめる。
+    final roots = <String, Post>{
+      if (split)
+        for (final p in dmOrphanReplies(posts))
+          p.id: ?ref.watch(dmThreadRootProvider((account: p.account.key, id: p.id))).value,
+    };
+    final branches = dmBranches(posts, split: split, roots: roots);
     final tiled = branches.length > 1;
     return ListView.builder(
       key: const ValueKey('dm.messages'),
@@ -36,15 +69,34 @@ class DmMessageList extends ConsumerWidget {
       itemCount: branches.length,
       itemBuilder: (context, i) {
         final b = branches[i];
-        final column = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: _messages(context, b.messages));
-        if (!tiled) return column;
+        if (!tiled) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: _messages(context, b.messages));
+        // 長い枠は、新しいほうの数件だけ出して「前の n 件」で開く (D-913)。
+        final open = _open.contains(b.key) || b.messages.length <= dmBranchCollapseOver;
+        final shown = open ? b.messages : b.messages.sublist(b.messages.length - dmBranchShown);
+        final hidden = b.messages.length - shown.length;
+        final more = hidden == 0
+            ? null
+            : TextButton.icon(
+                key: ValueKey('dm.branch.more.${b.key}'),
+                onPressed: () => setState(() => _open.add(b.key)),
+                icon: const Icon(Icons.unfold_more, size: 18),
+                label: Text(context.l10n.dmBranchShowEarlier(hidden)),
+              );
+        final msgs = _messages(context, shown, inTile: b.messages);
+        // 前のメッセージの側(古いほう)に「前の n 件」。
+        final column = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          if (more != null && newestBottom) Align(alignment: Alignment.centerLeft, child: more),
+          ...msgs,
+          if (more != null && !newestBottom) Align(alignment: Alignment.centerLeft, child: more),
+        ]);
         return _BranchTile(key: ValueKey('dm.branch.${b.key}'), branch: b, child: column);
       },
     );
   }
 
   /// 1 本の流れのメッセージ(古い順の [chrono])を、表示の順に。
-  List<Widget> _messages(BuildContext context, List<Post> chrono) {
+  List<Widget> _messages(BuildContext context, List<Post> chrono, {List<Post> inTile = const []}) {
+    final tileIds = {for (final p in inTile) p.id};
     final n = chrono.length;
     final cont = [for (var i = 0; i < n; i++) dmContinues(i == 0 ? null : chrono[i - 1], chrono[i])];
     final out = <Widget>[];
@@ -60,12 +112,11 @@ class DmMessageList extends ConsumerWidget {
         key: ValueKey('dm.row.${p.key}'),
         post: p,
         actions: actions,
-        onAction: (a, {args = const {}}) => onAction(p, a, args: args),
+        onAction: (a, {args = const {}}) => widget.onAction(p, a, args: args),
         onTap: () => context.pushPost(p),
-        dense: true,
         dm: PostDmLayout(continued: continued),
-        // すぐ前のメッセージへの返信は、元を出さない(流れの続き)。
-        showReplyParent: parent != null && parent != prev?.id,
+        // すぐ前のメッセージへの返信は、元を出さない(流れの続き)。同じ枠の中への返信も出さない(枠の見出しが大元)。
+        showReplyParent: parent != null && parent != prev?.id && !tileIds.contains(parent),
       ));
     }
     return out;
@@ -81,7 +132,8 @@ class _BranchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final first = branch.messages.first;
+    // 見出し = 大元の投稿の書き出し(読み込んでいなければサーバーから引いたもの)(D-913)。
+    final first = branch.root ?? branch.messages.first;
     final head = first.body.replaceAll(RegExp(r'\s+'), ' ').trim();
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: RasqSpacing.sm, vertical: RasqSpacing.xs),

@@ -121,7 +121,27 @@ void paintSwingBackground(Canvas canvas, Size size, SwingBackgroundSpec spec) {
   canvas.saveLayer(rect, Paint()..blendMode = BlendMode.dstIn);
   paintWagara(canvas, size, spec.first, color: const Color(0xFF000000), ground: const Color(0x00000000), unit: spec.unit * spec.maskScale, mask: true);
   canvas.restore();
+  // 対になる柄の濃さ (D-914): 外側で最大 [swingPairMaxOpacity]、内へ向かって円形に消える(真ん中は 1 枚目だけ)。
+  canvas.drawRect(rect, Paint()
+    ..blendMode = BlendMode.dstIn
+    ..shader = swingPairFade(size).createShader(rect));
   canvas.restore();
+}
+
+/// 対になる柄(2 枚目)のいちばん濃いところの不透明度 (D-914)。
+const swingPairMaxOpacity = 0.4;
+
+/// 2 枚目の層に掛ける円形の濃さ (D-914): 真ん中 0 → 角で [swingPairMaxOpacity]。半径は対角線の半分(角まで届く)。
+RadialGradient swingPairFade(Size size) {
+  final diag = math.sqrt(size.width * size.width + size.height * size.height) / 2;
+  final shortest = math.max(1.0, math.min(size.width, size.height));
+  const edge = Color.fromRGBO(0, 0, 0, swingPairMaxOpacity);
+  return RadialGradient(
+    // 半径は短い辺に対する比で渡す(RadialGradient の radius は短い辺基準)。
+    radius: diag / shortest,
+    colors: const [Color(0x00000000), Color(0x00000000), edge],
+    stops: const [0.0, 0.15, 1.0],
+  );
 }
 
 /// 背景を PNG にする(Swing の画面は縦長 1080×1920)。
@@ -454,4 +474,27 @@ void paintWagara(Canvas canvas, Size size, Wagara w, {required Color color, requ
         canvas.drawPath(path, mask ? (stroke..strokeWidth = u * 0.3) : stroke);
       }
   }
+}
+
+/// 文字列から決まった種 (D-911): 同じ文字列なら同じ柄(端末のクリップの id など)。FNV-1a 32 bit。
+int wagaraSeedOf(String s) {
+  var h = 0x811c9dc5;
+  for (final c in s.codeUnits) {
+    h = ((h ^ c) * 0x01000193) & 0xffffffff;
+  }
+  return h;
+}
+
+/// 既定のアイコン (D-911: RASQ リスト / クリップを作るとき)。Swing の背景と同じ作り方の正方形の PNG。
+/// 柄の大きさは 1080 幅基準なので、[logical] の幅で描いて [size] px に縮める(柄が大きくなりすぎないように)。
+Future<Uint8List> renderSwingIcon(int seed, {int size = 512, double logical = 360}) async {
+  final spec = SwingBackgroundSpec.random(math.Random(seed));
+  final rec = ui.PictureRecorder();
+  final canvas = Canvas(rec);
+  canvas.scale(size / logical);
+  paintSwingBackground(canvas, Size(logical, logical), spec);
+  final img = await rec.endRecording().toImage(size, size);
+  final data = await img.toByteData(format: ui.ImageByteFormat.png);
+  img.dispose();
+  return data!.buffer.asUint8List();
 }

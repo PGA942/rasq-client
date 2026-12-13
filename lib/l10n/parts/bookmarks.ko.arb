@@ -16,5 +16,6 @@
   "bookmarksSwipeRemove": "해제",
   "bookmarksRemove": "북마크 해제",
   "bookmarksCreateRasqClip": "RASQ 클립 만들기",
-  "bookmarksRasqClipCreated": "「{name}」을(를) 만들었습니다"
+  "bookmarksRasqClipCreated": "「{name}」을(를) 만들었습니다",
+  "bookmarksClipImagesLater": "아이콘(Swing 무늬로 만든 기본값)과 배너는 공개한 뒤에 바꿀 수 있습니다"
 }

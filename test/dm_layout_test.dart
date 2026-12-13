@@ -40,6 +40,19 @@ void main() {
     expect(dmSplitsByBranch(SnsKind.bluesky), isFalse);
   });
 
+  test('大元のツリー (D-913): 途中を読み込んでいなくても、同じ根につながる返信は 1 つの枠に', () {
+    final root = m('r', peer, -600, body: '大元');
+    // x と y は、読み込んでいない投稿(r の下の z)への返信。根は r。
+    final posts = [m('x', me, 0, replyTo: 'z'), m('y', peer, 10, replyTo: 'x'), m('w', peer, 20, replyTo: 'q'), m('v', me, 30, replyTo: 'w2')];
+    final without = dmBranches(posts, split: true);
+    expect([for (final b in without) [for (final p in b.messages) p.id]], [['w', 'v'], ['x', 'y']], reason: '根が分からなければ x / y だけが枠、w / v は 1 通ずつ');
+    final bs = dmBranches(posts, split: true, roots: {'x': root, 'w': root, 'v': root});
+    final tile = bs.single;
+    expect([for (final p in tile.messages) p.id], ['x', 'y', 'w', 'v']);
+    expect(tile.root?.body, '大元');
+    expect([for (final p in dmOrphanReplies(posts)) p.id], ['x', 'w', 'v']);
+  });
+
   Future<void> pump(WidgetTester tester, List<Post> posts, {bool newestBottom = false}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
@@ -69,6 +82,17 @@ void main() {
     await tester.longPress(find.text('ひとつめ'));
     await tester.pumpAndSettle();
     expect(find.descendant(of: find.byKey(ValueKey('dm.row.${posts[0].key}')), matching: find.byTooltip('返信')), findsOneWidget);
+  });
+
+  testWidgets('長い枠は新しいほうの 3 件だけ、「前の n 件」で開く (D-913)', (tester) async {
+    final posts = [m('a', peer, 0, body: 'いち'), for (var i = 1; i < 6; i++) m('b$i', i.isEven ? peer : me, i * 120, replyTo: i == 1 ? 'a' : 'b${i - 1}', body: 'ば$i'), m('solo', me, 2000, body: 'ひとり')];
+    await pump(tester, posts, newestBottom: true);
+    expect(find.byKey(ValueKey('dm.row.${posts.first.key}')), findsNothing);
+    expect(find.text('いち'), findsOneWidget, reason: '枠の見出しは大元');
+    expect(find.text('ば5'), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey('dm.branch.more.${posts.first.key}')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('dm.row.${posts.first.key}')), findsOneWidget);
   });
 
   testWidgets('新しいのが上のときは、まとまりのいちばん新しいメッセージに名前を出す', (tester) async {
