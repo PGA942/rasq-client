@@ -35,6 +35,7 @@
   "designProfileBanner": "배너 이미지",
   "designProfileEdit": "편집",
   "designProfileNotifications": "알림",
+  "designProfileDm": "DM 보내기",
   "designProfileRestricted": "이 사용자는 제한되어 있습니다.",
   "designProfileRestrictedShow": "표시",
   "designProfileJoined": "{date} 가입",

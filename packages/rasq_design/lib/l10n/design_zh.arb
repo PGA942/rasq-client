@@ -35,6 +35,7 @@
   "designProfileBanner": "横幅图片",
   "designProfileEdit": "编辑",
   "designProfileNotifications": "通知",
+  "designProfileDm": "发送私信",
   "designProfileRestricted": "该用户已被限制。",
   "designProfileRestrictedShow": "显示",
   "designProfileJoined": "{date}注册",

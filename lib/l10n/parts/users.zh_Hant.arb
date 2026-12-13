@@ -57,5 +57,7 @@
   "usersClipNoteCount": "{count, plural, other{{count} 則}}",
   "usersClipSubtitleSeparator": " · ",
   "usersNotFound": "該使用者似乎不存在。",
-  "usersFieldMentionNotFound": "找不到 {handle}"
+  "usersFieldMentionNotFound": "找不到 {handle}",
+  "usersDefaultTab": "首先開啟的分頁",
+  "usersDefaultTabSet": "下次將開啟「{tab}」"
 }

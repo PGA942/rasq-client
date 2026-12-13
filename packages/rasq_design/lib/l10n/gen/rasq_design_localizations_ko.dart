@@ -134,6 +134,9 @@ class RasqDesignLocalizationsKo extends RasqDesignLocalizations {
   String get designProfileNotifications => '알림';
 
   @override
+  String get designProfileDm => 'DM 보내기';
+
+  @override
   String get designProfileRestricted => '이 사용자는 제한되어 있습니다.';
 
   @override

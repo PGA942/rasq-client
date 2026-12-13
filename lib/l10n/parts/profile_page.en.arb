@@ -99,5 +99,6 @@
   "profilePageFollow": "Follow",
   "profilePageFollowing": "Following",
   "profilePageFollowFailed": "Couldn't change the follow: {message}",
-  "profilePageMenuServerInfoOf": "Server info ({server})"
+  "profilePageMenuServerInfoOf": "Server info ({server})",
+  "profilePageBroad": "Broad"
 }

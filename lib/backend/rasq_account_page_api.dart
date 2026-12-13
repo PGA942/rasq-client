@@ -616,10 +616,16 @@ class RasqPublicProfile {
     this.snsAccounts = const [],
     this.published = const [],
     this.reviewed = const [],
+    this.followingCount,
+    this.followerCount,
   });
   final String id;
   final String handle;
   final String displayName;
+
+  /// フォローしている / されている RASQ アカウントの数 (Central S-154、D-902)。数だけで、誰かは出ない。古い Central は null。
+  final int? followingCount;
+  final int? followerCount;
   final Uri? avatarUrl;
   final Uri? bannerUrl;
   final String bio;
@@ -660,6 +666,8 @@ class RasqPublicProfile {
           for (final r in j['reviews'] as List? ?? const [])
             if (r is Map) RasqPagePlugin(id: '${r['pluginId']}', name: '${r['pluginName'] ?? r['pluginId']}', iconUrl: _http(r['pluginIconUrl']), rating: (r['rating'] as num?)?.toInt(), reviewTitle: '${r['title'] ?? ''}', reviewBody: '${r['body'] ?? ''}'),
         ],
+        followingCount: (j['followingCount'] as num?)?.toInt(),
+        followerCount: (j['followerCount'] as num?)?.toInt(),
       );
 }
 

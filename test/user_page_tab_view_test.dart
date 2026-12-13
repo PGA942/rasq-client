@@ -173,7 +173,9 @@ void main() {
 
     testWidgets('ユーザーのページ: DM のボタンと、メニューの「DM を送る」「リストに追加」(対応していないアンテナ / リノートのミュートは出さない)', (tester) async {
       await pump(tester);
-      expect(find.byKey(const ValueKey('user.dm')), findsOneWidget);
+      // DM はフォローの横の丸いボタン (D-902、前はヘッダー)。
+      expect(find.byKey(const ValueKey('profile.dm')), findsOneWidget);
+      expect(find.byKey(const ValueKey('user.dm')), findsNothing);
       await tester.tap(find.byTooltip('メニュー').last);
       await tester.pumpAndSettle();
       expect(find.text('DM を送る'), findsOneWidget);

@@ -40,6 +40,7 @@ void main() {
         case 'GET /accounts/hanako':
           return json({
             'id': 'acc-2', 'handle': 'hanako', 'displayName': 'ハナコ',
+            'followingCount': 4, 'followerCount': following.contains('acc-2') ? 8 : 7,
             'snsAccounts': [
               {'accountKey': 'misskey:mk.example:hanako', 'kind': 'misskey', 'instance': 'mk.example', 'handle': 'hanako', 'displayName': 'ハナコ', 'serverName': 'Mk', 'visible': true},
               {'accountKey': 'mastodon:mstdn.example:hanako', 'kind': 'mastodon', 'instance': 'mstdn.example', 'handle': 'hanako', 'displayName': 'ハナコ', 'serverName': 'Mstdn', 'visible': true},
@@ -136,15 +137,59 @@ void main() {
     await tearDownApp(tester);
   });
 
-  testWidgets('再読み込みのボタン: プロフィールと投稿を取り直す', (tester) async {
+  testWidgets('再読み込み (D-902): ヘッダーのボタンは無く、投稿のタブの上の「新しい投稿を読み込む」/ 上まで引っ張るで取り直す', (tester) async {
     final r = await pump(tester, handle: 'hanako');
     int count(String call) => r.calls.where((c) => c == call).length;
+    expect(find.byKey(const ValueKey('rasqPage.reload')), findsNothing);
     final profiles = count('GET /accounts/hanako');
     final posts = count('GET /accounts/hanako/posts');
-    await tester.tap(find.byKey(const ValueKey('rasqPage.reload')));
+    await tester.tap(find.byKey(const ValueKey('rasqPage.reloadTile.posts')));
     await tester.pumpAndSettle();
     expect(count('GET /accounts/hanako'), profiles + 1);
     expect(count('GET /accounts/hanako/posts'), posts + 1);
+    // ヘッダーより上まで引っ張る。
+    await tester.fling(find.byKey(const ValueKey('rasqPage.posts.posts')), const Offset(0, 500), 1500);
+    await tester.pumpAndSettle();
+    expect(count('GET /accounts/hanako'), profiles + 2);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('フォロー / フォロワーの数 (D-902): 出ていて、フォローすると取り直してフォロワーが増える', (tester) async {
+    await pump(tester, handle: 'hanako');
+    final counts = find.byKey(const ValueKey('rasqPage.counts'));
+    expect(find.descendant(of: counts, matching: find.text('4')), findsOneWidget);
+    expect(find.descendant(of: counts, matching: find.text('7')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('rasqPage.follow')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: counts, matching: find.text('8')), findsOneWidget);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('自分のページ (D-902): 「編集」はフォローの位置、ヘッダーは … だけ、右下は「+」(ブロードする)', (tester) async {
+    await pump(tester, handle: 'taro');
+    expect(find.descendant(of: find.byType(AppBar), matching: find.byKey(const ValueKey('rasqPage.edit'))), findsNothing);
+    expect(find.byKey(const ValueKey('rasqPage.edit')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rasqPage.follow')), findsNothing);
+    final fab = find.byKey(const ValueKey('rasqPage.compose'));
+    expect(find.descendant(of: fab, matching: find.byIcon(Icons.add)), findsOneWidget);
+    expect(find.byTooltip('ブロードする'), findsOneWidget);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('最初に開くタブ (D-902): タブの並びの右端の設定で選ぶと、次に開いたときそのタブ', (tester) async {
+    await pump(tester, handle: 'hanako');
+    await tester.tap(find.byKey(const ValueKey('userPage.defaultTab.rasq')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('リスト').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('次から「リスト」を開きます'), findsOneWidget);
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    c.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    c.read(routerProvider).push(Routes.rasqAccount('hanako'));
+    await tester.pumpAndSettle();
+    final tabs = DefaultTabController.of(tester.element(find.byKey(const ValueKey('userPage.defaultTab.rasq'))));
+    expect(tabs.index, 5, reason: '投稿・返信・引用・メディア・ページ・リスト(0 から数えて 5)');
     await tearDownApp(tester);
   });
 }

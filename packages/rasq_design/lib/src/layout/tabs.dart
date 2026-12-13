@@ -44,6 +44,7 @@ class RasqTabs extends StatefulWidget implements PreferredSizeWidget {
     this.onSelectedTabTap,
     this.onTabLongPress,
     this.chevronTooltip,
+    this.trailing,
   }) : items = mode == RasqTabsMode.extensible ? items.take(maxExtensible).toList() : items;
 
   static const int maxExtensible = 10;
@@ -64,6 +65,9 @@ class RasqTabs extends StatefulWidget implements PreferredSizeWidget {
 
   /// 選んでいるタブの `∨` の名前(RAi の案内が指す、D-384)。
   final String? chevronTooltip;
+
+  /// タブの並びの右端に置くもの(例: 最初に開くタブの設定のボタン、D-902)。
+  final Widget? trailing;
 
   bool get isScrollable => mode == RasqTabsMode.extensible && items.length >= scrollThreshold;
 
@@ -121,7 +125,7 @@ class _RasqTabsState extends State<RasqTabs> {
         // 押す前に選んでいたタブ(TabBar は onTap の前に index を進めるので、描いたときの値で比べる。
         // previousIndex は同じタブを押し直しても更新されず、別のタブへ移ったあとは ∨ が開かなかった)。
         final selectedAtBuild = ctrl.index;
-        return TabBar(
+        final bar = TabBar(
           controller: ctrl,
           isScrollable: isScrollable,
           tabAlignment: isScrollable ? TabAlignment.start : TabAlignment.fill,
@@ -156,6 +160,8 @@ class _RasqTabsState extends State<RasqTabs> {
               )),
           ],
         );
+        final trailing = widget.trailing;
+        return trailing == null ? bar : Row(children: [Expanded(child: bar), trailing]);
       },
     );
   }

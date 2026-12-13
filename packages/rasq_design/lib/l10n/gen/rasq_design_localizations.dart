@@ -316,6 +316,12 @@ abstract class RasqDesignLocalizations {
   /// **'通知'**
   String get designProfileNotifications;
 
+  /// No description provided for @designProfileDm.
+  ///
+  /// In ja, this message translates to:
+  /// **'DM を送る'**
+  String get designProfileDm;
+
   /// No description provided for @designProfileRestricted.
   ///
   /// In ja, this message translates to:

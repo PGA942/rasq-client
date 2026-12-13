@@ -92,6 +92,7 @@
   "designProfileBanner": "バナー画像",
   "designProfileEdit": "編集する",
   "designProfileNotifications": "通知",
+  "designProfileDm": "DM を送る",
   "designProfileRestricted": "このユーザーは制限されています。",
   "designProfileRestrictedShow": "表示",
   "designProfileJoined": "{date}に登録",

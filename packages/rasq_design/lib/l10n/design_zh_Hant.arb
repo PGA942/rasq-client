@@ -35,6 +35,7 @@
   "designProfileBanner": "橫幅圖片",
   "designProfileEdit": "編輯",
   "designProfileNotifications": "通知",
+  "designProfileDm": "傳送私訊",
   "designProfileRestricted": "此使用者已被限制。",
   "designProfileRestrictedShow": "顯示",
   "designProfileJoined": "{date}加入",

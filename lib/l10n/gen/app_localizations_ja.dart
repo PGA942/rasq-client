@@ -13109,6 +13109,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get profilePageBroad => 'ブロードする';
+
+  @override
   String get profilePostLoginToUse => 'RASQ アカウントにログインすると使えます';
 
   @override
@@ -23545,6 +23548,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String usersFieldMentionNotFound(String handle) {
     return '$handle は見つかりませんでした';
+  }
+
+  @override
+  String get usersDefaultTab => '最初に開くタブ';
+
+  @override
+  String usersDefaultTabSet(String tab) {
+    return '次から「$tab」を開きます';
   }
 
   @override

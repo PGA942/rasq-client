@@ -22004,6 +22004,12 @@ abstract class AppLocalizations {
   /// **'サーバー情報({server})'**
   String profilePageMenuServerInfoOf(String server);
 
+  /// No description provided for @profilePageBroad.
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロードする'**
+  String get profilePageBroad;
+
   /// No description provided for @profilePostLoginToUse.
   ///
   /// In ja, this message translates to:
@@ -39183,6 +39189,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{handle} は見つかりませんでした'**
   String usersFieldMentionNotFound(String handle);
+
+  /// No description provided for @usersDefaultTab.
+  ///
+  /// In ja, this message translates to:
+  /// **'最初に開くタブ'**
+  String get usersDefaultTab;
+
+  /// No description provided for @usersDefaultTabSet.
+  ///
+  /// In ja, this message translates to:
+  /// **'次から「{tab}」を開きます'**
+  String usersDefaultTabSet(String tab);
 
   /// VC ホームの節の見出し / 検索の節のチップ(招待されているルーム)
   ///

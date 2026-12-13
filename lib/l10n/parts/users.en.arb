@@ -57,5 +57,7 @@
   "usersClipNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
   "usersClipSubtitleSeparator": " · ",
   "usersNotFound": "This user doesn't seem to exist.",
-  "usersFieldMentionNotFound": "{handle} wasn't found"
+  "usersFieldMentionNotFound": "{handle} wasn't found",
+  "usersDefaultTab": "Tab to open first",
+  "usersDefaultTabSet": "Will open \"{tab}\" next time"
 }

@@ -99,5 +99,6 @@
   "profilePageFollow": "关注",
   "profilePageFollowing": "已关注",
   "profilePageFollowFailed": "无法更改关注：{message}",
-  "profilePageMenuServerInfoOf": "服务器信息（{server}）"
+  "profilePageMenuServerInfoOf": "服务器信息（{server}）",
+  "profilePageBroad": "广播"
 }

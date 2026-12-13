@@ -15,6 +15,7 @@ import '../relational/relational_engine.dart';
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../trend/tendency_controls.dart';
 import '../trend/tendency_profile.dart';
+import '../home/home_screen.dart' show TimelineEdgeTile;
 import 'user_providers.dart';
 
 /// ユーザーページのタブの並べ替え・絞り込み (D-514)。
@@ -803,4 +804,62 @@ class UserTabViewPanelFooter extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 最初に開くタブ (D-902): ページの種類([page] = `sns` / `rasq`)ごとに、タブの名前([ids] の 1 つ)を [userPageTabsKvArea] に持つ。
+/// 無い / 今は無いタブなら先頭。
+int watchUserPageDefaultTab(WidgetRef ref, String page, List<String> ids) {
+  final v = ref.watch(settingsAreaProvider(userPageTabsKvArea)).value?['defaultTab.$page'];
+  final i = v is String ? ids.indexOf(v) : -1;
+  return i < 0 ? 0 : i;
+}
+
+/// タブの並びの右端の「最初に開くタブ」のボタン (D-902)。押すと、タブの名前のドロップダウン(今のものに印)。
+class UserPageDefaultTabButton extends ConsumerWidget {
+  const UserPageDefaultTabButton({super.key, required this.page, required this.ids, required this.labels});
+  final String page;
+  final List<String> ids;
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = watchUserPageDefaultTab(ref, page, ids);
+    return Builder(builder: (anchor) => RasqIconButton(
+          key: ValueKey('userPage.defaultTab.$page'),
+          icon: Icons.settings_outlined,
+          tooltip: context.l10n.usersDefaultTab,
+          onPressed: () async {
+            final box = anchor.findRenderObject()! as RenderBox;
+            final rect = box.localToGlobal(Offset.zero) & box.size;
+            final messenger = ScaffoldMessenger.maybeOf(context);
+            final l = context.l10n;
+            final pick = await ref.read(overlayManagerProvider).showDropdown<String>(
+              id: 'userPage.defaultTab',
+              anchor: rect,
+              items: [for (final (i, id) in ids.indexed) RasqDropdownItem(labels[i], id, checked: i == current)],
+            );
+            if (pick == null) return;
+            await ref.read(settingsAreaProvider(userPageTabsKvArea).notifier).set('defaultTab.$page', pick == ids.first ? null : pick);
+            messenger?.showSnackBar(SnackBar(content: Text(l.usersDefaultTabSet(labels[ids.indexOf(pick)]))));
+          },
+        ));
+  }
+}
+
+/// ユーザーページの投稿のタブのいちばん上の「新しい投稿を読み込む」(D-902)。押したときだけ読む(見えただけでは読まない)。
+/// ヘッダーより上まで引っ張っても同じ [onLoad]。
+class UserPageReloadTile extends StatelessWidget {
+  const UserPageReloadTile({super.key, required this.onLoad});
+  final Future<void> Function() onLoad;
+
+  static final _still = ChangeNotifier();
+
+  @override
+  Widget build(BuildContext context) => TimelineEdgeTile(
+        scroll: _still,
+        label: context.l10n.homeLoadNewer,
+        busyLabel: context.l10n.homeLoadingNewer,
+        onLoad: onLoad,
+        autoLoad: false,
+      );
 }

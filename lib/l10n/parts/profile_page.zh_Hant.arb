@@ -99,5 +99,6 @@
   "profilePageFollow": "追蹤",
   "profilePageFollowing": "追蹤中",
   "profilePageFollowFailed": "無法變更追蹤：{message}",
-  "profilePageMenuServerInfoOf": "伺服器資訊（{server}）"
+  "profilePageMenuServerInfoOf": "伺服器資訊（{server}）",
+  "profilePageBroad": "廣播"
 }

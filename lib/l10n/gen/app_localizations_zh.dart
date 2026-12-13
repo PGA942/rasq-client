@@ -12967,6 +12967,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get profilePageBroad => '广播';
+
+  @override
   String get profilePostLoginToUse => '登录 RASQ 账号后即可使用';
 
   @override
@@ -23274,6 +23277,14 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String usersFieldMentionNotFound(String handle) {
     return '未找到 $handle';
+  }
+
+  @override
+  String get usersDefaultTab => '首先打开的标签';
+
+  @override
+  String usersDefaultTabSet(String tab) {
+    return '下次将打开“$tab”';
   }
 
   @override
@@ -36584,6 +36595,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get profilePageBroad => '廣播';
+
+  @override
   String get profilePostLoginToUse => '登入 RASQ 帳號後即可使用';
 
   @override
@@ -46644,6 +46658,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String usersFieldMentionNotFound(String handle) {
     return '找不到 $handle';
+  }
+
+  @override
+  String get usersDefaultTab => '首先開啟的分頁';
+
+  @override
+  String usersDefaultTabSet(String tab) {
+    return '下次將開啟「$tab」';
   }
 
   @override

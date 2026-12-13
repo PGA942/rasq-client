@@ -12,6 +12,8 @@ class RasqCollapsibleTabScaffold extends StatelessWidget {
     this.pinnedTabsBackground,
     this.nestedScrollKey,
     this.tabViewPhysics,
+    this.initialIndex = 0,
+    this.onRefresh,
   }) : assert(tabViews.length > 0);
 
   /// The collapsible top tile (e.g. UserTileLarge).
@@ -30,6 +32,13 @@ class RasqCollapsibleTabScaffold extends StatelessWidget {
   /// タブの中身の横のスワイプ (D-514)。`NeverScrollableScrollPhysics` で、指をチャートに置いている間などに止める。
   final ScrollPhysics? tabViewPhysics;
 
+  /// はじめに開くタブ (D-902、[controller] が無いとき)。範囲の外なら先頭。
+  final int initialIndex;
+
+  /// ヘッダーより上まで引っ張ったときの再読み込み (D-902)。null なら引っ張っても何もしない。
+  /// タブの中の一覧がいちばん上で、ヘッダーも出ているときだけ始まる(タブの中身の一覧の通知 = 深さ 2 を見る)。
+  final Future<void> Function()? onRefresh;
+
   @override
   Widget build(BuildContext context) {
     final bg = pinnedTabsBackground ?? Theme.of(context).colorScheme.surface;
@@ -47,8 +56,22 @@ class RasqCollapsibleTabScaffold extends StatelessWidget {
           ],
           body: TabBarView(controller: ctrl, physics: tabViewPhysics, children: tabViews),
         );
-    if (controller != null) return body(controller!);
-    return DefaultTabController(length: tabViews.length, child: Builder(builder: (context) => body(DefaultTabController.of(context))));
+    Widget wrap(TabController ctrl) {
+      final refresh = onRefresh;
+      if (refresh == null) return body(ctrl);
+      return RefreshIndicator(
+        key: const ValueKey('collapsible.refresh'),
+        onRefresh: refresh,
+        // NestedScrollView の上で: 外の一覧(深さ 0)はヘッダーを畳むだけ。タブの中の縦の一覧(TabBarView の中 = 深さ 2)が
+        // いちばん上から引っ張られたときに出す。
+        notificationPredicate: (n) => n.depth == 2 && n.metrics.axis == Axis.vertical,
+        child: body(ctrl),
+      );
+    }
+
+    if (controller != null) return wrap(controller!);
+    final start = initialIndex >= 0 && initialIndex < tabViews.length ? initialIndex : 0;
+    return DefaultTabController(length: tabViews.length, initialIndex: start, child: Builder(builder: (context) => wrap(DefaultTabController.of(context))));
   }
 }
 

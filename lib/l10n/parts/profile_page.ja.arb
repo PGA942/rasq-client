@@ -134,5 +134,6 @@
   "profilePageFollowFailed": "フォローを変えられませんでした: {message}",
   "@profilePageFollowFailed": {"description": "フォロー / 解除に失敗したときの知らせ。message はサーバーの誤りの文", "placeholders": {"message": {"type": "String"}}},
   "profilePageMenuServerInfoOf": "サーバー情報({server})",
-  "@profilePageMenuServerInfoOf": {"description": "RASQ アカウントページの … のメニュー: つないでいる SNS アカウントがいくつかあるとき、サーバーごとのサーバー情報(D-897)。server はサーバーのホスト名", "placeholders": {"server": {"type": "String"}}}
+  "@profilePageMenuServerInfoOf": {"description": "RASQ アカウントページの … のメニュー: つないでいる SNS アカウントがいくつかあるとき、サーバーごとのサーバー情報(D-897)。server はサーバーのホスト名", "placeholders": {"server": {"type": "String"}}},
+  "profilePageBroad": "ブロードする"
 }

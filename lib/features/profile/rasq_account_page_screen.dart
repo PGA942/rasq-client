@@ -111,14 +111,22 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
       ..showSnackBar(SnackBar(content: Text(m)));
   }
 
-  /// 再読み込み (D-899): ページ(プロフィールと投稿)・公開したリスト / クリップ・フォローの状態を取り直す。
-  void _reload() {
-    ref.invalidate(rasqAccountPageProvider(widget.handle));
+  /// 再読み込み (D-899 → D-902: ヘッダーのボタンから、ヘッダーより上まで引っ張る / 投稿のタブの上のタイルへ):
+  /// ページ(プロフィールと投稿)・公開したリスト / クリップ・フォローの状態を取り直す。取り直すあいだも今の中身は出したまま。
+  Future<void> _reload() async {
     for (final kind in RasqCollectionKind.values) {
       ref.invalidate(accountRasqCollectionsProvider((handle: widget.handle, kind: kind)));
     }
     ref.invalidate(rasqFollowingProvider);
+    try {
+      final _ = await ref.refresh(rasqAccountPageProvider(widget.handle).future);
+    } catch (e) {
+      debugPrint('rasq page reload: $e');
+    }
   }
+
+  /// タブの名前(最初に開くタブの設定に持つ、D-902)。
+  static final _tabIds = [for (final f in _postTabs) f.name, 'pages', 'lists', 'clips', 'plugins', 'reviews'];
 
   /// 「RASQ に投稿」= いつものコンポーザーを RASQ 指定で開く (D-275。SNS の投稿と同じ作り方: 注釈 / 公開範囲 / 投票 / 画像)。
   Future<void> _compose(RasqPostList posts) async {
@@ -307,13 +315,8 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
       child: Scaffold(
       appBar: RasqPageHeader(
         title: '@${widget.handle}',
+        // ヘッダーには「…」だけ (D-902)。「編集」はフォローの位置へ、再読み込みは引っ張る / タブの上のタイルへ移した。
         actions: [
-          if (isMine) TextButton(key: const ValueKey('rasqPage.edit'), onPressed: () async {
-            await context.push('${Routes.settings}/rasq-profile');
-            if (mounted) ref.invalidate(rasqAccountPageProvider(widget.handle));
-          }, child: Text(l10n.profilePageEdit)),
-          // 再読み込み (D-899)。
-          RasqIconButton(key: const ValueKey('rasqPage.reload'), icon: Icons.refresh, tooltip: l10n.profilePageReload, onPressed: _reload),
           if (central != null)
             Builder(builder: (anchor) => RasqIconButton(
               key: const ValueKey('rasqPage.more'),
@@ -324,7 +327,8 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
         ],
       ),
       floatingActionButton: isMine && page.hasValue
-          ? FloatingActionButton.extended(key: const ValueKey('rasqPage.compose'), heroTag: 'fab.rasqPage', onPressed: () => _compose(page.value!.posts), icon: const Icon(Icons.edit_outlined), label: Text(l10n.profilePageCompose))
+          // 「RASQ に投稿」→「+」(ホバーで「ブロードする」、D-902)。
+          ? FloatingActionButton(key: const ValueKey('rasqPage.compose'), heroTag: 'fab.rasqPage', tooltip: l10n.profilePageBroad, onPressed: () => _compose(page.value!.posts), child: const Icon(Icons.add))
           : null,
       body: page.when(
         loading: () => const RasqLoading(),
@@ -338,6 +342,10 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
           final labels = [l10n.profilePageTabPosts, l10n.usersPageTabReplies, l10n.usersPageTabQuotes, l10n.profilePageTabMedia, l10n.profilePageTabPages, l10n.profilePageTabLists, l10n.profilePageTabClips, l10n.profilePageTabPlugins, l10n.profilePageTabReviews];
           final views = ref.watch(settingsAreaProvider(userPageTabsKvArea)).value ?? const <String, Object?>{};
           void reload() => ref.invalidate(rasqAccountPageProvider(widget.handle));
+          Future<void> openEdit() async {
+            await context.push('${Routes.settings}/rasq-profile');
+            if (mounted) ref.invalidate(rasqAccountPageProvider(widget.handle));
+          }
           return ListenableBuilder(
             listenable: Listenable.merge([_chartHeld, ..._queries.values]),
             builder: (context, _) {
@@ -351,6 +359,9 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
                 canPop: !held,
                 child: RasqCollapsibleTabScaffold(
                   nestedScrollKey: _nested,
+                  // 最初に開くタブ (D-902) と、ヘッダーより上まで引っ張ったときの再読み込み。
+                  initialIndex: watchUserPageDefaultTab(ref, 'rasq', _tabIds),
+                  onRefresh: _reload,
                   tabViewPhysics: held ? const NeverScrollableScrollPhysics() : null,
                   header: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (widget.fromSns != null && !d.profile.snsAccounts.any((t) => t.key.toLowerCase() == widget.fromSns!.toLowerCase()))
@@ -362,13 +373,19 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
                     _Header(
                       profile: d.profile,
                       // フォロー (D-896): ほかの人の RASQ アカウントを、RASQ アカウントでログインして見ているとき。
-                      action: me != null && !isMine ? _RasqFollowButton(accountId: d.profile.id, handle: d.profile.handle) : null,
+                      // 自分のページでは同じ位置に「編集」(D-902、前はヘッダー)。
+                      action: isMine
+                          ? OutlinedButton(key: const ValueKey('rasqPage.edit'), onPressed: openEdit, style: OutlinedButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 14)), child: Text(l10n.profilePageEdit))
+                          : me != null
+                              ? _RasqFollowButton(accountId: d.profile.id, handle: d.profile.handle)
+                              : null,
                     ),
                   ]),
                   tabs: RasqTabs(
                     items: tabs,
                     onSelectedTabTap: (i, _) => _onSelectedTabTap(i, labels[i], entries, hasPins),
                     onTabLongPress: (i) => _openTabView(i, labels[i], entries, hasPins),
+                    trailing: UserPageDefaultTabButton(page: 'rasq', ids: _tabIds, labels: labels),
                   ),
                   tabViews: [
                     for (final f in _postTabs)
@@ -380,6 +397,7 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
                         isMine: isMine,
                         snsLinked: d.profile.snsAccounts.isNotEmpty,
                         onChanged: reload,
+                        onReload: _reload,
                         onOpenSnsPostsSettings: () async {
                           await context.push('${Routes.settings}/rasq-profile');
                           reload();
@@ -554,6 +572,8 @@ class _RasqFollowButtonState extends ConsumerState<_RasqFollowButton> {
       ref.invalidate(rasqFollowingProvider);
       // AsTell の参加ポリシー / VC ホームの「フォロー中」も同じフォローを読む。
       ref.invalidate(astellFollowingProvider);
+      // フォロワーの数も変わる (D-902)。
+      ref.invalidate(rasqAccountPageProvider(widget.handle));
       await ref.read(rasqFollowingProvider.future);
     } catch (e) {
       messenger?.showSnackBar(SnackBar(content: Text(l10n.profilePageFollowFailed(e is OrgateException ? e.message : '$e'))));
@@ -675,6 +695,16 @@ class _Header extends ConsumerWidget {
                 child: _Meta(Icons.key_outlined, 'Keybase: @${p.keybase!.username}', color: scheme.primary),
               ),
           ]),
+          // フォロー / フォロワーの数 (D-902、Central S-154)。RASQ アカウントどうしのフォロー。数だけ(誰かは出さない)。
+          if (p.followingCount != null || p.followerCount != null)
+            Padding(
+              padding: const EdgeInsets.only(top: RasqSpacing.sm),
+              child: Row(key: const ValueKey('rasqPage.counts'), children: [
+                if (p.followingCount case final n?) _Count(key: const ValueKey('rasqPage.count.following'), n: n, label: context.designL10n.designFollowing),
+                if (p.followingCount != null && p.followerCount != null) const SizedBox(width: 16),
+                if (p.followerCount case final n?) _Count(key: const ValueKey('rasqPage.count.followers'), n: n, label: context.designL10n.designFollowers),
+              ]),
+            ),
         ]),
       ),
       // ── SNS アカウントのタイル(横に流れる)──
@@ -702,6 +732,15 @@ class _Header extends ConsumerWidget {
         const SizedBox(height: RasqSpacing.sm),
     ]);
   }
+}
+
+/// 数と名前(SNS のユーザーページのフォロー / フォロワーと同じ見た目)。
+class _Count extends StatelessWidget {
+  const _Count({super.key, required this.n, required this.label});
+  final int n;
+  final String label;
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [Text('$n', style: RasqTypography.displayName), const SizedBox(width: 4), Text(label, style: RasqTypography.bodySmall)]);
 }
 
 class _Meta extends StatelessWidget {
@@ -777,7 +816,10 @@ class RasqSnsTileChip extends ConsumerWidget {
 /// 投稿 / 返信 / 引用 / メディアのタブ (D-878)。RASQ の投稿と、つないでいる SNS アカウントの投稿(連動投稿)を混ぜて、
 /// SNS のユーザーページと同じ表示の設定(並べ替え・表示・指向性 / 刺激性・検索、D-514 / D-877)を掛ける。固定は投稿のタブの上に。
 class _RasqPostsTab extends ConsumerWidget {
-  const _RasqPostsTab({required this.filter, required this.posts, required this.entries, required this.query, required this.isMine, required this.onChanged, this.snsLinked = false, this.onOpenSnsPostsSettings});
+  const _RasqPostsTab({required this.filter, required this.posts, required this.entries, required this.query, required this.isMine, required this.onChanged, required this.onReload, this.snsLinked = false, this.onOpenSnsPostsSettings});
+
+  /// いちばん上の「新しい投稿を読み込む」(D-902)。
+  final Future<void> Function() onReload;
   final UserPostsFilter filter;
   final RasqPostList posts;
   final List<RasqPageEntry> entries;
@@ -831,6 +873,7 @@ class _RasqPostsTab extends ConsumerWidget {
         );
     Future<void> Function() toggle(RasqPin pin) => () => _togglePin(context, ref, pin);
     final intro = <Widget>[
+      UserPageReloadTile(key: ValueKey('rasqPage.reloadTile.${filter.name}'), onLoad: onReload),
       if (isPosts && isMine)
         Padding(
           padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0),

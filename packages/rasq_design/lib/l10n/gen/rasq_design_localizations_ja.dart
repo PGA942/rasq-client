@@ -134,6 +134,9 @@ class RasqDesignLocalizationsJa extends RasqDesignLocalizations {
   String get designProfileNotifications => '通知';
 
   @override
+  String get designProfileDm => 'DM を送る';
+
+  @override
   String get designProfileRestricted => 'このユーザーは制限されています。';
 
   @override
