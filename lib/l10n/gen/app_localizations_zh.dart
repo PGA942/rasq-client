@@ -12280,6 +12280,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postRenoteReported => '已举报';
 
   @override
+  String get postContentMenuTitleEmoji => '表情';
+
+  @override
+  String get postContentMenuTitleCode => '代码';
+
+  @override
+  String get postContentMenuQuote => '引用(以 Markdown 发帖)';
+
+  @override
+  String get postContentMenuCopy => '复制内容';
+
+  @override
+  String get postContentMenuCopied => '已复制';
+
+  @override
+  String get postContentMenuAddPreset => '添加到预设表情';
+
+  @override
+  String postContentMenuAddedPreset(String emoji) {
+    return '已将 $emoji 添加到预设表情';
+  }
+
+  @override
+  String get postContentMenuEmojiDetail => '显示表情详情';
+
+  @override
+  String postContentMenuEmojiServer(String host) {
+    return '来自 $host 的表情';
+  }
+
+  @override
+  String get postContentMenuEmojiUnicode => 'Unicode 表情';
+
+  @override
+  String get postContentMenuShare => '分享';
+
+  @override
   String get profileEditTitle => '更新个人资料';
 
   @override
@@ -36153,6 +36190,43 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get postRenoteReported => '已檢舉';
+
+  @override
+  String get postContentMenuTitleEmoji => '表情';
+
+  @override
+  String get postContentMenuTitleCode => '程式碼';
+
+  @override
+  String get postContentMenuQuote => '引用(以 Markdown 發文)';
+
+  @override
+  String get postContentMenuCopy => '複製內容';
+
+  @override
+  String get postContentMenuCopied => '已複製';
+
+  @override
+  String get postContentMenuAddPreset => '加入預設表情';
+
+  @override
+  String postContentMenuAddedPreset(String emoji) {
+    return '已將 $emoji 加入預設表情';
+  }
+
+  @override
+  String get postContentMenuEmojiDetail => '顯示表情詳情';
+
+  @override
+  String postContentMenuEmojiServer(String host) {
+    return '來自 $host 的表情';
+  }
+
+  @override
+  String get postContentMenuEmojiUnicode => 'Unicode 表情';
+
+  @override
+  String get postContentMenuShare => '分享';
 
   @override
   String get profileEditTitle => '更新個人檔案';

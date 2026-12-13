@@ -1091,6 +1091,8 @@
 | D-913 | **Fediverse の DM を大元のツリーごとに 1 つの枠に**(同上): 親を読み込んでいない返信は、スレッドを引いて(`dmThreadRootProvider`、セッションの `thread`)いちばん古い祖先を根にし、同じ根につながる返信を 1 つの枠にまとめる。枠の見出しは大元の投稿。4 件より多い枠は新しいほうの 3 件だけ出して「前の n 件を表示」。同じ枠の中への返信は元の投稿の行を出さない。リスト / ASTell の目次も同じ形にする予定(未着手) | 同上 | 済 |
 | D-914 | **Swing の対になる柄を薄く・外から内へ円形に消す**(同上): 2 枚目(柄 B を柄 A の大きい形でマスクした層)に円形の濃さを掛ける(真ん中 0 → 角で `swingPairMaxOpacity` = 40%)。サーバーのバナー(`ServerBannerPainter`)も同じ描き方なので同じく変わる | `flutter test test/swing_icon_test.dart` | 済 |
 | D-915 | **通知に「運営」タブ**(同上): サーバーのお知らせを読める SNS(`supportsAnnouncements`、Misskey など)のアカウントがあるときだけ出る最初からあるタブ `admin`。中身はサーバーのお知らせ(既読も含めて全部)。「RASQ」のタブは RASQ のお知らせだけにした(「すべて」は今まで通り未読のお知らせを両方) | `flutter test test/announcements_test.dart test/notification_nodes_test.dart` | 済 |
+| D-916 | **3D の RAi のパック**(ユーザー指定 2026-12-13): zip(`.raipack`)のいちばん上の `rai-pack.json` で、モデル(glb)・大きさ / ずれ / 向き・待機のカメラ・明かり・表情を貼る面・クリップの割り当て(無い動きは近い動き → idle)・出来事(open / appear / thinking / answer / error / moveStart / arrive)ごとの動き / 表情 / 音・まわりの物(3D の glb を RAi の台 / 体 / 空間に、RRL を画面の RAi のまわりに)を差し替える。RAi のサイドバー →「3D の RAi のパック」で読み込む / 選ぶ / 消す / 音を切る。選び直すとその場で組み立て直す(失敗したらいつもの RAi)。2D の RAi には効かない。書き方は docs/RAI_PACK.md | `flutter test test/rai_pack_test.dart` | 済(3D の描画は実機で未確認) |
+| D-917 | **本文の絵文字 / コード / リンクの長押しのメニュー**(同上): フッター付きの FOW で、引用(Markdown で投稿の FOW へ)/ 内容をコピー / 既定の絵文字に追加 / 絵文字の詳細 / アカウントを選んでアクセス / アプリ内ブラウザ / Web ブラウザ / 共有 のうち、その物で使えるものだけ。長押しを拾うのは押した所が絵文字・コード・リンクのときだけ(ほかは今まで通り選択 / 投稿の長押し)。リンクのタイル・OGP のカードの長押し(D-788〜D-790)も同じメニュー(`ContentMenu`)に揃えた。本文のカスタム絵文字の長押しのチップはメニューに置き換え(ホバーのチップはそのまま) | `flutter test test/content_menu_test.dart test/tile_link_test.dart` | 済 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 

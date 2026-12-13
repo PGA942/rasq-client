@@ -12399,6 +12399,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postRenoteReported => '報告しました';
 
   @override
+  String get postContentMenuTitleEmoji => '絵文字';
+
+  @override
+  String get postContentMenuTitleCode => 'コード';
+
+  @override
+  String get postContentMenuQuote => '引用(Markdown で投稿へ)';
+
+  @override
+  String get postContentMenuCopy => '内容をコピー';
+
+  @override
+  String get postContentMenuCopied => 'コピーしました';
+
+  @override
+  String get postContentMenuAddPreset => '既定の絵文字に追加';
+
+  @override
+  String postContentMenuAddedPreset(String emoji) {
+    return '$emoji を既定の絵文字に追加しました';
+  }
+
+  @override
+  String get postContentMenuEmojiDetail => '絵文字の詳細を表示';
+
+  @override
+  String postContentMenuEmojiServer(String host) {
+    return '$host の絵文字';
+  }
+
+  @override
+  String get postContentMenuEmojiUnicode => 'Unicode の絵文字';
+
+  @override
+  String get postContentMenuShare => '共有';
+
+  @override
   String get profileEditTitle => 'プロフィールの更新';
 
   @override

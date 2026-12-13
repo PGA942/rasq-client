@@ -12910,6 +12910,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postRenoteReported => 'Reported';
 
   @override
+  String get postContentMenuTitleEmoji => 'Emoji';
+
+  @override
+  String get postContentMenuTitleCode => 'Code';
+
+  @override
+  String get postContentMenuQuote => 'Quote (as Markdown in a new post)';
+
+  @override
+  String get postContentMenuCopy => 'Copy';
+
+  @override
+  String get postContentMenuCopied => 'Copied';
+
+  @override
+  String get postContentMenuAddPreset => 'Add to quick emojis';
+
+  @override
+  String postContentMenuAddedPreset(String emoji) {
+    return 'Added $emoji to quick emojis';
+  }
+
+  @override
+  String get postContentMenuEmojiDetail => 'Show emoji details';
+
+  @override
+  String postContentMenuEmojiServer(String host) {
+    return 'Emoji from $host';
+  }
+
+  @override
+  String get postContentMenuEmojiUnicode => 'Unicode emoji';
+
+  @override
+  String get postContentMenuShare => 'Share';
+
+  @override
   String get profileEditTitle => 'Update profile';
 
   @override

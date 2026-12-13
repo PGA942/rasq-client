@@ -20870,6 +20870,72 @@ abstract class AppLocalizations {
   /// **'報告しました'**
   String get postRenoteReported;
 
+  /// D-917 本文の絵文字の長押しメニューの題
+  ///
+  /// In ja, this message translates to:
+  /// **'絵文字'**
+  String get postContentMenuTitleEmoji;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'コード'**
+  String get postContentMenuTitleCode;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'引用(Markdown で投稿へ)'**
+  String get postContentMenuQuote;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'内容をコピー'**
+  String get postContentMenuCopy;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'コピーしました'**
+  String get postContentMenuCopied;
+
+  /// D-917 リアクションのプリセットに足す
+  ///
+  /// In ja, this message translates to:
+  /// **'既定の絵文字に追加'**
+  String get postContentMenuAddPreset;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'{emoji} を既定の絵文字に追加しました'**
+  String postContentMenuAddedPreset(String emoji);
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'絵文字の詳細を表示'**
+  String get postContentMenuEmojiDetail;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'{host} の絵文字'**
+  String postContentMenuEmojiServer(String host);
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'Unicode の絵文字'**
+  String get postContentMenuEmojiUnicode;
+
+  /// D-917
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get postContentMenuShare;
+
   /// プロフィールの編集画面(RASQ アカウント / SNS)の見出し
   ///
   /// In ja, this message translates to:

@@ -3356,6 +3356,17 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postBookmarkRemoved': [],
     'postBookmarkUnsupported': [],
     'postCancel': [],
+    'postContentMenuAddPreset': [],
+    'postContentMenuAddedPreset': ['emoji'],
+    'postContentMenuCopied': [],
+    'postContentMenuCopy': [],
+    'postContentMenuEmojiDetail': [],
+    'postContentMenuEmojiServer': ['host'],
+    'postContentMenuEmojiUnicode': [],
+    'postContentMenuQuote': [],
+    'postContentMenuShare': [],
+    'postContentMenuTitleCode': [],
+    'postContentMenuTitleEmoji': [],
     'postDeleteConfirmMessage': [],
     'postDeleteConfirmTitle': [],
     'postDetailNotFound': [],
@@ -17032,6 +17043,39 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get postCancel => RasqLangOverride.text(localeName, domain, 'postCancel') ?? base.postCancel;
+
+  @override
+  String get postContentMenuAddPreset => RasqLangOverride.text(localeName, domain, 'postContentMenuAddPreset') ?? base.postContentMenuAddPreset;
+
+  @override
+  String postContentMenuAddedPreset(String emoji) => RasqLangOverride.text(localeName, domain, 'postContentMenuAddedPreset', {'emoji': emoji}) ?? base.postContentMenuAddedPreset(emoji);
+
+  @override
+  String get postContentMenuCopied => RasqLangOverride.text(localeName, domain, 'postContentMenuCopied') ?? base.postContentMenuCopied;
+
+  @override
+  String get postContentMenuCopy => RasqLangOverride.text(localeName, domain, 'postContentMenuCopy') ?? base.postContentMenuCopy;
+
+  @override
+  String get postContentMenuEmojiDetail => RasqLangOverride.text(localeName, domain, 'postContentMenuEmojiDetail') ?? base.postContentMenuEmojiDetail;
+
+  @override
+  String postContentMenuEmojiServer(String host) => RasqLangOverride.text(localeName, domain, 'postContentMenuEmojiServer', {'host': host}) ?? base.postContentMenuEmojiServer(host);
+
+  @override
+  String get postContentMenuEmojiUnicode => RasqLangOverride.text(localeName, domain, 'postContentMenuEmojiUnicode') ?? base.postContentMenuEmojiUnicode;
+
+  @override
+  String get postContentMenuQuote => RasqLangOverride.text(localeName, domain, 'postContentMenuQuote') ?? base.postContentMenuQuote;
+
+  @override
+  String get postContentMenuShare => RasqLangOverride.text(localeName, domain, 'postContentMenuShare') ?? base.postContentMenuShare;
+
+  @override
+  String get postContentMenuTitleCode => RasqLangOverride.text(localeName, domain, 'postContentMenuTitleCode') ?? base.postContentMenuTitleCode;
+
+  @override
+  String get postContentMenuTitleEmoji => RasqLangOverride.text(localeName, domain, 'postContentMenuTitleEmoji') ?? base.postContentMenuTitleEmoji;
 
   @override
   String get postDeleteConfirmMessage => RasqLangOverride.text(localeName, domain, 'postDeleteConfirmMessage') ?? base.postDeleteConfirmMessage;

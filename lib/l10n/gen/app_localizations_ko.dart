@@ -12445,6 +12445,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postRenoteReported => '신고했습니다';
 
   @override
+  String get postContentMenuTitleEmoji => '이모지';
+
+  @override
+  String get postContentMenuTitleCode => '코드';
+
+  @override
+  String get postContentMenuQuote => '인용(Markdown으로 게시)';
+
+  @override
+  String get postContentMenuCopy => '내용 복사';
+
+  @override
+  String get postContentMenuCopied => '복사했습니다';
+
+  @override
+  String get postContentMenuAddPreset => '기본 이모지에 추가';
+
+  @override
+  String postContentMenuAddedPreset(String emoji) {
+    return '$emoji을(를) 기본 이모지에 추가했습니다';
+  }
+
+  @override
+  String get postContentMenuEmojiDetail => '이모지 상세 보기';
+
+  @override
+  String postContentMenuEmojiServer(String host) {
+    return '$host의 이모지';
+  }
+
+  @override
+  String get postContentMenuEmojiUnicode => '유니코드 이모지';
+
+  @override
+  String get postContentMenuShare => '공유';
+
+  @override
   String get profileEditTitle => '프로필 업데이트';
 
   @override

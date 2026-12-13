@@ -31,6 +31,7 @@ import '../post/post_menu.dart';
 import '../media/media_reveal.dart';
 import '../media/audio_bar.dart' show playMediaInline;
 import '../post/open_link.dart' show openLinkFromPost;
+import '../web/content_menu.dart' show showContentMenu;
 import '../post/share_fow.dart';
 import '../plugins/slot_plugins.dart';
 import '../vc/astell_post_share.dart';
@@ -374,10 +375,12 @@ class _PostRowState extends ConsumerState<PostRow> {
 
     // content slot
     final Widget content;
+    // 本文の絵文字 / コード / リンクの長押しのメニュー (D-917)。共有の画像を作るときは出さない。
+    Widget menu(Widget child) => widget.shareEnd == null ? RasqContentMenuScope(onLongPress: showContentMenu, child: child) : child;
     if (collapsible) {
-      content = RasqCollapsedPost(spans: spans, maxLines: _collapseLines, onExpand: () => setState(() => _expanded = true));
+      content = menu(RasqCollapsedPost(spans: spans, maxLines: _collapseLines, onExpand: () => setState(() => _expanded = true)));
     } else {
-      Widget body = post.body.isNotEmpty ? RasqRichText(spans, style: RasqTypography.body) : const SizedBox.shrink();
+      Widget body = post.body.isNotEmpty ? menu(RasqRichText(spans, style: RasqTypography.body)) : const SizedBox.shrink();
       // 本文を直接選べる (D-599)。選ぶ範囲(SelectionArea)は押すのも取るので、本文の上のタップはその中で受け直す。
       // DM の表示 (D-910) では長押しをアクションバーに使うので、本文の選択は … の「テキストを選択」から。
       if (widget.selectableBody && widget.dm == null && post.body.isNotEmpty) {

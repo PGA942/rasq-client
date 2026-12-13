@@ -13642,6 +13642,60 @@
   "@postRenoteReported": {
     "description": "リノートの報告を送ったあとの知らせ"
   },
+  "postContentMenuTitleEmoji": "絵文字",
+  "@postContentMenuTitleEmoji": {
+    "description": "D-917 本文の絵文字の長押しメニューの題"
+  },
+  "postContentMenuTitleCode": "コード",
+  "@postContentMenuTitleCode": {
+    "description": "D-917"
+  },
+  "postContentMenuQuote": "引用(Markdown で投稿へ)",
+  "@postContentMenuQuote": {
+    "description": "D-917"
+  },
+  "postContentMenuCopy": "内容をコピー",
+  "@postContentMenuCopy": {
+    "description": "D-917"
+  },
+  "postContentMenuCopied": "コピーしました",
+  "@postContentMenuCopied": {
+    "description": "D-917"
+  },
+  "postContentMenuAddPreset": "既定の絵文字に追加",
+  "@postContentMenuAddPreset": {
+    "description": "D-917 リアクションのプリセットに足す"
+  },
+  "postContentMenuAddedPreset": "{emoji} を既定の絵文字に追加しました",
+  "@postContentMenuAddedPreset": {
+    "description": "D-917",
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      }
+    }
+  },
+  "postContentMenuEmojiDetail": "絵文字の詳細を表示",
+  "@postContentMenuEmojiDetail": {
+    "description": "D-917"
+  },
+  "postContentMenuEmojiServer": "{host} の絵文字",
+  "@postContentMenuEmojiServer": {
+    "description": "D-917",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "postContentMenuEmojiUnicode": "Unicode の絵文字",
+  "@postContentMenuEmojiUnicode": {
+    "description": "D-917"
+  },
+  "postContentMenuShare": "共有",
+  "@postContentMenuShare": {
+    "description": "D-917"
+  },
   "profileEditTitle": "プロフィールの更新",
   "@profileEditTitle": {
     "description": "プロフィールの編集画面(RASQ アカウント / SNS)の見出し"

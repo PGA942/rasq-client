@@ -130,5 +130,16 @@
   "postRenoteMenuProfile": "{name}'s profile",
   "postRenoteMenuReport": "Report this renote",
   "postRenoteReportTitle": "Report {name}'s renote?",
-  "postRenoteReported": "Reported"
+  "postRenoteReported": "Reported",
+  "postContentMenuTitleEmoji": "Emoji",
+  "postContentMenuTitleCode": "Code",
+  "postContentMenuQuote": "Quote (as Markdown in a new post)",
+  "postContentMenuCopy": "Copy",
+  "postContentMenuCopied": "Copied",
+  "postContentMenuAddPreset": "Add to quick emojis",
+  "postContentMenuAddedPreset": "Added {emoji} to quick emojis",
+  "postContentMenuEmojiDetail": "Show emoji details",
+  "postContentMenuEmojiServer": "Emoji from {host}",
+  "postContentMenuEmojiUnicode": "Unicode emoji",
+  "postContentMenuShare": "Share"
 }
