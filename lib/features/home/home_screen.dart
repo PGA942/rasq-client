@@ -756,7 +756,7 @@ class _ErrorList extends StatelessWidget {
 /// TL のいちばん上 / いちばん下の更新タイル (D-298)。**見えたら自分で読み込む**(引っ張れない PC / Web でも更新できる)。押しても読み込む。
 /// 同じタイルが出たままのあいだは、繰り返さない(いちど隠れて、また見えたら読む)。出てすぐの連打を避けるため、前回から [minInterval] は空ける。
 class TimelineEdgeTile extends StatefulWidget {
-  const TimelineEdgeTile({super.key, required this.scroll, required this.label, required this.busyLabel, required this.onLoad, this.onAutoLoad, this.busy = false, this.minInterval = const Duration(seconds: 8)});
+  const TimelineEdgeTile({super.key, required this.scroll, required this.label, required this.busyLabel, required this.onLoad, this.onAutoLoad, this.busy = false, this.minInterval = const Duration(seconds: 8), this.autoLoad = true});
   /// 一覧のスクロール(見えたかどうかを、動くたびに確かめる)。
   final Listenable scroll;
   final String label;
@@ -767,6 +767,9 @@ class TimelineEdgeTile extends StatefulWidget {
   final Future<void> Function()? onAutoLoad;
   final bool busy;
   final Duration minInterval;
+
+  /// 見えたら自分で読むか。false = 押したときだけ(ユーザーページの「新しい投稿を読み込む」、D-902。開くたびに取り直さない)。
+  final bool autoLoad;
 
   static final Map<Key, DateTime> _last = {};
 
@@ -782,7 +785,7 @@ class _TimelineEdgeTileState extends State<TimelineEdgeTile> {
   @override
   void initState() {
     super.initState();
-    if (rasqUltraLowResource) return;
+    if (rasqUltraLowResource || !widget.autoLoad) return;
     widget.scroll.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
@@ -790,7 +793,7 @@ class _TimelineEdgeTileState extends State<TimelineEdgeTile> {
   @override
   void didUpdateWidget(TimelineEdgeTile old) {
     super.didUpdateWidget(old);
-    if (!rasqUltraLowResource && old.scroll != widget.scroll) {
+    if (!rasqUltraLowResource && widget.autoLoad && old.scroll != widget.scroll) {
       old.scroll.removeListener(_onScroll);
       widget.scroll.addListener(_onScroll);
     }

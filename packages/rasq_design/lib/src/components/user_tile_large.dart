@@ -48,6 +48,7 @@ class RasqUserTileLarge extends StatelessWidget {
     this.onFollowTap,
     this.onEditTap,
     this.onNotifyTap,
+    this.onDmTap,
     this.onFollowingTap,
     this.onFollowersTap,
     this.onHiddenCountLongPress,
@@ -74,6 +75,9 @@ class RasqUserTileLarge extends StatelessWidget {
   final VoidCallback? onFollowTap;
   final VoidCallback? onEditTap;
   final VoidCallback? onNotifyTap;
+
+  /// DM を送る(フォローの横の丸いボタン、D-902。前はページのヘッダーにあった)。null なら出さない。
+  final VoidCallback? onDmTap;
   final VoidCallback? onFollowingTap;
   final VoidCallback? onFollowersTap;
   /// 🔒 の数の長押し。[key] = `following` / `followers`、[visibility] = その一覧の公開範囲(説明の FOW の文を選ぶ、D-791)。
@@ -143,7 +147,9 @@ class RasqUserTileLarge extends StatelessWidget {
           if (isSelf)
             OutlinedButton(onPressed: onEditTap, style: OutlinedButton.styleFrom(minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 14)), child: Text(context.designL10n.designProfileEdit))
           else ...[
-            if (onNotifyTap != null) RasqIconButton(icon: Icons.notifications_none, onPressed: onNotifyTap, tooltip: context.designL10n.designProfileNotifications),
+            // 通知 / DM は丸いボタンでフォローの左に (D-902)。
+            if (onNotifyTap != null) ...[RasqRoundIconButton(key: const ValueKey('profile.notify'), icon: Icons.notifications_none, onPressed: onNotifyTap, tooltip: context.designL10n.designProfileNotifications), const SizedBox(width: RasqSpacing.sm)],
+            if (onDmTap != null) ...[RasqRoundIconButton(key: const ValueKey('profile.dm'), icon: Icons.mail_outline, onPressed: onDmTap, tooltip: context.designL10n.designProfileDm), const SizedBox(width: RasqSpacing.sm)],
             if (following != null)
               RasqTogglePillButton(label: requested ? context.designL10n.designFollowRequested : context.designL10n.designFollow, activeLabel: context.designL10n.designFollowing, active: following!, onPressed: onFollowTap, dense: false),
           ],
@@ -279,5 +285,35 @@ class RasqUserTileLarge extends StatelessWidget {
     var s = v.replaceFirst(RegExp(r'^https?://'), '');
     if (s.endsWith('/')) s = s.substring(0, s.length - 1);
     return s.length > 28 ? '${s.substring(0, 26)}…' : s;
+  }
+}
+
+/// プロフィールの操作の丸いボタン (D-902): フォローのボタンと同じ高さ(32)の、縁のある円。
+class RasqRoundIconButton extends StatelessWidget {
+  const RasqRoundIconButton({super.key, required this.icon, required this.onPressed, required this.tooltip, this.size = 32});
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final String tooltip;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        shape: CircleBorder(side: BorderSide(color: scheme.outline)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: Semantics(
+            button: true,
+            label: tooltip,
+            child: SizedBox(width: size, height: size, child: Icon(icon, size: size * 0.56, color: scheme.onSurface)),
+          ),
+        ),
+      ),
+    );
   }
 }

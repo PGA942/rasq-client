@@ -54,6 +54,7 @@ class RasqDesignLocalizationsOverlay extends RasqDesignLocalizations {
     'designProfileBanner': [],
     'designProfileCountFollowersOnly': [],
     'designProfileCountPrivate': [],
+    'designProfileDm': [],
     'designProfileEdit': [],
     'designProfileJoined': ['date'],
     'designProfileNotes': ['count'],
@@ -195,6 +196,9 @@ class RasqDesignLocalizationsOverlay extends RasqDesignLocalizations {
 
   @override
   String get designProfileCountPrivate => RasqLangOverride.text(localeName, domain, 'designProfileCountPrivate') ?? base.designProfileCountPrivate;
+
+  @override
+  String get designProfileDm => RasqLangOverride.text(localeName, domain, 'designProfileDm') ?? base.designProfileDm;
 
   @override
   String get designProfileEdit => RasqLangOverride.text(localeName, domain, 'designProfileEdit') ?? base.designProfileEdit;

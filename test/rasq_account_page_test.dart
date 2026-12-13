@@ -349,6 +349,11 @@ void main() {
     }
 
     // 編集 → タイルの出し分け: 鍵アカウントは「自動(非表示)」→「表示」にすると出る。
+    // 「編集」はヘッダーからフォローの位置へ移った (D-902): 畳んだプロフィールを出してから押す。
+    await tester.fling(find.byType(NestedScrollView), const Offset(0, 1200), 3000);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('rasqPage.edit')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('rasqPage.edit')));
     await tester.pumpAndSettle();
     expect(find.byType(RasqProfileEditScreen), findsOneWidget);

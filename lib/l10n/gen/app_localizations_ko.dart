@@ -13157,6 +13157,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get profilePageBroad => '브로드하기';
+
+  @override
   String get profilePostLoginToUse => 'RASQ 계정에 로그인하면 사용할 수 있습니다';
 
   @override
@@ -23626,6 +23629,14 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String usersFieldMentionNotFound(String handle) {
     return '$handle을(를) 찾지 못했습니다';
+  }
+
+  @override
+  String get usersDefaultTab => '처음 여는 탭';
+
+  @override
+  String usersDefaultTabSet(String tab) {
+    return '다음부터 \"$tab\" 탭을 엽니다';
   }
 
   @override

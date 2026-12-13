@@ -14052,6 +14052,7 @@
       }
     }
   },
+  "profilePageBroad": "ブロードする",
   "profilePostLoginToUse": "RASQ アカウントにログインすると使えます",
   "profilePostLoginToReply": "RASQ アカウントにログインすると返信できます",
   "profilePostLoginToRebroad": "RASQ アカウントにログインするとリブロードできます",
@@ -23552,6 +23553,15 @@
     "description": "プロフィールの項目の @ハンドルを押して、その人が見つからなかったとき (D-560)",
     "placeholders": {
       "handle": {
+        "type": "String"
+      }
+    }
+  },
+  "usersDefaultTab": "最初に開くタブ",
+  "usersDefaultTabSet": "次から「{tab}」を開きます",
+  "@usersDefaultTabSet": {
+    "placeholders": {
+      "tab": {
         "type": "String"
       }
     }

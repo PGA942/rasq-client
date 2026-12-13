@@ -3568,6 +3568,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePageAccountPreview': ['name'],
     'profilePageAccountPreviewEmpty': [],
     'profilePageAccounts': [],
+    'profilePageBroad': [],
     'profilePageCancel': [],
     'profilePageClipsEmpty': [],
     'profilePageClipsEmptyMine': [],
@@ -6474,6 +6475,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'usersClipsHeader': [],
     'usersClipsUnsupportedHint': [],
     'usersClipsUnsupportedTitle': [],
+    'usersDefaultTab': [],
+    'usersDefaultTabSet': ['tab'],
     'usersFieldMentionNotFound': ['handle'],
     'usersFollowRequestAccept': [],
     'usersFollowRequestReject': [],
@@ -17599,6 +17602,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get profilePageAccounts => RasqLangOverride.text(localeName, domain, 'profilePageAccounts') ?? base.profilePageAccounts;
 
   @override
+  String get profilePageBroad => RasqLangOverride.text(localeName, domain, 'profilePageBroad') ?? base.profilePageBroad;
+
+  @override
   String get profilePageCancel => RasqLangOverride.text(localeName, domain, 'profilePageCancel') ?? base.profilePageCancel;
 
   @override
@@ -26315,6 +26321,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get usersClipsUnsupportedTitle => RasqLangOverride.text(localeName, domain, 'usersClipsUnsupportedTitle') ?? base.usersClipsUnsupportedTitle;
+
+  @override
+  String get usersDefaultTab => RasqLangOverride.text(localeName, domain, 'usersDefaultTab') ?? base.usersDefaultTab;
+
+  @override
+  String usersDefaultTabSet(String tab) => RasqLangOverride.text(localeName, domain, 'usersDefaultTabSet', {'tab': tab}) ?? base.usersDefaultTabSet(tab);
 
   @override
   String usersFieldMentionNotFound(String handle) => RasqLangOverride.text(localeName, domain, 'usersFieldMentionNotFound', {'handle': handle}) ?? base.usersFieldMentionNotFound(handle);

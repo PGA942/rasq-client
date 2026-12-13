@@ -135,6 +135,9 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
   /// 投稿のタブ(並び = タブの順。クリップ/Play はこの後ろ)。
   static const _postTabs = [UserPostsFilter.posts, UserPostsFilter.replies, UserPostsFilter.quotes, UserPostsFilter.media];
 
+  /// タブの名前(最初に開くタブの設定に持つ、D-902)。
+  static final _tabIds = [for (final f in _postTabs) f.name, 'clips'];
+
   /// タブの一覧の位置(選んでいるタブをもう一度押したとき、いちばん上か、D-514)。
   final _nested = GlobalKey<NestedScrollViewState>();
 
@@ -213,6 +216,26 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
     _panel = null;
   }
 
+  /// 再読み込み (D-899 → D-902: ヘッダーのボタンから、引っ張る / タブの上のタイルへ): プロフィールと投稿・クリップを取り直す。
+  /// 取り直しているあいだも今の中身は出したまま(取り直しが返るまで待つ)。
+  Future<void> _reload() async {
+    final acct = _acct;
+    final id = ref.read(userProfileProvider((id: _userId, account: acct))).value?.summary.id ?? _userId;
+    for (final f in UserPostsFilter.values) {
+      ref.invalidate(userPostsProvider((id: id, filter: f, account: acct)));
+      ref.invalidate(userPostsMoreProvider((id: id, filter: f, account: acct)));
+    }
+    ref.invalidate(userClipsProvider(id));
+    try {
+      await Future.wait([
+        ref.refresh(userProfileProvider((id: _userId, account: acct)).future),
+        ref.read(userPostsProvider((id: id, filter: UserPostsFilter.posts, account: acct)).future),
+      ]);
+    } catch (e) {
+      debugPrint('user page reload: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // 切り替えたアカウント (D-724): ほかのカラムの同じ画面と同じものを見る。
@@ -246,7 +269,8 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 markLabel: context.l10n.postDetailOpenedAccount,
                 onPick: (a) => _switchTo(profile.value?.summary ?? widget.initial!, a),
               ),
-        // DM のボタン (2026-11-26): 自分のページ以外で、DM を送れる SNS のとき。
+        // ヘッダーには「元のサーバーで表示」と「…」だけ (D-902)。再読み込みはヘッダーより上まで引っ張る / タブの上のタイル、
+        // DM はフォローの横の丸いボタンへ移した。
         actions: [
           // 元のサーバーで表示 (D-724): ほかのサーバーの人のときだけ。
           if (_isRemote(profile.value?.summary ?? widget.initial))
@@ -255,28 +279,6 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
               icon: Icons.travel_explore,
               tooltip: context.l10n.usersShowOnOrigin((profile.value?.summary ?? widget.initial)!.account.instance),
               onPressed: () => _showOnOrigin(profile.value?.summary ?? widget.initial!),
-            ),
-          // 再読み込み (D-899): プロフィールと投稿・クリップを取り直す。
-          RasqIconButton(
-            key: const ValueKey('user.reload'),
-            icon: Icons.refresh,
-            tooltip: context.l10n.usersReload,
-            onPressed: () {
-              final id = profile.value?.summary.id ?? _userId;
-              ref.invalidate(userProfileProvider((id: _userId, account: acct)));
-              for (final f in UserPostsFilter.values) {
-                ref.invalidate(userPostsProvider((id: id, filter: f, account: acct)));
-                ref.invalidate(userPostsMoreProvider((id: id, filter: f, account: acct)));
-              }
-              ref.invalidate(userClipsProvider(id));
-            },
-          ),
-          if (_canDm(profile.value?.summary ?? widget.initial))
-            RasqIconButton(
-              key: const ValueKey('user.dm'),
-              icon: Icons.mail_outline,
-              tooltip: context.l10n.usersMenuDm,
-              onPressed: () => _openDm(profile.value?.summary ?? widget.initial!),
             ),
         ],
       ),
@@ -310,6 +312,9 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 canPop: !held,
                 child: RasqCollapsibleTabScaffold(
             nestedScrollKey: _nested,
+            // 最初に開くタブ (D-902) と、ヘッダーより上まで引っ張ったときの再読み込み。
+            initialIndex: watchUserPageDefaultTab(ref, 'sns', _tabIds),
+            onRefresh: _reload,
             tabViewPhysics: held ? const NeverScrollableScrollPhysics() : null,
             header: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               RasqUserTileLarge(
@@ -330,6 +335,8 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 onFollowTap: () => ref.read(userListHelperProvider).toggleFollow(p.summary, account: acct),
                 onEditTap: () => context.push(Routes.profileEdit),
                 onNotifyTap: () {},
+                // DM (D-902): ヘッダーから、フォローの横の丸いボタンへ。
+                onDmTap: _canDm(p.summary) ? () => _openDm(p.summary) : null,
                 onFollowingTap: () => context.pushFollows(p.summary, followers: false, account: acct),
                 onFollowersTap: () => context.pushFollows(p.summary, followers: true, account: acct),
                 // 🔒 の説明 (D-791): 非公開にしていること + Misskey でできること + 設定へ。
@@ -349,14 +356,15 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
               items: tabs,
               onSelectedTabTap: restricted ? null : (i, _) => _onSelectedTabTap(i, p, labels[i]),
               onTabLongPress: restricted ? null : (i) => _openTabView(i, p, labels[i]),
+              trailing: UserPageDefaultTabButton(page: 'sns', ids: _tabIds, labels: labels),
             ),
             tabViews: restricted
                 ? [for (final _ in tabs) RasqEmptyView(title: context.l10n.usersRestrictedTitle, hint: context.l10n.usersRestrictedHint)]
                 : [
-                    _UserPosts(userId: p.summary.id, account: acct, filter: UserPostsFilter.posts, pinned: p.pinnedPosts, query: _queries[UserPostsFilter.posts]!),
-                    _UserPosts(userId: p.summary.id, account: acct, filter: UserPostsFilter.replies, query: _queries[UserPostsFilter.replies]!),
-                    _UserPosts(userId: p.summary.id, account: acct, filter: UserPostsFilter.quotes, query: _queries[UserPostsFilter.quotes]!),
-                    _UserPosts(userId: p.summary.id, account: acct, filter: UserPostsFilter.media, query: _queries[UserPostsFilter.media]!),
+                    _UserPosts(onReload: _reload, userId: p.summary.id, account: acct, filter: UserPostsFilter.posts, pinned: p.pinnedPosts, query: _queries[UserPostsFilter.posts]!),
+                    _UserPosts(onReload: _reload, userId: p.summary.id, account: acct, filter: UserPostsFilter.replies, query: _queries[UserPostsFilter.replies]!),
+                    _UserPosts(onReload: _reload, userId: p.summary.id, account: acct, filter: UserPostsFilter.quotes, query: _queries[UserPostsFilter.quotes]!),
+                    _UserPosts(onReload: _reload, userId: p.summary.id, account: acct, filter: UserPostsFilter.media, query: _queries[UserPostsFilter.media]!),
                     _UserClips(userId: p.summary.id),
                   ],
                 ),
@@ -444,8 +452,11 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
 }
 
 class _UserPosts extends ConsumerWidget {
-  const _UserPosts({required this.userId, required this.filter, required this.query, this.pinned = const [], this.account});
+  const _UserPosts({required this.userId, required this.filter, required this.query, required this.onReload, this.pinned = const [], this.account});
   final String userId;
+
+  /// いちばん上の「新しい投稿を読み込む」(D-902)。
+  final Future<void> Function() onReload;
   final UserPostsFilter filter;
   final List<Post> pinned;
   final String? account;
@@ -473,10 +484,13 @@ class _UserPosts extends ConsumerWidget {
       data: (p) => ValueListenableBuilder<String>(valueListenable: query, builder: (context, q, _) {
         // 並べ替え・絞り込み (D-514): ピン留めは絞るだけで上に(並べ替えない)、残りに並べ替えも掛ける。
         final rest = [...p.items, ...more.items].where((x) => !pinned.any((pin) => pin.id == x.id)).toList();
-        if (pinned.isEmpty && rest.isEmpty) return RasqEmptyView(title: context.l10n.usersPostsEmpty);
+        final top = UserPageReloadTile(key: ValueKey('user.reloadTile.${filter.name}'), onLoad: onReload);
+        // 空でも、いちばん上のタイルと引っ張る再読み込みは使える (D-902)。
+        Widget emptyWith(Widget empty) => ListView(key: ValueKey('user.posts.${filter.name}'), children: [top, SizedBox(height: 320, child: empty)]);
+        if (pinned.isEmpty && rest.isEmpty) return emptyWith(RasqEmptyView(title: context.l10n.usersPostsEmpty));
         final shownPinned = view.visiblePins(applyUserTabView(pinned, view, query: q, base: base, sorted: false));
         final items = [...shownPinned, ...applyUserTabView(rest, view, query: q, base: base)];
-        if (items.isEmpty) return RasqEmptyView(key: const ValueKey('user.tabView.empty'), title: context.l10n.userPageViewEmptyTitle, hint: context.l10n.userPageViewEmptyHint);
+        if (items.isEmpty) return emptyWith(RasqEmptyView(key: const ValueKey('user.tabView.empty'), title: context.l10n.userPageViewEmptyTitle, hint: context.l10n.userPageViewEmptyHint));
         final pinnedCount = shownPinned.length;
         // 投稿の間の広告 (D-438)。ピン留めの間には置かない。
         final ads = {for (final g in timelineAdGaps(ref, items)) if (g > pinnedCount) g};
@@ -484,9 +498,12 @@ class _UserPosts extends ConsumerWidget {
         final list = ListView.separated(
           key: ValueKey('user.posts.${filter.name}'),
           padding: const EdgeInsets.only(bottom: 80),
-          itemCount: items.length + (more.loading ? 1 : 0),
-          separatorBuilder: (_, _) => const Divider(),
-          itemBuilder: (_, i) {
+          itemCount: 1 + items.length + (more.loading ? 1 : 0),
+          // タイルは下に線を持つので、その下には区切りを入れない。
+          separatorBuilder: (_, i) => i == 0 ? const SizedBox.shrink() : const Divider(),
+          itemBuilder: (_, row) {
+            if (row == 0) return top;
+            final i = row - 1;
             if (i >= items.length) return const Padding(key: ValueKey('user.posts.more'), padding: EdgeInsets.all(RasqSpacing.md), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))));
             final post = items[i];
             final isPinned = i < pinnedCount;

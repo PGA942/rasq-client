@@ -134,6 +134,9 @@ class RasqDesignLocalizationsZh extends RasqDesignLocalizations {
   String get designProfileNotifications => '通知';
 
   @override
+  String get designProfileDm => '发送私信';
+
+  @override
   String get designProfileRestricted => '该用户已被限制。';
 
   @override
@@ -426,6 +429,9 @@ class RasqDesignLocalizationsZhHant extends RasqDesignLocalizationsZh {
 
   @override
   String get designProfileNotifications => '通知';
+
+  @override
+  String get designProfileDm => '傳送私訊';
 
   @override
   String get designProfileRestricted => '此使用者已被限制。';

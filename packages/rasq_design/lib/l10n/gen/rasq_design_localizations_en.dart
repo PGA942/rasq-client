@@ -135,6 +135,9 @@ class RasqDesignLocalizationsEn extends RasqDesignLocalizations {
   String get designProfileNotifications => 'Notifications';
 
   @override
+  String get designProfileDm => 'Send a DM';
+
+  @override
   String get designProfileRestricted => 'This user is restricted.';
 
   @override

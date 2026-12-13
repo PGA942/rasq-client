@@ -13,11 +13,12 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 import 'support/fakes.dart';
 
-/// SNS のユーザーページの再読み込みのボタン (D-899): プロフィールと投稿を取り直す。
+/// SNS のユーザーページの再読み込み (D-899 → D-902): 投稿のタブの上の「新しい投稿を読み込む」と、ヘッダーより上まで引っ張る。
+/// ヘッダーには「元のサーバーで表示」と「…」だけ(再読み込み / DM のボタンは無い)。
 void main() {
   const alice = UserSummary(id: 'u-alice', account: AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'alice'), displayName: 'アリス');
 
-  testWidgets('上の 🔄 で、プロフィールと投稿を取り直す(新しい投稿が出る)', (tester) async {
+  testWidgets('タブの上のタイルで、プロフィールと投稿を取り直す(新しい投稿が出る)', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -40,9 +41,16 @@ void main() {
     final before = session.userPostsFetches;
     session.prepend(Post(id: 'a2', account: fakeSession().account, author: alice, createdAt: DateTime(2026, 12, 11), body: 'あとから足した投稿'));
     expect(find.text('あとから足した投稿'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('user.reload')));
+    expect(find.byKey(const ValueKey('user.reload')), findsNothing);
+    expect(find.byKey(const ValueKey('user.dm')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('user.reloadTile.posts')));
     await tester.pumpAndSettle();
     expect(session.userPostsFetches, greaterThan(before));
     expect(find.text('あとから足した投稿'), findsOneWidget);
+    // ヘッダーより上まで引っ張っても取り直す。
+    final again = session.userPostsFetches;
+    await tester.fling(find.byKey(const ValueKey('user.posts.posts')), const Offset(0, 500), 1500);
+    await tester.pumpAndSettle();
+    expect(session.userPostsFetches, greaterThan(again));
   });
 }

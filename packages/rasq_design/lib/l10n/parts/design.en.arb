@@ -35,6 +35,7 @@
   "designProfileBanner": "Banner image",
   "designProfileEdit": "Edit",
   "designProfileNotifications": "Notifications",
+  "designProfileDm": "Send a DM",
   "designProfileRestricted": "This user is restricted.",
   "designProfileRestrictedShow": "Show",
   "designProfileJoined": "Joined {date}",
