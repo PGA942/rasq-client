@@ -1347,6 +1347,7 @@
   "homeCreatePluginGone": "（无法使用的插件按钮）",
   "homePollVoteFailed": "投票失败",
   "homePollUnsupported": "此 SNS 插件不支持投票",
+  "homeBarExtra": "附加操作栏(… 左侧)",
   "langPackHeader": "语言包",
   "langPackCaption": "可以载入替换文字的语言包(.rasqlang)。语言包中没有的文字保持官方文字。",
   "langPackCaptionDetail": "载入语言包(.rasqlang)后,应用的文字、RAi 的指示文和插件的文字会替换为语言包的文字。语言包中没有的文字或格式不符的文字(占位符不同等)保持官方文字。有些语言包会添加应用中没有的语言(缺少的文字使用语言包指定的语言)。条款等文件不会被替换。从文件载入的语言包未经审核。同时只能使用一个语言包(D-592)。",

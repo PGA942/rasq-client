@@ -5304,6 +5304,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homePollUnsupported => 'この SNS プラグインは投票に対応していません';
 
   @override
+  String get homeBarExtra => '増設アクションバー(… の左)';
+
+  @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
 
   @override

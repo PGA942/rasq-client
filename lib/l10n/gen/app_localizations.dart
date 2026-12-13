@@ -8856,6 +8856,12 @@ abstract class AppLocalizations {
   /// **'この SNS プラグインは投票に対応していません'**
   String get homePollUnsupported;
 
+  /// アクションバーの編集の見出し (D-906): タイムラインの投稿の … の左、スレッドのページのヘッダーの … の左に詰めて出すバー
+  ///
+  /// In ja, this message translates to:
+  /// **'増設アクションバー(… の左)'**
+  String get homeBarExtra;
+
   /// テーマ編集 / アイコンのテーマ(D-577〜D-581)
   ///
   /// In ja, this message translates to:

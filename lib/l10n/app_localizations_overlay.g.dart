@@ -1366,6 +1366,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'homeBarEditorImage': [],
     'homeBarEditorSvg': [],
     'homeBarEditorVideo': [],
+    'homeBarExtra': [],
     'homeBarHelp': [],
     'homeBarHelpAstell': [],
     'homeBarHelpAstellDetail': [],
@@ -11031,6 +11032,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get homeBarEditorVideo => RasqLangOverride.text(localeName, domain, 'homeBarEditorVideo') ?? base.homeBarEditorVideo;
+
+  @override
+  String get homeBarExtra => RasqLangOverride.text(localeName, domain, 'homeBarExtra') ?? base.homeBarExtra;
 
   @override
   String get homeBarHelp => RasqLangOverride.text(localeName, domain, 'homeBarHelp') ?? base.homeBarHelp;

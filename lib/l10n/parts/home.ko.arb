@@ -128,5 +128,6 @@
   "homeBarResetOrder": "기본 순서로 되돌리기",
   "homeCreatePluginGone": "(사용할 수 없는 플러그인 버튼)",
   "homePollVoteFailed": "투표하지 못했습니다",
-  "homePollUnsupported": "이 SNS 플러그인은 투표를 지원하지 않습니다"
+  "homePollUnsupported": "이 SNS 플러그인은 투표를 지원하지 않습니다",
+  "homeBarExtra": "추가 액션 바(… 왼쪽)"
 }

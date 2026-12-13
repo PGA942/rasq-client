@@ -5560,6 +5560,10 @@
   "homeCreatePluginGone": "(使えないプラグインのボタン)",
   "homePollVoteFailed": "投票できませんでした",
   "homePollUnsupported": "この SNS プラグインは投票に対応していません",
+  "homeBarExtra": "増設アクションバー(… の左)",
+  "@homeBarExtra": {
+    "description": "アクションバーの編集の見出し (D-906): タイムラインの投稿の … の左、スレッドのページのヘッダーの … の左に詰めて出すバー"
+  },
   "iconThemeEditorTitle": "アイコンにテーマを埋め込む",
   "@iconThemeEditorTitle": {
     "description": "テーマ編集 / アイコンのテーマ(D-577〜D-581)"

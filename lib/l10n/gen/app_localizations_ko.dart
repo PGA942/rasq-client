@@ -5332,6 +5332,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homePollUnsupported => '이 SNS 플러그인은 투표를 지원하지 않습니다';
 
   @override
+  String get homeBarExtra => '추가 액션 바(… 왼쪽)';
+
+  @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
 
   @override

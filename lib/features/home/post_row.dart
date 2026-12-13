@@ -86,11 +86,15 @@ Uri? snsProfileUrlOf(UserSummary u) {
 /// This is exactly the work the RRL renderer will do for a WASM plugin's
 /// `PostTile` node later (M3): descriptor + Store → props.
 class PostRow extends ConsumerStatefulWidget {
-  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.threadBelowDashed = false, this.initiallyExpanded = false, this.repostedBy, this.previewOnly = false, this.hidePoll = false});
+  const PostRow({super.key, required this.post, required this.actions, required this.onAction, this.actionsFor, this.onTap, this.dense = false, this.showReplyParent = true, this.bannerIcon, this.bannerText, this.onActAs, this.compactQuote = false, this.showAllMedia = false, this.hideMedia = false, this.menuPin, this.onAuthorTap, this.actionBarAbove, this.selectableBody = false, this.shareEnd, this.belowAvatar, this.liveEmbeds = false, this.inThread = false, this.threadAbove = false, this.threadBelow = false, this.threadBelowDashed = false, this.initiallyExpanded = false, this.repostedBy, this.previewOnly = false, this.hidePoll = false, this.extraBar = PostExtraBarMode.header});
 
   final Post post;
   /// Draft previews display the configured action bar without running post actions.
   final bool previewOnly;
+
+  /// 増設アクションバー (D-906): タイルのヘッダーに出す(既定)/ 出さない(スレッドのページの開いた投稿 = ページのヘッダーに出す)/
+  /// バーだけを描く(スレッドのページのヘッダー)。
+  final PostExtraBarMode extraBar;
   final List<ActionDescriptor> actions;
   final PostActionHandler onAction;
 
@@ -406,7 +410,7 @@ class _PostRowState extends ConsumerState<PostRow> {
     final foreign = ownSession != null && ownSession.account != ref.watch(currentAccountProvider) && widget.actions.isNotEmpty;
     final snsActions = foreign ? ownSession.actions : widget.actions;
     final plugins = rasqPreview ? ref.watch(pluginActionsForProvider(configKey)) : ref.watch(pluginActionsProvider);
-    if (!widget.previewOnly) _scheduleAutoPluginActions(plugins);
+    if (!widget.previewOnly && widget.extraBar != PostExtraBarMode.only) _scheduleAutoPluginActions(plugins);
     final merged = mergePluginActions(
       config: ref.watch(actionBarConfigProvider(configKey)),
       snsActions: snsActions,
@@ -415,9 +419,26 @@ class _PostRowState extends ConsumerState<PostRow> {
       prefs: ref.watch(actionButtonPrefsProvider),
     );
     final entries = merged.config.apply(merged.actions);
+    // 増設アクションバー (D-906): 並べたボタンだけを、ヘッダーの … の左に詰めて。投稿のアカウントごとの構成(既定は空)。
+    final extraEntries = widget.previewOnly || widget.actions.isEmpty || widget.extraBar == PostExtraBarMode.hidden
+        ? const <ActionBarEntry>[]
+        : () {
+            final extraKey = ActionBarConfigStore.extraKey(post.account.key);
+            final extraConfig = ref.watch(actionBarConfigProvider(extraKey));
+            final m = mergePluginActions(
+              config: extraConfig,
+              snsActions: snsActions,
+              plugins: plugins,
+              settings: ref.watch(slotActionSettingsProvider(slotSettingsKeyFor(extraKey, post.account.key))),
+              prefs: ref.watch(actionButtonPrefsProvider),
+            );
+            // 自動のバンドル(プラグインボタンをタグの近いボタンに束ねる)は増設のバーでは作らない: 利用者が並べたものだけ。
+            return extraConfig.applyPlacedOnly(m.actions);
+          }();
     // リアクションの受け方 (D-321): 投稿の SNS の `Reaction` の宣言(絵文字でリアクションできるか)と、投稿の「いいねのみ」から決める。
     // 合流 TL では、表示中のアカウントではなく投稿のアカウントの宣言を先に見る(Misskey のバーで Bluesky の投稿を見ていても、いいねとして出す)。
     final reactionMode = reactionModeOf(post, [...?ownSession?.actions, ...widget.actions].where((a) => a.genreTag == 'Reaction').firstOrNull);
+    if (widget.extraBar == PostExtraBarMode.only) return _withExtraBar(extraEntries, RasqTokens.of(context), reactionMode, null) ?? const SizedBox.shrink();
     // 角丸のチップ(絵文字 + 数)は、絵文字でリアクションできる投稿だけ。いいねだけの投稿は、数をいいねのボタンに出す。
     // チップ: リアクションした後にサーバーから読み直した今の状態 (D-898) があればそれ、無ければ取得したときの投稿のもの。
     final reactionAction = widget.actions.where((x) => x.genreTag == 'Reaction').firstOrNull;
@@ -506,7 +527,7 @@ class _PostRowState extends ConsumerState<PostRow> {
       // アカウント選択 (D-110/D-111): 複数アカウントに流れてきた同一投稿は
       // 1 枚に畳まれる — ヘッダー右上(… の左)の ↓ でどのアカウントとして
       // 見る/反応するかを選ぶ(アクションバーはずらさない)。
-      headerAction: widget.previewOnly ? null : _withAtmosBadge(alternates.isEmpty
+      headerAction: widget.previewOnly ? null : _withExtraBar(extraEntries, tokens, reactionMode, _withAtmosBadge(alternates.isEmpty
           ? null
           : Builder(builder: (ctx) {
               return RasqIconButton(
@@ -532,7 +553,7 @@ class _PostRowState extends ConsumerState<PostRow> {
                   }
                 },
               );
-            })),
+            }))),
     );
     // リプライ元の省略タイル (D-069): TL に流れてきたリプライは、1 つ前の
     // 投稿をワイヤーフレーム p.5(DM ルームの「1件の添付リンク」)の形で
@@ -571,6 +592,23 @@ class _PostRowState extends ConsumerState<PostRow> {
   }
 
   /// 名前の行の右に Atmos の SVG アイコン(↓ のボタンがあればその左)。
+  /// 増設アクションバー (D-906) を、ヘッダーの右上(… の左、↓ / Atmos の印より左)に詰めて置く。
+  Widget? _withExtraBar(List<ActionBarEntry> entries, RasqTokens tokens, PostReactionMode reactionMode, Widget? action) {
+    if (entries.isEmpty) return action;
+    final bar = RasqActionBar(
+      key: ValueKey('post.extraBar.${widget.post.key}'),
+      layout: RasqActionBarLayout.compact,
+      items: [
+        for (final e in entries)
+          switch (e) {
+            SingleActionEntry() => _item(e.action, tokens, reactionMode),
+            ActionListEntry() => _listItem(e),
+          },
+      ],
+    );
+    return action == null ? bar : Row(mainAxisSize: MainAxisSize.min, children: [bar, action]);
+  }
+
   Widget? _withAtmosBadge(Widget? action) {
     final atmos = _atmos;
     if (atmos == null || atmos.badge == null) return action;
@@ -992,4 +1030,16 @@ Uri? bundleIconUrlOf(ActionListDef list) {
   final spec = list.icon;
   if (spec == null || !spec.startsWith('file:')) return null;
   return Uri.file(spec.substring('file:'.length));
+}
+
+/// 増設アクションバーの出し方 (D-906)。
+enum PostExtraBarMode {
+  /// 投稿のタイルのヘッダー(… の左)。
+  header,
+
+  /// 出さない(スレッドのページの開いた投稿。バーはページのヘッダーに)。
+  hidden,
+
+  /// バーだけ(スレッドのページのヘッダーの … の左)。
+  only,
 }

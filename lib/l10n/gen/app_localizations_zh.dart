@@ -5266,6 +5266,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homePollUnsupported => '此 SNS 插件不支持投票';
 
   @override
+  String get homeBarExtra => '附加操作栏(… 左侧)';
+
+  @override
   String get iconThemeEditorTitle => 'アイコンにテーマを埋め込む';
 
   @override
@@ -29744,6 +29747,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homePollUnsupported => '此 SNS 外掛不支援投票';
+
+  @override
+  String get homeBarExtra => '附加操作列(… 左側)';
 
   @override
   String get langPackHeader => '語言包';

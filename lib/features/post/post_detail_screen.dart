@@ -321,6 +321,8 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 onPressed: () => _readOnOrigin(context, replyTarget, _originHost(replyTarget)!),
               ),
             if (replyTarget != null) PostBookmarkButton(post: replyTarget, session: session),
+            // 増設アクションバー (D-906): ヘッダーの … の左に詰めて。開いた投稿のアカウントの構成。
+            if (replyTarget != null && actions.isNotEmpty) PostRow(key: ValueKey('post.headerExtraBar.${replyTarget.key}'), post: replyTarget, actions: actions, onAction: (a, {args = const {}}) => perform(replyTarget, a, args: args), extraBar: PostExtraBarMode.only),
           ],
           onMore: pageTheme == null ? null : () => _themeMenu(context, manager, pageTheme),
         ),
@@ -425,7 +427,7 @@ class _ThreadBody extends ConsumerWidget {
       // スレッド展開はインラインフレームモード (D-156): 引用は小表示。
       // メイン投稿は添付を全部並べる(5 枚目以降も、D-177)。
       // リノートを開いたとき (D-111): スレッドは中身の投稿で読み直すので、リノートの行は開いたリノートの人を出し続ける。
-      PostRow(post: post, actions: actions, onAction: (d, {args = const {}}) => onAction(post, d, args: args), showReplyParent: ancestors.isEmpty, onActAs: onActAs, compactQuote: true, showAllMedia: true, selectableBody: true, liveEmbeds: true, inThread: true, threadAbove: ancestors.isNotEmpty, repostedBy: post.repostedBy ?? repostedBy),
+      PostRow(post: post, actions: actions, onAction: (d, {args = const {}}) => onAction(post, d, args: args), showReplyParent: ancestors.isEmpty, onActAs: onActAs, compactQuote: true, showAllMedia: true, selectableBody: true, liveEmbeds: true, inThread: true, threadAbove: ancestors.isNotEmpty, repostedBy: post.repostedBy ?? repostedBy, extraBar: PostExtraBarMode.hidden),
       // 返信欄の上の帯は、RASQ の投稿の詳細と共通の部品 (D-292)。
       ThreadSectionBar(
         label: mode.shortLabel,

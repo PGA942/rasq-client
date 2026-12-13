@@ -119,6 +119,12 @@ class ActionBarConfig {
     return out;
   }
 
+  /// 増設アクションバー (D-906): 並び / バンドルに入れたボタンだけを出す(既定は空。編集の (+) で足す)。
+  List<ActionBarEntry> applyPlacedOnly(List<ActionDescriptor> actions) {
+    final placed = {...order, ...listedIds};
+    return copyWith(hidden: {...hidden, for (final a in actions) if (!placed.contains(a.id)) a.id}).apply(actions);
+  }
+
   ActionBarConfig copyWith({List<String>? order, Set<String>? hidden, List<ActionListDef>? lists}) =>
       ActionBarConfig(order: order ?? this.order, hidden: hidden ?? this.hidden, lists: lists ?? this.lists);
 
@@ -152,6 +158,10 @@ class ActionBarConfigStore extends Notifier<ActionBarConfig> {
 
   static String viewerKey(String accountKey) => 'viewer:$accountKey';
 
+  /// 増設アクションバー (D-906): タイムラインでは投稿の … の左、スレッドのページではヘッダーの … の左に詰めて出すバー。
+  static String extraKey(String accountKey) => 'extra:$accountKey';
+  static bool isExtraKey(String key) => key.startsWith('extra:');
+
   /// 保存が無いときの構成 (D-447): RASQ の全画面アクションバー(Swing の上、`rasq:viewer`)は**何も入っていない**(編集の (+) で足す)。
   /// SNS の投稿のバーでは Misskey の「お気に入り」(☆)を初めは外しておく。
   /// SNS の全画面アクションバー(`viewer:<accountKey>`)は**投稿まわりのアクションを初めは外す** (D-569): 投稿へのアクションは
@@ -160,7 +170,7 @@ class ActionBarConfigStore extends Notifier<ActionBarConfig> {
   static ActionBarConfig defaultFor(String arg) => switch (arg) {
         'rasq:viewer' => const ActionBarConfig(hidden: {'rasq.reply', 'rasq.rebroad', 'rasq.queue'}),
         _ when arg.startsWith('viewer:') => const ActionBarConfig(hidden: viewerDefaultHiddenActions),
-        _ when arg.startsWith('editor:') || arg.startsWith('astell:') || arg.startsWith('rasq:') => const ActionBarConfig(),
+        _ when arg.startsWith('editor:') || arg.startsWith('astell:') || arg.startsWith('rasq:') || arg.startsWith('extra:') => const ActionBarConfig(),
         _ => const ActionBarConfig(hidden: {'favorite'}),
       };
 
@@ -175,7 +185,7 @@ class ActionBarConfigStore extends Notifier<ActionBarConfig> {
     _loaded = true;
     try {
       final storage = ref.read(sessionStorageProvider);
-      final raw = await storage.read(_key) ?? (arg.isEmpty || arg.startsWith('viewer:') || arg.startsWith('editor:') || arg.startsWith('astell:') ? null : await storage.read(storageKey));
+      final raw = await storage.read(_key) ?? (arg.isEmpty || arg.startsWith('viewer:') || arg.startsWith('editor:') || arg.startsWith('astell:') || arg.startsWith('extra:') ? null : await storage.read(storageKey));
       if (raw != null) state = ActionBarConfig.fromJson((jsonDecode(raw) as Map).cast<String, Object?>());
     } catch (_) {
       // 壊れた保存値は既定にフォールバック(次の set で上書きされる)。

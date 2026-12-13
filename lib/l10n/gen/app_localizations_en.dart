@@ -5563,6 +5563,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePollUnsupported => 'This SNS plugin doesn\'t support voting';
 
   @override
+  String get homeBarExtra => 'Extra action bar (left of …)';
+
+  @override
   String get iconThemeEditorTitle => 'Embed a theme in your icon';
 
   @override
