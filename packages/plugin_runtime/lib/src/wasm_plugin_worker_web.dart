@@ -65,6 +65,13 @@ class WasmPluginWorker {
   Stream<Map<String, Object?>> get appRequests => _apps.stream;
   Stream<Map<String, Object?>> get fowRequests => _fows.stream;
 
+  /// `media.render.*` (契約 v0.32) は Web ではまだ E01 なので、何も流れない(端末版と同じ形のため)。
+  Stream<Map<String, Object?>> get frameEvents => const Stream.empty();
+
+  /// `wasm.call` のライブラリ (契約 v0.32) は Web ではまだ動かさない(全部断る = 呼ぶと E01)。
+  Future<List<String>> addLibs(List<WasmLibSpec> libs) async => [for (final l in libs) l.name];
+  Future<void> openMediaRender() async {}
+
   static Future<WasmPluginWorker> spawn(WasmWorkerConfig config) async {
     // 起動する前に、宣言したメモリの大きさを断り(指摘 #10)、最大を上限内に書き込む(D-452: 実行後の
     // checkMemory より先に memory.grow でブラウザのメモリを使い切らせない)。テーブルも数と要素数を断り、最大を
@@ -399,6 +406,8 @@ function invoke(fn, args) {
     // rasq-sdk-sample docs/host-functions.md「gpu.compute の権限と上限」の上限・10 秒の壁時計を Worker の中で守ること。
     case "gpu.compute": throw new HostFnError("E01", "gpu.compute requires the native runtime (fall back to ml.infer)");
     case "wasm.call": case "store.read": case "geometry.lookup": throw new HostFnError("E01", fn + " not wired yet");
+    // 契約 v0.32: Web 版にはまだ WebGPU → WebCodecs の写しが無い。
+    case "media.render.begin": case "media.render.frame": case "media.render.finish": throw new HostFnError("E01", fn + " requires the native runtime");
     // Web カラム / 文字を読む (契約 v0.27、D-634): Web 版にはアプリの中の WebView が無いので閉じる(url.open で外へ逃がす規約)。
     case "web.open": case "web.navigate": case "web.close": case "web.read": case "ocr.read": case "web.fill": throw new HostFnError("E01", fn + " is not available on the web build");
     default:

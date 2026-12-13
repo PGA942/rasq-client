@@ -43,9 +43,12 @@ bool proVideoNeedsRender(CompleteParameters p, {required String mimeType, requir
 
 /// クロップ / 回転 / 反転 (D-174)。手を入れていなければ null。
 /// `rotateTurns` は**そのまま**渡す(時計回りの回数。ネイティブの側が座標系に合わせて反転する。D-420 の 2)。
-pve.ExportTransform? proVideoExportTransform(CompleteParameters p) => p.isTransformed
-    ? pve.ExportTransform(width: p.cropWidth, height: p.cropHeight, rotateTurns: ((p.rotateTurns % 4) + 4) % 4, x: p.cropX, y: p.cropY, flipX: p.flipX, flipY: p.flipY)
-    : null;
+/// [scale] = 編集した動画と書き出す動画の大きさの比(音声の下見 → 本番の 2560×1440 で、切り抜きの画素を合わせる)。
+pve.ExportTransform? proVideoExportTransform(CompleteParameters p, {double scale = 1}) {
+  if (!p.isTransformed) return null;
+  int? k(int? v) => v == null ? null : (v * scale).round();
+  return pve.ExportTransform(width: k(p.cropWidth), height: k(p.cropHeight), rotateTurns: ((p.rotateTurns % 4) + 4) % 4, x: k(p.cropX), y: k(p.cropY), flipX: p.flipX, flipY: p.flipY);
+}
 
 /// 色フィルター(恒等なら無し: 合成の経路を通さない)。
 List<pve.ColorFilter> proVideoColorFilters(CompleteParameters p) => proVideoHasColor(p) ? [pve.ColorFilter(matrix: p.colorFiltersCombined)] : const [];

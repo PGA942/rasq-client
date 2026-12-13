@@ -16,6 +16,13 @@ abstract final class RasqHostFns {
   static const geometryLookup = 'geometry.lookup';
   static const gpuCompute = 'gpu.compute';
 
+  /// 契約 v0.32: GPU で描いたコマを端末のエンコーダーへ直接流す(ランタイム内で短絡、門は gpu_ml)。
+  /// 答えは call `media.render.next {session, frames}` / `media.render.result {session, ok, durationMs?, error?}`。
+  static const mediaRenderBegin = 'media.render.begin';
+  static const mediaRenderFrame = 'media.render.frame';
+  static const mediaRenderFinish = 'media.render.finish';
+  static const mediaRenderFns = {mediaRenderBegin, mediaRenderFrame, mediaRenderFinish};
+
   // スロット契約 (plugin-sample/CONTRACT.md §4、D-167): すべて fire-and-forget。
   static const toast = 'toast';
   static const soundPlay = 'sound.play';

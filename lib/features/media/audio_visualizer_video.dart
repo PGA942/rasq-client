@@ -620,18 +620,29 @@ const audioBackgroundMaxFps = 15.0;
 /// 標本 + 設定 → 動画ファイル(mp4)。[workDir] に途中のファイル(フレーム / 無音の動画)を作り、終わったら消す。
 /// [leftImage] = 左の絵(呼び出し側が用意。null なら音符)。背景の動画は設定のパスから、その瞬間のコマを取り出して描く
 /// (短ければループ)。[onProgress] = 0..1(フレーム作り 0〜0.7、書き出し 0.7〜1)。
-Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm pcm, required Directory workDir, AudioVisualizerConfig config = const AudioVisualizerConfig(), String? title, ui.Image? leftImage, void Function(double progress)? onProgress, void Function(AudioBuildTimings timings)? onTimings, bool Function()? cancelled}) async {
+/// 編集中に見るための軽い動画 (ノートの優先 2): 同じ設定を、小さく([AudioVisualizerQuality.fast])・コマを減らして
+/// ([audioPreviewMaxFps] まで)描き、拡大せずに音声を重ねる。本番の 2560×1440 は「完了」のときだけ作る。
+const audioPreviewMaxFps = 15;
+const audioPreviewBitrate = 2500000;
+
+/// 下見の設定(大きさとコマの数だけ変える)。
+AudioVisualizerConfig audioPreviewConfig(AudioVisualizerConfig c) => c.copyWith(quality: AudioVisualizerQuality.fast, fps: math.min(c.fps, audioPreviewMaxFps));
+
+Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm pcm, required Directory workDir, AudioVisualizerConfig config = const AudioVisualizerConfig(), String? title, ui.Image? leftImage, void Function(double progress)? onProgress, void Function(AudioBuildTimings timings)? onTimings, bool Function()? cancelled, bool preview = false}) async {
   if (!audioVideoSupported) throw UnsupportedError(appL10n.mediaAudioVideoUnsupported);
+  if (preview) config = audioPreviewConfig(config);
+  final outSize = preview ? config.paintSize : audioVideoSize;
+  final outBitrate = preview ? audioPreviewBitrate : audioVideoBitrate;
   // 直接の道 (D-918) が途中で失敗したら、前の道(PNG の連番)で頭からやり直す。
   try {
-    return await _buildAudioVisualizerVideo(audio: audio, pcm: pcm, workDir: workDir, config: config, title: title, leftImage: leftImage, onProgress: onProgress, onTimings: onTimings, cancelled: cancelled, direct: true);
+    return await _buildAudioVisualizerVideo(audio: audio, pcm: pcm, workDir: workDir, config: config, title: title, leftImage: leftImage, onProgress: onProgress, onTimings: onTimings, cancelled: cancelled, direct: true, outSize: outSize, outBitrate: outBitrate);
   } on DirectEncodeFailure catch (e) {
     plusEditLog('audio: direct encode failed ($e), retry with PNG frames');
-    return _buildAudioVisualizerVideo(audio: audio, pcm: pcm, workDir: workDir, config: config, title: title, leftImage: leftImage, onProgress: onProgress, onTimings: onTimings, cancelled: cancelled, direct: false);
+    return _buildAudioVisualizerVideo(audio: audio, pcm: pcm, workDir: workDir, config: config, title: title, leftImage: leftImage, onProgress: onProgress, onTimings: onTimings, cancelled: cancelled, direct: false, outSize: outSize, outBitrate: outBitrate);
   }
 }
 
-Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm pcm, required Directory workDir, required AudioVisualizerConfig config, String? title, ui.Image? leftImage, void Function(double progress)? onProgress, void Function(AudioBuildTimings timings)? onTimings, bool Function()? cancelled, required bool direct}) async {
+Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm pcm, required Directory workDir, required AudioVisualizerConfig config, String? title, ui.Image? leftImage, void Function(double progress)? onProgress, void Function(AudioBuildTimings timings)? onTimings, bool Function()? cancelled, required bool direct, required ui.Size outSize, required int outBitrate}) async {
   final id = DateTime.now().microsecondsSinceEpoch;
   final dir = Directory('${workDir.path}/rasq_audio_$id');
   await dir.create(recursive: true);
@@ -733,7 +744,7 @@ Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm 
     // (毎フレームに写真を描き込むと PNG 化が重くなる。1 枚ならいつも細かく描ける)。フェードは同じ秒数で付ける。
     File? overlay;
     if (config.showLeft) {
-      final png = await renderAudioFramePng(spectrum: const [], progress: 0, config: config, size: audioVideoSize, title: title, leftImage: leftImage, layers: AudioFrameLayers.staticOnly, hasBackgroundVideo: hasBg);
+      final png = await renderAudioFramePng(spectrum: const [], progress: 0, config: config, size: outSize, title: title, leftImage: leftImage, layers: AudioFrameLayers.staticOnly, hasBackgroundVideo: hasBg);
       overlay = File('${dir.path}/overlay.png');
       await overlay.writeAsBytes(png);
     }
@@ -764,7 +775,8 @@ Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm 
         enableAudio: true,
         outputFormat: pve.VideoOutputFormat.mp4,
         // 出力の大きさ = 2560×1440(custom の resolution は「その大きさのキャンバスに収めて出す」指定)。
-        qualityConfig: const pve.VideoQualityConfig(bitrate: audioVideoBitrate, resolution: audioVideoSize, preset: pve.VideoQualityPreset.custom),
+        // 下見は描いた大きさのまま(拡大しない)。
+        qualityConfig: pve.VideoQualityConfig(bitrate: outBitrate, resolution: outSize, preset: pve.VideoQualityPreset.custom),
       ),
     ), log: (m) => plusEditLog('audio mux: $m'));
     plusEditLog('audio: done');

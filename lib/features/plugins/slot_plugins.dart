@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Directory, File;
 
 import 'package:crypto/crypto.dart' show sha512;
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:plugin_runtime/plugin_runtime.dart';
 import 'package:rasq_design/rasq_design.dart' show RasqMediaPolicy;
+import 'package:rasq_frame_encoder/rasq_frame_encoder.dart' show RasqFrameEncoder;
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
@@ -32,6 +34,7 @@ import '../trend/example_match.dart' show pluginExamplePieces;
 import '../vc/astell_models.dart';
 import '../vc/astell_providers.dart';
 import 'fetch_shape_telemetry.dart';
+import 'media_render_job.dart';
 import 'sideload_trust.dart';
 import '../settings/blocked_words.dart' show blockedWordsArea, blockedWordsKey;
 import '../web/embeds.dart' show EmbedDecl;
@@ -571,6 +574,82 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
 
   /// トークン → 反映先(コンポーザーの添付/本文、ビューワーの重ね)。
   final Map<String, void Function(Uint8List bytes, String mime, String? name)> _mediaReplace = {};
+
+  /// `media.render.*` の書き出し中のセッション (契約 v0.32、D-923)。プラグインの実体ごと。
+  final Map<(SlotPlugin, int), MediaRenderJob> _renders = {};
+
+  /// ワーカーから届いた `media.render.*` のコマ(`{event: begin|frame|finish|cancel, session, spec?, rgba?}`)。
+  void _onFrameEvent(SlotPlugin plugin, Map<String, Object?> e) {
+    final session = (e['session'] as num?)?.toInt();
+    if (session == null) return;
+    final key = (plugin, session);
+    switch (e['event']) {
+      case 'begin':
+        _renders.remove(key)?.end(cancel: true);
+        final spec = (e['spec'] as Map?)?.cast<String, Object?>() ?? const {};
+        final path = '${Directory.systemTemp.path}/rasq-render-${DateTime.now().microsecondsSinceEpoch}-$session.mp4';
+        _renders[key] = MediaRenderJob(
+          session: session,
+          spec: spec,
+          path: path,
+          // エンコーダーが追いついたら続きを描かせる(ランタイムは 1 回 8 コマまで)。
+          onNext: (frames) => unawaited(_callPlugin(plugin, 'media.render.next', {'session': session, 'frames': frames})),
+          onDone: ({file, error, required frames, required durationMs}) => unawaited(_renderDone(plugin, key, file: file, error: error, frames: frames, durationMs: durationMs)),
+        );
+      case 'frame':
+        final rgba = e['rgba'];
+        if (rgba is Uint8List) _renders[key]?.addFrame(rgba);
+      case 'finish' || 'cancel':
+        _renders[key]?.end(cancel: e['event'] == 'cancel');
+    }
+  }
+
+  /// 書き出しが終わった: できた動画を `token` の画面(composer.media)へ渡し、プラグインに call `media.render.result` で知らせる。
+  Future<void> _renderDone(SlotPlugin plugin, (SlotPlugin, int) key, {File? file, String? error, required int frames, required int durationMs}) async {
+    final job = _renders.remove(key);
+    if (job == null) return;
+    var err = error;
+    if (file != null) {
+      try {
+        final cb = job.token == null ? null : _mediaReplace[job.token!];
+        if (cb == null) {
+          err = 'token expired';
+        } else {
+          cb(await file.readAsBytes(), 'video/mp4', job.name);
+        }
+      } catch (e) {
+        err = '$e';
+      } finally {
+        try {
+          file.deleteSync();
+        } catch (_) {}
+      }
+    }
+    await _callPlugin(plugin, 'media.render.result', {
+      'session': key.$2,
+      'ok': file != null && err == null,
+      'frames': frames,
+      'durationMs': durationMs,
+      'error': ?err,
+      if (file == null && err == null) 'cancelled': true,
+    });
+  }
+
+  Future<void> _callPlugin(SlotPlugin plugin, String fn, Map<String, Object?> args) async {
+    if (_disposed) return;
+    try {
+      await plugin.runtime.invoke(fn, args);
+    } catch (e) {
+      debugPrint('slot plugin ${plugin.id}: $fn failed: $e');
+    }
+  }
+
+  /// 外したプラグインの書き出しを捨てる。
+  void _cancelRenders(bool Function(SlotPlugin p) gone) {
+    for (final k in [..._renders.keys.where((k) => gone(k.$1))]) {
+      _renders.remove(k)?.end(cancel: true);
+    }
+  }
   final Map<String, void Function(int start, int end, String text)> _textReplace = {};
   /// ビューワーの重ね: (呼び出し元のランタイム, トークン) → 反映先 (セキュリティ確認 2026-11-11 の #4)。
   /// トークンだけで引くと、同じトークンを知るほかのプラグインの重ねとして描かれる(権限の取り違え)。
@@ -719,10 +798,14 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
               : await sideloadTrustOfContainer(container, data, ownFingerprints: ownFingerprints);
       String? expectedId;
       Map<String, Object?>? packaged;
+      // 配布物のライブラリ (契約 v0.32、`wasm.call({lib})`)。root と子のどちらからも呼べる。
+      var libs = const <WasmLibSpec>[];
       // 未審査の Swing (D-379): 子プラグインを持たない 1 つだけ、Swing の面のページ型だけ。
       if (swing) checkSwingPackage(data, decompress: ref.read(rasqpkgZstdProvider));
       if (isRasqPackage(data)) {
-        final entry = RasqPackage.open(data, decompress: ref.read(rasqpkgZstdProvider)).plugin(pluginId);
+        final pkg = RasqPackage.open(data, decompress: ref.read(rasqpkgZstdProvider));
+        final entry = pkg.plugin(pluginId);
+        libs = [for (final l in pkg.libs) WasmLibSpec(name: l.name, wasm: l.wasm, exports: l.exports)];
         if (entry.isSns) throw StateError(appL10n.pluginsIsSnsPlugin(entry.id));
         data = entry.wasm;
         expectedId = entry.id;
@@ -785,6 +868,19 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
       if (runtime case _AsyncSlotRuntime(:final controller)) controller.pluginId = manifest.id;
       final plugin = SlotPlugin(manifest: manifest, source: source, runtime: runtime, sideloadTrust: sideloadTrust);
       runtime.onAppFn = (fn, args) => _onAppFn(plugin, fn, args);
+      if (runtime case _AsyncSlotRuntime(:final controller)) {
+        // 配布物のライブラリ (契約 v0.32、D-923)。断られたもの(import を持つ等)を呼ぶと E02。
+        if (libs.isNotEmpty) {
+          final rejected = await controller.addLibs(libs);
+          if (rejected.isNotEmpty) debugPrint('slot plugin ${manifest.id}: libs rejected by the runtime: $rejected');
+        }
+        // media.render.* (契約 v0.32、D-923): gpu.compute と同じ門 (gpu_ml) の、メディア加工のプラグインだけ。
+        // コマはランタイムから端末のエンコーダーへ直接流れる(プラグインの線形メモリを通らない)。
+        if (slotGpuComputeAllowed(manifest, source: source, sideloadTrust: sideloadTrust) && manifest.slots.contains(SlotIds.composerMedia) && RasqFrameEncoder.platformSupported) {
+          await controller.openMediaRender();
+          controller.frameEvents.listen((e) => _onFrameEvent(plugin, e));
+        }
+      }
       _wireFow(plugin);
       // 通信の形(同意した端末だけ、初めて見たものだけ)。版はプラグインの自己申告。
       final telemetry = ref.read(fetchShapeTelemetryProvider);
@@ -859,6 +955,7 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
   }
 
   Future<void> unregister(String id) async {
+    _cancelRenders((p) => p.id == id);
     for (final p in state.where((p) => p.id == id)) {
       ref.read(overlayManagerProvider).closeOwnedBy('$_fowOwner.$id');
       p.runtime.dispose();
@@ -875,6 +972,7 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
   Future<void> unregisterSource(String source) async {
     final gone = [for (final p in state) if (p.source == source) p];
     if (gone.isEmpty) return;
+    _cancelRenders(gone.contains);
     for (final p in gone) {
       p.runtime.dispose();
     }
