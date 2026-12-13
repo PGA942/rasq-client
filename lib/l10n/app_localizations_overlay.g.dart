@@ -3391,6 +3391,10 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postReactionsTabShares': [],
     'postReactionsTitle': [],
     'postReload': [],
+    'postRenoteMenuProfile': ['name'],
+    'postRenoteMenuReport': [],
+    'postRenoteReportTitle': ['name'],
+    'postRenoteReported': [],
     'postRenotesEmpty': [],
     'postRepliesEmpty': [],
     'postReportConfirmMessage': [],
@@ -17107,6 +17111,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get postReload => RasqLangOverride.text(localeName, domain, 'postReload') ?? base.postReload;
+
+  @override
+  String postRenoteMenuProfile(String name) => RasqLangOverride.text(localeName, domain, 'postRenoteMenuProfile', {'name': name}) ?? base.postRenoteMenuProfile(name);
+
+  @override
+  String get postRenoteMenuReport => RasqLangOverride.text(localeName, domain, 'postRenoteMenuReport') ?? base.postRenoteMenuReport;
+
+  @override
+  String postRenoteReportTitle(String name) => RasqLangOverride.text(localeName, domain, 'postRenoteReportTitle', {'name': name}) ?? base.postRenoteReportTitle(name);
+
+  @override
+  String get postRenoteReported => RasqLangOverride.text(localeName, domain, 'postRenoteReported') ?? base.postRenoteReported;
 
   @override
   String get postRenotesEmpty => RasqLangOverride.text(localeName, domain, 'postRenotesEmpty') ?? base.postRenotesEmpty;

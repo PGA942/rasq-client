@@ -55,6 +55,8 @@ class RasqPostTile extends StatelessWidget {
     required this.content,
     this.nameSpans,
     this.repostedBy,
+    this.onRepostedByTap,
+    this.onRepostedByLongPress,
     this.bannerIcon,
     this.bannerText,
     this.promotion,
@@ -87,6 +89,12 @@ class RasqPostTile extends StatelessWidget {
   /// [UserSummary.displayName].
   final List<RasqSpan>? nameSpans;
   final UserSummary? repostedBy;
+
+  /// 「🔁 ○○さんがリノートしました」の行を押した (rasq-client D-907: リノートした人のページへ)。
+  final VoidCallback? onRepostedByTap;
+
+  /// 同じ行の長押し (D-907: 報告の導線)。行の矩形を渡す。
+  final ValueChanged<Rect>? onRepostedByLongPress;
 
   /// 上付きバナー行 (D-085): RT 行と同スタイルの「アイコン + テキスト」。
   /// TL プラグイン(tl.customize の badges)や RRL の PostTile props から渡る。
@@ -254,7 +262,22 @@ class RasqPostTile extends StatelessWidget {
 
     Widget tile = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (bannerText != null && !embedded) bannerRow(bannerIcon ?? Icons.label_outline, bannerText!),
-      if (repostedBy != null && !embedded) bannerRow(Icons.repeat, context.designL10n.designRepostedBy(repostedBy!.displayName)),
+      if (repostedBy != null && !embedded)
+        onRepostedByTap == null && onRepostedByLongPress == null
+            ? bannerRow(Icons.repeat, context.designL10n.designRepostedBy(repostedBy!.displayName))
+            : Builder(
+                builder: (ctx) => InkWell(
+                  key: const ValueKey('postTile.repostedBy'),
+                  onTap: onRepostedByTap,
+                  onLongPress: onRepostedByLongPress == null
+                      ? null
+                      : () {
+                          final box = ctx.findRenderObject() as RenderBox;
+                          onRepostedByLongPress!(box.localToGlobal(Offset.zero) & box.size);
+                        },
+                  child: bannerRow(Icons.repeat, context.designL10n.designRepostedBy(repostedBy!.displayName)),
+                ),
+              ),
       if (promotion != null && !embedded) bannerRow(Icons.campaign_outlined, '', spans: promotion, key: const ValueKey('postTile.promotion')),
       withThreadLines(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (belowAvatar == null) avatarWidget else Column(mainAxisSize: MainAxisSize.min, children: [avatarWidget, const SizedBox(height: RasqSpacing.sm), belowAvatar!]),

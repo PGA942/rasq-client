@@ -12397,6 +12397,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postOpenLinkAuto => '자동으로 앱에서 열기';
 
   @override
+  String postRenoteMenuProfile(String name) {
+    return '$name 님의 페이지';
+  }
+
+  @override
+  String get postRenoteMenuReport => '이 리노트를 신고';
+
+  @override
+  String postRenoteReportTitle(String name) {
+    return '$name 님의 리노트를 신고할까요?';
+  }
+
+  @override
+  String get postRenoteReported => '신고했습니다';
+
+  @override
   String get profileEditTitle => '프로필 업데이트';
 
   @override

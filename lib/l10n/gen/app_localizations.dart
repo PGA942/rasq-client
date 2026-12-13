@@ -20792,6 +20792,30 @@ abstract class AppLocalizations {
   /// **'次からも自動でアプリで開く'**
   String get postOpenLinkAuto;
 
+  /// リノートの行の長押しのメニュー (D-907): リノートした人のページを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} さんのページ'**
+  String postRenoteMenuProfile(String name);
+
+  /// リノートの行の長押しのメニュー (D-907): リノートした人を報告する
+  ///
+  /// In ja, this message translates to:
+  /// **'このリノートを報告'**
+  String get postRenoteMenuReport;
+
+  /// リノートの報告の確認の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} さんのリノートを報告しますか?'**
+  String postRenoteReportTitle(String name);
+
+  /// リノートの報告を送ったあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'報告しました'**
+  String get postRenoteReported;
+
   /// プロフィールの編集画面(RASQ アカウント / SNS)の見出し
   ///
   /// In ja, this message translates to:

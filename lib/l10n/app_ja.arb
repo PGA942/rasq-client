@@ -13570,6 +13570,32 @@
     }
   },
   "postOpenLinkAuto": "次からも自動でアプリで開く",
+  "postRenoteMenuProfile": "{name} さんのページ",
+  "@postRenoteMenuProfile": {
+    "description": "リノートの行の長押しのメニュー (D-907): リノートした人のページを開く",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postRenoteMenuReport": "このリノートを報告",
+  "@postRenoteMenuReport": {
+    "description": "リノートの行の長押しのメニュー (D-907): リノートした人を報告する"
+  },
+  "postRenoteReportTitle": "{name} さんのリノートを報告しますか?",
+  "@postRenoteReportTitle": {
+    "description": "リノートの報告の確認の見出し",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postRenoteReported": "報告しました",
+  "@postRenoteReported": {
+    "description": "リノートの報告を送ったあとの知らせ"
+  },
   "profileEditTitle": "プロフィールの更新",
   "@profileEditTitle": {
     "description": "プロフィールの編集画面(RASQ アカウント / SNS)の見出し"

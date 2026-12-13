@@ -12233,6 +12233,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postOpenLinkAuto => '自动在应用中打开';
 
   @override
+  String postRenoteMenuProfile(String name) {
+    return '$name 的主页';
+  }
+
+  @override
+  String get postRenoteMenuReport => '举报此转发';
+
+  @override
+  String postRenoteReportTitle(String name) {
+    return '要举报 $name 的转发吗?';
+  }
+
+  @override
+  String get postRenoteReported => '已举报';
+
+  @override
   String get profileEditTitle => '更新个人资料';
 
   @override
@@ -35997,6 +36013,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get postOpenLinkAuto => '自動在應用程式中開啟';
+
+  @override
+  String postRenoteMenuProfile(String name) {
+    return '$name 的主頁';
+  }
+
+  @override
+  String get postRenoteMenuReport => '檢舉此轉發';
+
+  @override
+  String postRenoteReportTitle(String name) {
+    return '要檢舉 $name 的轉發嗎?';
+  }
+
+  @override
+  String get postRenoteReported => '已檢舉';
 
   @override
   String get profileEditTitle => '更新個人檔案';

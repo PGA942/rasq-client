@@ -12351,6 +12351,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postOpenLinkAuto => '次からも自動でアプリで開く';
 
   @override
+  String postRenoteMenuProfile(String name) {
+    return '$name さんのページ';
+  }
+
+  @override
+  String get postRenoteMenuReport => 'このリノートを報告';
+
+  @override
+  String postRenoteReportTitle(String name) {
+    return '$name さんのリノートを報告しますか?';
+  }
+
+  @override
+  String get postRenoteReported => '報告しました';
+
+  @override
   String get profileEditTitle => 'プロフィールの更新';
 
   @override

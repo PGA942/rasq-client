@@ -503,6 +503,9 @@ class _PostRowState extends ConsumerState<PostRow> {
       avatarRounded: resolved.rounded,
       belowAvatar: widget.belowAvatar,
       repostedBy: widget.repostedBy ?? post.repostedBy,
+      // リノートの行 (D-907): 押すとリノートした人のページ、長押しで報告など。
+      onRepostedByTap: widget.previewOnly || (widget.repostedBy ?? post.repostedBy) == null ? null : () => context.pushUser((widget.repostedBy ?? post.repostedBy)!, account: post.account.key),
+      onRepostedByLongPress: widget.previewOnly || (widget.repostedBy ?? post.repostedBy) == null ? null : (anchor) => showRenoteMenu(context, ref, post, (widget.repostedBy ?? post.repostedBy)!, anchor),
       bannerIcon: widget.bannerIcon,
       bannerText: widget.bannerText,
       promotion: _atmosPromotion(),

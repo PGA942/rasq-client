@@ -12862,6 +12862,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postOpenLinkAuto => 'Open in the app automatically';
 
   @override
+  String postRenoteMenuProfile(String name) {
+    return '$name\'s profile';
+  }
+
+  @override
+  String get postRenoteMenuReport => 'Report this renote';
+
+  @override
+  String postRenoteReportTitle(String name) {
+    return 'Report $name\'s renote?';
+  }
+
+  @override
+  String get postRenoteReported => 'Reported';
+
+  @override
   String get profileEditTitle => 'Update profile';
 
   @override

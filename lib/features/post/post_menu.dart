@@ -126,6 +126,36 @@ Future<void> showPostMenu(BuildContext context, WidgetRef ref, Post post, Rect a
   }
 }
 
+/// リノートの行の長押し (D-907): リノートした人のページ / このリノートを報告。報告はリノートした人を、リノートした投稿の
+/// リンクを添えて(投稿の … の「報告」と同じ確認)。投稿が流れてきたアカウントのセッションで。
+Future<void> showRenoteMenu(BuildContext context, WidgetRef ref, Post post, UserSummary renoter, Rect anchor) async {
+  final manager = ref.read(overlayManagerProvider);
+  final l10n = context.l10n;
+  final s = ref.read(sessionForAccountProvider(post.account.key));
+  final viewer = ref.read(viewerForAccountProvider(post.account.key));
+  final isMine = isViewerSelf(renoter, viewer, me: ref.read(currentUserProvider), viewerId: ref.read(viewerUserIdProvider(post.account.key)));
+  final pick = await manager.showDropdown<String>(id: 'post.renoteMenu', anchor: anchor, dense: true, items: [
+    RasqDropdownItem(l10n.postRenoteMenuProfile(renoter.displayName), 'profile'),
+    if (s != null && !isMine) RasqDropdownItem(l10n.postRenoteMenuReport, 'report', destructive: true),
+  ]);
+  if (!context.mounted) return;
+  switch (pick) {
+    case 'profile':
+      context.pushUser(renoter, account: post.account.key);
+    case 'report':
+      final ok = await manager.showAlert(id: 'post.renoteReport', title: l10n.postRenoteReportTitle(renoter.displayName), message: l10n.postReportConfirmMessage, confirmText: l10n.postMenuReport, cancelText: l10n.postCancel, destructive: true);
+      if (ok && s != null) {
+        final messenger = ref.read(rootMessengerKeyProvider).currentState;
+        try {
+          await s.reportUser(renoter.id, 'Renote of: ${post.url ?? post.id}');
+          messenger?.showSnackBar(SnackBar(content: Text(appL10n.postRenoteReported)));
+        } catch (e) {
+          messenger?.showSnackBar(SnackBar(content: Text('$e')));
+        }
+      }
+  }
+}
+
 /// 投稿のメニューの「固定する / 固定を外す」(D-423。アカウントページの固定、S-027)。[pinned] = いま固定しているか。
 typedef PostMenuPin = ({bool pinned, Future<void> Function() toggle});
 
