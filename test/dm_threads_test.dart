@@ -8,6 +8,7 @@ import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/compose/composer_sheet.dart' show composerFowId;
 import 'package:rasq_client/features/dm/dm_room_screen.dart';
+import 'package:rasq_client/features/dm/dm_threads.dart' show dmTopicTags;
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
@@ -23,8 +24,8 @@ void main() {
       Post(id: id, account: v, author: who, createdAt: DateTime(2026, 12, 14, 10, min), body: body, replyToId: replyTo);
   // 流れ A = アリスが始めた 3 通、流れ B = 自分が始めた 2 通(新しいのは B)。
   final dm = [
-    m('b1', alice, 30, 'Bへの返事', replyTo: 'b'),
-    m('b', me, 20, 'わたしが始めた話'),
+    m('b1', alice, 30, 'Bへの返事 ロケット見たい', replyTo: 'b'),
+    m('b', me, 20, 'わたしが始めた話 #うに ロケットの打ち上げ'),
     m('a2', alice, 12, 'Aのさいご', replyTo: 'a1'),
     m('a1', me, 11, 'Aのへんじ', replyTo: 'a'),
     m('a', alice, 10, 'アリスが始めた話'),
@@ -58,7 +59,10 @@ void main() {
     final b = dm[1];
     expect(find.byKey(ValueKey('dm.threads.row.${a.key}')), findsOneWidget);
     expect(find.byKey(ValueKey('dm.threads.row.${b.key}')), findsOneWidget);
-    expect(find.text('わたしが始めた話'), findsOneWidget, reason: '自分が始めた流れも並ぶ');
+    expect(find.textContaining('わたしが始めた話'), findsOneWidget, reason: '自分が始めた流れも並ぶ');
+    // 話題の語(関連TLと同じ特徴語): ハッシュタグが先、2 通以上に出る語。
+    expect(find.byKey(const ValueKey('dm.threads.tag.うに')), findsOneWidget);
+    expect(find.byKey(const ValueKey('dm.threads.tag.ロケット')), findsOneWidget);
     // 新しい流れが上。
     expect(tester.getTopLeft(find.byKey(ValueKey('dm.threads.row.${b.key}'))).dy, lessThan(tester.getTopLeft(find.byKey(ValueKey('dm.threads.row.${a.key}'))).dy));
     expect(c.read(overlayManagerProvider).contains(composerFowId), isFalse);
@@ -94,5 +98,15 @@ void main() {
     final room = find.byType(DmRoomScreen).last;
     expect(find.descendant(of: room, matching: find.byKey(const ValueKey('dm.messages'))), findsOneWidget);
     expect(find.descendant(of: room, matching: find.byKey(const ValueKey('dm.threads'))), findsNothing);
+  });
+
+  test('話題の語: ハッシュタグが先、2 通以上の語、URL・数字・メンション・参加者は除く', () {
+    final posts = [
+      m('1', alice, 1, '@tester ロケット https://x.example/a 2026 アリス'),
+      m('2', me, 2, 'ロケット #うに 2026 @alice'),
+      m('3', alice, 3, '種子島でロケット 種子島 tester'),
+      m('4', me, 4, '種子島 みたい'),
+    ];
+    expect(dmTopicTags(posts), ['うに', 'ロケット', '種子島']);
   });
 }

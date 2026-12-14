@@ -6,6 +6,7 @@ import 'package:rasq_models/rasq_models.dart';
 import '../../l10n/l10n.dart';
 import '../../text/inline_spans.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
+import '../relational/relational_engine.dart' show extractFeatures, strongAnchors;
 import 'dm_layout.dart';
 import 'dm_message_list.dart' show dmThreadRootProvider;
 
@@ -19,6 +20,35 @@ List<DmBranch> watchDmBranches(WidgetRef ref, List<Post> posts, {bool newestBott
         p.id: ?ref.watch(dmThreadRootProvider((account: p.account.key, id: p.id))).value,
   };
   return dmBranches(posts, split: split, newestBottom: newestBottom, roots: roots);
+}
+
+/// 相手との DM で話題になっている語 (D-926、ユーザー指定 2026-12-14「関連TLと同様に話題になっている固有名詞」)。
+/// 関連TLの特徴語([extractFeatures]: #タグ・カタカナ / 英数の語・漢字の連なり)を数え、ハッシュタグを先に、2 通以上に出てくる語を
+/// 多い順に。URL・数字だけ・@ハンドル(メンション)・参加者の名前は除く。最大 [max] 個。
+List<String> dmTopicTags(List<Post> posts, {int max = 3}) {
+  final people = <String>{for (final p in posts) ...[p.author.handle.toLowerCase(), p.author.displayName.toLowerCase()]};
+  final counts = <String, int>{};
+  final tags = <String, int>{};
+  for (final p in posts) {
+    for (final a in strongAnchors(p)) {
+      tags[a.substring(1)] = (tags[a.substring(1)] ?? 0) + 1;
+    }
+    final mentions = {for (final m in RegExp(r'@([A-Za-z0-9_.-]+)').allMatches(p.body)) m.group(1)!.toLowerCase()};
+    for (final f in extractFeatures(p)) {
+      if (f.length < 2 || mentions.contains(f) || people.contains(f) || RegExp(r'^[0-9._-]+$').hasMatch(f) || f.startsWith('http') || f.contains('.') || f.contains('/')) continue;
+      counts[f] = (counts[f] ?? 0) + 1;
+    }
+  }
+  final out = <String>[];
+  for (final e in (tags.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))) {
+    if (out.length < max) out.add(e.key);
+  }
+  final frequent = counts.entries.where((e) => e.value >= 2 && !out.contains(e.key)).toList()..sort((a, b) => b.value != a.value ? b.value.compareTo(a.value) : b.key.length.compareTo(a.key.length));
+  for (final e in frequent) {
+    if (out.length >= max) break;
+    out.add(e.key);
+  }
+  return out;
 }
 
 /// 流れの見出し (D-913): 大元の投稿の書き出し。空なら null。
@@ -37,8 +67,12 @@ bool dmShowsThreadList(DmRoom? room, SnsKind? kind) => room?.kind != DmRoomKind.
 /// 最後に書いた人のアイコン / 流れの見出し(太字)/ 最後のメッセージ(灰色、2 行まで)/ ›。自分が始めた流れも並ぶ。
 /// 行を押すとその流れだけの画面へ。
 class DmThreadList extends ConsumerWidget {
-  const DmThreadList({super.key, required this.peer, required this.branches, required this.unread, required this.onOpen, this.controller});
+  const DmThreadList({super.key, required this.peer, required this.branches, required this.unread, required this.onOpen, this.controller, this.tags = const [], this.onTag});
   final UserSummary peer;
+
+  /// 話題になっている語 ([dmTopicTags])。相手の名前の右に出す。押すと [onTag]。
+  final List<String> tags;
+  final ValueChanged<String>? onTag;
   final List<DmBranch> branches;
   final int unread;
   final ValueChanged<DmBranch> onOpen;
@@ -65,9 +99,27 @@ class DmThreadList extends ConsumerWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(peer.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: RasqTypography.title),
-                Text('@${peer.handle}', maxLines: 1, overflow: TextOverflow.ellipsis, style: RasqTypography.caption.copyWith(color: scheme.primary)),
+                Text('@${peer.handle}', maxLines: 1, overflow: TextOverflow.ellipsis, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
               ]),
             ),
+            if (tags.isNotEmpty) ...[
+              const SizedBox(width: RasqSpacing.sm),
+              Flexible(
+                child: Wrap(
+                  key: const ValueKey('dm.threads.tags'),
+                  alignment: WrapAlignment.end,
+                  spacing: RasqSpacing.sm,
+                  children: [
+                    for (final t in tags)
+                      InkWell(
+                        key: ValueKey('dm.threads.tag.$t'),
+                        onTap: onTag == null ? null : () => onTag!(t),
+                        child: Text('#$t', maxLines: 1, overflow: TextOverflow.ellipsis, style: RasqTypography.body.copyWith(color: scheme.primary, fontWeight: FontWeight.w700)),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ]),
         ),
         if (unread > 0)

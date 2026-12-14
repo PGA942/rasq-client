@@ -224,7 +224,7 @@ class _DmRoomScreenState extends ConsumerState<DmRoomScreen> {
         data: (s) => RefreshIndicator(
           onRefresh: notifier.refresh,
           child: threadList && peer != null
-              ? DmThreadList(peer: peer, branches: branches, unread: resolved?.unreadCount ?? 0, onOpen: openBranch)
+              ? DmThreadList(peer: peer, branches: branches, unread: resolved?.unreadCount ?? 0, onOpen: openBranch, tags: dmTopicTags(s.posts), onTag: (t) => context.pushTrend(t))
               : s.posts.isEmpty
                   ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: [const SizedBox(height: 120), RasqEmptyView(title: context.l10n.dmRoomEmpty)])
                   : legacy
