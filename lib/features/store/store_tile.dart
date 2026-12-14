@@ -21,8 +21,11 @@ import 'store_providers.dart';
 /// プラグインページと同じ [confirmAndInstallPlugin])、入っていて最新 = 「開く」(インストール済みのページ)。停止中などは押せない。
 /// ストアホームの横の列、検索画面のグリッド、プラグインを管理のブックマークで使う。
 class StorePluginTile extends ConsumerStatefulWidget {
-  const StorePluginTile({super.key, required this.card, this.installedVersion, this.onTap, this.width = storeTileWidth, this.height = storeTileHeight});
+  const StorePluginTile({super.key, required this.card, this.installedVersion, this.onTap, this.width = storeTileWidth, this.height = storeTileHeight, this.compact = false});
   final StorePluginCard card;
+
+  /// 小さいタイル (D-925: 2 カラムのストアのホームの「新着」)。同じ色の角丸に、見出し行と説明(2 行で省略)だけ。画像は出さない。
+  final bool compact;
 
   /// 入っている版(null = 入っていない)。
   final String? installedVersion;
@@ -100,12 +103,12 @@ class _StorePluginTileState extends ConsumerState<StorePluginTile> {
       child: Material(
         key: ValueKey('store.tile.${card.id}'),
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(widget.compact ? 16 : 20),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: widget.onTap,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(widget.compact ? 10 : 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               // 見出し行(全幅): アイコン / 名前 + 開発者・種別 / ★・DL / ボタン。
               Row(children: [
@@ -123,7 +126,7 @@ class _StorePluginTileState extends ConsumerState<StorePluginTile> {
                   ]),
                 ),
                 const SizedBox(width: 6),
-                Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                if (!widget.compact) Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
                   Text(card.rating > 0 ? '★${card.rating.toStringAsFixed(1)}' : '★ -', style: RasqTypography.caption.copyWith(color: ink, fontWeight: FontWeight.w700)),
                   Text('${formatStoreDownloads(card.downloads)} DL', style: RasqTypography.caption.copyWith(color: muted)),
                 ]),
@@ -136,6 +139,12 @@ class _StorePluginTileState extends ConsumerState<StorePluginTile> {
                     tooltip: buyBlocked ? context.l10n.storeBuyDisabled : null,
                     onPressed: action == StoreTileAction.unavailable || buyBlocked ? null : () => _act(action)),
               ]),
+              if (widget.compact) ...[
+                const SizedBox(height: 6),
+                Expanded(
+                  child: Text(card.summary, key: ValueKey('store.tile.about.${card.id}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: RasqTypography.bodySmall.copyWith(color: ink, height: 1.35)),
+                ),
+              ] else ...[
               const SizedBox(height: 10),
               Expanded(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -163,6 +172,7 @@ class _StorePluginTileState extends ConsumerState<StorePluginTile> {
                   ),
                 ]),
               ),
+              ],
             ]),
           ),
         ),

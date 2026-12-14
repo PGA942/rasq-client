@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart' as fs;
 import 'package:flutter/material.dart';
+import '../web/content_menu.dart' show ContentMenuArea;
 import '../web/tile_link.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -343,7 +344,7 @@ class RasqMarkdownView extends ConsumerWidget {
           onLink: (u) => launchUrl(u, mode: LaunchMode.externalApplication),
           onHashtag: (tag) => context.pushTrend(tag),
         );
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return ContentMenuArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final b in blocks(markdown, linkBanners: linkBanners, bareBannerUrl: bareBannerUrl))
         Padding(
           padding: const EdgeInsets.symmetric(vertical: RasqSpacing.xs),
@@ -373,7 +374,7 @@ class RasqMarkdownView extends ConsumerWidget {
             _ => RasqRichText(spans(b.text), style: RasqTypography.body),
           },
         ),
-    ]);
+    ]));
   }
 }
 

@@ -81,7 +81,8 @@ void main() {
 
   testWidgets('DM の新しい表示 (D-910): 長押しはアクションバーに使うので直接は選ばない。本文を押せばスレッドへ', (tester) async {
     final c = await pump(tester);
-    c.read(routerProvider).push(Routes.dmRoom('alice'));
+    // 流れの一覧 (D-926) を飛ばして、メッセージの並びを開く。
+    c.read(routerProvider).push(Routes.dmRoom('alice', all: true));
     await tester.pumpAndSettle();
     final room = find.byType(DmRoomScreen);
     expect(find.descendant(of: room, matching: find.byKey(const ValueKey('post.body.selectable'))), findsNothing);

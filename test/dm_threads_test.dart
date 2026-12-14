@@ -1,0 +1,98 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rasq_client/app/app.dart';
+import 'package:rasq_client/app/providers.dart';
+import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/features/compose/composer_sheet.dart' show composerFowId;
+import 'package:rasq_client/features/dm/dm_room_screen.dart';
+import 'package:rasq_client/session/session_storage.dart';
+import 'package:rasq_models/rasq_models.dart';
+import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+
+import 'support/fakes.dart';
+
+/// D-926: 人の DM へ移るときのひと区切り(流れの一覧)・+ / ↓ の FAB・流れの画面。
+void main() {
+  const v = AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'tester');
+  const alice = UserSummary(id: 'alice', account: AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'alice'), displayName: 'アリス');
+  const me = UserSummary(id: 'me', account: v, displayName: 'わたし');
+  Post m(String id, UserSummary who, int min, String body, {String? replyTo}) =>
+      Post(id: id, account: v, author: who, createdAt: DateTime(2026, 12, 14, 10, min), body: body, replyToId: replyTo);
+  // 流れ A = アリスが始めた 3 通、流れ B = 自分が始めた 2 通(新しいのは B)。
+  final dm = [
+    m('b1', alice, 30, 'Bへの返事', replyTo: 'b'),
+    m('b', me, 20, 'わたしが始めた話'),
+    m('a2', alice, 12, 'Aのさいご', replyTo: 'a1'),
+    m('a1', me, 11, 'Aのへんじ', replyTo: 'a'),
+    m('a', alice, 10, 'アリスが始めた話'),
+  ];
+
+  Future<ProviderContainer> pump(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        sessionStorageProvider.overrideWithValue(MemorySessionStorage({
+          SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key}),
+        })),
+        pluginRegistryProvider.overrideWithValue(PluginRegistry()..register(FakeSnsPlugin(posts: (a) => [m('p1', alice, 0, 'ふつうの投稿')], dmPosts: (_) => dm))),
+      ],
+      child: const RasqApp(),
+    ));
+    await tester.pumpAndSettle();
+    return ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+  }
+
+  testWidgets('人の DM はまず流れの一覧: 相手・新着の数・流れごとの行(自分が始めた流れも)。常駐のコンポーザーは置かない', (tester) async {
+    final c = await pump(tester);
+    c.read(routerProvider).push(Routes.dmRoom('alice'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('dm.threads')), findsOneWidget);
+    expect(find.byKey(const ValueKey('dm.threads.peer')), findsOneWidget);
+    expect(find.text('新着: 2件'), findsOneWidget);
+    final a = dm.last;
+    final b = dm[1];
+    expect(find.byKey(ValueKey('dm.threads.row.${a.key}')), findsOneWidget);
+    expect(find.byKey(ValueKey('dm.threads.row.${b.key}')), findsOneWidget);
+    expect(find.text('わたしが始めた話'), findsOneWidget, reason: '自分が始めた流れも並ぶ');
+    // 新しい流れが上。
+    expect(tester.getTopLeft(find.byKey(ValueKey('dm.threads.row.${b.key}'))).dy, lessThan(tester.getTopLeft(find.byKey(ValueKey('dm.threads.row.${a.key}'))).dy));
+    expect(c.read(overlayManagerProvider).contains(composerFowId), isFalse);
+    expect(find.byKey(const ValueKey('dm.fab.newThread')), findsOneWidget);
+    expect(find.byKey(const ValueKey('dm.fab.latest')), findsOneWidget);
+  });
+
+  testWidgets('行を押すとその流れだけ。送るとその流れへの返信(常駐のコンポーザー)。↓ は いちばん新しい流れを開く', (tester) async {
+    final c = await pump(tester);
+    c.read(routerProvider).push(Routes.dmRoom('alice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('dm.threads.row.${dm.last.key}')));
+    await tester.pumpAndSettle();
+    final room = find.byType(DmRoomScreen).last;
+    expect(find.descendant(of: room, matching: find.byKey(ValueKey('dm.row.${dm[2].key}'))), findsOneWidget);
+    expect(find.descendant(of: room, matching: find.byKey(ValueKey('dm.row.${dm[0].key}'))), findsNothing, reason: 'ほかの流れは出さない');
+    expect(c.read(overlayManagerProvider).contains(composerFowId), isTrue);
+
+    c.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('dm.fab.latest')));
+    await tester.pumpAndSettle();
+    final latest = find.byType(DmRoomScreen).last;
+    expect(find.descendant(of: latest, matching: find.byKey(ValueKey('dm.row.${dm[0].key}'))), findsOneWidget);
+  });
+
+  testWidgets('一覧の右上から、ぜんぶの流れを並べる表示へ', (tester) async {
+    final c = await pump(tester);
+    c.read(routerProvider).push(Routes.dmRoom('alice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('dm.threads.all')));
+    await tester.pumpAndSettle();
+    final room = find.byType(DmRoomScreen).last;
+    expect(find.descendant(of: room, matching: find.byKey(const ValueKey('dm.messages'))), findsOneWidget);
+    expect(find.descendant(of: room, matching: find.byKey(const ValueKey('dm.threads'))), findsNothing);
+  });
+}

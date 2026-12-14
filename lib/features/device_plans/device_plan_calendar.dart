@@ -11,6 +11,7 @@ import '../../app/fow_menu.dart';
 import '../../shell/timeline_touch_gestures.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
+import '../../shell/page_panes.dart';
 import '../../text/inline_spans.dart';
 import 'device_plan_adjustment.dart';
 import 'device_plan_body.dart';
@@ -206,98 +207,96 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
     setState(() => _showWeek = view == _CalendarView.weekAndDay);
   }
 
+  Widget _heading(BuildContext context) {
+    final l = context.l10n;
+    return _CalendarHeading(
+      label: MaterialLocalizations.of(context).formatFullDate(_selected),
+      previousLabel: l.devicePlansPreviousDay,
+      nextLabel: l.devicePlansNextDay,
+      onPrevious: () => _select(_day(_selected, -1)),
+      onNext: () => _select(_day(_selected, 1)),
+      onLabel: _pickView,
+    );
+  }
+
+  Widget _days(List<DevicePlan> items) => PageView.builder(
+        key: const ValueKey('devicePlans.days'),
+        controller: _pager,
+        physics: _movingWithTouch ? const NeverScrollableScrollPhysics() : null,
+        onPageChanged: (i) {
+          final day = _day(_anchor, i - _initialPage);
+          if (day != _selected) setState(() => _selected = day);
+        },
+        itemBuilder: (context, i) {
+          final day = _day(_anchor, i - _initialPage);
+          return _DayTimeline(
+            key: ValueKey('devicePlans.day.${_dayKey(day)}'),
+            day: day,
+            now: _now,
+            revealAt: _revealAt,
+            plans: [
+              for (final plan in items)
+                if (_overlapsDay(plan, day)) plan,
+            ],
+            focusedPlan: _focusedPlan,
+            onFocus: (id) => setState(() => _focusedPlan = id),
+            onTouchActivity: (active) {
+              if (mounted) {
+                setState(() => _movingWithTouch = active);
+              }
+            },
+            onOpen: _openPlan,
+            onResize: _resizePlan,
+          );
+        },
+      );
+
+  Widget _week(List<DevicePlan> items, {required bool vertical}) => _Week(
+        selected: _selected,
+        plans: items,
+        vertical: vertical,
+        onSelect: _select,
+        onView: _pickView,
+      );
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final plans = ref.watch(devicePlansProvider);
-    return Scaffold(
-      floatingActionButton: plans.hasValue
-          ? _AddPlanButton(onPressed: _createPlan)
-          : null,
-      appBar: RasqPageHeader(
-        title: l.devicePlansTitle,
-        actions: [
-          IconButton(
-            key: const ValueKey('devicePlans.today'),
-            tooltip: l.devicePlansToday,
-            onPressed: () => _select(DateTime.now()),
-            icon: const Icon(Icons.today_outlined),
-          ),
-          IconButton(
-            key: const ValueKey('devicePlans.months'),
-            tooltip: l.devicePlansMonths,
-            onPressed: _openMonths,
-            icon: const Icon(Icons.calendar_view_month_outlined),
-          ),
-        ],
+    final actions = [
+      IconButton(
+        key: const ValueKey('devicePlans.today'),
+        tooltip: l.devicePlansToday,
+        onPressed: () => _select(DateTime.now()),
+        icon: const Icon(Icons.today_outlined),
       ),
-      body: plans.when(
-        loading: () => const RasqLoading(),
-        error: (_, _) => Center(child: Text(l.devicePlansError)),
-        data: (items) => LayoutBuilder(
+      IconButton(
+        key: const ValueKey('devicePlans.months'),
+        tooltip: l.devicePlansMonths,
+        onPressed: _openMonths,
+        icon: const Icon(Icons.calendar_view_month_outlined),
+      ),
+    ];
+    Widget loaded(Widget Function(List<DevicePlan> items) data) => plans.when(
+          loading: () => const RasqLoading(),
+          error: (_, _) => Center(child: Text(l.devicePlansError)),
+          data: data,
+        );
+    final fab = plans.hasValue ? _AddPlanButton(onPressed: _createPlan) : null;
+    final narrow = Scaffold(
+      floatingActionButton: fab,
+      appBar: RasqPageHeader(title: l.devicePlansTitle, actions: actions),
+      body: loaded(
+        (items) => LayoutBuilder(
           builder: (context, constraints) {
             final split = constraints.maxWidth >= 760;
-            final week = _Week(
-              selected: _selected,
-              plans: items,
-              vertical: split,
-              onSelect: _select,
-              onView: _pickView,
-            );
-            final timeline = Column(
-              children: [
-                _CalendarHeading(
-                  label: MaterialLocalizations.of(context)
-                      .formatFullDate(_selected),
-                  previousLabel: l.devicePlansPreviousDay,
-                  nextLabel: l.devicePlansNextDay,
-                  onPrevious: () => _select(_day(_selected, -1)),
-                  onNext: () => _select(_day(_selected, 1)),
-                  onLabel: _pickView,
-                ),
-                Expanded(
-                  child: PageView.builder(
-                    key: const ValueKey('devicePlans.days'),
-                    controller: _pager,
-                    physics: _movingWithTouch
-                        ? const NeverScrollableScrollPhysics()
-                        : null,
-                    onPageChanged: (i) {
-                      final day = _day(_anchor, i - _initialPage);
-                      if (day != _selected) setState(() => _selected = day);
-                    },
-                    itemBuilder: (context, i) {
-                      final day = _day(_anchor, i - _initialPage);
-                      return _DayTimeline(
-                        key: ValueKey('devicePlans.day.${_dayKey(day)}'),
-                        day: day,
-                        now: _now,
-                        revealAt: _revealAt,
-                        plans: [
-                          for (final plan in items)
-                            if (_overlapsDay(plan, day)) plan,
-                        ],
-                        focusedPlan: _focusedPlan,
-                        onFocus: (id) => setState(() => _focusedPlan = id),
-                        onTouchActivity: (active) {
-                          if (mounted) {
-                            setState(() => _movingWithTouch = active);
-                          }
-                        },
-                        onOpen: _openPlan,
-                        onResize: _resizePlan,
-                      );
-                    },
-                  ),
-                ),
-              ],
-            );
+            final timeline = Column(children: [_heading(context), Expanded(child: _days(items))]);
             return Flex(
               direction: split ? Axis.horizontal : Axis.vertical,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_showWeek) ...[
-                  if (split) SizedBox(width: 260, child: week) else week,
+                  if (split) SizedBox(width: 260, child: _week(items, vertical: true)) else _week(items, vertical: false),
                   if (split)
                     const VerticalDivider(width: 1)
                   else
@@ -311,6 +310,23 @@ class _DevicePlansScreenState extends ConsumerState<DevicePlansScreen> {
             );
           },
         ),
+      ),
+    );
+    // 日だけの表示は 1 カラムのまま。
+    if (!_showWeek) return narrow;
+    // 2 カラム (D-925): ほかの 2 カラムのページ(設定 / ブックマーク / リスト)と同じ幅・同じ見出しの形。左 = 週、右 = 日。
+    // FOW(予定の編集など)もこのカラムに揃う。
+    return RasqPagePanes(
+      narrow: narrow,
+      left: Scaffold(
+        appBar: RasqPageHeader(title: l.devicePlansTitle, actions: actions),
+        body: loaded((items) => _week(items, vertical: true)),
+      ),
+      right: Scaffold(
+        key: const ValueKey('devicePlans.timelinePane'),
+        floatingActionButton: fab,
+        appBar: RasqPageHeader(title: MaterialLocalizations.of(context).formatFullDate(_selected), showBack: false, titleWidget: _heading(context)),
+        body: loaded(_days),
       ),
     );
   }

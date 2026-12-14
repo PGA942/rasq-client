@@ -8,6 +8,7 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../web/content_menu.dart' show ContentMenuArea;
 import '../clips/index_toc.dart' show findIndexEntry;
 import '../clips/virtual_index.dart';
 import '../lists/list_member_picker.dart';
@@ -372,7 +373,7 @@ class RasqCollectionProfileHeader extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: RasqSpacing.sm),
               child: SelectionArea(
-                child: RasqRichText(
+                child: ContentMenuArea(child: RasqRichText(
                   // 説明のリンク・@メンション・#タグ(アカウントページの自己紹介と同じ)。`@name` は RASQ アカウント。
                   InlineSpans.parse(
                     c.description!,
@@ -384,7 +385,7 @@ class RasqCollectionProfileHeader extends ConsumerWidget {
                     onHashtag: (t) => context.pushTrend(t),
                   ),
                   key: const ValueKey('rasqCollection.description'),
-                ),
+                )),
               ),
             ),
           const SizedBox(height: RasqSpacing.sm),

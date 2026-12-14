@@ -4530,6 +4530,20 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String dmThreadsUnread(int count) {
+    return '新消息：$count 条';
+  }
+
+  @override
+  String get dmJumpLatest => '跳到最新私信';
+
+  @override
+  String get dmNewThread => '开始新话题';
+
+  @override
+  String get dmThreadsShowAll => '显示全部话题';
+
+  @override
   String get emailLinkTitle => '验证邮箱';
 
   @override
@@ -21589,6 +21603,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeHomeCustomPlugins => '自定义插件';
 
   @override
+  String get storeHomeRecommended => '推荐';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 连接器';
 
   @override
@@ -29477,6 +29494,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String dmBranchShowEarlier(int count) {
     return '顯示之前的 $count 則';
   }
+
+  @override
+  String dmThreadsUnread(int count) {
+    return '新訊息：$count 則';
+  }
+
+  @override
+  String get dmJumpLatest => '跳到最新私訊';
+
+  @override
+  String get dmNewThread => '開始新話題';
+
+  @override
+  String get dmThreadsShowAll => '顯示全部話題';
 
   @override
   String get emailLinkTitle => '確認電子郵件';
@@ -45342,6 +45373,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get storeHomeCustomPlugins => '自訂外掛';
+
+  @override
+  String get storeHomeRecommended => '推薦';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 連接器';

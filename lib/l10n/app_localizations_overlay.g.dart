@@ -1249,9 +1249,11 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'dmEmptyHint': [],
     'dmEmptyTitle': [],
     'dmFollowingEmpty': [],
+    'dmJumpLatest': [],
     'dmLastMessageHidden': [],
     'dmMediaPlaceholder': [],
     'dmNewMessage': [],
+    'dmNewThread': [],
     'dmRetry': [],
     'dmRoomEmpty': [],
     'dmRoomSettings': [],
@@ -1260,6 +1262,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'dmSettings': [],
     'dmTabAll': [],
     'dmTabFollowing': [],
+    'dmThreadsShowAll': [],
+    'dmThreadsUnread': ['count'],
     'dmUserNotFound': [],
     'dmUserSearchHint': [],
     'dmUserSearchIntro': [],
@@ -5829,6 +5833,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeHomeOffline': [],
     'storeHomeOfflineDetail': [],
     'storeHomeRecent': [],
+    'storeHomeRecommended': [],
     'storeHomeReviewedOnly': [],
     'storeHomeReviewedOnlyDetail': [],
     'storeHomeTitle': [],
@@ -10736,6 +10741,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get dmFollowingEmpty => RasqLangOverride.text(localeName, domain, 'dmFollowingEmpty') ?? base.dmFollowingEmpty;
 
   @override
+  String get dmJumpLatest => RasqLangOverride.text(localeName, domain, 'dmJumpLatest') ?? base.dmJumpLatest;
+
+  @override
   String get dmLastMessageHidden => RasqLangOverride.text(localeName, domain, 'dmLastMessageHidden') ?? base.dmLastMessageHidden;
 
   @override
@@ -10743,6 +10751,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get dmNewMessage => RasqLangOverride.text(localeName, domain, 'dmNewMessage') ?? base.dmNewMessage;
+
+  @override
+  String get dmNewThread => RasqLangOverride.text(localeName, domain, 'dmNewThread') ?? base.dmNewThread;
 
   @override
   String get dmRetry => RasqLangOverride.text(localeName, domain, 'dmRetry') ?? base.dmRetry;
@@ -10767,6 +10778,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get dmTabFollowing => RasqLangOverride.text(localeName, domain, 'dmTabFollowing') ?? base.dmTabFollowing;
+
+  @override
+  String get dmThreadsShowAll => RasqLangOverride.text(localeName, domain, 'dmThreadsShowAll') ?? base.dmThreadsShowAll;
+
+  @override
+  String dmThreadsUnread(int count) => RasqLangOverride.text(localeName, domain, 'dmThreadsUnread', {'count': count}) ?? base.dmThreadsUnread(count);
 
   @override
   String get dmUserNotFound => RasqLangOverride.text(localeName, domain, 'dmUserNotFound') ?? base.dmUserNotFound;
@@ -24474,6 +24491,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get storeHomeRecent => RasqLangOverride.text(localeName, domain, 'storeHomeRecent') ?? base.storeHomeRecent;
+
+  @override
+  String get storeHomeRecommended => RasqLangOverride.text(localeName, domain, 'storeHomeRecommended') ?? base.storeHomeRecommended;
 
   @override
   String get storeHomeReviewedOnly => RasqLangOverride.text(localeName, domain, 'storeHomeReviewedOnly') ?? base.storeHomeReviewedOnly;

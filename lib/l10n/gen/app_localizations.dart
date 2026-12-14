@@ -7602,6 +7602,30 @@ abstract class AppLocalizations {
   /// **'前の {count} 件を表示'**
   String dmBranchShowEarlier(int count);
 
+  /// DM の流れの一覧(D-926)の、相手の下に赤で出す新着の数
+  ///
+  /// In ja, this message translates to:
+  /// **'新着: {count}件'**
+  String dmThreadsUnread(int count);
+
+  /// No description provided for @dmJumpLatest.
+  ///
+  /// In ja, this message translates to:
+  /// **'いちばん新しい DM へ'**
+  String get dmJumpLatest;
+
+  /// No description provided for @dmNewThread.
+  ///
+  /// In ja, this message translates to:
+  /// **'新しいスレッドで始める'**
+  String get dmNewThread;
+
+  /// No description provided for @dmThreadsShowAll.
+  ///
+  /// In ja, this message translates to:
+  /// **'すべてのスレッドを並べて見る'**
+  String get dmThreadsShowAll;
+
   /// メールの確認リンクの画面 (D-856)
   ///
   /// In ja, this message translates to:
@@ -36412,6 +36436,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'カスタムプラグイン'**
   String get storeHomeCustomPlugins;
+
+  /// No description provided for @storeHomeRecommended.
+  ///
+  /// In ja, this message translates to:
+  /// **'おすすめ'**
+  String get storeHomeRecommended;
 
   /// No description provided for @storeCatalogMisskeyName.
   ///

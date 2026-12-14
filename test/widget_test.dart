@@ -196,7 +196,7 @@ void main() {
     expect(find.text('トレンド'), findsWidgets);
     expect(find.text('ダグラス'), findsWidgets); // tag timeline row(フォロー中の反応のセクションにも出る、D-442)
 
-    // DM tab → room list → room timeline.
+    // DM tab → room list → room(Fediverse はまず流れの一覧、D-926)。
     await tester.tap(find.byTooltip('DM'));
     await tester.pumpAndSettle();
     expect(find.text('事故アピール'), findsWidgets);

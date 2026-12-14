@@ -133,7 +133,9 @@ abstract final class Routes {
   static const dm = '/dm';
 
   /// DM のルーム(相手ごと)。
-  static String dmRoom(String peerId) => '$dm/room/${Uri.encodeComponent(peerId)}';
+  /// DM の部屋。[branch] = その流れだけ (D-926)、[all] = 流れの一覧を飛ばしてぜんぶ並べる。
+  static String dmRoom(String peerId, {String? branch, bool all = false}) =>
+      '$dm/room/${Uri.encodeComponent(peerId)}${branch != null ? '?branch=${Uri.encodeComponent(branch)}' : all ? '?view=all' : ''}';
   static const settings = '/settings';
 
   /// プラグインボタン (D-210): 宣言されたボタンの有効 / 無効と束ねる閾値。
@@ -494,7 +496,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     StatefulShellBranch(routes: [GoRoute(path: Routes.notifications, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.notifications, child: NotificationsScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, _webColumnRoute, GoRoute(path: 'requests', builder: (_, _) => const FollowRequestsScreen())])]),
     StatefulShellBranch(routes: [
       GoRoute(path: Routes.dm, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.dm, child: DmScreen()), routes: [
-        GoRoute(path: 'room/:peerId', builder: (_, s) => DmRoomScreen(peerId: s.pathParameters['peerId']!, room: s.extra is DmRoom ? s.extra as DmRoom : null)),
+        GoRoute(path: 'room/:peerId', builder: (_, s) => DmRoomScreen(peerId: s.pathParameters['peerId']!, room: s.extra is DmRoom ? s.extra as DmRoom : null, branch: s.uri.queryParameters['branch'], all: s.uri.queryParameters['view'] == 'all')),
         _postRoute,
         _userRoute,
         _rasqAccountRoute,

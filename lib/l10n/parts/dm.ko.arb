@@ -23,5 +23,9 @@
   "dmViewLegacy": "이전 표시(게시물 형태)",
   "dmBranchUntitled": "(본문 없음)",
   "dmBranchCount": "{count}개",
-  "dmBranchShowEarlier": "이전 {count}개 표시"
+  "dmBranchShowEarlier": "이전 {count}개 표시",
+  "dmThreadsUnread": "새 메시지: {count}건",
+  "dmJumpLatest": "최신 DM으로",
+  "dmNewThread": "새 스레드로 시작",
+  "dmThreadsShowAll": "모든 스레드를 함께 보기"
 }

@@ -14,7 +14,7 @@ import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
 import '../plugins/slot_plugins.dart' show rootMessengerKeyProvider;
 import '../settings/blocked_collections.dart';
-import '../swing/wagara.dart' show renderSwingIcon;
+import 'initial_icon.dart' show bindInitialIcon;
 import 'rasq_collection_form.dart';
 
 /// RASQ リスト / 公開した RASQ クリップ (D-343/D-344) のプロバイダーと、追加 / 作成のシート。
@@ -89,10 +89,8 @@ Future<RasqCollection?> showCreateRasqListSheet(WidgetRef ref) async {
     return null;
   }
   final form = RasqCollectionFormController();
-  // 既定のアイコンは裏で作る(できたら FOW の中で出る)。
-  unawaited(renderSwingIcon(DateTime.now().microsecondsSinceEpoch & 0x7fffffff).then((png) {
-    if (form.defaultIcon == null) form.update(() => form.defaultIcon = (bytes: png, contentType: 'image/png'));
-  }).catchError((Object _) {}));
+  // 既定のアイコン = 名前の頭文字 (D-927)。名前を打つたびに裏で作り直す(できたら FOW の中で出る)。
+  final unbind = bindInitialIcon(form.name, (png) => form.update(() => form.defaultIcon = (bytes: png, contentType: 'image/png')));
   try {
     final ok = await manager.showBottomSheet<bool>(
       id: 'rasqList.create',
@@ -122,6 +120,7 @@ Future<RasqCollection?> showCreateRasqListSheet(WidgetRef ref) async {
     messenger?.showSnackBar(SnackBar(content: Text(appL10n.collectionsCreateFailed(e is StateError ? e.message : '$e'))));
     return null;
   } finally {
+    unbind();
     form.dispose();
   }
 }

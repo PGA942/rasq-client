@@ -143,7 +143,8 @@ Future<void> startNewDm({required OverlayManager manager, required GoRouter rout
   // 既存ルームがあればそれを開く(重複ルームを作らない)。
   final existing = rooms().where((r) => r.peer.id == picked.id).firstOrNull;
   final room = existing ?? DmRoom(id: 'dm:${picked.id}', peer: picked);
-  unawaited(router.push(Routes.dmRoom(room.peer.id), extra: room));
+  // 書くために開くので、流れの一覧(D-926)は飛ばしてコンポーザーのある画面へ。
+  unawaited(router.push(Routes.dmRoom(room.peer.id, all: true), extra: room));
 }
 
 /// 新規メッセージのシートの id。

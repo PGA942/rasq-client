@@ -13,6 +13,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:go_router/go_router.dart';
 
+import '../web/content_menu.dart' show ContentMenuArea;
+import '../web/tile_link.dart' show TileLink;
 import '../../app/navigation.dart';
 import '../../app/router.dart';
 import '../../app/providers.dart';
@@ -331,7 +333,7 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 onAvatarTap: p.summary.avatarUrl == null ? null : () => context.openImage(p.summary.avatarUrl!, title: p.summary.displayName),
                 onBannerTap: p.bannerUrl == null ? null : () => context.openImage(p.bannerUrl!, title: p.summary.displayName),
                 // 自己紹介は直接選べる (D-599)。
-                bio: p.description == null ? null : RasqSelectionArea(key: const ValueKey('user.bio.selectable'), child: RasqRichText(InlineSpans.parse(p.description!, emojis: _emojisOf(p.summary), onLink: (u) => openLinkFromPost(context, u), onMention: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct), onHashtag: (t) => context.pushTrend(t)), style: RasqTypography.body)),
+                bio: p.description == null ? null : RasqSelectionArea(key: const ValueKey('user.bio.selectable'), child: ContentMenuArea(child: RasqRichText(InlineSpans.parse(p.description!, emojis: _emojisOf(p.summary), onLink: (u) => openLinkFromPost(context, u), onMention: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct), onHashtag: (t) => context.pushTrend(t)), style: RasqTypography.body))),
                 onFollowTap: () => ref.read(userListHelperProvider).toggleFollow(p.summary, account: acct),
                 onEditTap: () => context.push(Routes.profileEdit),
                 onNotifyTap: () {},
@@ -342,6 +344,8 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 // 🔒 の説明 (D-791): 非公開にしていること + Misskey でできること + 設定へ。
                 onHiddenCountLongPress: (anchor, key, visibility, label, _) => showHiddenFollowExplain(ref, anchor, key: key, visibility: visibility, label: label),
                 onLinkTap: (u) => openLinkFromPost(context, u),
+                // 項目のリンクの長押し (D-928): 本文のリンクと同じ FOW(アカウントを選んで / アプリ内ブラウザ / Web ブラウザ / コピー / 共有)。
+                onLinkLongPress: (u, anchor) => TileLink.preview(u).choose(context, anchorRect: anchor),
                 // 名前の絵文字 (D-560): 閲覧中のサーバーの絵文字 + その人が持ってきた絵文字(認証マークなど)。
                 nameSpans: InlineSpans.name(p.summary, emojis: ref.watch(emojiCacheProvider)),
                 // 項目の名前と値の絵文字 (D-703): 名前と同じ表(サーバーの絵文字 + その人が持ってきた絵文字)。

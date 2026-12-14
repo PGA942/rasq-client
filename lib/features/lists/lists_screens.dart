@@ -14,6 +14,7 @@ import '../../app/router.dart';
 import '../../backend/rasq_collections_api.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
+import '../../shell/page_panes.dart';
 import '../../shell/scroll_memory.dart';
 import '../../shell/third_column.dart' show fowColumnOf;
 import '../child_safe/child_safe_collections.dart';
@@ -151,6 +152,9 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
   bool _filterOpen = false;
   final _fabKey = GlobalKey();
 
+  /// 2 カラム (D-925) の左で選んだタブ。null = いまのアカウント。
+  String? _picked;
+
   @override
   void initState() {
     super.initState();
@@ -204,7 +208,17 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
         ],
       ),
     );
-    return DefaultTabController(
+    final fab = FloatingActionButton(
+      // 画面ごとに違う Hero のタグ (D-374): 既定のタグは、タブの画面が同じルームに並ぶと重なる。
+      heroTag: 'fab.lists',
+      key: _fabKey,
+      onPressed: () => _create(sessions, hasRasq),
+      tooltip: context.l10n.listsCreateTitle,
+      shape: const CircleBorder(),
+      child: const Icon(Icons.add),
+    );
+    final importButton = RasqIconButton(icon: Icons.download_outlined, onPressed: () => context.push('/lists/import'), tooltip: context.l10n.listsImportTitle);
+    final narrow = DefaultTabController(
       // アカウントが増減したら作り直す(タブの数が変わる)。
       key: ValueKey('lists.tabs.${tabIds.join('|')}'),
       length: tabIds.length,
@@ -212,7 +226,7 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
       child: Scaffold(
         appBar: RasqPageHeader(
           title: context.l10n.listsTitle,
-          actions: [RasqIconButton(icon: Icons.download_outlined, onPressed: () => context.push('/lists/import'), tooltip: context.l10n.listsImportTitle)],
+          actions: [importButton],
           bottom: RasqTabs(key: const ValueKey('lists.tabs'), items: tabs, showChevron: false),
         ),
         body: Column(children: [
@@ -231,15 +245,48 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
             ]),
           ),
         ]),
-        floatingActionButton: FloatingActionButton(
-        // 画面ごとに違う Hero のタグ (D-374): 既定のタグは、タブの画面が同じルームに並ぶと重なる。
-        heroTag: 'fab.lists',
-          key: _fabKey,
-          onPressed: () => _create(sessions, hasRasq),
-          tooltip: context.l10n.listsCreateTitle,
-          shape: const CircleBorder(),
-          child: const Icon(Icons.add),
-        ),
+        floatingActionButton: fab,
+      ),
+    );
+    // 2 カラム (D-925): 左 = すべて / アカウントごと / RASQ のタイル、右 = 選んだものの中身(右の見出しにはタブを出さない)。
+    final picked = tabIds.contains(_picked) ? _picked! : tabIds[initial];
+    final pickedLabel = tabs[tabIds.indexOf(picked)].label;
+    AccountSession? sessionOf(String id) => sessions.where((s) => s.account.key == id).firstOrNull;
+    return RasqPagePanes(
+      narrow: narrow,
+      left: Scaffold(
+        appBar: RasqPageHeader(title: context.l10n.listsTitle, actions: [importButton]),
+        body: ListView(padding: const EdgeInsets.symmetric(vertical: RasqSpacing.sm), children: [
+          for (final (i, id) in tabIds.indexed)
+            RasqPaneTile(
+              key: ValueKey('lists.pane.$id'),
+              leading: switch (sessionOf(id)) {
+                final s? => RasqAvatar(imageUrl: s.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: s.displayName ?? s.account.handle),
+                null => RasqGlyphIcon(RasqGlyph.lists, selected: id == listsTabRasq),
+              },
+              title: tabs[i].label,
+              subtitle: sessionOf(id)?.account.kind.label,
+              selected: id == picked,
+              onTap: () => setState(() => _picked = id),
+            ),
+        ]),
+      ),
+      right: Scaffold(
+        appBar: RasqPageHeader(title: pickedLabel, showBack: false),
+        body: Column(children: [
+          search,
+          Expanded(
+            child: _ListsTabBody(
+              key: ValueKey('lists.pane.body.$picked'),
+              tab: picked,
+              sessions: sessions,
+              query: _q,
+              showPrivate: showPrivate,
+              labelOf: (s) => '${s.account}',
+            ),
+          ),
+        ]),
+        floatingActionButton: fab,
       ),
     );
   }
@@ -389,32 +436,21 @@ class _ListsTabBody extends ConsumerWidget {
   }
 }
 
+/// SNS のリストの行 (D-927): RASQ リストの行([RasqCollectionRow])と同じ形(アイコン / 名前 / 人数・id / ›)。印は色の無い独自アイコン
+/// (RASQ リストは色つき)。
 class _ListRow extends StatelessWidget {
   const _ListRow({required this.list, required this.onTap});
   final UserListInfo list;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final l = list;
-    return InkWell(
+    return RasqListTile(
       key: ValueKey('lists.list.${l.id}'),
+      title: l.name,
+      subtitle: [context.l10n.listsMemberCount(l.memberIds.length), '#${l.id}'].join(context.l10n.collectionsSeparator),
+      leading: const RasqGlyphIcon(RasqGlyph.lists),
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.md),
-        child: Row(children: [
-          Container(width: 48, height: 48, decoration: BoxDecoration(color: scheme.surfaceContainerHighest, shape: BoxShape.circle), child: RasqSkinIcon(Icons.list_alt_outlined)),
-          const SizedBox(width: RasqSpacing.md),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l.name, style: RasqTypography.displayName),
-              Text('#${l.id}', style: RasqTypography.handle.copyWith(color: scheme.onSurfaceVariant)),
-              Text(context.l10n.listsMemberCount(l.memberIds.length), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
-            ]),
-          ),
-          const Icon(Icons.chevron_right),
-        ]),
-      ),
     );
   }
 }

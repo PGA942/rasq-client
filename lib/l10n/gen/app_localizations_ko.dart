@@ -4592,6 +4592,20 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String dmThreadsUnread(int count) {
+    return '새 메시지: $count건';
+  }
+
+  @override
+  String get dmJumpLatest => '최신 DM으로';
+
+  @override
+  String get dmNewThread => '새 스레드로 시작';
+
+  @override
+  String get dmThreadsShowAll => '모든 스레드를 함께 보기';
+
+  @override
   String get emailLinkTitle => '이메일 확인';
 
   @override
@@ -21918,6 +21932,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storeHomeCustomPlugins => '커스텀 플러그인';
+
+  @override
+  String get storeHomeRecommended => '추천';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 커넥터';

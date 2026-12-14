@@ -295,3 +295,13 @@ class _EmojiDetail extends StatelessWidget {
     );
   }
 }
+
+/// 本文の外の MFM(プロフィールの自己紹介・RASQ アカウントのページ・RASQ リスト / クリップの説明・お知らせなど)にも、本文と同じ
+/// 長押しの FOW を付ける (D-928)。リンク(MFM の箱の中も)・絵文字・コードの上で長押しすると [showContentMenu]。
+class ContentMenuArea extends StatelessWidget {
+  const ContentMenuArea({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => RasqContentMenuScope(onLongPress: showContentMenu, child: child);
+}

@@ -9,7 +9,10 @@ import 'package:rasq_store/rasq_store.dart';
 final fakeBanners = <String, Uri>{};
 
 class FakeSnsPlugin extends SnsPlugin {
-  FakeSnsPlugin({required this.posts, this.kind = SnsKind.misskey, this.id = 'test.fake', this.feeds = const [], this.settingsPages = const [], this.localEmojis, this.reactionActionId = 'reaction', this.bookmark = false, this.trends, this.ads = const [], this.mutedWords});
+  FakeSnsPlugin({required this.posts, this.kind = SnsKind.misskey, this.id = 'test.fake', this.feeds = const [], this.settingsPages = const [], this.localEmojis, this.reactionActionId = 'reaction', this.bookmark = false, this.trends, this.ads = const [], this.mutedWords, this.dmPosts});
+
+  /// DM の部屋の中身 (D-926)。渡すと DM の TL はこれ(無ければ投稿の最後の 1 つ)、部屋は最後のメッセージの相手。
+  final List<Post> Function(AccountId)? dmPosts;
 
   /// SNS のミュートワード (D-615)。渡すと、ミュートワードを読み書きできるセッションになる(アカウントで共有の一覧)。
   final List<String>? mutedWords;
@@ -60,7 +63,8 @@ class FakeSnsPlugin extends SnsPlugin {
     final s = FakeSnsSession(session, posts(session.account), feeds: feeds, kind: kind, localEmojis: localEmojis, reactionActionId: reactionActionId, bookmark: bookmark, trends: trends, ads: ads, remoteMutedWords: mutedWords)..userPostsPageSize = userPostsPageSize;
     s
       ..profiles = profiles
-      ..failingUsers = failingUsers;
+      ..failingUsers = failingUsers
+      ..dmPosts = dmPosts?.call(session.account);
     opened.add(s);
     return s;
   }
@@ -137,7 +141,7 @@ class FakeSnsSession extends SnsSessionBase {
     timelineKindsFetched.add(kind.id);
     if (cursor != null) return Page.empty();
     if (kind.id.startsWith('tag:')) return Page(items: _posts.where((p) => p.id == 'p1').toList());
-    if (kind.id.startsWith('dm:')) return Page(items: [_posts.last]);
+    if (kind.id.startsWith('dm:')) return Page(items: dmPosts ?? [_posts.last]);
     if (kind == DynamicTimelines.featured) return Page(items: _posts.take(2).toList());
     // 写しを返す(手元の一覧を書き換えても、読み込み済みの TL が変わらないように)。
     return Page(items: [..._posts]);
@@ -371,7 +375,17 @@ class FakeSnsSession extends SnsSessionBase {
   @override
   Future<List<TrendTag>> trendingTags() async => trends ?? const [TrendTag(tag: '打上会', usersCount: 117, chart: [1, 3, 2])];
   @override
-  Future<List<DmRoom>> dmRooms() async => [DmRoom(id: _posts.last.author.id, peer: _posts.last.author, lastPost: _posts.last)];
+  Future<List<DmRoom>> dmRooms() async {
+    final dm = dmPosts;
+    if (dm != null && dm.isNotEmpty) {
+      final peer = dm.firstWhere((p) => p.author.handle != account.handle).author;
+      return [DmRoom(id: peer.id, peer: peer, lastPost: dm.first, unreadCount: 2)];
+    }
+    return [DmRoom(id: _posts.last.author.id, peer: _posts.last.author, lastPost: _posts.last)];
+  }
+
+  /// DM の部屋の中身 (D-926、[FakeSnsPlugin.dmPosts])。
+  List<Post>? dmPosts;
   @override
   Future<ActionResult> performAction(String actionId, String postId, {Map<String, Object?> args = const {}}) async {
     performed.add('$actionId:$postId:${args['undo']}');

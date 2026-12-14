@@ -14,10 +14,11 @@ import '../../app/providers.dart';
 import '../../app/router.dart' show Routes;
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../../shell/headers.dart';
+import '../../shell/page_panes.dart';
 import '../clips/clip_providers.dart';
 import '../clips/host_clips.dart' show hostClipsProvider;
 import '../collections/rasq_collection_form.dart';
-import '../swing/wagara.dart' show renderSwingIcon, wagaraSeedOf;
+import '../collections/initial_icon.dart' show bindInitialIcon;
 import '../../backend/rasq_collections_api.dart' show RasqCollectionKind;
 import '../device_plans/device_plan_sources.dart';
 import '../home/post_row.dart';
@@ -80,24 +81,31 @@ Future<void> removeBookmark(WidgetRef ref, Post p) async {
 
 /// ブックマーク(サイドバー): Misskey ではお気に入り(i/favorites)をブックマークとして表示.
 /// D-905: アカウントが 2 つ以上なら、リストと同じくアカウントごとのタブ。右下の ＋ で RASQ クリップを作る。
-class BookmarksScreen extends ConsumerWidget {
+class BookmarksScreen extends ConsumerStatefulWidget {
   const BookmarksScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BookmarksScreen> createState() => _BookmarksScreenState();
+}
+
+class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
+  /// 2 カラム (D-925) の左で選んだアカウント。null = いまのアカウント。
+  String? _picked;
+
+  @override
+  Widget build(BuildContext context) {
     final sessions = ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[];
     final current = ref.watch(currentAccountProvider)?.key;
     String label(AccountSession s) => sessions.where((x) => x.account.handle == s.account.handle).length > 1 ? '${s.account}' : '@${s.account.handle}';
     final tabbed = sessions.length > 1;
+    final calendar = IconButton(
+      key: const ValueKey('bookmarks.devicePlans'),
+      icon: RasqSkinIcon(Icons.calendar_month_outlined),
+      tooltip: context.l10n.devicePlansTitle,
+      onPressed: () => context.push(Routes.devicePlans),
+    );
     final header = RasqPageHeader(
       title: context.l10n.bookmarksTitle,
-      actions: [
-        IconButton(
-          key: const ValueKey('bookmarks.devicePlans'),
-          icon: RasqSkinIcon(Icons.calendar_month_outlined),
-          tooltip: context.l10n.devicePlansTitle,
-          onPressed: () => context.push(Routes.devicePlans),
-        ),
-      ],
+      actions: [calendar],
       bottom: tabbed ? RasqTabs(key: const ValueKey('bookmarks.tabs'), items: [for (final s in sessions) RasqTabItem(label(s), id: s.account.key, chevron: false)], showChevron: false) : null,
     );
     final fab = FloatingActionButton(
@@ -108,15 +116,43 @@ class BookmarksScreen extends ConsumerWidget {
       onPressed: () => showCreateRasqClipSheet(context, ref),
       child: const Icon(Icons.add),
     );
-    if (!tabbed) return Scaffold(appBar: header, body: const _BookmarksTab(accountKey: null), floatingActionButton: fab);
-    final initial = sessions.indexWhere((s) => s.account.key == current);
-    return DefaultTabController(
-      key: ValueKey('bookmarks.tabs.${sessions.map((s) => s.account.key).join('|')}'),
-      length: sessions.length,
-      initialIndex: initial < 0 ? 0 : initial,
-      child: Scaffold(
-        appBar: header,
-        body: TabBarView(children: [for (final s in sessions) _BookmarksTab(key: ValueKey('bookmarks.tab.${s.account.key}'), accountKey: s.account.key)]),
+    final Widget narrow;
+    if (!tabbed) {
+      narrow = Scaffold(appBar: header, body: const _BookmarksTab(accountKey: null), floatingActionButton: fab);
+    } else {
+      final initial = sessions.indexWhere((s) => s.account.key == current);
+      narrow = DefaultTabController(
+        key: ValueKey('bookmarks.tabs.${sessions.map((s) => s.account.key).join('|')}'),
+        length: sessions.length,
+        initialIndex: initial < 0 ? 0 : initial,
+        child: Scaffold(
+          appBar: header,
+          body: TabBarView(children: [for (final s in sessions) _BookmarksTab(key: ValueKey('bookmarks.tab.${s.account.key}'), accountKey: s.account.key)]),
+          floatingActionButton: fab,
+        ),
+      );
+    }
+    // 2 カラム (D-925): 左 = アカウントのタイル、右 = 選んだアカウントのブックマーク(右の見出しにはアカウントのタブを出さない)。
+    final picked = sessions.where((s) => s.account.key == (_picked ?? current)).firstOrNull ?? sessions.firstOrNull;
+    return RasqPagePanes(
+      narrow: narrow,
+      left: Scaffold(
+        appBar: RasqPageHeader(title: context.l10n.bookmarksTitle, actions: [calendar]),
+        body: ListView(padding: const EdgeInsets.symmetric(vertical: RasqSpacing.sm), children: [
+          for (final s in sessions)
+            RasqPaneTile(
+              key: ValueKey('bookmarks.pane.${s.account.key}'),
+              leading: RasqAvatar(imageUrl: s.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: s.displayName ?? s.account.handle),
+              title: label(s),
+              subtitle: s.account.kind.label,
+              selected: s.account.key == picked?.account.key,
+              onTap: () => setState(() => _picked = s.account.key),
+            ),
+        ]),
+      ),
+      right: Scaffold(
+        appBar: RasqPageHeader(title: picked == null ? context.l10n.bookmarksTitle : label(picked), showBack: false),
+        body: _BookmarksTab(key: ValueKey('bookmarks.pane.body.${picked?.account.key}'), accountKey: picked?.account.key),
         floatingActionButton: fab,
       ),
     );
@@ -132,7 +168,8 @@ Future<void> showCreateRasqClipSheet(BuildContext context, WidgetRef ref) async 
   final l10n = context.l10n;
   final id = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
   final form = RasqCollectionFormController();
-  unawaited(renderSwingIcon(wagaraSeedOf(id)).then((png) => form.update(() => form.defaultIcon = (bytes: png, contentType: 'image/png'))).catchError((Object _) {}));
+  // 既定のアイコン = 名前の頭文字 (D-927)。
+  final unbind = bindInitialIcon(form.name, (png) => form.update(() => form.defaultIcon = (bytes: png, contentType: 'image/png')));
   try {
     final ok = await manager.showBottomSheet<bool>(
       id: 'bookmarks.createClip',
@@ -152,6 +189,7 @@ Future<void> showCreateRasqClipSheet(BuildContext context, WidgetRef ref) async 
   } catch (e) {
     messenger?.showSnackBar(SnackBar(content: Text('$e')));
   } finally {
+    unbind();
     form.dispose();
   }
 }

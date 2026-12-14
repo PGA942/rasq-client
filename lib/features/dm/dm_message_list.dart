@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../app/providers.dart';
 import '../home/post_row.dart';
 import 'dm_layout.dart';
+import 'dm_threads.dart' show watchDmBranches;
 
 /// DM のメッセージの並び (D-910): Discord のような表示。
 ///
@@ -31,8 +32,12 @@ final dmThreadRootProvider = FutureProvider.autoDispose.family<Post?, ({String a
 });
 
 class DmMessageList extends ConsumerStatefulWidget {
-  const DmMessageList({super.key, required this.posts, required this.actions, required this.onAction, this.newestBottom = false});
+  const DmMessageList({super.key, required this.posts, required this.actions, required this.onAction, this.newestBottom = false, this.branchKey, this.controller});
   final List<Post> posts;
+
+  /// この流れだけを出す (D-926、流れの一覧から開いたとき)。たたまない。
+  final String? branchKey;
+  final ScrollController? controller;
   final List<ActionDescriptor> actions;
   final Future<void> Function(Post, ActionDescriptor, {Map<String, Object?> args}) onAction;
   final bool newestBottom;
@@ -45,23 +50,31 @@ class _DmMessageListState extends ConsumerState<DmMessageList> {
   /// 開いた枠(前のメッセージも出す、D-913)。
   final _open = <String>{};
 
+  /// 開いた時点でいちばん長い流れ (D-926): たたまずに出す。あとから伸びた流れには替えない(表示が跳ねないように)。
+  bool _longestPicked = false;
+
   List<Post> get posts => widget.posts;
   List<ActionDescriptor> get actions => widget.actions;
   bool get newestBottom => widget.newestBottom;
 
   @override
   Widget build(BuildContext context) {
-    final split = posts.isNotEmpty && dmSplitsByBranch(posts.first.account.kind);
     // 大元のツリー (D-913): 親を読み込んでいない返信は、サーバーからスレッドの根を引いて同じ根の流れを 1 つの枠にまとめる。
-    final roots = <String, Post>{
-      if (split)
-        for (final p in dmOrphanReplies(posts))
-          p.id: ?ref.watch(dmThreadRootProvider((account: p.account.key, id: p.id))).value,
-    };
-    final branches = dmBranches(posts, split: split, roots: roots);
-    final tiled = branches.length > 1;
+    var branches = watchDmBranches(ref, posts);
+    final only = widget.branchKey;
+    if (only != null) {
+      branches = [for (final b in branches) if (b.key == only) b];
+      _open.add(only);
+    }
+    if (!_longestPicked && branches.length > 1) {
+      _longestPicked = true;
+      final longest = branches.reduce((a, b) => b.messages.length > a.messages.length ? b : a);
+      _open.add(longest.key);
+    }
+    final tiled = branches.length > 1 || only != null;
     return ListView.builder(
       key: const ValueKey('dm.messages'),
+      controller: widget.controller,
       physics: const AlwaysScrollableScrollPhysics(),
       // 並びは新しい順。新しいものを下にするときは、ListView を逆にする(開いたときいちばん下)。
       reverse: newestBottom,

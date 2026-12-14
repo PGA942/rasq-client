@@ -462,5 +462,6 @@
   "@storeScopeWebHost": {"description": "広がるもの(Web カラムのドメイン)", "placeholders": {"host": {"type": "String"}}},
   "storeScopeWebFillHost": "書き込む入力欄のドメイン {host}",
   "@storeScopeWebFillHost": {"description": "広がるもの(書き込むドメイン)", "placeholders": {"host": {"type": "String"}}},
-  "storeHomeCustomPlugins": "カスタムプラグイン"
+  "storeHomeCustomPlugins": "カスタムプラグイン",
+  "storeHomeRecommended": "おすすめ"
 }
