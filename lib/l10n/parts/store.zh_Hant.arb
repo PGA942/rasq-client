@@ -357,5 +357,13 @@
   "storeScopeWebHost": "在網頁欄中開啟 {host}",
   "storeScopeWebFillHost": "填寫 {host} 的輸入欄",
   "storeHomeCustomPlugins": "自訂外掛",
-  "storeHomeRecommended": "推薦"
+  "storeHomeRecommended": "推薦",
+  "storeSourceTitle": "安裝來源",
+  "storeSourceOfficial": "官方商店(RASQ)",
+  "storeSourceUnreviewed": "這不是官方商店。從這裡安裝的外掛未經審核,與側載一樣以受限模式執行(有自己的開發者金鑰簽章時可使用全部功能)。",
+  "storeSourceHint": "與 RASQ 商店具有相同介面(/api/v1/store/…)的伺服器 URL。留空則恢復為官方商店。",
+  "storeSourceUseOfficial": "恢復官方商店",
+  "storeSourceCancel": "取消",
+  "storeSourceSave": "確定",
+  "storeSourceInvalid": "請輸入以 http:// 或 https:// 開頭的 URL"
 }

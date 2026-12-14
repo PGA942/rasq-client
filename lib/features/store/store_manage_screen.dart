@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart' show overlayManagerProvider;
@@ -95,6 +96,8 @@ class StoreManageScreen extends ConsumerWidget {
           detail: context.l10n.storeManageImportDetail,
           onTap: () => context.push(Routes.wasmDev),
         ),
+        // インストール元 (D-934、サイドロード): 公式でないストアの URL。入れたものは審査なしの扱い(自分の署名が無ければ制限モード)。
+        const StoreSourceTile(),
         RasqSectionHeader(title: context.l10n.storeManageHomeHeader),
         RasqSwitchListTile(
           key: const ValueKey('store.manage.showInstalled'),
@@ -233,5 +236,71 @@ class _VersionChip extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// インストール元の行 (D-934)。押すと URL を入れる FOW(決定で切り替え、空 = 公式に戻す、キャンセル = そのまま)。
+class StoreSourceTile extends ConsumerWidget {
+  const StoreSourceTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final source = ref.watch(storeSourceProvider);
+    return Builder(builder: (anchor) => RasqListTile(
+          key: const ValueKey('store.manage.source'),
+          leading: Icon(source == null ? Icons.storefront_outlined : Icons.warning_amber_rounded, color: source == null ? null : RasqColors.warning),
+          title: l.storeSourceTitle,
+          subtitle: source?.toString() ?? l.storeSourceOfficial,
+          detail: source == null ? null : l.storeSourceUnreviewed,
+          onTap: () => _edit(anchor, ref, source),
+        ));
+  }
+
+  Future<void> _edit(BuildContext anchor, WidgetRef ref, Uri? current) async {
+    final l = anchor.l10n;
+    final box = anchor.findRenderObject()! as RenderBox;
+    final text = TextEditingController(text: current?.toString() ?? '');
+    final error = ValueNotifier<String?>(null);
+    final ok = await ref.read(overlayManagerProvider).showFow<bool>(
+          id: 'store.source',
+          spec: FowSpec(
+            title: l.storeSourceTitle,
+            cancelText: l.storeSourceCancel,
+            confirmText: l.storeSourceSave,
+            confirmMode: FowConfirmMode.confirm,
+            anchor: box.localToGlobal(Offset.zero) & box.size,
+            initialHeightFactor: 0.4,
+          ),
+          builder: (_, handle) => ListView(key: const ValueKey('store.source.fow'), padding: const EdgeInsets.all(RasqSpacing.page), children: [
+            Text(l.storeSourceHint, style: RasqTypography.bodySmall),
+            const SizedBox(height: RasqSpacing.sm),
+            ValueListenableBuilder<String?>(
+              valueListenable: error,
+              builder: (_, e, _) => TextField(
+                key: const ValueKey('store.source.url'),
+                controller: text,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                decoration: InputDecoration(hintText: 'https://store.example.com', errorText: e),
+              ),
+            ),
+            const SizedBox(height: RasqSpacing.sm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(key: const ValueKey('store.source.official'), onPressed: () => text.clear(), child: Text(l.storeSourceUseOfficial)),
+            ),
+          ]),
+        );
+    final raw = text.text.trim();
+    text.dispose();
+    error.dispose();
+    if (ok != true) return;
+    final origin = raw.isEmpty ? null : storeSourceOrigin(raw);
+    if (raw.isNotEmpty && origin == null) {
+      ref.read(rootMessengerKeyProvider).currentState?.showSnackBar(SnackBar(content: Text(l.storeSourceInvalid)));
+      return;
+    }
+    await ref.read(settingsAreaProvider(storeSourceArea).notifier).set('url', origin?.toString());
   }
 }

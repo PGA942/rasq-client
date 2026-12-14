@@ -6,6 +6,7 @@ import 'package:rasq_models/rasq_models.dart';
 import '../features/post/post_detail_screen.dart';
 import '../features/post/reactions_screen.dart';
 import '../features/profile/rasq_account_page_screen.dart';
+import '../features/profile/rasq_follows_screen.dart';
 import '../features/relational/relational_engine.dart';
 import '../features/relational/relational_event_screen.dart';
 import '../features/trend/trend_screen.dart';
@@ -130,6 +131,12 @@ extension RasqNavigation on BuildContext {
   }
 
   /// フォロー中 / フォロワーの一覧。[account] (D-469) は [pushUser] と同じ(ユーザーページを引いたアカウント)。
+  /// RASQ アカウントのフォロー中 / フォロワー (D-929)。
+  void pushRasqFollows(String handle, {required bool followers}) {
+    final loc = '${_inTab ? Routes.rasqAccountIn(_tabBase, handle) : Routes.rasqAccount(handle)}/follows${followers ? '?tab=followers' : ''}';
+    if (_inTab && openPageInPanes(this, id: 'rasqFollows:${handle.toLowerCase()}:$followers', title: followers ? appL10n.appNavFollowersTitle : appL10n.appNavFollowingTitle, location: loc, builder: (_) => RasqFollowsScreen(handle: handle, initialFollowers: followers))) return;
+    push(loc);
+  }
   void pushFollows(UserSummary user, {required bool followers, String? account}) {
     final query = [if (followers) 'tab=followers', if (account != null) 'account=${Uri.encodeQueryComponent(account)}'];
     final loc = '${_inTab ? _tabBase : ''}/user/${Uri.encodeComponent(user.id)}/follows${query.isEmpty ? '' : '?${query.join('&')}'}';

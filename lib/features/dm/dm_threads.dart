@@ -6,6 +6,7 @@ import 'package:rasq_models/rasq_models.dart';
 import '../../l10n/l10n.dart';
 import '../../text/inline_spans.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
+import '../servers/server_badge.dart' show ServerIcon;
 import '../relational/relational_engine.dart' show extractFeatures, strongAnchors;
 import 'dm_layout.dart';
 import 'dm_message_list.dart' show dmThreadRootProvider;
@@ -94,7 +95,19 @@ class DmThreadList extends ConsumerWidget {
           padding: const EdgeInsets.all(RasqSpacing.md),
           decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(RasqSizes.radiusMd)),
           child: Row(children: [
-            RasqAvatar(imageUrl: peer.avatarUrl, size: RasqSizes.avatarLg, presence: peer.presence, fallbackLabel: peer.displayName),
+            // 右下にその人のサーバーのアイコン(スケッチの点、検索の最近の人と同じ置き方)。
+            Stack(clipBehavior: Clip.none, children: [
+              RasqAvatar(imageUrl: peer.avatarUrl, size: RasqSizes.avatarLg, presence: peer.presence, fallbackLabel: peer.displayName),
+              Positioned(
+                right: -2,
+                bottom: -2,
+                child: DecoratedBox(
+                  key: const ValueKey('dm.threads.peer.server'),
+                  decoration: BoxDecoration(color: scheme.surface, borderRadius: BorderRadius.circular(5), border: Border.all(color: scheme.surface, width: 1.5)),
+                  child: ServerIcon(account: peer.account, size: 18),
+                ),
+              ),
+            ]),
             const SizedBox(width: RasqSpacing.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

@@ -22795,6 +22795,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeHomeRecommended => 'Recommended';
 
   @override
+  String get storeSourceTitle => 'Install source';
+
+  @override
+  String get storeSourceOfficial => 'Official store (RASQ)';
+
+  @override
+  String get storeSourceUnreviewed =>
+      'This is not the official store. Plugins installed from here are unreviewed and run in restricted mode like sideloads (full features only with your own developer key\'s signature).';
+
+  @override
+  String get storeSourceHint =>
+      'URL of a server with the same API as the RASQ store (/api/v1/store/…). Leave empty to go back to the official store.';
+
+  @override
+  String get storeSourceUseOfficial => 'Use official store';
+
+  @override
+  String get storeSourceCancel => 'Cancel';
+
+  @override
+  String get storeSourceSave => 'Save';
+
+  @override
+  String get storeSourceInvalid =>
+      'Enter a URL starting with http:// or https://';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey connector';
 
   @override
@@ -24909,6 +24936,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String usersDefaultTabSet(String tab) {
     return 'Will open \"$tab\" next time';
   }
+
+  @override
+  String get usersTabsSettings => 'Tab settings';
+
+  @override
+  String get usersTabsCancel => 'Cancel';
+
+  @override
+  String get usersTabsDone => 'Done';
 
   @override
   String get vcSectionInvited => 'Invited';

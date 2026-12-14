@@ -21606,6 +21606,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeHomeRecommended => '推荐';
 
   @override
+  String get storeSourceTitle => '安装来源';
+
+  @override
+  String get storeSourceOfficial => '官方商店(RASQ)';
+
+  @override
+  String get storeSourceUnreviewed =>
+      '这不是官方商店。从这里安装的插件未经审核,与旁加载一样以受限模式运行(有自己的开发者密钥签名时可使用全部功能)。';
+
+  @override
+  String get storeSourceHint =>
+      '与 RASQ 商店具有相同接口(/api/v1/store/…)的服务器 URL。留空则恢复为官方商店。';
+
+  @override
+  String get storeSourceUseOfficial => '恢复官方商店';
+
+  @override
+  String get storeSourceCancel => '取消';
+
+  @override
+  String get storeSourceSave => '确定';
+
+  @override
+  String get storeSourceInvalid => '请输入以 http:// 或 https:// 开头的 URL';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 连接器';
 
   @override
@@ -23622,6 +23648,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String usersDefaultTabSet(String tab) {
     return '下次将打开“$tab”';
   }
+
+  @override
+  String get usersTabsSettings => '标签设置';
+
+  @override
+  String get usersTabsCancel => '取消';
+
+  @override
+  String get usersTabsDone => '确定';
 
   @override
   String get vcSectionInvited => '邀请';
@@ -45378,6 +45413,32 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get storeHomeRecommended => '推薦';
 
   @override
+  String get storeSourceTitle => '安裝來源';
+
+  @override
+  String get storeSourceOfficial => '官方商店(RASQ)';
+
+  @override
+  String get storeSourceUnreviewed =>
+      '這不是官方商店。從這裡安裝的外掛未經審核,與側載一樣以受限模式執行(有自己的開發者金鑰簽章時可使用全部功能)。';
+
+  @override
+  String get storeSourceHint =>
+      '與 RASQ 商店具有相同介面(/api/v1/store/…)的伺服器 URL。留空則恢復為官方商店。';
+
+  @override
+  String get storeSourceUseOfficial => '恢復官方商店';
+
+  @override
+  String get storeSourceCancel => '取消';
+
+  @override
+  String get storeSourceSave => '確定';
+
+  @override
+  String get storeSourceInvalid => '請輸入以 http:// 或 https:// 開頭的 URL';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 連接器';
 
   @override
@@ -47339,6 +47400,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String usersDefaultTabSet(String tab) {
     return '下次將開啟「$tab」';
   }
+
+  @override
+  String get usersTabsSettings => '分頁設定';
+
+  @override
+  String get usersTabsCancel => '取消';
+
+  @override
+  String get usersTabsDone => '確定';
 
   @override
   String get vcSectionInvited => '邀請';

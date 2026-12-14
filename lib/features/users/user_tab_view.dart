@@ -11,6 +11,7 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart' show routerProvider;
 import '../../l10n/l10n.dart';
+import '../../shell/third_column.dart' show fowColumnOf;
 import '../relational/relational_engine.dart';
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../trend/tendency_controls.dart';
@@ -814,12 +815,85 @@ int watchUserPageDefaultTab(WidgetRef ref, String page, List<String> ids) {
   return i < 0 ? 0 : i;
 }
 
+/// 出さないタブ (D-930): ページの種類ごとに、タブの名前の並びを [userPageTabsKvArea] の `hiddenTabs.<page>` に持つ。
+Set<String> watchUserPageHiddenTabs(WidgetRef ref, String page) {
+  final v = ref.watch(settingsAreaProvider(userPageTabsKvArea)).value?['hiddenTabs.$page'];
+  return v is List ? {for (final e in v) if (e is String) e} : const {};
+}
+
+/// 出すタブ(元の並びの番号)と、その中で最初に開くタブの位置 (D-930)。全部を消していたら全部出す。
+({List<int> visible, int initial}) watchUserPageTabs(WidgetRef ref, String page, List<String> ids) {
+  final hidden = watchUserPageHiddenTabs(ref, page);
+  var visible = [for (final (i, id) in ids.indexed) if (!hidden.contains(id)) i];
+  if (visible.isEmpty) visible = [for (var i = 0; i < ids.length; i++) i];
+  final at = visible.indexOf(watchUserPageDefaultTab(ref, page, ids));
+  return (visible: visible, initial: at < 0 ? 0 : at);
+}
+
 /// タブの並びの右端の「最初に開くタブ」のボタン (D-902)。押すと、タブの名前のドロップダウン(今のものに印)。
+/// [canHide] = タブごとに出す / 出さないも選べる FOW にする (D-930、RASQ アカウントのページ)。決定で保存、キャンセルで元のまま。
 class UserPageDefaultTabButton extends ConsumerWidget {
-  const UserPageDefaultTabButton({super.key, required this.page, required this.ids, required this.labels});
+  const UserPageDefaultTabButton({super.key, required this.page, required this.ids, required this.labels, this.canHide = false});
   final String page;
   final List<String> ids;
   final List<String> labels;
+  final bool canHide;
+
+  Future<void> _openTabsFow(BuildContext anchor, WidgetRef ref, Rect rect) async {
+    final l = anchor.l10n;
+    final store = ref.read(settingsAreaProvider(userPageTabsKvArea).notifier);
+    final hidden = ValueNotifier<Set<String>>({...watchUserPageHiddenTabs(ref, page)});
+    final first = ValueNotifier<String>(ids[watchUserPageDefaultTab(ref, page, ids)]);
+    final ok = await ref.read(overlayManagerProvider).showFow<bool>(
+          id: 'userPage.tabs',
+          spec: FowSpec(
+            title: l.usersTabsSettings,
+            cancelText: l.usersTabsCancel,
+            confirmText: l.usersTabsDone,
+            confirmMode: FowConfirmMode.confirm,
+            anchor: rect,
+            columnIndex: fowColumnOf(anchor),
+            initialHeightFactor: 0.5,
+          ),
+          builder: (_, handle) => ListenableBuilder(
+            listenable: Listenable.merge([hidden, first]),
+            builder: (context, _) => ListView(key: const ValueKey('userPage.tabs.list'), children: [
+              for (final (i, id) in ids.indexed)
+                RasqListTile(
+                  key: ValueKey('userPage.tabs.$id'),
+                  title: labels[i],
+                  chevron: false,
+                  // 最初に開くタブ(出しているタブだけ選べる)。
+                  leading: IconButton(
+                    key: ValueKey('userPage.tabs.first.$id'),
+                    tooltip: l.usersDefaultTab,
+                    onPressed: hidden.value.contains(id) ? null : () => first.value = id,
+                    icon: Icon(first.value == id ? Icons.star : Icons.star_border, color: first.value == id ? Theme.of(context).colorScheme.primary : null),
+                  ),
+                  trailing: Switch(
+                    key: ValueKey('userPage.tabs.show.$id'),
+                    value: !hidden.value.contains(id),
+                    onChanged: (on) {
+                      final next = {...hidden.value};
+                      on ? next.remove(id) : next.add(id);
+                      // 全部は消せない(1 つは残す)。
+                      if (next.length >= ids.length) return;
+                      hidden.value = next;
+                      // 最初に開くタブを消したら、残っているうちの先頭へ。
+                      if (next.contains(first.value)) first.value = ids.firstWhere((e) => !next.contains(e));
+                    },
+                  ),
+                ),
+            ]),
+          ),
+        );
+    if (ok == true) {
+      await store.set('hiddenTabs.$page', hidden.value.isEmpty ? null : [for (final id in ids) if (hidden.value.contains(id)) id]);
+      await store.set('defaultTab.$page', first.value == ids.first ? null : first.value);
+    }
+    hidden.dispose();
+    first.dispose();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -827,10 +901,11 @@ class UserPageDefaultTabButton extends ConsumerWidget {
     return Builder(builder: (anchor) => RasqIconButton(
           key: ValueKey('userPage.defaultTab.$page'),
           icon: Icons.settings_outlined,
-          tooltip: context.l10n.usersDefaultTab,
+          tooltip: canHide ? context.l10n.usersTabsSettings : context.l10n.usersDefaultTab,
           onPressed: () async {
             final box = anchor.findRenderObject()! as RenderBox;
             final rect = box.localToGlobal(Offset.zero) & box.size;
+            if (canHide) return _openTabsFow(anchor, ref, rect);
             final messenger = ScaffoldMessenger.maybeOf(context);
             final l = context.l10n;
             final pick = await ref.read(overlayManagerProvider).showDropdown<String>(

@@ -459,7 +459,7 @@ class _SwingViewerBarState extends ConsumerState<SwingViewerBar> {
                 child: Tooltip(
                   message: context.l10n.swingQueueTooltip,
                   triggerMode: TooltipTriggerMode.manual,
-                  child: Icon(mine != null ? Icons.favorite : Icons.add_reaction_outlined, size: 20, color: mine != null ? Colors.white : scheme.onSurface),
+                  child: Icon(mine != null ? Icons.favorite : Icons.favorite_border, size: 20, color: mine != null ? Colors.white : scheme.onSurface),
                 ),
               ),
             ),

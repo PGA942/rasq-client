@@ -937,6 +937,15 @@ class RasqAccountPageApi {
   /// RASQ アカウント同士のフォロー (Central S-006、D-896): フォローしている RASQ アカウントの id。
   Future<Set<String>> following() async => {for (final e in await _client.getList('/me/following')) if (e is Map && e['id'] is String) e['id'] as String};
 
+  /// [handle] のフォロー中 / フォロワー(公開、Central S-159、新しい順)。[before] = 前のページの最後の [RasqFollowEntry.createdAt]。
+  Future<List<RasqFollowEntry>> followList(String handle, {required bool followers, DateTime? before, int limit = 50}) async => [
+        for (final e in await _client.getList('/accounts/${Uri.encodeComponent(handle)}/${followers ? 'followers' : 'following'}', {
+          'limit': '$limit',
+          'before': before?.toUtc().toIso8601String(),
+        }))
+          if (e is Map) RasqFollowEntry.fromJson(e.cast<String, Object?>()),
+      ];
+
   /// フォローする / 外す(どちらも冪等)。
   Future<void> setFollowing(String accountId, bool follow) async {
     final path = '/me/following/${Uri.encodeComponent(accountId)}';
@@ -1155,3 +1164,24 @@ RasqPostList childSafeRasqPostList(ChildGate gate, RasqPostList l) => gate.polic
         limit: l.limit,
         source: l.source,
       );
+
+/// RASQ アカウントのフォロー中 / フォロワーの 1 件 (Central `GET /accounts/{handle}/following|followers`, S-159)。
+@immutable
+class RasqFollowEntry {
+  const RasqFollowEntry({required this.id, required this.handle, required this.displayName, this.avatarUrl, this.createdAt});
+  final String id;
+  final String handle;
+  final String displayName;
+  final Uri? avatarUrl;
+
+  /// フォローした時刻(ページ送りに使う)。
+  final DateTime? createdAt;
+
+  factory RasqFollowEntry.fromJson(Map<String, Object?> j) => RasqFollowEntry(
+        id: j['id'] as String? ?? '',
+        handle: j['handle'] as String? ?? '',
+        displayName: j['displayName'] as String? ?? '',
+        avatarUrl: j['avatarUrl'] is String && (j['avatarUrl'] as String).isNotEmpty ? Uri.tryParse(j['avatarUrl'] as String) : null,
+        createdAt: j['createdAt'] is String ? DateTime.tryParse(j['createdAt'] as String) : null,
+      );
+}

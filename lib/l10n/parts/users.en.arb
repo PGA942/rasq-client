@@ -59,5 +59,8 @@
   "usersNotFound": "This user doesn't seem to exist.",
   "usersFieldMentionNotFound": "{handle} wasn't found",
   "usersDefaultTab": "Tab to open first",
-  "usersDefaultTabSet": "Will open \"{tab}\" next time"
+  "usersDefaultTabSet": "Will open \"{tab}\" next time",
+  "usersTabsSettings": "Tab settings",
+  "usersTabsCancel": "Cancel",
+  "usersTabsDone": "Done"
 }

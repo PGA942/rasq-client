@@ -1,6 +1,6 @@
 import 'package:rasq_models/rasq_models.dart';
 
-import '../features/vc/astell_post_share.dart' show parseSnsPostUrl;
+import '../features/vc/astell_post_share.dart' show parseSnsPostUrl, postWebUrl;
 
 /// 文字だけの共有のリンク (D-646): `<Central>/app/open#…`(RASQ の Web クライアント)/ `rasq://open#…`(アプリ)。
 ///
@@ -144,4 +144,31 @@ RasqOpenTarget? rasqOpenTargetIn(Uri url, Uri? central, {String webApp = webAppU
   if (web != null && _sameOrigin(url, web) && url.path == openLinkWebAppPath) return RasqOpenTarget.parse(url.fragment);
   if (central == null || !_sameOrigin(url, central)) return null;
   return url.path == openLinkWebPath ? RasqOpenTarget.parse(url.fragment) : null;
+}
+
+/// 紹介ページ / RASQ Lite のホスト (D-933、Central の `CENTRAL_SITE_URL`、S-152 / S-156。`--dart-define=RASQ_SITE_URL=https://rasq.io`)。
+/// そこの `/p/<id>` は RASQ Lite(Web クライアント)の投稿のページ。
+const siteUrlDefine = String.fromEnvironment('RASQ_SITE_URL');
+
+/// RASQ Lite のオリジン: [site](指定があれば)、無ければ [central] のホストが `api.` で始まるならそれを外したもの(api.rasq.io → rasq.io)、
+/// それも無ければ [central] のオリジン(手元の開発では Central が Lite も配る)。
+Uri liteOrigin(Uri central, {String site = siteUrlDefine}) {
+  final s = webAppOrigin(site);
+  if (s != null) return s;
+  final host = central.host.toLowerCase();
+  final bare = host.startsWith('api.') && host.split('.').length > 2 ? host.substring(4) : host;
+  return Uri(scheme: central.scheme, host: bare, port: central.hasPort ? central.port : null);
+}
+
+/// RASQ の投稿の Web クライアントのリンク (D-933): `<Lite>/p/<id>`(前は Central の `/p/<id>` = 古い HTML のページ)。
+Uri rasqPostWebLink(Uri central, String id, {String site = siteUrlDefine}) => liteOrigin(central, site: site).replace(path: '/p/$id');
+
+/// 共有するときの投稿のリンク (D-933、ユーザー指定 2026-12-14「投稿共有は web クライアントのリンクに」):
+/// RASQ の投稿は Lite の `/p/<id>`、SNS の投稿は Web クライアントの `/open#…`(D-646)。どちらも作れなければ元の SNS の URL。
+Uri postShareLink(Post post, {required Uri? central, required bool rasq, String webApp = webAppUrlDefine, String site = siteUrlDefine}) {
+  if (central != null) {
+    if (rasq) return rasqPostWebLink(central, post.id, site: site);
+    if (RasqOpenTarget.ofPost(post) case final t?) return t.webUrl(central, webApp: webApp);
+  }
+  return postWebUrl(post);
 }
