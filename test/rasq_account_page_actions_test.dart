@@ -231,7 +231,6 @@ void main() {
     final r = await pump(tester, handle: 'hanako');
     await tester.tap(find.byKey(const ValueKey('rasqPage.count.followers')));
     await tester.pumpAndSettle();
-    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
     expect(find.byKey(const ValueKey('rasqFollows')), findsOneWidget);
     expect(r.calls, contains('GET /accounts/hanako/followers'));
     expect(find.byKey(const ValueKey('rasqFollows.row.taro')), findsOneWidget);
