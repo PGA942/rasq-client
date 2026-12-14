@@ -59,5 +59,8 @@
   "usersNotFound": "该用户似乎不存在。",
   "usersFieldMentionNotFound": "未找到 {handle}",
   "usersDefaultTab": "首先打开的标签",
-  "usersDefaultTabSet": "下次将打开“{tab}”"
+  "usersDefaultTabSet": "下次将打开“{tab}”",
+  "usersTabsSettings": "标签设置",
+  "usersTabsCancel": "取消",
+  "usersTabsDone": "确定"
 }

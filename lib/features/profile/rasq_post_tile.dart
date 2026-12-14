@@ -10,6 +10,7 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/rasq_open_link.dart' show rasqPostWebLink;
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../backend/orgate_client.dart';
@@ -21,7 +22,6 @@ import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
 import '../compose/emoji_panel.dart';
 import '../compose/emoji_picker_fow.dart';
-import '../compose/compose_providers.dart';
 import '../home/action_bar_config.dart';
 import '../home/action_bar_edit_sheet.dart';
 import '../home/action_bundle_fow.dart';
@@ -32,7 +32,6 @@ import '../plugins/slot_plugins.dart';
 import '../post/select_text_sheet.dart';
 import '../post/share_fow.dart';
 import '../vc/astell_post_share.dart';
-import 'rasq_queue_prediction.dart';
 import '../media/media_reveal.dart';
 import '../media/audio_bar.dart' show playMediaInline;
 import '../settings/safety.dart';
@@ -105,7 +104,8 @@ class RasqPostTileView extends ConsumerWidget {
 
   Uri? _permalink(WidgetRef ref) {
     final central = ref.read(centralBaseUrlProvider);
-    return central == null ? null : post.permalink(central);
+    // Web クライアント(RASQ Lite)の投稿のページ (D-933)。
+    return central == null ? null : rasqPostWebLink(central, post.id);
   }
 
   /// [tethered] = TL のタイルの右上の「…」から(ボタンにつながった形、D-513)。全画面の重ねたボタンからは false。
@@ -349,11 +349,6 @@ class RasqPostTileView extends ConsumerWidget {
       prefs: ref.watch(actionButtonPrefsProvider),
     );
     final entries = merged.config.apply(merged.actions);
-    // キューの予測 (D-279): 付けていない投稿のボタンに、予測した絵を薄く出す。短押しでその絵を付ける(無ければピッカー)。
-    final predicted = mine != null || post.likeOnly || me == null
-        ? null
-        : predictQueue(post, ownedPacks: {for (final p in ref.watch(stickerPacksProvider)) p.id}, recent: ref.watch(recentEmojiProvider), central: ref.watch(centralBaseUrlProvider));
-
     // いいねのみ (D-321): ❤ はチップに出さず、数をいいねのボタンに(絵のキューが残っていれば、それはチップのまま)。
     final chips = [for (final q in post.queues) if (!(post.likeOnly && q.like)) q];
     final likes = post.queues.where((q) => q.like).fold(0, (n, q) => n + q.count);
@@ -365,9 +360,9 @@ class RasqPostTileView extends ConsumerWidget {
         case rasqRebroadActionId:
           return _rebroadBundle(context, ref, anchor, myRebroad: myRebroad);
         case rasqQueueActionId:
+          // 既定は ❤️ (D-932、前は予測した絵 / ピッカー)。絵を選ぶのは長押し。
           if (mine != null) return _run(context, ref, (api) => api.setQueue(post.id, null));
-          if (predicted != null) return _run(context, ref, (api) => api.setQueue(post.id, (packId: predicted.packId, stickerId: predicted.stickerId)));
-          return _queue(context, ref, anchor);
+          return _run(context, ref, (api) => api.like(post.id));
         default:
           return _runPlugin(context, ref, a);
       }
@@ -393,14 +388,13 @@ class RasqPostTileView extends ConsumerWidget {
               id: 'queue',
               // いいねのみ (S-023) の投稿は、ボタンも ❤ に。いいねの数はチップではなくボタンに出す (D-321: SNS の「いいねのみ」と同じ)。
               label: post.likeOnly ? l10n.profilePostLike : l10n.profilePostQueue,
-              icon: post.likeOnly ? Icons.favorite_border : Icons.add_reaction_outlined,
-              doneIcon: post.likeOnly ? Icons.favorite : Icons.add_reaction,
+              // 押すと ❤️ (D-932) なので、付けていないときは ♡。絵のキューを付けていればその印。
+              icon: Icons.favorite_border,
+              doneIcon: post.likeOnly || (mine?.like ?? false) ? Icons.favorite : Icons.add_reaction,
               done: mine != null,
               doneColor: tokens.link,
               count: post.likeOnly ? likes : null,
               showCount: post.likeOnly,
-              iconUrl: predicted?.url,
-              mutedIcon: predicted != null,
               onAnchorTap: (r) => perform(a, r),
               onAnchorLongPress: (r) => _queue(context, ref, r),
             ),
@@ -650,7 +644,7 @@ class RasqPostOverlayActions extends ConsumerWidget {
           final icon = switch (a.id) {
             rasqReplyActionId => Icons.chat_bubble_outline,
             rasqRebroadActionId => Icons.repeat,
-            rasqQueueActionId => mine != null ? Icons.favorite : (post.likeOnly ? Icons.favorite_border : Icons.add_reaction_outlined),
+            rasqQueueActionId => mine != null ? Icons.favorite : Icons.favorite_border,
             _ => PostRow.iconFor(a.icon, Icons.extension_outlined),
           };
           return GestureDetector(

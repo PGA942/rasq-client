@@ -423,7 +423,9 @@ final slotRuntimeLoaderProvider = Provider<SlotRuntimeLoader>((ref) => (bytes, {
 
 /// 登録元がストア(審査済み、D-168)か。`store:<id>` / `store:<id>#<childId>`。それ以外(ファイルのパス /
 /// `asset:<name>`)は dev 画面からのサイドロード。
-bool isReviewedSlotSource(String source) => source.startsWith('store:');
+/// `store:` でも、公式でないストアから入れたもの (D-934、[unreviewedStorePluginIds]) は審査を通っていない。
+bool isReviewedSlotSource(String source) =>
+    source.startsWith('store:') && !unreviewedStorePluginIds.contains(parseStoreSlotSource(source)?.pluginId);
 
 /// `gpu.compute` (D-081) の門をランタイムで開けるか。`gpu.compute` はランタイム内(wgpu)で短絡され、
 /// Dart の host_fn の権限検査を通らないので、既定は閉で、埋込側がインスタンスごとに開ける(rasq-sdk-sample

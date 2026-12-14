@@ -351,17 +351,45 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
             listenable: Listenable.merge([_chartHeld, ..._queries.values]),
             builder: (context, _) {
               final held = _chartHeld.value;
+              final tabSet = watchUserPageTabs(ref, 'rasq', _tabIds);
               // 選んでいるタブの ∨ = 並べ替え・絞り込み(投稿のタブだけ)。変えているタブは名前の右肩に点。
-              final tabs = [
+              final allViews = <Widget>[
+
+                    for (final f in _postTabs)
+                      _RasqPostsTab(
+                        filter: f,
+                        posts: d.posts,
+                        entries: entries,
+                        query: _queries[f]!,
+                        isMine: isMine,
+                        snsLinked: d.profile.snsAccounts.isNotEmpty,
+                        onChanged: reload,
+                        onReload: _reload,
+                        onOpenSnsPostsSettings: () async {
+                          await context.push('${Routes.settings}/rasq-profile');
+                          reload();
+                        },
+                      ),
+                    // カスタムプラグイン (D-357): 置いたページ。
+                    CustomProfilePagesTab(handle: widget.handle, accountId: d.profile.id, isMine: isMine),
+                    _CollectionsTab(handle: widget.handle, kind: RasqCollectionKind.list, isMine: isMine),
+                    _CollectionsTab(handle: widget.handle, kind: RasqCollectionKind.clip, isMine: isMine),
+                    _PluginsTab(profile: d.profile, reviews: false),
+                    _PluginsTab(profile: d.profile, reviews: true),
+              ];
+              final allTabs = [
                 for (final (i, f) in _postTabs.indexed) RasqTabItem(labels[i], dot: !UserTabView.fromJson(views[f.name]).isDefault || _queries[f]!.value.trim().isNotEmpty),
                 for (final label in labels.skip(_postTabs.length)) RasqTabItem(label, chevron: false),
               ];
+              // 出さないタブ (D-930): 歯車の FOW で選ぶ。以下の i は元の並びの番号([shown] で引き直す)。
+              final shown = tabSet.visible;
+              final tabs = [for (final i in shown) allTabs[i]];
               return PopScope(
                 canPop: !held,
                 child: RasqCollapsibleTabScaffold(
                   nestedScrollKey: _nested,
                   // 最初に開くタブ (D-902) と、ヘッダーより上まで引っ張ったときの再読み込み。
-                  initialIndex: watchUserPageDefaultTab(ref, 'rasq', _tabIds),
+                  initialIndex: tabSet.initial,
                   onRefresh: _reload,
                   tabViewPhysics: held ? const NeverScrollableScrollPhysics() : null,
                   header: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -384,33 +412,11 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
                   ]),
                   tabs: RasqTabs(
                     items: tabs,
-                    onSelectedTabTap: (i, _) => _onSelectedTabTap(i, labels[i], entries, hasPins),
-                    onTabLongPress: (i) => _openTabView(i, labels[i], entries, hasPins),
-                    trailing: UserPageDefaultTabButton(page: 'rasq', ids: _tabIds, labels: labels),
+                    onSelectedTabTap: (v, _) => _onSelectedTabTap(shown[v], labels[shown[v]], entries, hasPins),
+                    onTabLongPress: (v) => _openTabView(shown[v], labels[shown[v]], entries, hasPins),
+                    trailing: UserPageDefaultTabButton(page: 'rasq', ids: _tabIds, labels: labels, canHide: true),
                   ),
-                  tabViews: [
-                    for (final f in _postTabs)
-                      _RasqPostsTab(
-                        filter: f,
-                        posts: d.posts,
-                        entries: entries,
-                        query: _queries[f]!,
-                        isMine: isMine,
-                        snsLinked: d.profile.snsAccounts.isNotEmpty,
-                        onChanged: reload,
-                        onReload: _reload,
-                        onOpenSnsPostsSettings: () async {
-                          await context.push('${Routes.settings}/rasq-profile');
-                          reload();
-                        },
-                      ),
-                    // カスタムプラグイン (D-357): 置いたページ。
-                    CustomProfilePagesTab(handle: widget.handle, accountId: d.profile.id, isMine: isMine),
-                    _CollectionsTab(handle: widget.handle, kind: RasqCollectionKind.list, isMine: isMine),
-                    _CollectionsTab(handle: widget.handle, kind: RasqCollectionKind.clip, isMine: isMine),
-                    _PluginsTab(profile: d.profile, reviews: false),
-                    _PluginsTab(profile: d.profile, reviews: true),
-                  ],
+                  tabViews: [for (final i in shown) allViews[i]],
                 ),
               );
             },
@@ -696,14 +702,14 @@ class _Header extends ConsumerWidget {
                 child: _Meta(Icons.key_outlined, 'Keybase: @${p.keybase!.username}', color: scheme.primary),
               ),
           ]),
-          // フォロー / フォロワーの数 (D-902、Central S-154)。RASQ アカウントどうしのフォロー。数だけ(誰かは出さない)。
+          // フォロー / フォロワーの数 (D-902、Central S-154)。RASQ アカウントどうしのフォロー。押すと一覧 (D-929、S-159)。
           if (p.followingCount != null || p.followerCount != null)
             Padding(
               padding: const EdgeInsets.only(top: RasqSpacing.sm),
               child: Row(key: const ValueKey('rasqPage.counts'), children: [
-                if (p.followingCount case final n?) _Count(key: const ValueKey('rasqPage.count.following'), n: n, label: context.designL10n.designFollowing),
+                if (p.followingCount case final n?) _Count(key: const ValueKey('rasqPage.count.following'), n: n, label: context.designL10n.designFollowing, onTap: () => context.pushRasqFollows(p.handle, followers: false)),
                 if (p.followingCount != null && p.followerCount != null) const SizedBox(width: 16),
-                if (p.followerCount case final n?) _Count(key: const ValueKey('rasqPage.count.followers'), n: n, label: context.designL10n.designFollowers),
+                if (p.followerCount case final n?) _Count(key: const ValueKey('rasqPage.count.followers'), n: n, label: context.designL10n.designFollowers, onTap: () => context.pushRasqFollows(p.handle, followers: true)),
               ]),
             ),
         ]),
@@ -737,11 +743,16 @@ class _Header extends ConsumerWidget {
 
 /// 数と名前(SNS のユーザーページのフォロー / フォロワーと同じ見た目)。
 class _Count extends StatelessWidget {
-  const _Count({super.key, required this.n, required this.label});
+  const _Count({super.key, required this.n, required this.label, this.onTap});
   final int n;
   final String label;
+  final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [Text('$n', style: RasqTypography.displayName), const SizedBox(width: 4), Text(label, style: RasqTypography.bodySmall)]);
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(RasqSizes.radiusSm),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [Text('$n', style: RasqTypography.displayName), const SizedBox(width: 4), Text(label, style: RasqTypography.bodySmall)]),
+      );
 }
 
 class _Meta extends StatelessWidget {

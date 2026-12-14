@@ -463,5 +463,21 @@
   "storeScopeWebFillHost": "書き込む入力欄のドメイン {host}",
   "@storeScopeWebFillHost": {"description": "広がるもの(書き込むドメイン)", "placeholders": {"host": {"type": "String"}}},
   "storeHomeCustomPlugins": "カスタムプラグイン",
-  "storeHomeRecommended": "おすすめ"
+  "storeHomeRecommended": "おすすめ",
+  "storeSourceTitle": "インストール元",
+  "@storeSourceTitle": {"description": "プラグインを管理: プラグインを入れるストアの URL の行と FOW の見出し (D-934)"},
+  "storeSourceOfficial": "公式ストア(RASQ)",
+  "@storeSourceOfficial": {"description": "インストール元が公式のとき"},
+  "storeSourceUnreviewed": "公式でないストアです。ここから入れたプラグインは審査を通っていないので、サイドロードと同じく制限モードで動きます(自分の開発者鍵の署名があればフル機能)。",
+  "@storeSourceUnreviewed": {"description": "公式でないストアを使っているときの注意 (D-934)"},
+  "storeSourceHint": "RASQ のストアと同じ口(/api/v1/store/…)を持つサーバーの URL。空にすると公式ストアに戻ります。",
+  "@storeSourceHint": {"description": "インストール元の FOW の説明"},
+  "storeSourceUseOfficial": "公式ストアに戻す",
+  "@storeSourceUseOfficial": {"description": "インストール元の FOW: 欄を空にする"},
+  "storeSourceCancel": "キャンセル",
+  "@storeSourceCancel": {"description": "インストール元の FOW: 変えずに閉じる"},
+  "storeSourceSave": "決定",
+  "@storeSourceSave": {"description": "インストール元の FOW: 保存"},
+  "storeSourceInvalid": "http:// か https:// で始まる URL を入れてください",
+  "@storeSourceInvalid": {"description": "インストール元の URL が読めないとき"}
 }

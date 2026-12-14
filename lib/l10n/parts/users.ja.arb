@@ -116,5 +116,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "usersTabsSettings": "タブの設定",
+  "@usersTabsSettings": {"description": "RASQ アカウントのページの歯車の FOW の見出し: タブを出す / 出さない・最初に開くタブ (D-930)"},
+  "usersTabsCancel": "キャンセル",
+  "@usersTabsCancel": {"description": "タブの設定の FOW: 変えずに閉じる"},
+  "usersTabsDone": "決定",
+  "@usersTabsDone": {"description": "タブの設定の FOW: 保存して閉じる"}
 }

@@ -21865,6 +21865,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeHomeRecommended => 'おすすめ';
 
   @override
+  String get storeSourceTitle => 'インストール元';
+
+  @override
+  String get storeSourceOfficial => '公式ストア(RASQ)';
+
+  @override
+  String get storeSourceUnreviewed =>
+      '公式でないストアです。ここから入れたプラグインは審査を通っていないので、サイドロードと同じく制限モードで動きます(自分の開発者鍵の署名があればフル機能)。';
+
+  @override
+  String get storeSourceHint =>
+      'RASQ のストアと同じ口(/api/v1/store/…)を持つサーバーの URL。空にすると公式ストアに戻ります。';
+
+  @override
+  String get storeSourceUseOfficial => '公式ストアに戻す';
+
+  @override
+  String get storeSourceCancel => 'キャンセル';
+
+  @override
+  String get storeSourceSave => '決定';
+
+  @override
+  String get storeSourceInvalid => 'http:// か https:// で始まる URL を入れてください';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey コネクタ';
 
   @override
@@ -23896,6 +23922,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String usersDefaultTabSet(String tab) {
     return '次から「$tab」を開きます';
   }
+
+  @override
+  String get usersTabsSettings => 'タブの設定';
+
+  @override
+  String get usersTabsCancel => 'キャンセル';
+
+  @override
+  String get usersTabsDone => '決定';
 
   @override
   String get vcSectionInvited => '招待';

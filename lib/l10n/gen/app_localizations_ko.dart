@@ -21937,6 +21937,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storeHomeRecommended => '추천';
 
   @override
+  String get storeSourceTitle => '설치 출처';
+
+  @override
+  String get storeSourceOfficial => '공식 스토어 (RASQ)';
+
+  @override
+  String get storeSourceUnreviewed =>
+      '공식 스토어가 아닙니다. 여기서 설치한 플러그인은 심사를 거치지 않았으므로 사이드로드와 같이 제한 모드로 동작합니다(본인 개발자 키 서명이 있으면 전체 기능).';
+
+  @override
+  String get storeSourceHint =>
+      'RASQ 스토어와 같은 API(/api/v1/store/…)를 가진 서버의 URL. 비우면 공식 스토어로 돌아갑니다.';
+
+  @override
+  String get storeSourceUseOfficial => '공식 스토어로 되돌리기';
+
+  @override
+  String get storeSourceCancel => '취소';
+
+  @override
+  String get storeSourceSave => '확인';
+
+  @override
+  String get storeSourceInvalid => 'http:// 또는 https://로 시작하는 URL을 입력하세요';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 커넥터';
 
   @override
@@ -23977,6 +24003,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String usersDefaultTabSet(String tab) {
     return '다음부터 \"$tab\" 탭을 엽니다';
   }
+
+  @override
+  String get usersTabsSettings => '탭 설정';
+
+  @override
+  String get usersTabsCancel => '취소';
+
+  @override
+  String get usersTabsDone => '확인';
 
   @override
   String get vcSectionInvited => '초대';

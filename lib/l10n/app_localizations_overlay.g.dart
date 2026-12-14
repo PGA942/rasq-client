@@ -6134,6 +6134,14 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeSessionVersionMismatch': ['actual', 'expected'],
     'storeShare': [],
     'storeSlotRegisterFailed': [],
+    'storeSourceCancel': [],
+    'storeSourceHint': [],
+    'storeSourceInvalid': [],
+    'storeSourceOfficial': [],
+    'storeSourceSave': [],
+    'storeSourceTitle': [],
+    'storeSourceUnreviewed': [],
+    'storeSourceUseOfficial': [],
     'storeStatusBeta': [],
     'storeStatusInReview': [],
     'storeStatusPublished': [],
@@ -6619,6 +6627,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'usersRestrictedHint': [],
     'usersRestrictedTitle': [],
     'usersShowOnOrigin': ['host'],
+    'usersTabsCancel': [],
+    'usersTabsDone': [],
+    'usersTabsSettings': [],
     'vcBarCaptions': [],
     'vcBarFullscreen': [],
     'vcBarMic': [],
@@ -25396,6 +25407,30 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get storeSlotRegisterFailed => RasqLangOverride.text(localeName, domain, 'storeSlotRegisterFailed') ?? base.storeSlotRegisterFailed;
 
   @override
+  String get storeSourceCancel => RasqLangOverride.text(localeName, domain, 'storeSourceCancel') ?? base.storeSourceCancel;
+
+  @override
+  String get storeSourceHint => RasqLangOverride.text(localeName, domain, 'storeSourceHint') ?? base.storeSourceHint;
+
+  @override
+  String get storeSourceInvalid => RasqLangOverride.text(localeName, domain, 'storeSourceInvalid') ?? base.storeSourceInvalid;
+
+  @override
+  String get storeSourceOfficial => RasqLangOverride.text(localeName, domain, 'storeSourceOfficial') ?? base.storeSourceOfficial;
+
+  @override
+  String get storeSourceSave => RasqLangOverride.text(localeName, domain, 'storeSourceSave') ?? base.storeSourceSave;
+
+  @override
+  String get storeSourceTitle => RasqLangOverride.text(localeName, domain, 'storeSourceTitle') ?? base.storeSourceTitle;
+
+  @override
+  String get storeSourceUnreviewed => RasqLangOverride.text(localeName, domain, 'storeSourceUnreviewed') ?? base.storeSourceUnreviewed;
+
+  @override
+  String get storeSourceUseOfficial => RasqLangOverride.text(localeName, domain, 'storeSourceUseOfficial') ?? base.storeSourceUseOfficial;
+
+  @override
   String get storeStatusBeta => RasqLangOverride.text(localeName, domain, 'storeStatusBeta') ?? base.storeStatusBeta;
 
   @override
@@ -26849,6 +26884,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String usersShowOnOrigin(String host) => RasqLangOverride.text(localeName, domain, 'usersShowOnOrigin', {'host': host}) ?? base.usersShowOnOrigin(host);
+
+  @override
+  String get usersTabsCancel => RasqLangOverride.text(localeName, domain, 'usersTabsCancel') ?? base.usersTabsCancel;
+
+  @override
+  String get usersTabsDone => RasqLangOverride.text(localeName, domain, 'usersTabsDone') ?? base.usersTabsDone;
+
+  @override
+  String get usersTabsSettings => RasqLangOverride.text(localeName, domain, 'usersTabsSettings') ?? base.usersTabsSettings;
 
   @override
   String get vcBarCaptions => RasqLangOverride.text(localeName, domain, 'vcBarCaptions') ?? base.vcBarCaptions;

@@ -59,6 +59,7 @@ import '../features/swing/swing_composer.dart';
 import '../features/swing/swing_viewer.dart';
 import '../features/profile/profile_edit_screen.dart';
 import '../features/profile/rasq_account_page_screen.dart';
+import '../features/profile/rasq_follows_screen.dart';
 import '../features/profile/rasq_post_screen.dart';
 import '../features/profile/rasq_reactions_screen.dart';
 import '../features/profile/rasq_ownership_screens.dart';
@@ -390,7 +391,12 @@ GoRoute get _userRoute => GoRoute(
 
 /// `rasq/:handle` — RASQ アカウントページ (D-425)。ユーザーページと同じく各タブの下にも置き、幅の広い画面で
 /// 第3カラムに開いたページが第2カラムへ移る(タブの中に積む)ときに使う。タブの外からはアプリ直下の `/rasq/:handle`。
-GoRoute get _rasqAccountRoute => GoRoute(path: 'rasq/:handle', builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!, fromSns: s.uri.queryParameters['from']));
+GoRoute get _rasqAccountRoute => GoRoute(
+      path: 'rasq/:handle',
+      builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!, fromSns: s.uri.queryParameters['from']),
+      // フォロー中 / フォロワー (D-929)。
+      routes: [GoRoute(path: 'follows', builder: (_, s) => RasqFollowsScreen(handle: s.pathParameters['handle']!, initialFollowers: s.uri.queryParameters['tab'] == 'followers'))],
+    );
 
 /// `relational/event` — 関連TL のイベントのページ (D-434)。アカウントページ (D-425) と同じく各タブの下にも置き、
 /// 第3カラムに開いたページが第2カラムへ移るときに使う。タブの外からはアプリ直下の `/relational/event`。
@@ -634,6 +640,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/rasq-post/:id', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqPostScreen(postId: s.pathParameters['id']!)),
           GoRoute(path: '/rasq-post/:id/reactions', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqReactionsScreen(postId: s.pathParameters['id']!)),
           GoRoute(path: '/rasq/:handle', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqAccountPageScreen(handle: s.pathParameters['handle']!, fromSns: s.uri.queryParameters['from'])),
+          // フォロー中 / フォロワー (D-929)。
+          GoRoute(path: '/rasq/:handle/follows', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqFollowsScreen(handle: s.pathParameters['handle']!, initialFollowers: s.uri.queryParameters['tab'] == 'followers')),
           GoRoute(path: Routes.guestBundle, parentNavigatorKey: appNavigatorKey, builder: (_, s) => GuestBundlePageScreen(recordId: s.uri.queryParameters['id'] ?? RasqAccountsNotifier.localId)),
           GoRoute(path: Routes.bundleQr, parentNavigatorKey: appNavigatorKey, builder: (_, s) => BundleQrScreen(accounts: bundleAccountsOfQr(Uri(scheme: 'rasq', host: bundleQrLinkHost, queryParameters: {'a': s.uri.queryParametersAll['a'] ?? const <String>[]}).toString()))),
           GoRoute(path: '/rasq-collections/:ref', parentNavigatorKey: appNavigatorKey, builder: (_, s) => RasqCollectionScreen(idOrCode: s.pathParameters['ref']!)),

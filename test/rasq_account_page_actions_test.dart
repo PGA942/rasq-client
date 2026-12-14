@@ -57,6 +57,11 @@ void main() {
           following.remove('acc-2');
           return http.Response('', 204);
       }
+      // 公開のフォロー中 / フォロワー (D-929、S-159)。
+      if ('${req.method} $path' == 'GET /accounts/hanako/followers') {
+        return json([{'id': 'acc-1', 'handle': 'taro', 'displayName': 'タロ', 'createdAt': '2026-12-12T00:00:00Z'}]);
+      }
+      if ('${req.method} $path' == 'GET /accounts/hanako/following') return json(<Object>[]);
       if (path.endsWith('/rasq-collections')) return json(<Object>[]);
       return json({'error': {'code': '404', 'message': 'not found'}}, 404);
     });
@@ -176,20 +181,64 @@ void main() {
     await tearDownApp(tester);
   });
 
-  testWidgets('最初に開くタブ (D-902): タブの並びの右端の設定で選ぶと、次に開いたときそのタブ', (tester) async {
+  testWidgets('最初に開くタブ (D-902) と出さないタブ (D-930): 右端の設定の FOW で選んで決定すると、次に開いたときそのタブ', (tester) async {
     await pump(tester, handle: 'hanako');
     await tester.tap(find.byKey(const ValueKey('userPage.defaultTab.rasq')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('リスト').last);
+    // 最初に開く = リスト、出さない = ページ。
+    final list = find.descendant(of: find.byKey(const ValueKey('userPage.tabs.list')), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('userPage.tabs.first.lists')), 60, scrollable: list);
+    // 板の下端に掛からないところまで。
+    await tester.drag(list, const Offset(0, -120));
     await tester.pumpAndSettle();
-    expect(find.textContaining('次から「リスト」を開きます'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('userPage.tabs.first.lists')));
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('userPage.tabs.show.pages')), -60, scrollable: list);
+    await tester.tap(find.byKey(const ValueKey('userPage.tabs.show.pages')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('決定').last);
+    await tester.pumpAndSettle();
     final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
     c.read(routerProvider).pop();
     await tester.pumpAndSettle();
     c.read(routerProvider).push(Routes.rasqAccount('hanako'));
     await tester.pumpAndSettle();
     final tabs = DefaultTabController.of(tester.element(find.byKey(const ValueKey('userPage.defaultTab.rasq'))));
-    expect(tabs.index, 5, reason: '投稿・返信・引用・メディア・ページ・リスト(0 から数えて 5)');
+    expect(tabs.index, 4, reason: '投稿・返信・引用・メディア・(ページは出さない)・リスト(0 から数えて 4)');
+    expect(tabs.length, 8, reason: '9 つのうちページを出さない');
+    await tearDownApp(tester);
+  });
+
+  testWidgets('出さないタブ (D-930): キャンセルなら元のまま', (tester) async {
+    await pump(tester, handle: 'hanako');
+    final before = DefaultTabController.of(tester.element(find.byKey(const ValueKey('userPage.defaultTab.rasq')))).length;
+    await tester.tap(find.byKey(const ValueKey('userPage.defaultTab.rasq')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('userPage.tabs.show.pages')));
+    await tester.pumpAndSettle();
+    // いちばん下の行まで届く(板の外に隠れない)。
+    final list = find.descendant(of: find.byKey(const ValueKey('userPage.tabs.list')), matching: find.byType(Scrollable)).first;
+    await tester.fling(list, const Offset(0, -2000), 3000);
+    await tester.pumpAndSettle();
+    final last = tester.getRect(find.byKey(const ValueKey('userPage.tabs.show.reviews')));
+    expect(last.bottom, lessThanOrEqualTo(tester.view.physicalSize.height / tester.view.devicePixelRatio));
+    await tester.tap(find.text('キャンセル').last);
+    await tester.pumpAndSettle();
+    expect(DefaultTabController.of(tester.element(find.byKey(const ValueKey('userPage.defaultTab.rasq')))).length, before);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('フォロワーの数を押すと一覧 (D-929): 行を押すとその人の RASQ アカウントのページ', (tester) async {
+    final r = await pump(tester, handle: 'hanako');
+    await tester.tap(find.byKey(const ValueKey('rasqPage.count.followers')));
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    expect(find.byKey(const ValueKey('rasqFollows')), findsOneWidget);
+    expect(r.calls, contains('GET /accounts/hanako/followers'));
+    expect(find.byKey(const ValueKey('rasqFollows.row.taro')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('rasqFollows.row.taro')));
+    await tester.pumpAndSettle();
+    expect(find.byType(RasqAccountPageScreen), findsWidgets);
+    expect(r.calls, contains('GET /accounts/taro'));
     await tearDownApp(tester);
   });
 }

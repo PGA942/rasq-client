@@ -22237,6 +22237,38 @@
   },
   "storeHomeCustomPlugins": "カスタムプラグイン",
   "storeHomeRecommended": "おすすめ",
+  "storeSourceTitle": "インストール元",
+  "@storeSourceTitle": {
+    "description": "プラグインを管理: プラグインを入れるストアの URL の行と FOW の見出し (D-934)"
+  },
+  "storeSourceOfficial": "公式ストア(RASQ)",
+  "@storeSourceOfficial": {
+    "description": "インストール元が公式のとき"
+  },
+  "storeSourceUnreviewed": "公式でないストアです。ここから入れたプラグインは審査を通っていないので、サイドロードと同じく制限モードで動きます(自分の開発者鍵の署名があればフル機能)。",
+  "@storeSourceUnreviewed": {
+    "description": "公式でないストアを使っているときの注意 (D-934)"
+  },
+  "storeSourceHint": "RASQ のストアと同じ口(/api/v1/store/…)を持つサーバーの URL。空にすると公式ストアに戻ります。",
+  "@storeSourceHint": {
+    "description": "インストール元の FOW の説明"
+  },
+  "storeSourceUseOfficial": "公式ストアに戻す",
+  "@storeSourceUseOfficial": {
+    "description": "インストール元の FOW: 欄を空にする"
+  },
+  "storeSourceCancel": "キャンセル",
+  "@storeSourceCancel": {
+    "description": "インストール元の FOW: 変えずに閉じる"
+  },
+  "storeSourceSave": "決定",
+  "@storeSourceSave": {
+    "description": "インストール元の FOW: 保存"
+  },
+  "storeSourceInvalid": "http:// か https:// で始まる URL を入れてください",
+  "@storeSourceInvalid": {
+    "description": "インストール元の URL が読めないとき"
+  },
   "storeCatalogMisskeyName": "Misskey コネクタ",
   "storeCatalogMisskeySummary": "Misskey を RASQ に繋ぐ SNS プラグイン(wasm サンプル)。TL 取得/投稿/リアクション/絵文字/投稿加工まで一式。",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample の Rust 製 wasm プラグインです。sns.login / sns.timeline / post.transform / tl.sort などの契約(PROTOCOL.md)を実装し、RRL タイルで TL を描画します。ノード定義を持たない投稿加工は、取得ノードに渡す直前に適用されます。",
@@ -24042,6 +24074,18 @@
         "type": "String"
       }
     }
+  },
+  "usersTabsSettings": "タブの設定",
+  "@usersTabsSettings": {
+    "description": "RASQ アカウントのページの歯車の FOW の見出し: タブを出す / 出さない・最初に開くタブ (D-930)"
+  },
+  "usersTabsCancel": "キャンセル",
+  "@usersTabsCancel": {
+    "description": "タブの設定の FOW: 変えずに閉じる"
+  },
+  "usersTabsDone": "決定",
+  "@usersTabsDone": {
+    "description": "タブの設定の FOW: 保存して閉じる"
   },
   "vcSectionInvited": "招待",
   "@vcSectionInvited": {

@@ -36443,6 +36443,54 @@ abstract class AppLocalizations {
   /// **'おすすめ'**
   String get storeHomeRecommended;
 
+  /// プラグインを管理: プラグインを入れるストアの URL の行と FOW の見出し (D-934)
+  ///
+  /// In ja, this message translates to:
+  /// **'インストール元'**
+  String get storeSourceTitle;
+
+  /// インストール元が公式のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'公式ストア(RASQ)'**
+  String get storeSourceOfficial;
+
+  /// 公式でないストアを使っているときの注意 (D-934)
+  ///
+  /// In ja, this message translates to:
+  /// **'公式でないストアです。ここから入れたプラグインは審査を通っていないので、サイドロードと同じく制限モードで動きます(自分の開発者鍵の署名があればフル機能)。'**
+  String get storeSourceUnreviewed;
+
+  /// インストール元の FOW の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ のストアと同じ口(/api/v1/store/…)を持つサーバーの URL。空にすると公式ストアに戻ります。'**
+  String get storeSourceHint;
+
+  /// インストール元の FOW: 欄を空にする
+  ///
+  /// In ja, this message translates to:
+  /// **'公式ストアに戻す'**
+  String get storeSourceUseOfficial;
+
+  /// インストール元の FOW: 変えずに閉じる
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get storeSourceCancel;
+
+  /// インストール元の FOW: 保存
+  ///
+  /// In ja, this message translates to:
+  /// **'決定'**
+  String get storeSourceSave;
+
+  /// インストール元の URL が読めないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'http:// か https:// で始まる URL を入れてください'**
+  String get storeSourceInvalid;
+
   /// No description provided for @storeCatalogMisskeyName.
   ///
   /// In ja, this message translates to:
@@ -39777,6 +39825,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'次から「{tab}」を開きます'**
   String usersDefaultTabSet(String tab);
+
+  /// RASQ アカウントのページの歯車の FOW の見出し: タブを出す / 出さない・最初に開くタブ (D-930)
+  ///
+  /// In ja, this message translates to:
+  /// **'タブの設定'**
+  String get usersTabsSettings;
+
+  /// タブの設定の FOW: 変えずに閉じる
+  ///
+  /// In ja, this message translates to:
+  /// **'キャンセル'**
+  String get usersTabsCancel;
+
+  /// タブの設定の FOW: 保存して閉じる
+  ///
+  /// In ja, this message translates to:
+  /// **'決定'**
+  String get usersTabsDone;
 
   /// VC ホームの節の見出し / 検索の節のチップ(招待されているルーム)
   ///

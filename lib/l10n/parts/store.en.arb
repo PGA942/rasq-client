@@ -357,5 +357,13 @@
   "storeScopeWebHost": "Opens {host} in a web column",
   "storeScopeWebFillHost": "Fills in fields on {host}",
   "storeHomeCustomPlugins": "Custom plugins",
-  "storeHomeRecommended": "Recommended"
+  "storeHomeRecommended": "Recommended",
+  "storeSourceTitle": "Install source",
+  "storeSourceOfficial": "Official store (RASQ)",
+  "storeSourceUnreviewed": "This is not the official store. Plugins installed from here are unreviewed and run in restricted mode like sideloads (full features only with your own developer key's signature).",
+  "storeSourceHint": "URL of a server with the same API as the RASQ store (/api/v1/store/…). Leave empty to go back to the official store.",
+  "storeSourceUseOfficial": "Use official store",
+  "storeSourceCancel": "Cancel",
+  "storeSourceSave": "Save",
+  "storeSourceInvalid": "Enter a URL starting with http:// or https://"
 }

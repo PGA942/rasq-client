@@ -357,5 +357,13 @@
   "storeScopeWebHost": "在网页栏中打开 {host}",
   "storeScopeWebFillHost": "填写 {host} 的输入栏",
   "storeHomeCustomPlugins": "自定义插件",
-  "storeHomeRecommended": "推荐"
+  "storeHomeRecommended": "推荐",
+  "storeSourceTitle": "安装来源",
+  "storeSourceOfficial": "官方商店(RASQ)",
+  "storeSourceUnreviewed": "这不是官方商店。从这里安装的插件未经审核,与旁加载一样以受限模式运行(有自己的开发者密钥签名时可使用全部功能)。",
+  "storeSourceHint": "与 RASQ 商店具有相同接口(/api/v1/store/…)的服务器 URL。留空则恢复为官方商店。",
+  "storeSourceUseOfficial": "恢复官方商店",
+  "storeSourceCancel": "取消",
+  "storeSourceSave": "确定",
+  "storeSourceInvalid": "请输入以 http:// 或 https:// 开头的 URL"
 }

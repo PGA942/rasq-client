@@ -143,23 +143,28 @@ class AccountPreviewBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final profile = ref.watch(
-      userProfileProvider((id: user.id, account: account)),
-    );
+    // RASQ アカウントの人 (D-931): SNS のプロフィールもサーバーも無い(前はここで SNS に問い合わせて失敗し、読み込み中のまま
+    // / 空のままだった)。RASQ アカウントのページ(公開プロフィール)から、RASQ のカード + 出している SNS アカウントのタイル。
+    final isRasq = user.account.kind == SnsKind.other && user.account.instance == rasqPostInstance;
+    final rasqPage = isRasq ? ref.watch(rasqAccountPageProvider(user.handle)) : null;
+    final profile = isRasq
+        ? const AsyncData<UserProfile?>(null)
+        : ref.watch(userProfileProvider((id: user.id, account: account))).whenData<UserProfile?>((v) => v);
     final hasApi = ref.watch(rasqAccountPageApiProvider) != null;
-    final owner = hasApi
+    final owner = hasApi && !isRasq
         ? ref.watch(rasqSnsOwnerProvider(user.account.key))
         : const AsyncData<RasqSnsOwner?>(null);
     final p = profile.value;
     final o = owner.value;
+    final rp = rasqPage?.value?.profile;
     // ユーザーページの「アカウント」欄と同じ並び (D-795)。
-    final tiles = profileAccountTiles(p, owner: o, viewing: user.account, kindOf: snsKindOfHost(ref.watch(usableSessionsProvider)));
+    final tiles = isRasq ? (rp?.snsAccounts ?? const <RasqSnsTile>[]) : profileAccountTiles(p, owner: o, viewing: user.account, kindOf: snsKindOfHost(ref.watch(usableSessionsProvider)));
     final webLinks = p == null ? const <Uri>[] : webLinksInProfile(p, viewing: user.account);
     final webMetas = [for (final u in webLinks) (url: u, meta: ref.watch(publicPageMetaProvider(u)))];
-    final loading = profile.isLoading || owner.isLoading || webMetas.any((w) => w.meta.isLoading);
-    final server = ref.watch(serverInfoProvider(user.account.instance)).value;
-    final currentHome = server?.iconUrl == null ? watchServerHomeMeta(ref, user.account.instance) : null;
-    final avatar = p?.summary.avatarUrl ?? user.avatarUrl;
+    final loading = profile.isLoading || owner.isLoading || (rasqPage?.isLoading ?? false) || webMetas.any((w) => w.meta.isLoading);
+    final server = isRasq ? null : ref.watch(serverInfoProvider(user.account.instance)).value;
+    final currentHome = isRasq || server?.iconUrl != null ? null : watchServerHomeMeta(ref, user.account.instance);
+    final avatar = rp?.avatarUrl ?? p?.summary.avatarUrl ?? user.avatarUrl;
     final origin = navigationContext ?? context;
     final manager = ref.read(overlayManagerProvider);
     void closePreview() {
@@ -168,7 +173,28 @@ class AccountPreviewBody extends ConsumerWidget {
 
     String host(Uri u) => u.host.toLowerCase().replaceFirst(RegExp(r'^www\.'), '');
     final infos = <_CardInfo>[
-      if (avatar != null || server?.iconUrl != null || currentHome?.icon != null)
+      if (isRasq)
+        _CardInfo(
+          key: const ValueKey('accountPreview.rasq'),
+          avatar: avatar,
+          label: (rp?.displayName ?? '').isNotEmpty ? rp!.displayName : (user.displayName.isEmpty ? user.handle : user.displayName),
+          handle: '@${user.handle}',
+          serviceKey: 'rasq',
+          server: const RasqBrandIcon(size: 14),
+          serverName: 'RASQ',
+          onTap: () {
+            final link = TileLink.rasqAccount(ref, user.handle);
+            closePreview();
+            if (origin.mounted) link.open(origin);
+          },
+          onLongPress: (anchor) => TileLink.rasqAccount(ref, user.handle).choose(
+            anchor,
+            navigationContext: origin,
+            ownerId: navigationContext == null ? null : 'accountPreview',
+            beforeOpen: closePreview,
+          ),
+        )
+      else if (avatar != null || server?.iconUrl != null || currentHome?.icon != null)
         _CardInfo(
           key: const ValueKey('accountPreview.current'),
           avatar: avatar,

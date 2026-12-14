@@ -7,6 +7,9 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/rasq_open_link.dart' show postShareLink;
+import '../../backend/orgate_client.dart' show centralBaseUrlProvider;
+import '../../backend/rasq_account_page_api.dart' show isRasqPost;
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/header_account_button.dart' show showAccountPickerPanel;
@@ -51,7 +54,8 @@ Future<void> showPostShareFow(WidgetRef ref, Post post, {int column = 0, MediaIt
     candidates.where((s) => s.account.key == picked).firstOrNull ?? candidates.where((s) => s.account == post.account).firstOrNull ?? candidates.where((s) => s.account.key == current?.account.key).firstOrNull ?? candidates.firstOrNull,
   );
   // 全画面表示から (D-213): リンクは画像のリンク。
-  final link = media?.url.toString() ?? postWebUrl(post).toString();
+  // 投稿のリンクは Web クライアントのもの (D-933): RASQ の投稿は Lite の `/p/<id>`、SNS の投稿は `/open#…`。
+  final link = media?.url.toString() ?? postShareLink(post, central: ref.read(centralBaseUrlProvider), rasq: isRasqPost(post)).toString();
 
   Future<void> openComposer(String text, {Uint8List? media, String? mime, String? name}) async {
     final s = selected.value;
