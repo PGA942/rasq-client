@@ -23,5 +23,9 @@
   "dmViewLegacy": "Classic view (as posts)",
   "dmBranchUntitled": "(no text)",
   "dmBranchCount": "{count} messages",
-  "dmBranchShowEarlier": "Show {count} earlier"
+  "dmBranchShowEarlier": "Show {count} earlier",
+  "dmThreadsUnread": "New: {count}",
+  "dmJumpLatest": "Jump to the latest DM",
+  "dmNewThread": "Start a new thread",
+  "dmThreadsShowAll": "Show all threads together"
 }

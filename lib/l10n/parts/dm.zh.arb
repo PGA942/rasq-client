@@ -23,5 +23,9 @@
   "dmViewLegacy": "旧版显示(帖子样式)",
   "dmBranchUntitled": "(无正文)",
   "dmBranchCount": "{count} 条",
-  "dmBranchShowEarlier": "显示之前的 {count} 条"
+  "dmBranchShowEarlier": "显示之前的 {count} 条",
+  "dmThreadsUnread": "新消息：{count} 条",
+  "dmJumpLatest": "跳到最新私信",
+  "dmNewThread": "开始新话题",
+  "dmThreadsShowAll": "显示全部话题"
 }

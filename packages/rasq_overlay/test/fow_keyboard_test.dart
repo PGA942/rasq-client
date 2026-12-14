@@ -42,4 +42,28 @@ void main() {
     expect(focus.hasFocus, isTrue);
     expect(controller.text, 'ねこ');
   });
+
+  // D-924: 下から出る板(リスト / クリップの作成)の入力欄は、キーボードの上に出る。
+  testWidgets('下から出る板はキーボードの高さを引いた中に置かれる', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688); // 390x844 論理(iPhone くらい)
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final m = OverlayManager();
+    m.showBottomSheet<bool>(
+      id: 'create',
+      title: '作る',
+      confirmText: '作成',
+      builder: (_) => SingleChildScrollView(child: Column(children: [const SizedBox(height: 500), TextField(key: const ValueKey('create.name'), autofocus: true)])),
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: OverlayScope(manager: m, child: OverlayHost(manager: m, child: const Scaffold(body: SizedBox.expand()))),
+    ));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 600); // 300 論理
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    final field = tester.getRect(find.byKey(const ValueKey('create.name')));
+    expect(field.bottom, lessThanOrEqualTo(844 - 300));
+    expect(field.top, greaterThan(0));
+  });
 }

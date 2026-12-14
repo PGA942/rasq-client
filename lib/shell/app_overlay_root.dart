@@ -12,6 +12,7 @@ import 'column_layout.dart';
 import '../features/theme/theme_display.dart' show columnThemesProvider;
 import '../features/onboarding/screen_share_chooser.dart' show ScreenShareChooserHost;
 import 'nav.dart';
+import 'page_panes.dart' show pagePanesFowSlots;
 import 'third_column.dart';
 
 bool _inSettings(String path) => path == Routes.settings || path.startsWith('${Routes.settings}/');
@@ -83,6 +84,9 @@ class AppOverlayRoot extends ConsumerWidget {
       // FOW の列スロット (D-062): タブレット幅では第2/第3カラムの幾何を
       // 供給し、FOW はカラム中心に揃いカラム幅に収まる。
       fowColumns: (ctx) {
+        // 2 カラムの全画面ページ (D-925: ブックマーク / リスト / カレンダー / ストア) は、そのページのカラム。
+        final panes = pagePanesFowSlots();
+        if (panes != null) return panes;
         final config = ref.read(routerProvider).routerDelegate.currentConfiguration;
         final path = visibleLocationOf(config);
         final inSettings = _inSettings(path);

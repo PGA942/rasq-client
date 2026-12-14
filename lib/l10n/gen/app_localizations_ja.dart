@@ -4566,6 +4566,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dmThreadsUnread(int count) {
+    return '新着: $count件';
+  }
+
+  @override
+  String get dmJumpLatest => 'いちばん新しい DM へ';
+
+  @override
+  String get dmNewThread => '新しいスレッドで始める';
+
+  @override
+  String get dmThreadsShowAll => 'すべてのスレッドを並べて見る';
+
+  @override
   String get emailLinkTitle => 'メールの確認';
 
   @override
@@ -21846,6 +21860,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storeHomeCustomPlugins => 'カスタムプラグイン';
+
+  @override
+  String get storeHomeRecommended => 'おすすめ';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey コネクタ';

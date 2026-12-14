@@ -356,5 +356,6 @@
   "storeSafetyWebHosts": "在网页栏中打开的域名：{hosts}",
   "storeScopeWebHost": "在网页栏中打开 {host}",
   "storeScopeWebFillHost": "填写 {host} 的输入栏",
-  "storeHomeCustomPlugins": "自定义插件"
+  "storeHomeCustomPlugins": "自定义插件",
+  "storeHomeRecommended": "推荐"
 }

@@ -85,14 +85,27 @@ void main() {
   });
 
   testWidgets('長い枠は新しいほうの 3 件だけ、「前の n 件」で開く (D-913)', (tester) async {
-    final posts = [m('a', peer, 0, body: 'いち'), for (var i = 1; i < 6; i++) m('b$i', i.isEven ? peer : me, i * 120, replyTo: i == 1 ? 'a' : 'b${i - 1}', body: 'ば$i'), m('solo', me, 2000, body: 'ひとり')];
+    // いちばん長い流れ(c、7 通)は開いた時点でたたまない (D-926)。それより短い長い流れ(a、6 通)はたたむ。
+    final posts = [
+      m('a', peer, 0, body: 'いち'),
+      for (var i = 1; i < 6; i++) m('b$i', i.isEven ? peer : me, i * 120, replyTo: i == 1 ? 'a' : 'b${i - 1}', body: 'ば$i'),
+      m('c', me, 1000, body: 'ながい'),
+      for (var i = 1; i < 7; i++) m('c$i', i.isEven ? me : peer, 1000 + i * 120, replyTo: i == 1 ? 'c' : 'c${i - 1}', body: 'ち$i'),
+      m('solo', me, 3000, body: 'ひとり'),
+    ];
     await pump(tester, posts, newestBottom: true);
+    final longest = posts.firstWhere((p) => p.id == 'c');
+    expect(find.byKey(ValueKey('dm.branch.more.${longest.key}')), findsNothing, reason: 'いちばん長い流れはたたまない');
+    expect(find.byKey(ValueKey('dm.row.${longest.key}')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(ValueKey('dm.branch.more.${posts.first.key}'), skipOffstage: false));
+    await tester.pumpAndSettle();
     expect(find.byKey(ValueKey('dm.row.${posts.first.key}')), findsNothing);
     expect(find.text('いち'), findsOneWidget, reason: '枠の見出しは大元');
     expect(find.text('ば5'), findsOneWidget);
     await tester.tap(find.byKey(ValueKey('dm.branch.more.${posts.first.key}')));
     await tester.pumpAndSettle();
-    expect(find.byKey(ValueKey('dm.row.${posts.first.key}')), findsOneWidget);
+    expect(find.byKey(ValueKey('dm.branch.more.${posts.first.key}'), skipOffstage: false), findsNothing);
+    expect(find.byKey(ValueKey('dm.row.${posts.first.key}'), skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('新しいのが上のときは、まとまりのいちばん新しいメッセージに名前を出す', (tester) async {

@@ -8,7 +8,7 @@ import 'package:rasq_models/rasq_models.dart';
 import '../../backend/rasq_collections_api.dart';
 import '../../session/session_providers.dart';
 import '../../l10n/l10n.dart';
-import '../swing/wagara.dart' show renderSwingIcon, wagaraSeedOf;
+import '../collections/initial_icon.dart' show renderInitialIcon;
 
 /// ホスト横断クリップ (D-032)。SNS を跨いで post key を束ねる端末ローカルの
 /// クリップ。**表示用スナップショット**も一緒に保存する — 元投稿が消えたり
@@ -226,9 +226,9 @@ class HostClipsStore extends AsyncNotifier<List<HostClip>> {
     try {
       final detail = await api.putItems(remoteId, publishItemsOf(clip));
       await _save([for (final c in state.value ?? const <HostClip>[]) if (c.id == clipId) c.withRemote(remoteId, detail.collection.url ?? created?.url) else c]);
-      // 初めて公開したときは、既定のアイコン(作成の FOW で見せた Swing の柄、id から決まる)を付ける (D-911)。待たない・失敗しても公開はそのまま。
+      // 初めて公開したときは、既定のアイコン(作成の FOW で見せた名前の頭文字、D-927。前は Swing の柄)を付ける (D-911)。待たない・失敗しても公開はそのまま。
       if (created != null) {
-        unawaited(renderSwingIcon(wagaraSeedOf(clip.id)).then((png) => api.setImage(remoteId, RasqCollectionImage.icon, (bytes: png, contentType: 'image/png'))).then((_) {}, onError: (Object _) {}));
+        unawaited(renderInitialIcon(clip.name).then((png) => api.setImage(remoteId, RasqCollectionImage.icon, (bytes: png, contentType: 'image/png'))).then((_) {}, onError: (Object _) {}));
       }
       return detail;
     } catch (_) {

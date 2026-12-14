@@ -42,7 +42,7 @@ class RasqCollectionTile extends StatelessWidget {
       padding: const EdgeInsets.all(RasqSpacing.sm),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          Icon(isList ? Icons.people_alt_outlined : Icons.workspaces_outlined, size: 16, color: RasqColors.sub),
+          if (isList) const RasqGlyphIcon(RasqGlyph.lists, size: 16, selected: true) else const Icon(Icons.workspaces_outlined, size: 16, color: RasqColors.sub),
           const SizedBox(width: RasqSpacing.xs),
           Text(isList ? l10n.collectionsKindList : l10n.collectionsKindClip, style: RasqTypography.caption.copyWith(color: RasqColors.sub, fontWeight: FontWeight.w700)),
         ]),
@@ -110,7 +110,8 @@ class RasqCollectionRow extends StatelessWidget {
         if (showOwner) '@${c.owner.handle}',
         c.isPublic ? l10n.collectionsPublic : l10n.collectionsPrivate,
       ].join(l10n.collectionsSeparator),
-      leading: Icon(isList ? Icons.people_alt_outlined : Icons.workspaces_outlined),
+      // RASQ リストの印 = 色つきの独自アイコン (D-927、D-883 のリストのアイコンを塗った形)。
+      leading: isList ? const RasqGlyphIcon(RasqGlyph.lists, key: ValueKey('rasqCollection.row.glyph'), selected: true) : const Icon(Icons.workspaces_outlined),
       onTap: () => context.push(Routes.rasqCollection(c.code ?? c.id)),
     );
   }

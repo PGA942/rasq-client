@@ -5,6 +5,7 @@ import 'package:rrl_core/rrl_core.dart';
 import 'package:rrl_renderer/rrl_renderer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../web/content_menu.dart' show ContentMenuArea;
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../../backend/announcements_api.dart';
@@ -73,7 +74,7 @@ class SnsAnnouncementPage extends ConsumerWidget {
       read: isSnsAnnouncementRead(ref.watch(announcementReadProvider), item),
       onRead: () => markSnsAnnouncementRead(ref, item),
       body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        RasqRichText(
+        ContentMenuArea(child: RasqRichText(
           InlineSpans.parse(
             a.text,
             emojis: ref.watch(emojiCacheProvider),
@@ -82,7 +83,7 @@ class SnsAnnouncementPage extends ConsumerWidget {
             onHashtag: (t) => context.pushTrend(t),
           ),
           style: RasqTypography.body,
-        ),
+        )),
         if (image != null && rasqMediaAllowed(context, image)) ...[
           const SizedBox(height: RasqSpacing.md),
           Image(image: rasqMediaImage(context, image), fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox.shrink()),

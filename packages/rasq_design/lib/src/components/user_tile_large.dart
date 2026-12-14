@@ -53,6 +53,7 @@ class RasqUserTileLarge extends StatelessWidget {
     this.onFollowersTap,
     this.onHiddenCountLongPress,
     this.onLinkTap,
+    this.onLinkLongPress,
     this.bio,
     this.restricted = false,
     this.onShowRestricted,
@@ -83,6 +84,9 @@ class RasqUserTileLarge extends StatelessWidget {
   /// 🔒 の数の長押し。[key] = `following` / `followers`、[visibility] = その一覧の公開範囲(説明の FOW の文を選ぶ、D-791)。
   final void Function(BuildContext anchor, String key, FollowListVisibility visibility, String label, String reason)? onHiddenCountLongPress;
   final ValueChanged<Uri>? onLinkTap;
+
+  /// 項目のリンクの長押し (D-928): 本文のリンクと同じ FOW を出す。[anchor] = 押した項目の画面上の枠。
+  final void Function(Uri url, Rect anchor)? onLinkLongPress;
 
   /// Rich bio (RSL spans rendered by the host); falls back to plain description.
   final Widget? bio;
@@ -194,11 +198,17 @@ class RasqUserTileLarge extends StatelessWidget {
             // リンク (D-560): URL と @ハンドルだけ。@ハンドルはその人のページを開く(ホストが無ければこの人のサーバー)。
             for (final (i, f) in profile.fields.indexed)
               if (classifyProfileField(f.value) case final c when c.kind != ProfileFieldKind.info)
-                InkWell(
+                Builder(builder: (fieldContext) => InkWell(
                   key: ValueKey('profile.field.$i'),
                   onTap: c.kind == ProfileFieldKind.link
                       ? (onLinkTap == null ? null : () => onLinkTap!(c.url!))
                       : (onMentionTap == null ? null : () => onMentionTap!(c.handle!, c.host)),
+                  onLongPress: c.kind != ProfileFieldKind.link || onLinkLongPress == null
+                      ? null
+                      : () {
+                          final box = fieldContext.findRenderObject() as RenderBox;
+                          onLinkLongPress!(c.url!, box.localToGlobal(Offset.zero) & box.size);
+                        },
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(c.kind == ProfileFieldKind.link ? Icons.link : Icons.alternate_email, size: 16, color: scheme.onSurfaceVariant),
                     const SizedBox(width: 4),
@@ -206,7 +216,7 @@ class RasqUserTileLarge extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(child: Text(c.kind == ProfileFieldKind.link ? _short(profileFieldText(f.value)) : profileFieldText(f.value), style: RasqTypography.bodySmall.copyWith(color: tokens.link), overflow: TextOverflow.ellipsis)),
                   ]),
-                ),
+                )),
           ]),
           // 追加情報 (D-560): リンクでない項目は、名前と値をそのまま(押せない、リンクの色にしない)。
           if (profile.fields.any((f) => classifyProfileField(f.value).kind == ProfileFieldKind.info))

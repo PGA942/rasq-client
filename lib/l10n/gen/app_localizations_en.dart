@@ -4790,6 +4790,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dmThreadsUnread(int count) {
+    return 'New: $count';
+  }
+
+  @override
+  String get dmJumpLatest => 'Jump to the latest DM';
+
+  @override
+  String get dmNewThread => 'Start a new thread';
+
+  @override
+  String get dmThreadsShowAll => 'Show all threads together';
+
+  @override
   String get emailLinkTitle => 'Email verification';
 
   @override
@@ -22776,6 +22790,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHomeCustomPlugins => 'Custom plugins';
+
+  @override
+  String get storeHomeRecommended => 'Recommended';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey connector';

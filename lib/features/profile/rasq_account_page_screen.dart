@@ -10,6 +10,7 @@ import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_overlay/rasq_overlay.dart' show OverlayManager, OverlayPresets, RasqDropdownItem;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../web/content_menu.dart' show ContentMenuArea;
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
@@ -661,7 +662,7 @@ class _Header extends ConsumerWidget {
             if (action != null) ...[const SizedBox(width: RasqSpacing.sm), action!],
           ]),
           if (p.bio.isNotEmpty) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: SelectionArea(
-                child: RasqRichText(
+                child: ContentMenuArea(child: RasqRichText(
                   // 自己紹介のリンク・@メンション・#タグ (D-658。前は素の文字で、どれも押せなかった)。
                   // `@name` は RASQ アカウント、`@name@host` はその SNS の人。
                   InlineSpans.parse(
@@ -674,7 +675,7 @@ class _Header extends ConsumerWidget {
                     onHashtag: (t) => context.pushTrend(t),
                   ),
                   key: const ValueKey('rasqPage.bio'),
-                ),
+                )),
               ),
             ),
           const SizedBox(height: RasqSpacing.sm),

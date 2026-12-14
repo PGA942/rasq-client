@@ -356,5 +356,6 @@
   "storeSafetyWebHosts": "在網頁欄中開啟的網域：{hosts}",
   "storeScopeWebHost": "在網頁欄中開啟 {host}",
   "storeScopeWebFillHost": "填寫 {host} 的輸入欄",
-  "storeHomeCustomPlugins": "自訂外掛"
+  "storeHomeCustomPlugins": "自訂外掛",
+  "storeHomeRecommended": "推薦"
 }

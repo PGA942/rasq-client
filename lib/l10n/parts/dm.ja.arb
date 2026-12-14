@@ -46,5 +46,10 @@
   "dmBranchCount": "{count} 件",
   "@dmBranchCount": {"description": "DM の流れの枠のメッセージの数", "placeholders": {"count": {"type": "int"}}},
   "dmBranchShowEarlier": "前の {count} 件を表示",
-  "@dmBranchShowEarlier": {"description": "DM の流れの枠をたたんでいるときのボタン (D-913)", "placeholders": {"count": {"type": "int"}}}
+  "@dmBranchShowEarlier": {"description": "DM の流れの枠をたたんでいるときのボタン (D-913)", "placeholders": {"count": {"type": "int"}}},
+  "dmThreadsUnread": "新着: {count}件",
+  "@dmThreadsUnread": {"description": "DM の流れの一覧(D-926)の、相手の下に赤で出す新着の数", "placeholders": {"count": {"type": "int"}}},
+  "dmJumpLatest": "いちばん新しい DM へ",
+  "dmNewThread": "新しいスレッドで始める",
+  "dmThreadsShowAll": "すべてのスレッドを並べて見る"
 }

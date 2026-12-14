@@ -148,7 +148,16 @@ class OverlayHost extends StatelessWidget {
     if (e.layer == OverlayLayer.dropdown && e.anchor != null) {
       widgets.add(_AnchoredDropdown(key: ValueKey('ov.${e.id}'), anchor: e.anchor!, child: content));
     } else {
-      widgets.add(Positioned.fill(key: ValueKey('ov.${e.id}'), child: Align(alignment: e.alignment, child: content)));
+      // キーボードの上に置く (D-924): 下から出る板(リスト / クリップの作成など)やダイアログは、キーボードの高さを引いた中に
+      // 揃える。引かないと、下付きの板の入力欄がキーボードの下に隠れた(FOW は [_buildFowGroup] が同じことをしている)。
+      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+      widgets.add(Positioned.fill(
+        key: ValueKey('ov.${e.id}'),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: MediaQuery.removeViewInsets(context: context, removeBottom: true, child: Align(alignment: e.alignment, child: content)),
+        ),
+      ));
     }
     return widgets;
   }

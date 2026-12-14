@@ -7,6 +7,8 @@ import '../../app/router.dart';
 import '../../backend/orgate_client.dart' show centralClientProvider;
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
+import '../../shell/page_panes.dart';
+import 'store_manage_screen.dart' show StoreManageScreen;
 import '../settings/settings_dsl.dart';
 import 'store_client.dart' show StoreHomeSections;
 import 'store_models.dart';
@@ -94,7 +96,7 @@ class _StoreHomeScreenState extends ConsumerState<StoreHomeScreen> {
       return visible.take(storeHomeRowLength + fresh).toList();
     }
 
-    return Scaffold(
+    Widget page({required bool wide}) => Scaffold(
       appBar: RasqPageHeader(
         title: context.l10n.storeHomeTitle,
         // … の代わりに歯車 (D-353)。
@@ -102,7 +104,8 @@ class _StoreHomeScreenState extends ConsumerState<StoreHomeScreen> {
         actions: [
           // カスタムプラグイン (D-357): インストール済みのページ型を開く / 招待コードで参加。サイドバーから移した (2026-12-10)。
           RasqIconButton(key: const ValueKey('store.home.custom'), icon: Icons.dashboard_customize_outlined, tooltip: context.l10n.storeHomeCustomPlugins, onPressed: () => context.push(Routes.customPlugins)),
-          RasqIconButton(key: const ValueKey('store.home.manage'), icon: Icons.settings_outlined, tooltip: context.l10n.storeManageTitle, onPressed: () => context.push(Routes.storeManage)),
+          // 2 カラムでは「プラグインを管理」は右のカラムに出ている。
+          if (!wide) RasqIconButton(key: const ValueKey('store.home.manage'), icon: Icons.settings_outlined, tooltip: context.l10n.storeManageTitle, onPressed: () => context.push(Routes.storeManage)),
         ],
       ),
       body: Column(children: [
@@ -134,8 +137,14 @@ class _StoreHomeScreenState extends ConsumerState<StoreHomeScreen> {
                       text: context.l10n.storeHomeOffline,
                       detail: context.l10n.storeHomeOfflineDetail,
                     ),
-                  if (_trending!.isNotEmpty) StoreTileRow(key: const ValueKey('store.home.trending'), title: context.l10n.storeHomeTrending, cards: pick(_trending!), installed: installed, fresh: _fresh),
-                  StoreTileRow(key: const ValueKey('store.home.recent'), title: context.l10n.storeHomeRecent, cards: pick(_recent!), installed: installed, fresh: _fresh),
+                  if (wide) ...[
+                    // 2 カラム (D-925): 「おすすめ」= これまでの大きいタイルの列、「新着」= 小さいタイル(画像なし・説明は省略)を並べる。
+                    if (_trending!.isNotEmpty) StoreTileRow(key: const ValueKey('store.home.trending'), title: context.l10n.storeHomeRecommended, cards: pick(_trending!), installed: installed, fresh: _fresh),
+                    StoreCompactTileGrid(key: const ValueKey('store.home.recent'), title: context.l10n.storeHomeRecent, cards: pick(_recent!), installed: installed, fresh: _fresh),
+                  ] else ...[
+                    if (_trending!.isNotEmpty) StoreTileRow(key: const ValueKey('store.home.trending'), title: context.l10n.storeHomeTrending, cards: pick(_trending!), installed: installed, fresh: _fresh),
+                    StoreTileRow(key: const ValueKey('store.home.recent'), title: context.l10n.storeHomeRecent, cards: pick(_recent!), installed: installed, fresh: _fresh),
+                  ],
                   RasqNotice(
                     margin: const EdgeInsets.all(RasqSpacing.page),
                     text: context.l10n.storeHomeReviewedOnly,
@@ -148,6 +157,63 @@ class _StoreHomeScreenState extends ConsumerState<StoreHomeScreen> {
         ),
       ]),
     );
+
+    // 2 カラム (D-925): 左 = ホーム(大型カラム)、右 = プラグインを管理(小型カラム)。
+    return RasqPagePanes(
+      leftLarge: true,
+      narrow: page(wide: false),
+      left: page(wide: true),
+      right: const StoreManageScreen(inPane: true),
+    );
+  }
+}
+
+/// 小さいタイルを並べる (D-925: 2 カラムのストアのホームの「新着」)。幅に合わせて列の数を決める。
+class StoreCompactTileGrid extends StatelessWidget {
+  const StoreCompactTileGrid({super.key, required this.title, required this.cards, required this.installed, this.fresh = const {}});
+  final String title;
+  final List<StorePluginCard> cards;
+  final Map<String, String> installed;
+  final Set<String> fresh;
+
+  /// 小さいタイルの高さ。
+  static const tileHeight = 96.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      RasqSectionHeader(title: title, topMargin: RasqSpacing.sm),
+      if (cards.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.sm),
+          child: Text(context.l10n.storeRowEmpty, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+        )
+      else
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page),
+          child: LayoutBuilder(builder: (context, constraints) {
+            const gap = RasqSpacing.sm;
+            final columns = ((constraints.maxWidth + gap) / (260 + gap)).floor().clamp(1, 4);
+            final w = (constraints.maxWidth - gap * (columns - 1)) / columns;
+            return Wrap(spacing: gap, runSpacing: gap, children: [
+              for (final c in cards)
+                StoreFreshMark(
+                  key: ValueKey('store.slot.${c.id}'),
+                  fresh: fresh.contains(c.id),
+                  child: StorePluginTile(
+                    card: c,
+                    compact: true,
+                    installedVersion: installed[c.id],
+                    width: w,
+                    height: tileHeight,
+                    onTap: () => context.push(Routes.storePlugin(c.id)),
+                  ),
+                ),
+            ]);
+          }),
+        ),
+    ]);
   }
 }
 

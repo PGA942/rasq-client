@@ -27,7 +27,10 @@ import 'store_tile.dart';
 /// - **ホームの表示**: インストール済みもホームの列に出す。
 /// - **ブックマーク**: タイルの横の列。
 class StoreManageScreen extends ConsumerWidget {
-  const StoreManageScreen({super.key});
+  const StoreManageScreen({super.key, this.inPane = false});
+
+  /// ストアのホームの右のカラム (D-925)。戻るを出さない。
+  final bool inPane;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +39,7 @@ class StoreManageScreen extends ConsumerWidget {
     final bookmarks = ref.watch(storeHomeProvider).value?.bookmarks ?? const <StorePluginCard>[];
     final showInstalled = ref.watch(storeHomeShowInstalledProvider);
     return Scaffold(
-      appBar: RasqPageHeader(title: context.l10n.storeManageTitle, showMore: false),
+      appBar: RasqPageHeader(title: context.l10n.storeManageTitle, showMore: false, showBack: !inPane),
       body: ListView(padding: const EdgeInsets.only(bottom: RasqSpacing.lg), children: [
         RasqSectionHeader(title: context.l10n.storeManageUpdatesHeader, topMargin: 0),
         RasqListTile(
