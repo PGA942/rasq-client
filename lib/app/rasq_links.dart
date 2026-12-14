@@ -11,6 +11,7 @@ import '../features/settings/email_link_screen.dart' show emailLinkDeepLinkLocat
 ///
 /// - AsTell ルーム: `rasq://astell/<UUID か共有 URL の Base58 コード>` → `/astell/<ref>`([AstellOpenScreen])。
 /// - RASQ アカウント: `rasq://account/<handle>` → `/rasq/<handle>`。
+/// - RASQ の投稿 (D-935、Web クライアント(Lite)のヘッダーの「アプリで開く」): `rasq://post/<UUID>` → `/rasq-post/<id>`。
 /// - カスタムプラグインの招待: `rasq://custom-invite/<code>` → `/custom/invite/<code>`。
 /// - 複数アカウントの QR の目次 (D-838): `rasq://bundle?a=<kind:instance:handle>&a=…` → `/bundle-qr?a=…`。
 /// - 文字だけの共有のリンク (D-646): `rasq://open#…` → `/open#…`。
@@ -27,10 +28,12 @@ const rasqLinkScheme = 'rasq';
 const astellLinkHost = 'astell';
 const accountLinkHost = 'account';
 const customInviteLinkHost = 'custom-invite';
+const postLinkHost = 'post';
 
 final _roomRef = RegExp(r'^[0-9A-Za-z-]{1,64}$');
 final _handle = RegExp(r'^@?([A-Za-z0-9_.-]{1,64})$');
 final _inviteCode = RegExp(r'^[A-Za-z0-9]{4,32}$');
+final _postId = RegExp(r'^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$');
 
 /// AsTell ルームの参照(UUID か Base58 コード)として受けるか。
 bool isAstellRoomRef(String s) => _roomRef.hasMatch(s);
@@ -50,6 +53,8 @@ String? rasqDeepLinkLocation(Uri uri) {
     case accountLinkHost:
       final m = _handle.firstMatch(first);
       return m == null ? Routes.home : Routes.rasqAccount(m.group(1)!);
+    case postLinkHost:
+      return _postId.hasMatch(first) ? Routes.rasqPost(first.toLowerCase()) : Routes.home;
     case customInviteLinkHost:
       return _inviteCode.hasMatch(first) ? Routes.customInvite(first) : Routes.customPlugins;
     // 複数アカウントの QR の目次 (D-838): 形の合うアカウントだけを一覧へ。1 つも無ければホーム。

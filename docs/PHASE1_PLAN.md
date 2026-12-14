@@ -1110,6 +1110,7 @@
 | D-932 | **Que は押すと ❤️**(同上): RASQ の投稿の Que(とSwing の帯)を押すと ❤️(自分のが付いていれば外す)、長押しでステッカーのピッカー。アイコンは ♡ / ♥(ステッカーを付けているときは絵のアイコン)。D-279 のキューの予測の表示(次に付けるものの絵)はやめた。Lite も同じ(押す = ❤️、長押し / 右クリック = ピッカー)。テスト `test/rasq_que_like_test.dart` | 完了 |
 | D-933 | **投稿の共有は Web クライアントのリンク**(同上): 共有の FOW のリンクを、RASQ の投稿は Web クライアント(RASQ Lite)の `https://rasq.io/p/{id}`(Central のホストの `api.` を外す、`RASQ_SITE_URL` で上書き)に。SNS の投稿は RASQ で開くリンク(`RasqOpenTarget.webUrl`)、無ければ元の URL。Lite の共有も Lite の起点(パスの URL ならそのページ、ほかは `api.` を外す)。テスト `test/rasq_que_like_test.dart` | 完了 |
 | D-934 | **ストアのインストール元(サイドロード)**(同上): 「プラグインを管理」の先頭に「インストール元」(`store.manage.source`、FOW で URL・公式に戻す)。公式でないストアは同じ口(`/api/v1/plugins…`)を持つサーバー、公式の鍵のピン留めは見ない(そのストアの署名とハッシュだけ)、入れたプラグインは審査済みとして扱わない(`unreviewedStorePluginIds`、スロットの制限つきの扱い)。Lite のストアにも同じ欄(`lite.storeSource`、印「公式でないストアから」)。テスト同上 | 完了 |
+| D-935 | **`rasq://post/<UUID>` で RASQ の投稿を開く**(ユーザー指定 2026-12-14、Web クライアント(Lite)のヘッダーに常設の「アプリで開く」): `rasq_links.dart` に host `post`(UUID の形だけ受ける → `/rasq-post/<id>`、形の合わないものと id なしはホーム)。Android の intent-filter にも `post` を足した。テスト `test/rasq_post_link_test.dart` | 完了 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 

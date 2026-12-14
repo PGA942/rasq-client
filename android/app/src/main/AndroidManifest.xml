@@ -96,6 +96,8 @@
                 <data android:scheme="rasq" android:host="astell"/>
                 <data android:scheme="rasq" android:host="rai"/>
                 <data android:scheme="rasq" android:host="account"/>
+                <!-- RASQ の投稿 (D-935): rasq://post/<UUID> -->
+                <data android:scheme="rasq" android:host="post"/>
                 <data android:scheme="rasq" android:host="custom-invite"/>
                 <!-- 複数アカウントの QR の目次 (D-838): rasq://bundle?a=… -->
                 <data android:scheme="rasq" android:host="bundle"/>
