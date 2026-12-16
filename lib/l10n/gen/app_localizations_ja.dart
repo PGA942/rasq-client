@@ -13563,6 +13563,66 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profilePostErrorVoted => 'すでに投票しています';
 
   @override
+  String get profilePostArchiveTitle => '過去の投稿のアーカイブ';
+
+  @override
+  String get profilePostArchiveMenu => '過去の投稿のアーカイブ';
+
+  @override
+  String get profilePostArchiveExport => '書き出して保存';
+
+  @override
+  String get profilePostArchiveExporting => '書き出しています…';
+
+  @override
+  String get profilePostArchiveExportHint =>
+      'RASQ の自分の投稿をぜんぶ(返信・アーカイブしたものも)、画像と一緒に 1 つの zip にまとめます。posts.html はブラウザでそのまま読めます。';
+
+  @override
+  String profilePostArchiveExportFailed(String error) {
+    return '書き出せませんでした: $error';
+  }
+
+  @override
+  String get profilePostArchiveBefore => '古い投稿を非表示にして取っておく…';
+
+  @override
+  String get profilePostArchiveHideHint =>
+      'アーカイブした投稿は、自分だけが見られます(消えません・いつでも戻せます)。1 件ずつは投稿の「…」からも。';
+
+  @override
+  String profilePostArchiveBeforeDays(int days) {
+    return '$days 日より前の投稿をアーカイブ';
+  }
+
+  @override
+  String get profilePostArchiveBeforeMessage =>
+      'ほかの人からは見えなくなります(返信も含む)。消えはせず、ここからいつでも戻せます。';
+
+  @override
+  String get profilePostArchiveConfirm => 'アーカイブ';
+
+  @override
+  String profilePostArchiveDone(int count) {
+    return '$count 件をアーカイブしました';
+  }
+
+  @override
+  String get profilePostArchiveListTitle => 'アーカイブした投稿';
+
+  @override
+  String get profilePostArchiveEmpty => 'アーカイブした投稿はありません';
+
+  @override
+  String get profilePostArchiveMore => 'もっと見る';
+
+  @override
+  String get profilePostMenuArchive => 'アーカイブ(自分だけに見える)';
+
+  @override
+  String get profilePostMenuUnarchive => 'アーカイブから戻す';
+
+  @override
   String get quickPickEmojiTitle => 'すぐ選べる絵文字';
 
   @override
@@ -23931,6 +23991,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get usersTabsDone => '決定';
+
+  @override
+  String usersFollowsRemoteNote(String host) {
+    return '$host の人です。この一覧は、あなたのサーバーが知っている分だけです。';
+  }
+
+  @override
+  String usersFollowsRemoteOpen(String host) {
+    return '$host で全部を見る';
+  }
 
   @override
   String get vcSectionInvited => '招待';

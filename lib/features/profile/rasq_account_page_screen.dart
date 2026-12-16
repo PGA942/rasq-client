@@ -178,6 +178,8 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
           RasqDropdownItem(l.profilePageMenuSendCompose, 'compose'),
           RasqDropdownItem(l.profilePageLinkExternalBrowser, 'browser'),
         ],
+        // 自分のページ: 過去の投稿のアーカイブ (D-939)。
+        if (isMine) RasqDropdownItem(l.profilePostArchiveMenu, 'archive'),
         if (any(snsSupportsLists)) RasqDropdownItem(l.usersMenuAddToList, 'list'),
         if (any((s) => s.supportsRenoteMute)) RasqDropdownItem(l.usersMenuRenoteMute, 'renoteMute'),
         if (profile != null && url != null) RasqDropdownItem(l.usersMenuShareExternal, 'shareExternal'),
@@ -194,6 +196,11 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
       ],
     );
     if (!mounted || choice == null) return;
+    if (choice == 'archive') {
+      await context.push('${Routes.settings}/rasq-archive');
+      if (mounted) ref.invalidate(rasqAccountPageProvider(widget.handle));
+      return;
+    }
     if (choice.startsWith('server:')) {
       final key = choice.substring('server:'.length);
       final tile = servers.where((t) => t.key == key).firstOrNull;

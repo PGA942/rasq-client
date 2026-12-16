@@ -53,5 +53,22 @@
   "profilePostNoQueues": "No Queues",
   "profilePostReactionsTitle": "Reactions",
   "profilePostYou": "You",
-  "profilePostErrorVoted": "You've already voted"
+  "profilePostErrorVoted": "You've already voted",
+  "profilePostArchiveTitle": "Archive past posts",
+  "profilePostArchiveMenu": "Archive past posts",
+  "profilePostArchiveExport": "Export and save",
+  "profilePostArchiveExporting": "Exporting…",
+  "profilePostArchiveExportHint": "Bundles all your RASQ posts (including replies and archived ones) with their images into one zip. Open posts.html in a browser to read them.",
+  "profilePostArchiveExportFailed": "Couldn't export: {error}",
+  "profilePostArchiveBefore": "Hide and keep older posts…",
+  "profilePostArchiveHideHint": "Archived posts are visible only to you (not deleted, and you can restore them any time). You can also archive one at a time from a post's \"…\" menu.",
+  "profilePostArchiveBeforeDays": "Archive posts older than {days} days",
+  "profilePostArchiveBeforeMessage": "Others will no longer see them (replies included). Nothing is deleted; you can restore them here any time.",
+  "profilePostArchiveConfirm": "Archive",
+  "profilePostArchiveDone": "Archived {count} posts",
+  "profilePostArchiveListTitle": "Archived posts",
+  "profilePostArchiveEmpty": "No archived posts",
+  "profilePostArchiveMore": "Load more",
+  "profilePostMenuArchive": "Archive (only you can see it)",
+  "profilePostMenuUnarchive": "Restore from archive"
 }

@@ -122,5 +122,9 @@
   "usersTabsCancel": "キャンセル",
   "@usersTabsCancel": {"description": "タブの設定の FOW: 変えずに閉じる"},
   "usersTabsDone": "決定",
-  "@usersTabsDone": {"description": "タブの設定の FOW: 保存して閉じる"}
+  "@usersTabsDone": {"description": "タブの設定の FOW: 保存して閉じる"},
+  "usersFollowsRemoteNote": "{host} の人です。この一覧は、あなたのサーバーが知っている分だけです。",
+  "@usersFollowsRemoteNote": {"placeholders": {"host": {"type": "String"}}},
+  "usersFollowsRemoteOpen": "{host} で全部を見る",
+  "@usersFollowsRemoteOpen": {"placeholders": {"host": {"type": "String"}}}
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -36,6 +37,7 @@ import '../media/media_reveal.dart';
 import '../media/audio_bar.dart' show playMediaInline;
 import '../settings/safety.dart';
 import '../../shell/third_column.dart';
+import 'account_preview_fow.dart' show showAccountPreview;
 import '../store/sticker_packs.dart';
 
 /// RASQ の投稿のタイル (D-271 / S-022)。
@@ -119,6 +121,8 @@ class RasqPostTileView extends ConsumerWidget {
       RasqDropdownItem(l10n.profilePostMenuOpenBrowser, 'open'),
       RasqDropdownItem(l10n.profilePostMenuEditActions, 'editActions'),
       if (onTogglePin != null) RasqDropdownItem(pinned ? l10n.profilePostMenuUnpin : l10n.profilePostMenuPin, 'pin'),
+      // アーカイブ (D-939): 自分だけに見えるように取っておく / 戻す。
+      if (isMine) RasqDropdownItem(post.archived ? l10n.profilePostMenuUnarchive : l10n.profilePostMenuArchive, 'archive'),
       if (isMine) RasqDropdownItem(l10n.profilePostMenuDelete, 'delete', destructive: true),
     ]);
     if (!context.mounted || pick == null) return;
@@ -139,6 +143,8 @@ class RasqPostTileView extends ConsumerWidget {
         if (link != null) await launchUrl(link, mode: LaunchMode.externalApplication);
       case 'pin':
         await onTogglePin?.call();
+      case 'archive':
+        await _run(context, ref, (api) => api.setArchived(post.id, !post.archived));
       case 'delete':
         if (onDelete case final f?) return f();
         final ok = await ref.read(overlayManagerProvider).showAlert(id: 'rasq.post.delete', title: l10n.profilePostDeleteTitle, message: l10n.profilePostDeleteMessage, confirmText: l10n.profilePostDeleteConfirm, cancelText: l10n.profilePostCancel, destructive: true);
@@ -413,6 +419,8 @@ class RasqPostTileView extends ConsumerWidget {
         bannerText: post.rebroadedBy != null ? l10n.profilePostRebroadedBy(post.rebroadedBy!.label) : (post.isReply && !focused ? (post.replyTo == null ? l10n.profilePostReplyToDeleted : l10n.profilePostReply) : null),
         onTap: onOpen,
         onAuthorTap: author == null ? null : () => context.pushRasqAccount(author.handle),
+        // アイコンの長押し = SNS の投稿と同じアカウントのプレビュー(RASQ のカードと連動した SNS のアカウント、D-931 / D-937)。
+        onAuthorLongPress: author == null ? null : (anchor) => unawaited(showAccountPreview(ref, summary(author), anchor: anchor, account: null, column: fowColumnOf(context))),
         // … = ほかの SNS の投稿と同じドロップダウン(削除はこの中)。
         onMore: (anchor) => _more(context, ref, anchor, isMine, tethered: true),
         content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

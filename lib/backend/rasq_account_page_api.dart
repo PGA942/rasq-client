@@ -436,9 +436,13 @@ class RasqAccountPost {
     this.visibility = 'public',
     this.reactionAcceptance,
     this.poll,
+    this.archived = false,
   });
   final String id;
   final String body;
+
+  /// アーカイブしてある (S-162、D-939)。本人にしか返らない。
+  final bool archived;
   final RasqPostAuthor? author;
   final List<RasqPostImage> images;
   final DateTime? createdAt;
@@ -534,6 +538,19 @@ class RasqAccountPost {
         quote: j['quote'] is Map ? RasqAccountPost.fromJson((j['quote'] as Map).cast<String, Object?>()) : null,
         quoteCount: (j['quoteCount'] as num?)?.toInt() ?? 0,
         mentions: [for (final m in j['mentions'] as List? ?? const []) if (RasqPostAuthor.fromJson(m) != null) RasqPostAuthor.fromJson(m)!],
+        archived: j['archived'] == true,
+      );
+}
+
+/// 自分の投稿の 1 ページ(アーカイブの一覧・書き出し、S-162)。
+@immutable
+class RasqMyPostsPage {
+  const RasqMyPostsPage({required this.posts, this.nextUntil});
+  final List<RasqAccountPost> posts;
+  final DateTime? nextUntil;
+  factory RasqMyPostsPage.fromJson(Map<String, Object?> j) => RasqMyPostsPage(
+        posts: [for (final p in j['posts'] as List? ?? const []) if (p is Map) RasqAccountPost.fromJson(p.cast<String, Object?>())],
+        nextUntil: DateTime.tryParse(j['nextUntil'] as String? ?? ''),
       );
 }
 
@@ -945,6 +962,39 @@ class RasqAccountPageApi {
         }))
           if (e is Map) RasqFollowEntry.fromJson(e.cast<String, Object?>()),
       ];
+
+  // ── アーカイブ・書き出し (S-162、D-939) ──
+
+  /// 自分の投稿をアーカイブする([on] = false で戻す)。
+  Future<void> setArchived(String postId, bool on) async {
+    final path = '/me/posts/${Uri.encodeComponent(postId)}/archive';
+    if (on) {
+      await _client.postJson(path, const {});
+    } else {
+      await _client.delete(path);
+    }
+  }
+
+  /// 書き出し用: 自分の投稿をぜんぶ(返信・アーカイブ済みも)の 1 ページ。`raw` = Central の形そのまま(ファイルに残す)。
+  Future<({RasqMyPostsPage page, List<Map<String, Object?>> raw})> myPostsRaw({DateTime? until, int limit = 100}) async {
+    final j = await _client.getJson('/me/posts/export', {'limit': '$limit', 'until': until?.toUtc().toIso8601String()});
+    return (page: RasqMyPostsPage.fromJson(j), raw: [for (final p in j['posts'] as List? ?? const []) if (p is Map) p.cast<String, Object?>()]);
+  }
+
+  /// [before] より前に書いた自分の投稿をまとめてアーカイブ。戻り = アーカイブした数。
+  Future<int> archiveBefore(DateTime before) async =>
+      ((await _client.postJson('/me/posts/archive', {'before': before.toUtc().toIso8601String()}))['archived'] as num?)?.toInt() ?? 0;
+
+  /// アーカイブした自分の投稿([archivedOnly] = false で、書き出し用に自分の投稿をぜんぶ)。
+  Future<RasqMyPostsPage> myPosts({required bool archivedOnly, DateTime? until, int limit = 50}) async => RasqMyPostsPage.fromJson(
+        await _client.getJson(archivedOnly ? '/me/posts/archived' : '/me/posts/export', {
+          'limit': '$limit',
+          'until': until?.toUtc().toIso8601String(),
+        }),
+      );
+
+  /// 投稿の画像のバイト列(書き出し用。ログインの印つきで取る: ログインなしの閲覧は閉じてあるため、S-161)。
+  Future<Uint8List> postImageBytes(String imageId) => _client.getBytes('/post-images/${Uri.encodeComponent(imageId)}');
 
   /// フォローする / 外す(どちらも冪等)。
   Future<void> setFollowing(String accountId, bool follow) async {

@@ -13611,6 +13611,66 @@ class AppLocalizationsKo extends AppLocalizations {
   String get profilePostErrorVoted => '이미 투표했습니다';
 
   @override
+  String get profilePostArchiveTitle => '지난 게시물 보관';
+
+  @override
+  String get profilePostArchiveMenu => '지난 게시물 보관';
+
+  @override
+  String get profilePostArchiveExport => '내보내서 저장';
+
+  @override
+  String get profilePostArchiveExporting => '내보내는 중…';
+
+  @override
+  String get profilePostArchiveExportHint =>
+      'RASQ의 내 게시물 전부(답글·보관한 것 포함)를 이미지와 함께 하나의 zip으로 묶습니다. posts.html은 브라우저에서 바로 읽을 수 있습니다.';
+
+  @override
+  String profilePostArchiveExportFailed(String error) {
+    return '내보내지 못했습니다: $error';
+  }
+
+  @override
+  String get profilePostArchiveBefore => '오래된 게시물을 숨겨서 보관…';
+
+  @override
+  String get profilePostArchiveHideHint =>
+      '보관한 게시물은 나만 볼 수 있습니다(삭제되지 않으며 언제든 되돌릴 수 있습니다). 하나씩은 게시물의 「…」에서도 가능합니다.';
+
+  @override
+  String profilePostArchiveBeforeDays(int days) {
+    return '$days일보다 오래된 게시물 보관';
+  }
+
+  @override
+  String get profilePostArchiveBeforeMessage =>
+      '다른 사람에게는 보이지 않게 됩니다(답글 포함). 삭제되지 않으며 여기서 언제든 되돌릴 수 있습니다.';
+
+  @override
+  String get profilePostArchiveConfirm => '보관';
+
+  @override
+  String profilePostArchiveDone(int count) {
+    return '$count개를 보관했습니다';
+  }
+
+  @override
+  String get profilePostArchiveListTitle => '보관한 게시물';
+
+  @override
+  String get profilePostArchiveEmpty => '보관한 게시물이 없습니다';
+
+  @override
+  String get profilePostArchiveMore => '더 보기';
+
+  @override
+  String get profilePostMenuArchive => '보관(나만 보기)';
+
+  @override
+  String get profilePostMenuUnarchive => '보관에서 되돌리기';
+
+  @override
   String get quickPickEmojiTitle => '빠른 이모지';
 
   @override
@@ -24012,6 +24072,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get usersTabsDone => '확인';
+
+  @override
+  String usersFollowsRemoteNote(String host) {
+    return '$host 의 사용자입니다. 이 목록에는 내 서버가 알고 있는 사람만 표시됩니다.';
+  }
+
+  @override
+  String usersFollowsRemoteOpen(String host) {
+    return '$host 에서 모두 보기';
+  }
 
   @override
   String get vcSectionInvited => '초대';

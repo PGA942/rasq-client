@@ -53,5 +53,22 @@
   "profilePostNoQueues": "没有 Queue",
   "profilePostReactionsTitle": "回应",
   "profilePostYou": "你",
-  "profilePostErrorVoted": "你已经投过票了"
+  "profilePostErrorVoted": "你已经投过票了",
+  "profilePostArchiveTitle": "归档以往的帖子",
+  "profilePostArchiveMenu": "归档以往的帖子",
+  "profilePostArchiveExport": "导出并保存",
+  "profilePostArchiveExporting": "正在导出…",
+  "profilePostArchiveExportHint": "将你在 RASQ 的所有帖子(包括回复和已归档的)连同图片打包成一个 zip。posts.html 可直接在浏览器中阅读。",
+  "profilePostArchiveExportFailed": "无法导出:{error}",
+  "profilePostArchiveBefore": "隐藏并保留旧帖子…",
+  "profilePostArchiveHideHint": "归档的帖子只有你自己能看到(不会删除,随时可以恢复)。也可以从帖子的「…」逐条归档。",
+  "profilePostArchiveBeforeDays": "归档 {days} 天前的帖子",
+  "profilePostArchiveBeforeMessage": "其他人将看不到这些帖子(包括回复)。不会删除,可随时在这里恢复。",
+  "profilePostArchiveConfirm": "归档",
+  "profilePostArchiveDone": "已归档 {count} 条",
+  "profilePostArchiveListTitle": "已归档的帖子",
+  "profilePostArchiveEmpty": "没有已归档的帖子",
+  "profilePostArchiveMore": "加载更多",
+  "profilePostMenuArchive": "归档(仅自己可见)",
+  "profilePostMenuUnarchive": "从归档中恢复"
 }

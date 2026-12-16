@@ -53,5 +53,22 @@
   "profilePostNoQueues": "沒有 Queue",
   "profilePostReactionsTitle": "回應",
   "profilePostYou": "你",
-  "profilePostErrorVoted": "你已經投過票了"
+  "profilePostErrorVoted": "你已經投過票了",
+  "profilePostArchiveTitle": "封存過去的貼文",
+  "profilePostArchiveMenu": "封存過去的貼文",
+  "profilePostArchiveExport": "匯出並儲存",
+  "profilePostArchiveExporting": "正在匯出…",
+  "profilePostArchiveExportHint": "將你在 RASQ 的所有貼文(包括回覆與已封存的)連同圖片打包成一個 zip。posts.html 可直接在瀏覽器中閱讀。",
+  "profilePostArchiveExportFailed": "無法匯出:{error}",
+  "profilePostArchiveBefore": "隱藏並保留舊貼文…",
+  "profilePostArchiveHideHint": "封存的貼文只有你自己看得到(不會刪除,隨時可以還原)。也可以從貼文的「…」逐則封存。",
+  "profilePostArchiveBeforeDays": "封存 {days} 天前的貼文",
+  "profilePostArchiveBeforeMessage": "其他人將看不到這些貼文(包括回覆)。不會刪除,可隨時在這裡還原。",
+  "profilePostArchiveConfirm": "封存",
+  "profilePostArchiveDone": "已封存 {count} 則",
+  "profilePostArchiveListTitle": "已封存的貼文",
+  "profilePostArchiveEmpty": "沒有已封存的貼文",
+  "profilePostArchiveMore": "載入更多",
+  "profilePostMenuArchive": "封存(僅自己可見)",
+  "profilePostMenuUnarchive": "從封存中還原"
 }

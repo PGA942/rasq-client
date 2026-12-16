@@ -53,5 +53,22 @@
   "profilePostNoQueues": "큐가 없습니다",
   "profilePostReactionsTitle": "리액션",
   "profilePostYou": "나",
-  "profilePostErrorVoted": "이미 투표했습니다"
+  "profilePostErrorVoted": "이미 투표했습니다",
+  "profilePostArchiveTitle": "지난 게시물 보관",
+  "profilePostArchiveMenu": "지난 게시물 보관",
+  "profilePostArchiveExport": "내보내서 저장",
+  "profilePostArchiveExporting": "내보내는 중…",
+  "profilePostArchiveExportHint": "RASQ의 내 게시물 전부(답글·보관한 것 포함)를 이미지와 함께 하나의 zip으로 묶습니다. posts.html은 브라우저에서 바로 읽을 수 있습니다.",
+  "profilePostArchiveExportFailed": "내보내지 못했습니다: {error}",
+  "profilePostArchiveBefore": "오래된 게시물을 숨겨서 보관…",
+  "profilePostArchiveHideHint": "보관한 게시물은 나만 볼 수 있습니다(삭제되지 않으며 언제든 되돌릴 수 있습니다). 하나씩은 게시물의 「…」에서도 가능합니다.",
+  "profilePostArchiveBeforeDays": "{days}일보다 오래된 게시물 보관",
+  "profilePostArchiveBeforeMessage": "다른 사람에게는 보이지 않게 됩니다(답글 포함). 삭제되지 않으며 여기서 언제든 되돌릴 수 있습니다.",
+  "profilePostArchiveConfirm": "보관",
+  "profilePostArchiveDone": "{count}개를 보관했습니다",
+  "profilePostArchiveListTitle": "보관한 게시물",
+  "profilePostArchiveEmpty": "보관한 게시물이 없습니다",
+  "profilePostArchiveMore": "더 보기",
+  "profilePostMenuArchive": "보관(나만 보기)",
+  "profilePostMenuUnarchive": "보관에서 되돌리기"
 }

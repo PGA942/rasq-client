@@ -22802,6 +22802,108 @@ abstract class AppLocalizations {
   /// **'すでに投票しています'**
   String get profilePostErrorVoted;
 
+  /// No description provided for @profilePostArchiveTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の投稿のアーカイブ'**
+  String get profilePostArchiveTitle;
+
+  /// No description provided for @profilePostArchiveMenu.
+  ///
+  /// In ja, this message translates to:
+  /// **'過去の投稿のアーカイブ'**
+  String get profilePostArchiveMenu;
+
+  /// No description provided for @profilePostArchiveExport.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出して保存'**
+  String get profilePostArchiveExport;
+
+  /// No description provided for @profilePostArchiveExporting.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しています…'**
+  String get profilePostArchiveExporting;
+
+  /// No description provided for @profilePostArchiveExportHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'RASQ の自分の投稿をぜんぶ(返信・アーカイブしたものも)、画像と一緒に 1 つの zip にまとめます。posts.html はブラウザでそのまま読めます。'**
+  String get profilePostArchiveExportHint;
+
+  /// No description provided for @profilePostArchiveExportFailed.
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出せませんでした: {error}'**
+  String profilePostArchiveExportFailed(String error);
+
+  /// No description provided for @profilePostArchiveBefore.
+  ///
+  /// In ja, this message translates to:
+  /// **'古い投稿を非表示にして取っておく…'**
+  String get profilePostArchiveBefore;
+
+  /// No description provided for @profilePostArchiveHideHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'アーカイブした投稿は、自分だけが見られます(消えません・いつでも戻せます)。1 件ずつは投稿の「…」からも。'**
+  String get profilePostArchiveHideHint;
+
+  /// No description provided for @profilePostArchiveBeforeDays.
+  ///
+  /// In ja, this message translates to:
+  /// **'{days} 日より前の投稿をアーカイブ'**
+  String profilePostArchiveBeforeDays(int days);
+
+  /// No description provided for @profilePostArchiveBeforeMessage.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの人からは見えなくなります(返信も含む)。消えはせず、ここからいつでも戻せます。'**
+  String get profilePostArchiveBeforeMessage;
+
+  /// No description provided for @profilePostArchiveConfirm.
+  ///
+  /// In ja, this message translates to:
+  /// **'アーカイブ'**
+  String get profilePostArchiveConfirm;
+
+  /// No description provided for @profilePostArchiveDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'{count} 件をアーカイブしました'**
+  String profilePostArchiveDone(int count);
+
+  /// No description provided for @profilePostArchiveListTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'アーカイブした投稿'**
+  String get profilePostArchiveListTitle;
+
+  /// No description provided for @profilePostArchiveEmpty.
+  ///
+  /// In ja, this message translates to:
+  /// **'アーカイブした投稿はありません'**
+  String get profilePostArchiveEmpty;
+
+  /// No description provided for @profilePostArchiveMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'もっと見る'**
+  String get profilePostArchiveMore;
+
+  /// No description provided for @profilePostMenuArchive.
+  ///
+  /// In ja, this message translates to:
+  /// **'アーカイブ(自分だけに見える)'**
+  String get profilePostMenuArchive;
+
+  /// No description provided for @profilePostMenuUnarchive.
+  ///
+  /// In ja, this message translates to:
+  /// **'アーカイブから戻す'**
+  String get profilePostMenuUnarchive;
+
   /// リアクション / コンポーザーの絵文字のボタンを長押しして出るパネルの見出しと、その設定の画面の名前 (D-512)
   ///
   /// In ja, this message translates to:
@@ -39843,6 +39945,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'決定'**
   String get usersTabsDone;
+
+  /// No description provided for @usersFollowsRemoteNote.
+  ///
+  /// In ja, this message translates to:
+  /// **'{host} の人です。この一覧は、あなたのサーバーが知っている分だけです。'**
+  String usersFollowsRemoteNote(String host);
+
+  /// No description provided for @usersFollowsRemoteOpen.
+  ///
+  /// In ja, this message translates to:
+  /// **'{host} で全部を見る'**
+  String usersFollowsRemoteOpen(String host);
 
   /// VC ホームの節の見出し / 検索の節のチップ(招待されているルーム)
   ///
