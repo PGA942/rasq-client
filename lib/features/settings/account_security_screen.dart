@@ -228,7 +228,8 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
             return weak.isEmpty ? const SizedBox.shrink() : pad(WeakPasswordNotice(weaknesses: weak));
           },
         ),
-        if (account.hasPassword && _pending == ConfirmAction.passwordChange) pad(_CodeInput(key: const ValueKey('security.password.code'), controller: _passwordCode)),
+        // 確認済みのメールがあれば、初めて付けるときもメールのコードが要る (D-940、ORGATE O-032)。
+        if ((account.hasPassword || account.emailVerified) && _pending == ConfirmAction.passwordChange) pad(_CodeInput(key: const ValueKey('security.password.code'), controller: _passwordCode)),
         pad(Row(children: [
           Expanded(
             child: FilledButton(
@@ -247,7 +248,7 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
               child: Text(account.hasPassword ? l.settingsSecurityPasswordChangeButton : l.settingsSecurityPasswordSetButton),
             ),
           ),
-          if (account.hasPassword && account.emailVerified) ...[
+          if (account.emailVerified) ...[
             const SizedBox(width: RasqSpacing.sm),
             OutlinedButton(key: const ValueKey('security.password.byCode'), onPressed: _busy ? null : () => _sendConfirm(ConfirmAction.passwordChange), child: Text(l.settingsSecurityPasswordByCodeButton)),
           ],

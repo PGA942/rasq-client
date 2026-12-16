@@ -13418,6 +13418,66 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profilePostErrorVoted => '你已经投过票了';
 
   @override
+  String get profilePostArchiveTitle => '归档以往的帖子';
+
+  @override
+  String get profilePostArchiveMenu => '归档以往的帖子';
+
+  @override
+  String get profilePostArchiveExport => '导出并保存';
+
+  @override
+  String get profilePostArchiveExporting => '正在导出…';
+
+  @override
+  String get profilePostArchiveExportHint =>
+      '将你在 RASQ 的所有帖子(包括回复和已归档的)连同图片打包成一个 zip。posts.html 可直接在浏览器中阅读。';
+
+  @override
+  String profilePostArchiveExportFailed(String error) {
+    return '无法导出:$error';
+  }
+
+  @override
+  String get profilePostArchiveBefore => '隐藏并保留旧帖子…';
+
+  @override
+  String get profilePostArchiveHideHint =>
+      '归档的帖子只有你自己能看到(不会删除,随时可以恢复)。也可以从帖子的「…」逐条归档。';
+
+  @override
+  String profilePostArchiveBeforeDays(int days) {
+    return '归档 $days 天前的帖子';
+  }
+
+  @override
+  String get profilePostArchiveBeforeMessage =>
+      '其他人将看不到这些帖子(包括回复)。不会删除,可随时在这里恢复。';
+
+  @override
+  String get profilePostArchiveConfirm => '归档';
+
+  @override
+  String profilePostArchiveDone(int count) {
+    return '已归档 $count 条';
+  }
+
+  @override
+  String get profilePostArchiveListTitle => '已归档的帖子';
+
+  @override
+  String get profilePostArchiveEmpty => '没有已归档的帖子';
+
+  @override
+  String get profilePostArchiveMore => '加载更多';
+
+  @override
+  String get profilePostMenuArchive => '归档(仅自己可见)';
+
+  @override
+  String get profilePostMenuUnarchive => '从归档中恢复';
+
+  @override
   String get quickPickEmojiTitle => '快捷表情';
 
   @override
@@ -23657,6 +23717,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get usersTabsDone => '确定';
+
+  @override
+  String usersFollowsRemoteNote(String host) {
+    return '此用户在 $host。此列表只显示你的服务器已知的用户。';
+  }
+
+  @override
+  String usersFollowsRemoteOpen(String host) {
+    return '在 $host 查看全部';
+  }
 
   @override
   String get vcSectionInvited => '邀请';
@@ -37417,6 +37487,66 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get profilePostErrorVoted => '你已經投過票了';
 
   @override
+  String get profilePostArchiveTitle => '封存過去的貼文';
+
+  @override
+  String get profilePostArchiveMenu => '封存過去的貼文';
+
+  @override
+  String get profilePostArchiveExport => '匯出並儲存';
+
+  @override
+  String get profilePostArchiveExporting => '正在匯出…';
+
+  @override
+  String get profilePostArchiveExportHint =>
+      '將你在 RASQ 的所有貼文(包括回覆與已封存的)連同圖片打包成一個 zip。posts.html 可直接在瀏覽器中閱讀。';
+
+  @override
+  String profilePostArchiveExportFailed(String error) {
+    return '無法匯出:$error';
+  }
+
+  @override
+  String get profilePostArchiveBefore => '隱藏並保留舊貼文…';
+
+  @override
+  String get profilePostArchiveHideHint =>
+      '封存的貼文只有你自己看得到(不會刪除,隨時可以還原)。也可以從貼文的「…」逐則封存。';
+
+  @override
+  String profilePostArchiveBeforeDays(int days) {
+    return '封存 $days 天前的貼文';
+  }
+
+  @override
+  String get profilePostArchiveBeforeMessage =>
+      '其他人將看不到這些貼文(包括回覆)。不會刪除,可隨時在這裡還原。';
+
+  @override
+  String get profilePostArchiveConfirm => '封存';
+
+  @override
+  String profilePostArchiveDone(int count) {
+    return '已封存 $count 則';
+  }
+
+  @override
+  String get profilePostArchiveListTitle => '已封存的貼文';
+
+  @override
+  String get profilePostArchiveEmpty => '沒有已封存的貼文';
+
+  @override
+  String get profilePostArchiveMore => '載入更多';
+
+  @override
+  String get profilePostMenuArchive => '封存(僅自己可見)';
+
+  @override
+  String get profilePostMenuUnarchive => '從封存中還原';
+
+  @override
   String get quickPickEmojiTitle => '快速表情符號';
 
   @override
@@ -47409,6 +47539,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get usersTabsDone => '確定';
+
+  @override
+  String usersFollowsRemoteNote(String host) {
+    return '此使用者在 $host。此列表只顯示你的伺服器已知的使用者。';
+  }
+
+  @override
+  String usersFollowsRemoteOpen(String host) {
+    return '在 $host 查看全部';
+  }
 
   @override
   String get vcSectionInvited => '邀請';

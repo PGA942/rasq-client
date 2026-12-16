@@ -62,5 +62,7 @@
   "usersDefaultTabSet": "Will open \"{tab}\" next time",
   "usersTabsSettings": "Tab settings",
   "usersTabsCancel": "Cancel",
-  "usersTabsDone": "Done"
+  "usersTabsDone": "Done",
+  "usersFollowsRemoteNote": "This person is on {host}. This list only shows who your server knows about.",
+  "usersFollowsRemoteOpen": "See all on {host}"
 }

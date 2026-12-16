@@ -62,5 +62,7 @@
   "usersDefaultTabSet": "다음부터 \"{tab}\" 탭을 엽니다",
   "usersTabsSettings": "탭 설정",
   "usersTabsCancel": "취소",
-  "usersTabsDone": "확인"
+  "usersTabsDone": "확인",
+  "usersFollowsRemoteNote": "{host} 의 사용자입니다. 이 목록에는 내 서버가 알고 있는 사람만 표시됩니다.",
+  "usersFollowsRemoteOpen": "{host} 에서 모두 보기"
 }

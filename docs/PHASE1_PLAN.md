@@ -1111,6 +1111,11 @@
 | D-933 | **投稿の共有は Web クライアントのリンク**(同上): 共有の FOW のリンクを、RASQ の投稿は Web クライアント(RASQ Lite)の `https://rasq.io/p/{id}`(Central のホストの `api.` を外す、`RASQ_SITE_URL` で上書き)に。SNS の投稿は RASQ で開くリンク(`RasqOpenTarget.webUrl`)、無ければ元の URL。Lite の共有も Lite の起点(パスの URL ならそのページ、ほかは `api.` を外す)。テスト `test/rasq_que_like_test.dart` | 完了 |
 | D-934 | **ストアのインストール元(サイドロード)**(同上): 「プラグインを管理」の先頭に「インストール元」(`store.manage.source`、FOW で URL・公式に戻す)。公式でないストアは同じ口(`/api/v1/plugins…`)を持つサーバー、公式の鍵のピン留めは見ない(そのストアの署名とハッシュだけ)、入れたプラグインは審査済みとして扱わない(`unreviewedStorePluginIds`、スロットの制限つきの扱い)。Lite のストアにも同じ欄(`lite.storeSource`、印「公式でないストアから」)。テスト同上 | 完了 |
 | D-935 | **`rasq://post/<UUID>` で RASQ の投稿を開く**(ユーザー指定 2026-12-14、Web クライアント(Lite)のヘッダーに常設の「アプリで開く」): `rasq_links.dart` に host `post`(UUID の形だけ受ける → `/rasq-post/<id>`、形の合わないものと id なしはホーム)。Android の intent-filter にも `post` を足した。テスト `test/rasq_post_link_test.dart` | 完了 |
+| D-936 | **他の人の SNS のフォロー / フォロワーが見られない**(ユーザー指摘 2026-12-16): 一覧は見ている側のサーバーが知っている分しか返らない(連合の制約)。別のサーバーの Mastodon / Misskey の人なら、一覧の上に「このサーバーが知っている分だけ」の断りと「<その人のサーバー>で見る」ボタン(`remoteFollowsPage` → `https://<home>/@name/followers|following`)。相手のサーバーから全部取り寄せるのはしていない(緩和) | 完了 |
+| D-937 | **RASQ の投稿の作者のアイコンを長押ししてもプレビューが出ない**(ユーザー指摘 2026-12-16): RASQ のタイル(`rasq_post_tile.dart`)に長押しがつないでなかった。`showAccountPreview`(列は `fowColumnOf`)をつないだ | 完了 |
+| D-938 | **リストを作る ＋ の FOW が違うカラムに出る**(ユーザー指摘 2026-12-16): 広い画面では ＋ は右のカラム(PaneScope)にあるのに、列を画面の State の context で決めていた(左 = 0)。＋ の context(`_fabKey`)で決める | 完了 |
+| D-939 | **RASQ の過去の投稿のアーカイブ**(ユーザー指定 2026-12-16、両方・既定は書き出し): 自分のページの「…」→「過去の投稿のアーカイブ」(`/settings/rasq-archive`)。いちばん上が「書き出して保存」(自分の投稿ぜんぶ・返信・アーカイブ済みも → zip: posts.json・posts.html・images/、端末の共有)。下に「古い投稿を非表示にして取っておく…」(30 / 90 / 365 日より前)とアーカイブした投稿の一覧。1 件ずつは投稿の「…」→「アーカイブ」/「アーカイブから戻す」。Central S-162(!124)。テスト `test/fixes_archive_2026_12_16_test.dart` | 完了 |
+| D-940 | **パスワードを初めて付けるときもメールのコード**(ORGATE O-032 = !38 に合わせる、Codex Security 2026-12-16): 確認済みのメールがあるアカウントは、パスワード未設定でも「メールのコードで」ボタンとコードの欄を出す(`account_security_screen.dart`)。新規登録の流れ(メール未確認)は変わらない | 完了 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 

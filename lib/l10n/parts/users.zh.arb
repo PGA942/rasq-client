@@ -62,5 +62,7 @@
   "usersDefaultTabSet": "下次将打开“{tab}”",
   "usersTabsSettings": "标签设置",
   "usersTabsCancel": "取消",
-  "usersTabsDone": "确定"
+  "usersTabsDone": "确定",
+  "usersFollowsRemoteNote": "此用户在 {host}。此列表只显示你的服务器已知的用户。",
+  "usersFollowsRemoteOpen": "在 {host} 查看全部"
 }

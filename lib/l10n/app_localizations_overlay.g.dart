@@ -3743,6 +3743,21 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePageTileNoDestination': [],
     'profilePageVerifiedSemantics': [],
     'profilePageViewingVerified': ['method'],
+    'profilePostArchiveBefore': [],
+    'profilePostArchiveBeforeDays': ['days'],
+    'profilePostArchiveBeforeMessage': [],
+    'profilePostArchiveConfirm': [],
+    'profilePostArchiveDone': ['count'],
+    'profilePostArchiveEmpty': [],
+    'profilePostArchiveExport': [],
+    'profilePostArchiveExportFailed': ['error'],
+    'profilePostArchiveExportHint': [],
+    'profilePostArchiveExporting': [],
+    'profilePostArchiveHideHint': [],
+    'profilePostArchiveListTitle': [],
+    'profilePostArchiveMenu': [],
+    'profilePostArchiveMore': [],
+    'profilePostArchiveTitle': [],
     'profilePostCancel': [],
     'profilePostClose': [],
     'profilePostCwHide': [],
@@ -3766,12 +3781,14 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'profilePostLoginToReply': [],
     'profilePostLoginToUse': [],
     'profilePostMenu': [],
+    'profilePostMenuArchive': [],
     'profilePostMenuCopyLink': [],
     'profilePostMenuDelete': [],
     'profilePostMenuEditActions': [],
     'profilePostMenuOpenBrowser': [],
     'profilePostMenuPin': [],
     'profilePostMenuReactions': [],
+    'profilePostMenuUnarchive': [],
     'profilePostMenuUnpin': [],
     'profilePostNoPacksMessage': [],
     'profilePostNoPacksStore': [],
@@ -6592,6 +6609,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'usersFollowRequestsTitle': [],
     'usersFollowersEmpty': [],
     'usersFollowingEmpty': [],
+    'usersFollowsRemoteNote': ['host'],
+    'usersFollowsRemoteOpen': ['host'],
     'usersFollowsTabFollowers': [],
     'usersFollowsTabFollowing': [],
     'usersFollowsTitle': [],
@@ -18234,6 +18253,51 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String profilePageViewingVerified(String method) => RasqLangOverride.text(localeName, domain, 'profilePageViewingVerified', {'method': method}) ?? base.profilePageViewingVerified(method);
 
   @override
+  String get profilePostArchiveBefore => RasqLangOverride.text(localeName, domain, 'profilePostArchiveBefore') ?? base.profilePostArchiveBefore;
+
+  @override
+  String profilePostArchiveBeforeDays(int days) => RasqLangOverride.text(localeName, domain, 'profilePostArchiveBeforeDays', {'days': days}) ?? base.profilePostArchiveBeforeDays(days);
+
+  @override
+  String get profilePostArchiveBeforeMessage => RasqLangOverride.text(localeName, domain, 'profilePostArchiveBeforeMessage') ?? base.profilePostArchiveBeforeMessage;
+
+  @override
+  String get profilePostArchiveConfirm => RasqLangOverride.text(localeName, domain, 'profilePostArchiveConfirm') ?? base.profilePostArchiveConfirm;
+
+  @override
+  String profilePostArchiveDone(int count) => RasqLangOverride.text(localeName, domain, 'profilePostArchiveDone', {'count': count}) ?? base.profilePostArchiveDone(count);
+
+  @override
+  String get profilePostArchiveEmpty => RasqLangOverride.text(localeName, domain, 'profilePostArchiveEmpty') ?? base.profilePostArchiveEmpty;
+
+  @override
+  String get profilePostArchiveExport => RasqLangOverride.text(localeName, domain, 'profilePostArchiveExport') ?? base.profilePostArchiveExport;
+
+  @override
+  String profilePostArchiveExportFailed(String error) => RasqLangOverride.text(localeName, domain, 'profilePostArchiveExportFailed', {'error': error}) ?? base.profilePostArchiveExportFailed(error);
+
+  @override
+  String get profilePostArchiveExportHint => RasqLangOverride.text(localeName, domain, 'profilePostArchiveExportHint') ?? base.profilePostArchiveExportHint;
+
+  @override
+  String get profilePostArchiveExporting => RasqLangOverride.text(localeName, domain, 'profilePostArchiveExporting') ?? base.profilePostArchiveExporting;
+
+  @override
+  String get profilePostArchiveHideHint => RasqLangOverride.text(localeName, domain, 'profilePostArchiveHideHint') ?? base.profilePostArchiveHideHint;
+
+  @override
+  String get profilePostArchiveListTitle => RasqLangOverride.text(localeName, domain, 'profilePostArchiveListTitle') ?? base.profilePostArchiveListTitle;
+
+  @override
+  String get profilePostArchiveMenu => RasqLangOverride.text(localeName, domain, 'profilePostArchiveMenu') ?? base.profilePostArchiveMenu;
+
+  @override
+  String get profilePostArchiveMore => RasqLangOverride.text(localeName, domain, 'profilePostArchiveMore') ?? base.profilePostArchiveMore;
+
+  @override
+  String get profilePostArchiveTitle => RasqLangOverride.text(localeName, domain, 'profilePostArchiveTitle') ?? base.profilePostArchiveTitle;
+
+  @override
   String get profilePostCancel => RasqLangOverride.text(localeName, domain, 'profilePostCancel') ?? base.profilePostCancel;
 
   @override
@@ -18303,6 +18367,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get profilePostMenu => RasqLangOverride.text(localeName, domain, 'profilePostMenu') ?? base.profilePostMenu;
 
   @override
+  String get profilePostMenuArchive => RasqLangOverride.text(localeName, domain, 'profilePostMenuArchive') ?? base.profilePostMenuArchive;
+
+  @override
   String get profilePostMenuCopyLink => RasqLangOverride.text(localeName, domain, 'profilePostMenuCopyLink') ?? base.profilePostMenuCopyLink;
 
   @override
@@ -18319,6 +18386,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get profilePostMenuReactions => RasqLangOverride.text(localeName, domain, 'profilePostMenuReactions') ?? base.profilePostMenuReactions;
+
+  @override
+  String get profilePostMenuUnarchive => RasqLangOverride.text(localeName, domain, 'profilePostMenuUnarchive') ?? base.profilePostMenuUnarchive;
 
   @override
   String get profilePostMenuUnpin => RasqLangOverride.text(localeName, domain, 'profilePostMenuUnpin') ?? base.profilePostMenuUnpin;
@@ -26779,6 +26849,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get usersFollowingEmpty => RasqLangOverride.text(localeName, domain, 'usersFollowingEmpty') ?? base.usersFollowingEmpty;
+
+  @override
+  String usersFollowsRemoteNote(String host) => RasqLangOverride.text(localeName, domain, 'usersFollowsRemoteNote', {'host': host}) ?? base.usersFollowsRemoteNote(host);
+
+  @override
+  String usersFollowsRemoteOpen(String host) => RasqLangOverride.text(localeName, domain, 'usersFollowsRemoteOpen', {'host': host}) ?? base.usersFollowsRemoteOpen(host);
 
   @override
   String get usersFollowsTabFollowers => RasqLangOverride.text(localeName, domain, 'usersFollowsTabFollowers') ?? base.usersFollowsTabFollowers;

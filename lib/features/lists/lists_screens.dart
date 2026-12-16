@@ -301,7 +301,9 @@ class _ListsScreenState extends ConsumerState<ListsScreen> {
       id: 'lists.create.target',
       title: context.l10n.listsCreateTitle,
       anchor: anchor,
-      column: fowColumnOf(context),
+      // カラム = ＋ のある所 (D-938): 広い画面では ＋ は右のカラム([RasqPagePanes] の右 = PaneScope)にあるので、画面(この State)の
+      // context ではなく ＋ の context で決める(前は左のカラムに出ていた)。
+      column: fowColumnOf(_fabKey.currentContext ?? context),
       // ボタンにつながった形 (D-513)。右下の ＋ なので上に開く。
       preferredSide: TetherSide.above,
       anchorChild: const Icon(Icons.add),

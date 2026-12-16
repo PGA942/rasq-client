@@ -14121,6 +14121,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePostErrorVoted => 'You\'ve already voted';
 
   @override
+  String get profilePostArchiveTitle => 'Archive past posts';
+
+  @override
+  String get profilePostArchiveMenu => 'Archive past posts';
+
+  @override
+  String get profilePostArchiveExport => 'Export and save';
+
+  @override
+  String get profilePostArchiveExporting => 'Exporting…';
+
+  @override
+  String get profilePostArchiveExportHint =>
+      'Bundles all your RASQ posts (including replies and archived ones) with their images into one zip. Open posts.html in a browser to read them.';
+
+  @override
+  String profilePostArchiveExportFailed(String error) {
+    return 'Couldn\'t export: $error';
+  }
+
+  @override
+  String get profilePostArchiveBefore => 'Hide and keep older posts…';
+
+  @override
+  String get profilePostArchiveHideHint =>
+      'Archived posts are visible only to you (not deleted, and you can restore them any time). You can also archive one at a time from a post\'s \"…\" menu.';
+
+  @override
+  String profilePostArchiveBeforeDays(int days) {
+    return 'Archive posts older than $days days';
+  }
+
+  @override
+  String get profilePostArchiveBeforeMessage =>
+      'Others will no longer see them (replies included). Nothing is deleted; you can restore them here any time.';
+
+  @override
+  String get profilePostArchiveConfirm => 'Archive';
+
+  @override
+  String profilePostArchiveDone(int count) {
+    return 'Archived $count posts';
+  }
+
+  @override
+  String get profilePostArchiveListTitle => 'Archived posts';
+
+  @override
+  String get profilePostArchiveEmpty => 'No archived posts';
+
+  @override
+  String get profilePostArchiveMore => 'Load more';
+
+  @override
+  String get profilePostMenuArchive => 'Archive (only you can see it)';
+
+  @override
+  String get profilePostMenuUnarchive => 'Restore from archive';
+
+  @override
   String get quickPickEmojiTitle => 'Quick emoji';
 
   @override
@@ -24945,6 +25005,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usersTabsDone => 'Done';
+
+  @override
+  String usersFollowsRemoteNote(String host) {
+    return 'This person is on $host. This list only shows who your server knows about.';
+  }
+
+  @override
+  String usersFollowsRemoteOpen(String host) {
+    return 'See all on $host';
+  }
 
   @override
   String get vcSectionInvited => 'Invited';

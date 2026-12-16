@@ -64,6 +64,7 @@ import '../features/profile/rasq_post_screen.dart';
 import '../features/profile/rasq_reactions_screen.dart';
 import '../features/profile/rasq_ownership_screens.dart';
 import '../features/profile/rasq_profile_edit_screen.dart';
+import '../features/profile/rasq_post_archive.dart';
 import '../features/clips/clip_timeline_screen.dart';
 import '../features/collections/rasq_collection_screen.dart';
 import '../features/onboarding/onboarding_previews.dart' show OnboardingShowcaseScreen;
@@ -612,6 +613,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'search-cdn', builder: (_, _) => const SearchCdnScreen()),
                 GoRoute(path: 'rasq-key/:key', builder: (_, s) => RasqKeyScreen(accountKey: s.pathParameters['key']!)),
                 GoRoute(path: 'rasq-profile', builder: (_, _) => const RasqProfileEditScreen()),
+                // 過去の投稿のアーカイブ (D-939): 書き出し(既定)と、自分だけに見える取っておき。
+                GoRoute(path: 'rasq-archive', builder: (_, _) => const RasqPostArchiveScreen()),
                 GoRoute(path: 'rasq-verify/:key', builder: (_, s) => RasqSnsVerifyScreen(accountKey: s.pathParameters['key']!)),
                 GoRoute(path: 'rasq-keybase', builder: (_, _) => const RasqKeybaseScreen()),
                 GoRoute(path: 'security', builder: (_, _) => const AccountSecurityScreen()),
