@@ -6633,6 +6633,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'RASQ accounts are added as they are; the list picks up their RASQ posts. They get a notification, and their settings may not allow it.';
 
   @override
+  String listsKindSnsList(String sns) {
+    return '$sns list';
+  }
+
+  @override
   String get loginBack => 'Back';
 
   @override
@@ -25161,6 +25166,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String usersFollowsRemoteOpen(String host) {
     return 'See all on $host';
+  }
+
+  @override
+  String usersKnownFollowersOne(String a) {
+    return 'Followed by $a';
+  }
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) {
+    return 'Followed by $a and $b';
+  }
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) {
+    return 'Followed by $a, $b and $n+ others you follow';
   }
 
   @override

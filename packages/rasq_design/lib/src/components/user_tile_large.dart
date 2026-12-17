@@ -63,6 +63,7 @@ class RasqUserTileLarge extends StatelessWidget {
     this.textSpans,
     this.onMentionTap,
     this.avatarRounded = false,
+    this.belowCounts,
   });
 
   final UserProfile profile;
@@ -90,6 +91,9 @@ class RasqUserTileLarge extends StatelessWidget {
 
   /// Rich bio (RSL spans rendered by the host); falls back to plain description.
   final Widget? bio;
+
+  /// フォロー中 / フォロワーの行の下に出すもの(「〇〇さんにフォローされています」、D-950)。
+  final Widget? belowCounts;
 
   /// 名前の絵文字を描いた名前 (D-560)。null なら名前の文字のまま。
   final List<RasqSpan>? nameSpans;
@@ -248,6 +252,7 @@ class RasqUserTileLarge extends StatelessWidget {
             if (profile.postsCount != null) Text(context.designL10n.designProfileNotes('${profile.postsCount}'), style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
           ]),
           const SizedBox(height: RasqSpacing.sm),
+          ?belowCounts,
         ]),
       ),
     ]);

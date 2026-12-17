@@ -139,8 +139,11 @@ class HomeScreen extends ConsumerWidget {
               ),
         body: Stack(children: [
           Column(children: [
-          if (!collapsed) Container(
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant))),
+          // タブの行 (D-951、ユーザー指定 2026-12-17「TL タブの線の重複を無くす(下側を消す)」): 線はタブの区切り線(TabBar の
+          // divider)だけ。前は行の下にも枠線があり、歯車(48)のぶん 1px 下にもう 1 本見えていた。歯車はタブの高さに収める。
+          if (!collapsed) SizedBox(
+            key: const ValueKey('home.timeline.tabRow'),
+            height: RasqSizes.minTap + 2,
             child: Row(children: [
               Expanded(
                 child: RasqTabs(
@@ -169,7 +172,10 @@ class HomeScreen extends ConsumerWidget {
               // (SNSタイムライン + アルゴリズムのコンポーネント積み。
               // 自由形ノードキャンバスは一旦無効化)。
               if (!window && kinds.isNotEmpty) Builder(builder: (ctx) {
-                return RasqIconButton(
+                return DecoratedBox(
+                  // 歯車の下にもタブと同じ区切り線(タブの線とつながる 1 本)。
+                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Theme.of(ctx).colorScheme.outlineVariant))),
+                  child: RasqIconButton(
                   key: const ValueKey('home.timeline.settings'),
                   icon: Icons.settings,
                   size: 20,
@@ -183,7 +189,7 @@ class HomeScreen extends ConsumerWidget {
                       ctx.push(Routes.tlConfig('tl.${kind.id}'));
                     }
                   },
-                );
+                ));
               }),
             ]),
           ),

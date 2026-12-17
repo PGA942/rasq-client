@@ -6352,6 +6352,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'RASQ アカウントはそのまま入ります。リストはその人の RASQ の投稿を取り込みます。入れた人には通知が届き、その人の設定によっては入れられません。';
 
   @override
+  String listsKindSnsList(String sns) {
+    return '$sns リスト';
+  }
+
+  @override
   String get loginBack => '戻る';
 
   @override
@@ -24145,6 +24150,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String usersFollowsRemoteOpen(String host) {
     return '$host で全部を見る';
+  }
+
+  @override
+  String usersKnownFollowersOne(String a) {
+    return '$aさんにフォローされています';
+  }
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) {
+    return '$aさんと$bさんにフォローされています';
+  }
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) {
+    return '$aさんと$bさん、他$n人以上にフォローされています';
   }
 
   @override

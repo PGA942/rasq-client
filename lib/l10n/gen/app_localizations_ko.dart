@@ -6378,6 +6378,11 @@ class AppLocalizationsKo extends AppLocalizations {
       'RASQ 계정은 그대로 추가되며, 리스트에는 그 사람의 RASQ 게시물이 들어옵니다. 추가된 사람에게 알림이 가며, 그 사람의 설정에 따라 추가할 수 없을 수도 있습니다.';
 
   @override
+  String listsKindSnsList(String sns) {
+    return '$sns 리스트';
+  }
+
+  @override
   String get loginBack => '뒤로';
 
   @override
@@ -24225,6 +24230,21 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String usersFollowsRemoteOpen(String host) {
     return '$host 에서 모두 보기';
+  }
+
+  @override
+  String usersKnownFollowersOne(String a) {
+    return '$a님이 팔로우하고 있습니다';
+  }
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) {
+    return '$a님과 $b님이 팔로우하고 있습니다';
+  }
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) {
+    return '$a님, $b님 외 $n명 이상이 팔로우하고 있습니다';
   }
 
   @override

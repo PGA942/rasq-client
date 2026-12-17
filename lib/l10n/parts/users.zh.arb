@@ -64,5 +64,8 @@
   "usersTabsCancel": "取消",
   "usersTabsDone": "确定",
   "usersFollowsRemoteNote": "此用户在 {host}。此列表只显示你的服务器已知的用户。",
-  "usersFollowsRemoteOpen": "在 {host} 查看全部"
+  "usersFollowsRemoteOpen": "在 {host} 查看全部",
+  "usersKnownFollowersOne": "{a} 关注了此用户",
+  "usersKnownFollowersTwo": "{a} 和 {b} 关注了此用户",
+  "usersKnownFollowersMany": "{a}、{b} 等 {n} 人以上关注了此用户"
 }

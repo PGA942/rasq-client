@@ -10583,6 +10583,12 @@ abstract class AppLocalizations {
   /// **'RASQ アカウントはそのまま入ります。リストはその人の RASQ の投稿を取り込みます。入れた人には通知が届き、その人の設定によっては入れられません。'**
   String get listsPickerRasqDirectNotice;
 
+  /// SNS のリストのページの見出しの種類の札。{sns} = SNS の名前(Mastodon など)。RASQ リストの「RASQ リスト」と並べる
+  ///
+  /// In ja, this message translates to:
+  /// **'{sns} リスト'**
+  String listsKindSnsList(String sns);
+
   /// ログインの画面の左上の戻るボタンのツールチップ
   ///
   /// In ja, this message translates to:
@@ -40239,6 +40245,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{host} で全部を見る'**
   String usersFollowsRemoteOpen(String host);
+
+  /// User page: followed by one person you follow. {a} is a display name.
+  ///
+  /// In ja, this message translates to:
+  /// **'{a}さんにフォローされています'**
+  String usersKnownFollowersOne(String a);
+
+  /// User page: followed by two people you follow.
+  ///
+  /// In ja, this message translates to:
+  /// **'{a}さんと{b}さんにフォローされています'**
+  String usersKnownFollowersTwo(String a, String b);
+
+  /// User page: followed by two named people and at least {n} more you follow.
+  ///
+  /// In ja, this message translates to:
+  /// **'{a}さんと{b}さん、他{n}人以上にフォローされています'**
+  String usersKnownFollowersMany(String a, String b, int n);
 
   /// VC ホームの節の見出し / 検索の節のチップ(招待されているルーム)
   ///

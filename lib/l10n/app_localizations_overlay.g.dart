@@ -1710,6 +1710,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'listsImportSearchPlain': [],
     'listsImportTitle': [],
     'listsImportToTimeline': [],
+    'listsKindSnsList': ['sns'],
     'listsMemberCandidateSubtitle': ['handle', 'instance'],
     'listsMemberCount': ['count'],
     'listsMemberNotPublished': ['name'],
@@ -6662,6 +6663,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'usersFollowsTabFollowing': [],
     'usersFollowsTitle': [],
     'usersImageViewerBack': [],
+    'usersKnownFollowersMany': ['a', 'b', 'n'],
+    'usersKnownFollowersOne': ['a'],
+    'usersKnownFollowersTwo': ['a', 'b'],
     'usersMenuAddToAntenna': [],
     'usersMenuAddToList': [],
     'usersMenuAddToRasqList': [],
@@ -12199,6 +12203,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get listsImportToTimeline => RasqLangOverride.text(localeName, domain, 'listsImportToTimeline') ?? base.listsImportToTimeline;
+
+  @override
+  String listsKindSnsList(String sns) => RasqLangOverride.text(localeName, domain, 'listsKindSnsList', {'sns': sns}) ?? base.listsKindSnsList(sns);
 
   @override
   String listsMemberCandidateSubtitle(String handle, String instance) => RasqLangOverride.text(localeName, domain, 'listsMemberCandidateSubtitle', {'handle': handle, 'instance': instance}) ?? base.listsMemberCandidateSubtitle(handle, instance);
@@ -27055,6 +27062,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get usersImageViewerBack => RasqLangOverride.text(localeName, domain, 'usersImageViewerBack') ?? base.usersImageViewerBack;
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) => RasqLangOverride.text(localeName, domain, 'usersKnownFollowersMany', {'a': a, 'b': b, 'n': n}) ?? base.usersKnownFollowersMany(a, b, n);
+
+  @override
+  String usersKnownFollowersOne(String a) => RasqLangOverride.text(localeName, domain, 'usersKnownFollowersOne', {'a': a}) ?? base.usersKnownFollowersOne(a);
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) => RasqLangOverride.text(localeName, domain, 'usersKnownFollowersTwo', {'a': a, 'b': b}) ?? base.usersKnownFollowersTwo(a, b);
 
   @override
   String get usersMenuAddToAntenna => RasqLangOverride.text(localeName, domain, 'usersMenuAddToAntenna') ?? base.usersMenuAddToAntenna;

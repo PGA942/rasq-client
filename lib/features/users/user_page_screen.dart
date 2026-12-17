@@ -1,3 +1,4 @@
+import 'known_followers.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -352,6 +353,8 @@ class _UserPageScreenState extends ConsumerState<UserPageScreen> {
                 textSpans: (t) => InlineSpans.parseSimple(t, emojis: _emojisOf(p.summary)),
                 // 項目の @ハンドル (D-560): その人のページへ。ホストが無ければ、このプロフィールの人のサーバーの人。
                 onMentionTap: (handle, host) => openMention(context, ref, handle: handle, host: host ?? p.summary.account.instance, account: acct),
+                // 「〇〇さんと〇〇さん、他 N 人以上にフォローされています」(D-950)。自分と制限中は出さない。
+                belowCounts: isSelf || restricted || viewer == null ? null : KnownFollowersLine(userId: p.summary.id, account: acct, onTap: () => context.pushFollows(p.summary, followers: true, account: acct)),
               ),
               // この人の RASQ アカウントと、ほかにつないでいるアカウント (D-312)。制限中 / 凍結中は出さない。
               if (!restricted && !p.isSuspended) RasqLinksOnSnsProfile(profile: p),

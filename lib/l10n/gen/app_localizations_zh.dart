@@ -6304,6 +6304,11 @@ class AppLocalizationsZh extends AppLocalizations {
       'RASQ 账号会直接加入，列表会收录其 RASQ 帖子。对方会收到通知，并可能因其设置而无法加入。';
 
   @override
+  String listsKindSnsList(String sns) {
+    return '$sns 列表';
+  }
+
+  @override
   String get loginBack => '返回';
 
   @override
@@ -23872,6 +23877,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String usersKnownFollowersOne(String a) {
+    return '$a 关注了此用户';
+  }
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) {
+    return '$a 和 $b 关注了此用户';
+  }
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) {
+    return '$a、$b 等 $n 人以上关注了此用户';
+  }
+
+  @override
   String get vcSectionInvited => '邀请';
 
   @override
@@ -30793,6 +30813,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get listsPickerRasqDirectNotice =>
       'RASQ 帳號會直接加入，列表會收錄其 RASQ 貼文。對方會收到通知，並可能因其設定而無法加入。';
+
+  @override
+  String listsKindSnsList(String sns) {
+    return '$sns 列表';
+  }
 
   @override
   String get loginBack => '返回';
@@ -47834,6 +47859,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String usersFollowsRemoteOpen(String host) {
     return '在 $host 查看全部';
+  }
+
+  @override
+  String usersKnownFollowersOne(String a) {
+    return '$a 追蹤了此使用者';
+  }
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) {
+    return '$a 和 $b 追蹤了此使用者';
+  }
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) {
+    return '$a、$b 等 $n 人以上追蹤了此使用者';
   }
 
   @override

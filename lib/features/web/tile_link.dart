@@ -268,7 +268,6 @@ class TileLink {
     if (!origin.mounted || !anchorContext.mounted) return;
     final container = ProviderScope.containerOf(origin, listen: false);
     final l = origin.l10n;
-    final box = anchorContext.findRenderObject() as RenderBox;
     final picked = await container
         .read(overlayManagerProvider)
         .showFow<TileLinkOpen>(
@@ -280,8 +279,10 @@ class TileLink {
             title: l.profilePageLinkDestination,
             cancelText: MaterialLocalizations.of(origin).closeButtonTooltip,
             columnIndex: fowColumnOf(origin),
-            anchor: anchorRect ?? box.localToGlobal(Offset.zero) & box.size,
+            // フッターの上から出す・幅は狭く (D-955)。押した所にはつなげない。
             initialHeightFactor: 0.44,
+            dockAboveFooter: true,
+            maxWidth: contentMenuMaxWidth,
           ),
           builder: (context, handle) => ContentMenu(
             target: target ?? (url == null ? null : RasqLinkTarget(url!)),

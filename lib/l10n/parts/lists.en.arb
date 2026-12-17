@@ -95,5 +95,6 @@
   "listsPickerRasqNoticeDetail": "From snsAccounts on the Central public page ({path}), picks the same SNS as this session (same server preferred, verified preferred) and adds the id looked up with userByHandle.",
   "listsPickerSelectedCount": "{count, plural, =1{1 person selected} other{{count} people selected}}",
   "listsPickerRasqBadgeSemantics": "RASQ user",
-  "listsPickerRasqDirectNotice": "RASQ accounts are added as they are; the list picks up their RASQ posts. They get a notification, and their settings may not allow it."
+  "listsPickerRasqDirectNotice": "RASQ accounts are added as they are; the list picks up their RASQ posts. They get a notification, and their settings may not allow it.",
+  "listsKindSnsList": "{sns} list"
 }

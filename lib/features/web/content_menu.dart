@@ -26,6 +26,10 @@ import 'tile_link.dart';
 /// リンクのタイル(プロフィール・OGP のカード、D-788〜D-790)も同じメニュー([TileLink.choose])。
 const contentMenuFowId = 'tileLink.destinations';
 
+/// メニューの FOW の最大幅 (D-955、ユーザー指定 2026-12-17「リンク FOW をフッターから出現する & 幅を小さくする」)。
+/// 押した所につながった形をやめ、フッターの上から出す(広い画面ではこの幅で真ん中)。
+const contentMenuMaxWidth = 400.0;
+
 /// 共有の口(テストで差し替える)。
 final contentShareProvider = Provider<Future<void> Function(String text)>((ref) => (text) async {
       await SharePlus.instance.share(ShareParams(text: text));
@@ -76,8 +80,9 @@ Future<void> showContentMenu(BuildContext context, RasqContentTarget target, Rec
           },
           cancelText: MaterialLocalizations.of(context).closeButtonTooltip,
           columnIndex: fowColumnOf(context),
-          anchor: anchor,
           initialHeightFactor: 0.44,
+          dockAboveFooter: true,
+          maxWidth: contentMenuMaxWidth,
         ),
         builder: (_, handle) => ContentMenu(target: target, container: container, onDone: handle.close),
       );

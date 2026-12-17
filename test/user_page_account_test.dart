@@ -185,7 +185,8 @@ void main() {
     await tester.tap(find.text('フォロワー'));
     await tester.pumpAndSettle();
     expect(find.byType(FollowsScreen), findsOneWidget);
-    expect(b.followerRequests, ['b-bob']);
+    // ページの「〇〇さん…にフォローされています」(D-950)もボブのフォロワーを同じアカウント(b.test)で引く。
+    expect(b.followerRequests.toSet(), {'b-bob'});
     expect(a.followerRequests, isEmpty);
 
     // 一覧(b.test の人たち)の行: デイブのページも b.test で。
