@@ -183,6 +183,35 @@ void main() {
     expect(tester.getTopLeft(bar) - from, const Offset(60, 44));
   });
 
+  testWidgets('D-962: RAi で置く・値を変える・消す・音声の自動配置', (tester) async {
+    const a = PlusEditObject(id: 'a1', kind: PlusEditKind.audio, layer: 0, start: Duration.zero, length: Duration(seconds: 4), path: '/tmp/a1.m4a', name: 'a1.m4a', sourceLength: Duration(seconds: 4));
+    await pump(tester, const PlusEditProject(canvas: Size(1280, 720), objects: [a]), []);
+    final container = ProviderScope.containerOf(tester.element(find.byType(PlusEditScreen)));
+    final runner = container.read(Provider(RaiFunctionRunner.new));
+    final objects = find.byWidgetPredicate((w) => w.key is ValueKey<String> && RegExp(r'^exedit\.object\.[^.]+$').hasMatch((w.key! as ValueKey<String>).value));
+    for (final name in ['exedit.add', 'exedit.delete', 'exedit.set', 'exedit.audioLayout']) {
+      expect(raiIsMutating(name), isTrue, reason: name);
+    }
+    final added = await runner.run(const RaiFunctionCall(name: 'exedit.add', args: {'kind': 'shape', 'shape': 'star', 'at_ms': '1000'}));
+    expect(added.ok, isTrue);
+    final id = RegExp(r'id=(\S+)').firstMatch(added.text)!.group(1)!;
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('exedit.object.$id')), findsOneWidget);
+    expect((await runner.run(RaiFunctionCall(name: 'exedit.set', args: {'id': id, 'key': 'param.sides', 'value': '7'}))).ok, isTrue);
+    expect((await runner.run(RaiFunctionCall(name: 'exedit.set', args: {'id': id, 'key': 'path', 'value': '1'}))).ok, isFalse);
+    final got = await runner.run(const RaiFunctionCall(name: 'exedit.get'));
+    expect(got.text, contains('shape=star'));
+    expect((await runner.run(RaiFunctionCall(name: 'exedit.delete', args: {'id': id}))).ok, isTrue);
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('exedit.object.$id')), findsNothing);
+    expect(objects, findsOneWidget);
+    expect((await runner.run(const RaiFunctionCall(name: 'exedit.audioLayout'))).ok, isTrue);
+    await tester.pumpAndSettle();
+    expect(objects, findsNWidgets(4), reason: '音声 + アイコン・波形・シークバー');
+    expect((await runner.run(const RaiFunctionCall(name: 'exedit.audioLayout'))).ok, isFalse, reason: '2 回目は何もしない');
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('選ぶと帯から効果の FOW、音声を分離すると音声のオブジェクトができて閉じる', (tester) async {
     await pump(tester, const PlusEditProject(canvas: Size(1280, 720), objects: [v1]), []);
     await tester.tap(find.byKey(const ValueKey('exedit.object.v1')));

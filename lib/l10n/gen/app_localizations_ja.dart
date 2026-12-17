@@ -12097,6 +12097,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plusEditAudioObject => '音声オブジェクト';
 
   @override
+  String get plusEditAudioAutoLayout => '音声の自動配置';
+
+  @override
+  String get plusEditAudioAutoLayoutAlready => '音声のオブジェクトはもう置いてあります';
+
+  @override
   String get pollMediaAddTooltip => 'この選択肢にメディアを付ける';
 
   @override
@@ -22099,6 +22105,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storeTileStyleColor => 'カラー';
+
+  @override
+  String storeSourcesSummary(Object count, Object hosts) {
+    return '公式ストア + $count 件($hosts)';
+  }
+
+  @override
+  String storeSourcesHint(Object max) {
+    return '公式ストアに足すストアの URL を 1 行に 1 つ($max 件まで)。RASQ のストアと同じ口(/api/v1/…)を持つサーバー(pluginstore-osp など)。同じ ID のプラグインは公式が先です。空にすると公式ストアだけに戻ります。';
+  }
 
   @override
   String get storeCatalogMisskeyName => 'Misskey コネクタ';

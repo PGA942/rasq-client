@@ -292,5 +292,9 @@
   "plusEditTypedRange": "手で打つと ±{limit} まで",
   "@plusEditTypedRange": {"description": "値の FOW: 角度などは手で打てばスライダーの範囲を超えられる", "placeholders": {"limit": {"type": "String"}}},
   "plusEditAudioObject": "音声オブジェクト",
-  "@plusEditAudioObject": {"description": "PlusEdit: add an audio-reactive object (waveform / icon / seek bar)"}
+  "@plusEditAudioObject": {"description": "PlusEdit: add an audio-reactive object (waveform / icon / seek bar)"},
+  "plusEditAudioAutoLayout": "音声の自動配置",
+  "@plusEditAudioAutoLayout": {"description": "PlusEdit のツール: 音声のアイコン・波形・シークバーをまとめて置く (D-961)"},
+  "plusEditAudioAutoLayoutAlready": "音声のオブジェクトはもう置いてあります",
+  "@plusEditAudioAutoLayoutAlready": {"description": "自動配置で何もしなかったとき(音声のオブジェクトがもうある / 音声が無い)"}
 }

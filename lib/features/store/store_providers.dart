@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import '../settings/settings_dsl.dart';
 import '../trend/example_match.dart' show pluginExamplePieces;
 import 'http_store_client.dart';
+import 'multi_store_client.dart';
 import 'plugin_scope.dart';
 import '../plugins/slot_plugins.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
@@ -30,13 +31,20 @@ import 'store_models.dart';
 /// ポイント / 購入だけは ORGATE-Server の口 ([orgateClientProvider]、トークンの取り直しつき。D-401)。
 /// テストは override して差し替える。
 final storeClientProvider = Provider<StoreClient>((ref) {
-  // 公式でないストア (D-934、サイドロード): 設定した起点の `/api/v1/…`(Central と同じ口)。RASQ アカウントのトークンは送らない、
-  // ポイント / 購入は無し。入れたものは審査を通っていない扱い([unreviewedStorePluginIds] → 制限モード)。
-  if (ref.watch(storeSourceProvider) case final custom?) {
-    final c = OrgateClient(baseUrl: custom);
+  // 公式でないストア (D-934、サイドロード): 設定した起点の `/api/v1/…`(Central と同じ口。pluginstore-osp もこの口)。
+  // RASQ アカウントのトークンは送らない、ポイント / 購入は無し。入れたものは審査を通っていない扱い([unreviewedStorePluginIds] → 制限モード)。
+  // D-963: いくつでも(8 つまで)、公式と同時に([MultiStoreClient]。前は 1 つで、公式と入れ替わっていた)。
+  final others = <Uri, StoreClient>{};
+  for (final origin in ref.watch(storeSourcesProvider)) {
+    final c = OrgateClient(baseUrl: origin);
     ref.onDispose(c.close);
-    return BundledFallbackStoreClient(HttpStoreClient(c), BundledStoreClient());
+    others[origin] = HttpStoreClient(c);
   }
+  final official = _officialStoreClient(ref);
+  return others.isEmpty ? official : MultiStoreClient(official, others);
+});
+
+StoreClient _officialStoreClient(Ref ref) {
   final client = ref.watch(centralClientProvider);
   final payments = ref.watch(orgateClientProvider);
   // RASQ アカウントを切り替えたら作り直す(D-316: ブックマークなどは、アカウントごと)。
@@ -44,7 +52,7 @@ final storeClientProvider = Provider<StoreClient>((ref) {
   // Central につないでいても、アプリに同梱しているサンプル(Central に掲載の無いもの)のページ / 配布物は同梱のカタログで答える (D-256)。
   // D-393: つないでいなければ、同梱の実物だけ(架空の掲載・数字・レビューは出さない)。
   return client == null ? BundledStoreClient() : BundledFallbackStoreClient(HttpStoreClient(client, payments: payments), BundledStoreClient());
-});
+}
 
 /// ストアの接続先の設定 (D-934、ユーザー指定 2026-12-14「インストール先の URL を変えられるように(サイドローディング対応)」)。
 const storeSourceArea = 'store.source';
@@ -58,11 +66,24 @@ Uri? storeSourceOrigin(String raw) {
   return Uri(scheme: u.scheme, host: u.host, port: u.hasPort ? u.port : null, path: path);
 }
 
-/// 公式でないストアの起点。null = 公式(Central)。
-final storeSourceProvider = Provider<Uri?>((ref) {
-  final v = ref.watch(settingsAreaProvider(storeSourceArea)).value?['url'];
-  return v is String ? storeSourceOrigin(v) : null;
-});
+/// 公式でないストアの数の上限 (D-963)。
+const storeSourcesMax = 8;
+
+/// 設定の値(`urls` の並び。前の版の `url` 1 つも読む)→ 公式でないストアの起点(重なりを除いて [storeSourcesMax] まで)。
+List<Uri> storeSourcesFrom(Map<String, Object?>? area) {
+  final raw = <Object?>[...?(area?['urls'] as List?), area?['url']];
+  final out = <Uri>[];
+  for (final v in raw) {
+    if (v is! String) continue;
+    final o = storeSourceOrigin(v);
+    if (o != null && !out.contains(o)) out.add(o);
+    if (out.length >= storeSourcesMax) break;
+  }
+  return out;
+}
+
+/// 公式でないストアの起点(公式と同時に使う、D-963)。空 = 公式だけ。
+final storeSourcesProvider = Provider<List<Uri>>((ref) => storeSourcesFrom(ref.watch(settingsAreaProvider(storeSourceArea)).value));
 
 /// 公式でないストアから入れたプラグインの id (D-934)。`store:` の登録元でも審査を通っていないので、
 /// [isReviewedSlotSource] が false を返す(= サイドロードと同じ段で、自分の署名が無ければ制限モード)。[InstalledPlugins] が持つ。
@@ -258,7 +279,7 @@ class InstalledPlugins extends Notifier<List<InstalledPlugin>> {
     final package = read.package;
     debugPrint('store: $pluginId ${m.version} — ${verified!.message}');
     // どのストアから入れたか (D-934): 公式でなければ、登録する前に審査なしの印を付ける(公式から入れ直したら外す)。
-    final fromCustom = ref.read(storeSourceProvider) != null;
+    final fromCustom = await storeSourceOfPlugin(ref.read(storeClientProvider), pluginId) != null;
     if (fromCustom != unreviewedStorePluginIds.contains(pluginId)) {
       fromCustom ? unreviewedStorePluginIds.add(pluginId) : unreviewedStorePluginIds.remove(pluginId);
       await ref.read(settingsAreaProvider('store.installed').notifier).set('unreviewed', unreviewedStorePluginIds.isEmpty ? null : (unreviewedStorePluginIds.toList()..sort()));
@@ -403,7 +424,7 @@ class InstalledPlugins extends Notifier<List<InstalledPlugin>> {
       }
     }
     // 公式でないストア (D-934): 公式の鍵のピン留めは見ない(そのストアの鍵の署名とハッシュだけ)。審査なしの扱いは登録のときに。
-    final custom = ref.read(storeSourceProvider) != null;
+    final custom = await storeSourceOfPlugin(ref.read(storeClientProvider), pluginId) != null;
     final verified = await verifyArtifact(bytes: bytes, artifact: bundle, storePublicKey: m.storePublicKey, pinnedKey: custom ? '' : pinnedStorePublicKey);
     if (!verified.ok) return (error: verified.message, verification: verified, bytes: null, package: null, scope: null);
     // 配布物が .rasqpkg(zstd 圧縮 tar、D-034)なら、署名を確かめた入れ物の**中身**を目次と突き合わせる。

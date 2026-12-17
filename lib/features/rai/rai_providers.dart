@@ -907,7 +907,7 @@ class RaiController extends Notifier<RaiState> {
   }
   bool get _plusEditAvailable {
     final gate = ref.read(childGateProvider);
-    const functions = ['exedit.get', 'exedit.seek', 'exedit.select', 'exedit.move', 'exedit.trim'];
+    const functions = ['exedit.get', 'exedit.seek', 'exedit.select', 'exedit.move', 'exedit.trim', 'exedit.add', 'exedit.delete', 'exedit.set', 'exedit.audioLayout'];
     return functions.every((name) => gate.raiBlockReason(name) == null) &&
         ref.read(plusEditRaiEditorsProvider).current != null;
   }

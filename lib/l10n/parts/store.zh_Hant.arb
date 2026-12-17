@@ -379,5 +379,7 @@
   "storeManageTileStyleTitle": "外掛卡片樣式",
   "storeTileStyleOutline": "僅外框",
   "storeTileStyleMono": "黑白",
-  "storeTileStyleColor": "彩色"
+  "storeTileStyleColor": "彩色",
+  "storeSourcesSummary": "官方商店 + {count} 個({hosts})",
+  "storeSourcesHint": "每行一個要與官方商店同時使用的商店 URL(最多 {max} 個)。需為與 RASQ 商店介面相同(/api/v1/…)的伺服器(如 pluginstore-osp)。相同 ID 的外掛以官方為先。留空則只用官方商店。"
 }

@@ -12600,6 +12600,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plusEditAudioObject => 'Audio object';
 
   @override
+  String get plusEditAudioAutoLayout => 'Auto-place audio';
+
+  @override
+  String get plusEditAudioAutoLayoutAlready =>
+      'Audio objects are already placed';
+
+  @override
   String get pollMediaAddTooltip => 'Attach media to this choice';
 
   @override
@@ -23032,6 +23039,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeTileStyleColor => 'Color';
+
+  @override
+  String storeSourcesSummary(Object count, Object hosts) {
+    return 'Official store + $count more ($hosts)';
+  }
+
+  @override
+  String storeSourcesHint(Object max) {
+    return 'One store URL per line to use alongside the official store (up to $max). Any server with the same API as the RASQ store (/api/v1/…), such as pluginstore-osp. A plugin ID found in the official store always comes from there. Leave empty to use only the official store.';
+  }
 
   @override
   String get storeCatalogMisskeyName => 'Misskey connector';

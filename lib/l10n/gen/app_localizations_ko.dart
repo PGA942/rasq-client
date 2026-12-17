@@ -12140,6 +12140,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get plusEditAudioObject => '오디오 오브젝트';
 
   @override
+  String get plusEditAudioAutoLayout => '음성 자동 배치';
+
+  @override
+  String get plusEditAudioAutoLayoutAlready => '음성 오브젝트가 이미 배치되어 있습니다';
+
+  @override
   String get pollMediaAddTooltip => '이 선택지에 미디어 첨부';
 
   @override
@@ -22170,6 +22176,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storeTileStyleColor => '컬러';
+
+  @override
+  String storeSourcesSummary(Object count, Object hosts) {
+    return '공식 스토어 + $count개($hosts)';
+  }
+
+  @override
+  String storeSourcesHint(Object max) {
+    return '공식 스토어에 더할 스토어 URL을 한 줄에 하나씩($max개까지). RASQ 스토어와 같은 API(/api/v1/…)를 가진 서버(pluginstore-osp 등). 같은 ID의 플러그인은 공식이 우선입니다. 비우면 공식 스토어만 사용합니다.';
+  }
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 커넥터';

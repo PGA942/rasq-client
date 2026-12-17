@@ -3135,6 +3135,8 @@
     }
   },
   "plusEditAudioObject": "音訊物件",
+  "plusEditAudioAutoLayout": "自動放置音訊",
+  "plusEditAudioAutoLayoutAlready": "音訊物件已放置",
   "pollMediaAddTooltip": "為此選項附加媒體",
   "pollMediaPickImage": "圖片",
   "pollMediaPickVideo": "影片",
@@ -5875,6 +5877,8 @@
   "storeTileStyleOutline": "僅外框",
   "storeTileStyleMono": "黑白",
   "storeTileStyleColor": "彩色",
+  "storeSourcesSummary": "官方商店 + {count} 個({hosts})",
+  "storeSourcesHint": "每行一個要與官方商店同時使用的商店 URL(最多 {max} 個)。需為與 RASQ 商店介面相同(/api/v1/…)的伺服器(如 pluginstore-osp)。相同 ID 的外掛以官方為先。留空則只用官方商店。",
   "storeCatalogMisskeyName": "Misskey 連接器",
   "storeCatalogMisskeySummary": "將 Misskey 接入 RASQ 的 SNS 外掛（wasm 範例）。涵蓋取得時間軸、發文、回應、表情符號和貼文加工。",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample 中以 Rust 撰寫的 wasm 外掛。實作了 sns.login / sns.timeline / post.transform / tl.sort 等契約（PROTOCOL.md），並以 RRL 卡片繪製時間軸。沒有節點定義的貼文加工會在傳給取得節點之前套用。",

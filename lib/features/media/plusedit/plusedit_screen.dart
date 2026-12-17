@@ -33,7 +33,7 @@ import '../../rai/rai_providers.dart' show RaiMode;
 import '../../rai/rai_widgets.dart' show RaiHeaderIcon;
 import '../foreground_retry.dart';
 import '../../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorLayerExport, videoEditTempFile;
-import 'plusedit_audio.dart' show PlusEditAudioMeters, plusEditAudioShapeIds, plusEditIsAudioShape;
+import 'plusedit_audio.dart' show PlusEditAudioMeters, plusEditAudioShapeIds, plusEditAutoAudioLayout, plusEditIsAudioShape;
 import 'plusedit_effects.dart';
 import 'plusedit_export.dart';
 import 'plusedit_model.dart';
@@ -303,6 +303,8 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
           seek: (at) => setState(() => _at = at),
           select: (id) => setState(() => _selected = id),
           update: _set,
+          newId: _newId,
+          audioObjectName: context.l10n.plusEditAudioObject,
         );
       });
     }
@@ -462,7 +464,8 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
       // 音声から来たとき (D-944、全画面メディア編集の音声にも「PlusEdit で編集」): 絵が無いので、音声のオブジェクトにして
       // 画面は 16:9 の既定の大きさ(音声書き出しのオブジェクトや図形を上に置ける)。
       final audioSource = plusEditIsAudioSource(widget.name, size);
-      setState(() => _p = PlusEditProject(
+      final audioObjectName = context.l10n.plusEditAudioObject;
+      final opened = PlusEditProject(
             canvas: audioSource ? const Size(1280, 720) : size ?? const Size(1280, 720),
             objects: [
               PlusEditObject(id: _newId(), kind: audioSource ? PlusEditKind.audio : PlusEditKind.video, layer: 0, start: Duration.zero, length: duration, path: path, name: widget.name, sourceLength: duration),
@@ -471,7 +474,9 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
               if (widget.importOverlay case final ov?)
                 PlusEditObject(id: _newId(), kind: PlusEditKind.image, layer: 1 + (ref == null ? 0 : imports.length), start: Duration.zero, length: duration, path: ov.dir, name: l10nOverlay, sequenceFps: ov.fps, sourceLength: duration),
             ],
-          ));
+          );
+      // 音声から開いたら、音声のアイコン・波形・シークバーを置いておく (D-961)。
+      setState(() => _p = audioSource ? plusEditAutoAudioLayout(opened, newId: _newId, name: audioObjectName) : opened);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
@@ -745,6 +750,18 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
     ));
   }
 
+  /// 音声のオブジェクトの自動配置 (D-961)。
+  void _autoAudioLayout() {
+    final p = _p;
+    if (p == null) return;
+    final next = plusEditAutoAudioLayout(p, newId: _newId, name: context.l10n.plusEditAudioObject);
+    if (identical(next, p)) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.plusEditAudioAutoLayoutAlready)));
+      return;
+    }
+    _set(next);
+  }
+
   /// グループ (D-715): 下の 3 レイヤーに配下の効果をまとめてかける(効果は FOW で足す)。
   void _addGroup() => _addAt(PlusEditObject(id: _newId(), kind: PlusEditKind.group, layer: 0, start: _at, length: const Duration(seconds: 3), name: context.l10n.plusEditGroup, groupLayers: 3));
 
@@ -996,6 +1013,9 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
             _Tool('exedit.addFilter', Icons.tune, l.plusEditFilter, onTap: (_) => _addFilter()),
             _Tool('exedit.addShape', Icons.pie_chart_outline, l.plusEditShape, onTap: (_) => _addShape()),
             _Tool('exedit.addAudioShape', Icons.graphic_eq, l.plusEditAudioObject, onTap: (_) => _addAudioShape()),
+            // 音声のアイコン・波形・シークバーをまとめて置く (D-961)。もう置いてあれば何もしない。
+            if (p.objects.any((o) => o.kind == PlusEditKind.audio))
+              _Tool('exedit.autoAudio', Icons.auto_awesome_mosaic_outlined, l.plusEditAudioAutoLayout, onTap: (_) => _autoAudioLayout()),
             _Tool('exedit.addGroup', Icons.layers_outlined, l.plusEditGroup, onTap: (_) => _addGroup()),
           ],
         'scene' => [

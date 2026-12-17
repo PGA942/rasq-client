@@ -3135,6 +3135,8 @@
     }
   },
   "plusEditAudioObject": "오디오 오브젝트",
+  "plusEditAudioAutoLayout": "음성 자동 배치",
+  "plusEditAudioAutoLayoutAlready": "음성 오브젝트가 이미 배치되어 있습니다",
   "pollMediaAddTooltip": "이 선택지에 미디어 첨부",
   "pollMediaPickImage": "이미지",
   "pollMediaPickVideo": "동영상",
@@ -5875,6 +5877,8 @@
   "storeTileStyleOutline": "테두리만",
   "storeTileStyleMono": "흑백",
   "storeTileStyleColor": "컬러",
+  "storeSourcesSummary": "공식 스토어 + {count}개({hosts})",
+  "storeSourcesHint": "공식 스토어에 더할 스토어 URL을 한 줄에 하나씩({max}개까지). RASQ 스토어와 같은 API(/api/v1/…)를 가진 서버(pluginstore-osp 등). 같은 ID의 플러그인은 공식이 우선입니다. 비우면 공식 스토어만 사용합니다.",
   "storeCatalogMisskeyName": "Misskey 커넥터",
   "storeCatalogMisskeySummary": "Misskey를 RASQ에 연결하는 SNS 플러그인(wasm 샘플). 타임라인 가져오기, 게시, 리액션, 이모지, 게시물 가공까지 모두 지원합니다.",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample의 Rust로 만든 wasm 플러그인입니다. sns.login / sns.timeline / post.transform / tl.sort 등의 계약(PROTOCOL.md)을 구현하고 RRL 타일로 타임라인을 그립니다. 노드 정의가 없는 게시물 가공은 가져오기 노드에 넘기기 직전에 적용됩니다.",

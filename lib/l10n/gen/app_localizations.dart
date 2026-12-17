@@ -20348,6 +20348,18 @@ abstract class AppLocalizations {
   /// **'音声オブジェクト'**
   String get plusEditAudioObject;
 
+  /// PlusEdit のツール: 音声のアイコン・波形・シークバーをまとめて置く (D-961)
+  ///
+  /// In ja, this message translates to:
+  /// **'音声の自動配置'**
+  String get plusEditAudioAutoLayout;
+
+  /// 自動配置で何もしなかったとき(音声のオブジェクトがもうある / 音声が無い)
+  ///
+  /// In ja, this message translates to:
+  /// **'音声のオブジェクトはもう置いてあります'**
+  String get plusEditAudioAutoLayoutAlready;
+
   /// 投票の選択肢の横の「+」のツールチップ
   ///
   /// In ja, this message translates to:
@@ -36880,6 +36892,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'カラー'**
   String get storeTileStyleColor;
+
+  /// インストール元の行: 公式に足している公式でないストアの数とホスト (D-963)
+  ///
+  /// In ja, this message translates to:
+  /// **'公式ストア + {count} 件({hosts})'**
+  String storeSourcesSummary(Object count, Object hosts);
+
+  /// インストール元の FOW の説明 (D-963、複数)
+  ///
+  /// In ja, this message translates to:
+  /// **'公式ストアに足すストアの URL を 1 行に 1 つ({max} 件まで)。RASQ のストアと同じ口(/api/v1/…)を持つサーバー(pluginstore-osp など)。同じ ID のプラグインは公式が先です。空にすると公式ストアだけに戻ります。'**
+  String storeSourcesHint(Object max);
 
   /// No description provided for @storeCatalogMisskeyName.
   ///

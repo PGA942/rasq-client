@@ -3284,6 +3284,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'plusEditAddShape': [],
     'plusEditAddVideo': [],
     'plusEditAnimate': [],
+    'plusEditAudioAutoLayout': [],
+    'plusEditAudioAutoLayoutAlready': [],
     'plusEditAudioObject': [],
     'plusEditBackToEditor': [],
     'plusEditBlurOff': [],
@@ -6195,6 +6197,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeSourceTitle': [],
     'storeSourceUnreviewed': [],
     'storeSourceUseOfficial': [],
+    'storeSourcesHint': ['max'],
+    'storeSourcesSummary': ['count', 'hosts'],
     'storeStatusBeta': [],
     'storeStatusInReview': [],
     'storeStatusPublished': [],
@@ -16927,6 +16931,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get plusEditAnimate => RasqLangOverride.text(localeName, domain, 'plusEditAnimate') ?? base.plusEditAnimate;
 
   @override
+  String get plusEditAudioAutoLayout => RasqLangOverride.text(localeName, domain, 'plusEditAudioAutoLayout') ?? base.plusEditAudioAutoLayout;
+
+  @override
+  String get plusEditAudioAutoLayoutAlready => RasqLangOverride.text(localeName, domain, 'plusEditAudioAutoLayoutAlready') ?? base.plusEditAudioAutoLayoutAlready;
+
+  @override
   String get plusEditAudioObject => RasqLangOverride.text(localeName, domain, 'plusEditAudioObject') ?? base.plusEditAudioObject;
 
   @override
@@ -25658,6 +25668,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get storeSourceUseOfficial => RasqLangOverride.text(localeName, domain, 'storeSourceUseOfficial') ?? base.storeSourceUseOfficial;
+
+  @override
+  String storeSourcesHint(Object max) => RasqLangOverride.text(localeName, domain, 'storeSourcesHint', {'max': max}) ?? base.storeSourcesHint(max);
+
+  @override
+  String storeSourcesSummary(Object count, Object hosts) => RasqLangOverride.text(localeName, domain, 'storeSourcesSummary', {'count': count, 'hosts': hosts}) ?? base.storeSourcesSummary(count, hosts);
 
   @override
   String get storeStatusBeta => RasqLangOverride.text(localeName, domain, 'storeStatusBeta') ?? base.storeStatusBeta;

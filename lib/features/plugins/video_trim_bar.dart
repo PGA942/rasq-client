@@ -15,6 +15,10 @@ import '../../l10n/l10n.dart';
 /// - 帯の中ほどを横に動かすと、長さを保ったまま範囲ごと動く。帯を押すとその位置へ。
 ///
 /// つまみを離したときは pro_image_editor の帯と同じく `onTrimSpanEnd` を呼ぶ(画面はそこで頭へ戻す)。
+///
+/// D-960 (2026-12-17 ユーザー指定「動画プレビュー内の再生ボタンをなくして少し小さく・範囲の判定より下に
+/// 再生位置を動かす丸いハンドル」): 帯は動画の上に重ねず、下段バーの上に置く(画面側)。帯の下に
+/// **再生位置の丸いハンドル**の段を足した(範囲を動かす当たりとは別の段。左右に動かすとその位置へ)。
 class RasqVideoTrimBar extends StatefulWidget {
   const RasqVideoTrimBar({super.key, required this.controller, this.minTrim = const Duration(seconds: 1), this.onSeek});
 
@@ -40,6 +44,11 @@ const rasqTrimEndKey = ValueKey('media.pro.trim.end');
 const rasqTrimPlayKey = ValueKey('media.pro.trim.play');
 const rasqTrimMuteKey = ValueKey('media.pro.trim.mute');
 const rasqTrimBarKey = ValueKey('media.pro.trim.bar');
+const rasqTrimSeekKey = ValueKey('media.pro.trim.seek');
+
+/// 再生位置の丸いハンドルの段の高さと、丸の大きさ (D-960)。
+const rasqTrimSeekLaneHeight = 26.0;
+const _seekKnob = 16.0;
 
 class _RasqVideoTrimBarState extends State<RasqVideoTrimBar> {
   ProVideoController get _c => widget.controller;
@@ -89,14 +98,24 @@ class _RasqVideoTrimBarState extends State<RasqVideoTrimBar> {
           ),
         );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         ValueListenableBuilder<bool>(
           valueListenable: _c.isPlayingNotifier,
           builder: (_, playing, _) => round(key: rasqTrimPlayKey, icon: playing ? Icons.pause : Icons.play_arrow, tooltip: playing ? l.pluginsMediaPause : l.pluginsMediaPlay, onTap: _c.togglePlayState),
         ),
         const SizedBox(width: 8),
-        Expanded(child: SizedBox(height: rasqTrimBarHeight, child: LayoutBuilder(builder: (context, box) => _strip(box.maxWidth)))),
+        Expanded(
+          child: SizedBox(
+            height: rasqTrimBarHeight + rasqTrimSeekLaneHeight,
+            child: LayoutBuilder(
+              builder: (context, box) => Column(children: [
+                SizedBox(height: rasqTrimBarHeight, child: _strip(box.maxWidth)),
+                SizedBox(height: rasqTrimSeekLaneHeight, child: _seekLane(box.maxWidth)),
+              ]),
+            ),
+          ),
+        ),
         const SizedBox(width: 8),
         ValueListenableBuilder<bool>(
           valueListenable: _c.isMutedNotifier,
@@ -160,6 +179,39 @@ class _RasqVideoTrimBarState extends State<RasqVideoTrimBar> {
       Positioned(left: left - _handleHit / 2, top: 0, bottom: 0, child: _handle(rasqTrimStartKey, true, (dx) => _dragStart(dx, width))),
       Positioned(left: right - _handleHit / 2, top: 0, bottom: 0, child: _handle(rasqTrimEndKey, false, (dx) => _dragEnd(dx, width))),
     ]);
+  }
+
+  /// 帯の下の段: 再生位置の丸いハンドル (D-960)。押した所へ動かし、左右に動かすとその位置へ。
+  Widget _seekLane(double full) {
+    final width = math.max(1.0, full - _handleHit);
+    void seekAt(double localX) => widget.onSeek?.call(_at(((localX - _handleHit / 2) / width).clamp(0.0, 1.0)));
+    return GestureDetector(
+      key: rasqTrimSeekKey,
+      behavior: HitTestBehavior.opaque,
+      dragStartBehavior: DragStartBehavior.down,
+      onTapUp: widget.onSeek == null ? null : (d) => seekAt(d.localPosition.dx),
+      onHorizontalDragStart: widget.onSeek == null ? null : (d) => seekAt(d.localPosition.dx),
+      onHorizontalDragUpdate: widget.onSeek == null ? null : (d) => seekAt(d.localPosition.dx),
+      child: ValueListenableBuilder<Duration>(
+        valueListenable: _c.playTimeNotifier,
+        builder: (_, t, _) {
+          final x = _handleHit / 2 + (t.inMicroseconds / _total).clamp(0.0, 1.0) * width;
+          return Stack(clipBehavior: Clip.none, children: [
+            // 帯から丸までの細い線(再生位置の線の続き)。
+            Positioned(left: x - 1, top: 0, height: rasqTrimSeekLaneHeight / 2, child: const SizedBox(width: 2, child: ColoredBox(color: Colors.white))),
+            Positioned(
+              left: x - _seekKnob / 2,
+              top: (rasqTrimSeekLaneHeight - _seekKnob) / 2,
+              child: Container(
+                width: _seekKnob,
+                height: _seekKnob,
+                decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: rasqTrimBarBlue, width: 2), boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 3)]),
+              ),
+            ),
+          ]);
+        },
+      ),
+    );
   }
 
   /// PlusEdit の帯のハンドルと同じ形 (D-714): 白い角丸 12 幅 + 縦の握りの線。当たりは 24。

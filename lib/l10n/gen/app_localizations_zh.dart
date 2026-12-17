@@ -11979,6 +11979,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plusEditAudioObject => '音频对象';
 
   @override
+  String get plusEditAudioAutoLayout => '自动放置音频';
+
+  @override
+  String get plusEditAudioAutoLayoutAlready => '音频对象已放置';
+
+  @override
   String get pollMediaAddTooltip => '为此选项添加媒体';
 
   @override
@@ -21838,6 +21844,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storeTileStyleColor => '彩色';
+
+  @override
+  String storeSourcesSummary(Object count, Object hosts) {
+    return '官方商店 + $count 个($hosts)';
+  }
+
+  @override
+  String storeSourcesHint(Object max) {
+    return '每行一个要与官方商店同时使用的商店 URL(最多 $max 个)。需为与 RASQ 商店接口相同(/api/v1/…)的服务器(如 pluginstore-osp)。相同 ID 的插件以官方为先。留空则只用官方商店。';
+  }
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 连接器';
@@ -36221,6 +36237,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get plusEditAudioObject => '音訊物件';
 
   @override
+  String get plusEditAudioAutoLayout => '自動放置音訊';
+
+  @override
+  String get plusEditAudioAutoLayoutAlready => '音訊物件已放置';
+
+  @override
   String get pollMediaAddTooltip => '為此選項附加媒體';
 
   @override
@@ -45878,6 +45900,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get storeTileStyleColor => '彩色';
+
+  @override
+  String storeSourcesSummary(Object count, Object hosts) {
+    return '官方商店 + $count 個($hosts)';
+  }
+
+  @override
+  String storeSourcesHint(Object max) {
+    return '每行一個要與官方商店同時使用的商店 URL(最多 $max 個)。需為與 RASQ 商店介面相同(/api/v1/…)的伺服器(如 pluginstore-osp)。相同 ID 的外掛以官方為先。留空則只用官方商店。';
+  }
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 連接器';

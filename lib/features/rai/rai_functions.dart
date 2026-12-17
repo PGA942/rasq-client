@@ -12,6 +12,7 @@ import '../../app/router.dart';
 import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../backend/rasq_collections_api.dart';
 import '../collections/rasq_list_picker.dart' show importRasqListToHomeWith;
+import '../media/plusedit/plusedit_audio.dart' show plusEditAutoAudioLayout;
 import '../media/plusedit/plusedit_rai.dart';
 import '../lists/lists_screens.dart' show listsProvider, savedFeedsProvider;
 import '../trend/genre_topics.dart';
@@ -84,6 +85,10 @@ const raiMutatingFunctions = <String>{
   'exedit.select',
   'exedit.move',
   'exedit.trim',
+  'exedit.add',
+  'exedit.delete',
+  'exedit.set',
+  'exedit.audioLayout',
   'feed.save',
   'timeline.addFeed',
   'timeline.addRasqList',
@@ -349,6 +354,10 @@ class RaiFunctionRunner {
         case 'exedit.select':
         case 'exedit.move':
         case 'exedit.trim':
+        case 'exedit.add':
+        case 'exedit.delete':
+        case 'exedit.set':
+        case 'exedit.audioLayout':
           return _plusEdit(c);
         case 'settings.get':
           return await _settingsGet(c);
@@ -418,10 +427,7 @@ class RaiFunctionRunner {
     if (editor == null) return result(appL10n.raiFunctionsPlusEditUnavailable, ok: false);
     final project = editor.project;
     if (call.name == 'exedit.get') {
-      final lines = [
-        for (final o in project.objects)
-          'id=${o.id} kind=${o.kind.name} layer=${o.layer + 1} start_ms=${o.start.inMilliseconds} end_ms=${o.end.inMilliseconds}',
-      ];
+      final lines = [for (final o in project.objects) plusEditRaiLine(o)];
       return result(
         raiFoldLines(lines, budget, head: 'playhead_ms=${editor.at.inMilliseconds} selected=${editor.selected ?? ""} layer_count=${project.layerCount}'),
         fetched: true,
@@ -441,8 +447,53 @@ class RaiFunctionRunner {
       return result(appL10n.plusEditOk);
     }
 
+    // 置く・音声の自動配置 (D-961 / D-962)。
+    if (call.name == 'exedit.audioLayout') {
+      final next = plusEditAutoAudioLayout(project, newId: editor.newId, name: editor.audioObjectName);
+      if (identical(next, project)) return result(appL10n.plusEditAudioAutoLayoutAlready, ok: false);
+      editor.update(next);
+      return result(appL10n.plusEditOk);
+    }
+    if (call.name == 'exedit.add') {
+      final kind = call.arg('kind').trim();
+      final at = call.arg('at_ms').isEmpty ? editor.at : position('at_ms');
+      final lengthMs = int.tryParse(call.arg('length_ms'));
+      final layer = int.tryParse(call.arg('layer'));
+      if (at == null || (lengthMs != null && lengthMs <= 0)) return result(appL10n.raiFunctionsPlusEditInvalid, ok: false);
+      final added = plusEditRaiAdd(
+        project,
+        kind: kind,
+        shape: call.arg('shape').trim(),
+        at: at,
+        length: lengthMs == null ? null : Duration(milliseconds: lengthMs),
+        layer: layer == null ? 0 : layer - 1,
+        newId: editor.newId,
+        name: switch (kind) {
+          'audio' => editor.audioObjectName,
+          'filter' => appL10n.plusEditFilter,
+          'group' => appL10n.plusEditGroup,
+          _ => appL10n.plusEditShape,
+        },
+      );
+      if (added == null) return result(appL10n.raiFunctionsPlusEditInvalid, ok: false);
+      editor.update(added.project);
+      editor.select(added.id);
+      return result('${appL10n.plusEditOk} id=${added.id}');
+    }
+
     final obj = project.byId(call.arg('id'));
     if (obj == null) return result(appL10n.raiFunctionsPlusEditInvalid, ok: false);
+    if (call.name == 'exedit.delete') {
+      editor.update(project.remove(obj.id));
+      return result(appL10n.plusEditOk);
+    }
+    if (call.name == 'exedit.set') {
+      final value = double.tryParse(call.arg('value'));
+      final next = value == null ? null : plusEditRaiSet(project, obj.id, call.arg('key').trim(), value);
+      if (next == null) return result(appL10n.raiFunctionsPlusEditInvalid, ok: false);
+      editor.update(next);
+      return result(appL10n.plusEditOk);
+    }
     if (call.name == 'exedit.select') {
       editor.select(obj.id);
       return result(appL10n.plusEditOk);

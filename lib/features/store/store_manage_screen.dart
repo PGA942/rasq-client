@@ -258,29 +258,30 @@ class _VersionChip extends StatelessWidget {
   }
 }
 
-/// インストール元の行 (D-934)。押すと URL を入れる FOW(決定で切り替え、空 = 公式に戻す、キャンセル = そのまま)。
+/// インストール元の行 (D-934 / D-963)。押すと URL を入れる FOW(1 行に 1 つ・いくつでも。決定で保存、空 = 公式だけに戻す、
+/// キャンセル = そのまま)。公式のストアはいつも使い、書いたストアを足す(同じ id は公式が先)。
 class StoreSourceTile extends ConsumerWidget {
   const StoreSourceTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final source = ref.watch(storeSourceProvider);
+    final sources = ref.watch(storeSourcesProvider);
+    final custom = sources.isNotEmpty;
     return Builder(builder: (anchor) => RasqListTile(
           key: const ValueKey('store.manage.source'),
-          leading: Icon(source == null ? Icons.storefront_outlined : Icons.warning_amber_rounded, color: source == null ? null : RasqColors.warning),
+          leading: Icon(custom ? Icons.warning_amber_rounded : Icons.storefront_outlined, color: custom ? RasqColors.warning : null),
           title: l.storeSourceTitle,
-          subtitle: source?.toString() ?? l.storeSourceOfficial,
-          detail: source == null ? null : l.storeSourceUnreviewed,
-          onTap: () => _edit(anchor, ref, source),
+          subtitle: custom ? l.storeSourcesSummary(sources.length, sources.map((u) => u.host).join(' / ')) : l.storeSourceOfficial,
+          detail: custom ? l.storeSourceUnreviewed : null,
+          onTap: () => _edit(anchor, ref, sources),
         ));
   }
 
-  Future<void> _edit(BuildContext anchor, WidgetRef ref, Uri? current) async {
+  Future<void> _edit(BuildContext anchor, WidgetRef ref, List<Uri> current) async {
     final l = anchor.l10n;
     final box = anchor.findRenderObject()! as RenderBox;
-    final text = TextEditingController(text: current?.toString() ?? '');
-    final error = ValueNotifier<String?>(null);
+    final text = TextEditingController(text: current.join('\n'));
     final ok = await ref.read(overlayManagerProvider).showFow<bool>(
           id: 'store.source',
           spec: FowSpec(
@@ -289,20 +290,19 @@ class StoreSourceTile extends ConsumerWidget {
             confirmText: l.storeSourceSave,
             confirmMode: FowConfirmMode.confirm,
             anchor: box.localToGlobal(Offset.zero) & box.size,
-            initialHeightFactor: 0.4,
+            initialHeightFactor: 0.5,
           ),
           builder: (_, handle) => ListView(key: const ValueKey('store.source.fow'), padding: const EdgeInsets.all(RasqSpacing.page), children: [
-            Text(l.storeSourceHint, style: RasqTypography.bodySmall),
+            Text(l.storeSourcesHint(storeSourcesMax), style: RasqTypography.bodySmall),
             const SizedBox(height: RasqSpacing.sm),
-            ValueListenableBuilder<String?>(
-              valueListenable: error,
-              builder: (_, e, _) => TextField(
-                key: const ValueKey('store.source.url'),
-                controller: text,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                decoration: InputDecoration(hintText: 'https://store.example.com', errorText: e),
-              ),
+            TextField(
+              key: const ValueKey('store.source.url'),
+              controller: text,
+              keyboardType: TextInputType.multiline,
+              autocorrect: false,
+              minLines: 3,
+              maxLines: 8,
+              decoration: const InputDecoration(hintText: 'https://store.example.com\nhttps://plugins.example.org'),
             ),
             const SizedBox(height: RasqSpacing.sm),
             Align(
@@ -311,15 +311,17 @@ class StoreSourceTile extends ConsumerWidget {
             ),
           ]),
         );
-    final raw = text.text.trim();
+    final lines = [for (final x in text.text.split(RegExp(r'[\s,]+'))) if (x.trim().isNotEmpty) x.trim()];
     text.dispose();
-    error.dispose();
     if (ok != true) return;
-    final origin = raw.isEmpty ? null : storeSourceOrigin(raw);
-    if (raw.isNotEmpty && origin == null) {
-      ref.read(rootMessengerKeyProvider).currentState?.showSnackBar(SnackBar(content: Text(l.storeSourceInvalid)));
+    final bad = [for (final x in lines) if (storeSourceOrigin(x) == null) x];
+    if (bad.isNotEmpty) {
+      ref.read(rootMessengerKeyProvider).currentState?.showSnackBar(SnackBar(content: Text('${l.storeSourceInvalid}: ${bad.first}')));
       return;
     }
-    await ref.read(settingsAreaProvider(storeSourceArea).notifier).set('url', origin?.toString());
+    final origins = storeSourcesFrom({'urls': lines});
+    final area = ref.read(settingsAreaProvider(storeSourceArea).notifier);
+    await area.set('url', null);
+    await area.set('urls', origins.isEmpty ? null : [for (final o in origins) o.toString()]);
   }
 }

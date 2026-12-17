@@ -2158,8 +2158,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         color: RasqColors.accent, onLongPress: x.onLongPress == null ? null : (_) => x.onLongPress!(_ProEditorHandle(editor, context, _isVideo)));
     final plugins = _pluginActions;
     _applyAutoFilters(editor, plugins);
-    return EditorActionBar(
-      key: key,
+    final v = _isVideo ? _video : null;
+    final bar = EditorActionBar(
+      key: v == null ? key : null,
       configKey: _configKey,
       surface: _isVideo ? ActionBarSurface.editorVideo : ActionBarSurface.editorImage,
       // 「Visualizer」は音声を開いているときだけ(動画のバーの構成には常に居る)。
@@ -2182,6 +2183,25 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           ? (_) => editor.openTuneEditor()
           : _filterTempMenu(plugins, id),
     );
+    if (v == null) return bar;
+    // D-960: シークバーは下段バーの上(動画には重ねない)。下段の高さに入るので、そのぶん動画が小さくなる。
+    return Column(key: key, mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ColoredBox(
+        color: Colors.black,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: RasqVideoTrimBar(
+            key: ValueKey('media.pro.trim.$_videoGeneration'),
+            controller: v,
+            onSeek: (t) {
+              _player?.seekTo(t);
+              v.setPlayTime(t);
+            },
+          ),
+        ),
+      ),
+      bar,
+    ]);
   }
 
   /// エディターの上にプラグインの編集パネルを重ねる。
@@ -2372,19 +2392,9 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
           // 切り出しの帯 (D-784、ユーザー指定 2026-11-30「帯のデザインを PlusEdit と揃える。帯のサイズ変更判定を少し広く」):
           // PlusEdit の動画の帯と同じ青い枠・角丸・白いつまみ。つまみの当たりを 24 → 32 に。
           style: proVideoTrimStyle,
-          // 上のシークバー (D-943): つまみを PlusEdit のハンドルと同じ形に、左端に再生 / 右端にミュート。
-          widgets: VideoEditorWidgets(
-            headerToolbar: _video == null
-                ? null
-                : RasqVideoTrimBar(
-                    key: ValueKey('media.pro.trim.$_videoGeneration'),
-                    controller: _video!,
-                    onSeek: (t) {
-                      _player?.seekTo(t);
-                      _video?.setPlayTime(t);
-                    },
-                  ),
-          ),
+          // D-960: 動画の上に重ねる操作(真ん中の再生の印・上のシークバー)は出さない。シークバーは下段バーの
+          // 上に置く(`_bar`)。重ねると上のボタンが押しにくく、動画も小さくならなかった。
+          showControls: false,
         ),
         mainEditor: MainEditorConfigs(
           tools: const [SubEditorMode.paint, SubEditorMode.text, SubEditorMode.cropRotate, SubEditorMode.tune, SubEditorMode.filter, SubEditorMode.blur, SubEditorMode.emoji, SubEditorMode.sticker],
