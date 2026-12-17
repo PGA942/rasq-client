@@ -3,13 +3,76 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
-import 'package:rasq_models/rasq_models.dart';
+import 'package:rasq_models/rasq_models.dart' hide Page;
 import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../app/providers.dart';
 import '../l10n/l10n.dart';
 import 'scroll_to_top.dart' show scrollToTopIn;
 import 'third_column.dart';
+
+/// ルーターで積んだページの名前 (D-966、ユーザー指摘 2026-12-17「設定画面で < の履歴が出てこない」): 長押しの履歴は
+/// 第3カラムのページ (D-059) だけだった。[RasqPageHeader] が自分のページ(go_router の `pageKey`)の名前を覚え、
+/// < の長押しで go_router の積み(`currentConfiguration`)を名前つきで出す。名前の無いページは飛ばす。
+final _pageTitles = <LocalKey, String>{};
+
+void rememberPageTitle(BuildContext context, String title) {
+  final key = ModalRoute.of(context)?.settings is Page ? (ModalRoute.of(context)!.settings as Page).key : null;
+  if (key == null || title.isEmpty) return;
+  if (_pageTitles.length > 200) _pageTitles.remove(_pageTitles.keys.first);
+  _pageTitles[key] = title;
+}
+
+/// go_router の積みのページの key(下から順、シェルの中も)。
+List<LocalKey> routerPageKeys(RouteMatchList list) {
+  final out = <LocalKey>[];
+  void walk(List<RouteMatchBase> ms) {
+    for (final m in ms) {
+      switch (m) {
+        case ImperativeRouteMatch():
+          out.add(m.pageKey);
+        case ShellRouteMatch():
+          walk(m.matches);
+        case RouteMatch():
+          out.add(m.pageKey);
+      }
+    }
+  }
+
+  walk(list.matches);
+  return out;
+}
+
+/// いまのページから戻れる先(近い順、名前のあるものだけ)と、そこまでに閉じるページの数。
+List<({String title, int pops})> routerBackChain(RouteMatchList list) {
+  final keys = routerPageKeys(list);
+  final out = <({String title, int pops})>[];
+  for (var i = keys.length - 2; i >= 0; i--) {
+    final t = _pageTitles[keys[i]];
+    if (t != null) out.add((title: t, pops: keys.length - 1 - i));
+  }
+  return out;
+}
+
+@visibleForTesting
+void debugClearPageTitles() => _pageTitles.clear();
+
+Future<void> _routerBackMenu(BuildContext ctx) async {
+  final router = GoRouter.maybeOf(ctx);
+  if (router == null) return;
+  final chain = routerBackChain(router.routerDelegate.currentConfiguration);
+  if (chain.isEmpty) return;
+  final box = ctx.findRenderObject() as RenderBox;
+  final anchor = box.localToGlobal(Offset.zero) & box.size;
+  final manager = ProviderScope.containerOf(ctx, listen: false).read(overlayManagerProvider);
+  final picked = await manager.showDropdown<int>(id: 'page.back', anchor: anchor, dense: true, items: [
+    for (final c in chain) RasqDropdownItem(c.title, c.pops),
+  ]);
+  if (picked == null || !ctx.mounted) return;
+  for (var i = 0; i < picked && router.canPop(); i++) {
+    router.pop();
+  }
+}
 
 /// ヘッダー4種 (原典: UI_Elements「ヘッダー（4種）」). All expose the same
 /// 56dp height so content offsets are stable across tabs.
@@ -197,6 +260,8 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
     final paneEntry = PaneScope.maybeOf(context)?.entry;
     final inPane = paneEntry != null && paneEntry.location != null;
     final openSidebar = PageSidebarScope.of(context);
+    // D-966: ルーターで積んだページ(設定など)にも長押しの履歴。このページの名前を覚えておく。
+    if (!inPane) rememberPageTitle(context, title);
     final bar = _HeaderBar(
       leading: Row(mainAxisSize: MainAxisSize.min, children: [
         if (showBack)
@@ -219,7 +284,7 @@ class RasqPageHeader extends StatelessWidget implements PreferredSizeWidget {
                   }
                 },
             onLongPress: !inPane
-                ? null
+                ? (onBack != null || closeIcon ? null : () => _routerBackMenu(ctx))
                 : () async {
                     final box = ctx.findRenderObject() as RenderBox;
                     final anchor = box.localToGlobal(Offset.zero) & box.size;

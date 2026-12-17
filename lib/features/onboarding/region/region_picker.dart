@@ -4,6 +4,7 @@ import 'package:rasq_design/rasq_design.dart';
 
 import '../../../l10n/l10n.dart';
 import 'region.dart';
+import '../../../shell/window_controls.dart';
 
 /// 住んでいる地域を選ぶ(D-542)。国を名前で探して選ぶ。アメリカは続けて州を選ぶ。選んだコードを返す(戻ったら null)。
 /// 提供していない地域にも印を付けて出す(選べば、呼んだ側が [RegionUnavailableScreen] を出す)。
@@ -96,7 +97,7 @@ class _RegionPickerScreenState extends ConsumerState<RegionPickerScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(country == null ? l.regionPickerTitle : l.regionStatePickerTitle),
-          leading: country == null ? null : BackButton(onPressed: () => setState(() => _country = null)),
+          leadingWidth: windowAwareLeadingWidth(context), leading: country == null ? null : AvoidWindowControls(child: BackButton(onPressed: () => setState(() => _country = null))),
         ),
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(

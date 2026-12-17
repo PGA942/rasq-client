@@ -7,6 +7,7 @@ import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
 
 import '../home/plugin_actions.dart';
 import '../media/viewer_plugin_overlay.dart';
+import '../../shell/window_controls.dart';
 
 /// プロフィールのアイコン / バナーの全画面表示 (D-177)。黒背景 + ピンチズーム、
 /// タップでヘッダーの表示切り替え。投稿のビューワー(`MediaViewerScreen`)と違い本文や投稿のアクションは無いが、
@@ -124,9 +125,11 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
             child: Padding(
               padding: const EdgeInsets.all(RasqSpacing.sm),
               child: Row(children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.4), shape: BoxShape.circle),
-                  child: RasqIconButton(icon: Icons.arrow_back_ios_new, size: 18, color: Colors.white, onPressed: () => Navigator.of(context).maybePop(), tooltip: context.l10n.usersImageViewerBack),
+                AvoidWindowControls(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.4), shape: BoxShape.circle),
+                    child: RasqIconButton(icon: Icons.arrow_back_ios_new, size: 18, color: Colors.white, onPressed: () => Navigator.of(context).maybePop(), tooltip: context.l10n.usersImageViewerBack),
+                  ),
                 ),
                 const SizedBox(width: RasqSpacing.sm),
                 Expanded(child: Text(widget.title ?? '', style: RasqTypography.title.copyWith(color: fg), overflow: TextOverflow.ellipsis)),

@@ -159,9 +159,16 @@ void main() {
     expect(find.byKey(draftsConfirmKey), findsOneWidget);
     await tester.tap(find.byKey(draftsSelectKey));
     await tester.pumpAndSettle();
-    // 右へスワイプ = 共有ピッカー (D-949、行は残る)。
+    // 右へスワイプ = 共有 FOW を一度挟む (D-968) → 「他のアプリ」で共有ピッカー (D-949、行は残る)。
     await tester.drag(find.byKey(const ValueKey('drafts.item.d-other')), const Offset(400, 0));
     await tester.pumpAndSettle();
+    expect(shared, isEmpty, reason: 'いきなり OS の共有ピッカーは開かない');
+    expect(find.byKey(const ValueKey('drafts.share.fow')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('drafts.share.preview')), matching: find.text('ふつうの下書き')), findsOneWidget);
+    expect(find.byKey(const ValueKey('drafts.share.copy')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('drafts.share.external')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('drafts.share.fow')), findsNothing);
     expect(shared.single.text, 'ふつうの下書き');
     expect(shared.single.files, isEmpty);
     expect(find.byKey(const ValueKey('drafts.item.d-other')), findsOneWidget);

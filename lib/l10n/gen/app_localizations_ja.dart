@@ -3148,6 +3148,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeDraftsSwipeShare => '共有';
 
   @override
+  String get composeDraftShareTitle => '下書きを共有';
+
+  @override
+  String get composeDraftShareEmptyText => '(文面なし)';
+
+  @override
   String composeDropHint(int count) {
     return '離すと添付します(あと $count 件)';
   }

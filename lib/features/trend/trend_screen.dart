@@ -33,6 +33,7 @@ import '../theme/tag_themes/atmos.dart';
 import '../theme/tag_themes/tag_themes.dart';
 import '../theme/theme_display.dart';
 import '../settings/blocked_words.dart' show blockedWordMatcherProvider;
+import '../../shell/window_controls.dart';
 
 /// トレンドTL(検索結果): ∨ノート / フォロー中 / ユーザー.
 /// ノート = 「フォロー中の反応」 + 「トレンド」(タグTL)。
@@ -166,13 +167,17 @@ class _TrendScreenState extends ConsumerState<TrendScreen> {
             padding: const EdgeInsets.fromLTRB(RasqSpacing.xs, RasqSpacing.sm, RasqSpacing.sm, RasqSpacing.xs),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               // 第3カラムに開いているとき (D-320) は、ほかのページの < と同じくカラムの中で戻る(前が無ければ閉じる)。
-              RasqIconButton(
-                icon: Icons.arrow_back_ios_new,
-                size: 18,
-                tooltip: l10n.trendBackToHome,
-                onPressed: () {
-                  if (!paneBack(context)) Navigator.of(context).maybePop();
-                },
+              // iPad の窓の 🚥 に重なるときは右へ (D-965)。
+              AvoidWindowControls(
+                child: RasqIconButton(
+                  key: const ValueKey('trend.back'),
+                  icon: Icons.arrow_back_ios_new,
+                  size: 18,
+                  tooltip: l10n.trendBackToHome,
+                  onPressed: () {
+                    if (!paneBack(context)) Navigator.of(context).maybePop();
+                  },
+                ),
               ),
               // どのアカウントで読んでいるか (D-415、D-411 の左下に浮かべたタイルをヘッダーへ移した): 丸いアイコン。
               // タップでその場にアカウントの選択(RASQ アカウント + その SNS アカウント、トレンドに出したアカウントに印)。

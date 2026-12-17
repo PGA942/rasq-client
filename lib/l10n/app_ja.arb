@@ -3437,6 +3437,14 @@
   "@composeDraftsSwipeShare": {
     "description": "Shown when swiping a draft row to the right (opens the share picker)"
   },
+  "composeDraftShareTitle": "下書きを共有",
+  "@composeDraftShareTitle": {
+    "description": "下書きの共有 FOW の見出し (D-968)"
+  },
+  "composeDraftShareEmptyText": "(文面なし)",
+  "@composeDraftShareEmptyText": {
+    "description": "下書きの共有 FOW: 文面が無い(添付だけ)とき"
+  },
   "composeDropHint": "離すと添付します(あと {count} 件)",
   "@composeDropHint": {
     "description": "コンポーザーの上にメディアをドラッグしている間に出す案内。{count} = あと何件付けられるか。",

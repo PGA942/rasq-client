@@ -13,6 +13,7 @@ import '../home/plugin_actions.dart';
 import '../plugins/slot_plugins.dart';
 import '../store/rasqpkg.dart' show parseStoreSlotSource;
 import 'settings_dsl.dart';
+import '../../shell/window_controls.dart';
 
 /// 設定 → SNSプラグイン →「プラグインボタン」(D-210 → D-305、契約 v0.14 §2.11)。
 ///
@@ -103,7 +104,7 @@ class ActionBarPluginsScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.settingsActionBarTitle), centerTitle: false, leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: l.settingsActionBarBackTooltip, onPressed: () => context.pop())),
+      appBar: AppBar(title: Text(l.settingsActionBarTitle), centerTitle: false, leadingWidth: windowAwareLeadingWidth(context), leading: AvoidWindowControls(child: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: l.settingsActionBarBackTooltip, onPressed: () => context.pop()))),
       body: ListView(children: [
         hint(l.settingsActionBarIntroCaption, l.settingsActionBarIntroDetail),
         // アプリのボタン (D-589): 投稿のバーの「4 枚まで」の切り替え(横に送る並びで 5 枚以上の投稿だけに出る)。

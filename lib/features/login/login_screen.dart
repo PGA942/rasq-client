@@ -14,6 +14,7 @@ import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../rai/rai_overlay.dart';
 import '../rai/rai_providers.dart';
 import '../../l10n/l10n.dart';
+import '../../shell/window_controls.dart';
 
 /// ログイン (マルチPDS). Wireframe: BlueSky / Misskey / mixi2 / Mastodon /
 /// サービスを探してログイン + Raiのインストラクチャ.
@@ -36,7 +37,7 @@ class LoginScreen extends ConsumerWidget {
       appBar: AppBar(
         // 戻る (D-422): SNS にまだ入っていなくても出す。戻る先が無ければ(RASQ アカウントのログインから `go` で来た)RASQ アカウントの入口へ
         // (別の RASQ アカウントで入り直す / 新しく作る / SNS アカウントだけで使う)。
-        leading: IconButton(key: const ValueKey('login.back'), icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.loginBack, onPressed: () => popOr(context, hasSessions ? Routes.home : Routes.onboarding)),
+        leadingWidth: windowAwareLeadingWidth(context), leading: AvoidWindowControls(child: IconButton(key: const ValueKey('login.back'), icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.loginBack, onPressed: () => popOr(context, hasSessions ? Routes.home : Routes.onboarding))),
         automaticallyImplyLeading: false,
         title: Text(context.l10n.loginTitle),
         centerTitle: false,

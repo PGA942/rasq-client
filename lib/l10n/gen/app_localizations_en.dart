@@ -3306,6 +3306,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeDraftsSwipeShare => 'Share';
 
   @override
+  String get composeDraftShareTitle => 'Share draft';
+
+  @override
+  String get composeDraftShareEmptyText => '(No text)';
+
+  @override
   String composeDropHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

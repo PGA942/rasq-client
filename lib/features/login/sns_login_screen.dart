@@ -19,6 +19,7 @@ import 'server_pick.dart';
 import 'sns_signup.dart';
 import 'terms_sheet.dart';
 import '../../l10n/l10n.dart';
+import '../../shell/window_controls.dart';
 
 /// SNS ログインの共通画面: インスタンスURL入力 → サーバー確認 → 利用規約 →
 /// ブラウザ認証 → 「認証を確認」。
@@ -206,7 +207,7 @@ class _SnsLoginScreenState extends ConsumerState<SnsLoginScreen> {
     final scheme = Theme.of(context).colorScheme;
     final tokens = RasqTokens.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.loginSnsTitle), centerTitle: false, leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.loginBack, onPressed: () => popOr(context, Routes.login))),
+      appBar: AppBar(title: Text(context.l10n.loginSnsTitle), centerTitle: false, leadingWidth: windowAwareLeadingWidth(context), leading: AvoidWindowControls(child: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.loginBack, onPressed: () => popOr(context, Routes.login)))),
       body: SafeArea(
         // 一覧が長くても下の「新規登録」まで作っておく(遅延の ListView にしない)。
         child: SingleChildScrollView(padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.xl, vertical: RasqSpacing.md), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

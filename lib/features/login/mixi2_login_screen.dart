@@ -12,6 +12,7 @@ import 'login_screen.dart' show popOr;
 import 'sns_signup.dart';
 import 'terms_sheet.dart';
 import '../../l10n/l10n.dart';
+import '../../shell/window_controls.dart';
 
 /// mixi2 のログイン (D-206、サンプル): 公式 API は申請制 + OAuth(RASQ サーバーのブローカー)なので、
 /// 「ブラウザで認証」はサーバー設定後に動く。いまは「ダミーアカウントで試す」で流れを確かめる。
@@ -93,7 +94,7 @@ class _Mixi2LoginScreenState extends ConsumerState<Mixi2LoginScreen> {
     final scheme = Theme.of(context).colorScheme;
     final tokens = RasqTokens.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.loginWithMixi2), centerTitle: false, leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.loginBack, onPressed: () => popOr(context, Routes.login))),
+      appBar: AppBar(title: Text(context.l10n.loginWithMixi2), centerTitle: false, leadingWidth: windowAwareLeadingWidth(context), leading: AvoidWindowControls(child: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.loginBack, onPressed: () => popOr(context, Routes.login)))),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.xl, vertical: RasqSpacing.md), children: [
           Row(children: [

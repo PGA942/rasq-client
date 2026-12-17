@@ -78,3 +78,6 @@ class _AvoidWindowControlsState extends State<AvoidWindowControls> {
     );
   }
 }
+
+/// AppBar の `leadingWidth` (D-965): 🚥 を避けて右へずらすときは、そのぶん広げる(`leading` は [AvoidWindowControls] で包む)。
+double? windowAwareLeadingWidth(BuildContext context) => RasqWindowControls.active(context) ? 56 + RasqWindowControls.width : null;

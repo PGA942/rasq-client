@@ -25,6 +25,7 @@ import 'rasq_account_nudge.dart' show requestRasqAccountNudge;
 import 'signup_pointer.dart';
 import '../web/web_extension.dart' show attachWebExtension;
 import '../rai/rai_widgets.dart' show RaiIcon, RaiMascot;
+import '../../shell/window_controls.dart';
 
 /// サーバーのタイルから始める登録 (D-412): タップ → **アプリの中でサーバーの登録ページ**(WebView。開けない端末は外部のブラウザ)+
 /// **RAi が手順を文字で案内** →「登録できた」→ いつもの SNS のログイン(MiAuth / OAuth)→ ログインできたら、タップした投稿 /
@@ -233,7 +234,7 @@ class _ServerSignupScreenState extends ConsumerState<ServerSignupScreen> {
     );
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.onboardingBack, onPressed: () => context.pop()),
+        leadingWidth: windowAwareLeadingWidth(context), leading: AvoidWindowControls(child: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.onboardingBack, onPressed: () => context.pop())),
         title: Text(context.l10n.onboardingSignupTitle(t.displayName), overflow: TextOverflow.ellipsis),
         centerTitle: false,
       ),

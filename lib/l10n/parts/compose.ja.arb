@@ -270,5 +270,9 @@
   "composeDraftFolderSent": "{count} 件送りました",
   "@composeDraftFolderSent": {"description": "下書きを送ったあとのスナックバー (D-919)", "placeholders": {"count": {"type": "int"}}},
   "composeDraftsSwipeShare": "共有",
-  "@composeDraftsSwipeShare": {"description": "Shown when swiping a draft row to the right (opens the share picker)"}
+  "@composeDraftsSwipeShare": {"description": "Shown when swiping a draft row to the right (opens the share picker)"},
+  "composeDraftShareTitle": "下書きを共有",
+  "@composeDraftShareTitle": {"description": "下書きの共有 FOW の見出し (D-968)"},
+  "composeDraftShareEmptyText": "(文面なし)",
+  "@composeDraftShareEmptyText": {"description": "下書きの共有 FOW: 文面が無い(添付だけ)とき"}
 }

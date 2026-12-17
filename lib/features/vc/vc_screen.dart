@@ -20,6 +20,7 @@ import 'astell_signup_inline.dart';
 import 'astell_tile.dart';
 import '../swing/swing_banner.dart';
 import '../swing/swing_providers.dart';
+import '../../shell/window_controls.dart';
 
 /// グローバル VC ホーム (D-139、ワイヤーフレーム p.3): おすすめ / トレンド /
 /// フォロー中 の 3 節に VC タイルを横並び。「見てみる」→ 参加 FOW → 参加 →
@@ -139,7 +140,8 @@ class _VcScreenState extends ConsumerState<VcScreen> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: RasqAvatar(imageUrl: me.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: me.displayName, onTap: () => RasqShell.openSidebar(context, ref)),
+                // iPad の窓の 🚥 に重なるときは右へ (D-965)。
+                child: AvoidWindowControls(child: RasqAvatar(key: const ValueKey('vc.account'), imageUrl: me.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: me.displayName, onTap: () => RasqShell.openSidebar(context, ref))),
               ),
               const SizedBox(width: RasqSpacing.sm),
               Expanded(
