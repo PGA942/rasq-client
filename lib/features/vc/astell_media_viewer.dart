@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 
 import 'astell_models.dart';
 import 'astell_stream.dart';
+import '../../shell/window_controls.dart';
 
 /// 共有メディアの全画面表示 (D-145 / D-149)。黒背景 + 画像(動画は ▶ の静止画)。
 /// ホストの配信 / ピアの画面共有は LiveKit の映像 (D-317、[liveIdentity])、届くまでは静止画。
@@ -31,6 +32,7 @@ class AstellMediaViewer extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
+        leadingWidth: windowAwareLeadingWidth(context), leading: windowAwareImpliedLeading(context), 
         title: Text(share.headline, style: RasqTypography.title.copyWith(color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [RasqIconButton(icon: Icons.more_horiz, color: Colors.white, tooltip: context.l10n.vcMenuTooltip, onPressed: () {})],
       ),

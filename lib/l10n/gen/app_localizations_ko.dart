@@ -3384,6 +3384,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeMediaRepostRecheck => '다시 확인';
 
   @override
+  String get composeMediaExportDraftUpdated => '내보내기가 끝나 임시 저장을 업데이트했습니다';
+
+  @override
   String get composeMfmFnX2 => '2배로 확대';
 
   @override
@@ -23889,6 +23892,61 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '최근 액션을 비슷한 주제로 묶어, 화제성이 강한 것부터 $_temp0씩 보여 줍니다(위의 칩으로 플러그인 / 클립 / 리스트에서도). 카드를 탭해 고르고, 후보 장르를 고른 뒤 아래의 \'좋아요\'/\'별로예요\'을 누르세요(오른쪽/왼쪽 스와이프도 가능).';
   }
+
+  @override
+  String get userActionConfigTitle => '아이콘 길게 누르기 버튼';
+
+  @override
+  String get userActionConfigCaption =>
+      '플러그인 버튼의 순서, 표시/숨김, 표시 조건을 정합니다. 버튼을 누르면 조건을 바꿀 수 있습니다.';
+
+  @override
+  String get userActionConfigNoPlugins => '아이콘 길게 누르기에 버튼을 추가하는 플러그인이 없습니다';
+
+  @override
+  String get userActionConfigShownHeader => '표시할 버튼';
+
+  @override
+  String get userActionConfigHiddenHeader => '숨긴 버튼';
+
+  @override
+  String get userActionConfigShownEmpty => '표시할 버튼이 없습니다';
+
+  @override
+  String get userActionConfigHiddenEmpty => '숨긴 버튼이 없습니다';
+
+  @override
+  String get userActionConfigSectionOpen => '펼치기';
+
+  @override
+  String get userActionConfigSectionClose => '접기';
+
+  @override
+  String get userActionConfigClose => '닫기';
+
+  @override
+  String get userActionConfigAllSns => '모든 SNS';
+
+  @override
+  String get userActionConfigSnsLabel => '표시할 SNS';
+
+  @override
+  String get userActionConfigSnsHint => '아무것도 고르지 않으면 모든 SNS에 표시합니다';
+
+  @override
+  String get userActionConfigWhoLabel => '표시할 상대';
+
+  @override
+  String get userActionConfigWhoAny => '누구나';
+
+  @override
+  String get userActionConfigWhoSelf => '내 계정';
+
+  @override
+  String get userActionConfigWhoOthers => '다른 사람';
+
+  @override
+  String get userActionConfigOpen => '버튼 순서와 조건';
 
   @override
   String userPageViewTitle(String tab) {

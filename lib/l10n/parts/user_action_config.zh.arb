@@ -1,0 +1,21 @@
+{
+  "@@locale": "zh",
+  "userActionConfigTitle": "长按头像的按钮",
+  "userActionConfigCaption": "设置插件按钮的顺序、显示/隐藏和显示条件。点按按钮可更改条件。",
+  "userActionConfigNoPlugins": "没有为长按头像添加按钮的插件",
+  "userActionConfigShownHeader": "显示的按钮",
+  "userActionConfigHiddenHeader": "隐藏的按钮",
+  "userActionConfigShownEmpty": "没有显示的按钮",
+  "userActionConfigHiddenEmpty": "没有隐藏的按钮",
+  "userActionConfigSectionOpen": "展开",
+  "userActionConfigSectionClose": "收起",
+  "userActionConfigClose": "关闭",
+  "userActionConfigAllSns": "所有 SNS",
+  "userActionConfigSnsLabel": "显示的 SNS",
+  "userActionConfigSnsHint": "都不选则在所有 SNS 显示",
+  "userActionConfigWhoLabel": "显示对象",
+  "userActionConfigWhoAny": "所有人",
+  "userActionConfigWhoSelf": "自己",
+  "userActionConfigWhoOthers": "其他人",
+  "userActionConfigOpen": "按钮顺序与条件"
+}

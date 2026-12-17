@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../child_safe/child_safe_providers.dart';
 import '../settings/settings_dsl.dart';
 import 'node_tabs.dart';
+import '../../shell/window_controls.dart';
 
 typedef TinyTimelineSource = ({String accountKey, String kindId});
 
@@ -147,7 +148,7 @@ class _TinyTimelineConfigScreenState
         )
         .firstOrNull;
     return Scaffold(
-      appBar: AppBar(title: Text(l.homeTimelineSettings)),
+      appBar: AppBar(leadingWidth: windowAwareLeadingWidth(context), leading: windowAwareImpliedLeading(context), title: Text(l.homeTimelineSettings)),
       body: ListView(
         children: [
           RasqSectionHeader(

@@ -143,6 +143,42 @@ void main() {
     expect(viewer, findsNothing);
   });
 
+  testWidgets('D-973: 端から外へ引くと画像が付いてきて背景が薄くなり、閉じる距離に届かなければ戻る', (tester) async {
+    await pump(tester, (_) => []);
+    final url = Uri.parse('https://example.test/pull.png');
+    final image = await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawColor(Colors.blue, BlendMode.src);
+      final picture = recorder.endRecording();
+      final frame = await picture.toImage(640, 640);
+      picture.dispose();
+      return frame;
+    });
+    final provider = NetworkImage(url.toString());
+    PaintingBinding.instance.imageCache.putIfAbsent(provider, () => OneFrameImageStreamCompleter(Future.value(ImageInfo(image: image!))));
+    addTearDown(() => PaintingBinding.instance.imageCache.evict(provider, includeLive: true));
+    tester.element(find.byType(RasqAvatar).first).openImage(url);
+    await tester.pumpAndSettle();
+    final viewer = find.byType(ProfileImageViewerScreen);
+    final center = tester.getCenter(find.descendant(of: viewer, matching: find.byType(InteractiveViewer)));
+    Offset pull() => Offset(tester.widget<Transform>(find.byKey(const ValueKey('imageViewer.pull'))).transform.getTranslation().x, 0);
+    Color bg() => tester.widget<Scaffold>(find.descendant(of: viewer, matching: find.byType(Scaffold)).first).backgroundColor!;
+    expect(pull(), Offset.zero);
+    final g = await tester.startGesture(center);
+    for (var i = 0; i < 4; i++) {
+      await g.moveBy(const Offset(10, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(pull().dx, greaterThan(0), reason: '端の先へ引いたぶん付いてくる');
+    expect(pull().dx, lessThan(40), reason: 'ゴムのように重い');
+    expect(bg().a, lessThan(1), reason: '背景が薄くなる');
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(viewer, findsOneWidget, reason: '閉じる距離に届いていない');
+    expect(pull(), Offset.zero, reason: '戻る');
+    expect(bg().a, 1);
+  });
+
   testWidgets('バナーのタップも全画面表示(タイル単体)', (tester) async {
     var banner = 0;
     var avatar = 0;

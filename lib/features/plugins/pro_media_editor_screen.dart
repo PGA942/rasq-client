@@ -56,6 +56,7 @@ import 'slot_plugins.dart';
 import 'sticker_picker.dart';
 import 'svg_paint_editor.dart';
 import 'svgpaint/pen_color_picker.dart';
+import '../../shell/window_controls.dart';
 
 /// 添付の加工 (D-173 → D-249): 基本動作は **pro_image_editor**(ネイティブ実装: クロップ / 回転 / ペイント /
 /// テキスト / 絵文字 / フィルター / ぼかし / 調整)、アセットに無いフィルターや wasm / ONNX を使う編集は
@@ -2326,7 +2327,7 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
                           ]),
                         ))
                   : Padding(padding: const EdgeInsets.all(24), child: Text(err, style: const TextStyle(color: Colors.white70), textAlign: TextAlign.center))),
-            Positioned(left: 8, top: 8, child: RasqIconButton(icon: Icons.close, color: Colors.white, tooltip: context.l10n.pluginsMediaCancel, onPressed: () => _finish(null))),
+            Positioned(left: 8, top: 8, child: AvoidWindowControls(child: RasqIconButton(icon: Icons.close, color: Colors.white, tooltip: context.l10n.pluginsMediaCancel, onPressed: () => _finish(null)))),
           ]),
         ),
       );

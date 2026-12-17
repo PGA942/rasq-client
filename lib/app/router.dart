@@ -127,6 +127,7 @@ import '../features/settings/sns_diagnostics_screen.dart';
 import '../features/post/open_link.dart' show OpenLinkScreen, openLinkStartLocation;
 import '../features/settings/email_link_screen.dart' show EmailLinkScreen, emailLinkStartLocation;
 import '../shell/window_controls.dart';
+import '../features/profile/user_action_config.dart';
 
 /// Route names (keep in sync with deep links: Push通知→投稿詳細, ブックマーク等).
 abstract final class Routes {
@@ -236,6 +237,9 @@ abstract final class Routes {
 
   /// ヘルプ、法的表示 (D-238)。
   static const settingsLegal = '/settings/legal';
+
+  /// アイコン長押しのボタンの並びと条件 (D-975)。
+  static const settingsUserActions = '/settings/user-actions';
 
   /// バグレポート (D-570): 端末に残った例外を見る / 書き出す。設定 → RASQ について。
   static const settingsBugReport = '/settings/bug-report';
@@ -611,6 +615,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
             routes: [
               GoRoute(path: Routes.settings, builder: (_, _) => const SettingsLandingScreen(), routes: [
+                GoRoute(path: 'user-actions', builder: (_, _) => const UserActionConfigScreen()),
                 GoRoute(path: 'mute-block', builder: (_, s) => MuteBlockScreen(notifications: s.uri.queryParameters['mute'] == 'notifications')),
                 GoRoute(path: 'dsl/:area', builder: (_, state) => SettingsDslScreen(area: state.pathParameters['area']!)),
                 GoRoute(path: 'section/:id', builder: (_, s) => SettingsSectionScreen(sectionId: s.pathParameters['id']!)),

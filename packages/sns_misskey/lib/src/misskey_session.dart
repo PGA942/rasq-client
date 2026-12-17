@@ -235,11 +235,32 @@ class MisskeySession extends SnsSessionBase implements AchievementSession, SnsAp
   Future<String> _myId() async => _cachedMyId ??= (await api.callMap('i'))['id'] as String;
 
   /// Received + sent direct notes, newest first (sample: no paging).
+  /// 送った DM を探して自分のノートをさかのぼるページ数の上限 (D-969、1 ページ 100 件)。
+  static const _dmSentPages = 5;
+
   Future<List<Map<String, Object?>>> _directNotes({int limit = 50}) async {
     final mine = await _myId();
     final received = await api.callList('notes/mentions', {'visibility': 'specified', 'limit': limit});
-    final sentAll = await api.callList('users/notes', {'userId': mine, 'limit': limit, 'withReplies': true});
-    final sent = [for (final n in sentAll) if (n['visibility'] == 'specified') n];
+    // 送った DM (D-969、ユーザー指摘 2026-12-17「DM で自分の投稿がところどころしか出ない」): 前は自分のノートの新しい 50 件から
+    // 指名(specified)だけを拾っていたので、公開の投稿が多いと、少し前に送った DM が 50 件の外に出て抜けていた。
+    // 受け取った DM のいちばん古い時刻まで(最大 [_dmSentPages] ページ)さかのぼって拾う。
+    final oldestReceived = received.isEmpty ? null : received.map((n) => n['createdAt'] as String? ?? '').reduce((a, b) => a.compareTo(b) <= 0 ? a : b);
+    final sent = <Map<String, Object?>>[];
+    String? until;
+    for (var page = 0; page < _dmSentPages; page++) {
+      final batch = await api.callList('users/notes', {'userId': mine, 'limit': 100, 'withReplies': true, 'untilId': ?until});
+      sent.addAll([for (final n in batch) if (n['visibility'] == 'specified') n]);
+      if (batch.length < 100) break;
+      until = batch.last['id'] as String?;
+      final last = batch.last['createdAt'] as String? ?? '';
+      // 受け取った DM より古いところまで来たら、もう要らない(受け取りが無ければ 1 ページ = 前と同じ範囲)。
+      if (oldestReceived == null || last.compareTo(oldestReceived) < 0) break;
+    }
+    // 受け取った返信に載っている返信先(自分の DM)も拾う(さかのぼりの外にあっても、返信の相手の分は出る)。
+    for (final n in received) {
+      final parent = n['reply'];
+      if (parent is Map && parent['userId'] == mine && parent['visibility'] == 'specified') sent.add(parent.cast<String, Object?>());
+    }
     final seen = <String>{};
     final all = [for (final n in [...received, ...sent]) if (seen.add(n['id'] as String)) n];
     all.sort((a, b) => (b['createdAt'] as String? ?? '').compareTo(a['createdAt'] as String? ?? ''));

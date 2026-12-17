@@ -3334,6 +3334,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeMediaRepostRecheck => '重新确认';
 
   @override
+  String get composeMediaExportDraftUpdated => '导出完成，已更新草稿';
+
+  @override
   String get composeMfmFnX2 => '放大 2 倍';
 
   @override
@@ -23537,6 +23540,60 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get userActionConfigTitle => '长按头像的按钮';
+
+  @override
+  String get userActionConfigCaption => '设置插件按钮的顺序、显示/隐藏和显示条件。点按按钮可更改条件。';
+
+  @override
+  String get userActionConfigNoPlugins => '没有为长按头像添加按钮的插件';
+
+  @override
+  String get userActionConfigShownHeader => '显示的按钮';
+
+  @override
+  String get userActionConfigHiddenHeader => '隐藏的按钮';
+
+  @override
+  String get userActionConfigShownEmpty => '没有显示的按钮';
+
+  @override
+  String get userActionConfigHiddenEmpty => '没有隐藏的按钮';
+
+  @override
+  String get userActionConfigSectionOpen => '展开';
+
+  @override
+  String get userActionConfigSectionClose => '收起';
+
+  @override
+  String get userActionConfigClose => '关闭';
+
+  @override
+  String get userActionConfigAllSns => '所有 SNS';
+
+  @override
+  String get userActionConfigSnsLabel => '显示的 SNS';
+
+  @override
+  String get userActionConfigSnsHint => '都不选则在所有 SNS 显示';
+
+  @override
+  String get userActionConfigWhoLabel => '显示对象';
+
+  @override
+  String get userActionConfigWhoAny => '所有人';
+
+  @override
+  String get userActionConfigWhoSelf => '自己';
+
+  @override
+  String get userActionConfigWhoOthers => '其他人';
+
+  @override
+  String get userActionConfigOpen => '按钮顺序与条件';
+
+  @override
   String userPageViewTitle(String tab) {
     return '$tab的显示';
   }
@@ -28588,6 +28645,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get composeMediaRepostRecheck => '重新確認';
+
+  @override
+  String get composeMediaExportDraftUpdated => '匯出完成，已更新草稿';
 
   @override
   String get composeMfmFnX2 => '放大 2 倍';
@@ -47542,6 +47602,60 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '將最近的操作依相似話題歸類，從話題性最強的開始每次顯示 $_temp0（也可透過上方的標籤從外掛 / 便籤 / 清單選取）。點按卡片進行選擇，選好候選類型後點下方的「喜歡」/「不喜歡」（也可向右/向左滑動）。';
   }
+
+  @override
+  String get userActionConfigTitle => '長按頭像的按鈕';
+
+  @override
+  String get userActionConfigCaption => '設定外掛按鈕的順序、顯示/隱藏和顯示條件。點按按鈕可變更條件。';
+
+  @override
+  String get userActionConfigNoPlugins => '沒有為長按頭像新增按鈕的外掛';
+
+  @override
+  String get userActionConfigShownHeader => '顯示的按鈕';
+
+  @override
+  String get userActionConfigHiddenHeader => '隱藏的按鈕';
+
+  @override
+  String get userActionConfigShownEmpty => '沒有顯示的按鈕';
+
+  @override
+  String get userActionConfigHiddenEmpty => '沒有隱藏的按鈕';
+
+  @override
+  String get userActionConfigSectionOpen => '展開';
+
+  @override
+  String get userActionConfigSectionClose => '收合';
+
+  @override
+  String get userActionConfigClose => '關閉';
+
+  @override
+  String get userActionConfigAllSns => '所有 SNS';
+
+  @override
+  String get userActionConfigSnsLabel => '顯示的 SNS';
+
+  @override
+  String get userActionConfigSnsHint => '都不選則在所有 SNS 顯示';
+
+  @override
+  String get userActionConfigWhoLabel => '顯示對象';
+
+  @override
+  String get userActionConfigWhoAny => '所有人';
+
+  @override
+  String get userActionConfigWhoSelf => '自己';
+
+  @override
+  String get userActionConfigWhoOthers => '其他人';
+
+  @override
+  String get userActionConfigOpen => '按鈕順序與條件';
 
   @override
   String userPageViewTitle(String tab) {

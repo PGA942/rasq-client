@@ -3361,6 +3361,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeMediaRepostRecheck => '確かめ直す';
 
   @override
+  String get composeMediaExportDraftUpdated => '書き出しが終わったので、下書きを更新しました';
+
+  @override
   String get composeMfmFnX2 => '2倍に拡大';
 
   @override
@@ -23811,6 +23814,61 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '最近のアクションを類似した話題でまとめ、話題性の強いものから $_temp0ずつ出しています(上のチップでプラグイン / クリップ / リストからも)。カードをタップして選び、候補のジャンルを選んで下の「好き」/「好きではない」(右/左スワイプでも)。';
   }
+
+  @override
+  String get userActionConfigTitle => 'アイコン長押しのボタン';
+
+  @override
+  String get userActionConfigCaption =>
+      'プラグインのボタンの並び・出す / 隠す・出す条件を決めます。ボタンを押すと条件を変えられます。';
+
+  @override
+  String get userActionConfigNoPlugins => 'アイコン長押しにボタンを出すプラグインが入っていません';
+
+  @override
+  String get userActionConfigShownHeader => '出すボタン';
+
+  @override
+  String get userActionConfigHiddenHeader => '隠したボタン';
+
+  @override
+  String get userActionConfigShownEmpty => '出すボタンはありません';
+
+  @override
+  String get userActionConfigHiddenEmpty => '隠したボタンはありません';
+
+  @override
+  String get userActionConfigSectionOpen => '開く';
+
+  @override
+  String get userActionConfigSectionClose => '閉じる';
+
+  @override
+  String get userActionConfigClose => '閉じる';
+
+  @override
+  String get userActionConfigAllSns => 'すべての SNS';
+
+  @override
+  String get userActionConfigSnsLabel => '出す SNS';
+
+  @override
+  String get userActionConfigSnsHint => 'どれも選ばなければ、すべての SNS で出します';
+
+  @override
+  String get userActionConfigWhoLabel => '出す相手';
+
+  @override
+  String get userActionConfigWhoAny => 'だれでも';
+
+  @override
+  String get userActionConfigWhoSelf => '自分';
+
+  @override
+  String get userActionConfigWhoOthers => 'ほかの人';
+
+  @override
+  String get userActionConfigOpen => 'ボタンの並びと条件';
 
   @override
   String userPageViewTitle(String tab) {

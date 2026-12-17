@@ -22,7 +22,7 @@ class ProfileImageViewerScreen extends ConsumerStatefulWidget {
   ConsumerState<ProfileImageViewerScreen> createState() => _ProfileImageViewerScreenState();
 }
 
-class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScreen> {
+class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScreen> with SingleTickerProviderStateMixin {
   bool _chrome = true;
   final _viewportKey = GlobalKey();
   final _imageKey = GlobalKey();
@@ -31,6 +31,19 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
   bool? _horizontalDrag;
   double _edgeTravel = 0;
 
+  /// 端から外へ引いた見た目のずれ (D-973、ユーザー指定 2026-12-17「限界以上スワイプできるように、視覚的なフィードバックが欲しい」):
+  /// 画像の端から先へ引くと、画像ごとゴムのように少しずつ付いてきて、背景が薄くなる。離して閉じる距離に届かなければ戻る。
+  Offset _pull = Offset.zero;
+  late final AnimationController _pullBack = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
+  Offset _pullFrom = Offset.zero;
+
+  /// 引いた距離 → 見た目のずれ(引くほど重くなる、最大 [_pullMax])。
+  static const _pullMax = 220.0;
+  static double _rubber(double x) => x.sign * _pullMax * (1 - 1 / (x.abs() * 0.55 / _pullMax + 1));
+
+  /// 閉じる距離(端から外へ引いた距離、前からの値)。
+  static const dismissTravel = 56.0;
+
   Rect? _imageBounds(RenderBox viewport) {
     final image = _imageKey.currentContext?.findRenderObject();
     if (image is! RenderBox || !image.hasSize || image.size.isEmpty) return null;
@@ -38,6 +51,7 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
   }
 
   void _onInteractionStart(ScaleStartDetails details) {
+    _pullBack.stop();
     _edgeTravel = 0;
     _horizontalDrag = null;
     _pinching = details.pointerCount != 1;
@@ -64,10 +78,22 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
     final outward = distance > 0 ? leading >= -2 : trailing <= extent + 2;
     if (!outward || distance.sign != _edgeTravel.sign) _edgeTravel = 0;
     if (outward) _edgeTravel += distance;
+    final pull = _rubber(_edgeTravel);
+    final next = horizontal ? Offset(pull, 0) : Offset(0, pull);
+    if (next != _pull) setState(() => _pull = next);
+  }
+
+  void _releasePull() {
+    if (_pull == Offset.zero) return;
+    _pullFrom = _pull;
+    _pullBack.forward(from: 0);
   }
 
   void _onInteractionEnd(ScaleEndDetails details) {
-    if (_pinching || _edgeTravel.abs() < 56 || ModalRoute.of(context)?.isCurrent != true) return;
+    if (_pinching || _edgeTravel.abs() < dismissTravel || ModalRoute.of(context)?.isCurrent != true) {
+      _releasePull();
+      return;
+    }
     Navigator.of(context).maybePop();
   }
 
@@ -78,12 +104,14 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
   @override
   void initState() {
     super.initState();
+    _pullBack.addListener(() => setState(() => _pull = Offset.lerp(_pullFrom, Offset.zero, Curves.easeOutCubic.transform(_pullBack.value))!));
     WidgetsBinding.instance.addPostFrameCallback((_) => _overlays.ask(0, widget.url));
   }
 
   @override
   void dispose() {
     _overlays.dispose();
+    _pullBack.dispose();
     super.dispose();
   }
 
@@ -108,7 +136,13 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _chrome = !_chrome),
-          child: InteractiveViewer(
+          // 端から外へ引いたぶん、画像ごとずらして少し縮める (D-973)。
+          child: Transform.translate(
+            key: const ValueKey('imageViewer.pull'),
+            offset: _pull,
+            child: Transform.scale(
+              scale: 1 - (_pull.distance / _pullMax) * 0.08,
+              child: InteractiveViewer(
             key: _viewportKey,
             onInteractionStart: _onInteractionStart,
             onInteractionUpdate: _onInteractionUpdate,
@@ -117,6 +151,8 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
             maxScale: 5,
             child: Center(
               child: _overlays.wrap(0, KeyedSubtree(key: _imageKey, child: picture)),
+            ),
+              ),
             ),
           ),
         ),
@@ -160,6 +196,7 @@ class _ProfileImageViewerScreenState extends ConsumerState<ProfileImageViewerScr
             ),
           ),
       ]);
-    return Scaffold(backgroundColor: Colors.black, body: content);
+    // 引くほど背景を薄く(黒の濃さだけ)(D-973)。
+    return Scaffold(backgroundColor: Colors.black.withValues(alpha: 1 - (_pull.distance / _pullMax) * 0.45), body: content);
   }
 }

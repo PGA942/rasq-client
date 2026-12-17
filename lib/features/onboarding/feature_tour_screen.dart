@@ -15,6 +15,7 @@ import '../trend/tendency_fows.dart' show openTendencyFow;
 import '../trend/tendency_profile.dart';
 import 'feature_tour.dart';
 import 'onboarding_demo_art.dart' show onboardingDemoAvatar, onboardingDemoPhoto;
+import '../../shell/window_controls.dart';
 
 /// RASQ の機能の紹介 (D-471): 見出し + 1〜2 文 + 小さな絵(アプリの部品で描く。外の画像は使わない)のページを 5〜7 枚。
 ///
@@ -163,7 +164,7 @@ class _FeatureTourScreenState extends ConsumerState<FeatureTourScreen> {
         appBar: AppBar(
           automaticallyImplyLeading: false,
           centerTitle: false,
-          title: Text(context.l10n.onboardingTourTitle, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          title: AvoidWindowControls(child: Text(context.l10n.onboardingTourTitle, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
           actions: [
             if (_skippable) TextButton(key: const ValueKey('tour.skip'), onPressed: _finish, child: Text(context.l10n.onboardingTourSkip)),
             const SizedBox(width: RasqSpacing.sm),

@@ -20,6 +20,7 @@ import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../../l10n/l10n.dart';
 import '../../text/inline_spans.dart';
 import '../settings/settings_dsl.dart';
+import '../../shell/window_controls.dart';
 
 /// RASQ のページ (D-446): RASQ アカウントのページの「ページ」タブに置けるもの。
 ///
@@ -393,6 +394,7 @@ class RasqMdPageScreen extends ConsumerWidget {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: windowAwareLeadingWidth(context), leading: windowAwareImpliedLeading(context), 
         title: Text(page.value?.title ?? l10n.profilePageMdFallbackTitle),
         actions: [
           if (isMine && page.value != null)
@@ -558,6 +560,7 @@ class _RasqMdPageEditorScreenState extends ConsumerState<RasqMdPageEditorScreen>
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: windowAwareLeadingWidth(context), leading: windowAwareImpliedLeading(context), 
         title: Text(l10n.profilePageMdEditTitle),
         actions: [
           RasqIconButton(key: const ValueKey('rasqPage.md.delete'), icon: Icons.delete_outline, tooltip: l10n.profilePageMdDelete, onPressed: _busy ? null : _delete),

@@ -166,6 +166,15 @@ class ComposeDraftsStore extends Notifier<Map<String, ComposeDraft>> {
 
   /// id(`linked:<account>` は連動投稿の特別枠)で保存。id 無しの [d] は [key] を id にする。
   void save(String key, ComposeDraft d) => state = {...state, key: d.id == key ? d : d.copyWith(id: key)};
+
+  /// 下書きの [index] 番目の添付を差し替える (D-971: 閉じたあとに終わった書き出しの結果)。無ければ false。
+  bool replaceFile(String key, int index, ComposerInitialFile file) {
+    final d = state[key];
+    if (d == null || index < 0 || index >= d.files.length) return false;
+    final files = [...d.files]..[index] = file;
+    state = {...state, key: ComposeDraft(text: d.text, cw: d.cw, cwOn: d.cwOn, files: files, id: d.id, targetKey: d.targetKey, createdAt: d.createdAt, target: d.target)};
+    return true;
+  }
   void clear(String key) => state = {...state}..remove(key);
   void clearAll(Iterable<String> keys) => state = {...state}..removeWhere((k, _) => keys.contains(k));
 

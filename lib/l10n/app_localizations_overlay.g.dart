@@ -788,6 +788,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeMediaExcludedNote': ['count'],
     'composeMediaExportCancelled': [],
     'composeMediaExportDone': [],
+    'composeMediaExportDraftUpdated': [],
     'composeMediaExportFailed': ['error'],
     'composeMediaExportHeader': [],
     'composeMediaExportOpen': [],
@@ -6596,6 +6597,24 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'trendUserReactions': ['count'],
     'trendUsersBlocked': [],
     'trendUsersEmpty': [],
+    'userActionConfigAllSns': [],
+    'userActionConfigCaption': [],
+    'userActionConfigClose': [],
+    'userActionConfigHiddenEmpty': [],
+    'userActionConfigHiddenHeader': [],
+    'userActionConfigNoPlugins': [],
+    'userActionConfigOpen': [],
+    'userActionConfigSectionClose': [],
+    'userActionConfigSectionOpen': [],
+    'userActionConfigShownEmpty': [],
+    'userActionConfigShownHeader': [],
+    'userActionConfigSnsHint': [],
+    'userActionConfigSnsLabel': [],
+    'userActionConfigTitle': [],
+    'userActionConfigWhoAny': [],
+    'userActionConfigWhoLabel': [],
+    'userActionConfigWhoOthers': [],
+    'userActionConfigWhoSelf': [],
     'userPageViewCancel': [],
     'userPageViewConfirm': [],
     'userPageViewCount': ['shown', 'total'],
@@ -9443,6 +9462,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get composeMediaExportDone => RasqLangOverride.text(localeName, domain, 'composeMediaExportDone') ?? base.composeMediaExportDone;
+
+  @override
+  String get composeMediaExportDraftUpdated => RasqLangOverride.text(localeName, domain, 'composeMediaExportDraftUpdated') ?? base.composeMediaExportDraftUpdated;
 
   @override
   String composeMediaExportFailed(String error) => RasqLangOverride.text(localeName, domain, 'composeMediaExportFailed', {'error': error}) ?? base.composeMediaExportFailed(error);
@@ -26867,6 +26889,60 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get trendUsersEmpty => RasqLangOverride.text(localeName, domain, 'trendUsersEmpty') ?? base.trendUsersEmpty;
+
+  @override
+  String get userActionConfigAllSns => RasqLangOverride.text(localeName, domain, 'userActionConfigAllSns') ?? base.userActionConfigAllSns;
+
+  @override
+  String get userActionConfigCaption => RasqLangOverride.text(localeName, domain, 'userActionConfigCaption') ?? base.userActionConfigCaption;
+
+  @override
+  String get userActionConfigClose => RasqLangOverride.text(localeName, domain, 'userActionConfigClose') ?? base.userActionConfigClose;
+
+  @override
+  String get userActionConfigHiddenEmpty => RasqLangOverride.text(localeName, domain, 'userActionConfigHiddenEmpty') ?? base.userActionConfigHiddenEmpty;
+
+  @override
+  String get userActionConfigHiddenHeader => RasqLangOverride.text(localeName, domain, 'userActionConfigHiddenHeader') ?? base.userActionConfigHiddenHeader;
+
+  @override
+  String get userActionConfigNoPlugins => RasqLangOverride.text(localeName, domain, 'userActionConfigNoPlugins') ?? base.userActionConfigNoPlugins;
+
+  @override
+  String get userActionConfigOpen => RasqLangOverride.text(localeName, domain, 'userActionConfigOpen') ?? base.userActionConfigOpen;
+
+  @override
+  String get userActionConfigSectionClose => RasqLangOverride.text(localeName, domain, 'userActionConfigSectionClose') ?? base.userActionConfigSectionClose;
+
+  @override
+  String get userActionConfigSectionOpen => RasqLangOverride.text(localeName, domain, 'userActionConfigSectionOpen') ?? base.userActionConfigSectionOpen;
+
+  @override
+  String get userActionConfigShownEmpty => RasqLangOverride.text(localeName, domain, 'userActionConfigShownEmpty') ?? base.userActionConfigShownEmpty;
+
+  @override
+  String get userActionConfigShownHeader => RasqLangOverride.text(localeName, domain, 'userActionConfigShownHeader') ?? base.userActionConfigShownHeader;
+
+  @override
+  String get userActionConfigSnsHint => RasqLangOverride.text(localeName, domain, 'userActionConfigSnsHint') ?? base.userActionConfigSnsHint;
+
+  @override
+  String get userActionConfigSnsLabel => RasqLangOverride.text(localeName, domain, 'userActionConfigSnsLabel') ?? base.userActionConfigSnsLabel;
+
+  @override
+  String get userActionConfigTitle => RasqLangOverride.text(localeName, domain, 'userActionConfigTitle') ?? base.userActionConfigTitle;
+
+  @override
+  String get userActionConfigWhoAny => RasqLangOverride.text(localeName, domain, 'userActionConfigWhoAny') ?? base.userActionConfigWhoAny;
+
+  @override
+  String get userActionConfigWhoLabel => RasqLangOverride.text(localeName, domain, 'userActionConfigWhoLabel') ?? base.userActionConfigWhoLabel;
+
+  @override
+  String get userActionConfigWhoOthers => RasqLangOverride.text(localeName, domain, 'userActionConfigWhoOthers') ?? base.userActionConfigWhoOthers;
+
+  @override
+  String get userActionConfigWhoSelf => RasqLangOverride.text(localeName, domain, 'userActionConfigWhoSelf') ?? base.userActionConfigWhoSelf;
 
   @override
   String get userPageViewCancel => RasqLangOverride.text(localeName, domain, 'userPageViewCancel') ?? base.userPageViewCancel;

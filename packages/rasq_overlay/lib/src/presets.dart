@@ -212,75 +212,168 @@ extension OverlayPresets on OverlayManager {
     Widget? tetherAnchorChild,
     TetherSide tetherSide = TetherSide.below,
   }) async {
-    final tethered = tetherAnchorChild != null;
-    final result = await show(RasqOverlayEntry(
-      id: id,
-      layer: OverlayLayer.dropdown,
-      anchor: tethered ? null : anchor,
-      ownerId: ownerId,
-      builder: (context, handle) {
-        final scheme = Theme.of(context).colorScheme;
-        final list = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (var i = 0; i < items.length; i++) ...[
-            InkWell(
-              key: ValueKey('dropdown.$id.$i'),
-              onTap: items[i].enabled ? () => handle.close(result: items[i].value) : null,
-              child: Container(
-                constraints: BoxConstraints(minHeight: dense ? 34 : 44, minWidth: dense ? 120 : 160),
-                padding: EdgeInsets.symmetric(horizontal: dense ? 12 : 16),
-                alignment: Alignment.centerLeft,
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (items[i].checked) Padding(padding: const EdgeInsets.only(right: 6), child: Icon(Icons.check, size: dense ? 14 : 18)),
-                  // 長いラベルは折り返す(はみ出しで overflow にしない)。
-                  Flexible(
-                    child: Text(
-                      items[i].label,
-                      style: TextStyle(
-                        fontSize: dense ? 12.5 : 14,
-                        fontWeight: FontWeight.w600,
-                        color: items[i].destructive ? scheme.error : (items[i].accent ? scheme.primary : scheme.onSurface),
-                      ),
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-            if (i != items.length - 1) Divider(height: 1, color: scheme.outlineVariant),
-          ],
-        ]);
-        if (tethered) {
-          // ボタンにつながったメニュー (D-513): 首の下に項目を並べる。外 / 首のタップで閉じる。
+    // ドロップダウンのメニューは、すべて「アクションボタン付きの FOW」で出す (D-974、ユーザー指定 2026-12-17「ドロップダウン
+    // メニュー系をアクションボタン付き FOW へ」): 押したボタンにつながった FOW(D-513 の形、中身の高さに合わせる)に、項目を
+    // 四角いアクションボタンで並べる(共有の FOW の上の段と同じ形)。外を押すと閉じる。メニューは一度に 1 つ(前のメニューは閉じる)。
+    // 項目の鍵(`dropdown.<id>.<i>`)と文字は前のまま。
+    for (final open in [..._openMenus]) {
+      if (open != ownerId && open != id) close(open);
+    }
+    final spec = FowSpec(
+      type: FowPanelType.widget,
+      anchor: anchor,
+      tether: FowTether(anchorChild: tetherAnchorChild, preferredSide: tetherSide, width: dense ? 300 : 340, fitContent: true),
+      closeOnOutsideTap: true,
+      // サイドバーの中から開いたメニューも、サイドバーの前に (D-974)。
+      aboveSidebar: true,
+      showHandle: false,
+      resizable: false,
+      initialHeightFactor: 0.6,
+      maxHeightFactor: 0.8,
+    );
+    // ボトムシート / 動画 / ダイアログの上から開いたときは、FOW の層(それらの下)では隠れるので、同じアクションボタンを
+    // ドロップダウンの層に、ボタンにつながった形で出す。
+    // 全画面の画面(メディアの加工など)が FOW を退避しているあいだ(D-169)も、FOW では見えないので同じ。
+    final hidden = isFowSuspended(RasqOverlayEntry(id: id, layer: OverlayLayer.fow, ownerId: ownerId, fow: spec, builder: (_, _) => const SizedBox.shrink()));
+    if (hidden || entries.any((e) => e.layer == OverlayLayer.bottomSheet || e.layer == OverlayLayer.vcVideo || e.layer == OverlayLayer.modal)) {
+      final result = await show(RasqOverlayEntry(
+        id: id,
+        layer: OverlayLayer.dropdown,
+        ownerId: ownerId,
+        builder: (context, handle) {
           final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
           Widget panel(double t) => TetheredPanel(
                 key: ValueKey('$id.tether'),
                 anchor: anchor,
-                width: dense ? 220 : 260,
+                width: dense ? 300 : 340,
                 preferredSide: tetherSide,
                 progress: t,
                 anchorChild: tetherAnchorChild,
                 onAnchorTap: handle.cancel,
-                child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: OverlayMenuScroll(child: list)),
+                child: DropdownActionGrid<T>(id: id, items: items, dense: dense, onPick: (v) => handle.close(result: _Picked(v))),
               );
           return SizedBox.expand(
-            child: still
-                ? panel(1)
-                : TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 140), curve: Curves.easeOutCubic, builder: (context, t, _) => panel(t)),
+            child: still ? panel(1) : TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 140), curve: Curves.easeOutCubic, builder: (context, t, _) => panel(t)),
           );
-        }
-        // ボタンに付く、見出しの無い FOW の見た目 (D-659): 地・細いふち・浅い影・角は FOW と同じ
-        // (前は灰色の地・影 6 の Material のメニュー)。つながった形 (D-513) と揃う。
-        return Material(
-          key: ValueKey('$id.menu'),
-          color: scheme.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: fowRimSide(scheme)),
-          clipBehavior: Clip.antiAlias,
-          elevation: kFowElevation,
-          // 項目が多くて高さ上限を超えたらスクロール(はみ出しにしない、D-205)。
-          child: IntrinsicWidth(child: OverlayMenuScroll(child: list)),
-        );
-      },
-    ));
-    return result as T?;
+        },
+      ));
+      return _unwrap<T>(result);
+    }
+    _openMenus.add(id);
+    try {
+      final result = await showFow<Object?>(
+        id: id,
+        ownerId: ownerId,
+        spec: spec,
+        builder: (context, handle) => DropdownActionGrid<T>(id: id, items: items, dense: dense, onPick: (v) => handle.close(result: _Picked(v))),
+      );
+      return _unwrap<T>(result);
+    } finally {
+      _openMenus.remove(id);
+    }
+  }
+}
+
+/// 開いているメニュー(一度に 1 つ、D-974)。
+final _openMenus = <String>{};
+
+/// メニューの答え: 項目を押した([_Picked])か、外から `close(id, result: 値)` で渡された値そのもの。
+T? _unwrap<T>(Object? result) => switch (result) { _Picked(:final value) => value is T ? value : null, T v => v, _ => null };
+
+/// 選んだ値(null の値も「選んだ」と分かるように包む)。
+class _Picked {
+  const _Picked(this.value);
+  final Object? value;
+}
+
+/// ドロップダウンの項目を四角いアクションボタンで並べる (D-974)。横に 3 つ(狭ければ 2 つ)、高さは中身に合わせ、多ければスクロール。
+class DropdownActionGrid<T> extends StatelessWidget {
+  const DropdownActionGrid({super.key, required this.id, required this.items, required this.onPick, this.dense = false});
+  final String id;
+  final List<RasqDropdownItem<T>> items;
+  final ValueChanged<T> onPick;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return LayoutBuilder(builder: (context, c) {
+      const gap = 8.0, pad = 10.0;
+      final w = c.maxWidth.isFinite ? c.maxWidth : 340.0;
+      final cols = w < 240 ? 2 : 3;
+      final tileW = ((w - pad * 2 - gap * (cols - 1)) / cols).floorToDouble();
+      final grid = Padding(
+        key: ValueKey('$id.menu'),
+        padding: const EdgeInsets.all(pad),
+        child: Wrap(spacing: gap, runSpacing: gap, children: [
+          for (var i = 0; i < items.length; i++)
+            SizedBox(
+              width: tileW,
+              child: _ActionTile(
+                inkKey: ValueKey('dropdown.$id.$i'),
+                item: items[i],
+                dense: dense,
+                scheme: scheme,
+                onTap: items[i].enabled ? () => onPick(items[i].value) : null,
+              ),
+            ),
+        ]),
+      );
+      return OverlayMenuScroll(child: grid);
+    });
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({required this.inkKey, required this.item, required this.dense, required this.scheme, required this.onTap});
+
+  /// 押すところ(InkWell)の鍵 = 前のドロップダウンの項目の鍵。
+  final Key inkKey;
+  final RasqDropdownItem<Object?> item;
+  final bool dense;
+  final ColorScheme scheme;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = item.destructive ? scheme.error : (item.accent ? scheme.primary : scheme.onSurface);
+    final faded = onTap == null;
+    return Opacity(
+      opacity: faded ? 0.45 : 1,
+      child: Material(
+        color: item.checked ? scheme.primaryContainer.withValues(alpha: 0.6) : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: item.checked ? BorderSide(color: scheme.primary, width: 1.5) : BorderSide.none,
+        ),
+        child: InkWell(
+          key: inkKey,
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: dense ? 56 : 68),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                if (item.checked)
+                  Icon(Icons.check, size: dense ? 16 : 18, color: scheme.primary)
+                else if (item.icon != null)
+                  Icon(item.icon, size: dense ? 18 : 20, color: color),
+                if (item.checked || item.icon != null) const SizedBox(height: 4),
+                // 長い項目は折り返す(はみ出しで overflow にしない)。
+                Text(
+                  item.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: dense ? 12 : 13, fontWeight: FontWeight.w600, color: color),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -305,8 +398,11 @@ class _OverlayMenuScrollState extends State<OverlayMenuScroll> {
 }
 
 class RasqDropdownItem<T> {
-  const RasqDropdownItem(this.label, this.value, {this.checked = false, this.destructive = false, this.accent = false, this.enabled = true});
+  const RasqDropdownItem(this.label, this.value, {this.checked = false, this.destructive = false, this.accent = false, this.enabled = true, this.icon});
   final String label;
+
+  /// アクションボタンのアイコン (D-974)。無ければ文字だけ。
+  final IconData? icon;
   final T value;
   final bool checked;
   final bool destructive;

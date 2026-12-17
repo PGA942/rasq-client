@@ -7,6 +7,7 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 
 
 import '../../app/navigation.dart';
+import 'relational_event_screen.dart' show RelationalLabelLinks;
 import '../../app/providers.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../../text/inline_spans.dart';
@@ -409,7 +410,7 @@ class RelationalEventCard extends ConsumerWidget {
               if (tags.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Wrap(spacing: 6, children: [for (final t in tags) Text(t, style: RasqTypography.caption.copyWith(color: RasqTokens.of(context).link))]),
+                  child: RelationalLabelLinks(labels: tags, spacing: 6, style: RasqTypography.caption),
                 ),
             ]),
           ),
