@@ -11591,6 +11591,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginsMediaStickerGenerate => '플러그인으로 만들기';
 
   @override
+  String get pluginsMediaPlay => '재생';
+
+  @override
+  String get pluginsMediaPause => '일시정지';
+
+  @override
+  String get pluginsMediaMute => '음소거';
+
+  @override
+  String get pluginsMediaUnmute => '음소거 해제';
+
+  @override
   String get pluginsPaintTitle => '낙서';
 
   @override

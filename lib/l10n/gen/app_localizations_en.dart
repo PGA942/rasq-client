@@ -12047,6 +12047,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginsMediaStickerGenerate => 'Create with a plugin';
 
   @override
+  String get pluginsMediaPlay => 'Play';
+
+  @override
+  String get pluginsMediaPause => 'Pause';
+
+  @override
+  String get pluginsMediaMute => 'Mute';
+
+  @override
+  String get pluginsMediaUnmute => 'Unmute';
+
+  @override
   String get pluginsPaintTitle => 'Doodle';
 
   @override

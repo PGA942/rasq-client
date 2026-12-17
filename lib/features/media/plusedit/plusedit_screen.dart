@@ -15,6 +15,7 @@ import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../compose/media_file_pick.dart' show mediaMimeFor;
 import '../../../app/navigation.dart';
 import '../../../app/providers.dart' show overlayManagerProvider;
 import '../../../l10n/l10n.dart';
@@ -42,6 +43,13 @@ import 'plusedit_shapes.dart';
 import 'plusedit_vector.dart';
 
 /// PlusEdit を開くときに渡すもの(ルートの extra、D-728)。
+/// PlusEdit に渡された素材が音声か (D-944): 拡張子が音声、または絵の大きさが無い(0×0)。
+bool plusEditIsAudioSource(String name, Size? size) {
+  final mime = mediaMimeFor(name);
+  if (mime != null && mime.startsWith('audio/')) return true;
+  return size != null && size.isEmpty;
+}
+
 class PlusEditArgs {
   const PlusEditArgs({this.bytes, required this.name, this.project, this.defer = false, this.layers = const [], this.reference, this.overlay, this.backToEditor = false});
 
@@ -438,10 +446,13 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
         }
       }
       if (!mounted) return;
+      // 音声から来たとき (D-944、全画面メディア編集の音声にも「PlusEdit で編集」): 絵が無いので、音声のオブジェクトにして
+      // 画面は 16:9 の既定の大きさ(音声書き出しのオブジェクトや図形を上に置ける)。
+      final audioSource = plusEditIsAudioSource(widget.name, size);
       setState(() => _p = PlusEditProject(
-            canvas: size ?? const Size(1280, 720),
+            canvas: audioSource ? const Size(1280, 720) : size ?? const Size(1280, 720),
             objects: [
-              PlusEditObject(id: _newId(), kind: PlusEditKind.video, layer: 0, start: Duration.zero, length: duration, path: path, name: widget.name, sourceLength: duration),
+              PlusEditObject(id: _newId(), kind: audioSource ? PlusEditKind.audio : PlusEditKind.video, layer: 0, start: Duration.zero, length: duration, path: path, name: widget.name, sourceLength: duration),
               if (ref != null) ...plusEditObjectsFromLayers(imports, reference: ref, firstLayer: 1, start: Duration.zero, length: duration, newId: _newId),
               // 通常の編集で重ねていた透明なコマ (D-770): 1 つの連番の絵に(いちばん上)。
               if (widget.importOverlay case final ov?)

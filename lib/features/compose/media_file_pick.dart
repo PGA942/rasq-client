@@ -12,12 +12,16 @@ const _videoMime = {'mp4': 'video/mp4', 'mov': 'video/quicktime', 'm4v': 'video/
 
 /// ファイル名(拡張子)から MIME。選択ダイアログは MIME を返さないことが多い(デスクトップ)。
 /// 端末が返した MIME([reported])が動画 / 音声ならそれを優先する。分からなければ null。
+/// ただし**拡張子が音声なら音声** (D-942): m4a は MP4 の入れ物なので、端末によっては `video/mp4` と返す。動画として開くと
+/// 絵の無い動画(0×0)になり、書き出しが失敗していた。
 String? mediaMimeFor(String name, {String? reported}) {
-  if (reported != null && (reported.startsWith('video/') || reported.startsWith('audio/'))) return reported;
   final dot = name.lastIndexOf('.');
+  final ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+  final audio = _audioMime[ext];
+  if (audio != null && (reported == null || !reported.startsWith('audio/'))) return audio;
+  if (reported != null && (reported.startsWith('video/') || reported.startsWith('audio/'))) return reported;
   if (dot < 0) return null;
-  final ext = name.substring(dot + 1).toLowerCase();
-  return _audioMime[ext] ?? _videoMime[ext];
+  return _videoMime[ext];
 }
 
 /// 選択ダイアログ(テストで差し替える)。

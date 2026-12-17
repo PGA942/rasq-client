@@ -748,7 +748,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     if (widget.initialPostAs != null) _postAs = widget.initialPostAs;
     if ((widget.initialRasqTarget && widget.target is ComposeNormal) || _rasqQuote || _rasqReply) _rasqTarget = true;
     for (final f in widget.initialFiles ?? const <ComposerInitialFile>[]) {
-      _files.add(_Attachment(bytes: f.bytes, name: f.name, mimeType: f.mimeType)..sensitive = f.sensitive);
+      // 共有で来た m4a などは拡張子から音声に (D-942)。
+      _files.add(_Attachment(bytes: f.bytes, name: f.name, mimeType: mediaMimeFor(f.name, reported: f.mimeType) ?? f.mimeType)..sensitive = f.sensitive);
     }
     // 下書きは自動では入れない (D-177): 開くときは空で、下書き FOW(「下書き」)から選んで開く。
     // 埋め込み (D-421): 置き場所の FOW がほかのものにフォーカスを持っていても、開いたら入力欄に入る。
@@ -881,21 +882,25 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     // 加工 (D-173): 基本動作は pro_image_editor、プラグイン(wasm / ONNX / アセットに無いフィルター)は
     // その下段バーからメディアエディター (D-169) へバイパス。結果(本サイズ)で添付を差し替える。
     // 動画は PlusEdit モード (D-713) へも: 加工の画面の「PlusEdit で編集」で閉じて、レイヤーのタイムラインで編集する。
-    final isVideo = (a.mimeType ?? '').startsWith('video/');
-    // 動画 / 音声の加工では、書き出しの始めの全画面の広告を読んでおく (D-747)。
-    if (isVideo || (a.mimeType ?? '').startsWith('audio/')) _preloadExportAd();
+
     // 通常の編集 ⇄ PlusEdit (D-767 / D-770): 「PlusEdit で編集」で置いたレイヤーを持って PlusEdit へ、PlusEdit の「通常の編集に戻る」で
     // 焼き込んだ動画と透明なコマを持って通常の編集へ、を何度でも。
     var bytes = a.bytes;
     var name = a.name;
-    var mime = a.mimeType ?? 'image/png';
+    // 種類が分からない / 拡張子が音声なのに動画と言われた添付は、名前から (D-942: m4a が `video/mp4` で来ると動画として開いていた)。
+    var mime = mediaMimeFor(name, reported: a.mimeType) ?? a.mimeType ?? 'image/png';
+    final isVideo = mime.startsWith('video/');
+    final isAudio = mime.startsWith('audio/');
+    // 動画 / 音声の加工では、書き出しの始めの全画面の広告を読んでおく (D-747)。
+    if (isVideo || isAudio) _preloadExportAd();
     MediaEditorOverlay? overlay;
     MediaEditResult? result;
     while (true) {
       var toPlusEdit = false;
       ({List<ProEditorLayerExport> layers, Size reference})? carried;
       result = await context.pushProMediaEditor(bytes: bytes, name: name, mimeType: mime, deferVideo: true, overlay: overlay, extraActions: [
-        if (isVideo)
+        // 音声の編集でも (D-944): PlusEdit では音声のオブジェクトとして開く。
+        if (isVideo || isAudio)
           ProEditorExtraAction(id: 'exedit', label: context.l10n.plusEditOpenFromEditor, icon: Icons.view_timeline_outlined, glyph: RasqGlyph.plusEdit, onTap: (editor) async {
             try {
               carried = await editor.captureLayers();

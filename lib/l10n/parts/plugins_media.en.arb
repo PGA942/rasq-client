@@ -94,5 +94,9 @@
   "pluginsMediaFilterRemove": "Remove this filter",
   "pluginsMediaStickerEmpty": "No stickers. Install some from the Store and they'll appear here",
   "pluginsMediaStickerEmptyDetail": "No stickers. Install an asset pack (category \"assets\") from the Store and they'll appear here.",
-  "pluginsMediaStickerGenerate": "Create with a plugin"
+  "pluginsMediaStickerGenerate": "Create with a plugin",
+  "pluginsMediaPlay": "Play",
+  "pluginsMediaPause": "Pause",
+  "pluginsMediaMute": "Mute",
+  "pluginsMediaUnmute": "Unmute"
 }

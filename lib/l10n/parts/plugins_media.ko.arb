@@ -94,5 +94,9 @@
   "pluginsMediaFilterRemove": "이 필터 빼기",
   "pluginsMediaStickerEmpty": "스티커가 없습니다. 스토어에서 설치하면 여기에 표시됩니다",
   "pluginsMediaStickerEmptyDetail": "스티커가 없습니다. 스토어에서 에셋 팩(카테고리 'assets')을 설치하면 여기에 표시됩니다.",
-  "pluginsMediaStickerGenerate": "플러그인으로 만들기"
+  "pluginsMediaStickerGenerate": "플러그인으로 만들기",
+  "pluginsMediaPlay": "재생",
+  "pluginsMediaPause": "일시정지",
+  "pluginsMediaMute": "음소거",
+  "pluginsMediaUnmute": "음소거 해제"
 }

@@ -11431,6 +11431,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginsMediaStickerGenerate => '用插件制作';
 
   @override
+  String get pluginsMediaPlay => '播放';
+
+  @override
+  String get pluginsMediaPause => '暂停';
+
+  @override
+  String get pluginsMediaMute => '静音';
+
+  @override
+  String get pluginsMediaUnmute => '取消静音';
+
+  @override
   String get pluginsPaintTitle => '涂鸦';
 
   @override
@@ -35508,6 +35520,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginsMediaStickerGenerate => '用外掛製作';
+
+  @override
+  String get pluginsMediaPlay => '播放';
+
+  @override
+  String get pluginsMediaPause => '暫停';
+
+  @override
+  String get pluginsMediaMute => '靜音';
+
+  @override
+  String get pluginsMediaUnmute => '取消靜音';
 
   @override
   String get pluginsPaintTitle => '塗鴉';

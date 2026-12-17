@@ -3136,6 +3136,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsMediaLayers': [],
     'pluginsMediaLayersEmpty': [],
     'pluginsMediaLayersHint': [],
+    'pluginsMediaMute': [],
     'pluginsMediaNotSvg': ['name'],
     'pluginsMediaObjectEditSemantics': ['title'],
     'pluginsMediaObjectImage': [],
@@ -3155,7 +3156,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsMediaPanelNoResult': [],
     'pluginsMediaPanelNotEditable': ['name'],
     'pluginsMediaPaperDoneMissing': [],
+    'pluginsMediaPause': [],
     'pluginsMediaPlace': [],
+    'pluginsMediaPlay': [],
     'pluginsMediaQr': [],
     'pluginsMediaQrHint': [],
     'pluginsMediaQrTitle': [],
@@ -3175,6 +3178,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'pluginsMediaToVideoMessage': ['note'],
     'pluginsMediaToVideoStill': [],
     'pluginsMediaToVideoTitle': [],
+    'pluginsMediaUnmute': [],
     'pluginsMediaVideoAsObject': [],
     'pluginsMediaVideoImageUnreadable': [],
     'pluginsMediaVideoLoadFailed': [],
@@ -16432,6 +16436,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get pluginsMediaLayersHint => RasqLangOverride.text(localeName, domain, 'pluginsMediaLayersHint') ?? base.pluginsMediaLayersHint;
 
   @override
+  String get pluginsMediaMute => RasqLangOverride.text(localeName, domain, 'pluginsMediaMute') ?? base.pluginsMediaMute;
+
+  @override
   String pluginsMediaNotSvg(String name) => RasqLangOverride.text(localeName, domain, 'pluginsMediaNotSvg', {'name': name}) ?? base.pluginsMediaNotSvg(name);
 
   @override
@@ -16489,7 +16496,13 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get pluginsMediaPaperDoneMissing => RasqLangOverride.text(localeName, domain, 'pluginsMediaPaperDoneMissing') ?? base.pluginsMediaPaperDoneMissing;
 
   @override
+  String get pluginsMediaPause => RasqLangOverride.text(localeName, domain, 'pluginsMediaPause') ?? base.pluginsMediaPause;
+
+  @override
   String get pluginsMediaPlace => RasqLangOverride.text(localeName, domain, 'pluginsMediaPlace') ?? base.pluginsMediaPlace;
+
+  @override
+  String get pluginsMediaPlay => RasqLangOverride.text(localeName, domain, 'pluginsMediaPlay') ?? base.pluginsMediaPlay;
 
   @override
   String get pluginsMediaQr => RasqLangOverride.text(localeName, domain, 'pluginsMediaQr') ?? base.pluginsMediaQr;
@@ -16547,6 +16560,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get pluginsMediaToVideoTitle => RasqLangOverride.text(localeName, domain, 'pluginsMediaToVideoTitle') ?? base.pluginsMediaToVideoTitle;
+
+  @override
+  String get pluginsMediaUnmute => RasqLangOverride.text(localeName, domain, 'pluginsMediaUnmute') ?? base.pluginsMediaUnmute;
 
   @override
   String get pluginsMediaVideoAsObject => RasqLangOverride.text(localeName, domain, 'pluginsMediaVideoAsObject') ?? base.pluginsMediaVideoAsObject;

@@ -94,5 +94,9 @@
   "pluginsMediaFilterRemove": "移除此滤镜",
   "pluginsMediaStickerEmpty": "没有贴纸。在商店中安装后会显示在这里",
   "pluginsMediaStickerEmptyDetail": "没有贴纸。在商店中安装素材包（分类“assets”）后会显示在这里。",
-  "pluginsMediaStickerGenerate": "用插件制作"
+  "pluginsMediaStickerGenerate": "用插件制作",
+  "pluginsMediaPlay": "播放",
+  "pluginsMediaPause": "暂停",
+  "pluginsMediaMute": "静音",
+  "pluginsMediaUnmute": "取消静音"
 }

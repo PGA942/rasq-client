@@ -144,5 +144,13 @@
   "pluginsMediaStickerEmpty": "ステッカーがありません。ストアで入れると、ここに並びます",
   "pluginsMediaStickerEmptyDetail": "ステッカーがありません。ストアでアセットパック(カテゴリ「assets」)を入れると、ここに並びます。",
   "@pluginsMediaStickerEmptyDetail": {"description": "開発者モードの詳しい説明。assets はストアのカテゴリの id(訳さない)"},
-  "pluginsMediaStickerGenerate": "プラグインで作る"
+  "pluginsMediaStickerGenerate": "プラグインで作る",
+  "pluginsMediaPlay": "再生",
+  "@pluginsMediaPlay": {"description": "全画面メディア編集のシークバーの左端の再生ボタン"},
+  "pluginsMediaPause": "一時停止",
+  "@pluginsMediaPause": {"description": "全画面メディア編集のシークバーの左端の一時停止ボタン"},
+  "pluginsMediaMute": "ミュート",
+  "@pluginsMediaMute": {"description": "全画面メディア編集のシークバーの右端のミュートボタン"},
+  "pluginsMediaUnmute": "ミュートを解除",
+  "@pluginsMediaUnmute": {"description": "全画面メディア編集のシークバーの右端のミュート解除ボタン"}
 }

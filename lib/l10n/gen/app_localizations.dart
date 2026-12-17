@@ -19292,6 +19292,30 @@ abstract class AppLocalizations {
   /// **'プラグインで作る'**
   String get pluginsMediaStickerGenerate;
 
+  /// 全画面メディア編集のシークバーの左端の再生ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'再生'**
+  String get pluginsMediaPlay;
+
+  /// 全画面メディア編集のシークバーの左端の一時停止ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'一時停止'**
+  String get pluginsMediaPause;
+
+  /// 全画面メディア編集のシークバーの右端のミュートボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ミュート'**
+  String get pluginsMediaMute;
+
+  /// 全画面メディア編集のシークバーの右端のミュート解除ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ミュートを解除'**
+  String get pluginsMediaUnmute;
+
   /// SVG の落書きの画面の既定の見出し
   ///
   /// In ja, this message translates to:

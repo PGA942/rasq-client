@@ -11549,6 +11549,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginsMediaStickerGenerate => 'プラグインで作る';
 
   @override
+  String get pluginsMediaPlay => '再生';
+
+  @override
+  String get pluginsMediaPause => '一時停止';
+
+  @override
+  String get pluginsMediaMute => 'ミュート';
+
+  @override
+  String get pluginsMediaUnmute => 'ミュートを解除';
+
+  @override
   String get pluginsPaintTitle => '落書き';
 
   @override

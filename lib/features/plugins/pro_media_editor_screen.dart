@@ -34,6 +34,7 @@ import '../compose/post_video.dart';
 import '../home/action_bar_config.dart';
 import '../media/audio_visualizer_fow.dart';
 import '../media/audio_visualizer_video.dart';
+import 'video_trim_bar.dart';
 import '../home/action_bar_edit_sheet.dart';
 import '../home/action_bundle_fow.dart';
 import '../home/plugin_actions.dart';
@@ -809,7 +810,10 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
   // ── 動画 (D-174) ──
   /// 動画のエディターで開くもの: 動画と、音声だけのファイル (D-250: 開くときに Visualizer の動画へ変換する)。
   bool get _isVideo => widget.args.mimeType.startsWith('video/') || _isAudio;
-  bool get _isAudio => widget.args.mimeType.startsWith('audio/');
+  bool get _isAudio => widget.args.mimeType.startsWith('audio/') || _audioOnly;
+
+  /// 動画として渡されたが絵が無い(音声だけの mp4 / m4a、D-942)。音声として開く(音声を動画にする)。
+  bool _audioOnly = false;
 
   /// 音声 → 動画の変換の進み具合(0..1、変換中だけ)。
   double? _audioProgress;
@@ -872,6 +876,17 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       if (!mounted) {
         _deleteQuietly(f);
         return;
+      }
+      // 絵の無い「動画」(m4a が `video/mp4` で来たときなど、D-942)は音声として開く: 動画として開くと 0×0 で書き出せない。
+      if (!_isAudio && audioVideoSupported) {
+        try {
+          final m = await pve.ProVideoEditor.instance.getMetadata(pve.EditorVideo.file(f.path));
+          if (m.resolution.isEmpty) {
+            plusEditLog('editor: ${widget.args.name} (${widget.args.mimeType}) has no picture, open as audio');
+            setState(() => _audioOnly = true);
+          }
+        } catch (_) {}
+        if (!mounted) return;
       }
       if (_isAudio) {
         _audioFile = f;
@@ -2346,14 +2361,27 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
             },
           ),
         ),
-        videoEditor: const VideoEditorConfigs(
+        videoEditor: VideoEditorConfigs(
           initialMuted: false,
           initialPlay: false,
           isAudioSupported: false,
-          minTrimDuration: Duration(seconds: 1),
+          minTrimDuration: const Duration(seconds: 1),
           // 切り出しの帯 (D-784、ユーザー指定 2026-11-30「帯のデザインを PlusEdit と揃える。帯のサイズ変更判定を少し広く」):
           // PlusEdit の動画の帯と同じ青い枠・角丸・白いつまみ。つまみの当たりを 24 → 32 に。
           style: proVideoTrimStyle,
+          // 上のシークバー (D-943): つまみを PlusEdit のハンドルと同じ形に、左端に再生 / 右端にミュート。
+          widgets: VideoEditorWidgets(
+            headerToolbar: _video == null
+                ? null
+                : RasqVideoTrimBar(
+                    key: ValueKey('media.pro.trim.$_videoGeneration'),
+                    controller: _video!,
+                    onSeek: (t) {
+                      _player?.seekTo(t);
+                      _video?.setPlayTime(t);
+                    },
+                  ),
+          ),
         ),
         mainEditor: MainEditorConfigs(
           tools: const [SubEditorMode.paint, SubEditorMode.text, SubEditorMode.cropRotate, SubEditorMode.tune, SubEditorMode.filter, SubEditorMode.blur, SubEditorMode.emoji, SubEditorMode.sticker],
