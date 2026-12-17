@@ -2841,7 +2841,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeRasqOverLimit => '超出了 RASQ 的上限';
 
   @override
-  String get composeRasqTextOnlyTip => 'RASQ 的回复仅限文字';
+  String get composeRasqTextOnlyTip => 'RASQ 的回复不能添加投票';
 
   @override
   String composePickImageFailed(String error) {
@@ -2873,7 +2873,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get composeRasqReplyTextOnly => 'RASQ 的回复仅限文字（不能添加附件 / 投票）';
+  String get composeRasqReplyTextOnly => 'RASQ 的回复不能添加投票（仅限 Swing 帖子串中的回复）';
 
   @override
   String composeRasqReplyMaxChars(int count) {
@@ -27912,7 +27912,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get composeRasqOverLimit => '超出了 RASQ 的上限';
 
   @override
-  String get composeRasqTextOnlyTip => 'RASQ 的回覆僅限文字';
+  String get composeRasqTextOnlyTip => 'RASQ 的回覆無法加入投票';
 
   @override
   String composePickImageFailed(String error) {
@@ -27944,7 +27944,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get composeRasqReplyTextOnly => 'RASQ 的回覆僅限文字（無法加入附件 / 投票）';
+  String get composeRasqReplyTextOnly => 'RASQ 的回覆無法加入投票（僅限 Swing 串中的回覆）';
 
   @override
   String composeRasqReplyMaxChars(int count) {

@@ -3138,9 +3138,9 @@
   "composeLinkedConfirmPost": "この内容で投稿する",
   "composeRasqNoServer": "RASQ のサーバーが設定されていません",
   "composeRasqOverLimit": "RASQ の上限を超えています",
-  "composeRasqTextOnlyTip": "RASQ の返信は文字だけです",
+  "composeRasqTextOnlyTip": "RASQ の返信には投票を付けられません",
   "@composeRasqTextOnlyTip": {
-    "description": "RASQ の返信で添付のボタンを押せないときのツールチップ"
+    "description": "RASQ の返信で投票のボタンを押せないときのツールチップ(添付は D-941 から付けられる)"
   },
   "composePickImageFailed": "画像を選択できませんでした: {error}",
   "@composePickImageFailed": {
@@ -3177,7 +3177,7 @@
       }
     }
   },
-  "composeRasqReplyTextOnly": "RASQ の返信は、文字だけです(添付 / 投票は付けられません)",
+  "composeRasqReplyTextOnly": "RASQ の返信には投票を付けられません(Swing のスレッドへの返信だけ)",
   "composeRasqReplyMaxChars": "{count, plural, other{RASQ の返信は {count} 文字までです}}",
   "@composeRasqReplyMaxChars": {
     "placeholders": {

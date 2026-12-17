@@ -924,7 +924,7 @@ class _RasqPostsTab extends ConsumerWidget {
     ];
     void open(RasqPageEntry e) {
       if (e.rasq != null) {
-        context.push(Routes.rasqPost(e.rasq!.id));
+        context.pushRasqPost(e.rasq!.id);
         return;
       }
       final mine = sessionServing(sessions, e.sns!.kind, e.sns!.instance, preferKey: e.sns!.accountKey);

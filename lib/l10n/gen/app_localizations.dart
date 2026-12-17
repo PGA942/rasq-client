@@ -4759,10 +4759,10 @@ abstract class AppLocalizations {
   /// **'RASQ の上限を超えています'**
   String get composeRasqOverLimit;
 
-  /// RASQ の返信で添付のボタンを押せないときのツールチップ
+  /// RASQ の返信で投票のボタンを押せないときのツールチップ(添付は D-941 から付けられる)
   ///
   /// In ja, this message translates to:
-  /// **'RASQ の返信は文字だけです'**
+  /// **'RASQ の返信には投票を付けられません'**
   String get composeRasqTextOnlyTip;
 
   /// No description provided for @composePickImageFailed.
@@ -4810,7 +4810,7 @@ abstract class AppLocalizations {
   /// No description provided for @composeRasqReplyTextOnly.
   ///
   /// In ja, this message translates to:
-  /// **'RASQ の返信は、文字だけです(添付 / 投票は付けられません)'**
+  /// **'RASQ の返信には投票を付けられません(Swing のスレッドへの返信だけ)'**
   String get composeRasqReplyTextOnly;
 
   /// No description provided for @composeRasqReplyMaxChars.

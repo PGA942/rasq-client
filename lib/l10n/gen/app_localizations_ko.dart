@@ -2885,7 +2885,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeRasqOverLimit => 'RASQ의 제한을 초과했습니다';
 
   @override
-  String get composeRasqTextOnlyTip => 'RASQ의 답글은 텍스트만 가능합니다';
+  String get composeRasqTextOnlyTip => 'RASQ 답글에는 투표를 추가할 수 없습니다';
 
   @override
   String composePickImageFailed(String error) {
@@ -2918,7 +2918,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get composeRasqReplyTextOnly =>
-      'RASQ의 답글은 텍스트만 가능합니다(첨부 / 투표는 추가할 수 없습니다)';
+      'RASQ 답글에는 투표를 추가할 수 없습니다(Swing 스레드의 답글만 가능)';
 
   @override
   String composeRasqReplyMaxChars(int count) {

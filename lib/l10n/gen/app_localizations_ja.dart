@@ -2867,7 +2867,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeRasqOverLimit => 'RASQ の上限を超えています';
 
   @override
-  String get composeRasqTextOnlyTip => 'RASQ の返信は文字だけです';
+  String get composeRasqTextOnlyTip => 'RASQ の返信には投票を付けられません';
 
   @override
   String composePickImageFailed(String error) {
@@ -2899,7 +2899,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get composeRasqReplyTextOnly => 'RASQ の返信は、文字だけです(添付 / 投票は付けられません)';
+  String get composeRasqReplyTextOnly =>
+      'RASQ の返信には投票を付けられません(Swing のスレッドへの返信だけ)';
 
   @override
   String composeRasqReplyMaxChars(int count) {

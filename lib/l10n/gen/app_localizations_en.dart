@@ -3012,7 +3012,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeRasqOverLimit => 'Exceeds the RASQ limit';
 
   @override
-  String get composeRasqTextOnlyTip => 'RASQ replies are text only';
+  String get composeRasqTextOnlyTip => 'Polls can\'t be added to RASQ replies';
 
   @override
   String composePickImageFailed(String error) {
@@ -3045,7 +3045,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composeRasqReplyTextOnly =>
-      'RASQ replies are text only (no attachments or polls)';
+      'Polls can\'t be added to RASQ replies (only replies in a Swing thread)';
 
   @override
   String composeRasqReplyMaxChars(int count) {

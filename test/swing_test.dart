@@ -2000,16 +2000,15 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Swing のスレッドの投稿への返信は、どこから開いた返信のコンポーザーでも添付 / 投票を付けられる (D-424)。ふつうの RASQ の返信は文字だけのまま', (tester) async {
+  testWidgets('Swing のスレッドの投稿への返信は、どこから開いた返信のコンポーザーでも添付 / 投票を付けられる (D-424)。ふつうの RASQ の返信は添付だけ (D-941)', (tester) async {
     final (mock, _, _, _) = central(const []);
     final c = await pumpApp(tester, mock);
     rasq_models.Post rasq(String id, String visibility) => RasqAccountPost(id: id, body: 'もと', visibility: visibility, author: const RasqPostAuthor(id: 'acc-9', handle: 'alice', displayName: 'alice さん')).toPost();
     for (final (visibility, attach) in [('swing', true), ('public', false)]) {
       unawaited(showComposerWith(ComposeReply(rasq('x-$visibility', visibility)), manager: c.read(overlayManagerProvider), router: c.read(routerProvider)));
       await tester.pumpAndSettle();
-      for (final k in ['composer.tool.image', 'composer.tool.poll']) {
-        expect(tester.widget<RasqActionButton>(find.byKey(ValueKey(k))).onTap != null, attach, reason: '$visibility $k');
-      }
+      expect(tester.widget<RasqActionButton>(find.byKey(const ValueKey('composer.tool.image'))).onTap, isNotNull, reason: '$visibility: 添付はどの返信にも (D-941)');
+      expect(tester.widget<RasqActionButton>(find.byKey(const ValueKey('composer.tool.poll'))).onTap != null, attach, reason: '$visibility poll');
       c.read(overlayManagerProvider).close(composerFowId);
       await tester.pumpAndSettle();
     }

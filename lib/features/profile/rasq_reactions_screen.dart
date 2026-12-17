@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 
 import '../../app/navigation.dart';
-import '../../app/router.dart';
 import '../../backend/orgate_client.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../../shell/headers.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../home/post_row.dart';
 import '../../l10n/l10n.dart';
+import 'rasq_account_row.dart';
 import 'rasq_post_tile.dart';
 
 /// RASQ の投稿の「リアクションを表示」(D-294 / S-030): SNS の同じページ (reactions_screen) と同じ作り。
@@ -112,7 +111,7 @@ class RasqPostTileList extends StatelessWidget {
       physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
       itemCount: posts.length,
       separatorBuilder: (_, _) => const Divider(),
-      itemBuilder: (_, i) => RasqPostTileView(key: ValueKey('rasqRx.post.${posts[i].id}'), post: posts[i], onChanged: onChanged ?? () {}, onOpen: () => context.push(Routes.rasqPost(posts[i].id))),
+      itemBuilder: (_, i) => RasqPostTileView(key: ValueKey('rasqRx.post.${posts[i].id}'), post: posts[i], onChanged: onChanged ?? () {}, onOpen: () => context.pushRasqPost(posts[i].id)),
     );
   }
 }
@@ -125,31 +124,22 @@ class RasqActorList extends StatelessWidget {
   final bool shrinkWrap;
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     if (actors.isEmpty) return empty == null ? const SizedBox.shrink() : RasqEmptyView(title: empty!);
-    return ListView.builder(
+    return ListView.separated(
       shrinkWrap: shrinkWrap,
       physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
       itemCount: actors.length,
+      separatorBuilder: (_, _) => const Divider(),
       itemBuilder: (_, i) {
         final a = actors[i];
-        return InkWell(
+        // SNS のリアクションした人の行と同じ並び (D-941)。右の時刻は名前の下へ。
+        return RasqAccountRow(
           key: ValueKey('rasqRx.actor.${a.account.handle}.$i'),
-          onTap: () => context.pushRasqAccount(a.account.handle),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.sm),
-            child: Row(children: [
-              RasqAvatar(imageUrl: a.account.avatarUrl, size: RasqSizes.avatarMd, fallbackLabel: a.account.label),
-              const SizedBox(width: RasqSpacing.md),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(a.account.label, style: RasqTypography.title, overflow: TextOverflow.ellipsis),
-                  Text('@${a.account.handle}', style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant), overflow: TextOverflow.ellipsis),
-                ]),
-              ),
-              Text(RasqTimestamp.format(a.at), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
-            ]),
-          ),
+          id: a.account.id,
+          handle: a.account.handle,
+          displayName: a.account.displayName,
+          avatarUrl: a.account.avatarUrl,
+          subtitle: RasqTimestamp.format(a.at),
         );
       },
     );

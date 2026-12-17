@@ -741,7 +741,7 @@ class RasqNoticeTile extends ConsumerWidget {
           ? () => context.push(Routes.swing(n.actor!.handle))
           : n.postId == null
               ? null
-              : () => context.push(Routes.rasqPost(n.postId!)),
+              : () => context.pushRasqPost(n.postId!),
     );
   }
 }
