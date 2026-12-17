@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Page;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/providers.dart';
@@ -10,9 +10,37 @@ import 'package:rasq_client/features/users/known_followers.dart';
 import 'package:rasq_client/features/users/user_providers.dart';
 import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_client/session/session_storage.dart';
+import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import 'package:rasq_models/rasq_models.dart';
 
 import 'support/fake_slot_runtime.dart';
+
+/// `sns.knownFollowers` を持つ SNS (D-956)。[supported] = false なら口が無い SNS(自分で数える)。
+class _KnownSession extends SnsSessionBase {
+  _KnownSession({required this.supported});
+  final bool supported;
+  int followerCalls = 0;
+  static const _acc = AccountId(kind: SnsKind.mastodon, instance: 'masto.example', handle: 'me');
+  UserSummary _u(String id) => UserSummary(id: id, account: _acc, displayName: id.toUpperCase());
+  @override
+  AccountId get account => _acc;
+  @override
+  String get pluginId => 'fake';
+  @override
+  Future<UserSummary> me() async => _u('me');
+  @override
+  Future<KnownFollowersPage> knownFollowers(String id, {int limit = 20}) async {
+    if (!supported) throw UnsupportedError('no');
+    return KnownFollowersPage(users: [_u('alice'), _u('bob')], total: 12);
+  }
+  @override
+  Future<Page<UserSummary>> following(String id, {String? cursor, int limit = 20}) async => Page(items: [_u('alice'), _u('carol')]);
+  @override
+  Future<Page<UserSummary>> followers(String id, {String? cursor, int limit = 20}) async {
+    followerCalls++;
+    return Page(items: [_u('carol'), _u('dave')]);
+  }
+}
 
 // テスト前の微調整 4 回目 (D-950〜D-955)。
 void main() {
@@ -96,5 +124,22 @@ void main() {
     expect(call['actionId'], 'memo');
     expect((call['user'] as Map)['handle'], 'bob');
     expect((call['account'] as Map)['instance'], 'masto.example');
+  });
+
+  test('D-956: SNS の knownFollowers があればそれ(数は SNS の total)、無ければ自分のフォローとの重なり', () async {
+    for (final supported in [true, false]) {
+      final s = _KnownSession(supported: supported);
+      final c = ProviderContainer(overrides: [sessionForAccountProvider.overrideWith((ref, a) => s)]);
+      addTearDown(c.dispose);
+      final r = await c.read(knownFollowersProvider((userId: 'x', account: 'a')).future);
+      if (supported) {
+        expect([for (final u in r.users) u.name], ['ALICE', 'BOB']);
+        expect(r.total, 12);
+        expect(s.followerCalls, 0, reason: 'フォロワーを読みに行かない');
+      } else {
+        expect([for (final u in r.users) u.name], ['CAROL']);
+        expect(r.total, 1);
+      }
+    }
   });
 }

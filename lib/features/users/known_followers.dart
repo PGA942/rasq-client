@@ -9,8 +9,8 @@ import '../../session/session_providers.dart' show sessionForAccountProvider;
 
 /// 「{A}さんと{B}さん、他 N 人以上にフォローされています」(D-950、ユーザー指定 2026-12-17、ユーザーページのフォロー中の下)。
 ///
-/// SNS に「知っているフォロワー」を聞く口は無い(Mastodon / Bluesky はプラグインの中、Misskey には無い)ので、
-/// **自分のフォロー**(アカウントごとに 1 度、[knownFollowersMyLimit] 人まで)と **その人のフォロワーの先頭**
+/// まず SNS に聞く (D-956、ユーザー指定 2026-12-17): Mastodon = `familiar_followers`、Bluesky = `getKnownFollowers`
+/// ([SnsSession.knownFollowers])。口の無い SNS (Misskey など) だけ、**自分のフォロー**(アカウントごとに 1 度、[knownFollowersMyLimit] 人まで)と **その人のフォロワーの先頭**
 /// ([knownFollowersTheirLimit] 人まで)の重なりを数える。全部は見ていないので「以上」。
 const knownFollowersMyLimit = 1000;
 const knownFollowersTheirLimit = 400;
@@ -48,10 +48,18 @@ final myFollowingIdsProvider = FutureProvider.family<Set<String>, String?>((ref,
 /// [userId] をフォローしている人のうち、自分がフォローしている人(先に見つかった順)と、その数。
 final knownFollowersProvider = FutureProvider.autoDispose.family<KnownFollowers, ({String userId, String? account})>((ref, k) async {
   const none = (users: <KnownFollower>[], total: 0);
-  final mine = await ref.watch(myFollowingIdsProvider(k.account).future);
-  if (mine.isEmpty) return none;
   final s = ref.watch(sessionForAccountProvider(k.account));
   if (s == null) return none;
+  try {
+    final r = await s.knownFollowers(k.userId, limit: 20);
+    return (users: [for (final u in r.users) _ofSummary(u)], total: r.total ?? r.users.length);
+  } on UnsupportedError {
+    // 下で数える。
+  } catch (_) {
+    return none;
+  }
+  final mine = await ref.watch(myFollowingIdsProvider(k.account).future);
+  if (mine.isEmpty) return none;
   try {
     final theirs = await _pages((c) => s.followers(k.userId, cursor: c, limit: 80), knownFollowersTheirLimit);
     final known = [for (final u in theirs) if (mine.contains(u.id)) _ofSummary(u)];

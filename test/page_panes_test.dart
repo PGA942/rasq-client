@@ -74,7 +74,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(StoreManageScreen), findsOneWidget);
     expect(find.byKey(const ValueKey('store.home.manage')), findsNothing);
-    expect(find.text('おすすめ'), findsOneWidget);
+    // 「おすすめ」は運営が選んだカルーセルだけ (D-945)。選んでいなければ出さず、注目の列はトレンドの見出し。
+    expect(find.byKey(const ValueKey('store.home.featured')), findsNothing);
+    expect(find.byKey(const ValueKey('store.home.trending')), findsOneWidget);
     final slots = pagePanesFowSlots()!;
     expect(slots[0].width, greaterThan(slots[1].width), reason: '左が大きいカラム');
   });

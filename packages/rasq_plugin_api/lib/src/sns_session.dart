@@ -134,6 +134,11 @@ abstract class SnsSession {
   Future<List<PlayInfo>> userPlays(String userId);
   Future<Page<UserSummary>> followers(String id, {String? cursor, int limit = 20});
   Future<Page<UserSummary>> following(String id, {String? cursor, int limit = 20});
+
+  /// [id] をフォローしている人のうち、自分がフォローしている人 (契約 v0.33 `sns.knownFollowers`、D-956)。
+  /// Mastodon = `/api/v1/accounts/familiar_followers`、Bluesky = `app.bsky.graph.getKnownFollowers`。
+  /// 口の無い SNS (Misskey など) は [UnsupportedError](呼び出し側が自分のフォローとの重なりを数える)。
+  Future<KnownFollowersPage> knownFollowers(String id, {int limit = 20});
   Future<FollowState> relationship(String userId);
   Future<FollowState> setFollowing(String userId, bool following);
   Future<FollowState> setMuted(String userId, bool muted);
@@ -205,6 +210,14 @@ abstract class SnsSession {
   Future<void> close();
 }
 
+/// [SnsSession.knownFollowers] の答え (D-956)。[total] = SNS が数えた全体の人数(Bluesky の
+/// `viewer.knownFollowers.count`)。分からなければ null([users] の数で代える)。
+class KnownFollowersPage {
+  const KnownFollowersPage({required this.users, this.total});
+  final List<UserSummary> users;
+  final int? total;
+}
+
 /// 投稿は**できた**が、利用者に知らせたいこと(rasq-sdk-sample PROTOCOL.md §4.3、契約 v0.25、D-500)。
 /// 例: Mastodon が引用を持たないサーバーで、引用の代わりに引用元の URL を本文に付けて送った。
 class SnsNotice {
@@ -272,6 +285,8 @@ abstract class SnsSessionBase implements SnsSession {
   Future<Thread> thread(String id) => _unsupported('thread');
   @override
   Future<Poll> vote(String postId, Set<int> choices) => _unsupported('vote');
+  @override
+  Future<KnownFollowersPage> knownFollowers(String id, {int limit = 20}) => _unsupported('knownFollowers');
   @override
   Future<Post> createPost(NewPost draft) => _unsupported('createPost');
   @override
