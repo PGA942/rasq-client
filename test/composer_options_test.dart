@@ -56,7 +56,8 @@ void main() {
     // 公開範囲 → ホーム
     await tester.tap(find.byTooltip('公開範囲: パブリック'));
     await tester.pumpAndSettle();
-    final visibility = find.byKey(const ValueKey('composer.visibility.tether'));
+    // D-974: ボタンにつながった FOW(アクションボタンの並び)。
+    final visibility = find.ancestor(of: find.byKey(const ValueKey('composer.visibility.menu')), matching: find.byType(TetheredPanel));
     final panel = tester.widget<TetheredPanel>(visibility);
     expect(panel.preferredSide, TetherSide.above);
     expect(tester.getRect(find.descendant(of: visibility, matching: find.byKey(kTetherPanelKey))).center.dy,

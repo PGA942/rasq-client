@@ -1,0 +1,21 @@
+{
+  "@@locale": "zh_Hant",
+  "userActionConfigTitle": "長按頭像的按鈕",
+  "userActionConfigCaption": "設定外掛按鈕的順序、顯示/隱藏和顯示條件。點按按鈕可變更條件。",
+  "userActionConfigNoPlugins": "沒有為長按頭像新增按鈕的外掛",
+  "userActionConfigShownHeader": "顯示的按鈕",
+  "userActionConfigHiddenHeader": "隱藏的按鈕",
+  "userActionConfigShownEmpty": "沒有顯示的按鈕",
+  "userActionConfigHiddenEmpty": "沒有隱藏的按鈕",
+  "userActionConfigSectionOpen": "展開",
+  "userActionConfigSectionClose": "收合",
+  "userActionConfigClose": "關閉",
+  "userActionConfigAllSns": "所有 SNS",
+  "userActionConfigSnsLabel": "顯示的 SNS",
+  "userActionConfigSnsHint": "都不選則在所有 SNS 顯示",
+  "userActionConfigWhoLabel": "顯示對象",
+  "userActionConfigWhoAny": "所有人",
+  "userActionConfigWhoSelf": "自己",
+  "userActionConfigWhoOthers": "其他人",
+  "userActionConfigOpen": "按鈕順序與條件"
+}

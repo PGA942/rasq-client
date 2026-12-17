@@ -22,8 +22,10 @@ void main() {
     final button = tester.getRect(find.byType(FowSelect<String>));
     await tester.tap(find.byType(FowSelect<String>));
     await tester.pumpAndSettle();
-    final menu = find.byKey(const ValueKey('t.tether'));
+    // D-974: ボタンにつながった FOW(アクションボタンの並び)。
+    final menu = find.byType(TetheredPanel);
     expect(menu, findsOneWidget);
+    expect(find.byKey(const ValueKey('t.menu')), findsOneWidget);
     final tether = tester.widget<TetheredPanel>(menu);
     expect(tether.anchor, button);
     final panel = tester.getRect(find.descendant(of: menu, matching: find.byKey(kTetherPanelKey)));
@@ -50,6 +52,7 @@ void main() {
     );
     await tester.tap(find.byType(IconButton));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('i.tether')), findsOneWidget);
+    expect(find.byType(TetheredPanel), findsOneWidget);
+    expect(find.byKey(const ValueKey('dropdown.i.0')), findsOneWidget);
   });
 }

@@ -1,24 +1,27 @@
 import 'package:flutter/foundation.dart' show Uint8List;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../../app/providers.dart' show overlayManagerProvider;
+import '../../app/router.dart' show Routes;
 import '../../backend/rasq_account_page_api.dart';
 import '../../backend/server_info_api.dart' show serverInfoProvider;
 import '../../l10n/l10n.dart';
 import '../../session/session_providers.dart' show usableSessionsProvider;
 import '../../text/inline_spans.dart' show InlineSpans;
 import '../home/material_icons.dart' show materialIconByName;
-import '../plugins/slot_plugins.dart' show SlotActionDecl, SlotIds, SlotPlugin, rootMessengerKeyProvider, slotPluginsForProvider, slotPluginsProvider;
+import '../plugins/slot_plugins.dart' show SlotActionDecl, SlotPlugin, rootMessengerKeyProvider, slotPluginsProvider;
 import '../users/user_providers.dart' show userProfileProvider;
 import '../web/tile_link.dart';
 import 'rasq_links_on_sns_profile.dart' show profileAccountTiles, snsKindOfHost;
 import 'icon_hash.dart';
 import 'public_page_meta.dart';
 import 'sns_tile_metadata.dart';
+import 'user_action_config.dart';
 
 /// アイコンの長押しのアカウントのプレビュー (D-776、ユーザー指定 2026-11-30「投稿など(右に表示名やアカウント ID などがついている
 /// 系)のアイコン画像長押しで RASQ アカウント / 他の SNS アカウントのアイコンプレビュー(RASQ で表示設定した / ユーザーの概要欄に
@@ -63,12 +66,6 @@ Future<void> showAccountPreview(
   );
 }
 
-/// アイコン長押しの FOW に出すプラグインのボタン (D-954): いまのアカウントで動く `user.action` のプラグインの宣言。
-final userPluginActionsProvider = Provider<List<({SlotPlugin plugin, SlotActionDecl action})>>((ref) => [
-      for (final p in ref.watch(slotPluginsForProvider(SlotIds.userAction)))
-        for (final a in p.manifest.actions)
-          if (a.isUserAction) (plugin: p, action: a),
-    ]);
 
 /// プラグインのボタンを押した (D-954): FOW を閉じてからプラグインを呼ぶ(プラグインの FOW / コンポーザーが上に出せるように)。
 Future<void> runUserPluginAction(WidgetRef ref, ({SlotPlugin plugin, SlotActionDecl action}) x, UserSummary user, {int column = 0, bool closePreview = true}) async {
@@ -361,8 +358,10 @@ class AccountPreviewBody extends ConsumerWidget {
 
   /// カードの下にプラグインのボタン (D-954)。無ければカードだけ。
   Widget _withPlugins(BuildContext context, WidgetRef ref, Widget cards) {
-    final actions = ref.watch(userPluginActionsProvider);
-    if (actions.isEmpty) return cards;
+    // 並び・出す / 隠す・出す条件はアイコン長押しのボタンの構成から (D-975)。
+    final installed = ref.watch(userPluginActionsProvider);
+    if (installed.isEmpty) return cards;
+    final actions = arrangeUserActions(installed, ref.watch(userActionConfigProvider), user, mine: isMyAccount(ref, user));
     final scheme = Theme.of(context).colorScheme;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       cards,
@@ -377,6 +376,18 @@ class AccountPreviewBody extends ConsumerWidget {
               tooltip: x.plugin.manifest.name,
               onPressed: () => runUserPluginAction(ref, x, user, closePreview: navigationContext != null),
             ),
+          // 並びと条件の編集 (D-975)。
+          RasqIconButton(
+            key: const ValueKey('accountPreview.plugins.config'),
+            icon: Icons.tune,
+            size: 18,
+            tooltip: context.l10n.userActionConfigOpen,
+            onPressed: () {
+              final nav = navigationContext ?? context;
+              ref.read(overlayManagerProvider).close('accountPreview');
+              nav.push(Routes.settingsUserActions);
+            },
+          ),
         ]),
       ),
     ]);

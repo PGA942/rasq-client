@@ -1,0 +1,21 @@
+{
+  "@@locale": "ko",
+  "userActionConfigTitle": "아이콘 길게 누르기 버튼",
+  "userActionConfigCaption": "플러그인 버튼의 순서, 표시/숨김, 표시 조건을 정합니다. 버튼을 누르면 조건을 바꿀 수 있습니다.",
+  "userActionConfigNoPlugins": "아이콘 길게 누르기에 버튼을 추가하는 플러그인이 없습니다",
+  "userActionConfigShownHeader": "표시할 버튼",
+  "userActionConfigHiddenHeader": "숨긴 버튼",
+  "userActionConfigShownEmpty": "표시할 버튼이 없습니다",
+  "userActionConfigHiddenEmpty": "숨긴 버튼이 없습니다",
+  "userActionConfigSectionOpen": "펼치기",
+  "userActionConfigSectionClose": "접기",
+  "userActionConfigClose": "닫기",
+  "userActionConfigAllSns": "모든 SNS",
+  "userActionConfigSnsLabel": "표시할 SNS",
+  "userActionConfigSnsHint": "아무것도 고르지 않으면 모든 SNS에 표시합니다",
+  "userActionConfigWhoLabel": "표시할 상대",
+  "userActionConfigWhoAny": "누구나",
+  "userActionConfigWhoSelf": "내 계정",
+  "userActionConfigWhoOthers": "다른 사람",
+  "userActionConfigOpen": "버튼 순서와 조건"
+}

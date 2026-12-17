@@ -24825,6 +24825,62 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get userActionConfigTitle => 'Avatar long-press buttons';
+
+  @override
+  String get userActionConfigCaption =>
+      'Choose the order, visibility and conditions of plugin buttons. Tap a button to change its conditions.';
+
+  @override
+  String get userActionConfigNoPlugins =>
+      'No plugins add buttons to the avatar long-press';
+
+  @override
+  String get userActionConfigShownHeader => 'Shown';
+
+  @override
+  String get userActionConfigHiddenHeader => 'Hidden';
+
+  @override
+  String get userActionConfigShownEmpty => 'No buttons are shown';
+
+  @override
+  String get userActionConfigHiddenEmpty => 'No hidden buttons';
+
+  @override
+  String get userActionConfigSectionOpen => 'Expand';
+
+  @override
+  String get userActionConfigSectionClose => 'Collapse';
+
+  @override
+  String get userActionConfigClose => 'Close';
+
+  @override
+  String get userActionConfigAllSns => 'All SNS';
+
+  @override
+  String get userActionConfigSnsLabel => 'Show on';
+
+  @override
+  String get userActionConfigSnsHint => 'Select none to show on every SNS';
+
+  @override
+  String get userActionConfigWhoLabel => 'Show for';
+
+  @override
+  String get userActionConfigWhoAny => 'Anyone';
+
+  @override
+  String get userActionConfigWhoSelf => 'My accounts';
+
+  @override
+  String get userActionConfigWhoOthers => 'Others';
+
+  @override
+  String get userActionConfigOpen => 'Button order and conditions';
+
+  @override
   String userPageViewTitle(String tab) {
     return '$tab view';
   }

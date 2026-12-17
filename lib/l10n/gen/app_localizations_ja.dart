@@ -23816,6 +23816,61 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get userActionConfigTitle => 'アイコン長押しのボタン';
+
+  @override
+  String get userActionConfigCaption =>
+      'プラグインのボタンの並び・出す / 隠す・出す条件を決めます。ボタンを押すと条件を変えられます。';
+
+  @override
+  String get userActionConfigNoPlugins => 'アイコン長押しにボタンを出すプラグインが入っていません';
+
+  @override
+  String get userActionConfigShownHeader => '出すボタン';
+
+  @override
+  String get userActionConfigHiddenHeader => '隠したボタン';
+
+  @override
+  String get userActionConfigShownEmpty => '出すボタンはありません';
+
+  @override
+  String get userActionConfigHiddenEmpty => '隠したボタンはありません';
+
+  @override
+  String get userActionConfigSectionOpen => '開く';
+
+  @override
+  String get userActionConfigSectionClose => '閉じる';
+
+  @override
+  String get userActionConfigClose => '閉じる';
+
+  @override
+  String get userActionConfigAllSns => 'すべての SNS';
+
+  @override
+  String get userActionConfigSnsLabel => '出す SNS';
+
+  @override
+  String get userActionConfigSnsHint => 'どれも選ばなければ、すべての SNS で出します';
+
+  @override
+  String get userActionConfigWhoLabel => '出す相手';
+
+  @override
+  String get userActionConfigWhoAny => 'だれでも';
+
+  @override
+  String get userActionConfigWhoSelf => '自分';
+
+  @override
+  String get userActionConfigWhoOthers => 'ほかの人';
+
+  @override
+  String get userActionConfigOpen => 'ボタンの並びと条件';
+
+  @override
   String userPageViewTitle(String tab) {
     return '$tabの表示';
   }

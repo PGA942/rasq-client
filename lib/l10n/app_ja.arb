@@ -23959,6 +23959,78 @@
       }
     }
   },
+  "userActionConfigTitle": "アイコン長押しのボタン",
+  "@userActionConfigTitle": {
+    "description": "アイコン長押しのボタンの編集画面の見出し (D-975)"
+  },
+  "userActionConfigCaption": "プラグインのボタンの並び・出す / 隠す・出す条件を決めます。ボタンを押すと条件を変えられます。",
+  "@userActionConfigCaption": {
+    "description": "編集画面の説明"
+  },
+  "userActionConfigNoPlugins": "アイコン長押しにボタンを出すプラグインが入っていません",
+  "@userActionConfigNoPlugins": {
+    "description": "user.action のプラグインが無いとき"
+  },
+  "userActionConfigShownHeader": "出すボタン",
+  "@userActionConfigShownHeader": {
+    "description": "出すボタンのセクション"
+  },
+  "userActionConfigHiddenHeader": "隠したボタン",
+  "@userActionConfigHiddenHeader": {
+    "description": "隠したボタンのセクション"
+  },
+  "userActionConfigShownEmpty": "出すボタンはありません",
+  "@userActionConfigShownEmpty": {
+    "description": "出すボタンが無い"
+  },
+  "userActionConfigHiddenEmpty": "隠したボタンはありません",
+  "@userActionConfigHiddenEmpty": {
+    "description": "隠したボタンが無い"
+  },
+  "userActionConfigSectionOpen": "開く",
+  "@userActionConfigSectionOpen": {
+    "description": "セクションを開く"
+  },
+  "userActionConfigSectionClose": "閉じる",
+  "@userActionConfigSectionClose": {
+    "description": "セクションを閉じる"
+  },
+  "userActionConfigClose": "閉じる",
+  "@userActionConfigClose": {
+    "description": "条件の FOW を閉じる"
+  },
+  "userActionConfigAllSns": "すべての SNS",
+  "@userActionConfigAllSns": {
+    "description": "SNS の条件なし"
+  },
+  "userActionConfigSnsLabel": "出す SNS",
+  "@userActionConfigSnsLabel": {
+    "description": "SNS の条件の見出し"
+  },
+  "userActionConfigSnsHint": "どれも選ばなければ、すべての SNS で出します",
+  "@userActionConfigSnsHint": {
+    "description": "SNS の条件の説明"
+  },
+  "userActionConfigWhoLabel": "出す相手",
+  "@userActionConfigWhoLabel": {
+    "description": "相手の条件の見出し"
+  },
+  "userActionConfigWhoAny": "だれでも",
+  "@userActionConfigWhoAny": {
+    "description": "相手: だれでも"
+  },
+  "userActionConfigWhoSelf": "自分",
+  "@userActionConfigWhoSelf": {
+    "description": "相手: 自分のアカウント"
+  },
+  "userActionConfigWhoOthers": "ほかの人",
+  "@userActionConfigWhoOthers": {
+    "description": "相手: ほかの人"
+  },
+  "userActionConfigOpen": "ボタンの並びと条件",
+  "@userActionConfigOpen": {
+    "description": "長押しの FOW のプラグインの並びの ⚙"
+  },
   "userPageViewTitle": "{tab}の表示",
   "@userPageViewTitle": {
     "description": "ユーザーページのタブの並べ替え・絞り込みのパネル(選んでいるタブをもう一度押すと開く)の見出し。tab はタブの名前(ノート / 返信 など)",

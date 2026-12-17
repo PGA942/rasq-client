@@ -39646,6 +39646,114 @@ abstract class AppLocalizations {
   /// **'最近のアクションを類似した話題でまとめ、話題性の強いものから {perPage, plural, other{{perPage} 件}}ずつ出しています(上のチップでプラグイン / クリップ / リストからも)。カードをタップして選び、候補のジャンルを選んで下の「好き」/「好きではない」(右/左スワイプでも)。'**
   String trendProfilePickIntroDetail(int perPage);
 
+  /// アイコン長押しのボタンの編集画面の見出し (D-975)
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコン長押しのボタン'**
+  String get userActionConfigTitle;
+
+  /// 編集画面の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグインのボタンの並び・出す / 隠す・出す条件を決めます。ボタンを押すと条件を変えられます。'**
+  String get userActionConfigCaption;
+
+  /// user.action のプラグインが無いとき
+  ///
+  /// In ja, this message translates to:
+  /// **'アイコン長押しにボタンを出すプラグインが入っていません'**
+  String get userActionConfigNoPlugins;
+
+  /// 出すボタンのセクション
+  ///
+  /// In ja, this message translates to:
+  /// **'出すボタン'**
+  String get userActionConfigShownHeader;
+
+  /// 隠したボタンのセクション
+  ///
+  /// In ja, this message translates to:
+  /// **'隠したボタン'**
+  String get userActionConfigHiddenHeader;
+
+  /// 出すボタンが無い
+  ///
+  /// In ja, this message translates to:
+  /// **'出すボタンはありません'**
+  String get userActionConfigShownEmpty;
+
+  /// 隠したボタンが無い
+  ///
+  /// In ja, this message translates to:
+  /// **'隠したボタンはありません'**
+  String get userActionConfigHiddenEmpty;
+
+  /// セクションを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'開く'**
+  String get userActionConfigSectionOpen;
+
+  /// セクションを閉じる
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get userActionConfigSectionClose;
+
+  /// 条件の FOW を閉じる
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get userActionConfigClose;
+
+  /// SNS の条件なし
+  ///
+  /// In ja, this message translates to:
+  /// **'すべての SNS'**
+  String get userActionConfigAllSns;
+
+  /// SNS の条件の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'出す SNS'**
+  String get userActionConfigSnsLabel;
+
+  /// SNS の条件の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'どれも選ばなければ、すべての SNS で出します'**
+  String get userActionConfigSnsHint;
+
+  /// 相手の条件の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'出す相手'**
+  String get userActionConfigWhoLabel;
+
+  /// 相手: だれでも
+  ///
+  /// In ja, this message translates to:
+  /// **'だれでも'**
+  String get userActionConfigWhoAny;
+
+  /// 相手: 自分のアカウント
+  ///
+  /// In ja, this message translates to:
+  /// **'自分'**
+  String get userActionConfigWhoSelf;
+
+  /// 相手: ほかの人
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの人'**
+  String get userActionConfigWhoOthers;
+
+  /// 長押しの FOW のプラグインの並びの ⚙
+  ///
+  /// In ja, this message translates to:
+  /// **'ボタンの並びと条件'**
+  String get userActionConfigOpen;
+
   /// ユーザーページのタブの並べ替え・絞り込みのパネル(選んでいるタブをもう一度押すと開く)の見出し。tab はタブの名前(ノート / 返信 など)
   ///
   /// In ja, this message translates to:
