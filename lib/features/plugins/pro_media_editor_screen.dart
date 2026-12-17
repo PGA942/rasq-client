@@ -2369,7 +2369,10 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
       ),
       configs: ProImageEditorConfigs(
         paintEditor: rasqPaintEditorConfigs,
-        imageGeneration: ImageGenerationConfigs(allowEmptyEditingCompletion: _exportOptions != null),
+        // D-964 (ユーザー指摘 2026-12-17「音声の動画変換のあと ☑️ を押しても書き出されず元のファイルのまま」): pro_image_editor は
+        // レイヤーも履歴も無いと ✓ で**閉じるだけ**(onCloseEditor → 元のファイル)。音声の動画化・切り出し・音を消すだけの
+        // 変更は履歴に残らないので、動画はいつも完了まで通す。何も変えていなければ [_renderVideo] が元のファイルを返す (D-420)。
+        imageGeneration: const ImageGenerationConfigs(allowEmptyEditingCompletion: true),
         i18n: rasqEditorI18nOf(context.l10n),
         stickerEditor: StickerEditorConfigs(
           builder: (setLayer, scrollController) => StickerPicker(
