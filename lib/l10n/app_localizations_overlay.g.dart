@@ -744,6 +744,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeDraftsSelectedCount': ['count'],
     'composeDraftsSwipeCopy': [],
     'composeDraftsSwipeDelete': [],
+    'composeDraftsSwipeShare': [],
     'composeDraftsTitle': [],
     'composeDropFull': ['max'],
     'composeDropHint': ['count'],
@@ -1895,14 +1896,29 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'mediaViewerSemantics': [],
     'mediaViewerShare': [],
     'mediaVizBackgroundColor': [],
+    'mediaVizBackgroundImage': [],
+    'mediaVizBackgroundImageHint': [],
     'mediaVizBackgroundVideo': [],
     'mediaVizBands': [],
     'mediaVizBarColor': [],
+    'mediaVizBlocksColor': [],
+    'mediaVizBlocksMono': [],
     'mediaVizCancel': [],
+    'mediaVizCapButt': [],
+    'mediaVizCapRound': [],
+    'mediaVizCapSquare': [],
     'mediaVizConfirm': [],
+    'mediaVizCustomColor': [],
     'mediaVizDescriptionHint': [],
     'mediaVizDim': [],
     'mediaVizDimHint': [],
+    'mediaVizEffect': [],
+    'mediaVizEffectBlocks': [],
+    'mediaVizEffectGlitch': [],
+    'mediaVizEffectHint': [],
+    'mediaVizEffectNone': [],
+    'mediaVizEffectShake': [],
+    'mediaVizEffectStrength': [],
     'mediaVizExport': [],
     'mediaVizExportCaption': [],
     'mediaVizExportDetail': [],
@@ -1911,12 +1927,23 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'mediaVizFadeIn': [],
     'mediaVizFadeNone': [],
     'mediaVizFadeOut': [],
+    'mediaVizFont': [],
+    'mediaVizFontFile': [],
+    'mediaVizFontHint': [],
+    'mediaVizFontMono': [],
+    'mediaVizFontRounded': [],
+    'mediaVizFontSerif': [],
+    'mediaVizFontStandard': [],
     'mediaVizFrameRate': [],
     'mediaVizLeftAvatar': [],
     'mediaVizLeftFile': [],
     'mediaVizLeftGlyph': [],
     'mediaVizLeftImage': [],
     'mediaVizLeftNone': [],
+    'mediaVizLineCap': [],
+    'mediaVizLineWidth': [],
+    'mediaVizPickBackgroundImage': [],
+    'mediaVizPickFont': [],
     'mediaVizPickImage': [],
     'mediaVizPickImageHint': [],
     'mediaVizPickVideo': [],
@@ -1927,6 +1954,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'mediaVizRebuildDetail': ['frames'],
     'mediaVizRebuildDetailReducedFps': ['frames', 'fps'],
     'mediaVizRebuildWarning': [],
+    'mediaVizRemoveBackgroundImage': [],
     'mediaVizRemoveVideo': [],
     'mediaVizRepickImage': [],
     'mediaVizRepickVideo': [],
@@ -3255,6 +3283,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'plusEditAddShape': [],
     'plusEditAddVideo': [],
     'plusEditAnimate': [],
+    'plusEditAudioObject': [],
     'plusEditBackToEditor': [],
     'plusEditBlurOff': [],
     'plusEditBoundary': [],
@@ -9274,6 +9303,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get composeDraftsSwipeDelete => RasqLangOverride.text(localeName, domain, 'composeDraftsSwipeDelete') ?? base.composeDraftsSwipeDelete;
 
   @override
+  String get composeDraftsSwipeShare => RasqLangOverride.text(localeName, domain, 'composeDraftsSwipeShare') ?? base.composeDraftsSwipeShare;
+
+  @override
   String get composeDraftsTitle => RasqLangOverride.text(localeName, domain, 'composeDraftsTitle') ?? base.composeDraftsTitle;
 
   @override
@@ -12727,6 +12759,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get mediaVizBackgroundColor => RasqLangOverride.text(localeName, domain, 'mediaVizBackgroundColor') ?? base.mediaVizBackgroundColor;
 
   @override
+  String get mediaVizBackgroundImage => RasqLangOverride.text(localeName, domain, 'mediaVizBackgroundImage') ?? base.mediaVizBackgroundImage;
+
+  @override
+  String get mediaVizBackgroundImageHint => RasqLangOverride.text(localeName, domain, 'mediaVizBackgroundImageHint') ?? base.mediaVizBackgroundImageHint;
+
+  @override
   String get mediaVizBackgroundVideo => RasqLangOverride.text(localeName, domain, 'mediaVizBackgroundVideo') ?? base.mediaVizBackgroundVideo;
 
   @override
@@ -12736,10 +12774,28 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get mediaVizBarColor => RasqLangOverride.text(localeName, domain, 'mediaVizBarColor') ?? base.mediaVizBarColor;
 
   @override
+  String get mediaVizBlocksColor => RasqLangOverride.text(localeName, domain, 'mediaVizBlocksColor') ?? base.mediaVizBlocksColor;
+
+  @override
+  String get mediaVizBlocksMono => RasqLangOverride.text(localeName, domain, 'mediaVizBlocksMono') ?? base.mediaVizBlocksMono;
+
+  @override
   String get mediaVizCancel => RasqLangOverride.text(localeName, domain, 'mediaVizCancel') ?? base.mediaVizCancel;
 
   @override
+  String get mediaVizCapButt => RasqLangOverride.text(localeName, domain, 'mediaVizCapButt') ?? base.mediaVizCapButt;
+
+  @override
+  String get mediaVizCapRound => RasqLangOverride.text(localeName, domain, 'mediaVizCapRound') ?? base.mediaVizCapRound;
+
+  @override
+  String get mediaVizCapSquare => RasqLangOverride.text(localeName, domain, 'mediaVizCapSquare') ?? base.mediaVizCapSquare;
+
+  @override
   String get mediaVizConfirm => RasqLangOverride.text(localeName, domain, 'mediaVizConfirm') ?? base.mediaVizConfirm;
+
+  @override
+  String get mediaVizCustomColor => RasqLangOverride.text(localeName, domain, 'mediaVizCustomColor') ?? base.mediaVizCustomColor;
 
   @override
   String get mediaVizDescriptionHint => RasqLangOverride.text(localeName, domain, 'mediaVizDescriptionHint') ?? base.mediaVizDescriptionHint;
@@ -12749,6 +12805,27 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get mediaVizDimHint => RasqLangOverride.text(localeName, domain, 'mediaVizDimHint') ?? base.mediaVizDimHint;
+
+  @override
+  String get mediaVizEffect => RasqLangOverride.text(localeName, domain, 'mediaVizEffect') ?? base.mediaVizEffect;
+
+  @override
+  String get mediaVizEffectBlocks => RasqLangOverride.text(localeName, domain, 'mediaVizEffectBlocks') ?? base.mediaVizEffectBlocks;
+
+  @override
+  String get mediaVizEffectGlitch => RasqLangOverride.text(localeName, domain, 'mediaVizEffectGlitch') ?? base.mediaVizEffectGlitch;
+
+  @override
+  String get mediaVizEffectHint => RasqLangOverride.text(localeName, domain, 'mediaVizEffectHint') ?? base.mediaVizEffectHint;
+
+  @override
+  String get mediaVizEffectNone => RasqLangOverride.text(localeName, domain, 'mediaVizEffectNone') ?? base.mediaVizEffectNone;
+
+  @override
+  String get mediaVizEffectShake => RasqLangOverride.text(localeName, domain, 'mediaVizEffectShake') ?? base.mediaVizEffectShake;
+
+  @override
+  String get mediaVizEffectStrength => RasqLangOverride.text(localeName, domain, 'mediaVizEffectStrength') ?? base.mediaVizEffectStrength;
 
   @override
   String get mediaVizExport => RasqLangOverride.text(localeName, domain, 'mediaVizExport') ?? base.mediaVizExport;
@@ -12775,6 +12852,27 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get mediaVizFadeOut => RasqLangOverride.text(localeName, domain, 'mediaVizFadeOut') ?? base.mediaVizFadeOut;
 
   @override
+  String get mediaVizFont => RasqLangOverride.text(localeName, domain, 'mediaVizFont') ?? base.mediaVizFont;
+
+  @override
+  String get mediaVizFontFile => RasqLangOverride.text(localeName, domain, 'mediaVizFontFile') ?? base.mediaVizFontFile;
+
+  @override
+  String get mediaVizFontHint => RasqLangOverride.text(localeName, domain, 'mediaVizFontHint') ?? base.mediaVizFontHint;
+
+  @override
+  String get mediaVizFontMono => RasqLangOverride.text(localeName, domain, 'mediaVizFontMono') ?? base.mediaVizFontMono;
+
+  @override
+  String get mediaVizFontRounded => RasqLangOverride.text(localeName, domain, 'mediaVizFontRounded') ?? base.mediaVizFontRounded;
+
+  @override
+  String get mediaVizFontSerif => RasqLangOverride.text(localeName, domain, 'mediaVizFontSerif') ?? base.mediaVizFontSerif;
+
+  @override
+  String get mediaVizFontStandard => RasqLangOverride.text(localeName, domain, 'mediaVizFontStandard') ?? base.mediaVizFontStandard;
+
+  @override
   String get mediaVizFrameRate => RasqLangOverride.text(localeName, domain, 'mediaVizFrameRate') ?? base.mediaVizFrameRate;
 
   @override
@@ -12791,6 +12889,18 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get mediaVizLeftNone => RasqLangOverride.text(localeName, domain, 'mediaVizLeftNone') ?? base.mediaVizLeftNone;
+
+  @override
+  String get mediaVizLineCap => RasqLangOverride.text(localeName, domain, 'mediaVizLineCap') ?? base.mediaVizLineCap;
+
+  @override
+  String get mediaVizLineWidth => RasqLangOverride.text(localeName, domain, 'mediaVizLineWidth') ?? base.mediaVizLineWidth;
+
+  @override
+  String get mediaVizPickBackgroundImage => RasqLangOverride.text(localeName, domain, 'mediaVizPickBackgroundImage') ?? base.mediaVizPickBackgroundImage;
+
+  @override
+  String get mediaVizPickFont => RasqLangOverride.text(localeName, domain, 'mediaVizPickFont') ?? base.mediaVizPickFont;
 
   @override
   String get mediaVizPickImage => RasqLangOverride.text(localeName, domain, 'mediaVizPickImage') ?? base.mediaVizPickImage;
@@ -12821,6 +12931,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get mediaVizRebuildWarning => RasqLangOverride.text(localeName, domain, 'mediaVizRebuildWarning') ?? base.mediaVizRebuildWarning;
+
+  @override
+  String get mediaVizRemoveBackgroundImage => RasqLangOverride.text(localeName, domain, 'mediaVizRemoveBackgroundImage') ?? base.mediaVizRemoveBackgroundImage;
 
   @override
   String get mediaVizRemoveVideo => RasqLangOverride.text(localeName, domain, 'mediaVizRemoveVideo') ?? base.mediaVizRemoveVideo;
@@ -16805,6 +16918,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get plusEditAnimate => RasqLangOverride.text(localeName, domain, 'plusEditAnimate') ?? base.plusEditAnimate;
+
+  @override
+  String get plusEditAudioObject => RasqLangOverride.text(localeName, domain, 'plusEditAudioObject') ?? base.plusEditAudioObject;
 
   @override
   String get plusEditBackToEditor => RasqLangOverride.text(localeName, domain, 'plusEditBackToEditor') ?? base.plusEditBackToEditor;

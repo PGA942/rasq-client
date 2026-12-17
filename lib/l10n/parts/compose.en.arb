@@ -168,5 +168,6 @@
   "composeDraftFolderDevice": "This device's folder",
   "composeDraftFolderDeviceNote": "Any account on this device can receive it",
   "composeDraftFolderNote": "You can only send to your own RASQ accounts on this device. Nothing is sent to a server. Receiving adds it to that account's drafts (your draft is kept).",
-  "composeDraftFolderSent": "Sent {count}"
+  "composeDraftFolderSent": "Sent {count}",
+  "composeDraftsSwipeShare": "Share"
 }

@@ -3303,6 +3303,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get composeDraftsSwipeShare => 'Share';
+
+  @override
   String composeDropHint(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7304,6 +7307,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaPdfPassword => 'Password-protected PDFs can\'t be shown';
+
+  @override
+  String get mediaVizCapRound => 'Round';
+
+  @override
+  String get mediaVizCapSquare => 'Square';
+
+  @override
+  String get mediaVizCapButt => 'Flat';
+
+  @override
+  String get mediaVizLineWidth => 'Line width';
+
+  @override
+  String get mediaVizLineCap => 'Line ends';
+
+  @override
+  String get mediaVizFont => 'Font';
+
+  @override
+  String get mediaVizFontStandard => 'Standard';
+
+  @override
+  String get mediaVizFontSerif => 'Serif';
+
+  @override
+  String get mediaVizFontRounded => 'Rounded';
+
+  @override
+  String get mediaVizFontMono => 'Monospace';
+
+  @override
+  String get mediaVizFontFile => 'From file';
+
+  @override
+  String get mediaVizPickFont => 'Choose a font file (.ttf / .otf)';
+
+  @override
+  String get mediaVizFontHint =>
+      'Fonts come from this device (a similar one is used if missing)';
+
+  @override
+  String get mediaVizBackgroundImage => 'Background image';
+
+  @override
+  String get mediaVizPickBackgroundImage => 'Choose an image';
+
+  @override
+  String get mediaVizBackgroundImageHint => 'A background video takes priority';
+
+  @override
+  String get mediaVizRemoveBackgroundImage => 'Remove image';
+
+  @override
+  String get mediaVizEffect => 'Background effect';
+
+  @override
+  String get mediaVizEffectNone => 'None';
+
+  @override
+  String get mediaVizEffectShake => 'Shake';
+
+  @override
+  String get mediaVizEffectGlitch => 'RGB glitch';
+
+  @override
+  String get mediaVizEffectBlocks => 'Block noise';
+
+  @override
+  String get mediaVizBlocksColor => '3 colors';
+
+  @override
+  String get mediaVizBlocksMono => 'Monochrome';
+
+  @override
+  String get mediaVizEffectStrength => 'Effect strength';
+
+  @override
+  String get mediaVizEffectHint =>
+      'Follows the loudness (louder sound means bigger blocks for block noise)';
+
+  @override
+  String get mediaVizCustomColor => 'Other color';
 
   @override
   String get nodeprogCatalogGenreGenerate => 'Generate';
@@ -12504,6 +12590,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String plusEditTypedRange(String limit) {
     return 'Typed values up to ±$limit';
   }
+
+  @override
+  String get plusEditAudioObject => 'Audio object';
 
   @override
   String get pollMediaAddTooltip => 'Attach media to this choice';

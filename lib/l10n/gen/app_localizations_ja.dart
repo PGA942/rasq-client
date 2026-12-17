@@ -3145,6 +3145,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get composeDraftsSwipeShare => '共有';
+
+  @override
   String composeDropHint(int count) {
     return '離すと添付します(あと $count 件)';
   }
@@ -7003,6 +7006,87 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mediaPdfPassword => 'パスワードのかかった PDF は表示できません';
+
+  @override
+  String get mediaVizCapRound => '丸';
+
+  @override
+  String get mediaVizCapSquare => '角';
+
+  @override
+  String get mediaVizCapButt => '切りっぱなし';
+
+  @override
+  String get mediaVizLineWidth => '線の幅';
+
+  @override
+  String get mediaVizLineCap => '線の端';
+
+  @override
+  String get mediaVizFont => '書体';
+
+  @override
+  String get mediaVizFontStandard => '標準';
+
+  @override
+  String get mediaVizFontSerif => '明朝';
+
+  @override
+  String get mediaVizFontRounded => '丸ゴシック';
+
+  @override
+  String get mediaVizFontMono => '等幅';
+
+  @override
+  String get mediaVizFontFile => 'ファイルから';
+
+  @override
+  String get mediaVizPickFont => '書体のファイルを選ぶ(.ttf / .otf)';
+
+  @override
+  String get mediaVizFontHint => '書体は端末にあるもの(無ければ近い書体)で描きます';
+
+  @override
+  String get mediaVizBackgroundImage => '背景の画像';
+
+  @override
+  String get mediaVizPickBackgroundImage => '画像を選ぶ';
+
+  @override
+  String get mediaVizBackgroundImageHint => '背景の動画があるときは動画が先です';
+
+  @override
+  String get mediaVizRemoveBackgroundImage => '画像を外す';
+
+  @override
+  String get mediaVizEffect => '背景の効果';
+
+  @override
+  String get mediaVizEffectNone => 'なし';
+
+  @override
+  String get mediaVizEffectShake => '揺らす';
+
+  @override
+  String get mediaVizEffectGlitch => '3 色グリッチ';
+
+  @override
+  String get mediaVizEffectBlocks => 'ブロックノイズ';
+
+  @override
+  String get mediaVizBlocksColor => '3 色';
+
+  @override
+  String get mediaVizBlocksMono => 'モノクロ';
+
+  @override
+  String get mediaVizEffectStrength => '効果の強さ';
+
+  @override
+  String get mediaVizEffectHint => '音の振れ幅に合わせて強くなります(ブロックノイズは大きい音ほど大きなブロック)';
+
+  @override
+  String get mediaVizCustomColor => 'ほかの色';
 
   @override
   String get nodeprogCatalogGenreGenerate => '生成';
@@ -12003,6 +12087,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String plusEditTypedRange(String limit) {
     return '手で打つと ±$limit まで';
   }
+
+  @override
+  String get plusEditAudioObject => '音声オブジェクト';
 
   @override
   String get pollMediaAddTooltip => 'この選択肢にメディアを付ける';

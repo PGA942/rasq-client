@@ -5167,6 +5167,12 @@ abstract class AppLocalizations {
   /// **'{count} 件送りました'**
   String composeDraftFolderSent(int count);
 
+  /// Shown when swiping a draft row to the right (opens the share picker)
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get composeDraftsSwipeShare;
+
   /// コンポーザーの上にメディアをドラッグしている間に出す案内。{count} = あと何件付けられるか。
   ///
   /// In ja, this message translates to:
@@ -11692,6 +11698,168 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'パスワードのかかった PDF は表示できません'**
   String get mediaPdfPassword;
+
+  /// Audio visualizer: rounded line ends
+  ///
+  /// In ja, this message translates to:
+  /// **'丸'**
+  String get mediaVizCapRound;
+
+  /// Audio visualizer: square line ends
+  ///
+  /// In ja, this message translates to:
+  /// **'角'**
+  String get mediaVizCapSquare;
+
+  /// Audio visualizer: flat (butt) line ends
+  ///
+  /// In ja, this message translates to:
+  /// **'切りっぱなし'**
+  String get mediaVizCapButt;
+
+  /// Audio visualizer: line / bar width slider
+  ///
+  /// In ja, this message translates to:
+  /// **'線の幅'**
+  String get mediaVizLineWidth;
+
+  /// Audio visualizer: line end style heading
+  ///
+  /// In ja, this message translates to:
+  /// **'線の端'**
+  String get mediaVizLineCap;
+
+  /// Audio visualizer: font heading
+  ///
+  /// In ja, this message translates to:
+  /// **'書体'**
+  String get mediaVizFont;
+
+  /// Font choice: standard
+  ///
+  /// In ja, this message translates to:
+  /// **'標準'**
+  String get mediaVizFontStandard;
+
+  /// Font choice: serif (Mincho)
+  ///
+  /// In ja, this message translates to:
+  /// **'明朝'**
+  String get mediaVizFontSerif;
+
+  /// Font choice: rounded gothic
+  ///
+  /// In ja, this message translates to:
+  /// **'丸ゴシック'**
+  String get mediaVizFontRounded;
+
+  /// Font choice: monospace
+  ///
+  /// In ja, this message translates to:
+  /// **'等幅'**
+  String get mediaVizFontMono;
+
+  /// Font choice: from a font file
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルから'**
+  String get mediaVizFontFile;
+
+  /// Pick a font file (.ttf / .otf)
+  ///
+  /// In ja, this message translates to:
+  /// **'書体のファイルを選ぶ(.ttf / .otf)'**
+  String get mediaVizPickFont;
+
+  /// Note under font choices
+  ///
+  /// In ja, this message translates to:
+  /// **'書体は端末にあるもの(無ければ近い書体)で描きます'**
+  String get mediaVizFontHint;
+
+  /// Audio visualizer: background image heading
+  ///
+  /// In ja, this message translates to:
+  /// **'背景の画像'**
+  String get mediaVizBackgroundImage;
+
+  /// Pick a background image
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を選ぶ'**
+  String get mediaVizPickBackgroundImage;
+
+  /// Hint for background image (video wins)
+  ///
+  /// In ja, this message translates to:
+  /// **'背景の動画があるときは動画が先です'**
+  String get mediaVizBackgroundImageHint;
+
+  /// Remove the background image
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を外す'**
+  String get mediaVizRemoveBackgroundImage;
+
+  /// Audio visualizer: background effect heading
+  ///
+  /// In ja, this message translates to:
+  /// **'背景の効果'**
+  String get mediaVizEffect;
+
+  /// Background effect: none
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get mediaVizEffectNone;
+
+  /// Background effect: shake
+  ///
+  /// In ja, this message translates to:
+  /// **'揺らす'**
+  String get mediaVizEffectShake;
+
+  /// Background effect: 3-colour (RGB) glitch
+  ///
+  /// In ja, this message translates to:
+  /// **'3 色グリッチ'**
+  String get mediaVizEffectGlitch;
+
+  /// Background effect: block noise
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックノイズ'**
+  String get mediaVizEffectBlocks;
+
+  /// Block noise: 3 colours
+  ///
+  /// In ja, this message translates to:
+  /// **'3 色'**
+  String get mediaVizBlocksColor;
+
+  /// Block noise: monochrome
+  ///
+  /// In ja, this message translates to:
+  /// **'モノクロ'**
+  String get mediaVizBlocksMono;
+
+  /// Background effect strength slider
+  ///
+  /// In ja, this message translates to:
+  /// **'効果の強さ'**
+  String get mediaVizEffectStrength;
+
+  /// Explains that effects follow loudness
+  ///
+  /// In ja, this message translates to:
+  /// **'音の振れ幅に合わせて強くなります(ブロックノイズは大きい音ほど大きなブロック)'**
+  String get mediaVizEffectHint;
+
+  /// Open the colour picker for a custom colour
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの色'**
+  String get mediaVizCustomColor;
 
   /// ノードのジャンル(パレットの絞り込み・タイルの副題)。
   ///
@@ -20167,6 +20335,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'手で打つと ±{limit} まで'**
   String plusEditTypedRange(String limit);
+
+  /// PlusEdit: add an audio-reactive object (waveform / icon / seek bar)
+  ///
+  /// In ja, this message translates to:
+  /// **'音声オブジェクト'**
+  String get plusEditAudioObject;
 
   /// 投票の選択肢の横の「+」のツールチップ
   ///

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'plusedit_audio.dart' show PlusEditAudioFrame, PlusEditAudioMeters;
 import 'plusedit_effects.dart';
 import 'plusedit_model.dart';
 import 'plusedit_vector.dart';
@@ -133,21 +134,24 @@ class PlusEditEffectsPreview extends StatelessWidget {
 
 /// 図形のオブジェクトの中身(配下の最初の図形の効果で描く)。
 class PlusEditShapePainter extends CustomPainter {
-  PlusEditShapePainter(this.object, this.at, this.specOf, {this.curves = const {}, this.pluginOps});
+  PlusEditShapePainter(this.object, this.at, this.specOf, {this.curves = const {}, this.pluginOps, this.audio});
   final PlusEditObject object;
+
+  /// その時刻の音(音声のオブジェクト、D-947)。
+  final PlusEditAudioFrame? audio;
   final Duration at;
   final PlusEditSpecOf specOf;
   final Map<String, List<double>> curves;
   final List<PlusEditDrawOp>? pluginOps;
 
   @override
-  void paint(Canvas canvas, Size size) => paintPlusEditShape(canvas, size, object, at, specOf, curves: curves, pluginOps: pluginOps);
+  void paint(Canvas canvas, Size size) => paintPlusEditShape(canvas, size, object, at, specOf, curves: curves, pluginOps: pluginOps, audio: audio);
 
   @override
-  bool shouldRepaint(PlusEditShapePainter old) => old.object != object || old.at != at || old.pluginOps != pluginOps;
+  bool shouldRepaint(PlusEditShapePainter old) => old.object != object || old.at != at || old.pluginOps != pluginOps || old.audio != audio;
 }
 
-void paintPlusEditShape(Canvas canvas, Size size, PlusEditObject o, Duration at, PlusEditSpecOf specOf, {Map<String, List<double>> curves = const {}, List<PlusEditDrawOp>? pluginOps}) {
+void paintPlusEditShape(Canvas canvas, Size size, PlusEditObject o, Duration at, PlusEditSpecOf specOf, {Map<String, List<double>> curves = const {}, List<PlusEditDrawOp>? pluginOps, PlusEditAudioFrame? audio}) {
   for (final e in o.effects) {
     if (!e.enabled) continue;
     final spec = specOf(e.spec);
@@ -159,7 +163,7 @@ void paintPlusEditShape(Canvas canvas, Size size, PlusEditObject o, Duration at,
         op.paint(canvas, size);
       }
     } else {
-      plusEditPaintShape(spec.id, canvas, size, p);
+      plusEditPaintShape(spec.id, canvas, size, p, audio: audio);
     }
     return;
   }
@@ -265,6 +269,8 @@ Future<ui.Image> renderPlusEditFrame({
       if (o.isVisual && o.start <= at && at < o.end) o,
   ]..sort((a, b) => a.layer != b.layer ? a.layer.compareTo(b.layer) : a.start.compareTo(b.start));
   final w = out.width.round(), h = out.height.round();
+  // 音声のオブジェクト (D-947): その時刻の音(標本は書き出しの前に [PlusEditAudioMeters.prepare] で読んである)。
+  final audio = PlusEditAudioMeters.frameAt(project, at);
   final rec = ui.PictureRecorder();
   // [transparent] (D-770): 地を黒で塗らない(通常の編集へ戻すときの透明な焼き込み)。
   final canvas = Canvas(rec, Offset.zero & out);
@@ -275,7 +281,7 @@ Future<ui.Image> renderPlusEditFrame({
       final se = plusEditShapeEffect(o, specOf);
       if (se != null && se.$2.pluginId != null) ops = await hooks.shape(se.$2, out, se.$1.valuesAt(o.progressAt(at), se.$2, curves: curves), at.inMilliseconds / 1000);
     }
-    var layer = await _layerImage(o, at, out, frames[o.id], specOf, curves, ops);
+    var layer = await _layerImage(o, at, out, frames[o.id], specOf, curves, ops, audio);
     if (layer == null) continue;
     final rect = o.rectAt(out, o.progressAt(at), curves: curves);
     final transforms = <Matrix4>[];
@@ -343,7 +349,7 @@ Future<ui.Image> renderPlusEditFrame({
 }
 
 /// オブジェクトの面を、画面の大きさの絵にする(位置・大きさを当てる)。
-Future<ui.Image?> _layerImage(PlusEditObject o, Duration at, Size out, ui.Image? frame, PlusEditSpecOf specOf, Map<String, List<double>> curves, List<PlusEditDrawOp>? ops) async {
+Future<ui.Image?> _layerImage(PlusEditObject o, Duration at, Size out, ui.Image? frame, PlusEditSpecOf specOf, Map<String, List<double>> curves, List<PlusEditDrawOp>? ops, PlusEditAudioFrame? audio) async {
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec, Offset.zero & out);
   final rect = o.rectAt(out, o.progressAt(at), curves: curves);
@@ -372,7 +378,7 @@ Future<ui.Image?> _layerImage(PlusEditObject o, Duration at, Size out, ui.Image?
   } else {
     canvas.save();
     canvas.translate(rect.left, rect.top);
-    paintPlusEditShape(canvas, rect.size, o, at, specOf, curves: curves, pluginOps: ops);
+    paintPlusEditShape(canvas, rect.size, o, at, specOf, curves: curves, pluginOps: ops, audio: audio);
     canvas.restore();
   }
   return rec.endRecording().toImage(out.width.round(), out.height.round());

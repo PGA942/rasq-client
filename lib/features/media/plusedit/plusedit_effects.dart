@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show Matrix4;
 
+import 'plusedit_audio.dart' show plusEditAudioShapeSpecs;
 import 'plusedit_shapes.dart' show plusEditShapeSpecs;
 
 /// **ExE プラグイン(効果)** (D-715、設計 docs/EXEDIT_PLUGINS_2026-11-27.md、ユーザー決定 2026-11-27「A をメインで、B の口も」)。
@@ -152,6 +153,7 @@ final plusEditBuiltinEffects = <PlusEditEffectSpec>[
   ]),
   // 図形(扇形・角丸ドーナツ・多角形・多角星・3D、D-749)は plusedit_shapes.dart。
   ...plusEditShapeSpecs,
+  ...plusEditAudioShapeSpecs,
   // グループ制御の効果 (D-750、ユーザー指定 2026-11-28): 配下のオブジェクトをまとめて動かす / 色を変える。
   PlusEditEffectSpec(id: 'groupMove', kind: PlusEditEffectKind.transform, groupOnly: true, label: _l('移動', 'Move'), params: [
     PlusEditParamSpec('dx', label: _l('X 方向', 'X'), min: -1, max: 1, px: 'w'),

@@ -3164,6 +3164,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get composeDraftsSwipeShare => '공유';
+
+  @override
   String composeDropHint(int count) {
     return '놓으면 첨부합니다(앞으로 $count개)';
   }
@@ -7031,6 +7034,87 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mediaPdfPassword => 'パスワードのかかった PDF は表示できません';
+
+  @override
+  String get mediaVizCapRound => '둥글게';
+
+  @override
+  String get mediaVizCapSquare => '사각';
+
+  @override
+  String get mediaVizCapButt => '평평하게';
+
+  @override
+  String get mediaVizLineWidth => '선 굵기';
+
+  @override
+  String get mediaVizLineCap => '선 끝';
+
+  @override
+  String get mediaVizFont => '글꼴';
+
+  @override
+  String get mediaVizFontStandard => '기본';
+
+  @override
+  String get mediaVizFontSerif => '명조';
+
+  @override
+  String get mediaVizFontRounded => '둥근 고딕';
+
+  @override
+  String get mediaVizFontMono => '고정폭';
+
+  @override
+  String get mediaVizFontFile => '파일에서';
+
+  @override
+  String get mediaVizPickFont => '글꼴 파일 선택 (.ttf / .otf)';
+
+  @override
+  String get mediaVizFontHint => '기기에 있는 글꼴로 그립니다 (없으면 비슷한 글꼴)';
+
+  @override
+  String get mediaVizBackgroundImage => '배경 이미지';
+
+  @override
+  String get mediaVizPickBackgroundImage => '이미지 선택';
+
+  @override
+  String get mediaVizBackgroundImageHint => '배경 동영상이 있으면 동영상이 우선입니다';
+
+  @override
+  String get mediaVizRemoveBackgroundImage => '이미지 제거';
+
+  @override
+  String get mediaVizEffect => '배경 효과';
+
+  @override
+  String get mediaVizEffectNone => '없음';
+
+  @override
+  String get mediaVizEffectShake => '흔들기';
+
+  @override
+  String get mediaVizEffectGlitch => '3색 글리치';
+
+  @override
+  String get mediaVizEffectBlocks => '블록 노이즈';
+
+  @override
+  String get mediaVizBlocksColor => '3색';
+
+  @override
+  String get mediaVizBlocksMono => '흑백';
+
+  @override
+  String get mediaVizEffectStrength => '효과 강도';
+
+  @override
+  String get mediaVizEffectHint => '소리 크기에 맞춰 강해집니다 (블록 노이즈는 소리가 클수록 블록이 커집니다)';
+
+  @override
+  String get mediaVizCustomColor => '다른 색';
 
   @override
   String get nodeprogCatalogGenreGenerate => '생성';
@@ -12046,6 +12130,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String plusEditTypedRange(String limit) {
     return '직접 입력하면 ±$limit까지';
   }
+
+  @override
+  String get plusEditAudioObject => '오디오 오브젝트';
 
   @override
   String get pollMediaAddTooltip => '이 선택지에 미디어 첨부';

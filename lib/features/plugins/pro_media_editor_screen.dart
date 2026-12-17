@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable, compute, kIsWeb;
+import 'package:file_selector/file_selector.dart' as fs;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -1110,6 +1111,8 @@ class _ProMediaEditorScreenState extends ConsumerState<_ProMediaEditor> {
         loadVideoFrame: _videoFrameAt,
         pickImage: () async => _keepPicked(await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1024, maxHeight: 1024), 'left'),
         pickVideo: () async => _keepPicked(await ImagePicker().pickVideo(source: ImageSource.gallery), 'bg'),
+        pickBackgroundImage: () async => _keepPicked(await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 2560, maxHeight: 2560), 'bgimg'),
+        pickFont: () async => _keepPicked(await fs.openFile(acceptedTypeGroups: const [fs.XTypeGroup(label: 'font', extensions: ['ttf', 'otf'], uniformTypeIdentifiers: ['public.truetype-ttf-font', 'public.opentype-font', 'public.font'])]), 'font'),
       ),
     );
     if (next == null || next == _vizConfig || !mounted) return;

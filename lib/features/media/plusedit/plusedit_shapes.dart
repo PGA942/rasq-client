@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/painting.dart' show HSVColor;
 
+import 'plusedit_audio.dart' show PlusEditAudioFrame, plusEditIsAudioShape, plusEditPaintAudioShape;
 import 'plusedit_effects.dart' show PlusEditEffectKind, PlusEditEffectSpec, PlusEditParamSpec;
 
 /// **組み込みの図形** (D-749、ユーザー指定 2026-11-28)。図形のオブジェクトの中身(配下の最初の図形の効果)。
@@ -145,7 +146,9 @@ PlusEditParamSpec plusEditRgbSpecFor(PlusEditParamSpec ps) {
 }
 
 /// 図形 [id] を描く。[size] = 画面の大きさ、[p] = パラメーター(宣言の既定値で埋めたもの)。
-void plusEditPaintShape(String id, Canvas canvas, Size size, Map<String, double> p) {
+/// [audio] = その時刻の音(音声のオブジェクト D-947 だけが使う)。
+void plusEditPaintShape(String id, Canvas canvas, Size size, Map<String, double> p, {PlusEditAudioFrame? audio}) {
+  if (plusEditIsAudioShape(id)) return plusEditPaintAudioShape(id, canvas, size, p, plusEditColorOf(p), audio);
   final short = math.min(size.width, size.height);
   final (rx, ry) = plusEditShapeRadii(p, short);
   final r = math.max(rx, ry);

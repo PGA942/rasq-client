@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
@@ -20,6 +19,9 @@ void main() {
   const acc = AccountId(kind: SnsKind.misskey, instance: 'example.test', handle: 'tester');
   Post post(String id, String body) => Post(id: id, account: acc, author: const UserSummary(id: 'u1', account: acc, displayName: 'テスター'), createdAt: DateTime(2026, 8, 31), body: body);
 
+  final shared = <({String text, List<ComposerInitialFile> files})>[];
+  setUp(shared.clear);
+
   Future<ProviderContainer> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
@@ -28,7 +30,11 @@ void main() {
       SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key}),
     });
     final registry = PluginRegistry()..register(FakeSnsPlugin(posts: (_) => [post('p1', 'こんにちは')]));
-    await tester.pumpWidget(ProviderScope(overrides: [sessionStorageProvider.overrideWithValue(storage), pluginRegistryProvider.overrideWithValue(registry)], child: const RasqApp()));
+    await tester.pumpWidget(ProviderScope(overrides: [
+      sessionStorageProvider.overrideWithValue(storage),
+      pluginRegistryProvider.overrideWithValue(registry),
+      draftSharerProvider.overrideWithValue(({required String text, required List<ComposerInitialFile> files, Rect? origin}) async => shared.add((text: text, files: files))),
+    ], child: const RasqApp()));
     await tester.pumpAndSettle();
     return ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
   }
@@ -138,7 +144,7 @@ void main() {
     expect(c.read(composeDraftsProvider.notifier).list.map((d) => d.text), ['下書き A']);
   });
 
-  testWidgets('返信の下書きは、一覧から開くと元の返信のコンポーザーで開く。行のスワイプ(右 = コピー / 左 = 削除)と長押しで選ぶモード', (tester) async {
+  testWidgets('返信の下書きは、一覧から開くと元の返信のコンポーザーで開く。行のスワイプ(右 = 共有ピッカー / 左 = 削除)と長押しで選ぶモード', (tester) async {
     final c = await pump(tester);
     final store = c.read(composeDraftsProvider.notifier);
     final target = post('p1', 'こんにちは');
@@ -153,16 +159,11 @@ void main() {
     expect(find.byKey(draftsConfirmKey), findsOneWidget);
     await tester.tap(find.byKey(draftsSelectKey));
     await tester.pumpAndSettle();
-    // 右へスワイプ = コピー(行は残る)。
-    String? copied;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
-      return null;
-    });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    // 右へスワイプ = 共有ピッカー (D-949、行は残る)。
     await tester.drag(find.byKey(const ValueKey('drafts.item.d-other')), const Offset(400, 0));
     await tester.pumpAndSettle();
-    expect(copied, 'ふつうの下書き');
+    expect(shared.single.text, 'ふつうの下書き');
+    expect(shared.single.files, isEmpty);
     expect(find.byKey(const ValueKey('drafts.item.d-other')), findsOneWidget);
     // 左へスワイプ = 削除。
     await tester.drag(find.byKey(const ValueKey('drafts.item.d-other')), const Offset(-400, 0));

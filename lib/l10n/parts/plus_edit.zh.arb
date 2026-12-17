@@ -130,5 +130,6 @@
   "plusEditRemove": "删除",
   "plusEditSpeedAnimatedNoAudio": "速度变化期间,不导出此对象的声音",
   "plusEditTypedRange": "手动输入可达 ±{limit}",
-  "@plusEditTypedRange": {"placeholders": {"limit": {"type": "String"}}}
+  "@plusEditTypedRange": {"placeholders": {"limit": {"type": "String"}}},
+  "plusEditAudioObject": "音频对象"
 }

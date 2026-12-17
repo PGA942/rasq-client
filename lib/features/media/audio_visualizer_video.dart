@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
 import '../../l10n/l10n.dart';
@@ -76,6 +77,59 @@ enum AudioVisualizerTextPosition {
       };
 }
 
+/// 線の端 (D-948): 線の形なら線の両端、棒なら棒の端(丸 = 半円、角 / 切りっぱなし = 四角)。
+enum AudioVisualizerCap {
+  round(StrokeCap.round),
+  square(StrokeCap.square),
+  butt(StrokeCap.butt);
+
+  const AudioVisualizerCap(this.cap);
+  final StrokeCap cap;
+
+  String get label => switch (this) {
+        round => appL10n.mediaVizCapRound,
+        square => appL10n.mediaVizCapSquare,
+        butt => appL10n.mediaVizCapButt,
+      };
+}
+
+/// タイトル / 説明の書体 (D-948)。アプリは書体を同梱していないので、端末にある書体(無ければ近いもの)か、選んだファイル。
+enum AudioVisualizerFont {
+  standard(null, []),
+  serif('Hiragino Mincho ProN', ['YuMincho', 'Noto Serif JP', 'Noto Serif CJK JP', 'Times New Roman', 'serif']),
+  rounded('Hiragino Maru Gothic ProN', ['Rounded Mplus 1c', 'Arial Rounded MT Bold', 'sans-serif']),
+  mono('Menlo', ['SF Mono', 'Courier New', 'Courier', 'monospace']),
+  file(null, []);
+
+  const AudioVisualizerFont(this.family, this.fallback);
+  final String? family;
+  final List<String> fallback;
+
+  String get label => switch (this) {
+        standard => appL10n.mediaVizFontStandard,
+        serif => appL10n.mediaVizFontSerif,
+        rounded => appL10n.mediaVizFontRounded,
+        mono => appL10n.mediaVizFontMono,
+        file => appL10n.mediaVizFontFile,
+      };
+}
+
+/// 背景(画像 / 動画)の効果 (D-948、ユーザー指定 2026-12-17「揺らすか 3 色グリッチ / 3 色とモノクロを選べるブロックノイズ
+/// (サイズは今の振れ幅で変わる)」)。どれもその瞬間の振れ幅で強くなる。
+enum AudioBackgroundEffect {
+  none,
+  shake,
+  glitch,
+  blocks;
+
+  String get label => switch (this) {
+        none => appL10n.mediaVizEffectNone,
+        shake => appL10n.mediaVizEffectShake,
+        glitch => appL10n.mediaVizEffectGlitch,
+        blocks => appL10n.mediaVizEffectBlocks,
+      };
+}
+
 /// フレームを描く大きさ(出力はいつも 2560×1440。小さく描いて拡大するほど速い)。左の絵と文字は別の 1 枚として
 /// いつも 2560×1440 で描くので、ここで変わるのは波形とシークバー(と背景の動画)の細かさだけ (D-254)。
 enum AudioVisualizerQuality {
@@ -119,7 +173,37 @@ class AudioVisualizerConfig {
     this.quality = AudioVisualizerQuality.standard,
     this.title,
     this.description = '',
+    this.lineWidth = 1,
+    this.lineCap = AudioVisualizerCap.round,
+    this.font = AudioVisualizerFont.standard,
+    this.fontPath,
+    this.backgroundImagePath,
+    this.backgroundEffect = AudioBackgroundEffect.none,
+    this.blockNoiseMono = false,
+    this.effectStrength = 0.6,
   });
+
+  /// 線の幅(棒の幅 / 線の太さの倍率、0.25〜3)と端 (D-948)。
+  final double lineWidth;
+  final AudioVisualizerCap lineCap;
+
+  /// タイトル / 説明の書体。[AudioVisualizerFont.file] は [fontPath](アプリの保存領域に写した .ttf / .otf)。
+  final AudioVisualizerFont font;
+  final String? fontPath;
+
+  /// 背景の画像(アプリの保存領域に写したもの)。背景の動画があればそちらが先。
+  final String? backgroundImagePath;
+
+  /// 背景の効果と、その強さ(0〜1)。ブロックノイズは 3 色か白黒か。
+  final AudioBackgroundEffect backgroundEffect;
+  final bool blockNoiseMono;
+  final double effectStrength;
+
+  /// 背景に絵(画像 / 動画)があるか。
+  bool get hasBackgroundPicture => backgroundVideoPath != null || backgroundImagePath != null;
+
+  /// 書体のファミリー(選んだファイルは読み込んだときの名前)。
+  String? get fontFamily => font == AudioVisualizerFont.file ? (fontPath == null ? null : audioVisualizerFontFamily(fontPath!)) : font.family;
 
   /// 10〜60。既定 25(30 だと 2 分の音声の書き出しに 3 分ほどかかった、D-253)。
   final int fps;
@@ -178,6 +262,15 @@ class AudioVisualizerConfig {
     AudioVisualizerQuality? quality,
     String? title,
     String? description,
+    double? lineWidth,
+    AudioVisualizerCap? lineCap,
+    AudioVisualizerFont? font,
+    String? fontPath,
+    String? backgroundImagePath,
+    bool clearBackgroundImage = false,
+    AudioBackgroundEffect? backgroundEffect,
+    bool? blockNoiseMono,
+    double? effectStrength,
   }) =>
       AudioVisualizerConfig(
         fps: (fps ?? this.fps).clamp(10, 60),
@@ -198,6 +291,14 @@ class AudioVisualizerConfig {
         quality: quality ?? this.quality,
         title: title ?? this.title,
         description: description ?? this.description,
+        lineWidth: (lineWidth ?? this.lineWidth).clamp(0.25, 3.0),
+        lineCap: lineCap ?? this.lineCap,
+        font: font ?? this.font,
+        fontPath: fontPath ?? this.fontPath,
+        backgroundImagePath: clearBackgroundImage ? null : (backgroundImagePath ?? this.backgroundImagePath),
+        backgroundEffect: backgroundEffect ?? this.backgroundEffect,
+        blockNoiseMono: blockNoiseMono ?? this.blockNoiseMono,
+        effectStrength: (effectStrength ?? this.effectStrength).clamp(0.0, 1.0),
       );
 
   /// 保存する形(タイトル / 説明は入れない)。
@@ -218,6 +319,14 @@ class AudioVisualizerConfig {
         'fadeIn': fadeIn,
         'fadeOut': fadeOut,
         'quality': quality.name,
+        'lineWidth': lineWidth,
+        'lineCap': lineCap.name,
+        'font': font.name,
+        if (fontPath != null) 'fontPath': fontPath,
+        if (backgroundImagePath != null) 'backgroundImagePath': backgroundImagePath,
+        'backgroundEffect': backgroundEffect.name,
+        'blockNoiseMono': blockNoiseMono,
+        'effectStrength': effectStrength,
       };
 
   factory AudioVisualizerConfig.fromJson(Map<String, Object?> j) => const AudioVisualizerConfig().copyWith(
@@ -239,6 +348,14 @@ class AudioVisualizerConfig {
         fadeOut: (j['fadeOut'] as num?)?.toDouble(),
         // 旧形 (D-251) の fine: true = 細かい。
         quality: AudioVisualizerQuality.values.where((q) => q.name == j['quality']).firstOrNull ?? (j['fine'] == true ? AudioVisualizerQuality.fine : null),
+        lineWidth: (j['lineWidth'] as num?)?.toDouble(),
+        lineCap: AudioVisualizerCap.values.where((c) => c.name == j['lineCap']).firstOrNull,
+        font: AudioVisualizerFont.values.where((f) => f.name == j['font']).firstOrNull,
+        fontPath: j['fontPath'] as String?,
+        backgroundImagePath: j['backgroundImagePath'] as String?,
+        backgroundEffect: AudioBackgroundEffect.values.where((e) => e.name == j['backgroundEffect']).firstOrNull,
+        blockNoiseMono: j['blockNoiseMono'] as bool?,
+        effectStrength: (j['effectStrength'] as num?)?.toDouble(),
       );
 
   static AudioVisualizerConfig decode(String? raw) {
@@ -419,9 +536,143 @@ void _drawCover(Canvas canvas, ui.Image image, Rect dst, {Paint? paint}) {
   canvas.drawImageRect(image, Rect.fromLTWH((iw - sw) / 2, (ih - sh) / 2, sw, sh), dst, paint ?? (Paint()..filterQuality = FilterQuality.medium));
 }
 
+/// 選んだ書体のファイルのファミリーの名前(パスごとに 1 つ)。
+String audioVisualizerFontFamily(String path) => 'rasq_viz_font_${path.hashCode.toUnsigned(32).toRadixString(16)}';
+
+final _loadedFonts = <String>{};
+
+/// 選んだ書体のファイルを読み込む (D-948)。描く前に 1 度(読めなければ標準の書体のまま描く)。
+Future<void> ensureAudioVisualizerFont(AudioVisualizerConfig config) async {
+  final path = config.fontPath;
+  if (config.font != AudioVisualizerFont.file || path == null) return;
+  final family = audioVisualizerFontFamily(path);
+  if (_loadedFonts.contains(family)) return;
+  try {
+    final bytes = await File(path).readAsBytes();
+    await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    _loadedFonts.add(family);
+  } catch (e) {
+    debugPrint('audio visualizer font: $e');
+  }
+}
+
+/// その瞬間の振れ幅(0〜1): 帯域の高さの二乗平均の平方根を少し持ち上げたもの。
+double audioLevelOf(List<double> spectrum) {
+  if (spectrum.isEmpty) return 0;
+  var sum = 0.0;
+  for (final v in spectrum) {
+    sum += v * v;
+  }
+  return math.min(1, math.sqrt(sum / spectrum.length) * 1.4);
+}
+
+/// 決まった乱数(同じフレームでは同じ値、0〜1)。
+double _hash(int a, int b, int c) {
+  final v = math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453;
+  return v - v.floorToDouble();
+}
+
+/// 背景の絵を、効果 (D-948) を掛けて枠いっぱいに描く。[level] = 振れ幅、[time] = 秒(揺れ・ノイズの乱数の種)。
+void _drawBackground(Canvas canvas, ui.Image image, Rect full, AudioVisualizerConfig config, double level, double time) {
+  final strength = config.effectStrength;
+  final k = (level * strength).clamp(0.0, 1.0);
+  final frame = (time * 30).floor();
+  final w = full.width, h = full.height;
+  switch (config.backgroundEffect) {
+    case AudioBackgroundEffect.none:
+      _drawCover(canvas, image, full);
+    case AudioBackgroundEffect.shake:
+      // 少し拡大して(端が見えないように)、振れ幅ぶん上下左右に揺らし、わずかに傾ける。
+      final dx = (_hash(frame, 1, 7) * 2 - 1) * k * w * 0.035;
+      final dy = (_hash(frame, 2, 7) * 2 - 1) * k * h * 0.035;
+      final turn = (_hash(frame, 3, 7) * 2 - 1) * k * 0.025;
+      canvas
+        ..save()
+        ..clipRect(full)
+        ..translate(full.center.dx + dx, full.center.dy + dy)
+        ..rotate(turn)
+        ..scale(1.06 + 0.06 * strength)
+        ..translate(-full.center.dx, -full.center.dy);
+      _drawCover(canvas, image, full);
+      canvas.restore();
+    case AudioBackgroundEffect.glitch:
+      // 3 色(赤 / 緑 / 青)を別々にずらして足し合わせる。振れ幅が大きいほど大きくずれ、横の帯がちぎれる。
+      final shift = w * (0.002 + 0.03 * k);
+      void channels(double extra) {
+        for (final (i, matrix) in _rgbMatrices.indexed) {
+          final o = (i - 1) * shift + extra;
+          canvas.save();
+          canvas.translate(o, 0);
+          _drawCover(canvas, image, full, paint: Paint()
+            ..filterQuality = FilterQuality.medium
+            ..colorFilter = ColorFilter.matrix(matrix)
+            ..blendMode = BlendMode.plus);
+          canvas.restore();
+        }
+      }
+
+      canvas.save();
+      canvas.clipRect(full);
+      canvas.drawRect(full, Paint()..color = const Color(0xFF000000));
+      channels(0);
+      final slices = (k * 10).round();
+      for (var i = 0; i < slices; i++) {
+        final y = _hash(frame, i, 11) * h;
+        final sh = h * (0.01 + 0.06 * _hash(frame, i, 13));
+        final band = Rect.fromLTWH(full.left, full.top + y, w, sh);
+        canvas.save();
+        canvas.clipRect(band);
+        canvas.drawRect(band, Paint()..color = const Color(0xFF000000));
+        channels((_hash(frame, i, 17) * 2 - 1) * w * 0.08 * k);
+        canvas.restore();
+      }
+      canvas.restore();
+    case AudioBackgroundEffect.blocks:
+      _drawCover(canvas, image, full);
+      // ブロックの大きさは振れ幅で変わる(静かなら細かく、大きい音ほど大きなブロック)。
+      final size = h * (0.012 + 0.11 * k);
+      final cols = (w / size).ceil(), rows = (h / size).ceil();
+      final chance = 0.04 + 0.32 * k;
+      final cover = _coverSource(image, full);
+      var drawn = 0;
+      for (var y = 0; y < rows && drawn < 500; y++) {
+        for (var x = 0; x < cols && drawn < 500; x++) {
+          if (_hash(x, y, frame) > chance) continue;
+          drawn++;
+          final cell = Rect.fromLTWH(full.left + x * size, full.top + y * size, size, size);
+          // その場所の絵を、横にずらした所から持ってくる。
+          final from = cell.shift(Offset((_hash(x, y, frame + 1) * 2 - 1) * size * 3, 0));
+          canvas.drawImageRect(image, cover(from), cell, Paint()..filterQuality = FilterQuality.low);
+          final pick = _hash(y, x, frame + 2);
+          final tint = config.blockNoiseMono
+              ? Color.fromARGB(255, (pick * 255).round(), (pick * 255).round(), (pick * 255).round())
+              : const [Color(0xFFFF2A2A), Color(0xFF2AFF5A), Color(0xFF2A6BFF)][(pick * 3).floor().clamp(0, 2)];
+          canvas.drawRect(cell, Paint()
+            ..color = tint.withValues(alpha: config.blockNoiseMono ? 0.55 : 0.45)
+            ..blendMode = config.blockNoiseMono ? BlendMode.srcOver : BlendMode.screen);
+        }
+      }
+  }
+}
+
+/// 1 色だけ残す行列(赤 / 緑 / 青)。
+const _rgbMatrices = [
+  [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+  [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+  [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+];
+
+/// cover で描いたときの、画面の矩形 → 画像の矩形。
+Rect Function(Rect) _coverSource(ui.Image image, Rect dst) {
+  final iw = image.width.toDouble(), ih = image.height.toDouble();
+  final scale = math.max(dst.width / iw, dst.height / ih);
+  final ox = (iw - dst.width / scale) / 2, oy = (ih - dst.height / scale) / 2;
+  return (r) => Rect.fromLTRB(ox + (r.left - dst.left) / scale, oy + (r.top - dst.top) / scale, ox + (r.right - dst.left) / scale, oy + (r.bottom - dst.top) / scale);
+}
+
 /// 1 フレームを描く。[spectrum] = 帯域の高さ(0..1、左 = 低音)、[progress] = 再生位置(0..1)。
 /// [background] = 背景の動画のその瞬間の 1 枚、[leftImage] = 左の絵(アイコン / 選んだ画像)、[fade] = 明るさ(0..1)。
-void paintAudioFrame(Canvas canvas, ui.Size size, {required List<double> spectrum, required double progress, AudioVisualizerConfig config = const AudioVisualizerConfig(), IconData icon = Icons.music_note_rounded, String? title, ui.Image? background, ui.Image? leftImage, double fade = 1, AudioFrameLayers layers = AudioFrameLayers.all, bool hasBackgroundVideo = false}) {
+void paintAudioFrame(Canvas canvas, ui.Size size, {required List<double> spectrum, required double progress, AudioVisualizerConfig config = const AudioVisualizerConfig(), IconData icon = Icons.music_note_rounded, String? title, ui.Image? background, ui.Image? leftImage, double fade = 1, AudioFrameLayers layers = AudioFrameLayers.all, bool hasBackgroundVideo = false, double time = 0}) {
   final w = size.width, h = size.height;
   final bg = config.background;
   final full = Offset.zero & size;
@@ -430,7 +681,7 @@ void paintAudioFrame(Canvas canvas, ui.Size size, {required List<double> spectru
   var onBg = bg.computeLuminance() > 0.5 ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
   if (background != null || hasBackgroundVideo) {
     if (background != null && drawDynamic) {
-      _drawCover(canvas, background, full);
+      _drawBackground(canvas, background, full, config, audioLevelOf(spectrum), time);
       if (config.backgroundDim > 0) canvas.drawRect(full, Paint()..color = const Color(0xFF000000).withValues(alpha: config.backgroundDim));
     }
     onBg = const Color(0xFFFFFFFF);
@@ -444,9 +695,9 @@ void paintAudioFrame(Canvas canvas, ui.Size size, {required List<double> spectru
     final heading = config.title ?? title ?? '';
     final lines = <TextPainter>[
       if (config.showTitle && heading.isNotEmpty)
-        TextPainter(text: TextSpan(text: heading, style: TextStyle(fontSize: h * 0.036 * config.textScale, fontWeight: FontWeight.w700, color: textColor)), textDirection: TextDirection.ltr, textAlign: TextAlign.center, maxLines: 2, ellipsis: '…')..layout(maxWidth: left.width - h * 0.08),
+        TextPainter(text: TextSpan(text: heading, style: TextStyle(fontSize: h * 0.036 * config.textScale, fontWeight: FontWeight.w700, color: textColor, fontFamily: config.fontFamily, fontFamilyFallback: config.font.fallback)), textDirection: TextDirection.ltr, textAlign: TextAlign.center, maxLines: 2, ellipsis: '…')..layout(maxWidth: left.width - h * 0.08),
       if (config.showTitle && config.description.isNotEmpty)
-        TextPainter(text: TextSpan(text: config.description, style: TextStyle(fontSize: h * 0.026 * config.textScale, color: textColor.withValues(alpha: 0.78))), textDirection: TextDirection.ltr, textAlign: TextAlign.center, maxLines: 3, ellipsis: '…')..layout(maxWidth: left.width - h * 0.08),
+        TextPainter(text: TextSpan(text: config.description, style: TextStyle(fontSize: h * 0.026 * config.textScale, color: textColor.withValues(alpha: 0.78), fontFamily: config.fontFamily, fontFamilyFallback: config.font.fallback)), textDirection: TextDirection.ltr, textAlign: TextAlign.center, maxLines: 3, ellipsis: '…')..layout(maxWidth: left.width - h * 0.08),
     ];
     final gap = h * 0.018;
     final textH = lines.fold(0.0, (s, t) => s + t.height) + (lines.isEmpty ? 0 : gap * lines.length);
@@ -497,16 +748,18 @@ void paintAudioFrame(Canvas canvas, ui.Size size, {required List<double> spectru
           Paint()
             ..color = config.barColor
             ..style = PaintingStyle.stroke
-            ..strokeWidth = h * 0.008
-            ..strokeJoin = StrokeJoin.round
-            ..strokeCap = StrokeCap.round);
+            ..strokeWidth = h * 0.008 * config.lineWidth
+            ..strokeJoin = config.lineCap == AudioVisualizerCap.round ? StrokeJoin.round : StrokeJoin.miter
+            ..strokeCap = config.lineCap.cap);
     } else {
-      final bw = step * 0.64;
+      // 棒の幅 = 間隔 × 0.64 × 線の幅(間隔の 95% まで)、端は線の端の指定 (D-948)。
+      final bw = math.min(step * 0.95, step * 0.64 * config.lineWidth);
+      final radius = config.lineCap == AudioVisualizerCap.round ? Radius.circular(bw / 2) : Radius.zero;
       for (var i = 0; i < n; i++) {
         final x = area.left + i * step + (step - bw) / 2;
         final len = math.max(h * 0.006, reach * spectrum[i].clamp(0.0, 1.0));
         final r = mirror ? Rect.fromLTRB(x, seekY - h * 0.02 - len, x + bw, seekY + h * 0.02 + len) : Rect.fromLTRB(x, seekY - h * 0.02 - len, x + bw, seekY - h * 0.02);
-        canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(bw / 2)), bar);
+        canvas.drawRRect(RRect.fromRectAndRadius(r, radius), bar);
       }
     }
   }
@@ -521,10 +774,10 @@ void paintAudioFrame(Canvas canvas, ui.Size size, {required List<double> spectru
 }
 
 /// 1 フレームを絵に(GPU で描く。D-918 の直接の道はこれをそのままエンコーダーへ)。
-Future<ui.Image> renderAudioFrameImage({required List<double> spectrum, required double progress, AudioVisualizerConfig config = const AudioVisualizerConfig(), ui.Size? size, String? title, ui.Image? background, ui.Image? leftImage, double fade = 1, AudioFrameLayers layers = AudioFrameLayers.all, bool hasBackgroundVideo = false}) async {
+Future<ui.Image> renderAudioFrameImage({required List<double> spectrum, required double progress, AudioVisualizerConfig config = const AudioVisualizerConfig(), ui.Size? size, String? title, ui.Image? background, ui.Image? leftImage, double fade = 1, AudioFrameLayers layers = AudioFrameLayers.all, bool hasBackgroundVideo = false, double time = 0}) async {
   final s = size ?? config.paintSize;
   final rec = ui.PictureRecorder();
-  paintAudioFrame(Canvas(rec), s, spectrum: spectrum, progress: progress, config: config, title: title, background: background, leftImage: leftImage, fade: fade, layers: layers, hasBackgroundVideo: hasBackgroundVideo);
+  paintAudioFrame(Canvas(rec), s, spectrum: spectrum, progress: progress, config: config, title: title, background: background, leftImage: leftImage, fade: fade, layers: layers, hasBackgroundVideo: hasBackgroundVideo, time: time);
   final pic = rec.endRecording();
   try {
     return await pic.toImage(s.width.round(), s.height.round());
@@ -534,8 +787,8 @@ Future<ui.Image> renderAudioFrameImage({required List<double> spectrum, required
 }
 
 /// 1 フレームを PNG に(本番は設定の [AudioVisualizerConfig.paintSize]。テストは小さく描ける)。
-Future<Uint8List> renderAudioFramePng({required List<double> spectrum, required double progress, AudioVisualizerConfig config = const AudioVisualizerConfig(), ui.Size? size, String? title, ui.Image? background, ui.Image? leftImage, double fade = 1, AudioFrameLayers layers = AudioFrameLayers.all, bool hasBackgroundVideo = false}) async {
-  final img = await renderAudioFrameImage(spectrum: spectrum, progress: progress, config: config, size: size, title: title, background: background, leftImage: leftImage, fade: fade, layers: layers, hasBackgroundVideo: hasBackgroundVideo);
+Future<Uint8List> renderAudioFramePng({required List<double> spectrum, required double progress, AudioVisualizerConfig config = const AudioVisualizerConfig(), ui.Size? size, String? title, ui.Image? background, ui.Image? leftImage, double fade = 1, AudioFrameLayers layers = AudioFrameLayers.all, bool hasBackgroundVideo = false, double time = 0}) async {
+  final img = await renderAudioFrameImage(spectrum: spectrum, progress: progress, config: config, size: size, title: title, background: background, leftImage: leftImage, fade: fade, layers: layers, hasBackgroundVideo: hasBackgroundVideo, time: time);
   try {
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     return data!.buffer.asUint8List();
@@ -631,6 +884,7 @@ AudioVisualizerConfig audioPreviewConfig(AudioVisualizerConfig c) => c.copyWith(
 Future<File> buildAudioVisualizerVideo({required File audio, required AudioPcm pcm, required Directory workDir, AudioVisualizerConfig config = const AudioVisualizerConfig(), String? title, ui.Image? leftImage, void Function(double progress)? onProgress, void Function(AudioBuildTimings timings)? onTimings, bool Function()? cancelled, bool preview = false}) async {
   if (!audioVideoSupported) throw UnsupportedError(appL10n.mediaAudioVideoUnsupported);
   if (preview) config = audioPreviewConfig(config);
+  await ensureAudioVisualizerFont(config);
   final outSize = preview ? config.paintSize : audioVideoSize;
   final outBitrate = preview ? audioPreviewBitrate : audioVideoBitrate;
   // 直接の道 (D-918) が途中で失敗したら、前の道(PNG の連番)で頭からやり直す。
@@ -647,6 +901,7 @@ Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm 
   final dir = Directory('${workDir.path}/rasq_audio_$id');
   await dir.create(recursive: true);
   ui.Image? bgImage;
+  ui.Image? bgStill;
   final clock = Stopwatch()..start();
   try {
     final total = pcm.duration;
@@ -663,6 +918,13 @@ Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm 
         bgVideo = null;
       }
     }
+    // 背景の画像 (D-948): 動画が無ければ 1 枚を読んで、毎フレームその上に効果を掛ける。
+    final stillPath = config.backgroundImagePath;
+    if (bgVideo == null && stillPath != null && File(stillPath).existsSync()) {
+      try {
+        bgStill = await decodeUiImage(await File(stillPath).readAsBytes());
+      } catch (_) {}
+    }
     final bgEvery = bgVideo == null ? 1 : math.max(1, (plan.fps / audioBackgroundMaxFps).ceil());
     var bgQueue = <Uint8List>[];
     var bgNext = 0; // 次に取り出す「背景のコマ番号」(= フレーム番号 / bgEvery)
@@ -670,7 +932,7 @@ Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm 
     // 毎フレーム変わるもの(背景 + 波形 + シークバー + フェード)だけをフレームに描く。PNG 化と書き込みは [audioRenderParallel] 枚
     // ぶん並べて待つ(スペクトルは前のフレームに依るので、計算だけは順番に)。
     final frames = List<pve.StopMotionFrame?>.filled(plan.frames, null);
-    final hasBg = bgVideo != null;
+    final hasBg = bgVideo != null || bgStill != null;
     final silent = '${dir.path}/silent.mp4';
     // 直接の道 (D-918): 描いた絵をそのままハードウェアエンコーダーへ(PNG も一時ファイルも作らない)。
     final sink = direct ? await DirectFrameSink.open(silent, config.paintSize, plan.fps) : null;
@@ -708,7 +970,7 @@ Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm 
       final index = i;
       if (sink != null) {
         try {
-          await sink.add(await renderAudioFrameImage(spectrum: spectrum, progress: plan.frames == 1 ? 0 : index / (plan.frames - 1), config: config, background: bgImage, fade: audioFadeAt(at, total, config), layers: AudioFrameLayers.dynamicOnly, hasBackgroundVideo: hasBg));
+          await sink.add(await renderAudioFrameImage(spectrum: spectrum, progress: plan.frames == 1 ? 0 : index / (plan.frames - 1), config: config, background: bgImage ?? bgStill, fade: audioFadeAt(at, total, config), layers: AudioFrameLayers.dynamicOnly, hasBackgroundVideo: hasBg, time: at.inMicroseconds / 1e6));
         } on DirectEncodeFailure {
           await sink.cancel();
           rethrow;
@@ -718,7 +980,7 @@ Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm 
         continue;
       }
       inFlight.add(() async {
-        final png = await renderAudioFramePng(spectrum: spectrum, progress: plan.frames == 1 ? 0 : index / (plan.frames - 1), config: config, background: bgImage, fade: audioFadeAt(at, total, config), layers: AudioFrameLayers.dynamicOnly, hasBackgroundVideo: hasBg);
+        final png = await renderAudioFramePng(spectrum: spectrum, progress: plan.frames == 1 ? 0 : index / (plan.frames - 1), config: config, background: bgImage ?? bgStill, fade: audioFadeAt(at, total, config), layers: AudioFrameLayers.dynamicOnly, hasBackgroundVideo: hasBg, time: at.inMicroseconds / 1e6);
         final f = File('${dir.path}/f_${index.toString().padLeft(5, '0')}.png');
         await f.writeAsBytes(png);
         frames[index] = pve.StopMotionFrame(image: pve.EditorLayerImage.file(f), duration: plan.each);
@@ -787,6 +1049,7 @@ Future<File> _buildAudioVisualizerVideo({required File audio, required AudioPcm 
     return File(out);
   } finally {
     bgImage?.dispose();
+    bgStill?.dispose();
     try {
       await dir.delete(recursive: true);
     } catch (_) {}

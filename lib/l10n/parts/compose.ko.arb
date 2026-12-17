@@ -168,5 +168,6 @@
   "composeDraftFolderDevice": "이 기기의 폴더",
   "composeDraftFolderDeviceNote": "이 기기의 어느 계정에서든 받을 수 있습니다",
   "composeDraftFolderNote": "이 기기에 있는 내 RASQ 계정으로만 보낼 수 있습니다. 서버로는 보내지 않습니다. 받으면 그 계정의 임시 저장에 추가됩니다(보낸 쪽의 임시 저장은 남습니다).",
-  "composeDraftFolderSent": "{count}개 보냈습니다"
+  "composeDraftFolderSent": "{count}개 보냈습니다",
+  "composeDraftsSwipeShare": "공유"
 }
