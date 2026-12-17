@@ -3545,6 +3545,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeMediaRepostRecheck => 'Check again';
 
   @override
+  String get composeMediaExportDraftUpdated =>
+      'Export finished; your draft was updated';
+
+  @override
   String get composeMfmFnX2 => 'Enlarge 2x';
 
   @override

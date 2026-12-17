@@ -3334,6 +3334,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeMediaRepostRecheck => '重新确认';
 
   @override
+  String get composeMediaExportDraftUpdated => '导出完成，已更新草稿';
+
+  @override
   String get composeMfmFnX2 => '放大 2 倍';
 
   @override
@@ -28588,6 +28591,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get composeMediaRepostRecheck => '重新確認';
+
+  @override
+  String get composeMediaExportDraftUpdated => '匯出完成，已更新草稿';
 
   @override
   String get composeMfmFnX2 => '放大 2 倍';

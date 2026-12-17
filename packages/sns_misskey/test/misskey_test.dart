@@ -592,6 +592,40 @@ void main() {
       expect(room.items.first.isDirect, isTrue);
     });
 
+    test('D-969: 送った DM は、公開のノートが多くても受け取った DM の時刻までさかのぼって拾う。返信に載った自分の DM も拾う', () async {
+      Map<String, Object?> direct(String id, String authorId, List<String> to, String at, {Map<String, Object?>? reply}) => {
+            ...note(id),
+            'userId': authorId,
+            'user': user(authorId),
+            'visibility': 'specified',
+            'visibleUserIds': to,
+            'createdAt': at,
+            'reply': ?reply,
+          };
+      // 自分のノート: 新しい 100 件はぜんぶ公開、その次のページに 08-20 の DM(s-old)。もっと古い DM(s-older)は 08-01。
+      final pub = [for (var i = 0; i < 100; i++) {...note('pub$i'), 'userId': 'me', 'visibility': 'public', 'createdAt': '2026-08-23T${(23 - i ~/ 5).toString().padLeft(2, '0')}:00:00Z'}];
+      final page2 = [direct('s-old', 'me', ['alice'], '2026-08-20T10:00:00Z'), for (var i = 0; i < 99; i++) {...note('pub2-$i'), 'userId': 'me', 'visibility': 'public', 'createdAt': '2026-08-19T00:00:00Z'}];
+      final page3 = [direct('s-older', 'me', ['alice'], '2026-08-01T10:00:00Z')];
+      final calls = <Object?>[];
+      final c = client({
+        'i': (_) => {'id': 'me', 'username': 'me'},
+        'notes/mentions': (_) => [
+              direct('r1', 'alice', ['me'], '2026-08-22T10:00:00Z'),
+              // 08-21 の返信の返信先 = 自分の DM(s-reply、さかのぼりの外の 07-01)。
+              direct('r0', 'alice', ['me'], '2026-08-19T10:00:00Z', reply: direct('s-reply', 'me', ['alice'], '2026-07-01T10:00:00Z')),
+            ],
+        'users/notes': (b) {
+          calls.add(b['untilId']);
+          return switch (b['untilId']) { null => pub, 'pub99' => page2, _ => page3 };
+        },
+        'users/show': (b) => [for (final id in (b['userIds'] as List)) user(id as String)],
+      });
+      final s = MisskeySession(AccountSession(account: viewer, pluginId: 'p', token: 'T', createdAt: DateTime(2026)), client: c);
+      final room = await s.timeline(DynamicTimelines.dm('alice'));
+      expect(room.items.map((p) => p.id).toList(), ['r1', 's-old', 'r0', 's-reply']);
+      expect(calls, [null, 'pub99'], reason: '受け取りより古いところ(2 ページ目)で止める');
+    });
+
     test('reactions / reposters / users / relationships', () async {
       final c = client({
         'notes/reactions': (b) => [

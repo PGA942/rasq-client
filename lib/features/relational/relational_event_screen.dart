@@ -66,7 +66,7 @@ class EventStyleHeader extends StatelessWidget {
         if (chips.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Wrap(spacing: RasqSpacing.md, children: [for (final c in chips) Text(c, style: RasqTypography.bodySmall.copyWith(color: RasqTokens.of(context).link))]),
+            child: RelationalLabelLinks(labels: chips, spacing: RasqSpacing.md, style: RasqTypography.bodySmall),
           ),
       ]),
     );
@@ -128,5 +128,34 @@ class RelationalEventScreen extends ConsumerWidget {
         ],
       ]),
     );
+  }
+}
+
+/// 関連 TL の青い文字(共通の話題、D-972、ユーザー指定 2026-12-17「関連 TL の青文字も検索へ飛べるように」): 押すとその言葉で検索
+/// (検索欄で確定したときと同じ画面、#タグは # を外して)。
+class RelationalLabelLinks extends StatelessWidget {
+  const RelationalLabelLinks({super.key, required this.labels, required this.spacing, required this.style});
+  final List<String> labels;
+  final double spacing;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final link = RasqTokens.of(context).link;
+    return Wrap(spacing: spacing, children: [
+      for (final t in labels)
+        Semantics(
+          link: true,
+          child: InkWell(
+            key: ValueKey('relational.label.$t'),
+            borderRadius: BorderRadius.circular(4),
+            onTap: () {
+              final q = t.trim().replaceFirst(RegExp(r'^#'), '');
+              if (q.isNotEmpty) context.pushTrend(q);
+            },
+            child: Text(t, style: style.copyWith(color: link)),
+          ),
+        ),
+    ]);
   }
 }

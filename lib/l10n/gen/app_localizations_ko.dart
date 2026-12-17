@@ -3384,6 +3384,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeMediaRepostRecheck => '다시 확인';
 
   @override
+  String get composeMediaExportDraftUpdated => '내보내기가 끝나 임시 저장을 업데이트했습니다';
+
+  @override
   String get composeMfmFnX2 => '2배로 확대';
 
   @override

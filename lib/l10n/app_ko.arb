@@ -861,6 +861,7 @@
   "composeMediaRepostProhibitedNote": "{count, plural, other{사용·전재 금지 표기가 있어 {count}건을 제외했습니다}}",
   "composeMediaRepostUnknownNote": "{count, plural, other{사용·전재 금지 표기를 확인하지 못해 {count}건을 제외했습니다}}",
   "composeMediaRepostRecheck": "다시 확인",
+  "composeMediaExportDraftUpdated": "내보내기가 끝나 임시 저장을 업데이트했습니다",
   "composeMfmFnX2": "2배로 확대",
   "composeMfmFnX3": "3배로 확대",
   "composeMfmFnX4": "4배로 확대",

@@ -3361,6 +3361,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeMediaRepostRecheck => '確かめ直す';
 
   @override
+  String get composeMediaExportDraftUpdated => '書き出しが終わったので、下書きを更新しました';
+
+  @override
   String get composeMfmFnX2 => '2倍に拡大';
 
   @override

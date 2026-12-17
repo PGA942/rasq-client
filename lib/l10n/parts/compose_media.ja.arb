@@ -80,5 +80,7 @@
   "@composeMediaRepostProhibitedNote": {"placeholders": {"count": {"type": "int"}}},
   "composeMediaRepostUnknownNote": "{count, plural, other{使用・転載禁止の表記を確かめられず {count} 件を外しました}}",
   "@composeMediaRepostUnknownNote": {"placeholders": {"count": {"type": "int"}}},
-  "composeMediaRepostRecheck": "確かめ直す"
+  "composeMediaRepostRecheck": "確かめ直す",
+  "composeMediaExportDraftUpdated": "書き出しが終わったので、下書きを更新しました",
+  "@composeMediaExportDraftUpdated": {"description": "コンポーザーを閉じたあとに書き出しが終わり、下書きの添付を差し替えた (D-971)"}
 }

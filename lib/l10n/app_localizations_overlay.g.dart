@@ -788,6 +788,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeMediaExcludedNote': ['count'],
     'composeMediaExportCancelled': [],
     'composeMediaExportDone': [],
+    'composeMediaExportDraftUpdated': [],
     'composeMediaExportFailed': ['error'],
     'composeMediaExportHeader': [],
     'composeMediaExportOpen': [],
@@ -9443,6 +9444,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get composeMediaExportDone => RasqLangOverride.text(localeName, domain, 'composeMediaExportDone') ?? base.composeMediaExportDone;
+
+  @override
+  String get composeMediaExportDraftUpdated => RasqLangOverride.text(localeName, domain, 'composeMediaExportDraftUpdated') ?? base.composeMediaExportDraftUpdated;
 
   @override
   String composeMediaExportFailed(String error) => RasqLangOverride.text(localeName, domain, 'composeMediaExportFailed', {'error': error}) ?? base.composeMediaExportFailed(error);

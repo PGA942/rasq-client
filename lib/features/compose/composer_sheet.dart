@@ -948,7 +948,23 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       final r = await job((v) {
         if (!cancel.cancelled) progress.value = v;
       }, cancel);
-      if (!mounted || cancel.cancelled) return;
+      if (cancel.cancelled) return;
+      if (!mounted) {
+        // 書き出しの途中で閉じた (D-971、ユーザー指定 2026-12-17「書き出し中の FOW が消えても、裏で動き続けて下書きを更新」):
+        // 閉じたときに残した下書き(元の添付のまま)の、その添付を書き出した結果に差し替える。
+        final key = _closedDraftKey;
+        final at = _closedFiles?.indexOf(a) ?? -1;
+        if (key == null || at < 0) return;
+        final drafts = _drafts;
+        final file = ComposerInitialFile(bytes: r.bytes, name: r.name ?? a.name, mimeType: r.mimeType, sensitive: a.sensitive);
+        // 閉じたときの保存はマイクロタスクに回しているので、その後に差し替える。
+        Future.microtask(() {
+          try {
+            if (drafts.replaceFile(key, at, file)) messenger?.showSnackBar(SnackBar(content: Text(l.composeMediaExportDraftUpdated)));
+          } catch (_) {/* store ごと破棄済み */}
+        });
+        return;
+      }
       final i = _files.indexOf(a);
       if (i >= 0) setState(() => _files[i] = _Attachment(bytes: r.bytes, name: r.name ?? a.name, mimeType: r.mimeType)..sensitive = a.sensitive);
       messenger?.showSnackBar(SnackBar(content: Text(l.composeMediaExportDone)));
@@ -967,6 +983,10 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       }
     }
   }
+
+  /// 書き出しの途中で閉じたときに残した下書きの鍵と、そのときの添付の並び (D-971)。
+  String? _closedDraftKey;
+  List<_Attachment>? _closedFiles;
 
   /// 書き出しを止める口(添付 → 止める口、D-747)。
   final Map<_Attachment, MediaExportCancel> _exportCancels = {};
@@ -1173,6 +1193,11 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     if (!_skipDraftOnDispose && _hasDraftContent && (_text.text.trim().isNotEmpty || _cw.text.trim().isNotEmpty || _files.isNotEmpty)) {
       final drafts = _drafts;
       final key = _draftId ?? ComposeDraftsStore.newId();
+      // 書き出しの途中なら、終わったときにこの下書きを更新する (D-971)。書き出しは止めない。
+      if (_exporting.isNotEmpty) {
+        _closedDraftKey = key;
+        _closedFiles = [..._files];
+      }
       final d = _draftNow(key);
       Future.microtask(() {
         try {

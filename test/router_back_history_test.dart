@@ -72,4 +72,36 @@ void main() {
     expect(tester.getTopLeft(find.byKey(const ValueKey('back'))).dx, greaterThanOrEqualTo(RasqWindowControls.width));
     expect(x0, lessThan(RasqWindowControls.width));
   });
+
+  testWidgets('D-970: leading を書いていない AppBar の自動の < も、窓のときだけ 🚥 を避ける', (tester) async {
+    RasqWindowControls.debugIsIos = true;
+    // アプリと同じく、窓かどうかはナビゲーターより上で配る(押したページからも見える)。
+    Widget app(bool windowed) => MaterialApp(
+          builder: (context, child) => IsAppWindowed(isWindowed: windowed, child: child!),
+          home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (context) => Scaffold(appBar: AppBar(leadingWidth: windowAwareLeadingWidth(context), leading: windowAwareImpliedLeading(context), title: const Text('子'))),
+                    )),
+                    child: const Text('開く'),
+                  ),
+                ),
+              ),
+            ),
+        );
+    for (final windowed in [false, true]) {
+      await tester.pumpWidget(const SizedBox()); // 前の積みを捨てる
+      await tester.pumpWidget(app(windowed));
+      await tester.tap(find.text('開く'));
+      await tester.pumpAndSettle();
+      final x = tester.getTopLeft(find.byType(BackButton)).dx;
+      if (windowed) {
+        expect(x, greaterThanOrEqualTo(RasqWindowControls.width));
+      } else {
+        expect(x, lessThan(RasqWindowControls.width), reason: '窓でなければいつもどおり');
+      }
+    }
+  });
 }

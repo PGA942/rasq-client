@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show BackButton, CloseButton;
 import 'package:flutter/widgets.dart';
 import 'package:is_app_windowed/is_app_windowed.dart';
 
@@ -81,3 +82,13 @@ class _AvoidWindowControlsState extends State<AvoidWindowControls> {
 
 /// AppBar の `leadingWidth` (D-965): 🚥 を避けて右へずらすときは、そのぶん広げる(`leading` は [AvoidWindowControls] で包む)。
 double? windowAwareLeadingWidth(BuildContext context) => RasqWindowControls.active(context) ? 56 + RasqWindowControls.width : null;
+
+/// 自動で出る AppBar の < (D-970): `leading` を書いていない AppBar は、窓のときだけ同じ < を [AvoidWindowControls] で包んで渡す
+/// (窓でなければ null = いつもどおり AppBar が決める)。`leadingWidth` は [windowAwareLeadingWidth]。
+Widget? windowAwareImpliedLeading(BuildContext context) {
+  if (!RasqWindowControls.active(context)) return null;
+  final route = ModalRoute.of(context);
+  if (!(route?.impliesAppBarDismissal ?? false)) return null;
+  final close = route is PageRoute && route.fullscreenDialog;
+  return AvoidWindowControls(child: close ? const CloseButton() : const BackButton());
+}

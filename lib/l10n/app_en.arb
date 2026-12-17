@@ -915,6 +915,7 @@
   "composeMediaRepostProhibitedNote": "{count, plural, one{Removed {count} post whose author prohibits use or reposting} other{Removed {count} posts whose authors prohibit use or reposting}}",
   "composeMediaRepostUnknownNote": "{count, plural, one{Removed {count} post that could not be checked} other{Removed {count} posts that could not be checked}}",
   "composeMediaRepostRecheck": "Check again",
+  "composeMediaExportDraftUpdated": "Export finished; your draft was updated",
   "composeMfmFnX2": "Enlarge 2x",
   "composeMfmFnX3": "Enlarge 3x",
   "composeMfmFnX4": "Enlarge 4x",

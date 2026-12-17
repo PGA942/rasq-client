@@ -21,6 +21,7 @@ import 'password_strength.dart';
 import 'rasq_register_screen.dart';
 import 'region/region.dart';
 import 'region/region_picker.dart';
+import '../../shell/window_controls.dart';
 
 /// 初回オンボーディング v2 (D-414)。**ページごとに 1 つ**:
 /// ① ユーザー名・パスワード・年齢・住んでいる地域(D-542)([OnboardingAccountStep]。初回は `/onboarding` そのもの、ほかからは `/onboarding/account`)
@@ -94,7 +95,8 @@ class OnboardingStepHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.md, RasqSpacing.page, RasqSpacing.sm),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          if (onBack != null) IconButton(key: const ValueKey('onb.back'), icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.onboardingBack, onPressed: onBack) else const RasqLogo(height: 28),
+          // iPad の窓の 🚥 に重なるときは右へ (D-970)。
+          AvoidWindowControls(child: onBack != null ? IconButton(key: const ValueKey('onb.back'), icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.onboardingBack, onPressed: onBack) : const RasqLogo(height: 28)),
           // 表示の言語 (D-575): 左上(戻る / ロゴの隣)。設定を開く前に読める言語へ変えられる。
           const SizedBox(width: RasqSpacing.xs),
           const LanguageQuickButton(),

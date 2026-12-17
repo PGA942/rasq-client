@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/app.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
+import 'package:rasq_client/features/compose/compose_providers.dart';
 import 'package:rasq_client/features/compose/compose_target.dart';
 import 'package:rasq_client/features/compose/composer_sheet.dart';
 import 'package:rasq_client/features/media/plusedit/plusedit_model.dart';
@@ -162,6 +163,45 @@ void main() {
     final p = MockData.timeline(fakeSession().account).first;
     expect(postShareQrUrl(p), postWebUrl(p));
     expect(postShareQrUrl(p).host, isNot('central.test'));
+  });
+
+  testWidgets('D-971: 書き出しの途中でコンポーザーが消えても、書き出しは続き、終わったら下書きの添付を差し替える', (tester) async {
+    final c = await pumpApp(tester);
+    await openComposer(tester, c, files: [ComposerInitialFile(bytes: Uint8List.fromList(List.filled(16, 1)), name: 'v.mp4', mimeType: 'video/mp4')]);
+    await tester.enterText(find.byType(TextField).last, '動画の下書き');
+    await tester.pump();
+    final done = Completer<MediaEditResult>();
+    MediaExportCancel? got;
+    await tester.tap(find.byIcon(Icons.auto_fix_high));
+    await tester.pump();
+    c.read(routerProvider).pop(MediaEditResult.deferred(
+      mimeType: 'video/mp4',
+      name: 'v.mp4',
+      job: (_, cancel) {
+        got = cancel;
+        return done.future;
+      },
+    ));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const ValueKey('composer.export.stick')), findsOneWidget);
+    // FOW が消える(ページの移動などで)。
+    c.read(overlayManagerProvider).close(composerFowId);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const ValueKey('composer.export.stick')), findsNothing);
+    expect(got!.cancelled, isFalse, reason: '書き出しは止めない');
+    final drafts = c.read(composeDraftsProvider.notifier);
+    final saved = drafts.list.single;
+    expect(saved.text, '動画の下書き');
+    expect(saved.files.single.bytes, hasLength(16), reason: '閉じた時点では元の添付');
+    done.complete(MediaEditResult(bytes: Uint8List.fromList([9, 9, 9]), mimeType: 'video/mp4', name: 'v.mp4'));
+    await tester.pumpAndSettle();
+    expect(drafts.list.single.id, saved.id);
+    expect(drafts.list.single.files.single.bytes, [9, 9, 9], reason: '書き出した結果に差し替えた');
+    expect(find.text('書き出しが終わったので、下書きを更新しました'), findsOneWidget);
   });
 
   testWidgets('「キャンセル」で書き出しを止め、元の添付のまま開き直す (D-747)', (tester) async {

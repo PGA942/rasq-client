@@ -5509,6 +5509,12 @@ abstract class AppLocalizations {
   /// **'確かめ直す'**
   String get composeMediaRepostRecheck;
 
+  /// コンポーザーを閉じたあとに書き出しが終わり、下書きの添付を差し替えた (D-971)
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しが終わったので、下書きを更新しました'**
+  String get composeMediaExportDraftUpdated;
+
   /// MFM の関数 x2 の説明
   ///
   /// In ja, this message translates to:

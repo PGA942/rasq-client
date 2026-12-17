@@ -49,5 +49,6 @@
   "composeMediaLoadMore": "載入更多",
   "composeMediaRepostProhibitedNote": "{count, plural, other{因標註禁止使用或轉載，已排除 {count} 則}}",
   "composeMediaRepostUnknownNote": "{count, plural, other{因無法確認是否禁止使用或轉載，已排除 {count} 則}}",
-  "composeMediaRepostRecheck": "重新確認"
+  "composeMediaRepostRecheck": "重新確認",
+  "composeMediaExportDraftUpdated": "匯出完成，已更新草稿"
 }

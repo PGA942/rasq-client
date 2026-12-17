@@ -3691,6 +3691,10 @@
     }
   },
   "composeMediaRepostRecheck": "確かめ直す",
+  "composeMediaExportDraftUpdated": "書き出しが終わったので、下書きを更新しました",
+  "@composeMediaExportDraftUpdated": {
+    "description": "コンポーザーを閉じたあとに書き出しが終わり、下書きの添付を差し替えた (D-971)"
+  },
   "composeMfmFnX2": "2倍に拡大",
   "@composeMfmFnX2": {
     "description": "MFM の関数 x2 の説明"

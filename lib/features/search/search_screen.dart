@@ -165,7 +165,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ],
               Expanded(
                 // チャイルドセーフ (D-307): 保護者が投稿の検索を止めていれば、入力欄を薄くして理由を出す。
-                child: ChildSafeGreyed(
+                // 検索欄の左端(ジャンルの ∨)も 🚥 を避ける (D-970、ユーザー指摘 2026-12-17 のスクリーンショット)。
+                child: AvoidWindowControls(child: ChildSafeGreyed(
                   reason: ref.watch(childGateProvider).searchAllowed('posts') ? null : context.l10n.searchChildSafePostsBlocked,
                   child: SearchFilterBox(
                   controller: _controller,
@@ -184,7 +185,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     context.pushTrend(tag);
                   },
                 ),
-                ),
+                )),
               ),
               // 第3カラムの設定 (D-397): 検索欄の横。
               if (widget.searchTrailing case final trailing?) Padding(padding: const EdgeInsets.only(left: 4, top: 2), child: trailing),
