@@ -166,7 +166,7 @@ class SlotManifest {
         if (slots.contains(SlotIds.composerText)) RasqHostFns.composerTextReplace,
         if (slots.contains(SlotIds.viewerOverlay)) RasqHostFns.viewerOverlaySet,
         // 投稿共有 (§2.8) / 投稿のアクションボタン (§2.9): コンポーザーを開く + 参加中の AsTell へ。
-        if (slots.contains(SlotIds.postShare) || slots.contains(SlotIds.postAction) || slots.contains(SlotIds.fabAction)) RasqHostFns.composerOpen,
+        if (slots.contains(SlotIds.postShare) || slots.contains(SlotIds.postAction) || slots.contains(SlotIds.fabAction) || slots.contains(SlotIds.userAction)) RasqHostFns.composerOpen,
         // Web カラム (契約 v0.27 §2.15、D-634): ＋ の FAB / 投稿のボタン / ページから。Web 版にはアプリの中の WebView が無い。
         if (!kIsWeb && permissions.contains(RasqPermissions.webOpen) && webHosts.isNotEmpty && (slots.contains(SlotIds.fabAction) || slots.contains(SlotIds.postAction) || slots.contains(SlotIds.page)))
           ...{RasqHostFns.webOpen, RasqHostFns.webNavigate, RasqHostFns.webClose, if (permissions.contains(RasqPermissions.webRead)) RasqHostFns.webRead, if (permissions.contains(RasqPermissions.webFill) && webFillHosts.isNotEmpty) RasqHostFns.webFill},
@@ -219,6 +219,9 @@ class SlotActionDecl {
 
   /// ＋ の FAB の丸いボタン (契約 v0.27 §2.14、D-633)。置くのは利用者だけ(宣言の placement に関係なく手動)。
   bool get isFabAction => slot == SlotIds.fabAction;
+
+  /// アイコン長押しの FOW のボタン (D-954)。
+  bool get isUserAction => slot == SlotIds.userAction;
 
   /// FAB のボタンを出してよい ＋(`home` / `trend` / `astell`)。空 = すべて。
   final List<String> scopes;
@@ -276,6 +279,10 @@ abstract final class SlotIds {
 
   /// ＋ の FAB の丸いボタン (契約 v0.27 §2.14、D-633)。
   static const fabAction = 'fab.action';
+
+  /// アイコン長押しの FOW のボタン (D-954、ユーザー指定 2026-12-17「アイコン長押し FOW にプラグインをつけれるように」):
+  /// その人(`user`)を渡して呼ぶ。`composer.open` を使える。
+  static const userAction = 'user.action';
 
   /// 検索欄の「メディアで探す」(D-620、docs/SEARCH_CDN.md §4): `search.media.types` で種類を足し、`search.media.prepare` で
   /// 送る前に整える。有効 / 無効は設定の CDN の画面。
@@ -1764,6 +1771,21 @@ class SlotPluginsNotifier extends Notifier<List<SlotPlugin>> {
     } finally {
       // web.open / composer.open は FOW のボタン経由で遅れて来ることがあるので受け口は残す。上限で古いものから捨てる。
       if (_webOpeners.length > 32) _webOpeners.remove(_webOpeners.keys.first);
+      if (_composerOpen.length > 32) _composerOpen.remove(_composerOpen.keys.first);
+    }
+  }
+
+  /// アイコン長押しの FOW のボタン (D-954): 利用者が押した。[user] = 長押しした人([SnsWire.user] の形)、[account] = 見ている
+  /// アカウント。戻りは `result.message`(トースト用)。`composer.open` は [onComposerOpen] へ。
+  Future<String?> userAction(SlotPlugin plugin, {required String actionId, required Map<String, Object?> user, Map<String, Object?>? account, void Function(String text, Uint8List? media, String? mime, String? name)? onComposerOpen, String? fowOwner, int column = 0}) async {
+    _setFowContext(plugin, fowOwner, column);
+    final token = 'user-${DateTime.now().microsecondsSinceEpoch}';
+    if (onComposerOpen != null) _composerOpen[token] = onComposerOpen;
+    try {
+      final v = await plugin.value(SlotIds.userAction, {'token': token, 'actionId': actionId, 'user': user, 'account': account});
+      final r = (v?['result'] as Map?)?.cast<String, Object?>();
+      return r?['message'] as String?;
+    } finally {
       if (_composerOpen.length > 32) _composerOpen.remove(_composerOpen.keys.first);
     }
   }

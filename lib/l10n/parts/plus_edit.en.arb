@@ -130,5 +130,6 @@
   "plusEditRemove": "Delete",
   "plusEditSpeedAnimatedNoAudio": "While the speed changes, this object's audio isn't exported",
   "plusEditTypedRange": "Typed values up to ±{limit}",
-  "@plusEditTypedRange": {"placeholders": {"limit": {"type": "String"}}}
+  "@plusEditTypedRange": {"placeholders": {"limit": {"type": "String"}}},
+  "plusEditAudioObject": "Audio object"
 }

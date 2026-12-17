@@ -153,8 +153,8 @@
   "composeLinkedConfirmPost": "この内容で投稿する",
   "composeRasqNoServer": "RASQ のサーバーが設定されていません",
   "composeRasqOverLimit": "RASQ の上限を超えています",
-  "composeRasqTextOnlyTip": "RASQ の返信は文字だけです",
-  "@composeRasqTextOnlyTip": {"description": "RASQ の返信で添付のボタンを押せないときのツールチップ"},
+  "composeRasqTextOnlyTip": "RASQ の返信には投票を付けられません",
+  "@composeRasqTextOnlyTip": {"description": "RASQ の返信で投票のボタンを押せないときのツールチップ(添付は D-941 から付けられる)"},
   "composePickImageFailed": "画像を選択できませんでした: {error}",
   "@composePickImageFailed": {"placeholders": {"error": {"type": "String"}}},
   "composePickVideoLibrary": "ライブラリの動画",
@@ -166,7 +166,7 @@
   "composeRasqNotLoggedIn": "RASQ アカウントにログインしていません",
   "composeRasqMediaTooLarge": "RASQ への投稿では、動画 / 音声は 1 つ {mb} MB までです",
   "@composeRasqMediaTooLarge": {"placeholders": {"mb": {"type": "int"}}},
-  "composeRasqReplyTextOnly": "RASQ の返信は、文字だけです(添付 / 投票は付けられません)",
+  "composeRasqReplyTextOnly": "RASQ の返信には投票を付けられません(Swing のスレッドへの返信だけ)",
   "composeRasqReplyMaxChars": "{count, plural, other{RASQ の返信は {count} 文字までです}}",
   "@composeRasqReplyMaxChars": {"placeholders": {"count": {"type": "int"}}},
   "composeRasqMaxImages": "{count, plural, other{RASQ への投稿は、添付 {count} つまでです}}",
@@ -268,5 +268,7 @@
   "composeDraftFolderNote": "送り先はこの端末の自分の RASQ アカウントだけです。サーバーには送りません。受け取ると、その下書きに取り込まれます(送った側の下書きは残ります)。",
   "@composeDraftFolderNote": {"description": "送り先を選ぶ FOW の下の注記 (D-919)"},
   "composeDraftFolderSent": "{count} 件送りました",
-  "@composeDraftFolderSent": {"description": "下書きを送ったあとのスナックバー (D-919)", "placeholders": {"count": {"type": "int"}}}
+  "@composeDraftFolderSent": {"description": "下書きを送ったあとのスナックバー (D-919)", "placeholders": {"count": {"type": "int"}}},
+  "composeDraftsSwipeShare": "共有",
+  "@composeDraftsSwipeShare": {"description": "Shown when swiping a draft row to the right (opens the share picker)"}
 }

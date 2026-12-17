@@ -90,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(UserPageScreen), findsOneWidget);
     // アイコン → 全画面(黒背景のビューワー)。戻るで閉じる。
-    await tester.tap(find.descendant(of: find.byType(RasqUserTileLarge), matching: find.byType(RasqAvatar)));
+    await tester.tap(find.descendant(of: find.byType(RasqUserTileLarge), matching: find.byType(RasqAvatar)).first);
     await tester.pumpAndSettle();
     expect(find.byType(ProfileImageViewerScreen), findsOneWidget);
     expect(find.text('ボブ'), findsOneWidget); // タイトル = 表示名
@@ -165,7 +165,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ボブ').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(RasqUserTileLarge), matching: find.byType(RasqAvatar)));
+    await tester.tap(find.descendant(of: find.byType(RasqUserTileLarge), matching: find.byType(RasqAvatar)).first);
     await tester.pumpAndSettle();
     // 画像の復号は本物の非同期。
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));

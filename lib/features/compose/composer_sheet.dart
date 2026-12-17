@@ -553,10 +553,11 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   /// 返信は文字だけ(500 文字まで)。
   bool get _rasqReply => _replyTo != null && isRasqPost(_replyTo!);
 
-  /// RASQ の返信で、添付と投票を付けられないもの(Swing のスレッドへの返信は付けられる、D-421 / S-076)。
+  /// RASQ の返信で、投票を付けられないもの(Swing のスレッドへの返信は付けられる、D-421 / S-076)。
   /// D-424: 返信先が Swing のスレッドの投稿(`visibility = swing`、返信への返信も)なら、どこから開いても付けられる
   /// (通知 / 投稿の詳細から開いた返信のコンポーザーでも。Central は返信先が Swing のスレッドなら受ける)。
-  bool get _rasqTextOnlyReply => _rasqReply && !widget.rasqReplyAttachments && _replyTo!.visibility != 'swing';
+  /// D-941 (Central S-164): 画像 / 動画 / 音声はどの返信にも付けられる。止めるのは投票だけ。
+  bool get _rasqNoPollReply => _rasqReply && !widget.rasqReplyAttachments && _replyTo!.visibility != 'swing';
 
   /// 子 FOW の持ち主 (D-421: 埋め込みでは置き場所の FOW)。
   String get _ownerId => widget.ownerId ?? composerFowId;
@@ -747,7 +748,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     if (widget.initialPostAs != null) _postAs = widget.initialPostAs;
     if ((widget.initialRasqTarget && widget.target is ComposeNormal) || _rasqQuote || _rasqReply) _rasqTarget = true;
     for (final f in widget.initialFiles ?? const <ComposerInitialFile>[]) {
-      _files.add(_Attachment(bytes: f.bytes, name: f.name, mimeType: f.mimeType)..sensitive = f.sensitive);
+      // 共有で来た m4a などは拡張子から音声に (D-942)。
+      _files.add(_Attachment(bytes: f.bytes, name: f.name, mimeType: mediaMimeFor(f.name, reported: f.mimeType) ?? f.mimeType)..sensitive = f.sensitive);
     }
     // 下書きは自動では入れない (D-177): 開くときは空で、下書き FOW(「下書き」)から選んで開く。
     // 埋め込み (D-421): 置き場所の FOW がほかのものにフォーカスを持っていても、開いたら入力欄に入る。
@@ -880,21 +882,25 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     // 加工 (D-173): 基本動作は pro_image_editor、プラグイン(wasm / ONNX / アセットに無いフィルター)は
     // その下段バーからメディアエディター (D-169) へバイパス。結果(本サイズ)で添付を差し替える。
     // 動画は PlusEdit モード (D-713) へも: 加工の画面の「PlusEdit で編集」で閉じて、レイヤーのタイムラインで編集する。
-    final isVideo = (a.mimeType ?? '').startsWith('video/');
-    // 動画 / 音声の加工では、書き出しの始めの全画面の広告を読んでおく (D-747)。
-    if (isVideo || (a.mimeType ?? '').startsWith('audio/')) _preloadExportAd();
+
     // 通常の編集 ⇄ PlusEdit (D-767 / D-770): 「PlusEdit で編集」で置いたレイヤーを持って PlusEdit へ、PlusEdit の「通常の編集に戻る」で
     // 焼き込んだ動画と透明なコマを持って通常の編集へ、を何度でも。
     var bytes = a.bytes;
     var name = a.name;
-    var mime = a.mimeType ?? 'image/png';
+    // 種類が分からない / 拡張子が音声なのに動画と言われた添付は、名前から (D-942: m4a が `video/mp4` で来ると動画として開いていた)。
+    var mime = mediaMimeFor(name, reported: a.mimeType) ?? a.mimeType ?? 'image/png';
+    final isVideo = mime.startsWith('video/');
+    final isAudio = mime.startsWith('audio/');
+    // 動画 / 音声の加工では、書き出しの始めの全画面の広告を読んでおく (D-747)。
+    if (isVideo || isAudio) _preloadExportAd();
     MediaEditorOverlay? overlay;
     MediaEditResult? result;
     while (true) {
       var toPlusEdit = false;
       ({List<ProEditorLayerExport> layers, Size reference})? carried;
       result = await context.pushProMediaEditor(bytes: bytes, name: name, mimeType: mime, deferVideo: true, overlay: overlay, extraActions: [
-        if (isVideo)
+        // 音声の編集でも (D-944): PlusEdit では音声のオブジェクトとして開く。
+        if (isVideo || isAudio)
           ProEditorExtraAction(id: 'exedit', label: context.l10n.plusEditOpenFromEditor, icon: Icons.view_timeline_outlined, glyph: RasqGlyph.plusEdit, onTap: (editor) async {
             try {
               carried = await editor.captureLayers();
@@ -1226,7 +1232,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   int get _maxFiles => _fileLimit(hasVideo: _files.any(_videoAttachment));
 
   int _fileLimit({required bool hasVideo}) {
-    if (_rasqTextOnlyReply || _memo) return 0;
+    if (_memo) return 0;
     if (_isDm) return 1;
     return _rasqTarget
         ? rasqPostMaxImages
@@ -1962,14 +1968,14 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   /// 道具 [id] のボタン(出さないときは空、D-779)。
   List<Widget> _tool(String id, {required bool top}) {
     switch (id) {
-      // RASQ の返信は文字だけ (D-292)。Swing のスレッドへの返信は付けられる (D-421)。付けられないときは押せない理由を出す。
+      // RASQ の返信にも添付を付けられる (D-941)。投票だけは Swing のスレッドへの返信のみ (D-421)。押せないときは理由を出す。
       case 'camera':
-        return [RasqActionButton.icon(key: const ValueKey('composer.tool.camera'), icon: Icons.photo_camera_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolCamera, onTap: _busy || _rasqTextOnlyReply || _files.length >= _maxFiles ? null : () => _pick(camera: true))];
+        return [RasqActionButton.icon(key: const ValueKey('composer.tool.camera'), icon: Icons.photo_camera_outlined, tooltip: context.l10n.composeToolCamera, onTap: _busy || _files.length >= _maxFiles ? null : () => _pick(camera: true))];
       case 'image':
-        return [RasqActionButton.icon(key: const ValueKey('composer.tool.image'), icon: Icons.image_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolImage, onTap: _busy || _rasqTextOnlyReply || _files.length >= _maxFiles ? null : () => _pick())];
+        return [RasqActionButton.icon(key: const ValueKey('composer.tool.image'), icon: Icons.image_outlined, tooltip: context.l10n.composeToolImage, onTap: _busy || _files.length >= _maxFiles ? null : () => _pick())];
       case 'video':
         return [
-          Builder(builder: (ctx) => RasqActionButton.icon(key: const ValueKey('composer.tool.video'), icon: Icons.videocam_outlined, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolVideo, onTap: _busy || _rasqTextOnlyReply || _files.length >= _maxFiles ? null : () {
+          Builder(builder: (ctx) => RasqActionButton.icon(key: const ValueKey('composer.tool.video'), icon: Icons.videocam_outlined, tooltip: context.l10n.composeToolVideo, onTap: _busy || _files.length >= _maxFiles ? null : () {
             final box = ctx.findRenderObject() as RenderBox;
             _pickVideo(box.localToGlobal(Offset.zero) & box.size);
           })),
@@ -1978,7 +1984,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
         return [RasqActionButton.icon(key: const ValueKey('composer.tool.cw'), icon: Icons.visibility_outlined, doneIcon: Icons.visibility, done: _cwOn, tooltip: context.l10n.composeToolCw, onTap: () => setState(() => _cwOn = !_cwOn))];
       case 'poll':
         return [
-          if (!_isDm) RasqActionButton.icon(key: const ValueKey('composer.tool.poll'), icon: Icons.poll_outlined, doneIcon: Icons.poll, done: _poll != null, tooltip: _rasqTextOnlyReply ? _rasqTextOnlyTip : context.l10n.composeToolPoll, onTap: _rasqTextOnlyReply && _poll == null ? null : () => setState(() => _poll = _poll == null ? PollDraft() : null)),
+          if (!_isDm) RasqActionButton.icon(key: const ValueKey('composer.tool.poll'), icon: Icons.poll_outlined, doneIcon: Icons.poll, done: _poll != null, tooltip: _rasqNoPollReply ? _rasqTextOnlyTip : context.l10n.composeToolPoll, onTap: _rasqNoPollReply && _poll == null ? null : () => setState(() => _poll = _poll == null ? PollDraft() : null)),
         ];
       case 'emoji':
         return [
@@ -2274,7 +2280,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
 
   /// 落としたメディアを添付に入れる (D-571)。上限・種類はボタンから選ぶときと同じ(上限を超えた分 / メディアでないものは入れずに知らせる)。
   Future<void> _addDropped(List<DroppedMediaFile> dropped) async {
-    if (_busy || _rasqTextOnlyReply || !mounted) return;
+    if (_busy || !mounted) return;
     final plan = planMediaDrop(dropped, current: _files.length, max: _maxFiles);
     final notes = <String>[
       if (plan.notMedia.isNotEmpty) appL10n.composeDropNotMedia(plan.notMedia.join(', ')),
@@ -2375,7 +2381,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
     final plan = _freezePlan();
     final files = plan.files;
     if (files.any((e) => e.$1.bytes.length > rasqPostMaxMediaBytes)) return setState(() => _error = appL10n.composeRasqMediaTooLarge(rasqPostMaxMediaBytes ~/ (1024 * 1024)));
-    if (_rasqTextOnlyReply && (files.isNotEmpty || plan.poll != null)) return setState(() => _error = appL10n.composeRasqReplyTextOnly);
+    if (_rasqNoPollReply && plan.poll != null) return setState(() => _error = appL10n.composeRasqReplyTextOnly);
     if (_rasqReply && plan.text.length > rasqReplyMaxChars) return setState(() => _error = appL10n.composeRasqReplyMaxChars(rasqReplyMaxChars));
     if (files.length > rasqPostMaxImages) return setState(() => _error = appL10n.composeRasqMaxImages(rasqPostMaxImages));
     if (plan.text.length > rasqPostMaxChars) return setState(() => _error = appL10n.composeRasqMaxChars(rasqPostMaxChars));
@@ -2852,7 +2858,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
       enabled: !_busy,
       remaining: math.max(0, _maxFiles - _files.length),
       max: _maxFiles,
-      blockedReason: _rasqTextOnlyReply ? _rasqTextOnlyTip : null,
+      blockedReason: null,
       onDrop: _addDropped,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
       // 上付きのとき (D-909): iPad の窓の 🚥 に重なるなら、投稿の始まり(道具の並び)を右へ。
@@ -2980,8 +2986,8 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
                 draft: _poll!,
                 maxChoices: _rasqTarget ? rasqPostMaxPollChoices : 10,
                 onRemove: () => setState(() => _poll = null),
-                // 選択肢のメディア (D-888)。RASQ の文字だけの返信では付けない。
-                onPickMedia: _rasqTextOnlyReply ? null : _pickPollMedia,
+                // 選択肢のメディア (D-888)。
+                onPickMedia: _pickPollMedia,
                 onMediaMenu: _pollMediaMenu,
                 canAddMedia: !_busy && _files.length + _poll!.mediaCount < _maxFiles,
                 onChanged: () => setState(() {}),

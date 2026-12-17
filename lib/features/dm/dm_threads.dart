@@ -155,54 +155,107 @@ class DmThreadList extends ConsumerWidget {
   }
 }
 
-class _ThreadRow extends StatelessWidget {
+/// 流れ 1 本の角丸の枠 (D-958、ユーザー指定 2026-12-17「角丸の › のタイルは中に 1〜3 投稿をまとめて入れる」):
+/// 見出し(大元の書き出し・件数・›)と、その流れの新しいほうの [dmThreadPreviewMax] 通(古い順。アイコン・名前・時刻・本文 2 行)。
+/// 押すとその流れだけの画面へ。
+const dmThreadPreviewMax = 3;
+
+class _ThreadRow extends ConsumerWidget {
   const _ThreadRow({super.key, required this.branch, required this.hidden, required this.onTap});
   final DmBranch branch;
   final bool hidden;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final last = branch.latest;
+    final gate = ref.watch(childGateProvider);
     final head = dmBranchHead(branch);
-    final preview = last.body.isEmpty ? (last.media.isNotEmpty ? context.l10n.dmMediaPlaceholder : '') : last.body;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.md),
-        child: Row(children: [
-          RasqAvatar(imageUrl: last.author.avatarUrl, size: RasqSizes.avatarLg, presence: last.author.presence, fallbackLabel: last.author.displayName),
-          const SizedBox(width: RasqSpacing.md),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Row(children: [
-                Expanded(
-                  child: Text(
-                    hidden ? context.l10n.dmLastMessageHidden : head ?? context.l10n.dmBranchUntitled,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: RasqTypography.body.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                ),
-                const SizedBox(width: RasqSpacing.sm),
-                Text(context.l10n.dmBranchCount(branch.messages.length), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
-              ]),
-              const SizedBox(height: 2),
-              // 1 通だけの流れなど、見出しと同じ文なら繰り返さない。
-              if (!hidden && preview.replaceAll(RegExp(r'\s+'), ' ').trim() != head)
-                RasqRichText(
-                  InlineSpans.parse(preview),
-                  style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    final msgs = branch.messages;
+    final shown = msgs.sublist(msgs.length > dmThreadPreviewMax ? msgs.length - dmThreadPreviewMax : 0);
+    // 大元を中に出しているなら、見出しに同じ文を繰り返さない(1 通だけの流れなど)。
+    final rootShown = shown.first.id == (branch.root ?? msgs.first).id;
+    final radius = BorderRadius.circular(RasqSizes.radiusMd);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.xs, RasqSpacing.page, RasqSpacing.xs),
+      child: Material(
+        color: scheme.surface,
+        shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: scheme.outlineVariant)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(RasqSpacing.md, RasqSpacing.sm, RasqSpacing.xs, RasqSpacing.sm),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Row(children: [
+                    Icon(Icons.forum_outlined, size: 14, color: scheme.onSurfaceVariant),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: rootShown
+                          ? const SizedBox.shrink()
+                          : Text(
+                              hidden ? context.l10n.dmLastMessageHidden : head ?? context.l10n.dmBranchUntitled,
+                              key: const ValueKey('dm.threads.head'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: RasqTypography.body.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                    ),
+                    const SizedBox(width: RasqSpacing.sm),
+                    Text(context.l10n.dmBranchCount(msgs.length), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+                  ]),
+                  if (msgs.length > shown.length)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text('⋯', style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+                    ),
+                  for (final p in shown)
+                    _ThreadMessage(key: ValueKey('dm.threads.msg.${p.key}'), post: p, hidden: gate.postHidden(p)),
+                ]),
+              ),
+              const SizedBox(width: RasqSpacing.xs),
+              Icon(Icons.chevron_right, color: scheme.onSurface),
             ]),
           ),
-          const SizedBox(width: RasqSpacing.sm),
-          Icon(Icons.chevron_right, color: scheme.onSurface),
-        ]),
+        ),
       ),
+    );
+  }
+}
+
+/// 枠の中の 1 通(小さいアイコン・名前・時刻・本文 2 行)。
+class _ThreadMessage extends StatelessWidget {
+  const _ThreadMessage({super.key, required this.post, required this.hidden});
+  final Post post;
+  final bool hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final p = post;
+    final text = p.body.isEmpty ? (p.media.isNotEmpty ? context.l10n.dmMediaPlaceholder : '') : p.body;
+    final muted = RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant);
+    return Padding(
+      padding: const EdgeInsets.only(top: RasqSpacing.sm),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        RasqAvatar(imageUrl: p.author.avatarUrl, size: 28, fallbackLabel: p.author.displayName),
+        const SizedBox(width: RasqSpacing.sm),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              Flexible(child: Text(p.author.displayName.isEmpty ? p.author.handle : p.author.displayName, maxLines: 1, overflow: TextOverflow.ellipsis, style: RasqTypography.caption.copyWith(fontWeight: FontWeight.w700))),
+              const SizedBox(width: RasqSpacing.xs),
+              RasqTimestamp(p.createdAt),
+            ]),
+            if (hidden)
+              Text(context.l10n.dmLastMessageHidden, maxLines: 1, overflow: TextOverflow.ellipsis, style: muted.copyWith(fontStyle: FontStyle.italic))
+            else if (text.isNotEmpty)
+              RasqRichText(InlineSpans.parse(text), style: RasqTypography.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+          ]),
+        ),
+      ]),
     );
   }
 }

@@ -33,8 +33,8 @@ void main() {
   test('Fediverse の DM は返信の根ごとに分け、最後が新しい流れが先', () {
     final posts = [m('a', me, 0), m('b', peer, 10, replyTo: 'a'), m('c', peer, 20), m('d', me, 30, replyTo: 'c'), m('e', me, 40, replyTo: 'b'), m('f', me, 50), m('g', peer, 5)];
     final bs = dmBranches(posts, split: true);
-    // 返信でつながった流れごとに枠。返信の無い 1 通ずつ(g / f)は 1 本にまとめる。
-    expect([for (final b in bs) [for (final p in b.messages) p.id]], [['g', 'f'], ['a', 'b', 'e'], ['c', 'd']]);
+    // 返信でつながった流れごとに枠。返信の無い 1 通(g / f)もそれぞれ別の流れ (D-957: 別のスレッドを同じ枠に入れない)。
+    expect([for (final b in bs) [for (final p in b.messages) p.id]], [['f'], ['a', 'b', 'e'], ['c', 'd'], ['g']]);
     expect(dmBranches(posts, split: false).single.messages.length, 7);
     expect(dmSplitsByBranch(SnsKind.misskey), isTrue);
     expect(dmSplitsByBranch(SnsKind.bluesky), isFalse);
@@ -45,7 +45,7 @@ void main() {
     // x と y は、読み込んでいない投稿(r の下の z)への返信。根は r。
     final posts = [m('x', me, 0, replyTo: 'z'), m('y', peer, 10, replyTo: 'x'), m('w', peer, 20, replyTo: 'q'), m('v', me, 30, replyTo: 'w2')];
     final without = dmBranches(posts, split: true);
-    expect([for (final b in without) [for (final p in b.messages) p.id]], [['w', 'v'], ['x', 'y']], reason: '根が分からなければ x / y だけが枠、w / v は 1 通ずつ');
+    expect([for (final b in without) [for (final p in b.messages) p.id]], [['v'], ['w'], ['x', 'y']], reason: '根が分からなければ x / y だけが 1 本、w / v は別々の流れ');
     final bs = dmBranches(posts, split: true, roots: {'x': root, 'w': root, 'v': root});
     final tile = bs.single;
     expect([for (final p in tile.messages) p.id], ['x', 'y', 'w', 'v']);
@@ -69,7 +69,8 @@ void main() {
   }
 
   testWidgets('続きはアイコンと名前を省き、アイコンの場所に DM のバー。長押しでもともとのバー', (tester) async {
-    final posts = [m('a', peer, 0, body: 'ひとつめ'), m('b', peer, 20, body: 'ふたつめ'), m('c', me, 40, body: 'へんじ')];
+    // 同じ流れ(b は a への返信、c は b への返信)。返信でない 1 通は別の流れになる (D-957)。
+    final posts = [m('a', peer, 0, body: 'ひとつめ'), m('b', peer, 20, body: 'ふたつめ', replyTo: 'a'), m('c', me, 40, body: 'へんじ', replyTo: 'b')];
     await pump(tester, posts, newestBottom: true);
     // a は名前つき、b は a の続き(新しいのが下)。
     expect(find.text('あいて'), findsOneWidget);
@@ -109,7 +110,7 @@ void main() {
   });
 
   testWidgets('新しいのが上のときは、まとまりのいちばん新しいメッセージに名前を出す', (tester) async {
-    final posts = [m('a', peer, 0, body: 'ひとつめ'), m('b', peer, 20, body: 'ふたつめ')];
+    final posts = [m('a', peer, 0, body: 'ひとつめ'), m('b', peer, 20, body: 'ふたつめ', replyTo: 'a')];
     await pump(tester, posts);
     expect(find.descendant(of: find.byKey(ValueKey('dm.row.${posts[0].key}')), matching: find.byKey(const ValueKey('postTile.continued'))), findsOneWidget);
     expect(tester.getTopLeft(find.text('ふたつめ')).dy, lessThan(tester.getTopLeft(find.text('ひとつめ')).dy));

@@ -57,7 +57,9 @@ enum ActionBarSurface {
   rasqPost('.rasq'),
   astell('.astell'),
   // 増設アクションバー (D-906): 投稿の … の左 / スレッドのページのヘッダーの … の左。並べたボタンだけ出す(既定は空)。
-  extra('.extra');
+  extra('.extra'),
+  // RASQ の投稿の右上のアクションバー (D-941): 増設アクションバーの RASQ アカウント版。
+  rasqExtra('.rasq.extra');
 
   const ActionBarSurface(this.keySuffix);
 
@@ -73,7 +75,7 @@ enum ActionBarSurface {
         editorSvg => appL10n.homeBarEditorSvg,
         rasqViewer => appL10n.homeBarRasqViewer,
         astell => appL10n.homeBarAstell,
-        extra => appL10n.homeBarExtra,
+        extra || rasqExtra => appL10n.homeBarExtra,
       };
   bool get isEditor => this == editorImage || this == editorVideo || this == editorSvg;
 
@@ -81,7 +83,10 @@ enum ActionBarSurface {
   bool get isBuiltin => isEditor || isRasq || this == astell;
 
   /// RASQ アカウントのバー (D-446)。
-  bool get isRasq => this == rasqPost || this == rasqViewer;
+  bool get isRasq => this == rasqPost || this == rasqViewer || this == rasqExtra;
+
+  /// 並べたボタンだけを出す右上のバー(増設アクションバー D-906 / RASQ の右上 D-941)。
+  bool get isExtra => this == extra || this == rasqExtra;
 }
 
 String actionBarConfigKey(ActionBarSurface surface, String accountKey) => switch (surface) {
@@ -94,6 +99,7 @@ String actionBarConfigKey(ActionBarSurface surface, String accountKey) => switch
       ActionBarSurface.rasqViewer => rasqViewerConfigKey,
       ActionBarSurface.astell => astellBarConfigKey,
       ActionBarSurface.extra => ActionBarConfigStore.extraKey(accountKey),
+      ActionBarSurface.rasqExtra => rasqExtraConfigKey,
     };
 
 /// [surfaces] を渡すとそのバーだけ(加工画面から開くとき)。既定は全部。
@@ -533,7 +539,7 @@ class _ActionBarEditBodyState extends ConsumerState<_ActionBarEditBody> {
         : surfaces != null && _rasq && surfaces!.every((x) => x.isRasq)
             ? surfaces!
             : _rasq
-                ? const [ActionBarSurface.rasqViewer, ActionBarSurface.rasqPost, ActionBarSurface.editorImage, ActionBarSurface.editorVideo]
+                ? const [ActionBarSurface.rasqViewer, ActionBarSurface.rasqPost, ActionBarSurface.rasqExtra, ActionBarSurface.editorImage, ActionBarSurface.editorVideo]
                 : const [ActionBarSurface.viewer, ActionBarSurface.post, ActionBarSurface.extra, ActionBarSurface.editorImage, ActionBarSurface.editorVideo];
     final astellOnly = _astellOnly(surfaces);
     return SingleChildScrollView(
@@ -623,7 +629,7 @@ class _ActionBarTilesState extends ConsumerState<_ActionBarTiles> {
     // 表示中のバーと同じ合成(プラグインボタン込み)。AsTell の下段は、あとから増えたボタンを既定の位置に (D-324)。
     final merged = mergePluginActions(config: widget.surface == ActionBarSurface.astell ? astellBarWithNewDefaults(config) : config, snsActions: snsActions, plugins: plugins, settings: settings, prefs: ref.watch(actionButtonPrefsProvider));
     final actions = merged.actions;
-    final isExtra = widget.surface == ActionBarSurface.extra;
+    final isExtra = widget.surface.isExtra;
     final entries = isExtra ? config.applyPlacedOnly(actions) : merged.config.apply(actions);
     final isAstell = widget.surface == ActionBarSurface.astell;
     final pluginName = isEditor ? context.l10n.homeBarRasqBuiltinEditor : widget.surface.isRasq ? 'RASQ' : isAstell ? 'ASTell' : (registry.plugins.where((p) => p.manifest.id == session?.pluginId).firstOrNull?.manifest.name ?? session?.pluginId ?? '');

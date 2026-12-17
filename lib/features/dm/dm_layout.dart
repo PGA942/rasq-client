@@ -31,8 +31,9 @@ class DmBranch {
 
 String? _parentId(Post p) => p.replyToId ?? p.replyTo?.id;
 
-/// [posts](新しい順でも古い順でもよい)を流れに分ける。[split] = false なら 1 本。返信でつながっていない 1 通ずつのメッセージは
-/// 1 本の流れにまとめる。流れは古い順、流れどうしは
+/// [posts](新しい順でも古い順でもよい)を流れに分ける。[split] = false なら 1 本。返信でつながっていない 1 通のメッセージも
+/// それだけで 1 本の流れ (D-957: Fediverse の DM は返信でない 1 通が新しいスレッドの始まりなので、前のように 1 本にまとめると
+/// 別のスレッドが同じ枠に入っていた)。流れは古い順、流れどうしは
 /// [newestBottom] に合わせて、最後のメッセージが新しいものが上(false)/ 下(true)。
 /// [roots] = 読み込んである中で親がいない返信の、大元の投稿 (D-913、投稿の id → サーバーから引いたスレッドの根)。同じ根に
 /// つながる流れは 1 つの枠にまとめる(途中の投稿を読み込んでいなくても)。
@@ -61,13 +62,8 @@ List<DmBranch> dmBranches(List<Post> posts, {required bool split, bool newestBot
   for (final p in sorted) {
     (groups[rootOf(p)] ??= []).add(p);
   }
-  // 返信の付かなかった 1 通だけの流れは、ふつうの会話として 1 本にまとめる(枠に分けるのは、返信でつながった流れだけ)。
-  final loose = [for (final e in groups.entries) if (e.value.length == 1) ...e.value]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
   Post? rootPost(String rootId, List<Post> g) => byId[rootId] ?? [for (final p in g) ?roots[p.id]].where((r) => r.id == rootId).firstOrNull ?? g.first.replyTo;
-  final out = [
-    for (final e in groups.entries) if (e.value.length > 1) DmBranch(e.value, root: rootPost(e.key, e.value)),
-    if (loose.isNotEmpty) DmBranch(loose),
-  ];
+  final out = [for (final e in groups.entries) DmBranch(e.value, root: rootPost(e.key, e.value))];
   out.sort((a, b) => newestBottom ? a.latest.createdAt.compareTo(b.latest.createdAt) : b.latest.createdAt.compareTo(a.latest.createdAt));
   return out;
 }

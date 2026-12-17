@@ -315,14 +315,18 @@ String? accountKeyOfConfigKey(String configKey) {
 /// 内蔵のアクション(並び / バンドル / プラグインのボタンは投稿のバーと別に持つ)。
 const rasqViewerConfigKey = 'rasq:viewer';
 
-/// RASQ のバーか(投稿 / 全画面)。
-bool isRasqConfigKey(String configKey) => configKey == rasqPostConfigKey || configKey == rasqViewerConfigKey;
+/// RASQ の投稿の右上のアクションバー (D-941): SNS の増設アクションバー (D-906、`extra:<アカウント>`) と同じく、投稿の … の左 /
+/// スレッドのページのヘッダーの … の左に、並べたボタンだけを出す(既定は空)。土台は RASQ の投稿と同じ内蔵のアクション。
+const rasqExtraConfigKey = 'rasq:extra';
+
+/// RASQ のバーか(投稿 / 全画面 / 右上)。
+bool isRasqConfigKey(String configKey) => configKey == rasqPostConfigKey || configKey == rasqViewerConfigKey || configKey == rasqExtraConfigKey;
 
 bool isBuiltinConfigKey(String configKey) => isEditorConfigKey(configKey) || isRasqConfigKey(configKey) || configKey == astellBarConfigKey;
 List<ActionDescriptor> builtinActionsFor(String configKey) => switch (configKey) {
       // SVG の道具は落書きの面(SvgPaintEditor)が持つので、バーは SVG を受けるプラグインのボタンだけ (D-472)。
       editorSvgConfigKey => const <ActionDescriptor>[],
-      rasqPostConfigKey || rasqViewerConfigKey => rasqPostBuiltinActions,
+      rasqPostConfigKey || rasqViewerConfigKey || rasqExtraConfigKey => rasqPostBuiltinActions,
       astellBarConfigKey => astellBarBuiltinActions,
       _ => editorBuiltinActionsFor(configKey),
     };

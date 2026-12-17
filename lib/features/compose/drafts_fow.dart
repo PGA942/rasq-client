@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
+import 'package:share_plus/share_plus.dart';
+
 import 'compose_providers.dart';
 import 'draft_folders.dart';
 
@@ -26,6 +27,21 @@ sealed class DraftsResult {
 }
 
 /// 今の内容を保存して閉じる([asNew] = 開いている下書きとは別に新しく)。
+
+/// 下書きを OS の共有ピッカーへ渡す口 (D-949、ユーザー指定 2026-12-17「下書き右スワイプで共有ピッカーが開く」)。テストで差し替える。
+typedef DraftSharer = Future<void> Function({required String text, required List<ComposerInitialFile> files, Rect? origin});
+
+final draftSharerProvider = Provider<DraftSharer>((ref) => ({required String text, required List<ComposerInitialFile> files, Rect? origin}) async {
+      await SharePlus.instance.share(ShareParams(
+        text: text.isEmpty ? null : text,
+        sharePositionOrigin: origin,
+        files: files.isEmpty ? null : [for (final f in files) XFile.fromData(f.bytes, name: f.name, mimeType: f.mimeType)],
+      ));
+    });
+
+/// 共有する文面: CW があれば CW の行のあとに本文。
+String draftShareText(ComposeDraft d) => [if (d.cwOn && d.cw.trim().isNotEmpty) d.cw.trim(), d.text].where((t) => t.isNotEmpty).join('\n');
+
 class DraftsSaveAndClose extends DraftsResult {
   const DraftsSaveAndClose({this.asNew = false});
   final bool asNew;
@@ -148,18 +164,22 @@ class _DraftsBody extends ConsumerWidget {
                 Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: Text(context.l10n.composeDraftsEmpty, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)))
               else
                 for (final d in drafts)
-                  // 左へスワイプ = 削除、右へ = 内容をコピー(行は残す)。長押し = 選ぶモードへ(その行を選んだ状態で)。2026-11-26。
+                  // 左へスワイプ = 削除、右へ = 共有ピッカー(文面と添付、行は残す。D-949 で「内容をコピー」から替えた。コピーは共有ピッカーの中にある)。
+                  // 長押し = 選ぶモードへ(その行を選んだ状態で)。2026-11-26。
                   Dismissible(
                     key: ValueKey('drafts.swipe.${d.id}'),
                     direction: select ? DismissDirection.none : DismissDirection.horizontal,
-                    background: _swipeBg(context, Icons.copy, context.l10n.composeDraftsSwipeCopy, tokens.link, Alignment.centerLeft),
+                    background: _swipeBg(context, Icons.ios_share, context.l10n.composeDraftsSwipeShare, tokens.link, Alignment.centerLeft),
                     secondaryBackground: _swipeBg(context, Icons.delete_outline, context.l10n.composeDraftsSwipeDelete, scheme.error, Alignment.centerRight),
                     confirmDismiss: (dir) async {
                       if (dir == DismissDirection.startToEnd) {
-                        final messenger = ScaffoldMessenger.maybeOf(context);
-                        final copied = context.l10n.composeDraftsCopied;
-                        await Clipboard.setData(ClipboardData(text: [if (d.cwOn && d.cw.trim().isNotEmpty) d.cw.trim(), d.text].join('\n')));
-                        messenger?.showSnackBar(SnackBar(content: Text(copied)));
+                        final box = context.findRenderObject() as RenderBox?;
+                        final origin = box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size;
+                        try {
+                          await ref.read(draftSharerProvider)(text: draftShareText(d), files: d.files, origin: origin);
+                        } catch (e) {
+                          debugPrint('drafts: share failed: $e');
+                        }
                         return false;
                       }
                       return true;

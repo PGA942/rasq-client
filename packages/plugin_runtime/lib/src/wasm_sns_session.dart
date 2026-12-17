@@ -443,6 +443,20 @@ class WasmSnsSession extends SnsSessionBase implements AchievementSession {
   @override
   Future<Page<UserSummary>> following(String id, {String? cursor, int limit = 20}) => _follows(id, 'following', cursor, limit);
 
+  /// `sns.knownFollowers {id, limit}` → `{page: {items: [user]}, total?}`(契約 v0.33、D-956)。未実装(C01)は UnsupportedError。
+  @override
+  Future<KnownFollowersPage> knownFollowers(String id, {int limit = 20}) async {
+    try {
+      final value = await _call('sns.knownFollowers', {'id': id, 'limit': limit});
+      final page = SnsWire.userPageFrom((value['page'] as Map? ?? const {}).cast<String, Object?>());
+      final total = value['total'];
+      return KnownFollowersPage(users: page.items, total: total is num ? total.toInt() : null);
+    } on SnsApiException catch (e) {
+      if (e.code.code != 'C01') rethrow;
+      throw UnsupportedError('$pluginId does not support knownFollowers');
+    }
+  }
+
   /// muted / blocked / followRequests は同じ「人の一覧」なので、境界では
   /// 1 本の `sns.userList` に束ねてある。
   Future<Page<UserSummary>> _userList(String kind, String? cursor, int limit) async {

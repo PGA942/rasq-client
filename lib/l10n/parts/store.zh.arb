@@ -365,5 +365,19 @@
   "storeSourceUseOfficial": "恢复官方商店",
   "storeSourceCancel": "取消",
   "storeSourceSave": "确定",
-  "storeSourceInvalid": "请输入以 http:// 或 https:// 开头的 URL"
+  "storeSourceInvalid": "请输入以 http:// 或 https:// 开头的 URL",
+  "storeHomeStories": "故事",
+  "storeStoryKindInterview": "开发者访谈",
+  "storeStoryKindArticle": "文章",
+  "storeStoryKindReward": "积分奖励",
+  "storeStoryPlugins": "本文中的插件",
+  "storeStoryRewardSoon": "领取 {points} 积分(准备中)",
+  "storeStorySample": "示例(开发者模式)",
+  "storeStorySampleTitle": "开发者访谈:插件是如何诞生的",
+  "storeStorySampleSummary": "开发契机与未来计划",
+  "storeStorySampleBody": "这里是访谈文章。连接服务器后,运营发布的故事会显示在这里。",
+  "storeManageTileStyleTitle": "插件卡片样式",
+  "storeTileStyleOutline": "仅边框",
+  "storeTileStyleMono": "黑白",
+  "storeTileStyleColor": "彩色"
 }

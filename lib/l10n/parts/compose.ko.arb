@@ -101,7 +101,7 @@
   "composeLinkedConfirmPost": "이 내용으로 게시",
   "composeRasqNoServer": "RASQ 서버가 설정되지 않았습니다",
   "composeRasqOverLimit": "RASQ의 제한을 초과했습니다",
-  "composeRasqTextOnlyTip": "RASQ의 답글은 텍스트만 가능합니다",
+  "composeRasqTextOnlyTip": "RASQ 답글에는 투표를 추가할 수 없습니다",
   "composePickImageFailed": "이미지를 선택할 수 없습니다: {error}",
   "composePickVideoLibrary": "보관함의 동영상",
   "composePickVideoFile": "파일에서(동영상 / 오디오)",
@@ -109,7 +109,7 @@
   "composePickMediaFailed": "동영상 / 오디오를 선택할 수 없습니다: {error}",
   "composeRasqNotLoggedIn": "RASQ 계정에 로그인하지 않았습니다",
   "composeRasqMediaTooLarge": "RASQ에 게시할 때 동영상 / 오디오는 1개당 {mb} MB까지입니다",
-  "composeRasqReplyTextOnly": "RASQ의 답글은 텍스트만 가능합니다(첨부 / 투표는 추가할 수 없습니다)",
+  "composeRasqReplyTextOnly": "RASQ 답글에는 투표를 추가할 수 없습니다(Swing 스레드의 답글만 가능)",
   "composeRasqReplyMaxChars": "{count, plural, other{RASQ의 답글은 {count}자까지입니다}}",
   "composeRasqMaxImages": "{count, plural, other{RASQ 게시물의 첨부는 {count}개까지입니다}}",
   "composeRasqMaxChars": "{count, plural, other{RASQ 게시물은 {count}자까지입니다}}",
@@ -168,5 +168,6 @@
   "composeDraftFolderDevice": "이 기기의 폴더",
   "composeDraftFolderDeviceNote": "이 기기의 어느 계정에서든 받을 수 있습니다",
   "composeDraftFolderNote": "이 기기에 있는 내 RASQ 계정으로만 보낼 수 있습니다. 서버로는 보내지 않습니다. 받으면 그 계정의 임시 저장에 추가됩니다(보낸 쪽의 임시 저장은 남습니다).",
-  "composeDraftFolderSent": "{count}개 보냈습니다"
+  "composeDraftFolderSent": "{count}개 보냈습니다",
+  "composeDraftsSwipeShare": "공유"
 }

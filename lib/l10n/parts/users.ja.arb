@@ -126,5 +126,11 @@
   "usersFollowsRemoteNote": "{host} の人です。この一覧は、あなたのサーバーが知っている分だけです。",
   "@usersFollowsRemoteNote": {"placeholders": {"host": {"type": "String"}}},
   "usersFollowsRemoteOpen": "{host} で全部を見る",
-  "@usersFollowsRemoteOpen": {"placeholders": {"host": {"type": "String"}}}
+  "@usersFollowsRemoteOpen": {"placeholders": {"host": {"type": "String"}}},
+  "usersKnownFollowersOne": "{a}さんにフォローされています",
+  "@usersKnownFollowersOne": {"description": "User page: followed by one person you follow. {a} is a display name.", "placeholders": {"a": {"type": "String"}}},
+  "usersKnownFollowersTwo": "{a}さんと{b}さんにフォローされています",
+  "@usersKnownFollowersTwo": {"description": "User page: followed by two people you follow.", "placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "usersKnownFollowersMany": "{a}さんと{b}さん、他{n}人以上にフォローされています",
+  "@usersKnownFollowersMany": {"description": "User page: followed by two named people and at least {n} more you follow.", "placeholders": {"a": {"type": "String"}, "b": {"type": "String"}, "n": {"type": "int"}}}
 }

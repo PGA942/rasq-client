@@ -3138,9 +3138,9 @@
   "composeLinkedConfirmPost": "この内容で投稿する",
   "composeRasqNoServer": "RASQ のサーバーが設定されていません",
   "composeRasqOverLimit": "RASQ の上限を超えています",
-  "composeRasqTextOnlyTip": "RASQ の返信は文字だけです",
+  "composeRasqTextOnlyTip": "RASQ の返信には投票を付けられません",
   "@composeRasqTextOnlyTip": {
-    "description": "RASQ の返信で添付のボタンを押せないときのツールチップ"
+    "description": "RASQ の返信で投票のボタンを押せないときのツールチップ(添付は D-941 から付けられる)"
   },
   "composePickImageFailed": "画像を選択できませんでした: {error}",
   "@composePickImageFailed": {
@@ -3177,7 +3177,7 @@
       }
     }
   },
-  "composeRasqReplyTextOnly": "RASQ の返信は、文字だけです(添付 / 投票は付けられません)",
+  "composeRasqReplyTextOnly": "RASQ の返信には投票を付けられません(Swing のスレッドへの返信だけ)",
   "composeRasqReplyMaxChars": "{count, plural, other{RASQ の返信は {count} 文字までです}}",
   "@composeRasqReplyMaxChars": {
     "placeholders": {
@@ -3432,6 +3432,10 @@
         "type": "int"
       }
     }
+  },
+  "composeDraftsSwipeShare": "共有",
+  "@composeDraftsSwipeShare": {
+    "description": "Shown when swiping a draft row to the right (opens the share picker)"
   },
   "composeDropHint": "離すと添付します(あと {count} 件)",
   "@composeDropHint": {
@@ -6998,6 +7002,15 @@
   "@listsPickerRasqDirectNotice": {
     "description": "RASQ リストに人を足す画面の下の注意。RASQ アカウントは SNS のアカウントに引き直さずにそのまま入る (D-903)"
   },
+  "listsKindSnsList": "{sns} リスト",
+  "@listsKindSnsList": {
+    "description": "SNS のリストのページの見出しの種類の札。{sns} = SNS の名前(Mastodon など)。RASQ リストの「RASQ リスト」と並べる",
+    "placeholders": {
+      "sns": {
+        "type": "String"
+      }
+    }
+  },
   "loginBack": "戻る",
   "@loginBack": {
     "description": "ログインの画面の左上の戻るボタンのツールチップ"
@@ -7887,6 +7900,114 @@
   "mediaPdfPassword": "パスワードのかかった PDF は表示できません",
   "@mediaPdfPassword": {
     "description": "PDF にパスワードがかかっていて開けなかったときの表示"
+  },
+  "mediaVizCapRound": "丸",
+  "@mediaVizCapRound": {
+    "description": "Audio visualizer: rounded line ends"
+  },
+  "mediaVizCapSquare": "角",
+  "@mediaVizCapSquare": {
+    "description": "Audio visualizer: square line ends"
+  },
+  "mediaVizCapButt": "切りっぱなし",
+  "@mediaVizCapButt": {
+    "description": "Audio visualizer: flat (butt) line ends"
+  },
+  "mediaVizLineWidth": "線の幅",
+  "@mediaVizLineWidth": {
+    "description": "Audio visualizer: line / bar width slider"
+  },
+  "mediaVizLineCap": "線の端",
+  "@mediaVizLineCap": {
+    "description": "Audio visualizer: line end style heading"
+  },
+  "mediaVizFont": "書体",
+  "@mediaVizFont": {
+    "description": "Audio visualizer: font heading"
+  },
+  "mediaVizFontStandard": "標準",
+  "@mediaVizFontStandard": {
+    "description": "Font choice: standard"
+  },
+  "mediaVizFontSerif": "明朝",
+  "@mediaVizFontSerif": {
+    "description": "Font choice: serif (Mincho)"
+  },
+  "mediaVizFontRounded": "丸ゴシック",
+  "@mediaVizFontRounded": {
+    "description": "Font choice: rounded gothic"
+  },
+  "mediaVizFontMono": "等幅",
+  "@mediaVizFontMono": {
+    "description": "Font choice: monospace"
+  },
+  "mediaVizFontFile": "ファイルから",
+  "@mediaVizFontFile": {
+    "description": "Font choice: from a font file"
+  },
+  "mediaVizPickFont": "書体のファイルを選ぶ(.ttf / .otf)",
+  "@mediaVizPickFont": {
+    "description": "Pick a font file (.ttf / .otf)"
+  },
+  "mediaVizFontHint": "書体は端末にあるもの(無ければ近い書体)で描きます",
+  "@mediaVizFontHint": {
+    "description": "Note under font choices"
+  },
+  "mediaVizBackgroundImage": "背景の画像",
+  "@mediaVizBackgroundImage": {
+    "description": "Audio visualizer: background image heading"
+  },
+  "mediaVizPickBackgroundImage": "画像を選ぶ",
+  "@mediaVizPickBackgroundImage": {
+    "description": "Pick a background image"
+  },
+  "mediaVizBackgroundImageHint": "背景の動画があるときは動画が先です",
+  "@mediaVizBackgroundImageHint": {
+    "description": "Hint for background image (video wins)"
+  },
+  "mediaVizRemoveBackgroundImage": "画像を外す",
+  "@mediaVizRemoveBackgroundImage": {
+    "description": "Remove the background image"
+  },
+  "mediaVizEffect": "背景の効果",
+  "@mediaVizEffect": {
+    "description": "Audio visualizer: background effect heading"
+  },
+  "mediaVizEffectNone": "なし",
+  "@mediaVizEffectNone": {
+    "description": "Background effect: none"
+  },
+  "mediaVizEffectShake": "揺らす",
+  "@mediaVizEffectShake": {
+    "description": "Background effect: shake"
+  },
+  "mediaVizEffectGlitch": "3 色グリッチ",
+  "@mediaVizEffectGlitch": {
+    "description": "Background effect: 3-colour (RGB) glitch"
+  },
+  "mediaVizEffectBlocks": "ブロックノイズ",
+  "@mediaVizEffectBlocks": {
+    "description": "Background effect: block noise"
+  },
+  "mediaVizBlocksColor": "3 色",
+  "@mediaVizBlocksColor": {
+    "description": "Block noise: 3 colours"
+  },
+  "mediaVizBlocksMono": "モノクロ",
+  "@mediaVizBlocksMono": {
+    "description": "Block noise: monochrome"
+  },
+  "mediaVizEffectStrength": "効果の強さ",
+  "@mediaVizEffectStrength": {
+    "description": "Background effect strength slider"
+  },
+  "mediaVizEffectHint": "音の振れ幅に合わせて強くなります(ブロックノイズは大きい音ほど大きなブロック)",
+  "@mediaVizEffectHint": {
+    "description": "Explains that effects follow loudness"
+  },
+  "mediaVizCustomColor": "ほかの色",
+  "@mediaVizCustomColor": {
+    "description": "Open the colour picker for a custom colour"
   },
   "nodeprogCatalogGenreGenerate": "生成",
   "@nodeprogCatalogGenreGenerate": {
@@ -12568,6 +12689,22 @@
     "description": "開発者モードの詳しい説明。assets はストアのカテゴリの id(訳さない)"
   },
   "pluginsMediaStickerGenerate": "プラグインで作る",
+  "pluginsMediaPlay": "再生",
+  "@pluginsMediaPlay": {
+    "description": "全画面メディア編集のシークバーの左端の再生ボタン"
+  },
+  "pluginsMediaPause": "一時停止",
+  "@pluginsMediaPause": {
+    "description": "全画面メディア編集のシークバーの左端の一時停止ボタン"
+  },
+  "pluginsMediaMute": "ミュート",
+  "@pluginsMediaMute": {
+    "description": "全画面メディア編集のシークバーの右端のミュートボタン"
+  },
+  "pluginsMediaUnmute": "ミュートを解除",
+  "@pluginsMediaUnmute": {
+    "description": "全画面メディア編集のシークバーの右端のミュート解除ボタン"
+  },
   "pluginsPaintTitle": "落書き",
   "@pluginsPaintTitle": {
     "description": "SVG の落書きの画面の既定の見出し"
@@ -13119,6 +13256,10 @@
         "type": "String"
       }
     }
+  },
+  "plusEditAudioObject": "音声オブジェクト",
+  "@plusEditAudioObject": {
+    "description": "PlusEdit: add an audio-reactive object (waveform / icon / seek bar)"
   },
   "pollMediaAddTooltip": "この選択肢にメディアを付ける",
   "@pollMediaAddTooltip": {
@@ -22307,6 +22448,67 @@
   "@storeSourceInvalid": {
     "description": "インストール元の URL が読めないとき"
   },
+  "storeHomeStories": "ストーリー",
+  "@storeHomeStories": {
+    "description": "Store home: stories section heading (developer interviews, articles, rewards)"
+  },
+  "storeStoryKindInterview": "開発者インタビュー",
+  "@storeStoryKindInterview": {
+    "description": "Store story kind: developer interview"
+  },
+  "storeStoryKindArticle": "記事",
+  "@storeStoryKindArticle": {
+    "description": "Store story kind: article"
+  },
+  "storeStoryKindReward": "ポイントリワード",
+  "@storeStoryKindReward": {
+    "description": "Store story kind: point reward"
+  },
+  "storeStoryPlugins": "この記事のプラグイン",
+  "@storeStoryPlugins": {
+    "description": "Story page: plugins mentioned in the story"
+  },
+  "storeStoryRewardSoon": "{points} ポイントを受け取る(準備中)",
+  "@storeStoryRewardSoon": {
+    "description": "Story page: reward button while receiving is not available yet. {points} is the number of points.",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "storeStorySample": "見本(開発者モード)",
+  "@storeStorySample": {
+    "description": "Badge on the developer-mode sample story"
+  },
+  "storeStorySampleTitle": "開発者に聞く: プラグインができるまで",
+  "@storeStorySampleTitle": {
+    "description": "Developer-mode sample story title"
+  },
+  "storeStorySampleSummary": "作ったきっかけと、これからのこと",
+  "@storeStorySampleSummary": {
+    "description": "Developer-mode sample story summary"
+  },
+  "storeStorySampleBody": "ここに取材の記事が入ります。運営が置いたストーリーは、サーバーにつなぐとここに並びます。",
+  "@storeStorySampleBody": {
+    "description": "Developer-mode sample story body"
+  },
+  "storeManageTileStyleTitle": "プラグインタイルの表示",
+  "@storeManageTileStyleTitle": {
+    "description": "Store settings: plugin tile style"
+  },
+  "storeTileStyleOutline": "外枠のみ",
+  "@storeTileStyleOutline": {
+    "description": "Plugin tile style: outline only"
+  },
+  "storeTileStyleMono": "モノクロ",
+  "@storeTileStyleMono": {
+    "description": "Plugin tile style: monochrome"
+  },
+  "storeTileStyleColor": "カラー",
+  "@storeTileStyleColor": {
+    "description": "Plugin tile style: colour"
+  },
   "storeCatalogMisskeyName": "Misskey コネクタ",
   "storeCatalogMisskeySummary": "Misskey を RASQ に繋ぐ SNS プラグイン(wasm サンプル)。TL 取得/投稿/リアクション/絵文字/投稿加工まで一式。",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample の Rust 製 wasm プラグインです。sns.login / sns.timeline / post.transform / tl.sort などの契約(PROTOCOL.md)を実装し、RRL タイルで TL を描画します。ノード定義を持たない投稿加工は、取得ノードに渡す直前に適用されます。",
@@ -24138,6 +24340,42 @@
     "placeholders": {
       "host": {
         "type": "String"
+      }
+    }
+  },
+  "usersKnownFollowersOne": "{a}さんにフォローされています",
+  "@usersKnownFollowersOne": {
+    "description": "User page: followed by one person you follow. {a} is a display name.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      }
+    }
+  },
+  "usersKnownFollowersTwo": "{a}さんと{b}さんにフォローされています",
+  "@usersKnownFollowersTwo": {
+    "description": "User page: followed by two people you follow.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "usersKnownFollowersMany": "{a}さんと{b}さん、他{n}人以上にフォローされています",
+  "@usersKnownFollowersMany": {
+    "description": "User page: followed by two named people and at least {n} more you follow.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
       }
     }
   },

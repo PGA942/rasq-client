@@ -11,6 +11,8 @@ import '../../backend/server_info_api.dart' show serverInfoProvider;
 import '../../l10n/l10n.dart';
 import '../../session/session_providers.dart' show usableSessionsProvider;
 import '../../text/inline_spans.dart' show InlineSpans;
+import '../home/material_icons.dart' show materialIconByName;
+import '../plugins/slot_plugins.dart' show SlotActionDecl, SlotIds, SlotPlugin, rootMessengerKeyProvider, slotPluginsForProvider, slotPluginsProvider;
 import '../users/user_providers.dart' show userProfileProvider;
 import '../web/tile_link.dart';
 import 'rasq_links_on_sns_profile.dart' show profileAccountTiles, snsKindOfHost;
@@ -59,6 +61,26 @@ Future<void> showAccountPreview(
       navigationContext: ref.context,
     ),
   );
+}
+
+/// アイコン長押しの FOW に出すプラグインのボタン (D-954): いまのアカウントで動く `user.action` のプラグインの宣言。
+final userPluginActionsProvider = Provider<List<({SlotPlugin plugin, SlotActionDecl action})>>((ref) => [
+      for (final p in ref.watch(slotPluginsForProvider(SlotIds.userAction)))
+        for (final a in p.manifest.actions)
+          if (a.isUserAction) (plugin: p, action: a),
+    ]);
+
+/// プラグインのボタンを押した (D-954): FOW を閉じてからプラグインを呼ぶ(プラグインの FOW / コンポーザーが上に出せるように)。
+Future<void> runUserPluginAction(WidgetRef ref, ({SlotPlugin plugin, SlotActionDecl action}) x, UserSummary user, {int column = 0, bool closePreview = true}) async {
+  if (closePreview) ref.read(overlayManagerProvider).close('accountPreview');
+  final message = await ref.read(slotPluginsProvider.notifier).userAction(
+        x.plugin,
+        actionId: x.action.id,
+        user: SnsWire.user(user),
+        account: {'sns': user.account.kind.name, 'instance': user.account.instance, 'handle': user.account.handle},
+        column: column,
+      );
+  if (message != null && message.isNotEmpty) ref.read(rootMessengerKeyProvider).currentState?.showSnackBar(SnackBar(content: Text(message)));
 }
 
 /// 1 枚のカードの中身 (D-789)。サービスの名前を出すかは、ほかのカードのサーバーのアイコンと比べて決める。
@@ -295,7 +317,7 @@ class AccountPreviewBody extends ConsumerWidget {
           RasqSpacing.sm,
           RasqSpacing.md,
         ),
-        child: cards.isEmpty
+        child: _withPlugins(context, ref, cards.isEmpty
             ? (loading
                   ? const Padding(
                       padding: EdgeInsets.all(RasqSpacing.md),
@@ -332,9 +354,32 @@ class AccountPreviewBody extends ConsumerWidget {
                       ),
                   ],
                 ),
-              ),
+              )),
       ),
     );
+  }
+
+  /// カードの下にプラグインのボタン (D-954)。無ければカードだけ。
+  Widget _withPlugins(BuildContext context, WidgetRef ref, Widget cards) {
+    final actions = ref.watch(userPluginActionsProvider);
+    if (actions.isEmpty) return cards;
+    final scheme = Theme.of(context).colorScheme;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      cards,
+      Padding(
+        padding: const EdgeInsets.only(top: RasqSpacing.sm),
+        child: Wrap(key: const ValueKey('accountPreview.plugins'), spacing: RasqSpacing.xs, runSpacing: RasqSpacing.xs, children: [
+          for (final x in actions)
+            ActionChip(
+              key: ValueKey('accountPreview.plugin.${x.plugin.id}.${x.action.id}'),
+              avatar: Icon(materialIconByName(x.action.icon) ?? Icons.extension_outlined, size: 16, color: scheme.primary),
+              label: Text(x.action.label),
+              tooltip: x.plugin.manifest.name,
+              onPressed: () => runUserPluginAction(ref, x, user, closePreview: navigationContext != null),
+            ),
+        ]),
+      ),
+    ]);
   }
 }
 

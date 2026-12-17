@@ -9,6 +9,7 @@ import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
 import '../direct_encode.dart';
 import '../foreground_retry.dart';
+import 'plusedit_audio.dart' show PlusEditAudioMeters;
 import 'plusedit_model.dart';
 import 'plusedit_render.dart';
 
@@ -201,6 +202,8 @@ Future<File> _exportPlusEditFrames({
   final total = project.duration;
   final stamp = DateTime.now().microsecondsSinceEpoch;
   final dir = Directory('${workDir.path}/exedit-$stamp')..createSync(recursive: true);
+  // 音声のオブジェクト (D-947): 合わせる音の標本を先に読む。
+  await PlusEditAudioMeters.prepare(project, workDir);
   final chunks = <String>[];
   // オブジェクトごとの、最後に取れた素材のフレーム(次の塊の頭が取れなかったときに借りる、D-754)。
   final lastShot = <String, Uint8List>{};

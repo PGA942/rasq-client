@@ -98,6 +98,7 @@ import '../features/guest/bundle_qr_share.dart' show BundleQrScreen;
 import '../features/guest/guest_bundle_page_screen.dart';
 import '../features/onboarding/feature_tour_screen.dart';
 import '../features/onboarding/onboarding_personalize_screen.dart';
+import '../features/store/store_featured.dart' show StoreStory, StoreStoryScreen;
 import '../features/store/installed_plugins_screen.dart';
 import '../features/store/plugin_page_screen.dart';
 import '../features/store/review_timeline_screen.dart';
@@ -289,6 +290,8 @@ abstract final class Routes {
   /// RASQ の投稿のスレッド (D-271)。
   static String rasqPost(String id) => '/rasq-post/${Uri.encodeComponent(id)}';
   static String rasqPostReactions(String id) => '${rasqPost(id)}/reactions';
+  /// タブの中の RASQ の投稿のスレッド (D-941、`/home/rasq-post/<id>` など)。
+  static String rasqPostIn(String tabBase, String id) => '$tabBase${rasqPost(id)}';
   static String rasqAccount(String handle) => '/rasq/${Uri.encodeComponent(handle)}';
 
   /// 未ログインのアカウントバンドルの仮のアカウントページ (D-836)。`?id=<台帳の行>`(省くと「この端末のみ」)。
@@ -310,6 +313,9 @@ abstract final class Routes {
   /// RASQ リスト / 公開した RASQ クリップ (D-343/D-344)。id か共有コード。
   static String rasqCollection(String idOrCode) => '/rasq-collections/${Uri.encodeComponent(idOrCode)}';
   static String storePlugin(String id) => '/store/plugin/${Uri.encodeComponent(id)}';
+
+  /// ストアのストーリー (D-945)。
+  static String storeStory(String id) => '/store/story/${Uri.encodeComponent(id)}';
 
   /// インストール済み (D-256): 一覧と 1 件のページ(ストアの掲載とは別。掲載が消えていても開ける)。
   static const storeInstalled = '/store/installed';
@@ -399,6 +405,14 @@ GoRoute get _rasqAccountRoute => GoRoute(
       routes: [GoRoute(path: 'follows', builder: (_, s) => RasqFollowsScreen(handle: s.pathParameters['handle']!, initialFollowers: s.uri.queryParameters['tab'] == 'followers'))],
     );
 
+/// `rasq-post/:id` — RASQ の投稿のスレッド (D-941)。SNS の投稿 (`post/:id`) と同じく各タブの下にも置き、幅の広い画面で
+/// 第3カラムに開いたスレッドが第2カラムへ移るときに使う。タブの外からはアプリ直下の `/rasq-post/:id`。
+GoRoute get _rasqPostRoute => GoRoute(
+      path: 'rasq-post/:id',
+      builder: (_, s) => RasqPostScreen(postId: s.pathParameters['id']!),
+      routes: [GoRoute(path: 'reactions', builder: (_, s) => RasqReactionsScreen(postId: s.pathParameters['id']!))],
+    );
+
 /// `relational/event` — 関連TL のイベントのページ (D-434)。アカウントページ (D-425) と同じく各タブの下にも置き、
 /// 第3カラムに開いたページが第2カラムへ移るときに使う。タブの外からはアプリ直下の `/relational/event`。
 GoRoute get _relationalEventRoute => GoRoute(path: 'relational/event', builder: (_, s) => RelationalEventScreen(event: s.extra! as ConversationEvent));
@@ -483,6 +497,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         _postRoute,
         _userRoute,
         _rasqAccountRoute,
+        _rasqPostRoute,
         _relationalEventRoute,
         _webColumnRoute,
         // 第3カラムのビューワーが第2カラムへ移るとき (D-413)。
@@ -495,18 +510,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         _postRoute,
         _userRoute,
         _rasqAccountRoute,
+        _rasqPostRoute,
         _relationalEventRoute,
         _webColumnRoute,
       ]),
     ]),
-    StatefulShellBranch(routes: [GoRoute(path: Routes.vc, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.vc, child: VcScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, _webColumnRoute])]),
-    StatefulShellBranch(routes: [GoRoute(path: Routes.notifications, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.notifications, child: NotificationsScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _relationalEventRoute, _webColumnRoute, GoRoute(path: 'requests', builder: (_, _) => const FollowRequestsScreen())])]),
+    StatefulShellBranch(routes: [GoRoute(path: Routes.vc, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.vc, child: VcScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _rasqPostRoute, _relationalEventRoute, _webColumnRoute])]),
+    StatefulShellBranch(routes: [GoRoute(path: Routes.notifications, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.notifications, child: NotificationsScreen()), routes: [_postRoute, _userRoute, _rasqAccountRoute, _rasqPostRoute, _relationalEventRoute, _webColumnRoute, GoRoute(path: 'requests', builder: (_, _) => const FollowRequestsScreen())])]),
     StatefulShellBranch(routes: [
       GoRoute(path: Routes.dm, builder: (_, _) => const ScrollToTopScope(tab: RasqNavTab.dm, child: DmScreen()), routes: [
         GoRoute(path: 'room/:peerId', builder: (_, s) => DmRoomScreen(peerId: s.pathParameters['peerId']!, room: s.extra is DmRoom ? s.extra as DmRoom : null, branch: s.uri.queryParameters['branch'], all: s.uri.queryParameters['view'] == 'all')),
         _postRoute,
         _userRoute,
         _rasqAccountRoute,
+        _rasqPostRoute,
         _relationalEventRoute,
         _webColumnRoute,
       ]),
@@ -738,6 +755,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: Routes.catalog, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const CatalogScreen()),
           // プラグインストア (M4 / D-120)。
           GoRoute(path: Routes.store, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const StoreHomeScreen()),
+          GoRoute(path: '/store/story/:id', parentNavigatorKey: appNavigatorKey, builder: (_, s) => StoreStoryScreen(id: s.pathParameters['id']!, story: s.extra is StoreStory ? s.extra as StoreStory : null)),
           GoRoute(path: Routes.storeInstalled, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const InstalledPluginsScreen()),
           GoRoute(path: Routes.storeManage, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const StoreManageScreen()),
           GoRoute(path: Routes.storeUpdateSettings, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const PluginUpdateSettingsScreen()),

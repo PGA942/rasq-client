@@ -10,6 +10,7 @@ import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../../app/providers.dart';
+import '../../app/navigation.dart';
 import '../../app/router.dart';
 import '../../backend/link_match_api.dart' show LinkMatchAccount;
 import '../../backend/onboarding_discover_api.dart';
@@ -563,7 +564,7 @@ class _PostCard extends ConsumerWidget {
         onTap: () {
           final loggedIn = ref.read(sessionsProvider).value?.isLoggedIn ?? false;
           if (loggedIn) {
-            context.push(Routes.rasqPost(post.id));
+            context.pushRasqPost(post.id);
           } else if (author != null) {
             context.push(Routes.snsDiscoverAccount(author.handle));
           }

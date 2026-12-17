@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 
 import '../../app/providers.dart';
-import '../../app/router.dart';
+import '../../app/navigation.dart';
 import '../../backend/orgate_client.dart';
 import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
@@ -15,6 +14,7 @@ import '../child_safe/child_safe_providers.dart' show childGateProvider;
 import '../compose/compose_target.dart';
 import '../compose/composer_sheet.dart';
 import '../../l10n/l10n.dart';
+import '../home/post_row.dart' show PostExtraBarMode;
 import '../post/thread_section.dart';
 import '../post/thread_section_bar.dart';
 import '../settings/settings_dsl.dart';
@@ -121,7 +121,14 @@ class _RasqPostScreenState extends ConsumerState<RasqPostScreen> {
     void reply() => setState(() => _composerDismissed = false);
 
     return Scaffold(
-      appBar: RasqPageHeader(title: l10n.profilePostTitle, onBack: widget.onClose),
+      appBar: RasqPageHeader(
+        title: l10n.profilePostTitle,
+        onBack: widget.onClose,
+        // 右上のアクションバー (D-941): SNS のスレッドのページと同じく、ヘッダーの … の左に(開いた投稿のタイルには出さない)。
+        actions: [
+          if (thread.value?.post case final p?) RasqPostTileView(key: ValueKey('rasqThread.headerExtraBar.${p.id}'), post: p, onChanged: _refresh, extraBar: PostExtraBarMode.only),
+        ],
+      ),
       body: thread.when(
         loading: () => const RasqLoading(),
         error: (e, _) => Padding(
@@ -138,10 +145,10 @@ class _RasqPostScreenState extends ConsumerState<RasqPostScreen> {
           ];
           // 常駐コンポーザーのぶん、下を空ける。
           return ListView(padding: const EdgeInsets.only(bottom: 160), children: [
-            if (t.parent != null) RasqPostTileView(post: t.parent!, onChanged: _refresh, onOpen: () => context.push(Routes.rasqPost(t.parent!.id))),
+            if (t.parent != null) RasqPostTileView(post: t.parent!, onChanged: _refresh, onOpen: () => context.pushRasqPost(t.parent!.id)),
             if (t.parent == null && t.post.isReply && !t.parentHidden)
               Padding(padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, 0), child: Text(l10n.profilePostParentDeleted, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant))),
-            RasqPostTileView(post: t.post, focused: true, onChanged: _refresh, onReply: reply),
+            RasqPostTileView(post: t.post, focused: true, onChanged: _refresh, onReply: reply, extraBar: PostExtraBarMode.hidden),
             // 帯: 短押し = 並び順(返信のとき)、長押し = 欄の切り替え、右 = 「リアクションを表示」のページへ (D-294)。
             ThreadSectionBar(
               label: mode == RasqSectionMode.replies ? l10n.profilePostRepliesCount(t.replies.length) : mode.label,
@@ -150,14 +157,14 @@ class _RasqPostScreenState extends ConsumerState<RasqPostScreen> {
               onModeTap: (r) => _switchMode(r, mode),
               trailing: TextButton(
                 key: const ValueKey('rasqThread.showReactions'),
-                onPressed: () => context.push(Routes.rasqPostReactions(t.post.id)),
+                onPressed: () => context.pushRasqPostReactions(t.post.id),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [Text(l10n.profilePostMenuReactions), const Icon(Icons.chevron_right, size: 18)]),
               ),
             ),
             if (mode == RasqSectionMode.replies) ...[
               if (t.replies.isEmpty) Padding(padding: const EdgeInsets.all(RasqSpacing.page), child: Text(l10n.profilePostNoRepliesYet, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant))),
               for (final r in sorted) ...[
-                RasqPostTileView(key: ValueKey('rasqThread.reply.${r.id}'), post: r, onChanged: _refresh, onOpen: () => context.push(Routes.rasqPost(r.id))),
+                RasqPostTileView(key: ValueKey('rasqThread.reply.${r.id}'), post: r, onChanged: _refresh, onOpen: () => context.pushRasqPost(r.id)),
                 const Divider(),
               ],
             ] else

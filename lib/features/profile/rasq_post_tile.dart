@@ -49,7 +49,11 @@ import '../store/sticker_packs.dart';
 /// キュー = ストアでインストール(購入)した署名済みアセットパックの絵でのリアクション。付いているキューは、絵 + 件数のチップで出る
 /// (絵はサーバーが配るので、そのパックを入れていなくても見える。チップを押すと、同じ絵を自分も付ける / 外す)。
 class RasqPostTileView extends ConsumerWidget {
-  const RasqPostTileView({super.key, required this.post, required this.onChanged, this.onOpen, this.focused = false, this.onReply, this.pinned = false, this.onTogglePin, this.onDelete});
+  const RasqPostTileView({super.key, required this.post, required this.onChanged, this.onOpen, this.focused = false, this.onReply, this.pinned = false, this.onTogglePin, this.onDelete, this.extraBar = PostExtraBarMode.header});
+
+  /// 右上のアクションバー (D-941、SNS の増設アクションバー D-906 と同じ): タイルのヘッダー(… の左)/ 出さない / バーだけ
+  /// (スレッドのページのヘッダーの … の左)。
+  final PostExtraBarMode extraBar;
 
   /// … の「削除」を呼び出し側で受ける(確かめも呼び出し側。Swing は Swing ごと消す、D-446)。null なら投稿を消す。
   final Future<void> Function()? onDelete;
@@ -129,7 +133,7 @@ class RasqPostTileView extends ConsumerWidget {
     final link = _permalink(ref);
     switch (pick) {
       case 'reactions':
-        await context.push(Routes.rasqPostReactions(post.id));
+        context.pushRasqPostReactions(post.id);
       case 'copy':
         if (link == null) return;
         await Clipboard.setData(ClipboardData(text: link.toString()));
@@ -320,7 +324,7 @@ class RasqPostTileView extends ConsumerWidget {
       createdAt: p.createdAt,
       content: Text(q.cw.isNotEmpty ? q.cw : q.body, style: RasqTypography.bodySmall, maxLines: 6, overflow: TextOverflow.ellipsis),
       media: q.cw.isEmpty && p.media.isNotEmpty ? RasqMediaGrid(maxHeight: RasqSizes.inlineMediaMaxHeight, items: p.media) : null,
-      onTap: () => context.push(Routes.rasqPost(q.id)),
+      onTap: () => context.pushRasqPost(q.id),
     );
   }
 
@@ -355,6 +359,20 @@ class RasqPostTileView extends ConsumerWidget {
       prefs: ref.watch(actionButtonPrefsProvider),
     );
     final entries = merged.config.apply(merged.actions);
+    // 右上のアクションバー (D-941): 並べたボタンだけ(既定は空)。自動のバンドルは作らない(SNS の増設のバーと同じ)。
+    final extraEntries = extraBar == PostExtraBarMode.hidden
+        ? const <ActionBarEntry>[]
+        : () {
+            final c = ref.watch(actionBarConfigProvider(rasqExtraConfigKey));
+            final m = mergePluginActions(
+              config: c,
+              snsActions: rasqPostBuiltinActions,
+              plugins: ref.watch(pluginActionsForProvider(rasqExtraConfigKey)),
+              settings: ref.watch(slotActionSettingsProvider(slotSettingsKeyFor(rasqExtraConfigKey, ''))),
+              prefs: ref.watch(actionButtonPrefsProvider),
+            );
+            return c.applyPlacedOnly(m.actions);
+          }();
     // いいねのみ (D-321): ❤ はチップに出さず、数をいいねのボタンに(絵のキューが残っていれば、それはチップのまま)。
     final chips = [for (final q in post.queues) if (!(post.likeOnly && q.like)) q];
     final likes = post.queues.where((q) => q.like).fold(0, (n, q) => n + q.count);
@@ -408,6 +426,23 @@ class RasqPostTileView extends ConsumerWidget {
               onAnchorLongPress: raiRedirectLongPress(context, ref, a.id)),
         };
 
+    RasqActionBarItem entryItem(ActionBarEntry e) => switch (e) {
+          SingleActionEntry() => item(e.action),
+          ActionListEntry() => RasqActionBarItem(
+              id: 'list:${e.list.id}',
+              label: e.list.name,
+              icon: bundleIconOf(e.list, e.members),
+              iconUrl: bundleIconUrlOf(e.list),
+              showCount: false,
+              onAnchorTap: (anchor) => showActionBundleMenuFow(ref, anchor: anchor, entry: e, column: fowColumnOf(context), onPick: (a) => perform(a, anchor)),
+              onAnchorLongPress: (anchor) => showActionBundleMenuFow(ref, anchor: anchor, entry: e, column: fowColumnOf(context), holding: true, onPick: (a) => perform(a, anchor)),
+            ),
+        };
+    final extraBarWidget = extraEntries.isEmpty
+        ? null
+        : RasqActionBar(key: ValueKey('rasqPost.${post.id}.extraBar'), layout: RasqActionBarLayout.compact, items: [for (final e in extraEntries) entryItem(e)]);
+    if (extraBar == PostExtraBarMode.only) return extraBarWidget ?? const SizedBox.shrink();
+
     // SNS の投稿と同じタイル(L2 の RasqPostTile)に載せる: ヘッダー / … / 本文 / メディア / リアクションのチップ / アクションバー。
     return KeyedSubtree(
       key: ValueKey('rasqPost.${post.id}'),
@@ -423,6 +458,8 @@ class RasqPostTileView extends ConsumerWidget {
         onAuthorLongPress: author == null ? null : (anchor) => unawaited(showAccountPreview(ref, summary(author), anchor: anchor, account: null, column: fowColumnOf(context))),
         // … = ほかの SNS の投稿と同じドロップダウン(削除はこの中)。
         onMore: (anchor) => _more(context, ref, anchor, isMine, tethered: true),
+        // 右上のアクションバー (D-941): … の左。
+        headerAction: extraBarWidget,
         content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // 注釈 (CW) つきは、注釈だけ見せて、中身は押すまで畳む(SNS の投稿と同じ)。
           if (post.cw.isNotEmpty) _CwFold(cw: post.cw, child: _body(context, ref))
@@ -456,21 +493,7 @@ class RasqPostTileView extends ConsumerWidget {
         actionBar: Builder(
           builder: (bar) => RasqActionBar(
             // 並び / バンドル / プラグインのボタンは、SNS の投稿バーと同じ仕組み (D-279。構成は `rasq:post`)。
-            items: [
-              for (final e in entries)
-                switch (e) {
-                  SingleActionEntry() => item(e.action),
-                  ActionListEntry() => RasqActionBarItem(
-                      id: 'list:${e.list.id}',
-                      label: e.list.name,
-                      icon: bundleIconOf(e.list, e.members),
-                      iconUrl: bundleIconUrlOf(e.list),
-                      showCount: false,
-                      onAnchorTap: (anchor) => showActionBundleMenuFow(ref, anchor: anchor, entry: e, column: fowColumnOf(context), onPick: (a) => perform(a, anchor)),
-                      onAnchorLongPress: (anchor) => showActionBundleMenuFow(ref, anchor: anchor, entry: e, column: fowColumnOf(context), holding: true, onPick: (a) => perform(a, anchor)),
-                    ),
-                },
-            ],
+            items: [for (final e in entries) entryItem(e)],
             trailing: [
               RasqActionButton.icon(
                 key: ValueKey('rasqPost.${post.id}.share'),

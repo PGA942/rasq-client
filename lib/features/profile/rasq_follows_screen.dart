@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_models/rasq_models.dart';
 
-import '../../app/navigation.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
+import 'rasq_account_row.dart';
 
 /// RASQ アカウントのフォロー中 / フォロワー (D-929、Central S-159)。SNS の [FollowsScreen] と同じ 2 つのタブ。
 /// 行を押すとその人の RASQ アカウントのページ。
@@ -105,13 +105,11 @@ class _RasqFollowListState extends ConsumerState<RasqFollowList> with AutomaticK
         itemBuilder: (context, i) {
           if (i == _items.length) return const Padding(padding: EdgeInsets.all(RasqSpacing.md), child: RasqLoading());
           final e = _items[i];
-          return RasqListTile(
-            key: ValueKey('rasqFollows.row.${e.handle}'),
-            leading: RasqAvatar(imageUrl: e.avatarUrl, size: RasqSizes.avatarMd, fallbackLabel: e.displayName.isEmpty ? e.handle : e.displayName),
-            title: e.displayName.isEmpty ? '@${e.handle}' : e.displayName,
-            subtitle: '@${e.handle}',
-            onTap: () => context.pushRasqAccount(e.handle),
-          );
+          // SNS のフォロー中 / フォロワーの行と同じ並び (D-941)。
+          return Column(mainAxisSize: MainAxisSize.min, children: [
+            RasqAccountRow(key: ValueKey('rasqFollows.row.${e.handle}'), id: e.id, handle: e.handle, displayName: e.displayName, avatarUrl: e.avatarUrl),
+            const Divider(),
+          ]);
         },
       ),
     );

@@ -7,6 +7,8 @@ import '../features/post/post_detail_screen.dart';
 import '../features/post/reactions_screen.dart';
 import '../features/profile/rasq_account_page_screen.dart';
 import '../features/profile/rasq_follows_screen.dart';
+import '../features/profile/rasq_post_screen.dart';
+import '../features/profile/rasq_reactions_screen.dart';
 import '../features/relational/relational_engine.dart';
 import '../features/relational/relational_event_screen.dart';
 import '../features/trend/trend_screen.dart';
@@ -49,7 +51,7 @@ extension RasqNavigation on BuildContext {
   void pushPost(Post post) {
     // RASQ の投稿 (D-276) は、RASQ のスレッド画面へ。
     if (isRasqPost(post)) {
-      push(Routes.rasqPost(post.id));
+      pushRasqPost(post.id);
       return;
     }
     // 全画面のメディアなどの上から (D-705): 幅の広い画面では閉じてタブへ戻り、第3カラムに開く。
@@ -64,7 +66,7 @@ extension RasqNavigation on BuildContext {
   void pushReactions(Post post) {
     // RASQ の投稿 (D-294) は、RASQ の「リアクションを表示」へ。
     if (isRasqPost(post)) {
-      push(Routes.rasqPostReactions(post.id));
+      pushRasqPostReactions(post.id);
       return;
     }
     // 第3カラム内 (D-061): matchedLocation は第2カラムのルートを指すため、
@@ -109,6 +111,27 @@ extension RasqNavigation on BuildContext {
     var loc = inTab ? Routes.rasqAccountIn(_tabBase, handle) : Routes.rasqAccount(handle);
     if (fromSns != null) loc = '$loc?from=${Uri.encodeQueryComponent(fromSns)}';
     if (inTab && openPageInPanes(this, id: 'rasq:${handle.toLowerCase()}', title: '@$handle', location: loc, builder: (_) => RasqAccountPageScreen(key: ValueKey('rasqPage.$handle'), handle: handle, fromSns: fromSns))) return;
+    push(loc);
+  }
+
+  /// RASQ の投稿のスレッド (D-941): SNS の投稿の詳細 ([pushPost]) と同じく、幅の広い画面(≥840dp)では**第3カラム**に開く
+  /// (第3カラムのページから開けば、居たページは第2カラムへ移る、D-057)。全画面のメディアなどの上からは閉じてタブへ戻る (D-705)。
+  /// 狭い画面とタブの外は、これまでどおり全画面のルート。
+  void pushRasqPost(String id) {
+    if (id.isEmpty) return;
+    if (!_inTab && openOverFullScreen(this, (c, base) => openRasqPostInThirdColumn(c, id, base: base))) return;
+    final inTab = _inTab;
+    final loc = inTab ? Routes.rasqPostIn(_tabBase, id) : Routes.rasqPost(id);
+    if (inTab && openPageInPanes(this, id: 'rasqPost:$id', title: appL10n.appNavPostTitle, location: loc, builder: (_) => RasqPostScreen(key: ValueKey('rasqPost.$id'), postId: id))) return;
+    push(loc);
+  }
+
+  /// RASQ の投稿の「リアクションを表示」(D-941): スレッドと同じく、幅の広い画面では第3カラムに。
+  void pushRasqPostReactions(String id) {
+    final pane = PaneScope.maybeOf(this)?.entry;
+    final inTab = _inTab;
+    final loc = inTab ? '${Routes.rasqPostIn(_tabBase, id)}/reactions' : Routes.rasqPostReactions(id);
+    if ((pane != null || inTab) && openPageInPanes(this, id: 'rasqReactions:$id', title: appL10n.appNavReactionsTitle, location: loc, builder: (_) => RasqReactionsScreen(postId: id))) return;
     push(loc);
   }
 
@@ -261,6 +284,10 @@ String tabBaseOf(String loc) => loc.startsWith(Routes.dm)
 /// 投稿を第3カラムに(pushPost と同じ id / 見出し)。
 void openPostInThirdColumn(ProviderContainer container, Post post, {String base = Routes.home}) => openPageInThirdColumn(container,
     id: 'post:${post.key}', title: appL10n.appNavPostTitle, location: '$base/post/${Uri.encodeComponent(post.id)}', extra: post, builder: (_) => PostDetailScreen(postId: post.id, initial: post));
+
+/// RASQ の投稿のスレッドを第3カラムに(pushRasqPost と同じ id / 見出し、D-941)。
+void openRasqPostInThirdColumn(ProviderContainer container, String id, {String base = Routes.home}) => openPageInThirdColumn(container,
+    id: 'rasqPost:$id', title: appL10n.appNavPostTitle, location: Routes.rasqPostIn(base, id), builder: (_) => RasqPostScreen(key: ValueKey('rasqPost.$id'), postId: id));
 
 /// ユーザーのページを第3カラムに(pushUser と同じ id / 見出し)。
 void openUserInThirdColumn(ProviderContainer container, UserSummary user, {String? account, String base = Routes.home}) => openPageInThirdColumn(container,

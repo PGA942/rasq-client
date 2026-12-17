@@ -130,5 +130,6 @@
   "plusEditRemove": "삭제",
   "plusEditSpeedAnimatedNoAudio": "속도를 변화시키는 동안 이 오브젝트의 소리는 내보내지 않습니다",
   "plusEditTypedRange": "직접 입력하면 ±{limit}까지",
-  "@plusEditTypedRange": {"placeholders": {"limit": {"type": "String"}}}
+  "@plusEditTypedRange": {"placeholders": {"limit": {"type": "String"}}},
+  "plusEditAudioObject": "오디오 오브젝트"
 }

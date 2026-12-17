@@ -4759,10 +4759,10 @@ abstract class AppLocalizations {
   /// **'RASQ の上限を超えています'**
   String get composeRasqOverLimit;
 
-  /// RASQ の返信で添付のボタンを押せないときのツールチップ
+  /// RASQ の返信で投票のボタンを押せないときのツールチップ(添付は D-941 から付けられる)
   ///
   /// In ja, this message translates to:
-  /// **'RASQ の返信は文字だけです'**
+  /// **'RASQ の返信には投票を付けられません'**
   String get composeRasqTextOnlyTip;
 
   /// No description provided for @composePickImageFailed.
@@ -4810,7 +4810,7 @@ abstract class AppLocalizations {
   /// No description provided for @composeRasqReplyTextOnly.
   ///
   /// In ja, this message translates to:
-  /// **'RASQ の返信は、文字だけです(添付 / 投票は付けられません)'**
+  /// **'RASQ の返信には投票を付けられません(Swing のスレッドへの返信だけ)'**
   String get composeRasqReplyTextOnly;
 
   /// No description provided for @composeRasqReplyMaxChars.
@@ -5166,6 +5166,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{count} 件送りました'**
   String composeDraftFolderSent(int count);
+
+  /// Shown when swiping a draft row to the right (opens the share picker)
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get composeDraftsSwipeShare;
 
   /// コンポーザーの上にメディアをドラッグしている間に出す案内。{count} = あと何件付けられるか。
   ///
@@ -10577,6 +10583,12 @@ abstract class AppLocalizations {
   /// **'RASQ アカウントはそのまま入ります。リストはその人の RASQ の投稿を取り込みます。入れた人には通知が届き、その人の設定によっては入れられません。'**
   String get listsPickerRasqDirectNotice;
 
+  /// SNS のリストのページの見出しの種類の札。{sns} = SNS の名前(Mastodon など)。RASQ リストの「RASQ リスト」と並べる
+  ///
+  /// In ja, this message translates to:
+  /// **'{sns} リスト'**
+  String listsKindSnsList(String sns);
+
   /// ログインの画面の左上の戻るボタンのツールチップ
   ///
   /// In ja, this message translates to:
@@ -11692,6 +11704,168 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'パスワードのかかった PDF は表示できません'**
   String get mediaPdfPassword;
+
+  /// Audio visualizer: rounded line ends
+  ///
+  /// In ja, this message translates to:
+  /// **'丸'**
+  String get mediaVizCapRound;
+
+  /// Audio visualizer: square line ends
+  ///
+  /// In ja, this message translates to:
+  /// **'角'**
+  String get mediaVizCapSquare;
+
+  /// Audio visualizer: flat (butt) line ends
+  ///
+  /// In ja, this message translates to:
+  /// **'切りっぱなし'**
+  String get mediaVizCapButt;
+
+  /// Audio visualizer: line / bar width slider
+  ///
+  /// In ja, this message translates to:
+  /// **'線の幅'**
+  String get mediaVizLineWidth;
+
+  /// Audio visualizer: line end style heading
+  ///
+  /// In ja, this message translates to:
+  /// **'線の端'**
+  String get mediaVizLineCap;
+
+  /// Audio visualizer: font heading
+  ///
+  /// In ja, this message translates to:
+  /// **'書体'**
+  String get mediaVizFont;
+
+  /// Font choice: standard
+  ///
+  /// In ja, this message translates to:
+  /// **'標準'**
+  String get mediaVizFontStandard;
+
+  /// Font choice: serif (Mincho)
+  ///
+  /// In ja, this message translates to:
+  /// **'明朝'**
+  String get mediaVizFontSerif;
+
+  /// Font choice: rounded gothic
+  ///
+  /// In ja, this message translates to:
+  /// **'丸ゴシック'**
+  String get mediaVizFontRounded;
+
+  /// Font choice: monospace
+  ///
+  /// In ja, this message translates to:
+  /// **'等幅'**
+  String get mediaVizFontMono;
+
+  /// Font choice: from a font file
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルから'**
+  String get mediaVizFontFile;
+
+  /// Pick a font file (.ttf / .otf)
+  ///
+  /// In ja, this message translates to:
+  /// **'書体のファイルを選ぶ(.ttf / .otf)'**
+  String get mediaVizPickFont;
+
+  /// Note under font choices
+  ///
+  /// In ja, this message translates to:
+  /// **'書体は端末にあるもの(無ければ近い書体)で描きます'**
+  String get mediaVizFontHint;
+
+  /// Audio visualizer: background image heading
+  ///
+  /// In ja, this message translates to:
+  /// **'背景の画像'**
+  String get mediaVizBackgroundImage;
+
+  /// Pick a background image
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を選ぶ'**
+  String get mediaVizPickBackgroundImage;
+
+  /// Hint for background image (video wins)
+  ///
+  /// In ja, this message translates to:
+  /// **'背景の動画があるときは動画が先です'**
+  String get mediaVizBackgroundImageHint;
+
+  /// Remove the background image
+  ///
+  /// In ja, this message translates to:
+  /// **'画像を外す'**
+  String get mediaVizRemoveBackgroundImage;
+
+  /// Audio visualizer: background effect heading
+  ///
+  /// In ja, this message translates to:
+  /// **'背景の効果'**
+  String get mediaVizEffect;
+
+  /// Background effect: none
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get mediaVizEffectNone;
+
+  /// Background effect: shake
+  ///
+  /// In ja, this message translates to:
+  /// **'揺らす'**
+  String get mediaVizEffectShake;
+
+  /// Background effect: 3-colour (RGB) glitch
+  ///
+  /// In ja, this message translates to:
+  /// **'3 色グリッチ'**
+  String get mediaVizEffectGlitch;
+
+  /// Background effect: block noise
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックノイズ'**
+  String get mediaVizEffectBlocks;
+
+  /// Block noise: 3 colours
+  ///
+  /// In ja, this message translates to:
+  /// **'3 色'**
+  String get mediaVizBlocksColor;
+
+  /// Block noise: monochrome
+  ///
+  /// In ja, this message translates to:
+  /// **'モノクロ'**
+  String get mediaVizBlocksMono;
+
+  /// Background effect strength slider
+  ///
+  /// In ja, this message translates to:
+  /// **'効果の強さ'**
+  String get mediaVizEffectStrength;
+
+  /// Explains that effects follow loudness
+  ///
+  /// In ja, this message translates to:
+  /// **'音の振れ幅に合わせて強くなります(ブロックノイズは大きい音ほど大きなブロック)'**
+  String get mediaVizEffectHint;
+
+  /// Open the colour picker for a custom colour
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの色'**
+  String get mediaVizCustomColor;
 
   /// ノードのジャンル(パレットの絞り込み・タイルの副題)。
   ///
@@ -19292,6 +19466,30 @@ abstract class AppLocalizations {
   /// **'プラグインで作る'**
   String get pluginsMediaStickerGenerate;
 
+  /// 全画面メディア編集のシークバーの左端の再生ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'再生'**
+  String get pluginsMediaPlay;
+
+  /// 全画面メディア編集のシークバーの左端の一時停止ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'一時停止'**
+  String get pluginsMediaPause;
+
+  /// 全画面メディア編集のシークバーの右端のミュートボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ミュート'**
+  String get pluginsMediaMute;
+
+  /// 全画面メディア編集のシークバーの右端のミュート解除ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ミュートを解除'**
+  String get pluginsMediaUnmute;
+
   /// SVG の落書きの画面の既定の見出し
   ///
   /// In ja, this message translates to:
@@ -20143,6 +20341,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'手で打つと ±{limit} まで'**
   String plusEditTypedRange(String limit);
+
+  /// PlusEdit: add an audio-reactive object (waveform / icon / seek bar)
+  ///
+  /// In ja, this message translates to:
+  /// **'音声オブジェクト'**
+  String get plusEditAudioObject;
 
   /// 投票の選択肢の横の「+」のツールチップ
   ///
@@ -36593,6 +36797,90 @@ abstract class AppLocalizations {
   /// **'http:// か https:// で始まる URL を入れてください'**
   String get storeSourceInvalid;
 
+  /// Store home: stories section heading (developer interviews, articles, rewards)
+  ///
+  /// In ja, this message translates to:
+  /// **'ストーリー'**
+  String get storeHomeStories;
+
+  /// Store story kind: developer interview
+  ///
+  /// In ja, this message translates to:
+  /// **'開発者インタビュー'**
+  String get storeStoryKindInterview;
+
+  /// Store story kind: article
+  ///
+  /// In ja, this message translates to:
+  /// **'記事'**
+  String get storeStoryKindArticle;
+
+  /// Store story kind: point reward
+  ///
+  /// In ja, this message translates to:
+  /// **'ポイントリワード'**
+  String get storeStoryKindReward;
+
+  /// Story page: plugins mentioned in the story
+  ///
+  /// In ja, this message translates to:
+  /// **'この記事のプラグイン'**
+  String get storeStoryPlugins;
+
+  /// Story page: reward button while receiving is not available yet. {points} is the number of points.
+  ///
+  /// In ja, this message translates to:
+  /// **'{points} ポイントを受け取る(準備中)'**
+  String storeStoryRewardSoon(int points);
+
+  /// Badge on the developer-mode sample story
+  ///
+  /// In ja, this message translates to:
+  /// **'見本(開発者モード)'**
+  String get storeStorySample;
+
+  /// Developer-mode sample story title
+  ///
+  /// In ja, this message translates to:
+  /// **'開発者に聞く: プラグインができるまで'**
+  String get storeStorySampleTitle;
+
+  /// Developer-mode sample story summary
+  ///
+  /// In ja, this message translates to:
+  /// **'作ったきっかけと、これからのこと'**
+  String get storeStorySampleSummary;
+
+  /// Developer-mode sample story body
+  ///
+  /// In ja, this message translates to:
+  /// **'ここに取材の記事が入ります。運営が置いたストーリーは、サーバーにつなぐとここに並びます。'**
+  String get storeStorySampleBody;
+
+  /// Store settings: plugin tile style
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグインタイルの表示'**
+  String get storeManageTileStyleTitle;
+
+  /// Plugin tile style: outline only
+  ///
+  /// In ja, this message translates to:
+  /// **'外枠のみ'**
+  String get storeTileStyleOutline;
+
+  /// Plugin tile style: monochrome
+  ///
+  /// In ja, this message translates to:
+  /// **'モノクロ'**
+  String get storeTileStyleMono;
+
+  /// Plugin tile style: colour
+  ///
+  /// In ja, this message translates to:
+  /// **'カラー'**
+  String get storeTileStyleColor;
+
   /// No description provided for @storeCatalogMisskeyName.
   ///
   /// In ja, this message translates to:
@@ -39957,6 +40245,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{host} で全部を見る'**
   String usersFollowsRemoteOpen(String host);
+
+  /// User page: followed by one person you follow. {a} is a display name.
+  ///
+  /// In ja, this message translates to:
+  /// **'{a}さんにフォローされています'**
+  String usersKnownFollowersOne(String a);
+
+  /// User page: followed by two people you follow.
+  ///
+  /// In ja, this message translates to:
+  /// **'{a}さんと{b}さんにフォローされています'**
+  String usersKnownFollowersTwo(String a, String b);
+
+  /// User page: followed by two named people and at least {n} more you follow.
+  ///
+  /// In ja, this message translates to:
+  /// **'{a}さんと{b}さん、他{n}人以上にフォローされています'**
+  String usersKnownFollowersMany(String a, String b, int n);
 
   /// VC ホームの節の見出し / 検索の節のチップ(招待されているルーム)
   ///

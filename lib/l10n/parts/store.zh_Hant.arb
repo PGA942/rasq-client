@@ -365,5 +365,19 @@
   "storeSourceUseOfficial": "恢復官方商店",
   "storeSourceCancel": "取消",
   "storeSourceSave": "確定",
-  "storeSourceInvalid": "請輸入以 http:// 或 https:// 開頭的 URL"
+  "storeSourceInvalid": "請輸入以 http:// 或 https:// 開頭的 URL",
+  "storeHomeStories": "故事",
+  "storeStoryKindInterview": "開發者訪談",
+  "storeStoryKindArticle": "文章",
+  "storeStoryKindReward": "點數獎勵",
+  "storeStoryPlugins": "本文中的外掛",
+  "storeStoryRewardSoon": "領取 {points} 點(準備中)",
+  "storeStorySample": "範例(開發者模式)",
+  "storeStorySampleTitle": "開發者訪談:外掛是如何誕生的",
+  "storeStorySampleSummary": "開發契機與未來計畫",
+  "storeStorySampleBody": "這裡是訪談文章。連線到伺服器後,營運發布的故事會顯示在這裡。",
+  "storeManageTileStyleTitle": "外掛卡片樣式",
+  "storeTileStyleOutline": "僅外框",
+  "storeTileStyleMono": "黑白",
+  "storeTileStyleColor": "彩色"
 }

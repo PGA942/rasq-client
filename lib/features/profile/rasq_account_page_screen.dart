@@ -27,6 +27,7 @@ import '../post/share_out.dart' show showExternalProfileShare;
 import '../servers/server_info_tile.dart' show showServerInfoFow;
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../trend/tendency_profile.dart';
+import '../users/known_followers.dart' show KnownFollowersView, rasqKnownFollowersProvider;
 import '../users/user_menu_actions.dart';
 import '../users/user_tab_view.dart';
 import '../../shell/headers.dart';
@@ -408,6 +409,8 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
                       ),
                     _Header(
                       profile: d.profile,
+                      // 「〇〇さんと〇〇さん、他 N 人以上にフォローされています」(D-950)。自分のページとログインしていないときは出さない。
+                      knownFollowers: isMine || me == null ? null : KnownFollowersView(known: ref.watch(rasqKnownFollowersProvider(d.profile.handle)).value, onTap: () => context.pushRasqFollows(d.profile.handle, followers: true)),
                       // フォロー (D-896): ほかの人の RASQ アカウントを、RASQ アカウントでログインして見ているとき。
                       // 自分のページでは同じ位置に「編集」(D-902、前はヘッダー)。
                       action: isMine
@@ -614,8 +617,11 @@ class _RasqFollowButtonState extends ConsumerState<_RasqFollowButton> {
 }
 
 class _Header extends ConsumerWidget {
-  const _Header({required this.profile, this.action});
+  const _Header({required this.profile, this.action, this.knownFollowers});
   final RasqPublicProfile profile;
+
+  /// フォロー中 / フォロワーの下の行 (D-950)。
+  final Widget? knownFollowers;
 
   /// 名前の右(フォローのボタン、D-896)。
   final Widget? action;
@@ -719,6 +725,7 @@ class _Header extends ConsumerWidget {
                 if (p.followerCount case final n?) _Count(key: const ValueKey('rasqPage.count.followers'), n: n, label: context.designL10n.designFollowers, onTap: () => context.pushRasqFollows(p.handle, followers: true)),
               ]),
             ),
+          if (knownFollowers case final k?) Padding(padding: const EdgeInsets.only(top: RasqSpacing.sm), child: k),
         ]),
       ),
       // ── SNS アカウントのタイル(横に流れる)──
@@ -924,7 +931,7 @@ class _RasqPostsTab extends ConsumerWidget {
     ];
     void open(RasqPageEntry e) {
       if (e.rasq != null) {
-        context.push(Routes.rasqPost(e.rasq!.id));
+        context.pushRasqPost(e.rasq!.id);
         return;
       }
       final mine = sessionServing(sessions, e.sns!.kind, e.sns!.instance, preferKey: e.sns!.accountKey);

@@ -106,6 +106,25 @@ class StoreManageScreen extends ConsumerWidget {
           value: showInstalled,
           onChanged: (v) => ref.read(settingsAreaProvider(storeHomeArea).notifier).set('showInstalled', v),
         ),
+        // タイルの表示 (D-946): 外枠のみ / モノクロ / カラー。
+        Padding(
+          padding: const EdgeInsets.fromLTRB(RasqSpacing.page, RasqSpacing.sm, RasqSpacing.page, RasqSpacing.sm),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(context.l10n.storeManageTileStyleTitle, style: RasqTypography.body),
+            const SizedBox(height: RasqSpacing.xs),
+            SegmentedButton<StoreTileStyle>(
+              key: const ValueKey('store.manage.tileStyle'),
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: StoreTileStyle.outline, label: Text(context.l10n.storeTileStyleOutline, key: const ValueKey('store.manage.tileStyle.outline'))),
+                ButtonSegment(value: StoreTileStyle.mono, label: Text(context.l10n.storeTileStyleMono, key: const ValueKey('store.manage.tileStyle.mono'))),
+                ButtonSegment(value: StoreTileStyle.color, label: Text(context.l10n.storeTileStyleColor, key: const ValueKey('store.manage.tileStyle.color'))),
+              ],
+              selected: {ref.watch(storeTileStyleProvider)},
+              onSelectionChanged: (v) => ref.read(settingsAreaProvider(storeHomeArea).notifier).set('tileStyle', v.single.wire),
+            ),
+          ]),
+        ),
         if (bookmarks.isNotEmpty) StoreTileRow(key: const ValueKey('store.manage.bookmarks'), title: context.l10n.storeBookmarksTitle, cards: bookmarks, installed: {for (final p in installed) p.id: p.version}),
       ]),
     );

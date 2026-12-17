@@ -60,6 +60,13 @@ void main() {
     expect(find.byKey(ValueKey('dm.threads.row.${a.key}')), findsOneWidget);
     expect(find.byKey(ValueKey('dm.threads.row.${b.key}')), findsOneWidget);
     expect(find.textContaining('わたしが始めた話'), findsOneWidget, reason: '自分が始めた流れも並ぶ');
+    // 角丸の › の枠の中に、その流れの 1〜3 通 (D-958)。大元が中にあれば見出しは繰り返さない。
+    final rowA = find.byKey(ValueKey('dm.threads.row.${a.key}'));
+    for (final p in [dm[4], dm[3], dm[2]]) {
+      expect(find.descendant(of: rowA, matching: find.byKey(ValueKey('dm.threads.msg.${p.key}'))), findsOneWidget);
+    }
+    expect(find.descendant(of: rowA, matching: find.byKey(const ValueKey('dm.threads.head'))), findsNothing);
+    expect(find.descendant(of: rowA, matching: find.byIcon(Icons.chevron_right)), findsOneWidget);
     // 話題の語(関連TLと同じ特徴語): ハッシュタグが先、2 通以上に出る語。
     expect(find.byKey(const ValueKey('dm.threads.peer.server')), findsOneWidget, reason: '相手のサーバーのアイコン');
     expect(find.byKey(const ValueKey('dm.threads.tag.うに')), findsOneWidget);

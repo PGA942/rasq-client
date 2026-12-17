@@ -190,5 +190,7 @@
   "listsPickerRasqBadgeSemantics": "RASQ のユーザー",
   "@listsPickerRasqBadgeSemantics": {"description": "候補のアバターの左下の RASQ の印の読み上げ"},
   "listsPickerRasqDirectNotice": "RASQ アカウントはそのまま入ります。リストはその人の RASQ の投稿を取り込みます。入れた人には通知が届き、その人の設定によっては入れられません。",
-  "@listsPickerRasqDirectNotice": {"description": "RASQ リストに人を足す画面の下の注意。RASQ アカウントは SNS のアカウントに引き直さずにそのまま入る (D-903)"}
+  "@listsPickerRasqDirectNotice": {"description": "RASQ リストに人を足す画面の下の注意。RASQ アカウントは SNS のアカウントに引き直さずにそのまま入る (D-903)"},
+  "listsKindSnsList": "{sns} リスト",
+  "@listsKindSnsList": {"description": "SNS のリストのページの見出しの種類の札。{sns} = SNS の名前(Mastodon など)。RASQ リストの「RASQ リスト」と並べる", "placeholders": {"sns": {"type": "String"}}}
 }

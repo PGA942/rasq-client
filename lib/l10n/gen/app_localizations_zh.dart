@@ -2841,7 +2841,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeRasqOverLimit => '超出了 RASQ 的上限';
 
   @override
-  String get composeRasqTextOnlyTip => 'RASQ 的回复仅限文字';
+  String get composeRasqTextOnlyTip => 'RASQ 的回复不能添加投票';
 
   @override
   String composePickImageFailed(String error) {
@@ -2873,7 +2873,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get composeRasqReplyTextOnly => 'RASQ 的回复仅限文字（不能添加附件 / 投票）';
+  String get composeRasqReplyTextOnly => 'RASQ 的回复不能添加投票（仅限 Swing 帖子串中的回复）';
 
   @override
   String composeRasqReplyMaxChars(int count) {
@@ -3116,6 +3116,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String composeDraftFolderSent(int count) {
     return '已发送 $count 份';
   }
+
+  @override
+  String get composeDraftsSwipeShare => '分享';
 
   @override
   String composeDropHint(int count) {
@@ -6301,6 +6304,11 @@ class AppLocalizationsZh extends AppLocalizations {
       'RASQ 账号会直接加入，列表会收录其 RASQ 帖子。对方会收到通知，并可能因其设置而无法加入。';
 
   @override
+  String listsKindSnsList(String sns) {
+    return '$sns 列表';
+  }
+
+  @override
   String get loginBack => '返回';
 
   @override
@@ -6953,6 +6961,87 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mediaPdfPassword => 'パスワードのかかった PDF は表示できません';
+
+  @override
+  String get mediaVizCapRound => '圆头';
+
+  @override
+  String get mediaVizCapSquare => '方头';
+
+  @override
+  String get mediaVizCapButt => '平头';
+
+  @override
+  String get mediaVizLineWidth => '线宽';
+
+  @override
+  String get mediaVizLineCap => '线端';
+
+  @override
+  String get mediaVizFont => '字体';
+
+  @override
+  String get mediaVizFontStandard => '标准';
+
+  @override
+  String get mediaVizFontSerif => '衬线';
+
+  @override
+  String get mediaVizFontRounded => '圆体';
+
+  @override
+  String get mediaVizFontMono => '等宽';
+
+  @override
+  String get mediaVizFontFile => '从文件';
+
+  @override
+  String get mediaVizPickFont => '选择字体文件(.ttf / .otf)';
+
+  @override
+  String get mediaVizFontHint => '使用设备上的字体(没有时使用相近字体)';
+
+  @override
+  String get mediaVizBackgroundImage => '背景图片';
+
+  @override
+  String get mediaVizPickBackgroundImage => '选择图片';
+
+  @override
+  String get mediaVizBackgroundImageHint => '有背景视频时优先使用视频';
+
+  @override
+  String get mediaVizRemoveBackgroundImage => '移除图片';
+
+  @override
+  String get mediaVizEffect => '背景效果';
+
+  @override
+  String get mediaVizEffectNone => '无';
+
+  @override
+  String get mediaVizEffectShake => '晃动';
+
+  @override
+  String get mediaVizEffectGlitch => '三色故障';
+
+  @override
+  String get mediaVizEffectBlocks => '块状噪点';
+
+  @override
+  String get mediaVizBlocksColor => '三色';
+
+  @override
+  String get mediaVizBlocksMono => '黑白';
+
+  @override
+  String get mediaVizEffectStrength => '效果强度';
+
+  @override
+  String get mediaVizEffectHint => '随音量增强(块状噪点音量越大块越大)';
+
+  @override
+  String get mediaVizCustomColor => '其他颜色';
 
   @override
   String get nodeprogCatalogGenreGenerate => '生成';
@@ -11431,6 +11520,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginsMediaStickerGenerate => '用插件制作';
 
   @override
+  String get pluginsMediaPlay => '播放';
+
+  @override
+  String get pluginsMediaPause => '暂停';
+
+  @override
+  String get pluginsMediaMute => '静音';
+
+  @override
+  String get pluginsMediaUnmute => '取消静音';
+
+  @override
   String get pluginsPaintTitle => '涂鸦';
 
   @override
@@ -11873,6 +11974,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String plusEditTypedRange(String limit) {
     return '手动输入可达 ±$limit';
   }
+
+  @override
+  String get plusEditAudioObject => '音频对象';
 
   @override
   String get pollMediaAddTooltip => '为此选项添加媒体';
@@ -21692,6 +21796,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeSourceInvalid => '请输入以 http:// 或 https:// 开头的 URL';
 
   @override
+  String get storeHomeStories => '故事';
+
+  @override
+  String get storeStoryKindInterview => '开发者访谈';
+
+  @override
+  String get storeStoryKindArticle => '文章';
+
+  @override
+  String get storeStoryKindReward => '积分奖励';
+
+  @override
+  String get storeStoryPlugins => '本文中的插件';
+
+  @override
+  String storeStoryRewardSoon(int points) {
+    return '领取 $points 积分(准备中)';
+  }
+
+  @override
+  String get storeStorySample => '示例(开发者模式)';
+
+  @override
+  String get storeStorySampleTitle => '开发者访谈:插件是如何诞生的';
+
+  @override
+  String get storeStorySampleSummary => '开发契机与未来计划';
+
+  @override
+  String get storeStorySampleBody => '这里是访谈文章。连接服务器后,运营发布的故事会显示在这里。';
+
+  @override
+  String get storeManageTileStyleTitle => '插件卡片样式';
+
+  @override
+  String get storeTileStyleOutline => '仅边框';
+
+  @override
+  String get storeTileStyleMono => '黑白';
+
+  @override
+  String get storeTileStyleColor => '彩色';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 连接器';
 
   @override
@@ -23726,6 +23874,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String usersFollowsRemoteOpen(String host) {
     return '在 $host 查看全部';
+  }
+
+  @override
+  String usersKnownFollowersOne(String a) {
+    return '$a 关注了此用户';
+  }
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) {
+    return '$a 和 $b 关注了此用户';
+  }
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) {
+    return '$a、$b 等 $n 人以上关注了此用户';
   }
 
   @override
@@ -27912,7 +28075,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get composeRasqOverLimit => '超出了 RASQ 的上限';
 
   @override
-  String get composeRasqTextOnlyTip => 'RASQ 的回覆僅限文字';
+  String get composeRasqTextOnlyTip => 'RASQ 的回覆無法加入投票';
 
   @override
   String composePickImageFailed(String error) {
@@ -27944,7 +28107,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get composeRasqReplyTextOnly => 'RASQ 的回覆僅限文字（無法加入附件 / 投票）';
+  String get composeRasqReplyTextOnly => 'RASQ 的回覆無法加入投票（僅限 Swing 串中的回覆）';
 
   @override
   String composeRasqReplyMaxChars(int count) {
@@ -28187,6 +28350,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String composeDraftFolderSent(int count) {
     return '已傳送 $count 份';
   }
+
+  @override
+  String get composeDraftsSwipeShare => '分享';
 
   @override
   String composeDropHint(int count) {
@@ -30649,6 +30815,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'RASQ 帳號會直接加入，列表會收錄其 RASQ 貼文。對方會收到通知，並可能因其設定而無法加入。';
 
   @override
+  String listsKindSnsList(String sns) {
+    return '$sns 列表';
+  }
+
+  @override
   String get loginBack => '返回';
 
   @override
@@ -31250,6 +31421,87 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String mediaVizExportDetailWithLast(String timings) {
     return '上次匯出：$timings。\n繪製波形的尺寸（匯出一律為 2560×1440）。左側圖片和文字是另外單獨一層，一律精細繪製。匯出時間大致由 影格數 × 繪製尺寸 決定（降低 fps 也有效）。使用背景影片會變慢。';
   }
+
+  @override
+  String get mediaVizCapRound => '圓頭';
+
+  @override
+  String get mediaVizCapSquare => '方頭';
+
+  @override
+  String get mediaVizCapButt => '平頭';
+
+  @override
+  String get mediaVizLineWidth => '線寬';
+
+  @override
+  String get mediaVizLineCap => '線端';
+
+  @override
+  String get mediaVizFont => '字體';
+
+  @override
+  String get mediaVizFontStandard => '標準';
+
+  @override
+  String get mediaVizFontSerif => '明體';
+
+  @override
+  String get mediaVizFontRounded => '圓體';
+
+  @override
+  String get mediaVizFontMono => '等寬';
+
+  @override
+  String get mediaVizFontFile => '從檔案';
+
+  @override
+  String get mediaVizPickFont => '選擇字體檔案(.ttf / .otf)';
+
+  @override
+  String get mediaVizFontHint => '使用裝置上的字體(沒有時使用相近字體)';
+
+  @override
+  String get mediaVizBackgroundImage => '背景圖片';
+
+  @override
+  String get mediaVizPickBackgroundImage => '選擇圖片';
+
+  @override
+  String get mediaVizBackgroundImageHint => '有背景影片時優先使用影片';
+
+  @override
+  String get mediaVizRemoveBackgroundImage => '移除圖片';
+
+  @override
+  String get mediaVizEffect => '背景效果';
+
+  @override
+  String get mediaVizEffectNone => '無';
+
+  @override
+  String get mediaVizEffectShake => '晃動';
+
+  @override
+  String get mediaVizEffectGlitch => '三色故障';
+
+  @override
+  String get mediaVizEffectBlocks => '區塊雜訊';
+
+  @override
+  String get mediaVizBlocksColor => '三色';
+
+  @override
+  String get mediaVizBlocksMono => '黑白';
+
+  @override
+  String get mediaVizEffectStrength => '效果強度';
+
+  @override
+  String get mediaVizEffectHint => '隨音量增強(區塊雜訊音量越大區塊越大)';
+
+  @override
+  String get mediaVizCustomColor => '其他顏色';
 
   @override
   String get nodeprogCatalogGenreGenerate => '產生';
@@ -35510,6 +35762,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginsMediaStickerGenerate => '用外掛製作';
 
   @override
+  String get pluginsMediaPlay => '播放';
+
+  @override
+  String get pluginsMediaPause => '暫停';
+
+  @override
+  String get pluginsMediaMute => '靜音';
+
+  @override
+  String get pluginsMediaUnmute => '取消靜音';
+
+  @override
   String get pluginsPaintTitle => '塗鴉';
 
   @override
@@ -35952,6 +36216,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String plusEditTypedRange(String limit) {
     return '手動輸入可達 ±$limit';
   }
+
+  @override
+  String get plusEditAudioObject => '音訊物件';
 
   @override
   String get pollMediaAddTooltip => '為此選項附加媒體';
@@ -45569,6 +45836,50 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get storeSourceInvalid => '請輸入以 http:// 或 https:// 開頭的 URL';
 
   @override
+  String get storeHomeStories => '故事';
+
+  @override
+  String get storeStoryKindInterview => '開發者訪談';
+
+  @override
+  String get storeStoryKindArticle => '文章';
+
+  @override
+  String get storeStoryKindReward => '點數獎勵';
+
+  @override
+  String get storeStoryPlugins => '本文中的外掛';
+
+  @override
+  String storeStoryRewardSoon(int points) {
+    return '領取 $points 點(準備中)';
+  }
+
+  @override
+  String get storeStorySample => '範例(開發者模式)';
+
+  @override
+  String get storeStorySampleTitle => '開發者訪談:外掛是如何誕生的';
+
+  @override
+  String get storeStorySampleSummary => '開發契機與未來計畫';
+
+  @override
+  String get storeStorySampleBody => '這裡是訪談文章。連線到伺服器後,營運發布的故事會顯示在這裡。';
+
+  @override
+  String get storeManageTileStyleTitle => '外掛卡片樣式';
+
+  @override
+  String get storeTileStyleOutline => '僅外框';
+
+  @override
+  String get storeTileStyleMono => '黑白';
+
+  @override
+  String get storeTileStyleColor => '彩色';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 連接器';
 
   @override
@@ -47548,6 +47859,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String usersFollowsRemoteOpen(String host) {
     return '在 $host 查看全部';
+  }
+
+  @override
+  String usersKnownFollowersOne(String a) {
+    return '$a 追蹤了此使用者';
+  }
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) {
+    return '$a 和 $b 追蹤了此使用者';
+  }
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) {
+    return '$a、$b 等 $n 人以上追蹤了此使用者';
   }
 
   @override

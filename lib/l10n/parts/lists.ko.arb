@@ -95,5 +95,6 @@
   "listsPickerRasqNoticeDetail": "Central 공개 페이지({path})의 snsAccounts에서 이 세션과 같은 SNS(같은 서버 우선, 확인 완료 우선)를 골라 userByHandle로 조회한 id를 추가합니다.",
   "listsPickerSelectedCount": "{count, plural, other{{count}명 선택됨}}",
   "listsPickerRasqBadgeSemantics": "RASQ 사용자",
-  "listsPickerRasqDirectNotice": "RASQ 계정은 그대로 추가되며, 리스트에는 그 사람의 RASQ 게시물이 들어옵니다. 추가된 사람에게 알림이 가며, 그 사람의 설정에 따라 추가할 수 없을 수도 있습니다."
+  "listsPickerRasqDirectNotice": "RASQ 계정은 그대로 추가되며, 리스트에는 그 사람의 RASQ 게시물이 들어옵니다. 추가된 사람에게 알림이 가며, 그 사람의 설정에 따라 추가할 수 없을 수도 있습니다.",
+  "listsKindSnsList": "{sns} 리스트"
 }

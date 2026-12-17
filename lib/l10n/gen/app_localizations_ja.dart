@@ -2867,7 +2867,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get composeRasqOverLimit => 'RASQ の上限を超えています';
 
   @override
-  String get composeRasqTextOnlyTip => 'RASQ の返信は文字だけです';
+  String get composeRasqTextOnlyTip => 'RASQ の返信には投票を付けられません';
 
   @override
   String composePickImageFailed(String error) {
@@ -2899,7 +2899,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get composeRasqReplyTextOnly => 'RASQ の返信は、文字だけです(添付 / 投票は付けられません)';
+  String get composeRasqReplyTextOnly =>
+      'RASQ の返信には投票を付けられません(Swing のスレッドへの返信だけ)';
 
   @override
   String composeRasqReplyMaxChars(int count) {
@@ -3142,6 +3143,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String composeDraftFolderSent(int count) {
     return '$count 件送りました';
   }
+
+  @override
+  String get composeDraftsSwipeShare => '共有';
 
   @override
   String composeDropHint(int count) {
@@ -6348,6 +6352,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'RASQ アカウントはそのまま入ります。リストはその人の RASQ の投稿を取り込みます。入れた人には通知が届き、その人の設定によっては入れられません。';
 
   @override
+  String listsKindSnsList(String sns) {
+    return '$sns リスト';
+  }
+
+  @override
   String get loginBack => '戻る';
 
   @override
@@ -7002,6 +7011,87 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mediaPdfPassword => 'パスワードのかかった PDF は表示できません';
+
+  @override
+  String get mediaVizCapRound => '丸';
+
+  @override
+  String get mediaVizCapSquare => '角';
+
+  @override
+  String get mediaVizCapButt => '切りっぱなし';
+
+  @override
+  String get mediaVizLineWidth => '線の幅';
+
+  @override
+  String get mediaVizLineCap => '線の端';
+
+  @override
+  String get mediaVizFont => '書体';
+
+  @override
+  String get mediaVizFontStandard => '標準';
+
+  @override
+  String get mediaVizFontSerif => '明朝';
+
+  @override
+  String get mediaVizFontRounded => '丸ゴシック';
+
+  @override
+  String get mediaVizFontMono => '等幅';
+
+  @override
+  String get mediaVizFontFile => 'ファイルから';
+
+  @override
+  String get mediaVizPickFont => '書体のファイルを選ぶ(.ttf / .otf)';
+
+  @override
+  String get mediaVizFontHint => '書体は端末にあるもの(無ければ近い書体)で描きます';
+
+  @override
+  String get mediaVizBackgroundImage => '背景の画像';
+
+  @override
+  String get mediaVizPickBackgroundImage => '画像を選ぶ';
+
+  @override
+  String get mediaVizBackgroundImageHint => '背景の動画があるときは動画が先です';
+
+  @override
+  String get mediaVizRemoveBackgroundImage => '画像を外す';
+
+  @override
+  String get mediaVizEffect => '背景の効果';
+
+  @override
+  String get mediaVizEffectNone => 'なし';
+
+  @override
+  String get mediaVizEffectShake => '揺らす';
+
+  @override
+  String get mediaVizEffectGlitch => '3 色グリッチ';
+
+  @override
+  String get mediaVizEffectBlocks => 'ブロックノイズ';
+
+  @override
+  String get mediaVizBlocksColor => '3 色';
+
+  @override
+  String get mediaVizBlocksMono => 'モノクロ';
+
+  @override
+  String get mediaVizEffectStrength => '効果の強さ';
+
+  @override
+  String get mediaVizEffectHint => '音の振れ幅に合わせて強くなります(ブロックノイズは大きい音ほど大きなブロック)';
+
+  @override
+  String get mediaVizCustomColor => 'ほかの色';
 
   @override
   String get nodeprogCatalogGenreGenerate => '生成';
@@ -11548,6 +11638,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginsMediaStickerGenerate => 'プラグインで作る';
 
   @override
+  String get pluginsMediaPlay => '再生';
+
+  @override
+  String get pluginsMediaPause => '一時停止';
+
+  @override
+  String get pluginsMediaMute => 'ミュート';
+
+  @override
+  String get pluginsMediaUnmute => 'ミュートを解除';
+
+  @override
   String get pluginsPaintTitle => '落書き';
 
   @override
@@ -11990,6 +12092,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String plusEditTypedRange(String limit) {
     return '手で打つと ±$limit まで';
   }
+
+  @override
+  String get plusEditAudioObject => '音声オブジェクト';
 
   @override
   String get pollMediaAddTooltip => 'この選択肢にメディアを付ける';
@@ -21951,6 +22056,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeSourceInvalid => 'http:// か https:// で始まる URL を入れてください';
 
   @override
+  String get storeHomeStories => 'ストーリー';
+
+  @override
+  String get storeStoryKindInterview => '開発者インタビュー';
+
+  @override
+  String get storeStoryKindArticle => '記事';
+
+  @override
+  String get storeStoryKindReward => 'ポイントリワード';
+
+  @override
+  String get storeStoryPlugins => 'この記事のプラグイン';
+
+  @override
+  String storeStoryRewardSoon(int points) {
+    return '$points ポイントを受け取る(準備中)';
+  }
+
+  @override
+  String get storeStorySample => '見本(開発者モード)';
+
+  @override
+  String get storeStorySampleTitle => '開発者に聞く: プラグインができるまで';
+
+  @override
+  String get storeStorySampleSummary => '作ったきっかけと、これからのこと';
+
+  @override
+  String get storeStorySampleBody =>
+      'ここに取材の記事が入ります。運営が置いたストーリーは、サーバーにつなぐとここに並びます。';
+
+  @override
+  String get storeManageTileStyleTitle => 'プラグインタイルの表示';
+
+  @override
+  String get storeTileStyleOutline => '外枠のみ';
+
+  @override
+  String get storeTileStyleMono => 'モノクロ';
+
+  @override
+  String get storeTileStyleColor => 'カラー';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey コネクタ';
 
   @override
@@ -24000,6 +24150,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String usersFollowsRemoteOpen(String host) {
     return '$host で全部を見る';
+  }
+
+  @override
+  String usersKnownFollowersOne(String a) {
+    return '$aさんにフォローされています';
+  }
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) {
+    return '$aさんと$bさんにフォローされています';
+  }
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) {
+    return '$aさんと$bさん、他$n人以上にフォローされています';
   }
 
   @override

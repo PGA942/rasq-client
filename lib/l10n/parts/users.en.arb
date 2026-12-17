@@ -64,5 +64,8 @@
   "usersTabsCancel": "Cancel",
   "usersTabsDone": "Done",
   "usersFollowsRemoteNote": "This person is on {host}. This list only shows who your server knows about.",
-  "usersFollowsRemoteOpen": "See all on {host}"
+  "usersFollowsRemoteOpen": "See all on {host}",
+  "usersKnownFollowersOne": "Followed by {a}",
+  "usersKnownFollowersTwo": "Followed by {a} and {b}",
+  "usersKnownFollowersMany": "Followed by {a}, {b} and {n}+ others you follow"
 }

@@ -3012,7 +3012,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composeRasqOverLimit => 'Exceeds the RASQ limit';
 
   @override
-  String get composeRasqTextOnlyTip => 'RASQ replies are text only';
+  String get composeRasqTextOnlyTip => 'Polls can\'t be added to RASQ replies';
 
   @override
   String composePickImageFailed(String error) {
@@ -3045,7 +3045,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composeRasqReplyTextOnly =>
-      'RASQ replies are text only (no attachments or polls)';
+      'Polls can\'t be added to RASQ replies (only replies in a Swing thread)';
 
   @override
   String composeRasqReplyMaxChars(int count) {
@@ -3301,6 +3301,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String composeDraftFolderSent(int count) {
     return 'Sent $count';
   }
+
+  @override
+  String get composeDraftsSwipeShare => 'Share';
 
   @override
   String composeDropHint(int count) {
@@ -6630,6 +6633,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'RASQ accounts are added as they are; the list picks up their RASQ posts. They get a notification, and their settings may not allow it.';
 
   @override
+  String listsKindSnsList(String sns) {
+    return '$sns list';
+  }
+
+  @override
   String get loginBack => 'Back';
 
   @override
@@ -7304,6 +7312,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaPdfPassword => 'Password-protected PDFs can\'t be shown';
+
+  @override
+  String get mediaVizCapRound => 'Round';
+
+  @override
+  String get mediaVizCapSquare => 'Square';
+
+  @override
+  String get mediaVizCapButt => 'Flat';
+
+  @override
+  String get mediaVizLineWidth => 'Line width';
+
+  @override
+  String get mediaVizLineCap => 'Line ends';
+
+  @override
+  String get mediaVizFont => 'Font';
+
+  @override
+  String get mediaVizFontStandard => 'Standard';
+
+  @override
+  String get mediaVizFontSerif => 'Serif';
+
+  @override
+  String get mediaVizFontRounded => 'Rounded';
+
+  @override
+  String get mediaVizFontMono => 'Monospace';
+
+  @override
+  String get mediaVizFontFile => 'From file';
+
+  @override
+  String get mediaVizPickFont => 'Choose a font file (.ttf / .otf)';
+
+  @override
+  String get mediaVizFontHint =>
+      'Fonts come from this device (a similar one is used if missing)';
+
+  @override
+  String get mediaVizBackgroundImage => 'Background image';
+
+  @override
+  String get mediaVizPickBackgroundImage => 'Choose an image';
+
+  @override
+  String get mediaVizBackgroundImageHint => 'A background video takes priority';
+
+  @override
+  String get mediaVizRemoveBackgroundImage => 'Remove image';
+
+  @override
+  String get mediaVizEffect => 'Background effect';
+
+  @override
+  String get mediaVizEffectNone => 'None';
+
+  @override
+  String get mediaVizEffectShake => 'Shake';
+
+  @override
+  String get mediaVizEffectGlitch => 'RGB glitch';
+
+  @override
+  String get mediaVizEffectBlocks => 'Block noise';
+
+  @override
+  String get mediaVizBlocksColor => '3 colors';
+
+  @override
+  String get mediaVizBlocksMono => 'Monochrome';
+
+  @override
+  String get mediaVizEffectStrength => 'Effect strength';
+
+  @override
+  String get mediaVizEffectHint =>
+      'Follows the loudness (louder sound means bigger blocks for block noise)';
+
+  @override
+  String get mediaVizCustomColor => 'Other color';
 
   @override
   String get nodeprogCatalogGenreGenerate => 'Generate';
@@ -12047,6 +12138,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginsMediaStickerGenerate => 'Create with a plugin';
 
   @override
+  String get pluginsMediaPlay => 'Play';
+
+  @override
+  String get pluginsMediaPause => 'Pause';
+
+  @override
+  String get pluginsMediaMute => 'Mute';
+
+  @override
+  String get pluginsMediaUnmute => 'Unmute';
+
+  @override
   String get pluginsPaintTitle => 'Doodle';
 
   @override
@@ -12492,6 +12595,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String plusEditTypedRange(String limit) {
     return 'Typed values up to ±$limit';
   }
+
+  @override
+  String get plusEditAudioObject => 'Audio object';
 
   @override
   String get pollMediaAddTooltip => 'Attach media to this choice';
@@ -22882,6 +22988,52 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a URL starting with http:// or https://';
 
   @override
+  String get storeHomeStories => 'Stories';
+
+  @override
+  String get storeStoryKindInterview => 'Developer interview';
+
+  @override
+  String get storeStoryKindArticle => 'Article';
+
+  @override
+  String get storeStoryKindReward => 'Point reward';
+
+  @override
+  String get storeStoryPlugins => 'Plugins in this story';
+
+  @override
+  String storeStoryRewardSoon(int points) {
+    return 'Get $points points (coming soon)';
+  }
+
+  @override
+  String get storeStorySample => 'Sample (developer mode)';
+
+  @override
+  String get storeStorySampleTitle =>
+      'Meet the developer: how a plugin is made';
+
+  @override
+  String get storeStorySampleSummary => 'Why they built it and what comes next';
+
+  @override
+  String get storeStorySampleBody =>
+      'The interview goes here. Stories published by RASQ appear here once you connect to the server.';
+
+  @override
+  String get storeManageTileStyleTitle => 'Plugin tile style';
+
+  @override
+  String get storeTileStyleOutline => 'Outline';
+
+  @override
+  String get storeTileStyleMono => 'Monochrome';
+
+  @override
+  String get storeTileStyleColor => 'Color';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey connector';
 
   @override
@@ -25014,6 +25166,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String usersFollowsRemoteOpen(String host) {
     return 'See all on $host';
+  }
+
+  @override
+  String usersKnownFollowersOne(String a) {
+    return 'Followed by $a';
+  }
+
+  @override
+  String usersKnownFollowersTwo(String a, String b) {
+    return 'Followed by $a and $b';
+  }
+
+  @override
+  String usersKnownFollowersMany(String a, String b, int n) {
+    return 'Followed by $a, $b and $n+ others you follow';
   }
 
   @override

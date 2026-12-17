@@ -290,5 +290,7 @@
   "plusEditSpeedAnimatedNoAudio": "速さを変化させている間、このオブジェクトの音は書き出しません",
   "@plusEditSpeedAnimatedNoAudio": {"description": "再生速度にトランジションを付けたときの注意"},
   "plusEditTypedRange": "手で打つと ±{limit} まで",
-  "@plusEditTypedRange": {"description": "値の FOW: 角度などは手で打てばスライダーの範囲を超えられる", "placeholders": {"limit": {"type": "String"}}}
+  "@plusEditTypedRange": {"description": "値の FOW: 角度などは手で打てばスライダーの範囲を超えられる", "placeholders": {"limit": {"type": "String"}}},
+  "plusEditAudioObject": "音声オブジェクト",
+  "@plusEditAudioObject": {"description": "PlusEdit: add an audio-reactive object (waveform / icon / seek bar)"}
 }

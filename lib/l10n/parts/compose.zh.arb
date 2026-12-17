@@ -101,7 +101,7 @@
   "composeLinkedConfirmPost": "以此内容发布",
   "composeRasqNoServer": "未设置 RASQ 服务器",
   "composeRasqOverLimit": "超出了 RASQ 的上限",
-  "composeRasqTextOnlyTip": "RASQ 的回复仅限文字",
+  "composeRasqTextOnlyTip": "RASQ 的回复不能添加投票",
   "composePickImageFailed": "无法选择图片：{error}",
   "composePickVideoLibrary": "图库中的视频",
   "composePickVideoFile": "从文件选择（视频 / 音频）",
@@ -109,7 +109,7 @@
   "composePickMediaFailed": "无法选择视频 / 音频：{error}",
   "composeRasqNotLoggedIn": "未登录 RASQ 账号",
   "composeRasqMediaTooLarge": "发布到 RASQ 时，每个视频 / 音频最大 {mb} MB",
-  "composeRasqReplyTextOnly": "RASQ 的回复仅限文字（不能添加附件 / 投票）",
+  "composeRasqReplyTextOnly": "RASQ 的回复不能添加投票（仅限 Swing 帖子串中的回复）",
   "composeRasqReplyMaxChars": "{count, plural, other{RASQ 的回复最多 {count} 个字}}",
   "composeRasqMaxImages": "{count, plural, other{发布到 RASQ 时最多 {count} 个附件}}",
   "composeRasqMaxChars": "{count, plural, other{发布到 RASQ 时最多 {count} 个字}}",
@@ -168,5 +168,6 @@
   "composeDraftFolderDevice": "本设备的文件夹",
   "composeDraftFolderDeviceNote": "本设备上的任何账号都可以接收",
   "composeDraftFolderNote": "只能发送到本设备上你自己的 RASQ 账号,不会发送到服务器。接收后会加入该账号的草稿(你的草稿会保留)。",
-  "composeDraftFolderSent": "已发送 {count} 份"
+  "composeDraftFolderSent": "已发送 {count} 份",
+  "composeDraftsSwipeShare": "分享"
 }

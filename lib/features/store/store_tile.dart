@@ -10,6 +10,8 @@ import 'package:rasq_design/rasq_design.dart';
 import '../../app/router.dart';
 import '../../backend/payments_api.dart' show paidFeaturesProvider;
 import '../../l10n/l10n.dart';
+import '../settings/settings_dsl.dart' show settingsAreaProvider;
+import 'store_home_screen.dart' show storeHomeArea;
 import 'store_install.dart';
 import 'store_models.dart';
 import 'store_providers.dart';
@@ -85,7 +87,9 @@ class _StorePluginTileState extends ConsumerState<StorePluginTile> {
   Widget build(BuildContext context) {
     final card = widget.card;
     final scheme = Theme.of(context).colorScheme;
-    final bg = storeTileColor(card.pluginType, scheme);
+    final style = ref.watch(storeTileStyleProvider);
+    final look = storeTileLook(card.pluginType, scheme, style);
+    final bg = look.color;
     final ink = scheme.onSurface;
     final muted = scheme.onSurfaceVariant;
     final statusNote = card.status == PluginStatus.published ? null : card.status.label;
@@ -103,7 +107,7 @@ class _StorePluginTileState extends ConsumerState<StorePluginTile> {
       child: Material(
         key: ValueKey('store.tile.${card.id}'),
         color: bg,
-        borderRadius: BorderRadius.circular(widget.compact ? 16 : 20),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.compact ? 16 : 20), side: look.side),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: widget.onTap,
@@ -112,7 +116,7 @@ class _StorePluginTileState extends ConsumerState<StorePluginTile> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               // 見出し行(全幅): アイコン / 名前 + 開発者・種別 / ★・DL / ボタン。
               Row(children: [
-                _Icon(url: card.iconUrl, type: card.pluginType),
+                storeTileImage(style, StorePluginIcon(url: card.iconUrl, type: card.pluginType)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -148,7 +152,7 @@ class _StorePluginTileState extends ConsumerState<StorePluginTile> {
               const SizedBox(height: 10),
               Expanded(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Expanded(flex: 11, child: StorePreviewSlider(key: ValueKey('store.tile.preview.${card.id}'), images: card.tilePreviews, placeholderColor: bg)),
+                  Expanded(flex: 11, child: storeTileImage(style, StorePreviewSlider(key: ValueKey('store.tile.preview.${card.id}'), images: card.tilePreviews, placeholderColor: bg))),
                   const SizedBox(width: 10),
                   // 説明: 半透明(テーマの背景色)の角丸タイル。
                   Expanded(
@@ -226,21 +230,61 @@ Color storeTileColor(StorePluginType type, ColorScheme scheme) {
   return Color.alphaBlend(base.withValues(alpha: dark ? 0.22 : 0.33), scheme.surface);
 }
 
+/// プラグインタイルの表示 (D-946、ユーザー指定 2026-12-17「外枠のみ / モノクロ / カラー」)。KV `store.home.v1` の `tileStyle`、既定はカラー。
+enum StoreTileStyle {
+  outline('outline'),
+  mono('mono'),
+  color('color');
+
+  const StoreTileStyle(this.wire);
+  final String wire;
+
+  static StoreTileStyle fromWire(Object? v) => values.firstWhere((s) => s.wire == v, orElse: () => color);
+}
+
+final storeTileStyleProvider = Provider<StoreTileStyle>((ref) => StoreTileStyle.fromWire(ref.watch(settingsAreaProvider(storeHomeArea)).value?['tileStyle']));
+
+/// タイルの面と縁: カラー = 種別の色の面 / モノクロ = 灰色の面(絵も白黒)/ 外枠のみ = 面は背景のまま、種別の色の縁。
+({Color color, BorderSide side}) storeTileLook(StorePluginType type, ColorScheme scheme, StoreTileStyle style) => switch (style) {
+      StoreTileStyle.color => (color: storeTileColor(type, scheme), side: BorderSide.none),
+      StoreTileStyle.mono => (color: Color.alphaBlend(scheme.onSurface.withValues(alpha: 0.07), scheme.surface), side: BorderSide.none),
+      StoreTileStyle.outline => (
+          color: scheme.surface,
+          side: BorderSide(
+            width: 1.5,
+            color: type.hue < 0 ? scheme.outline : HSLColor.fromAHSL(1, type.hue, 0.6, scheme.brightness == Brightness.dark ? 0.62 : 0.55).toColor(),
+          ),
+        ),
+    };
+
+/// 白黒の色の行列(輝度)。
+const storeGreyscale = ColorFilter.matrix([
+  0.2126, 0.7152, 0.0722, 0, 0, //
+  0.2126, 0.7152, 0.0722, 0, 0, //
+  0.2126, 0.7152, 0.0722, 0, 0, //
+  0, 0, 0, 1, 0,
+]);
+
+/// モノクロのときだけ絵(アイコン・プレビュー)を白黒に。
+Widget storeTileImage(StoreTileStyle style, Widget child) => style == StoreTileStyle.mono ? ColorFiltered(colorFilter: storeGreyscale, child: child) : child;
+
 String formatStoreDownloads(int n) => n >= 10000 ? compactCountOrNull(n) ?? appL10n.storeDownloadsTenThousands((n / 10000).toStringAsFixed(1)) : '$n';
 
-class _Icon extends StatelessWidget {
-  const _Icon({required this.url, required this.type});
+/// プラグインのアイコン(角丸)。無い / 読めないときは種別の色の面。
+class StorePluginIcon extends StatelessWidget {
+  const StorePluginIcon({super.key, required this.url, required this.type, this.size = 40});
   final Uri? url;
   final StorePluginType type;
+  final double size;
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final tint = type.hue < 0 ? scheme.surfaceContainerHighest : HSLColor.fromAHSL(1, type.hue, 0.6, scheme.brightness == Brightness.dark ? 0.35 : 0.78).toColor();
-    final fallback = ColoredBox(color: tint, child: Icon(Icons.extension_outlined, size: 22, color: scheme.onSurface));
+    final fallback = ColoredBox(color: tint, child: Icon(Icons.extension_outlined, size: size * 0.55, color: scheme.onSurface));
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(size / 4),
       child: SizedBox.square(
-        dimension: 40,
+        dimension: size,
         child: url == null ? fallback : Image.network(webHtmlElementStrategy: rasqWebImageStrategy, '$url', fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback),
       ),
     );

@@ -15,6 +15,7 @@ import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../compose/media_file_pick.dart' show mediaMimeFor;
 import '../../../app/navigation.dart';
 import '../../../app/providers.dart' show overlayManagerProvider;
 import '../../../l10n/l10n.dart';
@@ -32,6 +33,7 @@ import '../../rai/rai_providers.dart' show RaiMode;
 import '../../rai/rai_widgets.dart' show RaiHeaderIcon;
 import '../foreground_retry.dart';
 import '../../plugins/pro_media_editor_screen.dart' show ProEditorExtraAction, ProEditorLayerExport, videoEditTempFile;
+import 'plusedit_audio.dart' show PlusEditAudioMeters, plusEditAudioShapeIds, plusEditIsAudioShape;
 import 'plusedit_effects.dart';
 import 'plusedit_export.dart';
 import 'plusedit_model.dart';
@@ -42,6 +44,13 @@ import 'plusedit_shapes.dart';
 import 'plusedit_vector.dart';
 
 /// PlusEdit を開くときに渡すもの(ルートの extra、D-728)。
+/// PlusEdit に渡された素材が音声か (D-944): 拡張子が音声、または絵の大きさが無い(0×0)。
+bool plusEditIsAudioSource(String name, Size? size) {
+  final mime = mediaMimeFor(name);
+  if (mime != null && mime.startsWith('audio/')) return true;
+  return size != null && size.isEmpty;
+}
+
 class PlusEditArgs {
   const PlusEditArgs({this.bytes, required this.name, this.project, this.defer = false, this.layers = const [], this.reference, this.overlay, this.backToEditor = false});
 
@@ -210,6 +219,17 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
   void _set(PlusEditProject p) {
     setState(() => _p = p);
     _rev.value++;
+    _prepareAudio(p);
+  }
+
+  /// 音声のオブジェクト (D-947): 合わせる音の標本を読んでおく(読めたら見本を描き直す)。
+  void _prepareAudio(PlusEditProject p) {
+    if (!PlusEditAudioMeters.needed(p)) return;
+    unawaited(() async {
+      await PlusEditAudioMeters.prepare(p, await getTemporaryDirectory(), onLoaded: () {
+        if (mounted) setState(() {});
+      });
+    }());
   }
 
   void _touchActivity(bool active) {
@@ -313,6 +333,7 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_loadPlugins()));
     if (widget.project != null) {
       _p = widget.project;
+      _prepareAudio(widget.project!);
     } else {
       unawaited(_open());
     }
@@ -438,10 +459,13 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
         }
       }
       if (!mounted) return;
+      // 音声から来たとき (D-944、全画面メディア編集の音声にも「PlusEdit で編集」): 絵が無いので、音声のオブジェクトにして
+      // 画面は 16:9 の既定の大きさ(音声書き出しのオブジェクトや図形を上に置ける)。
+      final audioSource = plusEditIsAudioSource(widget.name, size);
       setState(() => _p = PlusEditProject(
-            canvas: size ?? const Size(1280, 720),
+            canvas: audioSource ? const Size(1280, 720) : size ?? const Size(1280, 720),
             objects: [
-              PlusEditObject(id: _newId(), kind: PlusEditKind.video, layer: 0, start: Duration.zero, length: duration, path: path, name: widget.name, sourceLength: duration),
+              PlusEditObject(id: _newId(), kind: audioSource ? PlusEditKind.audio : PlusEditKind.video, layer: 0, start: Duration.zero, length: duration, path: path, name: widget.name, sourceLength: duration),
               if (ref != null) ...plusEditObjectsFromLayers(imports, reference: ref, firstLayer: 1, start: Duration.zero, length: duration, newId: _newId),
               // 通常の編集で重ねていた透明なコマ (D-770): 1 つの連番の絵に(いちばん上)。
               if (widget.importOverlay case final ov?)
@@ -523,7 +547,8 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
               final ops = se != null && se.$2.pluginId != null && _hooks != null
                   ? _pluginValue<List<PlusEditDrawOp>>(se.$1, () => _hooks!.shape(se.$2, rect.size, se.$1.valuesAt(o.progressAt(_at), se.$2, curves: _curves), _at.inMilliseconds / 1000))
                   : null;
-              face = CustomPaint(painter: PlusEditShapePainter(o, _at, _specOf, curves: _curves, pluginOps: ops), size: rect.size);
+              final audio = se != null && plusEditIsAudioShape(se.$2.id) && _p != null ? PlusEditAudioMeters.frameAt(_p!, _at) : null;
+              face = CustomPaint(painter: PlusEditShapePainter(o, _at, _specOf, curves: _curves, pluginOps: ops, audio: audio), size: rect.size);
             }
             return Positioned.fromRect(
               key: ValueKey('exedit.preview.${o.id}'),
@@ -703,6 +728,22 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
         name: context.l10n.plusEditShape,
         effects: [PlusEditEffect(id: _newId(), spec: 'fan')],
       ));
+
+  /// 音声のオブジェクト (D-947): 図形のオブジェクトで、中身は音声の波形から(種類の行でアイコン / シークバーに替えられる)。
+  /// 長さは合わせる音声の残り(無ければ 3 秒)。
+  void _addAudioShape() {
+    final p = _p;
+    final sound = p?.objects.where((o) => (o.kind == PlusEditKind.audio || o.kind == PlusEditKind.video) && o.start <= _at && _at < o.end).firstOrNull;
+    _addAt(PlusEditObject(
+      id: _newId(),
+      kind: PlusEditKind.shape,
+      layer: 0,
+      start: _at,
+      length: sound == null ? const Duration(seconds: 3) : sound.end - _at,
+      name: context.l10n.plusEditAudioObject,
+      effects: [PlusEditEffect(id: _newId(), spec: 'audioWave')],
+    ));
+  }
 
   /// グループ (D-715): 下の 3 レイヤーに配下の効果をまとめてかける(効果は FOW で足す)。
   void _addGroup() => _addAt(PlusEditObject(id: _newId(), kind: PlusEditKind.group, layer: 0, start: _at, length: const Duration(seconds: 3), name: context.l10n.plusEditGroup, groupLayers: 3));
@@ -954,6 +995,7 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
         'object' => [
             _Tool('exedit.addFilter', Icons.tune, l.plusEditFilter, onTap: (_) => _addFilter()),
             _Tool('exedit.addShape', Icons.pie_chart_outline, l.plusEditShape, onTap: (_) => _addShape()),
+            _Tool('exedit.addAudioShape', Icons.graphic_eq, l.plusEditAudioObject, onTap: (_) => _addAudioShape()),
             _Tool('exedit.addGroup', Icons.layers_outlined, l.plusEditGroup, onTap: (_) => _addGroup()),
           ],
         'scene' => [
@@ -1666,7 +1708,8 @@ class _PlusEditScreenState extends State<PlusEditScreen> {
         key: const ValueKey('exedit.shapeTypes'),
         scrollDirection: Axis.horizontal,
         child: Row(children: [
-          for (final id in plusEditShapeIds)
+          // 音声のオブジェクト (D-947) は音声のものどうし、図形は図形どうしで替える。
+          for (final id in plusEditIsAudioShape(se.spec) ? plusEditAudioShapeIds : plusEditShapeIds)
             if (_specOf(id) case final sp?)
               Padding(
                 padding: const EdgeInsets.only(right: 6),
