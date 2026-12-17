@@ -131,5 +131,7 @@
   "plusEditSpeedAnimatedNoAudio": "速度變化期間,不匯出此物件的聲音",
   "plusEditTypedRange": "手動輸入可達 ±{limit}",
   "@plusEditTypedRange": {"placeholders": {"limit": {"type": "String"}}},
-  "plusEditAudioObject": "音訊物件"
+  "plusEditAudioObject": "音訊物件",
+  "plusEditAudioAutoLayout": "自動放置音訊",
+  "plusEditAudioAutoLayoutAlready": "音訊物件已放置"
 }

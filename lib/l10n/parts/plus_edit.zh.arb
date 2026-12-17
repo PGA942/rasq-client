@@ -131,5 +131,7 @@
   "plusEditSpeedAnimatedNoAudio": "速度变化期间,不导出此对象的声音",
   "plusEditTypedRange": "手动输入可达 ±{limit}",
   "@plusEditTypedRange": {"placeholders": {"limit": {"type": "String"}}},
-  "plusEditAudioObject": "音频对象"
+  "plusEditAudioObject": "音频对象",
+  "plusEditAudioAutoLayout": "自动放置音频",
+  "plusEditAudioAutoLayoutAlready": "音频对象已放置"
 }

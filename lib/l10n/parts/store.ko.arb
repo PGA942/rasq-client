@@ -379,5 +379,7 @@
   "storeManageTileStyleTitle": "플러그인 타일 표시",
   "storeTileStyleOutline": "테두리만",
   "storeTileStyleMono": "흑백",
-  "storeTileStyleColor": "컬러"
+  "storeTileStyleColor": "컬러",
+  "storeSourcesSummary": "공식 스토어 + {count}개({hosts})",
+  "storeSourcesHint": "공식 스토어에 더할 스토어 URL을 한 줄에 하나씩({max}개까지). RASQ 스토어와 같은 API(/api/v1/…)를 가진 서버(pluginstore-osp 등). 같은 ID의 플러그인은 공식이 우선입니다. 비우면 공식 스토어만 사용합니다."
 }

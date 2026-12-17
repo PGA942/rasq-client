@@ -3498,6 +3498,8 @@
     }
   },
   "plusEditAudioObject": "Audio object",
+  "plusEditAudioAutoLayout": "Auto-place audio",
+  "plusEditAudioAutoLayoutAlready": "Audio objects are already placed",
   "pollMediaAddTooltip": "Attach media to this choice",
   "pollMediaPickImage": "Image",
   "pollMediaPickVideo": "Video",
@@ -6294,6 +6296,8 @@
   "storeTileStyleOutline": "Outline",
   "storeTileStyleMono": "Monochrome",
   "storeTileStyleColor": "Color",
+  "storeSourcesSummary": "Official store + {count} more ({hosts})",
+  "storeSourcesHint": "One store URL per line to use alongside the official store (up to {max}). Any server with the same API as the RASQ store (/api/v1/…), such as pluginstore-osp. A plugin ID found in the official store always comes from there. Leave empty to use only the official store.",
   "storeCatalogMisskeyName": "Misskey connector",
   "storeCatalogMisskeySummary": "An SNS plugin that connects Misskey to RASQ (wasm sample). Covers timelines, posting, reactions, emoji and post transforms.",
   "storeCatalogMisskeyDescription": "A Rust wasm plugin from rasq-sdk-sample. It implements contracts such as sns.login / sns.timeline / post.transform / tl.sort (PROTOCOL.md) and renders the timeline with RRL tiles. Post transforms without a node definition are applied right before posts are passed to the fetch node.",

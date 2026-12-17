@@ -245,3 +245,41 @@ void plusEditPaintAudioShape(String id, Canvas canvas, Size size, Map<String, do
       if (knob > 0) canvas.drawCircle(Offset(at, y), knob, Paint()..color = color);
   }
 }
+
+/// **音声書き出しのオブジェクトの自動配置** (D-961、ユーザー指定 2026-12-17「音声書き出し時の波形などのオブジェクトの自動配置」):
+/// 音声から開いた PlusEdit(D-944)で、音声のアイコン(上)・波形(中ほど)・シークバー(下)を音声の長さぶん置く。
+/// 音声書き出し(Visualizer)の既定の並びと同じく、画面の縦に 3 段。レイヤーは音声より上の空いた所から。
+///
+/// 音声のオブジェクトがもう置いてあれば何もしない(2 回目に開いたとき・プロジェクトを読み直したとき)。音声が無ければ何もしない。
+PlusEditProject plusEditAutoAudioLayout(PlusEditProject p, {required String Function() newId, required String name}) {
+  if (PlusEditAudioMeters.needed(p)) return p;
+  final sounds = p.objects.where((o) => o.kind == PlusEditKind.audio).toList();
+  if (sounds.isEmpty) return p;
+  final start = sounds.fold(sounds.first.start, (a, o) => o.start < a ? o.start : a);
+  final end = sounds.fold(sounds.first.end, (a, o) => o.end > a ? o.end : a);
+  final length = end - start;
+  if (length <= Duration.zero) return p;
+  const layout = <(String, Map<String, double>)>[
+    ('audioIcon', {'cy': 0.3, 'width': 0.42, 'height': 0.42}),
+    ('audioWave', {'cy': 0.66, 'width': 1.5, 'height': 0.32}),
+    ('audioSeek', {'cy': 0.87, 'width': 1.5, 'height': 0.08}),
+  ];
+  var q = p;
+  var layer = sounds.fold(0, (a, o) => math.max(a, o.layer)) + 1;
+  for (final (spec, params) in layout) {
+    while (!q.isFree(layer, start, length)) {
+      layer++;
+    }
+    q = q.add(PlusEditObject(
+      id: newId(),
+      kind: PlusEditKind.shape,
+      layer: layer,
+      start: start,
+      length: length,
+      name: name,
+      effects: [PlusEditEffect(id: newId(), spec: spec, params: {for (final e in params.entries) e.key: PlusEditParam(e.value)})],
+    ));
+    layer++;
+  }
+  return q;
+}

@@ -3135,6 +3135,8 @@
     }
   },
   "plusEditAudioObject": "音频对象",
+  "plusEditAudioAutoLayout": "自动放置音频",
+  "plusEditAudioAutoLayoutAlready": "音频对象已放置",
   "pollMediaAddTooltip": "为此选项添加媒体",
   "pollMediaPickImage": "图片",
   "pollMediaPickVideo": "视频",
@@ -5875,6 +5877,8 @@
   "storeTileStyleOutline": "仅边框",
   "storeTileStyleMono": "黑白",
   "storeTileStyleColor": "彩色",
+  "storeSourcesSummary": "官方商店 + {count} 个({hosts})",
+  "storeSourcesHint": "每行一个要与官方商店同时使用的商店 URL(最多 {max} 个)。需为与 RASQ 商店接口相同(/api/v1/…)的服务器(如 pluginstore-osp)。相同 ID 的插件以官方为先。留空则只用官方商店。",
   "storeCatalogMisskeyName": "Misskey 连接器",
   "storeCatalogMisskeySummary": "将 Misskey 接入 RASQ 的 SNS 插件（wasm 示例）。涵盖获取时间线、发帖、回应、表情符号和帖子加工。",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample 中用 Rust 编写的 wasm 插件。实现了 sns.login / sns.timeline / post.transform / tl.sort 等契约（PROTOCOL.md），并用 RRL 卡片渲染时间线。没有节点定义的帖子加工会在传给获取节点之前应用。",

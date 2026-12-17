@@ -379,5 +379,7 @@
   "storeManageTileStyleTitle": "插件卡片样式",
   "storeTileStyleOutline": "仅边框",
   "storeTileStyleMono": "黑白",
-  "storeTileStyleColor": "彩色"
+  "storeTileStyleColor": "彩色",
+  "storeSourcesSummary": "官方商店 + {count} 个({hosts})",
+  "storeSourcesHint": "每行一个要与官方商店同时使用的商店 URL(最多 {max} 个)。需为与 RASQ 商店接口相同(/api/v1/…)的服务器(如 pluginstore-osp)。相同 ID 的插件以官方为先。留空则只用官方商店。"
 }

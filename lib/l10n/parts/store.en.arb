@@ -379,5 +379,7 @@
   "storeManageTileStyleTitle": "Plugin tile style",
   "storeTileStyleOutline": "Outline",
   "storeTileStyleMono": "Monochrome",
-  "storeTileStyleColor": "Color"
+  "storeTileStyleColor": "Color",
+  "storeSourcesSummary": "Official store + {count} more ({hosts})",
+  "storeSourcesHint": "One store URL per line to use alongside the official store (up to {max}). Any server with the same API as the RASQ store (/api/v1/…), such as pluginstore-osp. A plugin ID found in the official store always comes from there. Leave empty to use only the official store."
 }
