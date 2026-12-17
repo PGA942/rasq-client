@@ -3121,6 +3121,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composeDraftsSwipeShare => '分享';
 
   @override
+  String get composeDraftShareTitle => '分享草稿';
+
+  @override
+  String get composeDraftShareEmptyText => '(无文字)';
+
+  @override
   String composeDropHint(int count) {
     return '松开即可添加(还可添加 $count 个)';
   }
@@ -28369,6 +28375,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get composeDraftsSwipeShare => '分享';
+
+  @override
+  String get composeDraftShareTitle => '分享草稿';
+
+  @override
+  String get composeDraftShareEmptyText => '(無文字)';
 
   @override
   String composeDropHint(int count) {

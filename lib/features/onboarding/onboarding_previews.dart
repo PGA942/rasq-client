@@ -12,6 +12,7 @@ import '../servers/server_info_tile.dart';
 import 'server_signup.dart';
 import 'showcase_genres.dart';
 import 'showcase_providers.dart';
+import '../../shell/window_controls.dart';
 
 /// オンボーディングの見本の欄 (D-405 → D-412)。幅の広い画面は左の小カラム、狭い画面は「サーバーを見てみる」のページ。上から
 /// - **サーバー** — サーバー情報タイル (D-345) の下に、そのサーバーの**ジャンルの分かる強い公開の投稿**を 3 件まで(Central S-072 +
@@ -41,7 +42,7 @@ class OnboardingShowcaseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.onboardingBack, onPressed: () => context.pop()),
+          leadingWidth: windowAwareLeadingWidth(context), leading: AvoidWindowControls(child: IconButton(icon: const Icon(Icons.arrow_back_ios_new, size: 18), tooltip: context.l10n.onboardingBack, onPressed: () => context.pop())),
           title: Text(context.l10n.onboardingShowcaseTitle),
           centerTitle: false,
         ),

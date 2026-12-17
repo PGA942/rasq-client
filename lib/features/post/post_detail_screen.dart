@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -238,6 +239,15 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     }
 
     final replyTarget = thread.value?.post ?? initial;
+    // D-967 (ユーザー指摘 2026-12-17「スレッドページの右カラムでアカウントを変えられない & 表示が現在のアカウントではなくなる」):
+    // サイドバーなどでアカウントを切り替えたら、開いているスレッドもそのアカウントで引き直す(第3カラムに残っていると、前の
+    // アカウントのまま読み続けていた)。見つからなければ、ヘッダーのボタンと同じくメッセージを出して、いまのまま。
+    ref.listen<AccountId?>(currentAccountProvider, (prev, next) {
+      final shown = thread.value?.post ?? initial;
+      if (next == null || prev == next || shown == null || shown.account == next || _resolving) return;
+      if (ref.read(sessionsProvider).value?.bundleView ?? false) return;
+      unawaited(_switchAccount(shown, next));
+    });
     // チャイルドセーフ (D-307): 見せない投稿 / 見守りの時間に詳細を開かせない設定なら、中身も返信欄も出さない。
     final gate = ref.watch(childGateProvider);
     final childBlocked = gate.postDetailBlockReason(replyTarget);

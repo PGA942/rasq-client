@@ -3167,6 +3167,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get composeDraftsSwipeShare => '공유';
 
   @override
+  String get composeDraftShareTitle => '임시 저장 공유';
+
+  @override
+  String get composeDraftShareEmptyText => '(텍스트 없음)';
+
+  @override
   String composeDropHint(int count) {
     return '놓으면 첨부합니다(앞으로 $count개)';
   }

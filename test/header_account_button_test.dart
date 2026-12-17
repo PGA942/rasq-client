@@ -172,6 +172,34 @@ void main() {
     expect(find.text('ここだけの投稿'), findsWidgets);
   });
 
+  testWidgets('D-967: 幅の広い画面の右カラムのスレッド: ヘッダーで切り替えられ、全体のアカウントを替えるとスレッドもそのアカウントで読み直す', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1600);
+    tester.view.devicePixelRatio = 1.5;
+    addTearDown(tester.view.reset);
+    final storage = MemorySessionStorage({
+      SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson(), bsky.toJson()], 'current': fakeSession().account.key}),
+    });
+    final registry = PluginRegistry()
+      ..register(FakeSnsPlugin(posts: posts))
+      ..register(FakeSnsPlugin(posts: posts, id: 'test.bsky', kind: SnsKind.bluesky));
+    await tester.pumpWidget(ProviderScope(overrides: [sessionStorageProvider.overrideWithValue(storage), pluginRegistryProvider.overrideWithValue(registry)], child: const RasqApp()));
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    await tester.tap(find.text('タグの投稿 example.test').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('thirdColumn.back.button')), findsOneWidget, reason: '第3カラムに開いた');
+    final button = find.byKey(const ValueKey('post.accountButton'));
+    await pickAccount(tester, button, 'post.account', bsky.account);
+    expect(find.byTooltip('${bsky.account} で読んでいます'), findsOneWidget);
+    await pickAccount(tester, button, 'post.account', fakeSession().account);
+    expect(find.byTooltip('${fakeSession().account} で読んでいます'), findsOneWidget);
+    // サイドバーなどで全体のアカウントを替える → 開いているスレッドもそのアカウントで。
+    await c.read(sessionsProvider.notifier).setCurrent(bsky.account);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('${bsky.account} で読んでいます'), findsOneWidget);
+    expect(find.byTooltip('${fakeSession().account} で読んでいます'), findsNothing);
+  });
+
   testWidgets('アカウントの選択は暗い表示でも描ける', (tester) async {
     final c = await pump(tester);
     c.read(themeModeProvider.notifier).set(ThemeModeSetting.dark);

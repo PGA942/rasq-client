@@ -126,6 +126,7 @@ import '../features/settings/tokens_screen.dart';
 import '../features/settings/sns_diagnostics_screen.dart';
 import '../features/post/open_link.dart' show OpenLinkScreen, openLinkStartLocation;
 import '../features/settings/email_link_screen.dart' show EmailLinkScreen, emailLinkStartLocation;
+import '../shell/window_controls.dart';
 
 /// Route names (keep in sync with deep links: Push通知→投稿詳細, ブックマーク等).
 abstract final class Routes {
@@ -871,13 +872,13 @@ class _UltraLowUnavailable extends StatelessWidget {
   Widget build(BuildContext context) {
     final japanese = Localizations.localeOf(context).languageCode == 'ja';
     return Scaffold(
-      appBar: AppBar(leading: BackButton(onPressed: () {
+      appBar: AppBar(leadingWidth: windowAwareLeadingWidth(context), leading: AvoidWindowControls(child: BackButton(onPressed: () {
         if (context.canPop()) {
           context.pop();
         } else {
           context.go(Routes.home);
         }
-      })),
+      }))),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

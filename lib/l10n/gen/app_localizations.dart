@@ -5173,6 +5173,18 @@ abstract class AppLocalizations {
   /// **'共有'**
   String get composeDraftsSwipeShare;
 
+  /// 下書きの共有 FOW の見出し (D-968)
+  ///
+  /// In ja, this message translates to:
+  /// **'下書きを共有'**
+  String get composeDraftShareTitle;
+
+  /// 下書きの共有 FOW: 文面が無い(添付だけ)とき
+  ///
+  /// In ja, this message translates to:
+  /// **'(文面なし)'**
+  String get composeDraftShareEmptyText;
+
   /// コンポーザーの上にメディアをドラッグしている間に出す案内。{count} = あと何件付けられるか。
   ///
   /// In ja, this message translates to:

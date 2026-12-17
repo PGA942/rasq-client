@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../shell/rasq_shell.dart';
 import '../onboarding/onboarding_steps.dart' show OnboardingAccountStep;
 import '../onboarding/rasq_register_screen.dart' show finishRasqAccountCreation;
+import '../../shell/window_controls.dart';
 
 /// 未ログインの ASTell (D-626): RASQ アカウントに入っていないときは、ASTell のタブの中に、アカウントを作る ①
 /// (ユーザー名・パスワード・年齢 — サイドバーの「新規作成」と同じ [OnboardingAccountStep])をそのまま出す。
@@ -29,7 +30,7 @@ class AstellSignupInline extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(RasqSpacing.sm, RasqSpacing.sm, RasqSpacing.sm, 0),
             child: Row(children: [
-              RasqAvatar(imageUrl: me.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: me.displayName, onTap: () => RasqShell.openSidebar(context, ref)),
+              AvoidWindowControls(child: RasqAvatar(imageUrl: me.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: me.displayName, onTap: () => RasqShell.openSidebar(context, ref))),
               const SizedBox(width: RasqSpacing.sm),
               Expanded(
                 child: Text(

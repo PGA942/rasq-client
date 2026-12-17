@@ -724,6 +724,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'composeDraftFolderSendTitle': ['count'],
     'composeDraftFolderSent': ['count'],
     'composeDraftFolderViaDevice': ['name'],
+    'composeDraftShareEmptyText': [],
+    'composeDraftShareTitle': [],
     'composeDraftTargetPost': [],
     'composeDraftTargetQuote': [],
     'composeDraftTargetReply': [],
@@ -9249,6 +9251,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String composeDraftFolderViaDevice(String name) => RasqLangOverride.text(localeName, domain, 'composeDraftFolderViaDevice', {'name': name}) ?? base.composeDraftFolderViaDevice(name);
+
+  @override
+  String get composeDraftShareEmptyText => RasqLangOverride.text(localeName, domain, 'composeDraftShareEmptyText') ?? base.composeDraftShareEmptyText;
+
+  @override
+  String get composeDraftShareTitle => RasqLangOverride.text(localeName, domain, 'composeDraftShareTitle') ?? base.composeDraftShareTitle;
 
   @override
   String get composeDraftTargetPost => RasqLangOverride.text(localeName, domain, 'composeDraftTargetPost') ?? base.composeDraftTargetPost;

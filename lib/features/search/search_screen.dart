@@ -27,6 +27,7 @@ import 'search_filter.dart';
 import 'search_history.dart';
 import 'search_filter_bar_view.dart';
 import '../../l10n/l10n.dart';
+import '../../shell/window_controls.dart';
 
 /// 検索欄へのフォーカスの頼み (D-483: ホーム画面のショートカット「検索」)。検索タブ(第2カラム / 狭い画面)の [SearchScreen] が受ける
 /// (第3カラムの検索は受けない)。まだ作られていなければ(起動直後)、作られたときに 1 度だけ受ける。
@@ -157,7 +158,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   // 検索は RASQ アカウントでまとめる (D-388): トレンドは中の SNS アカウント全部から集めるので、アイコンも RASQ アカウント。
-                  child: RasqAvatar(key: const ValueKey('search.account'), imageUrl: me.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: me.displayName, onTap: () => RasqShell.openSidebar(context, ref)),
+                  // iPad の窓の 🚥 に重なるときは右へ (D-965)。
+                  child: AvoidWindowControls(child: RasqAvatar(key: const ValueKey('search.account'), imageUrl: me.avatarUrl, size: RasqSizes.avatarSm, fallbackLabel: me.displayName, onTap: () => RasqShell.openSidebar(context, ref))),
                 ),
                 const SizedBox(width: RasqSpacing.sm),
               ],

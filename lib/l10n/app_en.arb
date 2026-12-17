@@ -852,6 +852,8 @@
   "composeDraftFolderNote": "You can only send to your own RASQ accounts on this device. Nothing is sent to a server. Receiving adds it to that account's drafts (your draft is kept).",
   "composeDraftFolderSent": "Sent {count}",
   "composeDraftsSwipeShare": "Share",
+  "composeDraftShareTitle": "Share draft",
+  "composeDraftShareEmptyText": "(No text)",
   "composeDropHint": "Drop to attach ({count, plural, =1{1 more} other{{count} more}})",
   "composeDropFull": "You can attach up to {max} files",
   "composeDropNotMedia": "Not attached (not an image, video, or audio file): {names}",

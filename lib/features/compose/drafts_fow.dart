@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_design/rasq_design.dart';
 import 'package:rasq_overlay/rasq_overlay.dart';
@@ -7,6 +10,8 @@ import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../plugins/slot_plugins.dart' show rootMessengerKeyProvider;
+import '../post/share_fow.dart' show ShareChip;
 import 'compose_providers.dart';
 import 'draft_folders.dart';
 
@@ -38,6 +43,76 @@ final draftSharerProvider = Provider<DraftSharer>((ref) => ({required String tex
         files: files.isEmpty ? null : [for (final f in files) XFile.fromData(f.bytes, name: f.name, mimeType: f.mimeType)],
       ));
     });
+
+const draftShareFowId = 'fow.composer.drafts.share';
+
+/// 下書きの共有 FOW (D-968、ユーザー指定 2026-12-17「下書きを共有するときに共有 FOW を一回挟む」): 右スワイプで、いきなり OS の
+/// 共有ピッカーを開かず、投稿の共有 FOW (D-170) と同じ形の FOW を一度出す。上に下書きの中身(文面の先頭と添付の数)、下に
+/// 「内容をコピー」「他のアプリ」(= OS の共有ピッカー、文面と添付)。下書き FOW の子(下書き FOW を閉じると一緒に閉じる)。
+Future<void> showDraftShareFow(WidgetRef ref, ComposeDraft d, {int column = 0, Rect? origin}) async {
+  final manager = ref.read(overlayManagerProvider);
+  final text = draftShareText(d);
+  await manager.showFow<void>(
+    id: draftShareFowId,
+    ownerId: composerDraftsFowId,
+    spec: FowSpec(
+      type: FowPanelType.widget,
+      title: appL10n.composeDraftShareTitle,
+      cancelText: appL10n.postShareClose,
+      initialHeightFactor: 0.42,
+      minHeightFactor: 0.25,
+      maxHeightFactor: 0.8,
+      dockAboveFooter: true,
+      closeOnOutsideTap: true,
+      columnIndex: column,
+    ),
+    builder: (ctx, handle) {
+      final scheme = Theme.of(ctx).colorScheme;
+      final l = ctx.l10n;
+      return ListView(key: const ValueKey('drafts.share.fow'), padding: const EdgeInsets.all(RasqSpacing.page), children: [
+        Container(
+          key: const ValueKey('drafts.share.preview'),
+          padding: const EdgeInsets.all(RasqSpacing.md),
+          decoration: BoxDecoration(color: scheme.surfaceContainerHighest.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(12)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(text.isEmpty ? l.composeDraftShareEmptyText : text, maxLines: 6, overflow: TextOverflow.ellipsis, style: RasqTypography.body.copyWith(color: text.isEmpty ? scheme.onSurfaceVariant : null)),
+            if (d.files.isNotEmpty) ...[
+              const SizedBox(height: RasqSpacing.xs),
+              Text(l.composeDraftsAttachmentCount(d.files.length), style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+            ],
+          ]),
+        ),
+        const SizedBox(height: RasqSpacing.md),
+        Wrap(spacing: RasqSpacing.sm, runSpacing: RasqSpacing.sm, children: [
+          if (text.isNotEmpty)
+            ShareChip(
+              key: const ValueKey('drafts.share.copy'),
+              icon: Icons.content_copy,
+              label: l.postShareCopyContent,
+              onTap: () async {
+                await Clipboard.setData(ClipboardData(text: text));
+                ref.read(rootMessengerKeyProvider).currentState?.showSnackBar(SnackBar(content: Text(appL10n.composeDraftsCopied)));
+                handle.close();
+              },
+            ),
+          ShareChip(
+            key: const ValueKey('drafts.share.external'),
+            icon: Icons.ios_share,
+            label: l.postShareExternal,
+            onTap: () async {
+              handle.close();
+              try {
+                await ref.read(draftSharerProvider)(text: text, files: d.files, origin: origin);
+              } catch (e) {
+                debugPrint('drafts: share failed: $e');
+              }
+            },
+          ),
+        ]),
+      ]);
+    },
+  );
+}
 
 /// 共有する文面: CW があれば CW の行のあとに本文。
 String draftShareText(ComposeDraft d) => [if (d.cwOn && d.cw.trim().isNotEmpty) d.cw.trim(), d.text].where((t) => t.isNotEmpty).join('\n');
@@ -175,11 +250,8 @@ class _DraftsBody extends ConsumerWidget {
                       if (dir == DismissDirection.startToEnd) {
                         final box = context.findRenderObject() as RenderBox?;
                         final origin = box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size;
-                        try {
-                          await ref.read(draftSharerProvider)(text: draftShareText(d), files: d.files, origin: origin);
-                        } catch (e) {
-                          debugPrint('drafts: share failed: $e');
-                        }
+                        // D-968: OS の共有ピッカーの前に、共有 FOW を一度挟む(コピー / 他のアプリ)。
+                        unawaited(showDraftShareFow(ref, d, column: column, origin: origin));
                         return false;
                       }
                       return true;

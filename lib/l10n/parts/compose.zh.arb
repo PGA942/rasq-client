@@ -169,5 +169,7 @@
   "composeDraftFolderDeviceNote": "本设备上的任何账号都可以接收",
   "composeDraftFolderNote": "只能发送到本设备上你自己的 RASQ 账号,不会发送到服务器。接收后会加入该账号的草稿(你的草稿会保留)。",
   "composeDraftFolderSent": "已发送 {count} 份",
-  "composeDraftsSwipeShare": "分享"
+  "composeDraftsSwipeShare": "分享",
+  "composeDraftShareTitle": "分享草稿",
+  "composeDraftShareEmptyText": "(无文字)"
 }

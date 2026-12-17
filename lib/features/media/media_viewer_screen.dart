@@ -35,6 +35,7 @@ import 'video_player.dart';
 import 'native_video_pip.dart';
 import 'viewer_plugin_overlay.dart';
 import 'viewer_sequence.dart';
+import '../../shell/window_controls.dart';
 
 export 'viewer_action_panel.dart' show viewerFowCollapsedFactor, viewerFowExpandedFactor, viewerFowMaxWidth;
 
@@ -849,10 +850,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> with Tick
               // 計算して枚数の Expanded に残りを渡す。
               child: LayoutBuilder(builder: (context, c) {
                 final video = _mediaAt(_page.value).type == MediaType.video && _gate(_page.value) == _ViewerGate.open;
-                final fixed = 40.0 + 2 + 40 + (video ? 42 : 0) + 56; // 戻る / … / PiP / 枚数の最低幅
+                // iPad の窓の 🚥 を避けてずらすぶん (D-965) も足す。
+                final fixed = 40.0 + 2 + 40 + (video ? 42 : 0) + 56 + (RasqWindowControls.active(context) ? RasqWindowControls.width : 0); // 戻る / … / PiP / 枚数の最低幅
                 final barMax = math.max(0.0, c.maxWidth - fixed);
                 return Row(children: [
-                  _Circle(child: RasqIconButton(icon: Icons.arrow_back_ios_new, size: 18, color: Colors.white, onPressed: () => Navigator.of(context).maybePop(), tooltip: context.l10n.mediaViewerBack)),
+                  AvoidWindowControls(child: _Circle(child: RasqIconButton(icon: Icons.arrow_back_ios_new, size: 18, color: Colors.white, onPressed: () => Navigator.of(context).maybePop(), tooltip: context.l10n.mediaViewerBack))),
                   // 枚数はいま見ている投稿の中で (D-565: 投稿をまたいでも、その投稿の何枚目か)。
                   // 画面幅にかかわらず、その欄の左(< の横)に投稿した人のタイル (ユーザー指定 2026-11-23)。下側の FOW が消えている間は出さない。
                   // 右のボタン群の幅(上の fixed / barMax)は変えない: タイルは枚数の欄の中だけを使う。
