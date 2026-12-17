@@ -6,6 +6,7 @@ import 'package:rasq_plugin_api/rasq_plugin_api.dart';
 import '../../app/providers.dart';
 import '../../text/inline_spans.dart';
 import '../child_safe/child_safe_providers.dart' show childGateProvider;
+import '../compose/composer_sheet.dart' show rasqLinkPluginId;
 import 'user_list.dart';
 
 /// キーの `account` は表示するユーザーが属するアカウント (D-155: ↓ で選んだ
@@ -27,13 +28,16 @@ final userPostsProvider = FutureProvider.autoDispose.family<Page<Post>, ({String
   if (s == null) return Page.empty();
   // チャイルドセーフ (D-407、指摘 #26): プロフィールの投稿一覧にも、ホームと同じ保護者の表示制限を掛ける。
   final gate = ref.watch(childGateProvider);
-  final page = await s.userPosts(k.id, filter: k.filter, limit: 30);
+  final page = await s.userPosts(k.id, filter: k.filter, limit: userPostsPageSize(s));
   return gate.supervised ? Page(items: gate.filterPosts(page.items), nextCursor: page.nextCursor) : page;
 });
 
 /// ユーザーのページの投稿の続き (ユーザー指定 2026-11-23「ユーザーページ下方向も無限ロード化」)。最初のページは
 /// [userPostsProvider]、ここは 2 ページ目から。[UserPostsMore.load] は下まで来たときに呼ぶ(読んでいる間 / 終わりなら何もしない)。
 typedef UserPostsKey = ({String id, UserPostsFilter filter, String? account});
+
+/// プロフィールの投稿の 1 回に読む件数(ユーザー指定 2026-12-17): 連携 SNS は 30 件、RASQ は 20 件。
+int userPostsPageSize(SnsSession s) => s.pluginId == rasqLinkPluginId ? 20 : 30;
 
 @immutable
 class UserPostsMoreState {
@@ -73,7 +77,7 @@ class UserPostsMore extends Notifier<UserPostsMoreState> {
     if (s == null) return;
     state = state.copyWith(loading: true, started: true);
     try {
-      final page = await s.userPosts(key.id, filter: key.filter, cursor: cursor, limit: 30);
+      final page = await s.userPosts(key.id, filter: key.filter, cursor: cursor, limit: userPostsPageSize(s));
       if (!ref.mounted) return;
       final gate = ref.read(childGateProvider);
       final seen = {for (final p in [...first.items, ...state.items]) p.id};

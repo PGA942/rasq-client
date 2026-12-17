@@ -1134,6 +1134,7 @@
 | D-956 | **「フォローされています」を SNS の口から**(ユーザー指定 2026-12-17): `SnsSession.knownFollowers`(契約 v0.33 `sns.knownFollowers {id, limit}` → `{page, total?}`)。Mastodon = `/api/v1/accounts/familiar_followers`、Bluesky = `app.bsky.graph.getKnownFollowers`(人数は `viewer.knownFollowers.count`)。口の無い SNS(Misskey)と古いプラグイン(C01)だけ D-950 の重なりを数える。SDK は rasq-sdk-sample の claude/known-followers-2026-12-17 | 完了 |
 | D-957 | **DM の別のスレッドを同じ枠にまとめない**: Misskey / Mastodon の DM で、返信でない 1 通(= 新しいスレッドの始まり)を 1 本の「ばらの流れ」にまとめていたのをやめ、1 通でもそれぞれ別の流れに | 完了 |
 | D-958 | **流れの一覧の行を角丸の › の枠に、中に 1〜3 通**: 見出し(大元の書き出し・件数)と、その流れの新しいほうの 3 通まで(アイコン・名前・時刻・本文 2 行)。大元が中に出ているときは見出しの文を繰り返さない。4 通以上は「⋯」 | 完了 |
+| D-959 | **プロフィールの投稿の件数**(ユーザー指定 2026-12-17「プロフィールの連携 SNS 投稿表示は 30 件、RASQ 投稿は 20 件」): ユーザーのページの投稿を 1 回に読む件数を、RASQ のアカウントは 20 件、連携 SNS は 30 件に(`userPostsPageSize`、続きの読み込みも同じ) | 完了 |
 
 **既知の課題**: 絵文字ピッカー FOW は投票欄(PollEditor)へ挿入できない(Miria 系でも同様の挙動、優先度低)/ 大画面(タブレット)で第3カラムが使われない(M0 残件) / 通知プロファイル未永続化。
 
