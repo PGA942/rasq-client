@@ -22323,6 +22323,67 @@
   "@storeSourceInvalid": {
     "description": "インストール元の URL が読めないとき"
   },
+  "storeHomeStories": "ストーリー",
+  "@storeHomeStories": {
+    "description": "Store home: stories section heading (developer interviews, articles, rewards)"
+  },
+  "storeStoryKindInterview": "開発者インタビュー",
+  "@storeStoryKindInterview": {
+    "description": "Store story kind: developer interview"
+  },
+  "storeStoryKindArticle": "記事",
+  "@storeStoryKindArticle": {
+    "description": "Store story kind: article"
+  },
+  "storeStoryKindReward": "ポイントリワード",
+  "@storeStoryKindReward": {
+    "description": "Store story kind: point reward"
+  },
+  "storeStoryPlugins": "この記事のプラグイン",
+  "@storeStoryPlugins": {
+    "description": "Story page: plugins mentioned in the story"
+  },
+  "storeStoryRewardSoon": "{points} ポイントを受け取る(準備中)",
+  "@storeStoryRewardSoon": {
+    "description": "Story page: reward button while receiving is not available yet. {points} is the number of points.",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "storeStorySample": "見本(開発者モード)",
+  "@storeStorySample": {
+    "description": "Badge on the developer-mode sample story"
+  },
+  "storeStorySampleTitle": "開発者に聞く: プラグインができるまで",
+  "@storeStorySampleTitle": {
+    "description": "Developer-mode sample story title"
+  },
+  "storeStorySampleSummary": "作ったきっかけと、これからのこと",
+  "@storeStorySampleSummary": {
+    "description": "Developer-mode sample story summary"
+  },
+  "storeStorySampleBody": "ここに取材の記事が入ります。運営が置いたストーリーは、サーバーにつなぐとここに並びます。",
+  "@storeStorySampleBody": {
+    "description": "Developer-mode sample story body"
+  },
+  "storeManageTileStyleTitle": "プラグインタイルの表示",
+  "@storeManageTileStyleTitle": {
+    "description": "Store settings: plugin tile style"
+  },
+  "storeTileStyleOutline": "外枠のみ",
+  "@storeTileStyleOutline": {
+    "description": "Plugin tile style: outline only"
+  },
+  "storeTileStyleMono": "モノクロ",
+  "@storeTileStyleMono": {
+    "description": "Plugin tile style: monochrome"
+  },
+  "storeTileStyleColor": "カラー",
+  "@storeTileStyleColor": {
+    "description": "Plugin tile style: colour"
+  },
   "storeCatalogMisskeyName": "Misskey コネクタ",
   "storeCatalogMisskeySummary": "Misskey を RASQ に繋ぐ SNS プラグイン(wasm サンプル)。TL 取得/投稿/リアクション/絵文字/投稿加工まで一式。",
   "storeCatalogMisskeyDescription": "rasq-sdk-sample の Rust 製 wasm プラグインです。sns.login / sns.timeline / post.transform / tl.sort などの契約(PROTOCOL.md)を実装し、RRL タイルで TL を描画します。ノード定義を持たない投稿加工は、取得ノードに渡す直前に適用されます。",

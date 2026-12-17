@@ -36617,6 +36617,90 @@ abstract class AppLocalizations {
   /// **'http:// か https:// で始まる URL を入れてください'**
   String get storeSourceInvalid;
 
+  /// Store home: stories section heading (developer interviews, articles, rewards)
+  ///
+  /// In ja, this message translates to:
+  /// **'ストーリー'**
+  String get storeHomeStories;
+
+  /// Store story kind: developer interview
+  ///
+  /// In ja, this message translates to:
+  /// **'開発者インタビュー'**
+  String get storeStoryKindInterview;
+
+  /// Store story kind: article
+  ///
+  /// In ja, this message translates to:
+  /// **'記事'**
+  String get storeStoryKindArticle;
+
+  /// Store story kind: point reward
+  ///
+  /// In ja, this message translates to:
+  /// **'ポイントリワード'**
+  String get storeStoryKindReward;
+
+  /// Story page: plugins mentioned in the story
+  ///
+  /// In ja, this message translates to:
+  /// **'この記事のプラグイン'**
+  String get storeStoryPlugins;
+
+  /// Story page: reward button while receiving is not available yet. {points} is the number of points.
+  ///
+  /// In ja, this message translates to:
+  /// **'{points} ポイントを受け取る(準備中)'**
+  String storeStoryRewardSoon(int points);
+
+  /// Badge on the developer-mode sample story
+  ///
+  /// In ja, this message translates to:
+  /// **'見本(開発者モード)'**
+  String get storeStorySample;
+
+  /// Developer-mode sample story title
+  ///
+  /// In ja, this message translates to:
+  /// **'開発者に聞く: プラグインができるまで'**
+  String get storeStorySampleTitle;
+
+  /// Developer-mode sample story summary
+  ///
+  /// In ja, this message translates to:
+  /// **'作ったきっかけと、これからのこと'**
+  String get storeStorySampleSummary;
+
+  /// Developer-mode sample story body
+  ///
+  /// In ja, this message translates to:
+  /// **'ここに取材の記事が入ります。運営が置いたストーリーは、サーバーにつなぐとここに並びます。'**
+  String get storeStorySampleBody;
+
+  /// Store settings: plugin tile style
+  ///
+  /// In ja, this message translates to:
+  /// **'プラグインタイルの表示'**
+  String get storeManageTileStyleTitle;
+
+  /// Plugin tile style: outline only
+  ///
+  /// In ja, this message translates to:
+  /// **'外枠のみ'**
+  String get storeTileStyleOutline;
+
+  /// Plugin tile style: monochrome
+  ///
+  /// In ja, this message translates to:
+  /// **'モノクロ'**
+  String get storeTileStyleMono;
+
+  /// Plugin tile style: colour
+  ///
+  /// In ja, this message translates to:
+  /// **'カラー'**
+  String get storeTileStyleColor;
+
   /// No description provided for @storeCatalogMisskeyName.
   ///
   /// In ja, this message translates to:

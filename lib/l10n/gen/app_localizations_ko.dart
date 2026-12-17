@@ -22035,6 +22035,51 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storeSourceInvalid => 'http:// 또는 https://로 시작하는 URL을 입력하세요';
 
   @override
+  String get storeHomeStories => '스토리';
+
+  @override
+  String get storeStoryKindInterview => '개발자 인터뷰';
+
+  @override
+  String get storeStoryKindArticle => '기사';
+
+  @override
+  String get storeStoryKindReward => '포인트 리워드';
+
+  @override
+  String get storeStoryPlugins => '이 글의 플러그인';
+
+  @override
+  String storeStoryRewardSoon(int points) {
+    return '$points 포인트 받기 (준비 중)';
+  }
+
+  @override
+  String get storeStorySample => '샘플 (개발자 모드)';
+
+  @override
+  String get storeStorySampleTitle => '개발자에게 묻다: 플러그인이 만들어지기까지';
+
+  @override
+  String get storeStorySampleSummary => '만든 계기와 앞으로의 계획';
+
+  @override
+  String get storeStorySampleBody =>
+      '여기에 인터뷰 기사가 들어갑니다. 운영팀이 올린 스토리는 서버에 연결하면 여기에 표시됩니다.';
+
+  @override
+  String get storeManageTileStyleTitle => '플러그인 타일 표시';
+
+  @override
+  String get storeTileStyleOutline => '테두리만';
+
+  @override
+  String get storeTileStyleMono => '흑백';
+
+  @override
+  String get storeTileStyleColor => '컬러';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 커넥터';
 
   @override

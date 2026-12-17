@@ -21704,6 +21704,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeSourceInvalid => '请输入以 http:// 或 https:// 开头的 URL';
 
   @override
+  String get storeHomeStories => '故事';
+
+  @override
+  String get storeStoryKindInterview => '开发者访谈';
+
+  @override
+  String get storeStoryKindArticle => '文章';
+
+  @override
+  String get storeStoryKindReward => '积分奖励';
+
+  @override
+  String get storeStoryPlugins => '本文中的插件';
+
+  @override
+  String storeStoryRewardSoon(int points) {
+    return '领取 $points 积分(准备中)';
+  }
+
+  @override
+  String get storeStorySample => '示例(开发者模式)';
+
+  @override
+  String get storeStorySampleTitle => '开发者访谈:插件是如何诞生的';
+
+  @override
+  String get storeStorySampleSummary => '开发契机与未来计划';
+
+  @override
+  String get storeStorySampleBody => '这里是访谈文章。连接服务器后,运营发布的故事会显示在这里。';
+
+  @override
+  String get storeManageTileStyleTitle => '插件卡片样式';
+
+  @override
+  String get storeTileStyleOutline => '仅边框';
+
+  @override
+  String get storeTileStyleMono => '黑白';
+
+  @override
+  String get storeTileStyleColor => '彩色';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey 连接器';
 
   @override
@@ -45591,6 +45635,50 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get storeSourceInvalid => '請輸入以 http:// 或 https:// 開頭的 URL';
+
+  @override
+  String get storeHomeStories => '故事';
+
+  @override
+  String get storeStoryKindInterview => '開發者訪談';
+
+  @override
+  String get storeStoryKindArticle => '文章';
+
+  @override
+  String get storeStoryKindReward => '點數獎勵';
+
+  @override
+  String get storeStoryPlugins => '本文中的外掛';
+
+  @override
+  String storeStoryRewardSoon(int points) {
+    return '領取 $points 點(準備中)';
+  }
+
+  @override
+  String get storeStorySample => '範例(開發者模式)';
+
+  @override
+  String get storeStorySampleTitle => '開發者訪談:外掛是如何誕生的';
+
+  @override
+  String get storeStorySampleSummary => '開發契機與未來計畫';
+
+  @override
+  String get storeStorySampleBody => '這裡是訪談文章。連線到伺服器後,營運發布的故事會顯示在這裡。';
+
+  @override
+  String get storeManageTileStyleTitle => '外掛卡片樣式';
+
+  @override
+  String get storeTileStyleOutline => '僅外框';
+
+  @override
+  String get storeTileStyleMono => '黑白';
+
+  @override
+  String get storeTileStyleColor => '彩色';
 
   @override
   String get storeCatalogMisskeyName => 'Misskey 連接器';

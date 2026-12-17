@@ -98,6 +98,7 @@ import '../features/guest/bundle_qr_share.dart' show BundleQrScreen;
 import '../features/guest/guest_bundle_page_screen.dart';
 import '../features/onboarding/feature_tour_screen.dart';
 import '../features/onboarding/onboarding_personalize_screen.dart';
+import '../features/store/store_featured.dart' show StoreStory, StoreStoryScreen;
 import '../features/store/installed_plugins_screen.dart';
 import '../features/store/plugin_page_screen.dart';
 import '../features/store/review_timeline_screen.dart';
@@ -312,6 +313,9 @@ abstract final class Routes {
   /// RASQ リスト / 公開した RASQ クリップ (D-343/D-344)。id か共有コード。
   static String rasqCollection(String idOrCode) => '/rasq-collections/${Uri.encodeComponent(idOrCode)}';
   static String storePlugin(String id) => '/store/plugin/${Uri.encodeComponent(id)}';
+
+  /// ストアのストーリー (D-945)。
+  static String storeStory(String id) => '/store/story/${Uri.encodeComponent(id)}';
 
   /// インストール済み (D-256): 一覧と 1 件のページ(ストアの掲載とは別。掲載が消えていても開ける)。
   static const storeInstalled = '/store/installed';
@@ -751,6 +755,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: Routes.catalog, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const CatalogScreen()),
           // プラグインストア (M4 / D-120)。
           GoRoute(path: Routes.store, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const StoreHomeScreen()),
+          GoRoute(path: '/store/story/:id', parentNavigatorKey: appNavigatorKey, builder: (_, s) => StoreStoryScreen(id: s.pathParameters['id']!, story: s.extra is StoreStory ? s.extra as StoreStory : null)),
           GoRoute(path: Routes.storeInstalled, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const InstalledPluginsScreen()),
           GoRoute(path: Routes.storeManage, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const StoreManageScreen()),
           GoRoute(path: Routes.storeUpdateSettings, parentNavigatorKey: appNavigatorKey, builder: (_, _) => const PluginUpdateSettingsScreen()),

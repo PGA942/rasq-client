@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rasq_design/rasq_design.dart';
 
 import '../../app/router.dart';
+import '../../backend/announcements_api.dart' show RasqAnnouncement;
 import '../../backend/orgate_client.dart' show centralClientProvider;
 import '../../l10n/l10n.dart';
 import '../../shell/headers.dart';
@@ -11,6 +12,7 @@ import '../../shell/page_panes.dart';
 import 'store_manage_screen.dart' show StoreManageScreen;
 import '../settings/settings_dsl.dart';
 import 'store_client.dart' show StoreHomeSections;
+import 'store_featured.dart';
 import 'store_models.dart';
 import 'store_providers.dart';
 import 'store_refresh.dart';
@@ -70,6 +72,7 @@ class _StoreHomeScreenState extends ConsumerState<StoreHomeScreen> {
       return;
     }
     if (!mounted) return;
+    ref.invalidate(storeHomeExtrasProvider);
     final t = mergeFreshCards(_trending ?? const [], next.trending, _known);
     // トレンドで足したものは新着の列には重ねて足さない(同じものが 2 回「NEW」にならないように)。
     final r = mergeFreshCards(_recent ?? const [], next.recent, {..._known, ...t.added});
@@ -95,6 +98,23 @@ class _StoreHomeScreenState extends ConsumerState<StoreHomeScreen> {
       final fresh = visible.where((c) => _fresh.contains(c.id)).length;
       return visible.take(storeHomeRowLength + fresh).toList();
     }
+
+    // おすすめ / ストーリー (D-945): 運営が選んだもの(Central の `GET /store/home`)。
+    final extras = ref.watch(storeHomeExtrasProvider).value ?? const StoreHomeExtras();
+    final tag = Localizations.localeOf(context).toLanguageTag();
+    List<(StorePluginCard, String?)> featured(StoreHomeSections h) {
+      final known = {for (final c in [...?_trending, ...?_recent, ...h.bookmarks]) c.id: c};
+      return [
+        for (final f in extras.featured)
+          if (known[f.pluginId] ?? ref.watch(storePluginProvider(f.pluginId)).value case final c?)
+            (c, f.blurb.isEmpty ? null : RasqAnnouncement.localized(f.blurb, tag)),
+      ];
+    }
+
+    final stories = [
+      ...extras.stories,
+      if (extras.stories.isEmpty && RasqDeveloperMode.of(context)) sampleStoreStory(context.l10n, tag),
+    ];
 
     Widget page({required bool wide}) => Scaffold(
       appBar: RasqPageHeader(
@@ -126,6 +146,10 @@ class _StoreHomeScreenState extends ConsumerState<StoreHomeScreen> {
             error: (e, _) => RasqEmptyView(title: context.l10n.storeConnectFailed, hint: '$e'),
             data: (h) {
               _seed(h);
+              final curated = featured(h);
+              final trending = pick(_trending!);
+              // 選ばれていないとき、開発者モードではトレンドの上の 5 つで見え方を確かめられる(ふだんは出さない)。
+              final carousel = curated.isNotEmpty || !RasqDeveloperMode.of(context) ? curated : [for (final c in trending.take(5)) (c, null)];
               return RefreshIndicator(
                 onRefresh: _refresh,
                 child: ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
@@ -137,14 +161,15 @@ class _StoreHomeScreenState extends ConsumerState<StoreHomeScreen> {
                       text: context.l10n.storeHomeOffline,
                       detail: context.l10n.storeHomeOfflineDetail,
                     ),
-                  if (wide) ...[
-                    // 2 カラム (D-925): 「おすすめ」= これまでの大きいタイルの列、「新着」= 小さいタイル(画像なし・説明は省略)を並べる。
-                    if (_trending!.isNotEmpty) StoreTileRow(key: const ValueKey('store.home.trending'), title: context.l10n.storeHomeRecommended, cards: pick(_trending!), installed: installed, fresh: _fresh),
-                    StoreCompactTileGrid(key: const ValueKey('store.home.recent'), title: context.l10n.storeHomeRecent, cards: pick(_recent!), installed: installed, fresh: _fresh),
-                  ] else ...[
-                    if (_trending!.isNotEmpty) StoreTileRow(key: const ValueKey('store.home.trending'), title: context.l10n.storeHomeTrending, cards: pick(_trending!), installed: installed, fresh: _fresh),
+                  // おすすめ(横にスワイプ)→ その直下にストーリー (D-945)。
+                  if (carousel.isNotEmpty) StoreFeaturedCarousel(key: const ValueKey('store.home.featured'), title: context.l10n.storeHomeRecommended, items: carousel, wide: wide),
+                  if (stories.isNotEmpty) StoreStoryRow(key: const ValueKey('store.home.stories'), stories: stories),
+                  if (trending.isNotEmpty) StoreTileRow(key: const ValueKey('store.home.trending'), title: context.l10n.storeHomeTrending, cards: trending, installed: installed, fresh: _fresh),
+                  // 2 カラム (D-925): 「新着」は小さいタイル(画像なし・説明は省略)を並べる。
+                  if (wide)
+                    StoreCompactTileGrid(key: const ValueKey('store.home.recent'), title: context.l10n.storeHomeRecent, cards: pick(_recent!), installed: installed, fresh: _fresh)
+                  else
                     StoreTileRow(key: const ValueKey('store.home.recent'), title: context.l10n.storeHomeRecent, cards: pick(_recent!), installed: installed, fresh: _fresh),
-                  ],
                   RasqNotice(
                     margin: const EdgeInsets.all(RasqSpacing.page),
                     text: context.l10n.storeHomeReviewedOnly,

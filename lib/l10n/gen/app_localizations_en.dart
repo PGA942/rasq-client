@@ -22894,6 +22894,52 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a URL starting with http:// or https://';
 
   @override
+  String get storeHomeStories => 'Stories';
+
+  @override
+  String get storeStoryKindInterview => 'Developer interview';
+
+  @override
+  String get storeStoryKindArticle => 'Article';
+
+  @override
+  String get storeStoryKindReward => 'Point reward';
+
+  @override
+  String get storeStoryPlugins => 'Plugins in this story';
+
+  @override
+  String storeStoryRewardSoon(int points) {
+    return 'Get $points points (coming soon)';
+  }
+
+  @override
+  String get storeStorySample => 'Sample (developer mode)';
+
+  @override
+  String get storeStorySampleTitle =>
+      'Meet the developer: how a plugin is made';
+
+  @override
+  String get storeStorySampleSummary => 'Why they built it and what comes next';
+
+  @override
+  String get storeStorySampleBody =>
+      'The interview goes here. Stories published by RASQ appear here once you connect to the server.';
+
+  @override
+  String get storeManageTileStyleTitle => 'Plugin tile style';
+
+  @override
+  String get storeTileStyleOutline => 'Outline';
+
+  @override
+  String get storeTileStyleMono => 'Monochrome';
+
+  @override
+  String get storeTileStyleColor => 'Color';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey connector';
 
   @override

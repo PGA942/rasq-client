@@ -5857,6 +5857,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeHomeRecommended': [],
     'storeHomeReviewedOnly': [],
     'storeHomeReviewedOnlyDetail': [],
+    'storeHomeStories': [],
     'storeHomeTitle': [],
     'storeHomeTrending': [],
     'storeInUse': [],
@@ -5915,6 +5916,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeManageShowInstalledSubtitle': [],
     'storeManageShowInstalledTitle': [],
     'storeManageSwitchTo': ['version'],
+    'storeManageTileStyleTitle': [],
     'storeManageTitle': [],
     'storeManageUpToDate': [],
     'storeManageUpdateSettingsDetail': [],
@@ -6172,8 +6174,20 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'storeStatusUpdateAvailable': [],
     'storeStatusWarning': [],
     'storeStatusWithdrawn': [],
+    'storeStoryKindArticle': [],
+    'storeStoryKindInterview': [],
+    'storeStoryKindReward': [],
+    'storeStoryPlugins': [],
+    'storeStoryRewardSoon': ['points'],
+    'storeStorySample': [],
+    'storeStorySampleBody': [],
+    'storeStorySampleSummary': [],
+    'storeStorySampleTitle': [],
     'storeThemeSaveFailed': ['error'],
     'storeTileGet': [],
+    'storeTileStyleColor': [],
+    'storeTileStyleMono': [],
+    'storeTileStyleOutline': [],
     'storeTileUnavailable': [],
     'storeTileUpdate': [],
     'storeTypeAssets': [],
@@ -24599,6 +24613,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get storeHomeReviewedOnlyDetail => RasqLangOverride.text(localeName, domain, 'storeHomeReviewedOnlyDetail') ?? base.storeHomeReviewedOnlyDetail;
 
   @override
+  String get storeHomeStories => RasqLangOverride.text(localeName, domain, 'storeHomeStories') ?? base.storeHomeStories;
+
+  @override
   String get storeHomeTitle => RasqLangOverride.text(localeName, domain, 'storeHomeTitle') ?? base.storeHomeTitle;
 
   @override
@@ -24771,6 +24788,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String storeManageSwitchTo(String version) => RasqLangOverride.text(localeName, domain, 'storeManageSwitchTo', {'version': version}) ?? base.storeManageSwitchTo(version);
+
+  @override
+  String get storeManageTileStyleTitle => RasqLangOverride.text(localeName, domain, 'storeManageTileStyleTitle') ?? base.storeManageTileStyleTitle;
 
   @override
   String get storeManageTitle => RasqLangOverride.text(localeName, domain, 'storeManageTitle') ?? base.storeManageTitle;
@@ -25544,10 +25564,46 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get storeStatusWithdrawn => RasqLangOverride.text(localeName, domain, 'storeStatusWithdrawn') ?? base.storeStatusWithdrawn;
 
   @override
+  String get storeStoryKindArticle => RasqLangOverride.text(localeName, domain, 'storeStoryKindArticle') ?? base.storeStoryKindArticle;
+
+  @override
+  String get storeStoryKindInterview => RasqLangOverride.text(localeName, domain, 'storeStoryKindInterview') ?? base.storeStoryKindInterview;
+
+  @override
+  String get storeStoryKindReward => RasqLangOverride.text(localeName, domain, 'storeStoryKindReward') ?? base.storeStoryKindReward;
+
+  @override
+  String get storeStoryPlugins => RasqLangOverride.text(localeName, domain, 'storeStoryPlugins') ?? base.storeStoryPlugins;
+
+  @override
+  String storeStoryRewardSoon(int points) => RasqLangOverride.text(localeName, domain, 'storeStoryRewardSoon', {'points': points}) ?? base.storeStoryRewardSoon(points);
+
+  @override
+  String get storeStorySample => RasqLangOverride.text(localeName, domain, 'storeStorySample') ?? base.storeStorySample;
+
+  @override
+  String get storeStorySampleBody => RasqLangOverride.text(localeName, domain, 'storeStorySampleBody') ?? base.storeStorySampleBody;
+
+  @override
+  String get storeStorySampleSummary => RasqLangOverride.text(localeName, domain, 'storeStorySampleSummary') ?? base.storeStorySampleSummary;
+
+  @override
+  String get storeStorySampleTitle => RasqLangOverride.text(localeName, domain, 'storeStorySampleTitle') ?? base.storeStorySampleTitle;
+
+  @override
   String storeThemeSaveFailed(String error) => RasqLangOverride.text(localeName, domain, 'storeThemeSaveFailed', {'error': error}) ?? base.storeThemeSaveFailed(error);
 
   @override
   String get storeTileGet => RasqLangOverride.text(localeName, domain, 'storeTileGet') ?? base.storeTileGet;
+
+  @override
+  String get storeTileStyleColor => RasqLangOverride.text(localeName, domain, 'storeTileStyleColor') ?? base.storeTileStyleColor;
+
+  @override
+  String get storeTileStyleMono => RasqLangOverride.text(localeName, domain, 'storeTileStyleMono') ?? base.storeTileStyleMono;
+
+  @override
+  String get storeTileStyleOutline => RasqLangOverride.text(localeName, domain, 'storeTileStyleOutline') ?? base.storeTileStyleOutline;
 
   @override
   String get storeTileUnavailable => RasqLangOverride.text(localeName, domain, 'storeTileUnavailable') ?? base.storeTileUnavailable;

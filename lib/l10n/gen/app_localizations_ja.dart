@@ -21964,6 +21964,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storeSourceInvalid => 'http:// か https:// で始まる URL を入れてください';
 
   @override
+  String get storeHomeStories => 'ストーリー';
+
+  @override
+  String get storeStoryKindInterview => '開発者インタビュー';
+
+  @override
+  String get storeStoryKindArticle => '記事';
+
+  @override
+  String get storeStoryKindReward => 'ポイントリワード';
+
+  @override
+  String get storeStoryPlugins => 'この記事のプラグイン';
+
+  @override
+  String storeStoryRewardSoon(int points) {
+    return '$points ポイントを受け取る(準備中)';
+  }
+
+  @override
+  String get storeStorySample => '見本(開発者モード)';
+
+  @override
+  String get storeStorySampleTitle => '開発者に聞く: プラグインができるまで';
+
+  @override
+  String get storeStorySampleSummary => '作ったきっかけと、これからのこと';
+
+  @override
+  String get storeStorySampleBody =>
+      'ここに取材の記事が入ります。運営が置いたストーリーは、サーバーにつなぐとここに並びます。';
+
+  @override
+  String get storeManageTileStyleTitle => 'プラグインタイルの表示';
+
+  @override
+  String get storeTileStyleOutline => '外枠のみ';
+
+  @override
+  String get storeTileStyleMono => 'モノクロ';
+
+  @override
+  String get storeTileStyleColor => 'カラー';
+
+  @override
   String get storeCatalogMisskeyName => 'Misskey コネクタ';
 
   @override
