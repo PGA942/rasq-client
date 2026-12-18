@@ -13130,6 +13130,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postContentMenuShare => 'Share';
 
   @override
+  String get postShareExtPromo => 'Add the tagline to the band';
+
+  @override
+  String get postShareExtPromoCaption =>
+      'Adds the supported SNS icons and “Scattered social networks, one town square.” to the image\'s band';
+
+  @override
+  String get postShareExtPromoText =>
+      'Scattered social networks, one town square.';
+
+  @override
   String get profileEditTitle => 'Update profile';
 
   @override
@@ -24887,6 +24898,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userActionConfigOpen => 'Button order and conditions';
+
+  @override
+  String get userActionConfigLongPressSettings => 'Long-press settings';
 
   @override
   String userPageViewTitle(String tab) {

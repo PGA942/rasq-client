@@ -219,6 +219,8 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
           column: fowColumnOf(context),
           avatarRounded: readAvatarRounded(ref, profile.avatarUrl),
           verdict: isMine ? RepostVerdict.allowed : rasqProfileRepostVerdict(profile, pinnedTexts),
+          // 宣伝文の帯の切り替え (D-978)。
+          promo: true,
         );
     }
     // SNS の操作: できるアカウントだけから選び、そのサーバーでこの人を引いてから。

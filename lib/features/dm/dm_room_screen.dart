@@ -56,6 +56,9 @@ class _DmRoomScreenState extends ConsumerState<DmRoomScreen> {
   /// + で新しい流れのコンポーザーを開いている間(常駐のコンポーザーを置き直さない)。
   bool _newThreadOpen = false;
 
+  /// 流れの最後の 1 通 (D-976)。常駐のコンポーザーはいつもここへ返信する(新しい 1 通が来れば追いかける)。
+  final ValueNotifier<Post?> _threadEnd = ValueNotifier<Post?>(null);
+
   @override
   void initState() {
     super.initState();
@@ -68,6 +71,7 @@ class _DmRoomScreenState extends ConsumerState<DmRoomScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _threadEnd.dispose();
     super.dispose();
   }
 
@@ -107,8 +111,9 @@ class _DmRoomScreenState extends ConsumerState<DmRoomScreen> {
       try {
         if (!mounted) return;
         // 流れの画面 (D-926) は、その流れのいちばん新しいメッセージへの返信(宛先と公開範囲は返信先から引き継ぐ)。
+        // D-976: 流れの画面では、返信でつながっていない 1 通のまとまりでも、最後の 1 通への返信にする(流れが分かれない)。
         final target = replyTo == null ? ComposeDm(room) : ComposeReply(replyTo);
-        await showComposer(ref, target, resident: true, column: fowColumnOf(context), onPosted: (_) {
+        await showComposer(ref, target, resident: true, column: fowColumnOf(context), replyFollows: replyTo == null ? null : _threadEnd, onPosted: (_) {
           ref.read(timelineProvider(kind).notifier).refresh();
           ref.invalidate(dmRoomsProvider);
         });
@@ -162,9 +167,12 @@ class _DmRoomScreenState extends ConsumerState<DmRoomScreen> {
     final branches = threadList || widget.branch != null ? watchDmBranches(ref, posts) : const <DmBranch>[];
     final branch = widget.branch == null ? null : branches.where((b) => b.key == widget.branch).firstOrNull;
     // 常駐のコンポーザーは流れの一覧には置かない(+ で新しい流れ / 行を押して流れの中で返信)。
-    // 返信でつながっていない 1 通ずつのまとまりは、返信ではなくふつうの DM(新しい 1 通)を送る。
-    final looseBranch = branch != null && branch.messages.every((p) => (p.replyToId ?? p.replyTo?.id) == null);
-    if (tl.hasValue && resolved != null && !threadList && (widget.branch == null || branch != null)) _ensureComposer(resolved, replyTo: looseBranch ? null : branch?.latest);
+    // 流れの中では、いつも流れの最後の 1 通へ返信する (D-976。前は返信でつながっていない 1 通のまとまりだけふつうの DM だった)。
+    final threadEnd = branch?.latest;
+    if (threadEnd != null && _threadEnd.value?.id != threadEnd.id) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _threadEnd.value = threadEnd);
+    }
+    if (tl.hasValue && resolved != null && !threadList && (widget.branch == null || branch != null)) _ensureComposer(resolved, replyTo: threadEnd);
     final peer = resolved?.peer ?? posts.where((p) => p.author.id == peerId).firstOrNull?.author;
     void openBranch(DmBranch b) => context.push(Routes.dmRoom(peerId, branch: b.key), extra: resolved);
     final fabs = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [

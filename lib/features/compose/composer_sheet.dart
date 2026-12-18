@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show ValueListenable, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -84,8 +84,8 @@ const composerFowId = 'fow.composer';
 /// [rasqTarget] = RASQ 指定で開く (D-275。アカウントページの「RASQ に投稿」から)。
 /// [memoOwner] = メモとして書く (D-837。未ログインのバンドルの仮のアカウントページの + から): 送らずに、その台帳の行のメモとして
 /// 端末にだけ保存する。
-Future<Post?> showComposer(WidgetRef ref, ComposeTarget target, {bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, String? memoOwner, ValueChanged<int>? onClosedInColumn}) =>
-    showComposerWith(manager: ref.read(overlayManagerProvider), router: ref.read(routerProvider), target, resident: resident, onPosted: onPosted, column: column, initialText: initialText, postAs: postAs, initialFiles: initialFiles, rasqTarget: rasqTarget, memoOwner: memoOwner, onClosedInColumn: onClosedInColumn);
+Future<Post?> showComposer(WidgetRef ref, ComposeTarget target, {bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, String? memoOwner, ValueChanged<int>? onClosedInColumn, ValueListenable<Post?>? replyFollows}) =>
+    showComposerWith(manager: ref.read(overlayManagerProvider), router: ref.read(routerProvider), target, resident: resident, onPosted: onPosted, column: column, initialText: initialText, postAs: postAs, initialFiles: initialFiles, rasqTarget: rasqTarget, memoOwner: memoOwner, onClosedInColumn: onClosedInColumn, replyFollows: replyFollows);
 
 /// 最後に動かした返信コンポーザーのカラム (ユーザー指定 2026-11-23「最後に操作した返信コンポーザーを出せるカラムに出現する」)。
 /// 返信コンポーザーをページのカラムからほかのカラムへ動かして閉じたら(ページを移ったら)覚え、次のスレッドの返信コンポーザーは
@@ -94,7 +94,7 @@ int? lastReplyComposerColumn;
 
 /// [showComposer] の本体 (D-225): Widget の外(RAi の関数 `post.reply` などのオートフィル)からも
 /// 開けるよう、[OverlayManager] と [GoRouter] を直接受ける。
-Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager manager, required GoRouter router, bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, String? memoOwner, ValueChanged<int>? onClosedInColumn}) async {
+Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager manager, required GoRouter router, bool resident = false, ValueChanged<Post>? onPosted, int column = 0, String? initialText, AccountSession? postAs, List<ComposerInitialFile>? initialFiles, bool rasqTarget = false, String? memoOwner, ValueChanged<int>? onClosedInColumn, ValueListenable<Post?>? replyFollows}) async {
   // 返信 / ダイレクト投稿は **stick FOW** (D-047): ヘッダー無しで根本が
   // フッターメニュー/キーボードの上に貼り付き、タップ(フォーカス)すると
   // ヘッダーと返信先タイルが上から割り込んでくる(書き込み領域とアクション
@@ -152,6 +152,7 @@ Future<Post?> showComposerWith(ComposeTarget target, {required OverlayManager ma
         initialFiles: initialFiles,
         initialRasqTarget: rasqTarget,
         memoOwner: memoOwner,
+        replyFollows: replyFollows,
         // 常駐は送信で閉じない(本体が下書きをリセットして残る)。
         onSent: resident ? (p) => onPosted?.call(p) : (p) => handle.close(result: p),
         onClose: () => handle.close(),
@@ -377,11 +378,16 @@ class _ComposerBody extends ConsumerStatefulWidget {
     this.hostSpec,
     this.onFitHeight,
     this.exportBarrier,
+    this.replyFollows,
   });
   final ComposeTarget target;
 
   /// FOW の後ろを覆うか (D-742): 裏で書き出している間は false(ほかの画面を見られる)。
   final ValueNotifier<bool>? exportBarrier;
+
+  /// 返信先を追いかける (D-976): DM の流れの画面の常駐コンポーザーは、いつも**流れの最後の 1 通**へ返信する。
+  /// 値が変われば(相手の新しい 1 通・自分が送った 1 通)返信先もそれに替わる。null のあいだは [target] のまま。
+  final ValueListenable<Post?>? replyFollows;
 
   /// [EmbeddedComposer] の項目 (D-421)。FOW として開くときは既定のまま。
   final Widget? targetPreview;
@@ -543,7 +549,10 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   static const stickCollapsedFactor = 0.17;
   static const stickExpandedFactor = 0.44;
 
-  Post? get _replyTo => switch (widget.target) { ComposeReply(to: final p) => p, _ => null };
+  Post? get _replyTo => widget.replyFollows?.value ?? switch (widget.target) { ComposeReply(to: final p) => p, _ => null };
+  void _onReplyFollows() {
+    if (mounted) setState(() {});
+  }
   Post? get _quoteOf => switch (widget.target) { ComposeQuote(of: final p) => p, _ => null };
 
   /// RASQ の投稿の引用 (D-276): 投稿先は RASQ に固定(SNS には引用できない)。
@@ -700,6 +709,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
   @override
   void initState() {
     super.initState();
+    widget.replyFollows?.addListener(_onReplyFollows);
     // 上付き ⇄ 下付きで見出しとアクションバーを入れ替えるので、付け先が変わったら描き直す。
     (widget.spec ?? widget.hostSpec)?.geometryRev.addListener(_onGeometry);
     _drafts = ref.read(composeDraftsProvider.notifier);
@@ -1182,6 +1192,7 @@ class _ComposerBodyState extends ConsumerState<_ComposerBody> {
 
   @override
   void dispose() {
+    widget.replyFollows?.removeListener(_onReplyFollows);
     _exportStickScroll.dispose();
     (widget.spec ?? widget.hostSpec)?.geometryRev.removeListener(_onGeometry);
     _textPluginTimer?.cancel();

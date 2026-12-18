@@ -13937,6 +13937,15 @@
   "@postContentMenuShare": {
     "description": "D-917"
   },
+  "postShareExtPromo": "宣伝文を帯に入れる",
+  "@postShareExtPromo": {
+    "description": "RASQ アカウントの共有の FOW の切り替え (D-978)"
+  },
+  "postShareExtPromoCaption": "対応している SNS のアイコンと「ばらばらのSNSを、ひとつの広場に。」を画像の帯に足します",
+  "postShareExtPromoText": "ばらばらのSNSを、ひとつの広場に。",
+  "@postShareExtPromoText": {
+    "description": "共有の画像の帯の宣伝文 (D-978、ユーザー指定の文言)"
+  },
   "profileEditTitle": "プロフィールの更新",
   "@profileEditTitle": {
     "description": "プロフィールの編集画面(RASQ アカウント / SNS)の見出し"
@@ -24032,6 +24041,10 @@
   "userActionConfigOpen": "ボタンの並びと条件",
   "@userActionConfigOpen": {
     "description": "長押しの FOW のプラグインの並びの ⚙"
+  },
+  "userActionConfigLongPressSettings": "長押しの設定",
+  "@userActionConfigLongPressSettings": {
+    "description": "アイコン長押しの FOW の最上部の設定ボタン (D-977)"
   },
   "userPageViewTitle": "{tab}の表示",
   "@userPageViewTitle": {

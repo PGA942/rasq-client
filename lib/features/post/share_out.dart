@@ -14,6 +14,7 @@ import '../../app/providers.dart';
 import '../../app/rasq_open_link.dart';
 import '../../backend/orgate_client.dart' show centralBaseUrlProvider;
 import '../../l10n/l10n.dart';
+import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../compose/post_image_fow.dart' show capturePostTile, isPickablePost;
 import '../home/post_row.dart';
 import '../vc/astell_post_share.dart' show postWebUrl;
@@ -33,6 +34,13 @@ import 'repost_policy.dart';
 /// - 限定公開(フォロワーのみ / 指名 / ダイレクト)の投稿は外へ共有しない(ノート画像の追加と同じ [isPickablePost]、§5 Q10)。
 const externalShareFowId = 'fow.share.external';
 const externalShareBodyMax = 100;
+
+/// 宣伝文の帯 (D-978) の切り替えを覚えておく設定の領域とキー(最後に選んだものが次の既定。初めは入れない)。
+const externalShareArea = 'share.external';
+const externalSharePromoKey = 'promoBand';
+
+/// 帯に並べる「対応済みの SNS」= ロゴのある SNS(ログインの画面と同じ印、[RasqSnsMark])。
+List<SnsKind> get sharePromoSns => [for (final k in SnsKind.values) if (RasqBrandAssets.snsLogo(k) != null) k];
 
 /// 共有シートへ渡す口(テストで差し替えて、渡した中身だけを確かめる)。
 typedef ExternalSharer = Future<void> Function({required String text, Uint8List? png, Rect? origin});
@@ -133,7 +141,9 @@ Future<void> showExternalMediaShare(WidgetRef ref, Post post, MediaItem media, {
 ///
 /// [viewer] = そのプロフィールを見ていたアカウント(転載禁止の確認に使う。null なら表示中のアカウント)。
 /// [verdict] = 確かめた結果を呼ぶ側が持っているとき(RASQ アカウントのページ、D-894: SNS の人ではないので SNS には聞けない)。
-Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {AccountId? viewer, int column = 0, bool avatarRounded = false, RepostVerdict? verdict}) {
+///
+/// [promo] = 宣伝文の帯の切り替えを出す(RASQ アカウントの共有、D-978)。
+Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {AccountId? viewer, int column = 0, bool avatarRounded = false, RepostVerdict? verdict, bool promo = false}) {
   final policy = ref.read(repostPolicyProvider);
   final account = viewer ?? ref.read(currentAccountProvider);
   return _showExternalShare(
@@ -144,6 +154,7 @@ Future<void> showExternalProfileShare(WidgetRef ref, UserProfile profile, {Accou
     check: () async => verdict ?? (account == null ? RepostVerdict.unknown : policy.ofUser(account, profile.summary)),
     // プロフィールの QR も RASQ でなく、その人のインスタンスのページ (D-763)。
     preview: (_) => ProfileShareCard(profile: profile, avatarRounded: avatarRounded, qr: profileShareQrUrl(profile)),
+    promo: promo,
   );
 }
 
@@ -160,6 +171,7 @@ Future<void> _showExternalShare(
   required Future<RepostVerdict> Function() check,
   required Widget Function(Uri? qr) preview,
   required int column,
+  bool promo = false,
 }) async {
   final manager = ref.read(overlayManagerProvider);
   final spec = FowSpec(
@@ -178,14 +190,17 @@ Future<void> _showExternalShare(
     id: externalShareFowId,
     spec: spec,
     semanticsLabel: appL10n.postShareExtTitle,
-    builder: (ctx, handle) => ExternalShareBody(text: text, textOnly: textOnly, check: check, preview: preview, onDone: () => manager.close(externalShareFowId)),
+    builder: (ctx, handle) => ExternalShareBody(text: text, textOnly: textOnly, check: check, preview: preview, promo: promo, onDone: () => manager.close(externalShareFowId)),
   );
 }
 
 /// 共有の FOW の中身: 見本(この見た目のまま画像にする)・帯の切り替え(いまは外せない)・共有するボタン。
 class ExternalShareBody extends ConsumerStatefulWidget {
-  const ExternalShareBody({super.key, required this.text, required this.preview, required this.onDone, this.textOnly, this.check});
+  const ExternalShareBody({super.key, required this.text, required this.preview, required this.onDone, this.textOnly, this.check, this.promo = false});
   final String text;
+
+  /// 宣伝文の帯 (D-978) の切り替えを出すか(RASQ アカウントの共有だけ)。
+  final bool promo;
 
   /// 文字だけで送るときの文面(D-646: URL が RASQ の Web クライアント)。null なら [text]。
   final String? textOnly;
@@ -230,6 +245,9 @@ class _ExternalShareBodyState extends ConsumerState<ExternalShareBody> {
   }
 
   bool get _imageAllowed => _verdict == RepostVerdict.allowed;
+
+  /// 宣伝文の帯を付けるか (D-978)。最後に選んだものを覚えておく。
+  bool get _promoOn => widget.promo && (ref.watch(settingsAreaProvider(externalShareArea)).value?[externalSharePromoKey] == true);
 
   Future<void> _share({required bool withImage}) async {
     if (withImage && !_imageAllowed) return;
@@ -284,7 +302,12 @@ class _ExternalShareBodyState extends ConsumerState<ExternalShareBody> {
           child: AbsorbPointer(
             child: RepaintBoundary(
               key: _boundary,
-              child: ColoredBox(color: scheme.surface, child: widget.preview(qr)),
+              child: ColoredBox(
+                color: scheme.surface,
+                child: _promoOn
+                    ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [widget.preview(qr), const SharePromoBand()])
+                    : widget.preview(qr),
+              ),
             ),
           ),
         ),
@@ -297,6 +320,15 @@ class _ExternalShareBodyState extends ConsumerState<ExternalShareBody> {
         value: true,
         onChanged: null,
       ),
+      if (_imageAllowed && widget.promo)
+        SwitchListTile(
+          key: const ValueKey('share.external.promo'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.postShareExtPromo),
+          subtitle: Text(l10n.postShareExtPromoCaption),
+          value: _promoOn,
+          onChanged: _busy ? null : (v) => ref.read(settingsAreaProvider(externalShareArea).notifier).set(externalSharePromoKey, v),
+        ),
       const SizedBox(height: RasqSpacing.sm),
       Row(children: [
         Expanded(
@@ -336,6 +368,33 @@ class ShareByMark extends StatelessWidget {
       RasqLogo(height: 34, monochrome: onWhite ? false : null),
     ]);
   }
+}
+
+/// 宣伝文の帯 (D-978、ユーザー指定 2026-12-18「帯に『{対応済みのSNSアイコン} ばらばらのSNSを、ひとつの広場に。』を追加」):
+/// 共有の画像のいちばん下に、対応済みの SNS の印を並べ、その右に宣伝文。白地に黒い字で、テーマに関わらず同じ見た目。
+class SharePromoBand extends StatelessWidget {
+  const SharePromoBand({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('share.external.promoBand'),
+        color: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.page, vertical: RasqSpacing.sm),
+        child: Row(children: [
+          for (final k in sharePromoSns)
+            Padding(padding: const EdgeInsets.only(right: 4), child: RasqSnsMark(kind: k, size: 22)),
+          const SizedBox(width: RasqSpacing.xs),
+          Expanded(
+            child: Text(
+              context.l10n.postShareExtPromoText,
+              key: const ValueKey('share.external.promoText'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.black, fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ]),
+      );
 }
 
 /// Central の QR(白地に黒、テーマに関わらず同じ見た目)。

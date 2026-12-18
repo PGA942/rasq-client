@@ -141,5 +141,8 @@
   "postContentMenuEmojiDetail": "이모지 상세 보기",
   "postContentMenuEmojiServer": "{host}의 이모지",
   "postContentMenuEmojiUnicode": "유니코드 이모지",
-  "postContentMenuShare": "공유"
+  "postContentMenuShare": "공유",
+  "postShareExtPromo": "띠에 홍보 문구 넣기",
+  "postShareExtPromoCaption": "지원하는 SNS 아이콘과 “흩어진 SNS를 하나의 광장으로.”를 이미지 띠에 넣습니다",
+  "postShareExtPromoText": "흩어진 SNS를 하나의 광장으로."
 }

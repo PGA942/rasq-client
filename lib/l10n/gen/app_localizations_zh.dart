@@ -12495,6 +12495,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postContentMenuShare => '分享';
 
   @override
+  String get postShareExtPromo => '在横条中加入宣传语';
+
+  @override
+  String get postShareExtPromoCaption =>
+      '在图片的横条中加入支持的社交网络图标和“分散的社交网络，汇聚于一个广场。”';
+
+  @override
+  String get postShareExtPromoText => '分散的社交网络，汇聚于一个广场。';
+
+  @override
   String get profileEditTitle => '更新个人资料';
 
   @override
@@ -23599,6 +23609,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get userActionConfigOpen => '按钮顺序与条件';
+
+  @override
+  String get userActionConfigLongPressSettings => '长按设置';
 
   @override
   String userPageViewTitle(String tab) {
@@ -36823,6 +36836,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get postContentMenuShare => '分享';
 
   @override
+  String get postShareExtPromo => '在橫條中加入宣傳語';
+
+  @override
+  String get postShareExtPromoCaption =>
+      '在圖片的橫條中加入支援的社群網路圖示和「分散的社群網路，匯聚於一個廣場。」';
+
+  @override
+  String get postShareExtPromoText => '分散的社群網路，匯聚於一個廣場。';
+
+  @override
   String get profileEditTitle => '更新個人檔案';
 
   @override
@@ -47670,6 +47693,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get userActionConfigOpen => '按鈕順序與條件';
+
+  @override
+  String get userActionConfigLongPressSettings => '長按設定';
 
   @override
   String userPageViewTitle(String tab) {

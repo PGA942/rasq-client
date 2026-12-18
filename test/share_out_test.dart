@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/backend/orgate_client.dart';
 import 'package:rasq_client/features/post/share_out.dart';
+import 'package:rasq_client/features/settings/settings_dsl.dart' show settingsAreaProvider;
 import 'package:rasq_client/l10n/gen/app_localizations.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_design/rasq_design.dart';
@@ -61,7 +62,7 @@ void main() {
   });
 
   group('画像と帯 (D-604)', () {
-    Future<List<({String text, Uint8List? png})>> pump(WidgetTester tester, {Uri? central}) async {
+    Future<List<({String text, Uint8List? png})>> pump(WidgetTester tester, {Uri? central, bool promo = false}) async {
       final sent = <({String text, Uint8List? png})>[];
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1;
@@ -77,7 +78,7 @@ void main() {
           locale: const Locale('ja'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: ExternalShareBody(text: '本文', preview: (qr) => SizedBox(height: 200, child: Row(children: [if (qr != null) ShareQr(url: qr), const Expanded(child: ColoredBox(color: Colors.blue))])), onDone: () {})),
+          home: Scaffold(body: ExternalShareBody(text: '本文', preview: (qr) => SizedBox(height: 200, child: Row(children: [if (qr != null) ShareQr(url: qr), const Expanded(child: ColoredBox(color: Colors.blue))])), promo: promo, onDone: () {})),
         ),
       ));
       await tester.pumpAndSettle();
@@ -112,6 +113,25 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('share.external.textOnly')));
       await tester.pumpAndSettle();
       expect(sent.single.png, isNull);
+    });
+
+    testWidgets('宣伝文の帯 (D-978): RASQ アカウントの共有だけ切り替えが出て、入れると見本の下に対応済みの SNS の印と宣伝文。選んだものを覚える', (tester) async {
+      await pump(tester);
+      expect(find.byKey(const ValueKey('share.external.promo')), findsNothing);
+      await pump(tester, promo: true);
+      expect(tester.widget<SwitchListTile>(find.byKey(const ValueKey('share.external.promo'))).value, isFalse);
+      expect(find.byKey(const ValueKey('share.external.promoBand')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('share.external.promo')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('share.external.promoBand')), findsOneWidget);
+      expect(find.text('ばらばらのSNSを、ひとつの広場に。'), findsOneWidget);
+      for (final k in [SnsKind.bluesky, SnsKind.misskey, SnsKind.mastodon]) {
+        expect(find.descendant(of: find.byKey(const ValueKey('share.external.promoBand')), matching: find.byKey(ValueKey('sns.mark.${k.name}'))), findsOneWidget);
+      }
+      // 帯は書き出す範囲(RepaintBoundary)の中。
+      expect(find.ancestor(of: find.byKey(const ValueKey('share.external.promoBand')), matching: find.byType(RepaintBoundary)), findsWidgets);
+      final c = ProviderScope.containerOf(tester.element(find.byType(ExternalShareBody)));
+      expect(c.read(settingsAreaProvider(externalShareArea)).value?[externalSharePromoKey], isTrue);
     });
 
     Future<void> pumpCard(WidgetTester tester, Widget card) async {

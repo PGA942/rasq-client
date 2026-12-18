@@ -12615,6 +12615,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postContentMenuShare => '共有';
 
   @override
+  String get postShareExtPromo => '宣伝文を帯に入れる';
+
+  @override
+  String get postShareExtPromoCaption =>
+      '対応している SNS のアイコンと「ばらばらのSNSを、ひとつの広場に。」を画像の帯に足します';
+
+  @override
+  String get postShareExtPromoText => 'ばらばらのSNSを、ひとつの広場に。';
+
+  @override
   String get profileEditTitle => 'プロフィールの更新';
 
   @override
@@ -23877,6 +23887,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get userActionConfigOpen => 'ボタンの並びと条件';
+
+  @override
+  String get userActionConfigLongPressSettings => '長押しの設定';
 
   @override
   String userPageViewTitle(String tab) {

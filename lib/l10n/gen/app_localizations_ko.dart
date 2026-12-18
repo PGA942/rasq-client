@@ -12660,6 +12660,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get postContentMenuShare => '공유';
 
   @override
+  String get postShareExtPromo => '띠에 홍보 문구 넣기';
+
+  @override
+  String get postShareExtPromoCaption =>
+      '지원하는 SNS 아이콘과 “흩어진 SNS를 하나의 광장으로.”를 이미지 띠에 넣습니다';
+
+  @override
+  String get postShareExtPromoText => '흩어진 SNS를 하나의 광장으로.';
+
+  @override
   String get profileEditTitle => '프로필 업데이트';
 
   @override
@@ -23955,6 +23965,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get userActionConfigOpen => '버튼 순서와 조건';
+
+  @override
+  String get userActionConfigLongPressSettings => '길게 누르기 설정';
 
   @override
   String userPageViewTitle(String tab) {

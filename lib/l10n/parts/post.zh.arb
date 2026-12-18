@@ -141,5 +141,8 @@
   "postContentMenuEmojiDetail": "显示表情详情",
   "postContentMenuEmojiServer": "来自 {host} 的表情",
   "postContentMenuEmojiUnicode": "Unicode 表情",
-  "postContentMenuShare": "分享"
+  "postContentMenuShare": "分享",
+  "postShareExtPromo": "在横条中加入宣传语",
+  "postShareExtPromoCaption": "在图片的横条中加入支持的社交网络图标和“分散的社交网络，汇聚于一个广场。”",
+  "postShareExtPromoText": "分散的社交网络，汇聚于一个广场。"
 }

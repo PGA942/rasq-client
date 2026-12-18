@@ -17,5 +17,6 @@
   "userActionConfigWhoAny": "누구나",
   "userActionConfigWhoSelf": "내 계정",
   "userActionConfigWhoOthers": "다른 사람",
-  "userActionConfigOpen": "버튼 순서와 조건"
+  "userActionConfigOpen": "버튼 순서와 조건",
+  "userActionConfigLongPressSettings": "길게 누르기 설정"
 }

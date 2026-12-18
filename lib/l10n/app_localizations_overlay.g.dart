@@ -3512,6 +3512,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'postShareExtBandNoQr': [],
     'postShareExtChecking': [],
     'postShareExtProhibited': [],
+    'postShareExtPromo': [],
+    'postShareExtPromoCaption': [],
+    'postShareExtPromoText': [],
     'postShareExtQuote': ['body'],
     'postShareExtRecheck': [],
     'postShareExtShare': [],
@@ -6604,6 +6607,7 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'userActionConfigClose': [],
     'userActionConfigHiddenEmpty': [],
     'userActionConfigHiddenHeader': [],
+    'userActionConfigLongPressSettings': [],
     'userActionConfigNoPlugins': [],
     'userActionConfigOpen': [],
     'userActionConfigSectionClose': [],
@@ -17638,6 +17642,15 @@ class AppLocalizationsOverlay extends AppLocalizations {
   String get postShareExtProhibited => RasqLangOverride.text(localeName, domain, 'postShareExtProhibited') ?? base.postShareExtProhibited;
 
   @override
+  String get postShareExtPromo => RasqLangOverride.text(localeName, domain, 'postShareExtPromo') ?? base.postShareExtPromo;
+
+  @override
+  String get postShareExtPromoCaption => RasqLangOverride.text(localeName, domain, 'postShareExtPromoCaption') ?? base.postShareExtPromoCaption;
+
+  @override
+  String get postShareExtPromoText => RasqLangOverride.text(localeName, domain, 'postShareExtPromoText') ?? base.postShareExtPromoText;
+
+  @override
   String postShareExtQuote(String body) => RasqLangOverride.text(localeName, domain, 'postShareExtQuote', {'body': body}) ?? base.postShareExtQuote(body);
 
   @override
@@ -26912,6 +26925,9 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get userActionConfigHiddenHeader => RasqLangOverride.text(localeName, domain, 'userActionConfigHiddenHeader') ?? base.userActionConfigHiddenHeader;
+
+  @override
+  String get userActionConfigLongPressSettings => RasqLangOverride.text(localeName, domain, 'userActionConfigLongPressSettings') ?? base.userActionConfigLongPressSettings;
 
   @override
   String get userActionConfigNoPlugins => RasqLangOverride.text(localeName, domain, 'userActionConfigNoPlugins') ?? base.userActionConfigNoPlugins;

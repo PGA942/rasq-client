@@ -21266,6 +21266,24 @@ abstract class AppLocalizations {
   /// **'共有'**
   String get postContentMenuShare;
 
+  /// RASQ アカウントの共有の FOW の切り替え (D-978)
+  ///
+  /// In ja, this message translates to:
+  /// **'宣伝文を帯に入れる'**
+  String get postShareExtPromo;
+
+  /// No description provided for @postShareExtPromoCaption.
+  ///
+  /// In ja, this message translates to:
+  /// **'対応している SNS のアイコンと「ばらばらのSNSを、ひとつの広場に。」を画像の帯に足します'**
+  String get postShareExtPromoCaption;
+
+  /// 共有の画像の帯の宣伝文 (D-978、ユーザー指定の文言)
+  ///
+  /// In ja, this message translates to:
+  /// **'ばらばらのSNSを、ひとつの広場に。'**
+  String get postShareExtPromoText;
+
   /// プロフィールの編集画面(RASQ アカウント / SNS)の見出し
   ///
   /// In ja, this message translates to:
@@ -39765,6 +39783,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ボタンの並びと条件'**
   String get userActionConfigOpen;
+
+  /// アイコン長押しの FOW の最上部の設定ボタン (D-977)
+  ///
+  /// In ja, this message translates to:
+  /// **'長押しの設定'**
+  String get userActionConfigLongPressSettings;
 
   /// ユーザーページのタブの並べ替え・絞り込みのパネル(選んでいるタブをもう一度押すと開く)の見出し。tab はタブの名前(ノート / 返信 など)
   ///
