@@ -17526,7 +17526,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '方案：免费（目前没有订阅方案）。今后将提供与 RASQ 账号关联的付费方案。';
 
   @override
-  String get settingsPagesAppearanceDisplayTitle => '界面显示大小';
+  String get settingsPagesAppearanceDisplayTitle => '界面显示';
 
   @override
   String get settingsPagesAppearanceDisplaySection1Title => '显示大小';
@@ -17537,6 +17537,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsPagesAppearanceDisplayTextScaleSubtitle =>
       '更改整个应用的文字大小（立即生效）';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusTitle => '旧版下拉菜单';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle =>
+      '在 FOW 内以纵向列表显示下拉菜单选项';
 
   @override
   String get settingsPagesAppearanceFabTitle => '＋ 按钮的功能';
@@ -18696,7 +18703,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSectionsAppearanceTitle => '应用外观';
 
   @override
-  String get settingsSectionsAppearanceDisplayTitle => '界面显示大小';
+  String get settingsSectionsAppearanceDisplayTitle => '界面显示';
 
   @override
   String get settingsSectionsAppearanceThemeTitle => '字体与配色方案';
@@ -41815,7 +41822,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '方案：免費（目前沒有訂閱方案）。日後將提供與 RASQ 帳號綁定的付費方案。';
 
   @override
-  String get settingsPagesAppearanceDisplayTitle => '介面顯示大小';
+  String get settingsPagesAppearanceDisplayTitle => '介面顯示';
 
   @override
   String get settingsPagesAppearanceDisplaySection1Title => '顯示大小';
@@ -41826,6 +41833,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsPagesAppearanceDisplayTextScaleSubtitle =>
       '變更整個 App 的文字大小（立即生效）';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusTitle => '舊版下拉選單';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle =>
+      '在 FOW 內以直向清單顯示下拉選單選項';
 
   @override
   String get settingsPagesAppearanceFabTitle => '＋ 按鈕的功能';
@@ -42974,7 +42988,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsSectionsAppearanceTitle => 'App 外觀';
 
   @override
-  String get settingsSectionsAppearanceDisplayTitle => '介面顯示大小';
+  String get settingsSectionsAppearanceDisplayTitle => '介面顯示';
 
   @override
   String get settingsSectionsAppearanceThemeTitle => '字型與配色';

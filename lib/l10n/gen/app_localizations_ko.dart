@@ -17764,7 +17764,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '플랜: 무료(현재 구독 플랜 없음). 유료 플랜은 앞으로 RASQ 계정에 연결하여 제공합니다.';
 
   @override
-  String get settingsPagesAppearanceDisplayTitle => '인터페이스 표시 크기';
+  String get settingsPagesAppearanceDisplayTitle => '인터페이스 표시';
 
   @override
   String get settingsPagesAppearanceDisplaySection1Title => '표시 크기';
@@ -17775,6 +17775,14 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsPagesAppearanceDisplayTextScaleSubtitle =>
       '앱 전체의 글자 크기를 바꿉니다(즉시 반영)';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusTitle =>
+      '레거시 드롭다운';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle =>
+      'FOW 안의 드롭다운 항목을 세로 목록으로 표시합니다';
 
   @override
   String get settingsPagesAppearanceFabTitle => '＋ 버튼 기능';
@@ -18976,7 +18984,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionsAppearanceTitle => '앱 외관';
 
   @override
-  String get settingsSectionsAppearanceDisplayTitle => '인터페이스 표시 크기';
+  String get settingsSectionsAppearanceDisplayTitle => '인터페이스 표시';
 
   @override
   String get settingsSectionsAppearanceThemeTitle => '글꼴 및 색 구성표';

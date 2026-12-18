@@ -44,7 +44,7 @@
   "settingsSectionsSnsNote": "Account / Timeline / Security / Privacy are pages provided by the plugin of the SNS you use (pages the plugin doesn't provide are not shown).",
   "settingsSectionsSnsNoteDetail": "Account / Timeline / Security / Privacy are settings pages provided by the SNS plugin of the account being configured (sns.settingsPages; rows for undeclared pages are hidden, D-482).",
   "settingsSectionsAppearanceTitle": "App appearance",
-  "settingsSectionsAppearanceDisplayTitle": "Interface size",
+  "settingsSectionsAppearanceDisplayTitle": "Interface display",
   "settingsSectionsAppearanceThemeTitle": "Fonts and color scheme",
   "settingsSectionsAppearanceThemeSubtitle": "Themes (colors, icons, background images)",
   "settingsSectionsAppearanceColumnsTitle": "Column width",

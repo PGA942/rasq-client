@@ -2,7 +2,7 @@
   "schema": "rasq.settings-page/1",
   "area": "appearance.display",
   "title": "@l10n:settingsPagesAppearanceDisplayTitle",
-  "defaults": { "textScale": 100 },
+  "defaults": { "textScale": 100, "legacyDropdownMenus": false },
   "root": {
     "t": "Column",
     "c": [
@@ -18,6 +18,16 @@
           "max": 130,
           "divisions": 9,
           "unit": "%"
+        },
+        "on": { "change": "settings.set" }
+      },
+      {
+        "t": "SwitchListTile",
+        "k": "legacyDropdownMenus",
+        "p": {
+          "title": "@l10n:settingsPagesAppearanceDisplayLegacyDropdownMenusTitle",
+          "subtitle": "@l10n:settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle",
+          "value": "$.settings.legacyDropdownMenus"
         },
         "on": { "change": "settings.set" }
       }

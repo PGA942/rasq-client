@@ -43,7 +43,7 @@
   "settingsSectionsSnsNote": "アカウント / タイムライン / セキュリティ / プライバシーは、使っている SNS のプラグインが用意するページです(プラグインが用意していないものは出ません)。",
   "settingsSectionsSnsNoteDetail": "アカウント / タイムライン / セキュリティ / プライバシーは、設定するアカウントの SNS プラグインが提供する設定ページです(sns.settingsPages。宣言されていないページの行は出さない、D-482)。",
   "settingsSectionsAppearanceTitle": "アプリの外観",
-  "settingsSectionsAppearanceDisplayTitle": "インターフェースの表示サイズ",
+  "settingsSectionsAppearanceDisplayTitle": "インターフェースの表示",
   "settingsSectionsAppearanceThemeTitle": "フォントやカラースキーム",
   "settingsSectionsAppearanceThemeSubtitle": "着せ替え(色・アイコン・背景の画像)",
   "settingsSectionsAppearanceColumnsTitle": "カラムの幅",

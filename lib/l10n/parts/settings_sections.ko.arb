@@ -44,7 +44,7 @@
   "settingsSectionsSnsNote": "계정 / 타임라인 / 보안 / 개인정보 보호는 사용 중인 SNS의 플러그인이 제공하는 페이지입니다(플러그인이 제공하지 않는 페이지는 표시되지 않습니다).",
   "settingsSectionsSnsNoteDetail": "계정 / 타임라인 / 보안 / 개인정보 보호는 설정할 계정의 SNS 플러그인이 제공하는 설정 페이지입니다(sns.settingsPages. 선언되지 않은 페이지의 행은 표시하지 않음, D-482).",
   "settingsSectionsAppearanceTitle": "앱 외관",
-  "settingsSectionsAppearanceDisplayTitle": "인터페이스 표시 크기",
+  "settingsSectionsAppearanceDisplayTitle": "인터페이스 표시",
   "settingsSectionsAppearanceThemeTitle": "글꼴 및 색 구성표",
   "settingsSectionsAppearanceThemeSubtitle": "테마(색상, 아이콘, 배경 이미지)",
   "settingsSectionsAppearanceColumnsTitle": "칼럼 너비",

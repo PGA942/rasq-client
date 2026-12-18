@@ -115,6 +115,7 @@ class FowSpec {
     this.dockAboveFooter = false,
     this.stackChildrenOutside = false,
     this.columnIndex = 0,
+    this.useAnchorColumn = false,
     this.maxWidth,
     this.bodyMove = true,
     List<double> heightStops = const [],
@@ -226,6 +227,9 @@ class FowSpec {
 
   /// 所属カラム(ホストの列スロット index。範囲外は clamp される)。
   int columnIndex;
+
+  /// Resolve [columnIndex] from the anchor while the FOW is tethered.
+  final bool useAnchorColumn;
 
   /// パネルの最大幅 (D-185): カラムより狭ければ [hAlign] の側に置く(既定は中央。RAi の入力ウィジェット幅に揃える等)。
   final double? maxWidth;

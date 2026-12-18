@@ -169,27 +169,26 @@ class OverlayHost extends StatelessWidget {
     final scrim = scrimColor ?? Colors.black.withValues(alpha: 0.35);
     bool dims(RasqOverlayEntry e) => (e.fow?.blocksContent ?? false) || (e.fow?.dimBehind ?? false);
     // 退避中 (D-169) の FOW はバリアを張らない(Offstage で生かすだけ)。
-    final blocking = fows.where((e) => e.effectiveBarrierBehavior != OverlayBarrierBehavior.none && !manager.isFowSuspended(e)).lastOrNull;
-    if (blocking != null) {
-      // グレーアウト(スクリム)はインタースティシャル(+ボタンの投稿
-      // コンポーザー等)のときだけ (D-052)。ピッカー類の「余白クリックで
-      // 消失」は**透明バリア**で受ける(背面を暗くしない)。
-      final dim = dims(blocking);
-      widgets.add(Positioned.fill(
-        child: Semantics(
-          label: context.designL10n.designOverlayClose,
-          button: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => manager.barrierTapped(blocking.id),
-            // スクリムは FOW と一緒にフェードインする (D-476。一度出したら作り直されてもそのまま)。
-            child: dim ? _FowScrim(entry: blocking, color: scrim) : const SizedBox.expand(),
-          ),
+    final blockingEntries = fows.where((e) => e.effectiveBarrierBehavior != OverlayBarrierBehavior.none && !manager.isFowSuspended(e));
+    final blocking = blockingEntries.lastOrNull;
+    final dimmed = blockingEntries.where(dims).lastOrNull;
+    Widget barrier(RasqOverlayEntry entry, {required Widget child}) => Positioned.fill(
+      key: ValueKey('fow.barrier.${entry.id}'),
+      child: Semantics(
+        label: context.designL10n.designOverlayClose,
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => manager.barrierTapped(entry.id),
+          child: child,
         ),
-      ));
+      ),
+    );
+    if (dimmed != null) {
+      widgets.add(barrier(dimmed, child: _FowScrim(entry: dimmed, color: scrim)));
     }
     // 閉じる動きの間のスクリム (D-476): 暗くしていた FOW が閉じたら、ほかに暗くしている FOW が無ければフェードアウトする(押せない)。
-    if (blocking == null || !dims(blocking)) {
+    if (dimmed == null) {
       final fading = leaving.map((l) => l.entry).where((e) => dims(e) && e.effectiveBarrierBehavior != OverlayBarrierBehavior.none).lastOrNull;
       if (fading != null) {
         widgets.add(Positioned.fill(
@@ -221,6 +220,10 @@ class OverlayHost extends StatelessWidget {
           onLeft: manager.fowLeft,
           suspended: manager.isFowSuspended,
           onStickReserve: manager.setFowStickReserve,
+          // The menu's barrier sits above any FOW it was opened from.
+          barrierFor: (entry) => identical(entry, blocking) && !dims(entry)
+              ? barrier(entry, child: const SizedBox.expand())
+              : null,
           buildContent: (e) {
             final handle = manager.handleFor(e);
             Widget content = Builder(builder: (ctx) => e.builder(ctx, handle));
@@ -328,8 +331,10 @@ class _FowSwitcher extends StatelessWidget {
 /// 複数の FOW は**重ねて**表示され(最前面のみ影)、切り替えはハンドル
 /// クリックの FOW スイッチャーで行う。
 class _FowColumn extends StatelessWidget {
-  const _FowColumn({required this.entries, this.leaving = const [], this.onLeft, required this.buildContent, required this.onCancel, required this.onConfirm, required this.onShowSwitcher, this.dockInset, this.topInset, this.topClearance, this.columns, this.pinnedWidth = 320, this.suspended, this.onStickReserve, this.onOutsideTap});
+  const _FowColumn({required this.entries, this.leaving = const [], this.onLeft, required this.buildContent, required this.onCancel, required this.onConfirm, required this.onShowSwitcher, this.dockInset, this.topInset, this.topClearance, this.columns, this.pinnedWidth = 320, this.suspended, this.onStickReserve, this.onOutsideTap, required this.barrierFor});
   final List<RasqOverlayEntry> entries;
+
+  final Widget? Function(RasqOverlayEntry entry) barrierFor;
 
   /// [FowSpec.closeOnOutsideTap] のパネルの外を押した (D-607)。
   final void Function(RasqOverlayEntry entry)? onOutsideTap;
@@ -527,8 +532,16 @@ class _FowColumn extends StatelessWidget {
             // ボタンにつながった形 (D-513): ドックせず、ボタンにつながったパネルを画面いっぱいの層に置く(パネルはボタンの
             // カラムの中に収める、D-481)。閉じる動きの写しは撮らない(閉じたらすぐ消える)。
             final tether = s.tether;
+            if (!isLeaving) {
+              final barrier = barrierFor(e);
+              if (barrier != null) children.add(barrier);
+            }
             if (tether != null && anchor != null) {
               if (isLeaving) continue;
+              if (s.useAnchorColumn) {
+                final index = effSlots.indexWhere((slot) => anchor.center.dx < slot.x + slot.width);
+                s.columnIndex = index < 0 ? effSlots.length - 1 : index;
+              }
               final slot = slotOf(s);
               // 親を持ち上げる子 (D-517): 開いたときに取ったボタンの矩形は持ち上げる前のもの。親の中のボタンは持ち上げたぶん上にある。
               final shift = tether.liftOwner && e.ownerId != null ? (lifted[e.ownerId] ?? 0.0) : 0.0;

@@ -18424,7 +18424,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Plan: Free (no subscription plans yet). Paid plans will be offered in the future, linked to your RASQ account.';
 
   @override
-  String get settingsPagesAppearanceDisplayTitle => 'Interface size';
+  String get settingsPagesAppearanceDisplayTitle => 'Interface display';
 
   @override
   String get settingsPagesAppearanceDisplaySection1Title => 'Display size';
@@ -18435,6 +18435,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPagesAppearanceDisplayTextScaleSubtitle =>
       'Changes the text size across the app (applies immediately)';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusTitle =>
+      'Legacy dropdowns';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle =>
+      'Show dropdown options in a vertical list inside the FOW';
 
   @override
   String get settingsPagesAppearanceFabTitle => '＋ button action';
@@ -19697,7 +19705,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionsAppearanceTitle => 'App appearance';
 
   @override
-  String get settingsSectionsAppearanceDisplayTitle => 'Interface size';
+  String get settingsSectionsAppearanceDisplayTitle => 'Interface display';
 
   @override
   String get settingsSectionsAppearanceThemeTitle => 'Fonts and color scheme';

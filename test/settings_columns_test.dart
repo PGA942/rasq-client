@@ -18,6 +18,7 @@ import 'package:rasq_client/features/settings/settings_section_screen.dart';
 import 'package:rasq_client/session/session_storage.dart';
 import 'package:rasq_models/rasq_models.dart' show AccountId, SnsKind;
 import 'package:rasq_plugin_api/rasq_plugin_api.dart';
+import 'package:rasq_overlay/rasq_overlay.dart';
 import 'package:rasq_design/rasq_design.dart' show RasqSearchIcon;
 
 import 'support/fakes.dart';
@@ -99,6 +100,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(currentSnsSessionProvider)?.pluginId, 'test.other');
     expect(find.byType(SettingsSectionScreen), findsOneWidget);
+  });
+
+  testWidgets('レガシードロップダウンを切り替えると FOW 内の並びが変わり、設定が保存される', (tester) async {
+    final container = await pump(tester, const Size(2400, 1600));
+    await tester.tap(find.text('アプリの外観').first);
+    await tester.pumpAndSettle();
+    await tester.tap(inPane(find.text('インターフェースの表示')));
+    await tester.pumpAndSettle();
+
+    final toggle = inPane(find.byType(Switch));
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    final manager = container.read(overlayManagerProvider);
+    const anchor = Rect.fromLTWH(900, 80, 32, 32);
+    Future<void> expectMenu({required bool vertical}) async {
+      manager.showDropdown<int>(
+        id: 'test.layout',
+        anchor: anchor,
+        items: const [RasqDropdownItem('項目 A', 1, checked: true), RasqDropdownItem('項目 B', 2, enabled: false)],
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TetheredPanel), findsOneWidget);
+      final a = tester.getRect(find.byKey(const ValueKey('dropdown.test.layout.0')));
+      final b = tester.getRect(find.byKey(const ValueKey('dropdown.test.layout.1')));
+      expect(b.top, vertical ? greaterThan(a.top) : equals(a.top));
+      expect(manager.handleBack(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.byType(TetheredPanel), findsNothing);
+    }
+
+    await expectMenu(vertical: false);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    await expectMenu(vertical: true);
+    final storage = container.read(sessionStorageProvider);
+    final saved = jsonDecode((await storage.read('appearance.display.v1'))!) as Map<String, Object?>;
+    expect(saved['legacyDropdownMenus'], isTrue);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await expectMenu(vertical: false);
   });
 
   testWidgets('通常カラムの幅を使い、設定一覧を作り直さず右で進んで戻る', (tester) async {

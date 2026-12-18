@@ -8,6 +8,7 @@ import 'package:rasq_overlay/rasq_overlay.dart';
 import '../app/navigation.dart' show visibleLocationOf;
 import '../app/providers.dart';
 import '../app/router.dart';
+import '../features/settings/settings_dsl.dart' show settingValue;
 import 'column_layout.dart';
 import '../features/theme/theme_display.dart' show columnThemesProvider;
 import '../features/onboarding/screen_share_chooser.dart' show ScreenShareChooserHost;
@@ -63,6 +64,7 @@ class AppOverlayRoot extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final manager = ref.watch(overlayManagerProvider);
+    manager.legacyDropdownMenus = settingValue(ref, 'appearance.display', 'legacyDropdownMenus', false) == true;
     // 着せ替え (D-335): FOW の地の色と背景のレイヤー(FOW 自身の明るさで判定)。
     // 着せ替えが無いときも同じ形で包む (D-374): 着せ替えを入れた / 外したときに OverlayHost とアプリの中身(ナビゲーター)が
     // 作り直されないように。作り直すと、画面の FAB の Hero のタグが重なって落ち、FOW の背景も変わらなかった。

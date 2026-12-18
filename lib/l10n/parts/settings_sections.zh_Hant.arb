@@ -44,7 +44,7 @@
   "settingsSectionsSnsNote": "帳號 / 時間軸 / 安全性 / 隱私權是由你使用的 SNS 外掛提供的頁面（外掛未提供的頁面不會顯示）。",
   "settingsSectionsSnsNoteDetail": "帳號 / 時間軸 / 安全性 / 隱私權是由所設定帳號的 SNS 外掛提供的設定頁面（sns.settingsPages。未宣告的頁面列不顯示，D-482）。",
   "settingsSectionsAppearanceTitle": "App 外觀",
-  "settingsSectionsAppearanceDisplayTitle": "介面顯示大小",
+  "settingsSectionsAppearanceDisplayTitle": "介面顯示",
   "settingsSectionsAppearanceThemeTitle": "字型與配色",
   "settingsSectionsAppearanceThemeSubtitle": "主題（顏色、圖示、背景圖片）",
   "settingsSectionsAppearanceColumnsTitle": "欄寬",

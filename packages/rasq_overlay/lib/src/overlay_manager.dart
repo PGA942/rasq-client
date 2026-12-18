@@ -26,6 +26,9 @@ class OverlayManager extends ChangeNotifier {
   /// All open entries, back → front (sorted by layer z, then insertion order).
   List<RasqOverlayEntry> get entries => List.unmodifiable(_entries);
 
+  /// Show dropdown choices as a vertical list inside their tethered panel.
+  bool legacyDropdownMenus = false;
+
   bool get isEmpty => _entries.isEmpty;
   bool contains(String id) => _entries.any((e) => e.id == id);
   RasqOverlayEntry? byId(String id) => _entries.where((e) => e.id == id).firstOrNull;
