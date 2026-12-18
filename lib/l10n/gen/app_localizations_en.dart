@@ -620,6 +620,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bugReportCleared => 'Cleared';
 
   @override
+  String get cacheTitle => 'Cache';
+
+  @override
+  String get cacheRowSubtitle =>
+      'Clear temporary files, images and other cached data';
+
+  @override
+  String get cacheCaption =>
+      'Only data that can be rebuilt is removed. Images and emoji may load a little slower afterwards.';
+
+  @override
+  String get cacheTempTitle => 'Temporary files';
+
+  @override
+  String get cacheTempCaption =>
+      'Unfinished exports and similar files (files used in the last 10 minutes are kept)';
+
+  @override
+  String get cacheAppTitle => 'App cache';
+
+  @override
+  String get cacheAppCaption =>
+      'The device cache folder (Swing copies are kept)';
+
+  @override
+  String get cacheEmojiIndexTitle => 'Emoji search index';
+
+  @override
+  String get cacheEmojiIndexCaption => 'Rebuilt the next time you open emoji';
+
+  @override
+  String get cacheMemoryTitle => 'Memory cache';
+
+  @override
+  String get cacheMemoryCaption => 'Loaded images, custom emoji and icons';
+
+  @override
+  String get cacheMeasuring => 'Measuring…';
+
+  @override
+  String get cacheClear => 'Clear';
+
+  @override
+  String get cacheClearAll => 'Clear all';
+
+  @override
+  String cacheClearAllSize(String size) {
+    return 'Clear all ($size)';
+  }
+
+  @override
+  String cacheCleared(String size) {
+    return 'Cleared $size';
+  }
+
+  @override
+  String get cacheKeeps =>
+      'Drafts, settings, sign-ins, installed models and packs, and Swing copies are not removed.';
+
+  @override
   String get catModeLabel => 'Cat';
 
   @override
@@ -9389,6 +9449,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodeprogTimelinePaletteEmptyHint => 'Try a different search term';
 
   @override
+  String nodeprogTimelineBundleExcluded(String tl) {
+    return 'No timeline close to “$tl” on this SNS. Not included';
+  }
+
+  @override
+  String get nodeprogTimelineBundleNoAccounts => 'No accounts';
+
+  @override
   String get notificationsPrefReaction => 'Notify reactions';
 
   @override
@@ -13128,6 +13196,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postContentMenuShare => 'Share';
+
+  @override
+  String get postShareExtPromo => 'Add the tagline to the band';
+
+  @override
+  String get postShareExtPromoCaption =>
+      'Adds the supported SNS icons and “Scattered social networks, one town square.” to the image\'s band';
+
+  @override
+  String get postShareExtPromoText =>
+      'Scattered social networks, one town square.';
 
   @override
   String get profileEditTitle => 'Update profile';
@@ -24887,6 +24966,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userActionConfigOpen => 'Button order and conditions';
+
+  @override
+  String get userActionConfigLongPressSettings => 'Long-press settings';
 
   @override
   String userPageViewTitle(String tab) {

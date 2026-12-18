@@ -1,0 +1,20 @@
+{
+  "@@locale": "zh",
+  "cacheTitle": "缓存",
+  "cacheRowSubtitle": "清除临时文件、图片等缓存",
+  "cacheCaption": "只清除可以重建的数据。清除后图片和表情需要重新加载，可能会稍慢。",
+  "cacheTempTitle": "临时文件",
+  "cacheTempCaption": "导出途中的文件等（保留 10 分钟内用过的文件）",
+  "cacheAppTitle": "应用缓存",
+  "cacheAppCaption": "设备的缓存文件夹（保留 Swing 副本）",
+  "cacheEmojiIndexTitle": "表情搜索索引",
+  "cacheEmojiIndexCaption": "下次打开表情时重建",
+  "cacheMemoryTitle": "内存缓存",
+  "cacheMemoryCaption": "已加载的图片、自定义表情和图标",
+  "cacheMeasuring": "正在计算大小…",
+  "cacheClear": "清除",
+  "cacheClearAll": "全部清除",
+  "cacheClearAllSize": "全部清除（{size}）",
+  "cacheCleared": "已清除 {size}",
+  "cacheKeeps": "草稿、设置、登录、已安装的模型和包以及 Swing 副本不会被清除。"
+}

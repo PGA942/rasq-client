@@ -1,3 +1,5 @@
+import '../nodeprog/tl_components.dart' show TlDisplayMode;
+import '../nodeprog/tl_sections_view.dart' show TlPostsDisplay;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -219,6 +221,8 @@ class _RasqAccountPageScreenState extends ConsumerState<RasqAccountPageScreen> {
           column: fowColumnOf(context),
           avatarRounded: readAvatarRounded(ref, profile.avatarUrl),
           verdict: isMine ? RepostVerdict.allowed : rasqProfileRepostVerdict(profile, pinnedTexts),
+          // 宣伝文の帯の切り替え (D-978)。
+          promo: true,
         );
     }
     // SNS の操作: できるアカウントだけから選び、そのサーバーでこの人を引いてから。
@@ -960,7 +964,11 @@ class _RasqPostsTab extends ConsumerWidget {
               child: Text(switch (filter) { UserPostsFilter.posts => l10n.profilePageNoPostsYet, UserPostsFilter.media => l10n.profilePageNoMediaYet, _ => l10n.usersPostsEmpty }, style: RasqTypography.bodySmall.copyWith(color: scheme.onSurfaceVariant)),
             )
           else if (shown.isEmpty)
-            RasqEmptyView(key: const ValueKey('rasqPage.tabView.empty'), title: l10n.userPageViewEmptyTitle, hint: l10n.userPageViewEmptyHint),
+            RasqEmptyView(key: const ValueKey('rasqPage.tabView.empty'), title: l10n.userPageViewEmptyTitle, hint: l10n.userPageViewEmptyHint)
+          // 表示モード (D-983): 会話のまとまり / 投稿した人。ユーザーページ・ホームの TL のタブと同じ部品。
+          else if (view.display != TlDisplayMode.timeline)
+            TlPostsDisplay(key: ValueKey('rasqPage.display.${view.display.name}'), posts: [for (final e in shown) e.post], mode: view.display, scrollable: false, kind: TimelineKind.home),
+          if (view.display == TlDisplayMode.timeline)
           for (final e in shown) ...[
             if (isPosts && e.pinned) pinnedMark(e.rasq != null ? (source: 'rasq', ref: e.rasq!.id) : e.sns!.pin),
             // ダイジェスト (D-514) = 小表示(D-156 のインラインフレーム)。

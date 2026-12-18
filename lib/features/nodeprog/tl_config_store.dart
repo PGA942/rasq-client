@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rasq_plugin_api/rasq_plugin_api.dart' show AccountSession;
 
+import 'node_graph.dart' show BundleAccount;
+
 import '../../app/providers.dart';
 
 import '../settings/settings_dsl.dart';
@@ -29,11 +31,27 @@ Future<TlConfig> readTlConfig(ProviderContainer ref, String? accountKey, String 
 Future<void> writeTlConfig(ProviderContainer ref, String? accountKey, String scope, TlConfig cfg) async {
   final store = ref.read(settingsAreaProvider(nodeprogAreaFor(accountKey, scope)).notifier);
   await store.set('tlcfg', jsonEncode(cfg.toJson()));
-  await store.set('graph', jsonEncode(compileTlConfig(cfg, scope: scope, bundleAccounts: tlBundleAccountsOf(ref.read(sessionsProvider).value?.sessions)).toJson()));
+  await store.set('graph', jsonEncode(compileTlConfig(cfg, scope: scope, bundleAccounts: ref.read(tlBundleAccountsProvider)).toJson()));
 }
 
 /// タイムラインバンドル (D-840) に並べるアカウントの表記(`@handle@instance`、いまのバンドルの SNS アカウントの順)。
 List<String> tlBundleAccountsOf(List<AccountSession>? sessions) => [for (final s in sessions ?? const <AccountSession>[]) '${s.account}'];
+
+/// タイムラインバンドル (D-840 → D-981) のアカウントと、それぞれの SNS が持つ TL((id, 名前))。ハブの TL 種別にいちばん近い
+/// TL を選ぶのに使う([relayoutBundleNodes])。セッションを開けないアカウントは TL が分からない(null)。
+final tlBundleAccountsProvider = Provider<List<BundleAccount>>((ref) {
+  final registry = ref.watch(pluginRegistryProvider);
+  return [
+    for (final s in ref.watch(sessionsProvider).value?.sessions ?? const <AccountSession>[])
+      BundleAccount('${s.account}', timelines: () {
+        try {
+          return [for (final k in registry.session(s).timelines) (k.id, k.label)];
+        } catch (_) {
+          return null;
+        }
+      }()),
+  ];
+});
 
 /// 取り込み元を足す(同じ `tl` + `account` が既にあれば何もしない)。戻り値 = 足したか。
 Future<bool> addTlSource(ProviderContainer ref, String? accountKey, String scope, TlSourceComponent source) async {

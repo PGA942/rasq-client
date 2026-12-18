@@ -17,5 +17,6 @@
   "userActionConfigWhoAny": "所有人",
   "userActionConfigWhoSelf": "自己",
   "userActionConfigWhoOthers": "其他人",
-  "userActionConfigOpen": "按钮顺序与条件"
+  "userActionConfigOpen": "按钮顺序与条件",
+  "userActionConfigLongPressSettings": "长按设置"
 }

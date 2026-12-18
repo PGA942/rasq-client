@@ -41,6 +41,8 @@ import 'hidden_follow_fow.dart';
 import 'user_list.dart';
 import 'user_menu_actions.dart';
 import 'user_providers.dart';
+import '../nodeprog/tl_components.dart' show TlDisplayMode;
+import '../nodeprog/tl_sections_view.dart' show TlPostsDisplay;
 import 'user_tab_view.dart';
 import '../ads/timeline_ads.dart';
 import '../theme/icon_theme/icon_theme_reader.dart' show iconThemeProvider;
@@ -498,6 +500,13 @@ class _UserPosts extends ConsumerWidget {
         final shownPinned = view.visiblePins(applyUserTabView(pinned, view, query: q, base: base, sorted: false));
         final items = [...shownPinned, ...applyUserTabView(rest, view, query: q, base: base)];
         if (items.isEmpty) return emptyWith(RasqEmptyView(key: const ValueKey('user.tabView.empty'), title: context.l10n.userPageViewEmptyTitle, hint: context.l10n.userPageViewEmptyHint));
+        // 表示モード (D-983): 会話のまとまり / 投稿した人。ホームの TL のタブと同じ部品で、読み込んだ分を並べ直す。
+        if (view.display != TlDisplayMode.timeline) {
+          return ListView(key: ValueKey('user.posts.${filter.name}.${view.display.name}'), padding: const EdgeInsets.only(bottom: 80), children: [
+            top,
+            TlPostsDisplay(key: ValueKey('user.display.${view.display.name}'), posts: items, mode: view.display, scrollable: false, kind: TimelineKind.home),
+          ]);
+        }
         final pinnedCount = shownPinned.length;
         // 投稿の間の広告 (D-438)。ピン留めの間には置かない。
         final ads = {for (final g in timelineAdGaps(ref, items)) if (g > pinnedCount) g};

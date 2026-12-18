@@ -17,5 +17,6 @@
   "userActionConfigWhoAny": "Anyone",
   "userActionConfigWhoSelf": "My accounts",
   "userActionConfigWhoOthers": "Others",
-  "userActionConfigOpen": "Button order and conditions"
+  "userActionConfigOpen": "Button order and conditions",
+  "userActionConfigLongPressSettings": "Long-press settings"
 }

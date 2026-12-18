@@ -97,6 +97,39 @@ void main() {
     expect(find.descendant(of: latest, matching: find.byKey(ValueKey('dm.row.${dm[0].key}'))), findsOneWidget);
   });
 
+  testWidgets('D-976: 返信でない 1 通だけの流れでも、流れの画面のコンポーザーは最後の 1 通への返信(新しい流れにしない)', (tester) async {
+    final loose = m('c', alice, 40, 'ぽつんと 1 通');
+    dm.insert(0, loose);
+    addTearDown(() => dm.remove(loose));
+    final registry = PluginRegistry()..register(FakeSnsPlugin(posts: (a) => [m('p1', alice, 0, 'ふつうの投稿')], dmPosts: (_) => dm));
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        sessionStorageProvider.overrideWithValue(MemorySessionStorage({
+          SessionsNotifier.storageKey: jsonEncode({'sessions': [fakeSession().toJson()], 'current': fakeSession().account.key}),
+        })),
+        pluginRegistryProvider.overrideWithValue(registry),
+      ],
+      child: const RasqApp(),
+    ));
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    c.read(routerProvider).push(Routes.dmRoom('alice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('dm.threads.row.${loose.key}')));
+    await tester.pumpAndSettle();
+    expect(c.read(overlayManagerProvider).contains(composerFowId), isTrue);
+    await tester.enterText(find.byType(TextField).last, 'つづき');
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '返信').last);
+    await tester.pumpAndSettle();
+    final s = registry.session(fakeSession()) as FakeSnsSession;
+    expect(s.lastDm, isNull, reason: 'ふつうの DM(新しい流れ)にしない');
+    expect(s.lastDraft?.replyToId, 'c');
+  });
+
   testWidgets('一覧の右上から、ぜんぶの流れを並べる表示へ', (tester) async {
     final c = await pump(tester);
     c.read(routerProvider).push(Routes.dmRoom('alice'));

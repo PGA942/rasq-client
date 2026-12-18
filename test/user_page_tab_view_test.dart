@@ -8,6 +8,7 @@ import 'package:rasq_client/app/providers.dart';
 import 'package:rasq_client/app/router.dart';
 import 'package:rasq_client/features/dm/dm_room_screen.dart';
 import 'package:rasq_client/features/home/post_row.dart';
+import 'package:rasq_client/features/nodeprog/tl_components.dart' show TlDisplayMode;
 import 'package:rasq_client/features/settings/settings_dsl.dart' show settingsAreaProvider;
 import 'package:rasq_client/features/trend/tendency_controls.dart';
 import 'package:rasq_client/features/trend/tendency_profile.dart';
@@ -129,6 +130,13 @@ void main() {
       expect(UserTabView.fromJson(jsonDecode(jsonEncode(v.toJson()))), v);
       expect(v.toJson()['stimulus'], {'anger': 0.4});
     });
+
+    test('D-983: 表示モードも保存する(通常 TL は書かない)', () {
+      const v = UserTabView(display: TlDisplayMode.users);
+      expect(v.toJson(), {'display': 'users'});
+      expect(UserTabView.fromJson(jsonDecode(jsonEncode(v.toJson()))), v);
+      expect(v.isDefault, isFalse);
+    });
   });
 
   group('ユーザーページ', () {
@@ -235,7 +243,7 @@ void main() {
       expect(reset.center.dy, closeTo(searchBox.center.dy, 4), reason: '検索欄と同じ行');
       expect(reset.left, greaterThanOrEqualTo(searchBox.right - 1));
       // D-518: 見た目は「このタイムラインから探す」と同じ並び(太い下線の節)、指向性 / 刺激性はトレンドと同じ部品。
-      expect(find.descendant(of: panel, matching: find.byType(RasqSectionHeader)), findsNWidgets(3));
+      expect(find.descendant(of: panel, matching: find.byType(RasqSectionHeader)), findsNWidgets(4), reason: '並べ替え・表示・表示モード (D-983)・傾向');
       expect(find.descendant(of: panel, matching: find.byType(TendencyControls)), findsOneWidget);
       // スマホの幅では縦に積む(レーダーは指向性の下)。
       expect(find.byKey(const ValueKey('user.tabView.tendency.stacked')), findsOneWidget);
@@ -320,6 +328,21 @@ void main() {
       expect(shownBodies(tester), [curry.body, angry.body, renote.body, rocket.body]);
       final after = jsonDecode((await storage.read('userPageTabs.v1'))!) as Map;
       expect(after['posts'], isNull);
+    });
+
+    testWidgets('D-983: タブの表示モード(投稿した人 / 会話のまとまり)。ホームの TL のタブと同じ部品で並べ直す', (tester) async {
+      await pump(tester);
+      await tester.tap(tab('ノート'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('user.tabView.display.users')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('user.display.users')), findsOneWidget);
+      expect(find.byType(PostRow), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('user.tabView.display.relational')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('user.display.relational')), findsOneWidget);
+      final saved = jsonDecode((await storage.read('userPageTabs.v1'))!) as Map;
+      expect(saved['posts'], {'display': 'relational'});
     });
 
     testWidgets('キャンセル(見出し / タブのもう一度のタップ)は開いたときの状態へ巻き戻す。決定はそのまま (D-557)', (tester) async {

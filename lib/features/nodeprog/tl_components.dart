@@ -435,7 +435,7 @@ TlConfig defaultTlConfig(String scope, {List<String> bundleAccounts = const []})
 /// コンポーネント構成 → 正準形ノードグラフ (D-121)。
 /// 取得×N →(複数なら)マージ段組み → アルゴリズム段(上から順)→ 終端。
 /// [bundleAccounts] = タイムラインバンドル (D-840) に入れるアカウントの表記(`@handle@instance`、いまのバンドルの SNS アカウント)。
-NodeGraph compileTlConfig(TlConfig cfg, {required String scope, List<String> bundleAccounts = const []}) {
+NodeGraph compileTlConfig(TlConfig cfg, {required String scope, List<BundleAccount> bundleAccounts = const []}) {
   GraphNode inst(String type, String id, Offset at, {Map<String, String> values = const {}}) {
     final e = builtinNodeCatalog.firstWhere((x) => x.type == type);
     final n = e.instantiate(id, at);

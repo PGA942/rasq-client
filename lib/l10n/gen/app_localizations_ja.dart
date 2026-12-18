@@ -589,6 +589,62 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bugReportCleared => '消去しました';
 
   @override
+  String get cacheTitle => 'キャッシュ';
+
+  @override
+  String get cacheRowSubtitle => '一時ファイルや画像などのキャッシュを消します';
+
+  @override
+  String get cacheCaption =>
+      '作り直せるデータだけを消します。消したあとは、画像や絵文字を読み込み直すので少し遅くなることがあります。';
+
+  @override
+  String get cacheTempTitle => '一時ファイル';
+
+  @override
+  String get cacheTempCaption => '書き出しの途中のファイルなど(10 分以内に使ったものは残します)';
+
+  @override
+  String get cacheAppTitle => 'アプリのキャッシュ';
+
+  @override
+  String get cacheAppCaption => '端末のキャッシュフォルダー(Swing の写しは残します)';
+
+  @override
+  String get cacheEmojiIndexTitle => '絵文字の検索の索引';
+
+  @override
+  String get cacheEmojiIndexCaption => '次に絵文字を開いたときに作り直します';
+
+  @override
+  String get cacheMemoryTitle => 'メモリのキャッシュ';
+
+  @override
+  String get cacheMemoryCaption => '画像・カスタム絵文字・アイコンの読み込み済みの分';
+
+  @override
+  String get cacheMeasuring => '大きさを調べています…';
+
+  @override
+  String get cacheClear => '消す';
+
+  @override
+  String get cacheClearAll => 'すべて消す';
+
+  @override
+  String cacheClearAllSize(String size) {
+    return 'すべて消す($size)';
+  }
+
+  @override
+  String cacheCleared(String size) {
+    return '$size を消しました';
+  }
+
+  @override
+  String get cacheKeeps => '下書き・設定・ログイン・入れたモデルやパック・Swing の写しは消えません。';
+
+  @override
   String get catModeLabel => 'Cat';
 
   @override
@@ -9004,6 +9060,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nodeprogTimelinePaletteEmptyHint => '検索ワードを変えてみてください';
 
   @override
+  String nodeprogTimelineBundleExcluded(String tl) {
+    return 'この SNS には近い TL がありません(「$tl」)。入れません';
+  }
+
+  @override
+  String get nodeprogTimelineBundleNoAccounts => 'アカウントがありません';
+
+  @override
   String get notificationsPrefReaction => 'リアクションを通知する';
 
   @override
@@ -12613,6 +12677,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get postContentMenuShare => '共有';
+
+  @override
+  String get postShareExtPromo => '宣伝文を帯に入れる';
+
+  @override
+  String get postShareExtPromoCaption =>
+      '対応している SNS のアイコンと「ばらばらのSNSを、ひとつの広場に。」を画像の帯に足します';
+
+  @override
+  String get postShareExtPromoText => 'ばらばらのSNSを、ひとつの広場に。';
 
   @override
   String get profileEditTitle => 'プロフィールの更新';
@@ -23877,6 +23951,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get userActionConfigOpen => 'ボタンの並びと条件';
+
+  @override
+  String get userActionConfigLongPressSettings => '長押しの設定';
 
   @override
   String userPageViewTitle(String tab) {

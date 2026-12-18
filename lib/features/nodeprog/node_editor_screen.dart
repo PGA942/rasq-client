@@ -23,6 +23,7 @@ import '../store/store_client.dart' show storeSamplePluginId;
 import 'node_canvas.dart';
 import 'node_executor.dart' show pluginParamsOf;
 import 'node_graph.dart';
+import 'tl_config_store.dart' show tlBundleAccountsProvider;
 import 'node_tabs.dart';
 import 'plugin_params_panel.dart';
 import 'plugin_node_badge.dart';
@@ -297,7 +298,7 @@ class _NodeEditorScreenState extends ConsumerState<NodeEditorScreen> {
       // 既存ノードにも反映(値はラベルで引き継ぎ。保存は次の編集時)。
       g = upgradeGraphNodes(g, _catalogByType);
       // タイムラインバンドル (D-840): いまのバンドルのアカウントで取得ノードを並べ直して見せる(保存は次の編集時)。
-      g = relayoutBundleNodes(g, [for (final s in ref.read(sessionsProvider).value?.sessions ?? const <AccountSession>[]) '${s.account}']);
+      g = relayoutBundleNodes(g, ref.read(tlBundleAccountsProvider));
       setState(() {
         _graph = g;
         _loaded = true;

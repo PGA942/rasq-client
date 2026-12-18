@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "cacheTitle": "Cache",
+  "cacheRowSubtitle": "Clear temporary files, images and other cached data",
+  "cacheCaption": "Only data that can be rebuilt is removed. Images and emoji may load a little slower afterwards.",
+  "cacheTempTitle": "Temporary files",
+  "cacheTempCaption": "Unfinished exports and similar files (files used in the last 10 minutes are kept)",
+  "cacheAppTitle": "App cache",
+  "cacheAppCaption": "The device cache folder (Swing copies are kept)",
+  "cacheEmojiIndexTitle": "Emoji search index",
+  "cacheEmojiIndexCaption": "Rebuilt the next time you open emoji",
+  "cacheMemoryTitle": "Memory cache",
+  "cacheMemoryCaption": "Loaded images, custom emoji and icons",
+  "cacheMeasuring": "Measuring…",
+  "cacheClear": "Clear",
+  "cacheClearAll": "Clear all",
+  "cacheClearAllSize": "Clear all ({size})",
+  "cacheCleared": "Cleared {size}",
+  "cacheKeeps": "Drafts, settings, sign-ins, installed models and packs, and Swing copies are not removed."
+}

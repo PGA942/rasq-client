@@ -6,7 +6,7 @@ import '../../backend/rasq_account.dart';
 import '../../backend/rasq_account_page_api.dart';
 import '../../backend/rasq_collections_api.dart';
 import '../nodeprog/tl_components.dart' show compileTlConfig, rasqListKindPrefix, rasqPostsKind, rasqSearchKindPrefix, trendTodayScope;
-import '../nodeprog/tl_config_store.dart' show tlTemporaryConfigsProvider, tlViewConfigProvider;
+import '../nodeprog/tl_config_store.dart' show tlBundleAccountsProvider, tlTemporaryConfigsProvider, tlViewConfigProvider;
 import 'account_affinity.dart';
 import '../nodeprog/tiny_timeline_config.dart';
 import 'dart:async';
@@ -327,7 +327,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
   }
 
   /// タイムラインバンドル (D-840) に並べるアカウント(いまのバンドルの SNS アカウントの表記)。
-  List<String> get _bundleAccounts => [for (final s in ref.read(sessionsProvider).value?.sessions ?? const <AccountSession>[]) '${s.account}'];
+  List<BundleAccount> get _bundleAccounts => ref.read(tlBundleAccountsProvider);
 
   /// 総合スコープの自動構成 + 実行 (D-114)。グラフが無ければ全アカウント分を
   /// 自動生成(取得×N → マージ段 → タイムライン)。ユーザーが編集済み
@@ -366,7 +366,7 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
           await store.set('graph', jsonEncode(graph.toJson()));
         } else if (graph.nodes.any((n) => n.type == bundleNodeType)) {
           // タイムラインバンドル (D-840): 増えた / 減ったアカウントに合わせて取得ノードを並べ直す(差し込みより先に)。
-          graph = relayoutBundleNodes(graph, accounts);
+          graph = relayoutBundleNodes(graph, _bundleAccounts);
           await store.set('graph', jsonEncode(graph.toJson()));
         } else {
           final known = area['accounts'] is String ? (area['accounts'] as String).split('|').toSet() : const <String>{};
@@ -378,8 +378,17 @@ class TimelineNotifier extends AsyncNotifier<TimelineState> {
           await store.set('graph', jsonEncode(graph.toJson()));
         }
         await store.set('accounts', sig);
+      } else if (graph.nodes.any((n) => n.type == bundleNodeType)) {
+        // D-981: アカウントの並びが同じでも、そのアカウントの TL(SNS の宣言)が変われば並べ直す(前はアカウントの増減のときだけ)。
+        final fixed = relayoutBundleNodes(graph, _bundleAccounts);
+        if (!identical(fixed, graph)) {
+          graph = fixed;
+          await store.set('graph', jsonEncode(graph.toJson()));
+        }
       }
     }
+    // 一時変更 / 続き読みのグラフも、いまのアカウントで並べ直してから実行する(保存はしない)。
+    if (temporary != null || more) graph = relayoutBundleNodes(graph, _bundleAccounts);
 
     SnsSession? sessionForAccount(String label) {
       final s = sessions.where((x) => '${x.account}' == label || x.account.key == label).firstOrNull;

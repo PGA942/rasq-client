@@ -314,7 +314,7 @@ class AccountPreviewBody extends ConsumerWidget {
           RasqSpacing.sm,
           RasqSpacing.md,
         ),
-        child: _withPlugins(context, ref, cards.isEmpty
+        child: _withSettings(context, ref, _withPlugins(context, ref, cards.isEmpty
             ? (loading
                   ? const Padding(
                       padding: EdgeInsets.all(RasqSpacing.md),
@@ -351,9 +351,31 @@ class AccountPreviewBody extends ConsumerWidget {
                       ),
                   ],
                 ),
-              )),
+              ))),
       ),
     );
+  }
+
+  /// いちばん上に設定のボタン (D-977、ユーザー指定 2026-12-18「アイコン長押しFOWの最上部に設定ボタン」): 長押しのボタンの
+  /// 並びと条件の設定 (D-975) へ。前はプラグインのボタンの横の小さい ⚙ だけで、プラグインが無いと出なかった。
+  Widget _withSettings(BuildContext context, WidgetRef ref, Widget body) {
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton.icon(
+          key: const ValueKey('accountPreview.settings'),
+          style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: RasqSpacing.sm)),
+          icon: const Icon(Icons.settings_outlined, size: 18),
+          label: Text(context.l10n.userActionConfigLongPressSettings),
+          onPressed: () {
+            final nav = navigationContext ?? context;
+            ref.read(overlayManagerProvider).close('accountPreview');
+            nav.push(Routes.settingsUserActions);
+          },
+        ),
+      ),
+      body,
+    ]);
   }
 
   /// カードの下にプラグインのボタン (D-954)。無ければカードだけ。
@@ -376,18 +398,6 @@ class AccountPreviewBody extends ConsumerWidget {
               tooltip: x.plugin.manifest.name,
               onPressed: () => runUserPluginAction(ref, x, user, closePreview: navigationContext != null),
             ),
-          // 並びと条件の編集 (D-975)。
-          RasqIconButton(
-            key: const ValueKey('accountPreview.plugins.config'),
-            icon: Icons.tune,
-            size: 18,
-            tooltip: context.l10n.userActionConfigOpen,
-            onPressed: () {
-              final nav = navigationContext ?? context;
-              ref.read(overlayManagerProvider).close('accountPreview');
-              nav.push(Routes.settingsUserActions);
-            },
-          ),
         ]),
       ),
     ]);

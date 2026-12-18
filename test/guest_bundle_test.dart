@@ -278,12 +278,13 @@ void main() {
     }
 
     List<GraphNode> members(NodeGraph g) => [for (final n in g.nodes) if (n.id.startsWith('s0.a')) n];
+    List<BundleAccount> ba(List<String> xs) => [for (final x in xs) BundleAccount(x)];
     String input(GraphNode n, String label) => n.inputs.firstWhere((p) => p.label == label).value ?? '';
 
     test('コンポーネント 1 つ → ハブとアカウントごとの取得ノード。全部のアカウントの TL を合流して実行できる', () async {
       const cfg = TlConfig(sources: [TlSourceComponent(tl: '${bundleTlKindPrefix}local')], algorithms: [TlAlgorithmComponent(type: 'chrono')]);
       expect(TlConfig.fromJson(cfg.toJson()).sources.single.bundleTl, 'local');
-      final g = compileTlConfig(cfg, scope: 'tl.node:1', bundleAccounts: accounts);
+      final g = compileTlConfig(cfg, scope: 'tl.node:1', bundleAccounts: ba(accounts));
       final hub = g.nodes.firstWhere((n) => n.type == bundleNodeType);
       expect([for (final m in members(g)) input(m, 'アカウント')], accounts);
       expect({for (final m in members(g)) input(m, 'TL')}, {'local'});
@@ -303,12 +304,12 @@ void main() {
 
     test('アカウントの追加 / 削除で取得ノードを並べ直す。変わらなければ同じグラフのまま', () {
       const cfg = TlConfig(sources: [TlSourceComponent(tl: '${bundleTlKindPrefix}home'), TlSourceComponent(tl: 'home', account: '@alice_sns@example.test')]);
-      final g = compileTlConfig(cfg, scope: 'tl.home', bundleAccounts: accounts);
-      expect(identical(relayoutBundleNodes(g, accounts), g), isTrue);
+      final g = compileTlConfig(cfg, scope: 'tl.home', bundleAccounts: ba(accounts));
+      expect(identical(relayoutBundleNodes(g, ba(accounts)), g), isTrue);
 
       // 追加: 3 つ目の口に、3 つ目の取得ノード。ハブの外の取得ノード(s1)やマージ・終端はそのまま。
       const three = [...accounts, '@carol@misskey.test'];
-      final added = relayoutBundleNodes(g, three);
+      final added = relayoutBundleNodes(g, ba(three));
       final hub = added.nodes.firstWhere((n) => n.type == bundleNodeType);
       expect([for (final m in members(added)) input(m, 'アカウント')], three);
       expect([for (final e in added.edges) if (e.to == hub.id && !e.cond && !e.toIcon) e.toPort], [1, 2, 3]);
@@ -319,23 +320,62 @@ void main() {
       expect(members(added).every((m) => m.x < hub.x), isTrue);
 
       // 削除: いなくなったアカウントの取得ノードと辺が消え、口が詰まる。
-      final removed = relayoutBundleNodes(added, const ['@carol@misskey.test']);
+      final removed = relayoutBundleNodes(added, ba(const ['@carol@misskey.test']));
       expect([for (final m in members(removed)) input(m, 'アカウント')], ['@carol@misskey.test']);
       expect(removed.edges.where((e) => e.from.startsWith('s0.a')).map((e) => (e.from, e.toPort)), [('s0.a0', 1)]);
       expect(removed.nodes.firstWhere((n) => n.type == bundleNodeType).inputs.length, 2);
 
       // 保存して読み直し(JSON)、カタログの追従 (D-113) をしても、アカウントの口は残る。
       final reloaded = upgradeGraphNodes(NodeGraph.fromJson((jsonDecode(jsonEncode(removed.toJson())) as Map).cast<String, Object?>()), {for (final e in builtinNodeCatalog) e.type: e});
-      expect(identical(relayoutBundleNodes(reloaded, const ['@carol@misskey.test']), reloaded), isTrue);
+      expect(identical(relayoutBundleNodes(reloaded, ba(const ['@carol@misskey.test'])), reloaded), isTrue);
     });
 
     test('ノードエディタで手で置いたハブ(取得ノードなし)にも並べる', () {
       final hub = builtinNodeCatalog.firstWhere((e) => e.type == bundleNodeType).instantiate('n5', const Offset(400, 200));
       final t = builtinNodeCatalog.firstWhere((e) => e.type == 'timeline').instantiate('n6', const Offset(700, 200));
       final g = NodeGraph(nodes: [hub, t], edges: const [GraphEdge(from: 'n5', fromPort: 0, to: 'n6', toPort: 0)]);
-      final out = relayoutBundleNodes(g, accounts);
+      final out = relayoutBundleNodes(g, ba(accounts));
       expect([for (final n in out.nodes) if (isBundleMemberOf(hub, n.id)) n.id], ['n5.a0', 'n5.a1']);
       expect(out.edges.where((e) => e.to == 'n6').length, 1);
+    });
+
+    test('D-981: アカウントごとに、ハブの TL 種別にいちばん近いその SNS の TL。近いものが無い SNS は入れない', () {
+      const misskey = BundleAccount('@m@misskey.test', timelines: [('home', 'ホーム'), ('social', 'ソーシャル'), ('local', 'ローカル'), ('global', 'グローバル')]);
+      const mastodon = BundleAccount('@d@mastodon.test', timelines: [('home', 'ホーム'), ('public:local', 'ローカル'), ('federated', '連合')]);
+      const bluesky = BundleAccount('@b.bsky.social@bsky.social', timelines: [('home', 'Following'), ('discover', 'Discover')]);
+      const all = [misskey, mastodon, bluesky];
+      String tlOf(NodeGraph g, String account) => input(members(g).firstWhere((m) => input(m, 'アカウント') == account), 'TL');
+
+      final local = compileTlConfig(const TlConfig(sources: [TlSourceComponent(tl: '${bundleTlKindPrefix}local')]), scope: 'tl.node:1', bundleAccounts: all);
+      expect([for (final m in members(local)) input(m, 'アカウント')], ['@m@misskey.test', '@d@mastodon.test'], reason: 'ローカルの無い Bluesky は入れない');
+      expect(tlOf(local, '@d@mastodon.test'), 'public:local', reason: 'id が違っても名前で寄せる');
+
+      final global = compileTlConfig(const TlConfig(sources: [TlSourceComponent(tl: '${bundleTlKindPrefix}global')]), scope: 'tl.node:1', bundleAccounts: all);
+      expect(tlOf(global, '@d@mastodon.test'), 'federated', reason: '連合 = グローバル');
+      expect(members(global).length, 2);
+
+      final home = compileTlConfig(const TlConfig(sources: [TlSourceComponent(tl: '${bundleTlKindPrefix}home')]), scope: 'tl.node:1', bundleAccounts: all);
+      expect(members(home).length, 3);
+      // 並び直しても変わらない(同じグラフ)。
+      expect(identical(relayoutBundleNodes(home, all), home), isTrue);
+    });
+
+    test('D-981: 前のグラフに入っていた関係ない SNS の取得ノードは、並べ直しで外れる', () {
+      const misskey = BundleAccount('@m@misskey.test', timelines: [('home', 'ホーム'), ('local', 'ローカル')]);
+      const bluesky = BundleAccount('@b.bsky.social@bsky.social', timelines: [('home', 'Following')]);
+      // 前の形(種別をそのまま、TL の分からないアカウント)で作ったグラフ。
+      final old = compileTlConfig(const TlConfig(sources: [TlSourceComponent(tl: '${bundleTlKindPrefix}local')]), scope: 'tl.node:1', bundleAccounts: const [BundleAccount('@m@misskey.test'), BundleAccount('@b.bsky.social@bsky.social')]);
+      expect(members(old).length, 2);
+      final fixed = relayoutBundleNodes(old, const [misskey, bluesky]);
+      expect([for (final m in members(fixed)) input(m, 'アカウント')], ['@m@misskey.test']);
+      expect(fixed.nodes.firstWhere((n) => n.type == bundleNodeType).inputs.length, 2);
+    });
+
+    test('D-981: TL の近さ(別名と文字の近さ)', () {
+      expect(matchBundleTl('home', const [('home', 'ホーム')])?.id, 'home');
+      expect(matchBundleTl('global', const [('federated', 'Federated')])?.id, 'federated');
+      expect(matchBundleTl('local', const [('discover', 'Discover'), ('home', 'Following')]), isNull);
+      expect(bundleMembersFor('local', const [BundleAccount('@x@y')]), [('@x@y', 'local')], reason: 'TL が分からなければ前と同じ');
     });
   });
 }

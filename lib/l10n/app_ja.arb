@@ -698,6 +698,84 @@
   "@bugReportCleared": {
     "description": "スナックバー"
   },
+  "cacheTitle": "キャッシュ",
+  "@cacheTitle": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheRowSubtitle": "一時ファイルや画像などのキャッシュを消します",
+  "@cacheRowSubtitle": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheCaption": "作り直せるデータだけを消します。消したあとは、画像や絵文字を読み込み直すので少し遅くなることがあります。",
+  "@cacheCaption": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheTempTitle": "一時ファイル",
+  "@cacheTempTitle": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheTempCaption": "書き出しの途中のファイルなど(10 分以内に使ったものは残します)",
+  "@cacheTempCaption": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheAppTitle": "アプリのキャッシュ",
+  "@cacheAppTitle": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheAppCaption": "端末のキャッシュフォルダー(Swing の写しは残します)",
+  "@cacheAppCaption": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheEmojiIndexTitle": "絵文字の検索の索引",
+  "@cacheEmojiIndexTitle": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheEmojiIndexCaption": "次に絵文字を開いたときに作り直します",
+  "@cacheEmojiIndexCaption": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheMemoryTitle": "メモリのキャッシュ",
+  "@cacheMemoryTitle": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheMemoryCaption": "画像・カスタム絵文字・アイコンの読み込み済みの分",
+  "@cacheMemoryCaption": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheMeasuring": "大きさを調べています…",
+  "@cacheMeasuring": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheClear": "消す",
+  "@cacheClear": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheClearAll": "すべて消す",
+  "@cacheClearAll": {
+    "description": "キャッシュの削除 (D-980)"
+  },
+  "cacheClearAllSize": "すべて消す({size})",
+  "@cacheClearAllSize": {
+    "description": "キャッシュの削除 (D-980)",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "cacheCleared": "{size} を消しました",
+  "@cacheCleared": {
+    "description": "キャッシュの削除 (D-980)",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "cacheKeeps": "下書き・設定・ログイン・入れたモデルやパック・Swing の写しは消えません。",
+  "@cacheKeeps": {
+    "description": "キャッシュの削除 (D-980)"
+  },
   "catModeLabel": "Cat",
   "@catModeLabel": {
     "description": "プロフィール編集の欄の名前(Misskey の Cat)"
@@ -10472,6 +10550,19 @@
   "@nodeprogTimelinePaletteEmptyHint": {
     "description": "部品の追加のパレットで何も当たらないときのヒント。"
   },
+  "nodeprogTimelineBundleExcluded": "この SNS には近い TL がありません(「{tl}」)。入れません",
+  "nodeprogTimelineBundleNoAccounts": "アカウントがありません",
+  "@nodeprogTimelineBundleExcluded": {
+    "description": "バンドルに入らないアカウント (D-981)",
+    "placeholders": {
+      "tl": {
+        "type": "String"
+      }
+    }
+  },
+  "@nodeprogTimelineBundleNoAccounts": {
+    "description": "バンドルのアカウントが無い (D-981)"
+  },
   "notificationsPrefReaction": "リアクションを通知する",
   "@notificationsPrefReaction": {
     "description": "通知プロファイル設定のシートのスイッチ。リアクションの通知を出すか"
@@ -13936,6 +14027,15 @@
   "postContentMenuShare": "共有",
   "@postContentMenuShare": {
     "description": "D-917"
+  },
+  "postShareExtPromo": "宣伝文を帯に入れる",
+  "@postShareExtPromo": {
+    "description": "RASQ アカウントの共有の FOW の切り替え (D-978)"
+  },
+  "postShareExtPromoCaption": "対応している SNS のアイコンと「ばらばらのSNSを、ひとつの広場に。」を画像の帯に足します",
+  "postShareExtPromoText": "ばらばらのSNSを、ひとつの広場に。",
+  "@postShareExtPromoText": {
+    "description": "共有の画像の帯の宣伝文 (D-978、ユーザー指定の文言)"
   },
   "profileEditTitle": "プロフィールの更新",
   "@profileEditTitle": {
@@ -24032,6 +24132,10 @@
   "userActionConfigOpen": "ボタンの並びと条件",
   "@userActionConfigOpen": {
     "description": "長押しの FOW のプラグインの並びの ⚙"
+  },
+  "userActionConfigLongPressSettings": "長押しの設定",
+  "@userActionConfigLongPressSettings": {
+    "description": "アイコン長押しの FOW の最上部の設定ボタン (D-977)"
   },
   "userPageViewTitle": "{tab}の表示",
   "@userPageViewTitle": {

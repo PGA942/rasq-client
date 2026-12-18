@@ -123,6 +123,7 @@ void main() {
     await tester.pumpAndSettle();
     final chips = find.descendant(of: find.byKey(const ValueKey('accountPreview.plugins')), matching: find.byType(ActionChip));
     expect(tester.widgetList<ActionChip>(chips).map((w) => (w.key as ValueKey).value), ['accountPreview.plugin.p.a.y']);
-    expect(find.byKey(const ValueKey('accountPreview.plugins.config')), findsOneWidget);
+    // 設定のボタンは最上部 (D-977)。
+    expect(find.byKey(const ValueKey('accountPreview.settings')), findsOneWidget);
   });
 }

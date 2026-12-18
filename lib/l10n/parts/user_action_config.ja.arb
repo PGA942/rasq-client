@@ -35,5 +35,7 @@
   "userActionConfigWhoOthers": "ほかの人",
   "@userActionConfigWhoOthers": {"description": "相手: ほかの人"},
   "userActionConfigOpen": "ボタンの並びと条件",
-  "@userActionConfigOpen": {"description": "長押しの FOW のプラグインの並びの ⚙"}
+  "@userActionConfigOpen": {"description": "長押しの FOW のプラグインの並びの ⚙"},
+  "userActionConfigLongPressSettings": "長押しの設定",
+  "@userActionConfigLongPressSettings": {"description": "アイコン長押しの FOW の最上部の設定ボタン (D-977)"}
 }

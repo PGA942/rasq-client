@@ -141,5 +141,8 @@
   "postContentMenuEmojiDetail": "顯示表情詳情",
   "postContentMenuEmojiServer": "來自 {host} 的表情",
   "postContentMenuEmojiUnicode": "Unicode 表情",
-  "postContentMenuShare": "分享"
+  "postContentMenuShare": "分享",
+  "postShareExtPromo": "在橫條中加入宣傳語",
+  "postShareExtPromoCaption": "在圖片的橫條中加入支援的社群網路圖示和「分散的社群網路，匯聚於一個廣場。」",
+  "postShareExtPromoText": "分散的社群網路，匯聚於一個廣場。"
 }

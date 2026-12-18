@@ -34,6 +34,7 @@ import '../features/login/bluesky_login_screen.dart';
 import '../features/login/mixi2_login_screen.dart';
 import '../features/plugins/pro_media_editor_screen.dart';
 import '../features/media/plusedit/plusedit_screen.dart' show PlusEditScreen, PlusEditArgs;
+import '../features/settings/cache_screen.dart' show CacheScreen;
 import '../features/settings/system_video_guide.dart';
 import '../features/settings/column_layout_screen.dart';
 import '../features/settings/language_screen.dart';
@@ -240,6 +241,7 @@ abstract final class Routes {
 
   /// アイコン長押しのボタンの並びと条件 (D-975)。
   static const settingsUserActions = '/settings/user-actions';
+  static const settingsCache = '/settings/cache';
 
   /// バグレポート (D-570): 端末に残った例外を見る / 書き出す。設定 → RASQ について。
   static const settingsBugReport = '/settings/bug-report';
@@ -616,6 +618,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(path: Routes.settings, builder: (_, _) => const SettingsLandingScreen(), routes: [
                 GoRoute(path: 'user-actions', builder: (_, _) => const UserActionConfigScreen()),
+                GoRoute(path: 'cache', builder: (_, _) => const CacheScreen()),
                 GoRoute(path: 'mute-block', builder: (_, s) => MuteBlockScreen(notifications: s.uri.queryParameters['mute'] == 'notifications')),
                 GoRoute(path: 'dsl/:area', builder: (_, state) => SettingsDslScreen(area: state.pathParameters['area']!)),
                 GoRoute(path: 'section/:id', builder: (_, s) => SettingsSectionScreen(sectionId: s.pathParameters['id']!)),

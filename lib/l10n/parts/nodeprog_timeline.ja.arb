@@ -1173,5 +1173,18 @@
   "nodeprogTimelinePaletteEmptyHint": "検索ワードを変えてみてください",
   "@nodeprogTimelinePaletteEmptyHint": {
     "description": "部品の追加のパレットで何も当たらないときのヒント。"
+  },
+  "nodeprogTimelineBundleExcluded": "この SNS には近い TL がありません(「{tl}」)。入れません",
+  "nodeprogTimelineBundleNoAccounts": "アカウントがありません",
+  "@nodeprogTimelineBundleExcluded": {
+    "description": "バンドルに入らないアカウント (D-981)",
+    "placeholders": {
+      "tl": {
+        "type": "String"
+      }
+    }
+  },
+  "@nodeprogTimelineBundleNoAccounts": {
+    "description": "バンドルのアカウントが無い (D-981)"
   }
 }

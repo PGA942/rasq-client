@@ -591,6 +591,62 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bugReportCleared => '지웠습니다';
 
   @override
+  String get cacheTitle => '캐시';
+
+  @override
+  String get cacheRowSubtitle => '임시 파일과 이미지 등의 캐시를 지웁니다';
+
+  @override
+  String get cacheCaption =>
+      '다시 만들 수 있는 데이터만 지웁니다. 지운 뒤에는 이미지와 이모지를 다시 불러오므로 조금 느려질 수 있습니다.';
+
+  @override
+  String get cacheTempTitle => '임시 파일';
+
+  @override
+  String get cacheTempCaption => '내보내기 도중의 파일 등(10분 이내에 사용한 파일은 남깁니다)';
+
+  @override
+  String get cacheAppTitle => '앱 캐시';
+
+  @override
+  String get cacheAppCaption => '기기의 캐시 폴더(Swing 사본은 남깁니다)';
+
+  @override
+  String get cacheEmojiIndexTitle => '이모지 검색 색인';
+
+  @override
+  String get cacheEmojiIndexCaption => '다음에 이모지를 열 때 다시 만듭니다';
+
+  @override
+  String get cacheMemoryTitle => '메모리 캐시';
+
+  @override
+  String get cacheMemoryCaption => '불러온 이미지·커스텀 이모지·아이콘';
+
+  @override
+  String get cacheMeasuring => '크기를 확인하는 중…';
+
+  @override
+  String get cacheClear => '지우기';
+
+  @override
+  String get cacheClearAll => '모두 지우기';
+
+  @override
+  String cacheClearAllSize(String size) {
+    return '모두 지우기($size)';
+  }
+
+  @override
+  String cacheCleared(String size) {
+    return '$size를 지웠습니다';
+  }
+
+  @override
+  String get cacheKeeps => '임시 저장·설정·로그인·설치한 모델과 팩·Swing 사본은 지워지지 않습니다.';
+
+  @override
   String get catModeLabel => 'Cat';
 
   @override
@@ -9042,6 +9098,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nodeprogTimelinePaletteEmptyHint => '검색어를 바꿔 보세요';
 
   @override
+  String nodeprogTimelineBundleExcluded(String tl) {
+    return '이 SNS에는 「$tl」에 가까운 TL이 없습니다. 넣지 않습니다';
+  }
+
+  @override
+  String get nodeprogTimelineBundleNoAccounts => '계정이 없습니다';
+
+  @override
   String get notificationsPrefReaction => '리액션 알림';
 
   @override
@@ -12658,6 +12722,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get postContentMenuShare => '공유';
+
+  @override
+  String get postShareExtPromo => '띠에 홍보 문구 넣기';
+
+  @override
+  String get postShareExtPromoCaption =>
+      '지원하는 SNS 아이콘과 “흩어진 SNS를 하나의 광장으로.”를 이미지 띠에 넣습니다';
+
+  @override
+  String get postShareExtPromoText => '흩어진 SNS를 하나의 광장으로.';
 
   @override
   String get profileEditTitle => '프로필 업데이트';
@@ -23955,6 +24029,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get userActionConfigOpen => '버튼 순서와 조건';
+
+  @override
+  String get userActionConfigLongPressSettings => '길게 누르기 설정';
 
   @override
   String userPageViewTitle(String tab) {

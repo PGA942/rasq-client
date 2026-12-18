@@ -141,5 +141,8 @@
   "postContentMenuEmojiDetail": "Show emoji details",
   "postContentMenuEmojiServer": "Emoji from {host}",
   "postContentMenuEmojiUnicode": "Unicode emoji",
-  "postContentMenuShare": "Share"
+  "postContentMenuShare": "Share",
+  "postShareExtPromo": "Add the tagline to the band",
+  "postShareExtPromoCaption": "Adds the supported SNS icons and “Scattered social networks, one town square.” to the image's band",
+  "postShareExtPromoText": "Scattered social networks, one town square."
 }

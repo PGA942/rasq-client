@@ -239,5 +239,7 @@
   "nodeprogTimelinePaletteSelfDescription": "Includes {name} as is.",
   "nodeprogTimelinePaletteRasqSearchDescription": "Searches and includes RASQ posts, including from people you don't follow. Use the \"Users\" display mode to show tiles of people.",
   "nodeprogTimelinePaletteEmptyTitle": "No components found",
-  "nodeprogTimelinePaletteEmptyHint": "Try a different search term"
+  "nodeprogTimelinePaletteEmptyHint": "Try a different search term",
+  "nodeprogTimelineBundleExcluded": "No timeline close to “{tl}” on this SNS. Not included",
+  "nodeprogTimelineBundleNoAccounts": "No accounts"
 }

@@ -239,5 +239,7 @@
   "nodeprogTimelinePaletteSelfDescription": "直接匯入{name}。",
   "nodeprogTimelinePaletteRasqSearchDescription": "搜尋並匯入 RASQ 貼文，包括未追蹤者的貼文。使用顯示模式「使用者」可顯示為使用者卡片。",
   "nodeprogTimelinePaletteEmptyTitle": "找不到元件",
-  "nodeprogTimelinePaletteEmptyHint": "請嘗試更換搜尋字詞"
+  "nodeprogTimelinePaletteEmptyHint": "請嘗試更換搜尋字詞",
+  "nodeprogTimelineBundleExcluded": "此 SNS 沒有接近「{tl}」的時間軸，不會加入",
+  "nodeprogTimelineBundleNoAccounts": "沒有帳號"
 }

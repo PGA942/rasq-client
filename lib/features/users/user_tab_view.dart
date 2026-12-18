@@ -16,6 +16,7 @@ import '../relational/relational_engine.dart';
 import '../settings/settings_dsl.dart' show settingsAreaProvider;
 import '../trend/tendency_controls.dart';
 import '../trend/tendency_profile.dart';
+import '../nodeprog/tl_components.dart' show TlDisplayMode;
 import '../home/home_screen.dart' show TimelineEdgeTile;
 import 'user_providers.dart';
 
@@ -92,6 +93,7 @@ class UserTabView {
     this.media = const {},
     this.mediaOff = false,
     this.digest = false,
+    this.display = TlDisplayMode.timeline,
     this.directionality = 1.0,
     this.stimulus = const {},
   });
@@ -136,6 +138,9 @@ class UserTabView {
   /// ダイジェスト = 小表示(D-156 のインラインフレーム: 本文 3 行 + サムネイル)で並べる。
   final bool digest;
 
+  /// 表示モード (D-983): ホームの TL のタブと同じ 3 つ(通常 TL / 会話のまとまり / 投稿した人)。通常 TL 以外では [digest] は使わない。
+  final TlDisplayMode display;
+
   /// 指向性 0(狭い)〜1(広い = 絞らない)。[TendencyProfile.directionality] と同じ向き。
   final double directionality;
 
@@ -160,6 +165,7 @@ class UserTabView {
         relatedQuotes: quotes && relatedQuotes,
         media: filtersMedia ? media : const {},
         digest: digest,
+        display: display,
         directionality: directionality,
         stimulus: stimulus,
       );
@@ -169,7 +175,7 @@ class UserTabView {
   bool get limitsStimulus => stimulus.values.any((v) => v < 1.0);
   bool get limitsDirection => directionality < 1.0;
 
-  UserTabView copyWith({UserTabSort? sort, bool? pinned, int? pinLimit, bool? pinReadable, bool? pinPlain, bool? renotes, bool? quotes, bool? relatedRenotes, bool? relatedQuotes, Set<UserTabMedia>? media, bool? mediaOff, bool? digest, double? directionality, Map<String, double>? stimulus}) => UserTabView(
+  UserTabView copyWith({UserTabSort? sort, bool? pinned, int? pinLimit, bool? pinReadable, bool? pinPlain, bool? renotes, bool? quotes, bool? relatedRenotes, bool? relatedQuotes, Set<UserTabMedia>? media, bool? mediaOff, bool? digest, TlDisplayMode? display, double? directionality, Map<String, double>? stimulus}) => UserTabView(
         sort: sort ?? this.sort,
         pinned: pinned ?? this.pinned,
         pinLimit: pinLimit ?? this.pinLimit,
@@ -182,6 +188,7 @@ class UserTabView {
         media: media ?? this.media,
         mediaOff: mediaOff ?? this.mediaOff,
         digest: digest ?? this.digest,
+        display: display ?? this.display,
         directionality: directionality ?? this.directionality,
         stimulus: stimulus ?? this.stimulus,
       );
@@ -202,6 +209,7 @@ class UserTabView {
         if (media.isNotEmpty) 'media': [for (final m in UserTabMedia.values) if (media.contains(m)) m.name],
         if (mediaOff) 'mediaOff': true,
         if (digest) 'digest': true,
+        if (display != TlDisplayMode.timeline) 'display': display.name,
         if (directionality < 1.0) 'directionality': directionality,
         if (limitsStimulus) 'stimulus': {for (final e in stimulus.entries) if (e.value < 1.0) e.key: e.value},
       };
@@ -224,6 +232,7 @@ class UserTabView {
       media: {if (media is List) for (final m in UserTabMedia.values) if (media.contains(m.name)) m},
       mediaOff: raw['mediaOff'] == true,
       digest: raw['digest'] == true,
+      display: TlDisplayMode.byName(raw['display']),
       directionality: ((raw['directionality'] as num?) ?? 1.0).toDouble().clamp(0.0, 1.0),
       stimulus: st is Map ? {for (final e in st.entries) if (e.value is num) '${e.key}': (e.value as num).toDouble().clamp(0.0, 1.0)} : const {},
     );
@@ -244,11 +253,12 @@ class UserTabView {
       other.relatedQuotes == relatedQuotes &&
       setEquals(other.media, media) &&
       other.digest == digest &&
+      other.display == display &&
       other.directionality == directionality &&
       mapEquals({for (final e in stimulus.entries) if (e.value < 1.0) e.key: e.value}, {for (final e in other.stimulus.entries) if (e.value < 1.0) e.key: e.value});
 
   @override
-  int get hashCode => Object.hash(sort, pinned, pinLimit, pinReadable, pinPlain, mediaOff, renotes, quotes, relatedRenotes, relatedQuotes, Object.hashAllUnordered(media), digest, directionality, Object.hashAllUnordered([for (final e in stimulus.entries) if (e.value < 1.0) '${e.key}=${e.value}']));
+  int get hashCode => Object.hash(sort, pinned, pinLimit, pinReadable, pinPlain, mediaOff, renotes, quotes, relatedRenotes, relatedQuotes, Object.hashAllUnordered(media), digest, display, directionality, Object.hashAllUnordered([for (final e in stimulus.entries) if (e.value < 1.0) '${e.key}=${e.value}']));
 }
 
 /// 読めるピン留めか (D-877): 持ち主の確認(Keybase など)の文・鍵や署名・コードのような表記は読めないものとして外す。
@@ -577,6 +587,11 @@ class UserTabViewPanelBody extends ConsumerWidget {
           onToggle: () => v.media.isEmpty ? showUserTabMediaFow(context, ref, tab: tab, column: column) : set(v.copyWith(mediaOff: !v.mediaOff)),
           onPick: (_) => showUserTabMediaFow(context, ref, tab: tab, column: column)),
         chip('digest', l.userPageViewShowDigest, v.digest, () => set(v.copyWith(digest: !v.digest))),
+      ]),
+      // 表示モード (D-983): ホームの TL のタブと同じ。
+      RasqSectionHeader(title: l.nodeprogTimelineDisplayHeader, topMargin: RasqSpacing.sm),
+      chips([
+        for (final m in TlDisplayMode.values) chip('display.${m.name}', m.label, v.display == m, () => set(v.copyWith(display: m))),
       ]),
       RasqSectionHeader(title: l.userPageViewTendencyLabel, topMargin: RasqSpacing.sm),
       // トレンドの指向性 / 刺激性と同じ部品 (D-518)。指が触れている間、ページの横のスワイプ(タブの切り替え / 戻る)を止める

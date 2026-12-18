@@ -261,5 +261,10 @@
   "postContentMenuEmojiUnicode": "Unicode の絵文字",
   "@postContentMenuEmojiUnicode": {"description": "D-917"},
   "postContentMenuShare": "共有",
-  "@postContentMenuShare": {"description": "D-917"}
+  "@postContentMenuShare": {"description": "D-917"},
+  "postShareExtPromo": "宣伝文を帯に入れる",
+  "@postShareExtPromo": {"description": "RASQ アカウントの共有の FOW の切り替え (D-978)"},
+  "postShareExtPromoCaption": "対応している SNS のアイコンと「ばらばらのSNSを、ひとつの広場に。」を画像の帯に足します",
+  "postShareExtPromoText": "ばらばらのSNSを、ひとつの広場に。",
+  "@postShareExtPromoText": {"description": "共有の画像の帯の宣伝文 (D-978、ユーザー指定の文言)"}
 }
