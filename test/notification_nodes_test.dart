@@ -115,6 +115,9 @@ void main() {
       expect(notifSourceKeysOf(usable, _me.key, ''), ['']);
       expect(notifSourceKeysOf(usable, _me.key, notifAllAccounts), ['', _other.key]);
       expect(notifSourceKeysOf(usable, _me.key, '$_other'), [_other.key]);
+      // D-982: 総合表示(RASQ アカウント)では、いまのアカウントのノードも全部のアカウントをまとめる。
+      expect(notifSourceKeysOf(usable, _me.key, '', bundle: true), ['', _other.key]);
+      expect(notifSourceKeysOf(usable, _me.key, '$_other', bundle: true), [_other.key], reason: 'アカウントを決めたノードはそのまま');
       expect(notifSourceKeysOf(usable, _me.key, '@gone@example.com'), isEmpty);
       expect(notifSourceKeysOf(const [], null, notifAllAccounts), ['']);
     });

@@ -22,12 +22,14 @@ import 'timeline_create_fow.dart';
 import 'timeline_temp_fow.dart' show timelineTempFowId;
 import 'tl_config_store.dart';
 import '../trend/tendency_fows.dart';
+import '../relational/relational_timeline_view.dart' show relationalDisplayProvider, relationalViewArea;
 import '../trend/tendency_profile.dart';
 import '../collections/rasq_collections.dart' show hasRasqAccountProvider;
 import '../collections/rasq_list_picker.dart';
 import 'plugin_node_badge.dart' show ownerSummaryOf;
 import 'search_palette.dart';
 import 'tl_components.dart';
+import 'node_graph.dart' show BundleAccount, bundleMembersFor;
 import '../../backend/rasq_account.dart' show orgateAccountProvider;
 import '../notifications/notification_nodes.dart';
 import '../notifications/notification_tab_actions.dart';
@@ -238,7 +240,7 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
     final store = ref.read(settingsAreaProvider(_area).notifier);
     await store.set('tlcfg', jsonEncode(_cfg.toJson()));
     // 通知のタブ (D-590) は画面の表示だけ: ノードグラフにはしない。
-    if (!_isNotifScope) await store.set('graph', jsonEncode(compileTlConfig(_cfg, scope: _scope, bundleAccounts: _accounts).toJson()));
+    if (!_isNotifScope) await store.set('graph', jsonEncode(compileTlConfig(_cfg, scope: _scope, bundleAccounts: ref.read(tlBundleAccountsProvider)).toJson()));
     if (_scope == 'tl.bundle') await store.set('auto', null); // 編集 = 自動構成の管理から外す (D-114)
     if (mounted) setState(() => _handEdited = false);
   }
@@ -653,7 +655,7 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
     if (s.isRasqSearch) return (Icons.travel_explore, l.nodeprogTimelineSourceRasqSearchTitle, l.nodeprogTimelineAllAccounts, s.rasqSearchWord.isEmpty ? l.nodeprogTimelineSourceRasqSearchPageQuery : l.nodeprogTimelineSourceRasqSearchWord(s.rasqSearchWord));
     if (s.isRasqList) return (Icons.people_alt_outlined, l.nodeprogTimelineSourceRasqListTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceRasqListDescription(s.label.isNotEmpty ? s.label : (s.rasqListId.isEmpty ? l.nodeprogTimelineNotSelected : s.rasqListId)));
     // タイムラインバンドル (D-840): バンドルの全アカウントのその TL。アカウントの増減で取得を並べ直す。
-    if (s.isBundle) return (Icons.account_tree_outlined, l.guestBundleNodeTitle, l.nodeprogTimelineAllAccounts, l.guestBundleNodeSummary(_bundleTlLabel(l, s.bundleTl), _accounts.length));
+    if (s.isBundle) return (Icons.account_tree_outlined, l.guestBundleNodeTitle, l.nodeprogTimelineAllAccounts, l.guestBundleNodeSummary(_bundleTlLabel(l, s.bundleTl), bundleMembersFor(s.bundleTl, ref.read(tlBundleAccountsProvider)).length));
     // セクション / ブロック (D-442)。
     if (s.isSection) return (Icons.crop_square, s.label.isEmpty ? l.nodeprogTimelineSectionTitle : s.label, l.nodeprogTimelineSectionTitle, l.nodeprogTimelineSectionDescription(maxSectionChildren));
     if (s.isAstell) return (Icons.settings_input_antenna, l.nodeprogTimelineSourceAstellTitle, l.nodeprogTimelineAllAccounts, l.nodeprogTimelineSourceAstellDescription(s.limit));
@@ -984,8 +986,9 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
 
   // ---- 表示モードとセクション(包むノード)D-439 ---------------------------------
 
-  /// 表示モード / セクションを持てるスコープ: ホームの TL のタブ(DM と関連 TL は除く)とトレンド TL。
-  bool get _supportsLayout => (_scope.startsWith('tl.') && !_isDmScope && _scope != 'tl.relational') || _scope == 'trend';
+  /// 表示モード / セクションを持てるスコープ: ホームの TL のタブ(DM は除く)とトレンド TL。関連 TL (D-983) は表示モードだけ
+  /// (会話のまとまりが既定。保存は TL の構成ではなく [relationalViewArea])。
+  bool get _supportsLayout => (_scope.startsWith('tl.') && !_isDmScope) || _scope == 'trend';
 
   Future<String?> _dropdown(BuildContext anchorContext, String id, List<(String, String)> items, {String? current}) {
     final box = anchorContext.findRenderObject() as RenderBox;
@@ -1071,6 +1074,8 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
         if (slots) _slot((section: null, index: i)),
         if (_cfg.sources[i].isSection)
           _maybeDraggable((section: null, index: i), _sectionTile(i))
+        else if (_cfg.sources[i].isBundle)
+          _maybeDraggable((section: null, index: i), _bundleTile(i))
         else
           _maybeDraggable((section: null, index: i), _componentTile(algorithm: false, i: i)),
       ],
@@ -1125,6 +1130,56 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
         decoration: cand.isEmpty ? null : BoxDecoration(color: tokens.link.withValues(alpha: 0.12), border: Border.all(color: tokens.link), borderRadius: BorderRadius.circular(RasqSizes.radiusSm)),
       ),
     );
+  }
+
+  /// タイムラインバンドル (D-840 → D-981): セクションと同じ形。見出しの行の下に、入るアカウントとそれぞれの TL を 1 つの角丸の枠に
+  /// 並べる。TL 種別に近い TL の無いアカウント(ローカルの無い SNS など)は薄く出し、入らないわけを添える。
+  Widget _bundleTile(int i) {
+    final src = _cfg.sources[i];
+    final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    final tl = src.bundleTl;
+    final accounts = ref.watch(tlBundleAccountsProvider);
+    final members = {for (final (a, id) in bundleMembersFor(tl, accounts)) a: id};
+    String labelOf(BundleAccount a, String id) =>
+        a.timelines?.where((t) => t.$1 == id).firstOrNull?.$2 ?? _bundleTlLabel(l, id);
+    return Column(key: ValueKey('tlconfig.bundle.$i'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _componentTile(algorithm: false, i: i),
+      Container(
+        key: ValueKey('tlconfig.bundle.$i.box'),
+        margin: const EdgeInsets.fromLTRB(RasqSpacing.xl, 0, RasqSpacing.md, RasqSpacing.xs),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(RasqSizes.radiusMd)),
+        child: Opacity(
+          opacity: src.enabled ? 1 : 0.5,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (accounts.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(RasqSpacing.md),
+                child: Text(l.nodeprogTimelineBundleNoAccounts, style: RasqTypography.caption.copyWith(color: scheme.onSurfaceVariant)),
+              ),
+            for (var k = 0; k < accounts.length; k++) ...[
+              if (k > 0) const Divider(height: 1),
+              Opacity(
+                key: ValueKey('tlconfig.bundle.$i.account.$k${members.containsKey(accounts[k].account) ? '' : '.excluded'}'),
+                opacity: members.containsKey(accounts[k].account) ? 1 : 0.45,
+                child: ListTile(
+                  dense: true,
+                  leading: Icon(members.containsKey(accounts[k].account) ? Icons.check_circle_outline : Icons.remove_circle_outline, size: 18),
+                  title: Text(accounts[k].account, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(
+                    members[accounts[k].account] == null
+                        ? l.nodeprogTimelineBundleExcluded(_bundleTlLabel(l, tl))
+                        : labelOf(accounts[k], members[accounts[k].account]!),
+                    style: RasqTypography.caption,
+                  ),
+                ),
+              ),
+            ],
+          ]),
+        ),
+      ),
+    ]);
   }
 
   /// セクション (D-442 → D-444): 見出しの行はほかのノードと同じ形(説明は無し)。その下に、中のノードと「ノードを追加」を
@@ -1275,17 +1330,25 @@ class _TimelineConfigScreenState extends ConsumerState<TimelineConfigScreen> {
 
 
   List<Widget> _layoutComponents() {
+    final relational = _scope == 'tl.relational';
+    final current = relational ? ref.watch(relationalDisplayProvider) : _cfg.display;
     return [
       RasqSectionHeader(title: context.l10n.nodeprogTimelineDisplayHeader),
       Builder(builder: (ctx) {
         return RasqListTile(
           key: const ValueKey('tlconfig.display'),
-          title: ctx.l10n.nodeprogTimelineDisplayTitle(_cfg.display.label),
+          title: ctx.l10n.nodeprogTimelineDisplayTitle(current.label),
           subtitle: ctx.l10n.nodeprogTimelineDisplaySubtitle,
-          leading: Icon(_cfg.display.icon),
+          leading: Icon(current.icon),
           onTap: () async {
-            final m = await _dropdown(ctx, 'tlconfig.display.pick', [for (final m in TlDisplayMode.values) (m.name, m.label)], current: _cfg.display.name);
-            if (m != null && mounted) _update(_cfg.copyWith(display: TlDisplayMode.byName(m)));
+            final m = await _dropdown(ctx, 'tlconfig.display.pick', [for (final m in TlDisplayMode.values) (m.name, m.label)], current: current.name);
+            if (m == null || !mounted) return;
+            // タブを切り替えた直後でも、押したときのスコープで決める。
+            if (_scope == 'tl.relational') {
+              await ref.read(settingsAreaProvider(relationalViewArea).notifier).set('display', m);
+            } else {
+              _update(_cfg.copyWith(display: TlDisplayMode.byName(m)));
+            }
           },
         );
       }),

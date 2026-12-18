@@ -1,0 +1,20 @@
+{
+  "@@locale": "zh_Hant",
+  "cacheTitle": "快取",
+  "cacheRowSubtitle": "清除暫存檔、圖片等快取",
+  "cacheCaption": "只清除可以重建的資料。清除後圖片和表情需要重新載入，可能會稍慢。",
+  "cacheTempTitle": "暫存檔",
+  "cacheTempCaption": "匯出途中的檔案等（保留 10 分鐘內用過的檔案）",
+  "cacheAppTitle": "應用程式快取",
+  "cacheAppCaption": "裝置的快取資料夾（保留 Swing 副本）",
+  "cacheEmojiIndexTitle": "表情搜尋索引",
+  "cacheEmojiIndexCaption": "下次開啟表情時重建",
+  "cacheMemoryTitle": "記憶體快取",
+  "cacheMemoryCaption": "已載入的圖片、自訂表情和圖示",
+  "cacheMeasuring": "正在計算大小…",
+  "cacheClear": "清除",
+  "cacheClearAll": "全部清除",
+  "cacheClearAllSize": "全部清除（{size}）",
+  "cacheCleared": "已清除 {size}",
+  "cacheKeeps": "草稿、設定、登入、已安裝的模型和套件以及 Swing 副本不會被清除。"
+}

@@ -1039,6 +1039,108 @@ abstract class AppLocalizations {
   /// **'消去しました'**
   String get bugReportCleared;
 
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'キャッシュ'**
+  String get cacheTitle;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'一時ファイルや画像などのキャッシュを消します'**
+  String get cacheRowSubtitle;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'作り直せるデータだけを消します。消したあとは、画像や絵文字を読み込み直すので少し遅くなることがあります。'**
+  String get cacheCaption;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'一時ファイル'**
+  String get cacheTempTitle;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出しの途中のファイルなど(10 分以内に使ったものは残します)'**
+  String get cacheTempCaption;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリのキャッシュ'**
+  String get cacheAppTitle;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'端末のキャッシュフォルダー(Swing の写しは残します)'**
+  String get cacheAppCaption;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'絵文字の検索の索引'**
+  String get cacheEmojiIndexTitle;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'次に絵文字を開いたときに作り直します'**
+  String get cacheEmojiIndexCaption;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'メモリのキャッシュ'**
+  String get cacheMemoryTitle;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'画像・カスタム絵文字・アイコンの読み込み済みの分'**
+  String get cacheMemoryCaption;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'大きさを調べています…'**
+  String get cacheMeasuring;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'消す'**
+  String get cacheClear;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて消す'**
+  String get cacheClearAll;
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて消す({size})'**
+  String cacheClearAllSize(String size);
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'{size} を消しました'**
+  String cacheCleared(String size);
+
+  /// キャッシュの削除 (D-980)
+  ///
+  /// In ja, this message translates to:
+  /// **'下書き・設定・ログイン・入れたモデルやパック・Swing の写しは消えません。'**
+  String get cacheKeeps;
+
   /// プロフィール編集の欄の名前(Misskey の Cat)
   ///
   /// In ja, this message translates to:
@@ -15038,6 +15140,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'検索ワードを変えてみてください'**
   String get nodeprogTimelinePaletteEmptyHint;
+
+  /// バンドルに入らないアカウント (D-981)
+  ///
+  /// In ja, this message translates to:
+  /// **'この SNS には近い TL がありません(「{tl}」)。入れません'**
+  String nodeprogTimelineBundleExcluded(String tl);
+
+  /// バンドルのアカウントが無い (D-981)
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントがありません'**
+  String get nodeprogTimelineBundleNoAccounts;
 
   /// 通知プロファイル設定のシートのスイッチ。リアクションの通知を出すか
   ///

@@ -174,6 +174,23 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'bugReportType': [],
     'bugReportWhere': [],
     'bugReportWidgetPath': [],
+    'cacheAppCaption': [],
+    'cacheAppTitle': [],
+    'cacheCaption': [],
+    'cacheClear': [],
+    'cacheClearAll': [],
+    'cacheClearAllSize': ['size'],
+    'cacheCleared': ['size'],
+    'cacheEmojiIndexCaption': [],
+    'cacheEmojiIndexTitle': [],
+    'cacheKeeps': [],
+    'cacheMeasuring': [],
+    'cacheMemoryCaption': [],
+    'cacheMemoryTitle': [],
+    'cacheRowSubtitle': [],
+    'cacheTempCaption': [],
+    'cacheTempTitle': [],
+    'cacheTitle': [],
     'catModeLabel': [],
     'catModeSwitchSubtitle': [],
     'catModeSwitchTitle': [],
@@ -2282,6 +2299,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'nodeprogTimelineBannerDmCommonDetail': [],
     'nodeprogTimelineBannerDmPage': [],
     'nodeprogTimelineBannerDmPageDetail': [],
+    'nodeprogTimelineBundleExcluded': ['tl'],
+    'nodeprogTimelineBundleNoAccounts': [],
     'nodeprogTimelineClockHeader': [],
     'nodeprogTimelineClockInterval': ['interval'],
     'nodeprogTimelineCreateCaption': [],
@@ -7626,6 +7645,57 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get bugReportWidgetPath => RasqLangOverride.text(localeName, domain, 'bugReportWidgetPath') ?? base.bugReportWidgetPath;
+
+  @override
+  String get cacheAppCaption => RasqLangOverride.text(localeName, domain, 'cacheAppCaption') ?? base.cacheAppCaption;
+
+  @override
+  String get cacheAppTitle => RasqLangOverride.text(localeName, domain, 'cacheAppTitle') ?? base.cacheAppTitle;
+
+  @override
+  String get cacheCaption => RasqLangOverride.text(localeName, domain, 'cacheCaption') ?? base.cacheCaption;
+
+  @override
+  String get cacheClear => RasqLangOverride.text(localeName, domain, 'cacheClear') ?? base.cacheClear;
+
+  @override
+  String get cacheClearAll => RasqLangOverride.text(localeName, domain, 'cacheClearAll') ?? base.cacheClearAll;
+
+  @override
+  String cacheClearAllSize(String size) => RasqLangOverride.text(localeName, domain, 'cacheClearAllSize', {'size': size}) ?? base.cacheClearAllSize(size);
+
+  @override
+  String cacheCleared(String size) => RasqLangOverride.text(localeName, domain, 'cacheCleared', {'size': size}) ?? base.cacheCleared(size);
+
+  @override
+  String get cacheEmojiIndexCaption => RasqLangOverride.text(localeName, domain, 'cacheEmojiIndexCaption') ?? base.cacheEmojiIndexCaption;
+
+  @override
+  String get cacheEmojiIndexTitle => RasqLangOverride.text(localeName, domain, 'cacheEmojiIndexTitle') ?? base.cacheEmojiIndexTitle;
+
+  @override
+  String get cacheKeeps => RasqLangOverride.text(localeName, domain, 'cacheKeeps') ?? base.cacheKeeps;
+
+  @override
+  String get cacheMeasuring => RasqLangOverride.text(localeName, domain, 'cacheMeasuring') ?? base.cacheMeasuring;
+
+  @override
+  String get cacheMemoryCaption => RasqLangOverride.text(localeName, domain, 'cacheMemoryCaption') ?? base.cacheMemoryCaption;
+
+  @override
+  String get cacheMemoryTitle => RasqLangOverride.text(localeName, domain, 'cacheMemoryTitle') ?? base.cacheMemoryTitle;
+
+  @override
+  String get cacheRowSubtitle => RasqLangOverride.text(localeName, domain, 'cacheRowSubtitle') ?? base.cacheRowSubtitle;
+
+  @override
+  String get cacheTempCaption => RasqLangOverride.text(localeName, domain, 'cacheTempCaption') ?? base.cacheTempCaption;
+
+  @override
+  String get cacheTempTitle => RasqLangOverride.text(localeName, domain, 'cacheTempTitle') ?? base.cacheTempTitle;
+
+  @override
+  String get cacheTitle => RasqLangOverride.text(localeName, domain, 'cacheTitle') ?? base.cacheTitle;
 
   @override
   String get catModeLabel => RasqLangOverride.text(localeName, domain, 'catModeLabel') ?? base.catModeLabel;
@@ -13950,6 +14020,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get nodeprogTimelineBannerDmPageDetail => RasqLangOverride.text(localeName, domain, 'nodeprogTimelineBannerDmPageDetail') ?? base.nodeprogTimelineBannerDmPageDetail;
+
+  @override
+  String nodeprogTimelineBundleExcluded(String tl) => RasqLangOverride.text(localeName, domain, 'nodeprogTimelineBundleExcluded', {'tl': tl}) ?? base.nodeprogTimelineBundleExcluded(tl);
+
+  @override
+  String get nodeprogTimelineBundleNoAccounts => RasqLangOverride.text(localeName, domain, 'nodeprogTimelineBundleNoAccounts') ?? base.nodeprogTimelineBundleNoAccounts;
 
   @override
   String get nodeprogTimelineClockHeader => RasqLangOverride.text(localeName, domain, 'nodeprogTimelineClockHeader') ?? base.nodeprogTimelineClockHeader;

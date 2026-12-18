@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
+import '../../app/tag_similarity.dart';
 import '../../l10n/l10n.dart';
 
 /// ノードプログラミング (D-090): タイムライン/投稿先のカスタマイズ画面の
@@ -899,22 +901,78 @@ bool isBundleMemberOf(GraphNode hub, String id) => id.startsWith('${hub.id}.a') 
 /// アカウントごとの取得ノードの縦の間隔。
 const _bundleRowGap = 110.0;
 
-/// タイムラインバンドルのハブ (D-840) ごとに、アカウントごとの取得ノードを [accounts](`@handle@instance`)で**並べ直す**:
-/// 前の取得ノードとその辺を外し、ハブの左にアカウントの順で縦に並べてハブの口 1, 2, … につなぐ(TL 種別はハブの「TL」)。
-/// アカウントが増えても減っても同じ形になる(D-114 の差し込みと違い、手で組んだハブでも満杯にならない)。並びが変わらなければ
+/// バンドルの 1 アカウント (D-981): 表記(`@handle@instance`)と、そのアカウントの SNS が持つ TL((id, 名前))。
+/// [timelines] が null = 分からない(前と同じく、ハブの TL 種別をそのまま使う)。
+@immutable
+class BundleAccount {
+  const BundleAccount(this.account, {this.timelines});
+  final String account;
+  final List<(String, String)>? timelines;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BundleAccount && other.account == account && listEquals(other.timelines, timelines);
+  @override
+  int get hashCode => Object.hash(account, timelines == null ? null : Object.hashAll(timelines!));
+}
+
+/// TL 種別の別名 (D-981)。SNS ごとに id / 名前が違う TL(Mastodon の `federated` = 連合 など)を、ハブの TL 種別に寄せる。
+const bundleTlAliases = <String, List<String>>{
+  'home': ['home', 'following', 'ホーム', 'フォロー中', 'タイムライン', 'timeline'],
+  'local': ['local', 'ローカル', 'server', 'サーバー', 'instance'],
+  'social': ['social', 'ソーシャル', 'hybrid'],
+  'global': ['global', 'グローバル', 'federated', '連合', 'public', 'fediverse'],
+};
+
+/// 同じ TL とみなす近さ(アクションバーのスロットの既定 0.85 と同じ)。
+const bundleTlThreshold = 0.85;
+
+/// ハブの TL 種別 [tl] に、[timelines] のどれがいちばん近いか(id と近さ)。どれも [bundleTlThreshold] に届かなければ null
+/// = **そのアカウントはこのハブに入れない**(前は種別をそのまま渡し、その TL の無い SNS で関係ない TL が混ざっていた)。
+({String id, double score})? matchBundleTl(String tl, List<(String, String)> timelines) {
+  final wants = {tl, ...?bundleTlAliases[tl]};
+  ({String id, double score})? best;
+  for (final (id, label) in timelines) {
+    final tags = {id, label, ...?bundleTlAliases[id]};
+    var score = 0.0;
+    for (final w in wants) {
+      for (final t in tags) {
+        final x = tagSimilarity(w, t);
+        if (x > score) score = x;
+      }
+    }
+    if (best == null || score > best.score) best = (id: id, score: score);
+  }
+  return best == null || best.score < bundleTlThreshold ? null : best;
+}
+
+/// ハブの TL 種別 [tl] に入るアカウントと、それぞれの TL の id(入らないアカウントは除く。順は [accounts] のまま)。
+List<(String, String)> bundleMembersFor(String tl, List<BundleAccount> accounts) => [
+      for (final a in accounts)
+        if (a.timelines == null)
+          (a.account, tl)
+        else if (matchBundleTl(tl, a.timelines!) case final m?)
+          (a.account, m.id),
+    ];
+
+/// タイムラインバンドルのハブ (D-840) ごとに、アカウントごとの取得ノードを [accounts] で**並べ直す**:
+/// 前の取得ノードとその辺を外し、ハブの左にアカウントの順で縦に並べてハブの口 1, 2, … につなぐ。
+/// D-981: アカウントごとの TL は、ハブの TL 種別にいちばん近いそのアカウントの TL(アクションバーのスロットと同じタグの近さ)。
+/// 近い TL の無いアカウントは入れない。アカウントが増えても減っても同じ形になる。並びが変わらなければ
 /// [g] をそのまま返す(呼ぶ側は `identical` で保存の要否を見る)。並べた結果が左にはみ出したら、全体を右へずらす。
-NodeGraph relayoutBundleNodes(NodeGraph g, List<String> accounts) {
+NodeGraph relayoutBundleNodes(NodeGraph g, List<BundleAccount> accounts) {
   final hubs = [for (final n in g.nodes) if (n.type == bundleNodeType) n];
   if (hubs.isEmpty) return g;
   String input(GraphNode n, String label) => n.inputs.where((p) => p.label == label).firstOrNull?.value?.trim() ?? '';
-  // 変わらないか: 各ハブの取得ノードが、アカウントの順・TL 種別・つなぎ先の口まで同じ。
+  String tlOf(GraphNode hub) => input(hub, 'TL').isEmpty ? 'home' : input(hub, 'TL');
+  // 変わらないか: 各ハブの取得ノードが、アカウントの順・TL・つなぎ先の口まで同じ。
   bool settled(GraphNode hub) {
-    final tl = input(hub, 'TL').isEmpty ? 'home' : input(hub, 'TL');
+    final want = bundleMembersFor(tlOf(hub), accounts);
     final members = [for (final n in g.nodes) if (isBundleMemberOf(hub, n.id)) n];
-    if (members.length != accounts.length || hub.inputs.length != accounts.length + 1) return false;
-    for (var j = 0; j < accounts.length; j++) {
+    if (members.length != want.length || hub.inputs.length != want.length + 1) return false;
+    for (var j = 0; j < want.length; j++) {
       final m = members.where((n) => n.id == '${hub.id}.a$j').firstOrNull;
-      if (m == null || m.type != 'tl.source' || input(m, 'アカウント') != accounts[j] || input(m, 'TL') != tl) return false;
+      if (m == null || m.type != 'tl.source' || input(m, 'アカウント') != want[j].$1 || input(m, 'TL') != want[j].$2) return false;
       if (!g.edges.any((e) => e.from == m.id && e.to == hub.id && e.toPort == j + 1 && !e.cond && !e.toIcon)) return false;
     }
     return true;
@@ -926,21 +984,21 @@ NodeGraph relayoutBundleNodes(NodeGraph g, List<String> accounts) {
   final keptIds = {for (final n in nodes) n.id};
   final edges = [for (final e in g.edges) if (keptIds.contains(e.from) && keptIds.contains(e.to) && !(hubs.any((h) => h.id == e.to) && !e.cond && !e.toIcon && e.toPort > 0)) e];
   for (final hub in hubs) {
-    final tl = input(hub, 'TL').isEmpty ? 'home' : input(hub, 'TL');
-    final top = hub.y - (accounts.length - 1) * _bundleRowGap / 2;
-    for (var j = 0; j < accounts.length; j++) {
+    final want = bundleMembersFor(tlOf(hub), accounts);
+    final top = hub.y - (want.length - 1) * _bundleRowGap / 2;
+    for (var j = 0; j < want.length; j++) {
       final n = source.instantiate('${hub.id}.a$j', Offset(hub.x - 230, top + j * _bundleRowGap));
       nodes.add(n.copyWith(inputs: [
         for (final p in n.inputs)
           switch (p.label) {
-            'TL' => p.copyWith(value: tl),
-            'アカウント' => p.copyWith(value: accounts[j]),
+            'TL' => p.copyWith(value: want[j].$2),
+            'アカウント' => p.copyWith(value: want[j].$1),
             _ => p,
           },
       ]));
       edges.add(GraphEdge(from: '${hub.id}.a$j', fromPort: 0, to: hub.id, toPort: j + 1));
     }
-    final ports = [hub.inputs.first, for (var j = 0; j < accounts.length; j++) const NodePort(label: '投稿リスト', dataType: '投稿リスト')];
+    final ports = [hub.inputs.first, for (var j = 0; j < want.length; j++) const NodePort(label: '投稿リスト', dataType: '投稿リスト')];
     nodes = [for (final n in nodes) n.id == hub.id ? n.copyWith(inputs: ports) : n];
   }
   // 左へはみ出したら、全体を右へ(キャンバスの左上は 24)。

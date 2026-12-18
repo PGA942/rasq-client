@@ -239,5 +239,7 @@
   "nodeprogTimelinePaletteSelfDescription": "直接导入{name}。",
   "nodeprogTimelinePaletteRasqSearchDescription": "搜索并导入 RASQ 帖子，包括未关注者的帖子。使用显示模式“用户”可显示为用户卡片。",
   "nodeprogTimelinePaletteEmptyTitle": "未找到组件",
-  "nodeprogTimelinePaletteEmptyHint": "请尝试更换搜索词"
+  "nodeprogTimelinePaletteEmptyHint": "请尝试更换搜索词",
+  "nodeprogTimelineBundleExcluded": "此 SNS 没有接近「{tl}」的时间线，不会加入",
+  "nodeprogTimelineBundleNoAccounts": "没有账号"
 }

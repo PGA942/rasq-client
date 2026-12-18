@@ -11,6 +11,9 @@ import 'package:rasq_client/features/nodeprog/node_executor.dart';
 import 'package:rasq_client/features/nodeprog/node_graph.dart';
 import 'package:rasq_client/features/nodeprog/timeline_config_screen.dart';
 import 'package:rasq_client/features/nodeprog/tl_components.dart';
+import 'package:rasq_client/features/relational/relational_engine.dart' show ConversationEvent;
+import 'package:rasq_client/features/relational/relational_timeline_view.dart' show relationalDisplayProvider, relationalPostsOf;
+import 'package:rasq_client/features/nodeprog/tl_config_store.dart' show tlBundleAccountsProvider, writeTlConfig;
 import 'package:rasq_client/features/settings/settings_dsl.dart';
 import 'package:rasq_client/mock/mock_data.dart';
 import 'package:rasq_client/session/session_storage.dart';
@@ -282,7 +285,7 @@ void main() {
     expect(applyComposerRegex('ねこといぬ', '@a@x.test', rules), '🐱と🐶');
   });
 
-  Future<ProviderContainer> pumpConfig(WidgetTester tester) async {
+  Future<ProviderContainer> pumpConfig(WidgetTester tester, {Future<void> Function(ProviderContainer)? before, List<BundleAccount>? bundle}) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -297,15 +300,65 @@ void main() {
       overrides: [
         sessionStorageProvider.overrideWithValue(storage),
         pluginRegistryProvider.overrideWithValue(registry),
+        if (bundle != null) tlBundleAccountsProvider.overrideWithValue(bundle),
       ],
       child: const RasqApp(),
     ));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(RasqApp)));
+    if (before != null) await tester.runAsync(() => before(container));
     await tester.tap(find.byTooltip('タイムライン設定'));
     await tester.pumpAndSettle();
     return container;
   }
+
+  testWidgets('D-981: バンドルはセクションと同じ枠に、アカウントごとの TL。近い TL の無いアカウントは薄く、わけを添える', (tester) async {
+    await pumpConfig(tester,
+        bundle: const [
+          BundleAccount('@m@misskey.test', timelines: [('home', 'ホーム'), ('local', 'ローカル')]),
+          BundleAccount('@b.bsky.social@bsky.social', timelines: [('home', 'Following')]),
+        ],
+        before: (c) => writeTlConfig(c, fakeSession().account.key, 'tl.home', const TlConfig(sources: [TlSourceComponent(tl: '${bundleTlKindPrefix}local')])));
+    Finder inScreen(Finder f) => find.descendant(of: find.byType(TimelineConfigScreen), matching: f);
+    await tester.tap(inScreen(find.text('フォロー中')));
+    for (var i = 0; i < 10 && find.byKey(const ValueKey('tlconfig.bundle.0.box')).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(inScreen(find.byKey(const ValueKey('tlconfig.bundle.0.box'))), findsOneWidget);
+    expect(inScreen(find.byKey(const ValueKey('tlconfig.bundle.0.account.0'))), findsOneWidget);
+    expect(inScreen(find.byKey(const ValueKey('tlconfig.bundle.0.account.1.excluded'))), findsOneWidget);
+    expect(inScreen(find.text('ローカル')), findsWidgets);
+    expect(inScreen(find.textContaining('近い TL がありません')), findsOneWidget);
+    expect(inScreen(find.text('ローカル・1 アカウント')), findsOneWidget, reason: '入るアカウントの数');
+  });
+
+  testWidgets('D-983: 関連 TL のタブにも表示モード。既定は会話のまとまり、選ぶと関連 TL の表示の KV に入る', (tester) async {
+    final c = await pumpConfig(tester);
+    Finder inScreen(Finder f) => find.descendant(of: find.byType(TimelineConfigScreen), matching: f);
+    await tester.tap(inScreen(find.text('関連')));
+    for (var i = 0; i < 10 && find.byKey(const ValueKey('tlconfig.display')).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(c.read(relationalDisplayProvider), TlDisplayMode.relational);
+    await tester.ensureVisible(inScreen(find.byKey(const ValueKey('tlconfig.display'))));
+    await tester.tap(inScreen(find.byKey(const ValueKey('tlconfig.display'))));
+    await tester.pumpAndSettle();
+    expect(find.text(TlDisplayMode.users.label), findsWidgets, reason: 'ドロップダウン');
+    await tester.tap(find.text(TlDisplayMode.users.label).last);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+    expect(c.read(relationalDisplayProvider), TlDisplayMode.users);
+  });
+
+  test('D-983: 会話のまとまりの投稿を新しい順の 1 本に(同じ投稿は 1 つ)', () {
+    final a = MockData.timeline(fakeSession().account);
+    final events = [ConversationEvent.root(a[1]), ConversationEvent.root(a[0]), ConversationEvent.root(a[1])];
+    final out = relationalPostsOf(events);
+    expect(out.length, 2);
+    expect(out.first.createdAt.isAfter(out.last.createdAt) || out.first.createdAt == out.last.createdAt, isTrue);
+  });
 
   testWidgets('歯車 → 簡略版カスタマイズ画面: コンポーネント追加でグラフが KV へコンパイルされる', (tester) async {
     final container = await pumpConfig(tester);

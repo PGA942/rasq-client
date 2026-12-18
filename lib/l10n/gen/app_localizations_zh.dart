@@ -582,6 +582,61 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bugReportCleared => '已清除';
 
   @override
+  String get cacheTitle => '缓存';
+
+  @override
+  String get cacheRowSubtitle => '清除临时文件、图片等缓存';
+
+  @override
+  String get cacheCaption => '只清除可以重建的数据。清除后图片和表情需要重新加载，可能会稍慢。';
+
+  @override
+  String get cacheTempTitle => '临时文件';
+
+  @override
+  String get cacheTempCaption => '导出途中的文件等（保留 10 分钟内用过的文件）';
+
+  @override
+  String get cacheAppTitle => '应用缓存';
+
+  @override
+  String get cacheAppCaption => '设备的缓存文件夹（保留 Swing 副本）';
+
+  @override
+  String get cacheEmojiIndexTitle => '表情搜索索引';
+
+  @override
+  String get cacheEmojiIndexCaption => '下次打开表情时重建';
+
+  @override
+  String get cacheMemoryTitle => '内存缓存';
+
+  @override
+  String get cacheMemoryCaption => '已加载的图片、自定义表情和图标';
+
+  @override
+  String get cacheMeasuring => '正在计算大小…';
+
+  @override
+  String get cacheClear => '清除';
+
+  @override
+  String get cacheClearAll => '全部清除';
+
+  @override
+  String cacheClearAllSize(String size) {
+    return '全部清除（$size）';
+  }
+
+  @override
+  String cacheCleared(String size) {
+    return '已清除 $size';
+  }
+
+  @override
+  String get cacheKeeps => '草稿、设置、登录、已安装的模型和包以及 Swing 副本不会被清除。';
+
+  @override
   String get catModeLabel => 'Cat';
 
   @override
@@ -8914,6 +8969,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nodeprogTimelinePaletteEmptyHint => '请尝试更换搜索词';
+
+  @override
+  String nodeprogTimelineBundleExcluded(String tl) {
+    return '此 SNS 没有接近「$tl」的时间线，不会加入';
+  }
+
+  @override
+  String get nodeprogTimelineBundleNoAccounts => '没有账号';
 
   @override
   String get notificationsPrefReaction => '通知回应';
@@ -26092,6 +26155,61 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get bugReportCleared => '已清除';
 
   @override
+  String get cacheTitle => '快取';
+
+  @override
+  String get cacheRowSubtitle => '清除暫存檔、圖片等快取';
+
+  @override
+  String get cacheCaption => '只清除可以重建的資料。清除後圖片和表情需要重新載入，可能會稍慢。';
+
+  @override
+  String get cacheTempTitle => '暫存檔';
+
+  @override
+  String get cacheTempCaption => '匯出途中的檔案等（保留 10 分鐘內用過的檔案）';
+
+  @override
+  String get cacheAppTitle => '應用程式快取';
+
+  @override
+  String get cacheAppCaption => '裝置的快取資料夾（保留 Swing 副本）';
+
+  @override
+  String get cacheEmojiIndexTitle => '表情搜尋索引';
+
+  @override
+  String get cacheEmojiIndexCaption => '下次開啟表情時重建';
+
+  @override
+  String get cacheMemoryTitle => '記憶體快取';
+
+  @override
+  String get cacheMemoryCaption => '已載入的圖片、自訂表情和圖示';
+
+  @override
+  String get cacheMeasuring => '正在計算大小…';
+
+  @override
+  String get cacheClear => '清除';
+
+  @override
+  String get cacheClearAll => '全部清除';
+
+  @override
+  String cacheClearAllSize(String size) {
+    return '全部清除（$size）';
+  }
+
+  @override
+  String cacheCleared(String size) {
+    return '已清除 $size';
+  }
+
+  @override
+  String get cacheKeeps => '草稿、設定、登入、已安裝的模型和套件以及 Swing 副本不會被清除。';
+
+  @override
   String get catModeLabel => 'Cat';
 
   @override
@@ -33472,6 +33590,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get nodeprogTimelinePaletteEmptyHint => '請嘗試更換搜尋字詞';
+
+  @override
+  String nodeprogTimelineBundleExcluded(String tl) {
+    return '此 SNS 沒有接近「$tl」的時間軸，不會加入';
+  }
+
+  @override
+  String get nodeprogTimelineBundleNoAccounts => '沒有帳號';
 
   @override
   String get notificationsPrefReaction => '通知回應';

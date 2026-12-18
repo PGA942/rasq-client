@@ -49,10 +49,12 @@ final accountNotificationsProvider = FutureProvider.family<Page<NotificationItem
 FutureProvider<Page<NotificationItem>> notifSourceProvider(String key) => key.isEmpty ? notificationsProvider : accountNotificationsProvider(key);
 
 /// ノードのアカウントの表記 → 読み込みの口の並び。いまのアカウントは ''(同じ読み込みを使う)。見つからないアカウントは無し。
-List<String> notifSourceKeysOf(List<AccountSession> usable, String? currentKey, String account) {
+/// [bundle] (D-982) = RASQ アカウントを選んでいる(総合表示)。「いまのアカウント」のノードも、TL のバンドルと同じく
+/// **使えるアカウント全部**の通知をまとめる(前はいまのアカウントの分だけで、総合表示のときに通知が 1 つの SNS だけになっていた)。
+List<String> notifSourceKeysOf(List<AccountSession> usable, String? currentKey, String account, {bool bundle = false}) {
   String norm(String key) => key == currentKey ? '' : key;
-  if (account.isEmpty) return const [''];
-  if (account == notifAllAccounts) {
+  if (account.isEmpty && !bundle) return const [''];
+  if (account.isEmpty || account == notifAllAccounts) {
     final keys = {for (final s in usable) norm(s.account.key)}.toList();
     return keys.isEmpty ? const [''] : keys;
   }
@@ -60,7 +62,8 @@ List<String> notifSourceKeysOf(List<AccountSession> usable, String? currentKey, 
   return s == null ? const [] : [norm(s.account.key)];
 }
 
-List<String> notifNodeKeys(WidgetRef ref, TlSourceComponent node) => notifSourceKeysOf(ref.watch(usableSessionsProvider), ref.watch(currentAccountProvider)?.key, node.account);
+List<String> notifNodeKeys(WidgetRef ref, TlSourceComponent node) =>
+    notifSourceKeysOf(ref.watch(usableSessionsProvider), ref.watch(currentAccountProvider)?.key, node.account, bundle: ref.watch(bundleViewProvider));
 
 /// 1 つの通知ノードの並び(種類 / フォロー中 / 通知プロファイルの種類の ON/OFF を掛けたもの、新しい順)。
 /// [onPage] = 読み込めた口ごとに呼ぶ(見たところ・青いハイライト、D-557)。

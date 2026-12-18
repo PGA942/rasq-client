@@ -20,6 +20,9 @@ import 'relational_providers.dart';
 import '../ads/timeline_ads.dart';
 import '../../shell/scroll_memory.dart';
 import '../../l10n/l10n.dart';
+import '../nodeprog/tl_components.dart' show TlDisplayMode;
+import '../nodeprog/tl_sections_view.dart' show TlPostsDisplay;
+import '../settings/settings_dsl.dart' show settingsAreaProvider;
 
 /// 「関連」タブ = リレーショナルTL v1 (D-027、会話イベント方式)。
 /// フォロイーの投稿を「どの直前投稿への暗黙応答か」で会話イベントに束ね、
@@ -35,6 +38,23 @@ class RelationalTimelineView extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<RelationalTimelineView> createState() => _RelationalTimelineViewState();
+}
+
+/// 関連 TL のタブの表示モード (D-983、ユーザー指定 2026-12-18「表示モードも全てのタブに」)。ほかのタブ(TL の構成の `display`)と
+/// 違い、既定は**会話のまとまり**(関連 TL のもとの見え方)。KV [relationalViewArea] の `display`。
+const relationalViewArea = 'relational.view';
+
+final relationalDisplayProvider = Provider<TlDisplayMode>((ref) {
+  final raw = ref.watch(settingsAreaProvider(relationalViewArea)).value?['display'];
+  return raw is String ? TlDisplayMode.byName(raw) : TlDisplayMode.relational;
+});
+
+/// 会話のまとまりの投稿を、新しい順の 1 本に(同じ投稿は 1 つ)。通常 TL / 投稿した人の表示モードで使う。
+List<Post> relationalPostsOf(List<ConversationEvent> events) {
+  final seen = <String>{};
+  final out = [for (final e in events) for (final p in e.posts) if (seen.add(p.key)) p];
+  out.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  return out;
 }
 
 class _RelationalTimelineViewState extends ConsumerState<RelationalTimelineView> {
@@ -107,6 +127,7 @@ class _RelationalTimelineViewState extends ConsumerState<RelationalTimelineView>
     final events = ref.watch(conversationEventsProvider);
     final settings = ref.watch(relationalSettingsProvider);
     final lookback = ref.watch(relationalLookbackProvider);
+    final display = ref.watch(relationalDisplayProvider);
     final scheme = Theme.of(context).colorScheme;
     return Column(children: [
       Padding(
@@ -145,7 +166,18 @@ class _RelationalTimelineViewState extends ConsumerState<RelationalTimelineView>
                       RasqEmptyView(title: context.l10n.relationalEmptyTitle, hint: context.l10n.relationalEmptyHint),
                     ]),
                   )
-                : RefreshIndicator(
+                : display != TlDisplayMode.relational
+                    ? RefreshIndicator(
+                        onRefresh: _refresh,
+                        child: ListView(
+                          key: ValueKey('relational.display.${display.name}'),
+                          controller: _scroll,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.only(bottom: 80),
+                          children: [TlPostsDisplay(posts: relationalPostsOf(list), mode: display, scrollable: false, kind: TimelineKind.home)],
+                        ),
+                      )
+                    : RefreshIndicator(
                     onRefresh: _refresh,
                     child: Builder(builder: (context) {
                       // 会話の間の広告 (D-438): 会話の最初の投稿が危なくないところにだけ。
