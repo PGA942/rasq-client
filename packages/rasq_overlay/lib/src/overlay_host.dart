@@ -170,25 +170,28 @@ class OverlayHost extends StatelessWidget {
     bool dims(RasqOverlayEntry e) => (e.fow?.blocksContent ?? false) || (e.fow?.dimBehind ?? false);
     // 退避中 (D-169) の FOW はバリアを張らない(Offstage で生かすだけ)。
     final blockingEntries = fows.where((e) => e.effectiveBarrierBehavior != OverlayBarrierBehavior.none && !manager.isFowSuspended(e));
-    final blocking = blockingEntries.lastOrNull;
-    final dimmed = blockingEntries.where(dims).lastOrNull;
-    Widget barrier(RasqOverlayEntry entry, {required Widget child}) => Positioned.fill(
-      key: ValueKey('fow.barrier.${entry.id}'),
-      child: Semantics(
-        label: context.designL10n.designOverlayClose,
-        button: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => manager.barrierTapped(entry.id),
-          child: child,
+    final blocking = blockingEntries.where((e) => e.fow?.barrierAboveOtherFows != true).lastOrNull;
+    final frontBlocking = blockingEntries.lastOrNull;
+    if (blocking != null) {
+      // グレーアウト(スクリム)はインタースティシャル(+ボタンの投稿
+      // コンポーザー等)のときだけ (D-052)。ピッカー類の「余白クリックで
+      // 消失」は**透明バリア**で受ける(背面を暗くしない)。
+      final dim = dims(blocking);
+      widgets.add(Positioned.fill(
+        child: Semantics(
+          label: context.designL10n.designOverlayClose,
+          button: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => manager.barrierTapped(blocking.id),
+            // スクリムは FOW と一緒にフェードインする (D-476。一度出したら作り直されてもそのまま)。
+            child: dim ? _FowScrim(entry: blocking, color: scrim) : const SizedBox.expand(),
+          ),
         ),
-      ),
-    );
-    if (dimmed != null) {
-      widgets.add(barrier(dimmed, child: _FowScrim(entry: dimmed, color: scrim)));
+      ));
     }
     // 閉じる動きの間のスクリム (D-476): 暗くしていた FOW が閉じたら、ほかに暗くしている FOW が無ければフェードアウトする(押せない)。
-    if (dimmed == null) {
+    if (blocking == null || !dims(blocking)) {
       final fading = leaving.map((l) => l.entry).where((e) => dims(e) && e.effectiveBarrierBehavior != OverlayBarrierBehavior.none).lastOrNull;
       if (fading != null) {
         widgets.add(Positioned.fill(
@@ -220,10 +223,20 @@ class OverlayHost extends StatelessWidget {
           onLeft: manager.fowLeft,
           suspended: manager.isFowSuspended,
           onStickReserve: manager.setFowStickReserve,
-          // The menu's barrier sits above any FOW it was opened from.
-          barrierFor: (entry) => identical(entry, blocking) && !dims(entry)
-              ? barrier(entry, child: const SizedBox.expand())
-              : null,
+          barrierFor: (entry) {
+            if (!identical(entry, frontBlocking) || entry.fow?.barrierAboveOtherFows != true) return null;
+            return Positioned.fill(
+              key: ValueKey('fow.barrier.${entry.id}'),
+              child: Semantics(
+                label: context.designL10n.designOverlayClose,
+                button: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => manager.barrierTapped(entry.id),
+                ),
+              ),
+            );
+          },
           buildContent: (e) {
             final handle = manager.handleFor(e);
             Widget content = Builder(builder: (ctx) => e.builder(ctx, handle));

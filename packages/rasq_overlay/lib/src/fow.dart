@@ -129,6 +129,7 @@ class FowSpec {
     this.aboveSidebar = false,
     this.dimBehind = false,
     this.closeOnOutsideTap = false,
+    this.barrierAboveOtherFows = false,
     this.spanColumnsBelow,
     this.stickCollapse = false,
     this.motion = true,
@@ -242,6 +243,10 @@ class FowSpec {
   /// 用が済めば閉じるものは外を押して閉じる。上に別の FOW / ドロップダウン / シート / ダイアログが出ている間は閉じない
   /// (そこを押したのはこのパネルの続き)。
   final bool closeOnOutsideTap;
+
+  /// Show this FOW's transparent barrier immediately behind its panel, above
+  /// earlier FOWs. The entry must have a dismissible barrier behavior.
+  final bool barrierAboveOtherFows;
 
   /// 後ろを暗くする(インタースティシャルでなくても)。[aboveSidebar] と組にして「ブラックアウトさせながら被さる」。
   final bool dimBehind;

@@ -229,6 +229,7 @@ extension OverlayPresets on OverlayManager {
     final spec = FowSpec(
       anchor: anchor,
       useAnchorColumn: true,
+      barrierAboveOtherFows: true,
       tether: FowTether(anchorChild: tetherAnchorChild, preferredSide: tetherSide, width: width, fitContent: true),
       aboveSidebar: true,
       showHandle: false,
