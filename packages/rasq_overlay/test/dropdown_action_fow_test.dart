@@ -35,6 +35,41 @@ void main() {
     expect(m.entries, isEmpty);
   });
 
+  testWidgets('右カラムに収まり、他の FOW の上を押してもメニューだけ閉じる', (tester) async {
+    final m = OverlayManager();
+    var parentTaps = 0;
+    await tester.pumpWidget(MaterialApp(home: OverlayHost(
+      manager: m,
+      fowColumns: (_) => const [FowColumnSlot(x: 0, width: 480), FowColumnSlot(x: 480, width: 320)],
+      child: const Scaffold(),
+    )));
+    m.showFow<void>(id: 'parent', builder: (_, _) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => parentTaps++,
+      child: const SizedBox.expand(),
+    ));
+    await tester.pumpAndSettle();
+    final result = m.showDropdown<int>(
+      id: 'menu',
+      ownerId: 'parent',
+      anchor: const Rect.fromLTWH(484, 55, 32, 32),
+      items: const [RasqDropdownItem('項目', 1)],
+    );
+    await tester.pumpAndSettle();
+    final panel = tester.getRect(find.byKey(kTetherPanelKey));
+    expect(panel.left, greaterThanOrEqualTo(480));
+    expect(panel.right, lessThanOrEqualTo(800));
+    await tester.tapAt(panel.centerRight - const Offset(15, 0));
+    await tester.pumpAndSettle();
+    expect(m.contains('menu'), isTrue, reason: 'パネル内の余白');
+    await tester.tapAt(const Offset(80, 550));
+    await tester.pumpAndSettle();
+    expect(m.contains('menu'), isFalse);
+    expect(await result, isNull);
+    expect(m.contains('parent'), isTrue);
+    expect(parentTaps, 0);
+  });
+
   testWidgets('メニューは一度に 1 つ。外から close(result:) で渡した値も返す', (tester) async {
     final m = await pump(tester);
     String? first = 'unset';
@@ -58,5 +93,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(m.entries.where((e) => e.id == 'menu').single.layer, OverlayLayer.dropdown);
     expect(find.byKey(const ValueKey('dropdown.menu.0')), findsOneWidget);
+    await tester.tapAt(const Offset(750, 350));
+    await tester.pumpAndSettle();
+    expect(m.contains('menu'), isFalse);
+    expect(m.contains('sheet'), isTrue);
   });
 }

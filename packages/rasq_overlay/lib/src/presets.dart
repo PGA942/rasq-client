@@ -212,70 +212,77 @@ extension OverlayPresets on OverlayManager {
     Widget? tetherAnchorChild,
     TetherSide tetherSide = TetherSide.below,
   }) async {
-    // ドロップダウンのメニューは、すべて「アクションボタン付きの FOW」で出す (D-974、ユーザー指定 2026-12-17「ドロップダウン
-    // メニュー系をアクションボタン付き FOW へ」): 押したボタンにつながった FOW(D-513 の形、中身の高さに合わせる)に、項目を
-    // 四角いアクションボタンで並べる(共有の FOW の上の段と同じ形)。外を押すと閉じる。メニューは一度に 1 つ(前のメニューは閉じる)。
-    // 項目の鍵(`dropdown.<id>.<i>`)と文字は前のまま。
-    for (final open in [..._openMenus]) {
-      if (open != ownerId && open != id) close(open);
+    for (final open in entries) {
+      if (_dropdownEntries[open] == true && open.id != ownerId && open.id != id) {
+        close(open.id, reason: OverlayCloseReason.replaced);
+      }
     }
+    final legacy = legacyDropdownMenus;
+    final width = legacy ? (dense ? 220.0 : 260.0) : (dense ? 300.0 : 340.0);
+    Widget menu(OverlayHandle handle) {
+      void onPick(T value) => handle.close(result: _Picked(value));
+      return legacy
+          ? _DropdownList<T>(id: id, items: items, dense: dense, onPick: onPick)
+          : DropdownActionGrid<T>(id: id, items: items, dense: dense, onPick: onPick);
+    }
+
     final spec = FowSpec(
-      type: FowPanelType.widget,
       anchor: anchor,
-      tether: FowTether(anchorChild: tetherAnchorChild, preferredSide: tetherSide, width: dense ? 300 : 340, fitContent: true),
-      closeOnOutsideTap: true,
-      // サイドバーの中から開いたメニューも、サイドバーの前に (D-974)。
+      useAnchorColumn: true,
+      barrierAboveOtherFows: true,
+      tether: FowTether(anchorChild: tetherAnchorChild, preferredSide: tetherSide, width: width, fitContent: true),
       aboveSidebar: true,
       showHandle: false,
       resizable: false,
-      initialHeightFactor: 0.6,
-      maxHeightFactor: 0.8,
     );
-    // ボトムシート / 動画 / ダイアログの上から開いたときは、FOW の層(それらの下)では隠れるので、同じアクションボタンを
-    // ドロップダウンの層に、ボタンにつながった形で出す。
-    // 全画面の画面(メディアの加工など)が FOW を退避しているあいだ(D-169)も、FOW では見えないので同じ。
-    final hidden = isFowSuspended(RasqOverlayEntry(id: id, layer: OverlayLayer.fow, ownerId: ownerId, fow: spec, builder: (_, _) => const SizedBox.shrink()));
-    if (hidden || entries.any((e) => e.layer == OverlayLayer.bottomSheet || e.layer == OverlayLayer.vcVideo || e.layer == OverlayLayer.modal)) {
-      final result = await show(RasqOverlayEntry(
-        id: id,
-        layer: OverlayLayer.dropdown,
-        ownerId: ownerId,
-        builder: (context, handle) {
-          final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-          Widget panel(double t) => TetheredPanel(
-                key: ValueKey('$id.tether'),
-                anchor: anchor,
-                width: dense ? 300 : 340,
-                preferredSide: tetherSide,
-                progress: t,
-                anchorChild: tetherAnchorChild,
-                onAnchorTap: handle.cancel,
-                child: DropdownActionGrid<T>(id: id, items: items, dense: dense, onPick: (v) => handle.close(result: _Picked(v))),
+    final fow = RasqOverlayEntry(
+      id: id,
+      layer: OverlayLayer.fow,
+      ownerId: ownerId,
+      fow: spec,
+      barrierBehavior: OverlayBarrierBehavior.dismissDiscard,
+      builder: (_, handle) => menu(handle),
+    );
+    // Draw above sheets and video, or use the dropdown layer while FOW is suspended.
+    final useDropdownLayer = isFowSuspended(fow) ||
+        entries.any((e) => e.layer == OverlayLayer.bottomSheet || e.layer == OverlayLayer.vcVideo || e.layer == OverlayLayer.modal);
+    final entry = useDropdownLayer
+        ? RasqOverlayEntry(
+            id: id,
+            layer: OverlayLayer.dropdown,
+            ownerId: ownerId,
+            builder: (context, handle) {
+              final content = menu(handle);
+              Widget panel(double progress) => TetheredPanel(
+                    key: ValueKey('$id.tether'),
+                    anchor: anchor,
+                    width: width,
+                    preferredSide: tetherSide,
+                    progress: progress,
+                    anchorChild: tetherAnchorChild,
+                    onAnchorTap: handle.cancel,
+                    child: content,
+                  );
+              final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+              return SizedBox.expand(
+                child: still
+                    ? panel(1)
+                    : TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: 1),
+                        duration: const Duration(milliseconds: 140),
+                        curve: Curves.easeOutCubic,
+                        builder: (_, progress, _) => panel(progress),
+                      ),
               );
-          return SizedBox.expand(
-            child: still ? panel(1) : TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 140), curve: Curves.easeOutCubic, builder: (context, t, _) => panel(t)),
-          );
-        },
-      ));
-      return _unwrap<T>(result);
-    }
-    _openMenus.add(id);
-    try {
-      final result = await showFow<Object?>(
-        id: id,
-        ownerId: ownerId,
-        spec: spec,
-        builder: (context, handle) => DropdownActionGrid<T>(id: id, items: items, dense: dense, onPick: (v) => handle.close(result: _Picked(v))),
-      );
-      return _unwrap<T>(result);
-    } finally {
-      _openMenus.remove(id);
-    }
+            },
+          )
+        : fow;
+    _dropdownEntries[entry] = true;
+    return _unwrap<T>(await show(entry));
   }
 }
 
-/// 開いているメニュー(一度に 1 つ、D-974)。
-final _openMenus = <String>{};
+final _dropdownEntries = Expando<bool>();
 
 /// メニューの答え: 項目を押した([_Picked])か、外から `close(id, result: 値)` で渡された値そのもの。
 T? _unwrap<T>(Object? result) => switch (result) { _Picked(:final value) => value is T ? value : null, T v => v, _ => null };
@@ -321,6 +328,63 @@ class DropdownActionGrid<T> extends StatelessWidget {
       );
       return OverlayMenuScroll(child: grid);
     });
+  }
+}
+
+class _DropdownList<T> extends StatelessWidget {
+  const _DropdownList({required this.id, required this.items, required this.onPick, required this.dense});
+
+  final String id;
+  final List<RasqDropdownItem<T>> items;
+  final ValueChanged<T> onPick;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return OverlayMenuScroll(
+      child: Padding(
+        key: ValueKey('$id.menu'),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, item) in items.indexed) ...[
+              _row(item, i, scheme),
+              if (i < items.length - 1) Divider(height: 1, color: scheme.outlineVariant),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(RasqDropdownItem<T> item, int index, ColorScheme scheme) {
+    final color = item.destructive ? scheme.error : (item.accent ? scheme.primary : scheme.onSurface);
+    final icon = item.checked ? Icons.check : item.icon;
+    return InkWell(
+      key: ValueKey('dropdown.$id.$index'),
+      onTap: item.enabled ? () => onPick(item.value) : null,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: dense ? 34 : 44),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: dense ? 12 : 16, vertical: 6),
+          child: Opacity(
+            opacity: item.enabled ? 1 : 0.45,
+            child: Row(children: [
+              if (icon != null) ...[
+                Icon(icon, size: dense ? 14 : 18, color: item.checked ? scheme.primary : color),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(item.label, style: TextStyle(fontSize: dense ? 12.5 : 14, fontWeight: FontWeight.w600, color: color)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 }
 

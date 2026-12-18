@@ -56,6 +56,8 @@ String? appAssetString(AppLocalizations l, String key, [Map<String, Object?> arg
       'settingsPagesAntiCarryTitle' => l.settingsPagesAntiCarryTitle,
       'settingsPagesAntiCarryWeakenSubtitle' => l.settingsPagesAntiCarryWeakenSubtitle,
       'settingsPagesAntiCarryWeakenTitle' => l.settingsPagesAntiCarryWeakenTitle,
+      'settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle' => l.settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle,
+      'settingsPagesAppearanceDisplayLegacyDropdownMenusTitle' => l.settingsPagesAppearanceDisplayLegacyDropdownMenusTitle,
       'settingsPagesAppearanceDisplaySection1Title' => l.settingsPagesAppearanceDisplaySection1Title,
       'settingsPagesAppearanceDisplayTextScaleSubtitle' => l.settingsPagesAppearanceDisplayTextScaleSubtitle,
       'settingsPagesAppearanceDisplayTextScaleTitle' => l.settingsPagesAppearanceDisplayTextScaleTitle,

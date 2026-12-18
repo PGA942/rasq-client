@@ -17704,7 +17704,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'プラン: 無料(いまは購読プラン無し)。有料プランは今後、RASQ アカウントに紐づけて提供します。';
 
   @override
-  String get settingsPagesAppearanceDisplayTitle => 'インターフェースの表示サイズ';
+  String get settingsPagesAppearanceDisplayTitle => 'インターフェースの表示';
 
   @override
   String get settingsPagesAppearanceDisplaySection1Title => '表示サイズ';
@@ -17715,6 +17715,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsPagesAppearanceDisplayTextScaleSubtitle =>
       'アプリ全体の文字サイズを変えます(即時反映)';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusTitle =>
+      'レガシードロップダウン';
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle =>
+      'FOW 内の項目を縦向きのリストで表示します';
 
   @override
   String get settingsPagesAppearanceFabTitle => '＋ ボタンの割り当て';
@@ -18910,7 +18918,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSectionsAppearanceTitle => 'アプリの外観';
 
   @override
-  String get settingsSectionsAppearanceDisplayTitle => 'インターフェースの表示サイズ';
+  String get settingsSectionsAppearanceDisplayTitle => 'インターフェースの表示';
 
   @override
   String get settingsSectionsAppearanceThemeTitle => 'フォントやカラースキーム';

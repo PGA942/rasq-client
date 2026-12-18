@@ -4906,6 +4906,8 @@ class AppLocalizationsOverlay extends AppLocalizations {
     'settingsPagesAntiCarryTitle': [],
     'settingsPagesAntiCarryWeakenSubtitle': [],
     'settingsPagesAntiCarryWeakenTitle': [],
+    'settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle': [],
+    'settingsPagesAppearanceDisplayLegacyDropdownMenusTitle': [],
     'settingsPagesAppearanceDisplaySection1Title': [],
     'settingsPagesAppearanceDisplayTextScaleSubtitle': [],
     'settingsPagesAppearanceDisplayTextScaleTitle': [],
@@ -21816,6 +21818,12 @@ class AppLocalizationsOverlay extends AppLocalizations {
 
   @override
   String get settingsPagesAntiCarryWeakenTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAntiCarryWeakenTitle') ?? base.settingsPagesAntiCarryWeakenTitle;
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle') ?? base.settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle;
+
+  @override
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusTitle => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceDisplayLegacyDropdownMenusTitle') ?? base.settingsPagesAppearanceDisplayLegacyDropdownMenusTitle;
 
   @override
   String get settingsPagesAppearanceDisplaySection1Title => RasqLangOverride.text(localeName, domain, 'settingsPagesAppearanceDisplaySection1Title') ?? base.settingsPagesAppearanceDisplaySection1Title;

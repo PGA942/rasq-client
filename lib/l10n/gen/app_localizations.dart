@@ -29405,29 +29405,41 @@ abstract class AppLocalizations {
   /// **'プラン: 無料(いまは購読プラン無し)。有料プランは今後、RASQ アカウントに紐づけて提供します。'**
   String get settingsPagesAboutSubscriptionText1Detail;
 
-  /// 設定のページ「インターフェースの表示サイズ」の見出し(設定の一覧の行の名前と揃える)
+  /// 設定のページ「インターフェースの表示」の見出し(設定の一覧の行の名前と揃える)
   ///
   /// In ja, this message translates to:
-  /// **'インターフェースの表示サイズ'**
+  /// **'インターフェースの表示'**
   String get settingsPagesAppearanceDisplayTitle;
 
-  /// 設定のページ「インターフェースの表示サイズ」の節の見出しの名前
+  /// 設定のページ「インターフェースの表示」の節の見出しの名前
   ///
   /// In ja, this message translates to:
   /// **'表示サイズ'**
   String get settingsPagesAppearanceDisplaySection1Title;
 
-  /// 設定のページ「インターフェースの表示サイズ」のスライダーの名前
+  /// 設定のページ「インターフェースの表示」のスライダーの名前
   ///
   /// In ja, this message translates to:
   /// **'文字とUIの大きさ'**
   String get settingsPagesAppearanceDisplayTextScaleTitle;
 
-  /// 設定のページ「インターフェースの表示サイズ」のスライダーの補足
+  /// 設定のページ「インターフェースの表示」のスライダーの補足
   ///
   /// In ja, this message translates to:
   /// **'アプリ全体の文字サイズを変えます(即時反映)'**
   String get settingsPagesAppearanceDisplayTextScaleSubtitle;
+
+  /// No description provided for @settingsPagesAppearanceDisplayLegacyDropdownMenusTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'レガシードロップダウン'**
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusTitle;
+
+  /// No description provided for @settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'FOW 内の項目を縦向きのリストで表示します'**
+  String get settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle;
 
   /// 設定のページ「＋ ボタンの割り当て」の見出し(設定の一覧の行の名前と揃える)
   ///
@@ -31568,7 +31580,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionsAppearanceDisplayTitle.
   ///
   /// In ja, this message translates to:
-  /// **'インターフェースの表示サイズ'**
+  /// **'インターフェースの表示'**
   String get settingsSectionsAppearanceDisplayTitle;
 
   /// No description provided for @settingsSectionsAppearanceThemeTitle.

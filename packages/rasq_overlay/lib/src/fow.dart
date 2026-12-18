@@ -115,6 +115,7 @@ class FowSpec {
     this.dockAboveFooter = false,
     this.stackChildrenOutside = false,
     this.columnIndex = 0,
+    this.useAnchorColumn = false,
     this.maxWidth,
     this.bodyMove = true,
     List<double> heightStops = const [],
@@ -128,6 +129,7 @@ class FowSpec {
     this.aboveSidebar = false,
     this.dimBehind = false,
     this.closeOnOutsideTap = false,
+    this.barrierAboveOtherFows = false,
     this.spanColumnsBelow,
     this.stickCollapse = false,
     this.motion = true,
@@ -227,6 +229,9 @@ class FowSpec {
   /// 所属カラム(ホストの列スロット index。範囲外は clamp される)。
   int columnIndex;
 
+  /// Resolve [columnIndex] from the anchor while the FOW is tethered.
+  final bool useAnchorColumn;
+
   /// パネルの最大幅 (D-185): カラムより狭ければ [hAlign] の側に置く(既定は中央。RAi の入力ウィジェット幅に揃える等)。
   final double? maxWidth;
 
@@ -238,6 +243,10 @@ class FowSpec {
   /// 用が済めば閉じるものは外を押して閉じる。上に別の FOW / ドロップダウン / シート / ダイアログが出ている間は閉じない
   /// (そこを押したのはこのパネルの続き)。
   final bool closeOnOutsideTap;
+
+  /// Show this FOW's transparent barrier immediately behind its panel, above
+  /// earlier FOWs. The entry must have a dismissible barrier behavior.
+  final bool barrierAboveOtherFows;
 
   /// 後ろを暗くする(インタースティシャルでなくても)。[aboveSidebar] と組にして「ブラックアウトさせながら被さる」。
   final bool dimBehind;

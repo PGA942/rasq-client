@@ -18691,22 +18691,24 @@
   "@settingsPagesAboutSubscriptionText1Detail": {
     "description": "設定のページ「購読状況」の説明の文の、開発者モードのときだけ出る詳しい説明。技術的な識別子(英字の名前・キー)は訳さない"
   },
-  "settingsPagesAppearanceDisplayTitle": "インターフェースの表示サイズ",
+  "settingsPagesAppearanceDisplayTitle": "インターフェースの表示",
   "@settingsPagesAppearanceDisplayTitle": {
-    "description": "設定のページ「インターフェースの表示サイズ」の見出し(設定の一覧の行の名前と揃える)"
+    "description": "設定のページ「インターフェースの表示」の見出し(設定の一覧の行の名前と揃える)"
   },
   "settingsPagesAppearanceDisplaySection1Title": "表示サイズ",
   "@settingsPagesAppearanceDisplaySection1Title": {
-    "description": "設定のページ「インターフェースの表示サイズ」の節の見出しの名前"
+    "description": "設定のページ「インターフェースの表示」の節の見出しの名前"
   },
   "settingsPagesAppearanceDisplayTextScaleTitle": "文字とUIの大きさ",
   "@settingsPagesAppearanceDisplayTextScaleTitle": {
-    "description": "設定のページ「インターフェースの表示サイズ」のスライダーの名前"
+    "description": "設定のページ「インターフェースの表示」のスライダーの名前"
   },
   "settingsPagesAppearanceDisplayTextScaleSubtitle": "アプリ全体の文字サイズを変えます(即時反映)",
   "@settingsPagesAppearanceDisplayTextScaleSubtitle": {
-    "description": "設定のページ「インターフェースの表示サイズ」のスライダーの補足"
+    "description": "設定のページ「インターフェースの表示」のスライダーの補足"
   },
+  "settingsPagesAppearanceDisplayLegacyDropdownMenusTitle": "レガシードロップダウン",
+  "settingsPagesAppearanceDisplayLegacyDropdownMenusSubtitle": "FOW 内の項目を縦向きのリストで表示します",
   "settingsPagesAppearanceFabTitle": "＋ ボタンの割り当て",
   "@settingsPagesAppearanceFabTitle": {
     "description": "設定のページ「＋ ボタンの割り当て」の見出し(設定の一覧の行の名前と揃える)"
@@ -19988,7 +19990,7 @@
   "settingsSectionsSnsNote": "アカウント / タイムライン / セキュリティ / プライバシーは、使っている SNS のプラグインが用意するページです(プラグインが用意していないものは出ません)。",
   "settingsSectionsSnsNoteDetail": "アカウント / タイムライン / セキュリティ / プライバシーは、設定するアカウントの SNS プラグインが提供する設定ページです(sns.settingsPages。宣言されていないページの行は出さない、D-482)。",
   "settingsSectionsAppearanceTitle": "アプリの外観",
-  "settingsSectionsAppearanceDisplayTitle": "インターフェースの表示サイズ",
+  "settingsSectionsAppearanceDisplayTitle": "インターフェースの表示",
   "settingsSectionsAppearanceThemeTitle": "フォントやカラースキーム",
   "settingsSectionsAppearanceThemeSubtitle": "着せ替え(色・アイコン・背景の画像)",
   "settingsSectionsAppearanceColumnsTitle": "カラムの幅",

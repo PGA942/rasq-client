@@ -44,7 +44,7 @@
   "settingsSectionsSnsNote": "账号 / 时间线 / 安全 / 隐私是由你所用 SNS 的插件提供的页面（插件未提供的页面不会显示）。",
   "settingsSectionsSnsNoteDetail": "账号 / 时间线 / 安全 / 隐私是由所设置账号的 SNS 插件提供的设置页面（sns.settingsPages。未声明的页面行不显示，D-482）。",
   "settingsSectionsAppearanceTitle": "应用外观",
-  "settingsSectionsAppearanceDisplayTitle": "界面显示大小",
+  "settingsSectionsAppearanceDisplayTitle": "界面显示",
   "settingsSectionsAppearanceThemeTitle": "字体与配色方案",
   "settingsSectionsAppearanceThemeSubtitle": "主题（颜色、图标、背景图片）",
   "settingsSectionsAppearanceColumnsTitle": "栏宽",
